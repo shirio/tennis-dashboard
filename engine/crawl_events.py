@@ -245,7 +245,10 @@ def crawl_events(crawl: dict, pbn: dict, existing: list[R.CourtEvent] = ()
                         dup.date = m["date"]
                     dup.crawl_ref = f"{mid}|{ln['line']}"
                 continue
-            seen.setdefault(sig, []).append((day, None))
+            # A crawl line is never a duplicate of another crawl line: each
+            # (match id, line) is one real court. Same pair beating the same pair
+            # twice within 30 days is a real rematch (e.g. Sectionals round
+            # robin, then the playoff), so it is not added to ``seen``.
             out.append(R.CourtEvent(date=m["date"], match_id=mid, line_label=ln["line"],
                                     division=_level(m, ln), winner_keys=list(w),
                                     loser_keys=list(l), score=ln["score"]))
