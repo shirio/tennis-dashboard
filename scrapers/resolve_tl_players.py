@@ -291,13 +291,27 @@ def load_area_lists() -> dict:
             if keep:
                 l[nn] = keep
             else:
+                # remember where they live: their games for this district's
+                # teams belong to their home-state person (see resolve)
+                MOVED[(a, nn)] = home[(l[nn][0].get("state") or "").upper()]
                 del l[nn]
     return out
+
+
+MOVED: dict = {}  # (district, normalized name) -> home district, filled by load_area_lists
 
 
 def resolve(d, fetch: bool) -> dict:
     ids = build_identities(d)
     area_lists = load_area_lists()
+    # A player listed only at home who plays on another district's team (Las
+    # Vegas men on a Montana team, Fort Collins players in Wyoming): their
+    # games there join their home-state person.
+    for it in ids.values():
+        h = MOVED.get((it["area"], it["nname"]))
+        if h:
+            it["area"] = h
+
     print("lists:", {a: sum(map(len, l.values())) for a, l in area_lists.items()})
     cache = json.loads(CAND_CACHE.read_text()) if CAND_CACHE.exists() else {}
     # our 429's team lists from the crawl, keyed by history_url
