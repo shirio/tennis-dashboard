@@ -12,18 +12,27 @@ the k-th lowest engine shIQ maps to the k-th lowest of their "NTRP targets",
 where a level-X player's targets are spread evenly over (X - 0.5, X]. So the
 displayed numbers are spread the way NTRP levels are, and a typical 3.5 C
 shows about 3.25.
+
+Evidence ceiling (Shirin, 2026-11-30): a number like 4.21 tells users "plays
+like a 4.5", which needs evidence. So the display never goes more than one
+level above the highest level a player has played (or their own level, if
+higher): above that level L it eases smoothly toward L + 0.5 and never
+reaches it. Players at or below L are unchanged, and order within a ceiling
+is kept.
 """
 from __future__ import annotations
 
 import bisect
 import copy
 import json
+import math
 from pathlib import Path
 from typing import Iterable, Optional
 
 MAP_JSON = Path("data") / "shiq_display_map.json"
 KNOTS = 101            # stored quantiles (0%, 1%, ... 100%)
 TAIL_SLOPE = 0.5       # beyond the fitted range, move half as fast as the engine number
+CEILING_UP = 0.5       # display stays below (highest level played) + this
 MIN_PLAYERS = 50
 
 _knots: Optional[tuple[list[float], list[float]]] = None
@@ -78,40 +87,62 @@ def _interp(x: float, xs: list[float], ys: list[float], tail: float) -> float:
     return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
 
 
-def to_display(x):
-    """Engine shIQ -> display number. None stays None; no map = unchanged."""
+def _ceil(d: float, level: Optional[float]) -> float:
+    if not level or d <= level:
+        return d
+    return level + CEILING_UP * math.tanh((d - level) / CEILING_UP)
+
+
+def _unceil(d: float, level: Optional[float]) -> float:
+    if not level or d <= level:
+        return d
+    t = min((d - level) / CEILING_UP, 0.999999)
+    return level + CEILING_UP * math.atanh(t)
+
+
+def to_display(x, level: Optional[float] = None):
+    """Engine shIQ -> display number. None stays None; no map = unchanged.
+    level: highest NTRP level the player has played (the evidence ceiling)."""
     if x is None:
         return None
     k = _load()
     if not k:
         return x
-    return round(_interp(float(x), k[0], k[1], TAIL_SLOPE), 4)
+    return round(_ceil(_interp(float(x), k[0], k[1], TAIL_SLOPE), level), 4)
 
 
-def from_display(y):
+def from_display(y, level: Optional[float] = None):
     """Display number -> engine shIQ (for win odds computed from page data)."""
     if y is None:
         return None
     k = _load()
     if not k:
         return y
-    return round(_interp(float(y), k[1], k[0], 1.0 / TAIL_SLOPE), 4)
+    return round(_interp(_unceil(float(y), level), k[1], k[0], 1.0 / TAIL_SLOPE), 4)
+
+
+_levels_by_name: dict[str, float] = {}
+
+
+def level_played(name: str) -> Optional[float]:
+    """Evidence ceiling of a player seen by display_player, by name."""
+    return _levels_by_name.get(" ".join((name or "").lower().split()))
 
 
 _PLAYER_SCALARS = ("global_rating", "current_division_rating", "rating_30", "rating_35",
                    "shiq_singles", "shiq_doubles", "shiq")
 
 
-def _map_value(v):
+def _map_value(v, level=None):
     if isinstance(v, (int, float)) and not isinstance(v, bool):
-        return to_display(v)
+        return to_display(v, level)
     if isinstance(v, str):
         try:
-            return to_display(float(v))
+            return to_display(float(v), level)
         except ValueError:
             return v
     if isinstance(v, list):
-        return [_map_value(x) for x in v]
+        return [_map_value(x, level) for x in v]
     return v
 
 
@@ -119,13 +150,16 @@ def display_player(p: dict) -> dict:
     """Copy of a players.json / shiq_crawl_people record with every shIQ value
     on the display scale (scalars, per-date timelines, per-line timelines)."""
     q = copy.copy(p)
+    level = p.get("shiq_level_played") or p.get("level_played")
+    if level and p.get("name"):
+        _levels_by_name[" ".join(p["name"].lower().split())] = level
     for f in _PLAYER_SCALARS:
         if q.get(f) is not None:
-            q[f] = _map_value(q[f])
+            q[f] = _map_value(q[f], level)
     for f, v in p.items():
         if (f.startswith("rating_timeline_") or f.startswith("rating_post_timeline_")
                 or f in ("shiq_timeline", "shiq_lines", "timeline", "lines")) and isinstance(v, dict):
-            q[f] = {d: _map_value(x) for d, x in v.items()}
+            q[f] = {d: _map_value(x, level) for d, x in v.items()}
     return q
 
 

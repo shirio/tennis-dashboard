@@ -51,7 +51,7 @@ def _get_state_config(state_code: str) -> dict:
 # Helpers
 # ---------------------------------------------------------------------------
 
-from engine.shiq_display import display_players, from_display
+from engine.shiq_display import display_players, from_display, level_played
 
 
 def _load(path: Path, default):
@@ -3268,7 +3268,8 @@ def _build_matchup_page(ntrp: str, standings: dict, players: list[dict],
                         desc = _score_desc_short(score)
                         exp_prob: Optional[float] = None
                         if pit is not None and opp_pit is not None:
-                            exp_prob = _win_prob_gap(from_display(pit) - from_display(opp_pit))
+                            exp_prob = _win_prob_gap(from_display(pit, level_played(norm))
+                                                     - from_display(opp_pit, level_played(opp_norm)))
 
                         if norm not in singles_by_player:
                             team = _team_by_name.get(norm) or side_team
