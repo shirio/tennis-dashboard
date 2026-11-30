@@ -1418,8 +1418,10 @@ def _bump_tip(b: dict) -> str:
     return b.get("label") or "No bump estimate"
 
 
-def _spark_svg(pts: list, years: list[int], w: int, cls: str) -> str:
-    """Step chart: each year's level held until the midpoint to the next year."""
+def _spark_svg(pts: list, years: list[int], w: int, cls: str, letters: dict | None = None) -> str:
+    """Step chart: each year's level held until the midpoint to the next year.
+    letters: {year: rating type} so each label reads like the Bump card ("3.0s")."""
+    letters = letters or {}
     lv = [v for _, v in pts]
     lo, hi = min(lv), max(lv)
     top, bot = 14, 14          # room for the value labels above and the years below
@@ -1442,7 +1444,7 @@ def _spark_svg(pts: list, years: list[int], w: int, cls: str) -> str:
     cur = years[-1]
     dots = "".join(
         f'<circle cx="{xs[y]:.1f}" cy="{yv(v):.1f}" r="2.4" fill="{"#222" if y == cur else "#888"}"/>'
-        f'<text x="{xs[y]:.1f}" y="{yv(v) - 5:.1f}" font-size="9" text-anchor="middle" fill="#666">{v:.1f}</text>'
+        f'<text x="{xs[y]:.1f}" y="{yv(v) - 5:.1f}" font-size="9" text-anchor="middle" fill="#666">{v:.1f}{(letters.get(y) or "").lower()}</text>'
         for y, v in pts)
     yl = "".join(f'<text x="{xs[y]:.1f}" y="{h - 2}" font-size="9.5" text-anchor="middle" fill="#888">’{str(y)[2:]}</text>'
                  for y in years)
@@ -1461,8 +1463,9 @@ def _history_card(info: dict) -> str:
     years = list(range(known[0][0], (cur or known[-1][0]) + 1))
     tip = " · ".join(f"{y}: {v:.1f}{(' ' + t) if t else ''}" for y, v, t in info["years"]
                      if v is not None and y in years)
+    letters = {y: t for y, v, t in info["years"] if v is not None and t}
     return (f'    <div class="card hcard" title="{_esc(tip)}"><div class="l">History</div>'
-            f'{_spark_svg(known, years, 170, "sp-d")}{_spark_svg(known, years, 140, "sp-m")}</div>\n')
+            f'{_spark_svg(known, years, 170, "sp-d", letters)}{_spark_svg(known, years, 140, "sp-m", letters)}</div>\n')
 
 
 def _wtn_card(p: dict) -> str:
