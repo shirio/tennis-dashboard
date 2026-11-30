@@ -82,5 +82,5 @@ Each league team record (in data/crawl/<year>/<code>.json, `teams`) may carry
 read from the team page header. Email addresses are not kept. The crawler
 reads these on every team page it opens. scrapers/tl_team_captains.py
 backfills teams that were saved earlier (one page load per team; holding teams skipped) and repairs
-teams whose saved url was a player page (t=0). Done: all 580 NV 2026 teams (551 have a captain; 15 holding teams, 10 with none listed on TennisLink, 4 whose saved link is to a player not on the team). Earlier note: all 190 NV 2026
+teams whose saved url was a player page (t=0). Done: all 580 NV 2026 teams (555 have a captain; 15 holding teams, 10 with none listed on TennisLink). Earlier note: all 190 NV 2026
 fall teams. 187 have a captain; the 3 without one are holding teams.
