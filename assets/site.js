@@ -107,8 +107,15 @@
   document.addEventListener('click', function (e) {
     var p = e.target.closest && e.target.closest('.pill[data-menu], .gpill[data-menu]');
     document.querySelectorAll('.menu').forEach(function (m) { if (!p || m !== p.querySelector('.menu')) m.hidden = true; });
-    if (p && !e.target.closest('.menu')) { var m = p.querySelector('.menu'); if (m) m.hidden = !m.hidden; }
+    if (p && !e.target.closest('.menu')) { var m = p.querySelector('.menu'); if (m) { m.hidden = !m.hidden; if (!m.hidden) fitMenu(m); } }
   });
+  // keep an open menu inside the window: flip it to right-align when it would run off the edge
+  function fitMenu(m) {
+    m.style.left = ''; m.style.right = '';
+    var r = m.getBoundingClientRect(), W = document.documentElement.clientWidth;
+    if (r.right > W - 8) { m.style.left = 'auto'; m.style.right = '0'; r = m.getBoundingClientRect(); if (r.left < 8) { m.style.right = ''; m.style.left = (8 - m.parentNode.getBoundingClientRect().left) + 'px'; } }
+  }
+  TM.fitMenu = fitMenu;
   function pill(label, on, items) {
     // items: [{label, href, on, right, dim}]; label shown on the pill
     var menu = items && items.length ? '<span class="menu" hidden>' + items.map(function (it) {

@@ -113,7 +113,7 @@
     }).join('');
   }
   applyCols();
-  cb.addEventListener('click', function (e) { e.stopPropagation(); cm.hidden = !cm.hidden; });
+  cb.addEventListener('click', function (e) { e.stopPropagation(); cm.hidden = !cm.hidden; if (!cm.hidden) TM.fitMenu(cm); });
   cm.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-col]');
     if (!b) return;

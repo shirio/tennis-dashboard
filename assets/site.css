@@ -73,7 +73,7 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .pill.on { background: var(--pill-on); color: #FFFFFF; }
 .pill:hover { filter: brightness(1.05); }
 .pill svg { flex: none; }
-.menu { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; min-width: 140px; background: #FFFDF8; border-radius: 12px;
+.menu { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; width: max-content; max-width: calc(100vw - 32px); background: #FFFDF8; border-radius: 12px;
         box-shadow: 0 10px 30px rgba(50,45,30,.18); padding: 6px; display: flex; flex-direction: column; color: var(--ink); }
 .menu[hidden] { display: none; }
 .menu a, .menu button { display: flex; justify-content: space-between; gap: 18px; padding: 6px 10px; border-radius: 8px; font-size: 14px;
@@ -306,8 +306,8 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .colw { margin-left: auto; position: relative; }
 .colbtn { border: 0; background: none; font: inherit; font-size: 13px; color: var(--accent); cursor: pointer; padding: 2px 4px; border-radius: 6px; }
 .colbtn:hover { background: #F1ECE0; }
-.colmenu { min-width: 170px; }
-#pf .menu { min-width: 170px; }
+.colmenu { }
+
 #pf .menu button { width: 100%; border: 0; background: none; font: inherit; text-align: left; align-items: center; cursor: pointer; }
 #pf .menu .rv { color: #3F4A40; }
 table.pm { border-collapse: separate; border-spacing: 0; font-size: 14px; }
