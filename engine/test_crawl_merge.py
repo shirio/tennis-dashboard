@@ -34,5 +34,19 @@ class TestMergeCrawls(unittest.TestCase):
         self.assertEqual(len(merge_crawls([a, b])["people"]["p"]["matches"]), 1)
 
 
+class TestRematch(unittest.TestCase):
+    def test_same_pairs_twice_in_a_month_are_two_lines(self):
+        from engine.crawl_events import crawl_events
+        line = lambda: {"line": "#1 Doubles", "score": "6-2 6-4", "winner": "home"}
+        crawl = {"matches": {"C1": {"date": "9/11/2026", "lines": [line()]},
+                             "C2": {"date": "9/12/2026", "lines": [line()]}},
+                 "people": {pid: {"name": nm, "area": "NEVADA",
+                                  "matches": [["C1", "#1 Doubles", side], ["C2", "#1 Doubles", side]]}
+                            for pid, nm, side in (("a", "Ann A", "home"), ("b", "Bea B", "home"),
+                                                  ("c", "Cat C", "away"), ("d", "Dee D", "away"))}}
+        events, _ = crawl_events(crawl, {}, [])
+        self.assertEqual(len(events), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
