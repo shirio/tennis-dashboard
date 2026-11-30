@@ -275,6 +275,23 @@ def load_area_lists() -> dict:
         out[district] = collections.defaultdict(list)
         for r in json.loads(f.read_text()):
             out[district][norm(r["name"])].append(r)
+    # A player can be listed in two districts (Las Vegas men on the Montana
+    # list too). Keep them only on their home state's list when that list is
+    # loaded, so their person stays in their own state. Nevada's list is never
+    # trimmed.
+    home = {code.upper(): district for code, district in DISTRICTS.items() if district in out}
+    urls = {a: {r.get("history_url") for rows in l.values() for r in rows} for a, l in out.items()}
+    for a, l in out.items():
+        if a == "NEVADA":  # the home list stays whole: NV people keep their ids
+            continue
+        for nn in list(l):
+            keep = [r for r in l[nn]
+                    if not (home.get((r.get("state") or "").upper()) not in (None, a)
+                            and r.get("history_url") in urls[home[(r.get("state") or "").upper()]])]
+            if keep:
+                l[nn] = keep
+            else:
+                del l[nn]
     return out
 
 
@@ -308,14 +325,21 @@ def resolve(d, fetch: bool) -> dict:
     # The wildcard team's name also shows up as a local team in the player's
     # own state ("NEVADA|...|INTERMOUNTAIN/VANNAH/TRILEVEL4.0W"): that settles
     # it even when the name exists in two states (Megan Bell: NV and TX).
+    # Sectional team names lead with a state or section token that differs
+    # between the local and the wildcard spelling ("NV/SONG/40&OVER3.5W" vs
+    # "INTERMOUNTAIN/SONG/40&OVER3.5W"): compare the rest (Nicole Reyes: NV and CO).
+    def team_key(tid):
+        name = tid.rsplit("|", 1)[-1].strip()
+        parts = name.split("/")
+        return "/".join(parts[1:]).replace(" ", "") if len(parts) >= 3 else name
     team_areas = collections.defaultdict(set)
     for it in ids.values():
         if it["area"] != "INTERMOUNTAIN":
-            team_areas[(it["nname"], it["team"].rsplit("|", 1)[-1])].add(it["area"])
+            team_areas[(it["nname"], team_key(it["team"]))].add(it["area"])
     for it in ids.values():
         if it["area"] == "INTERMOUNTAIN":
             a = areas_of.get(it["nname"], set())
-            same = team_areas.get((it["nname"], it["team"].rsplit("|", 1)[-1]), set())
+            same = team_areas.get((it["nname"], team_key(it["team"])), set())
             if len(same) == 1:
                 it["area"] = next(iter(same))
             elif len(a) == 1:
@@ -467,10 +491,11 @@ def main():
     ap.add_argument("--fetch", action="store_true",
                     help="log in and open candidate player pages for duplicate names")
     ap.add_argument("--year", type=int, default=2026)
+    ap.add_argument("--file", help="crawl file to resolve in place (default: the year's combined file)")
     a = ap.parse_args()
     import scrapers.scrape_tl_teams as stt
     stt.set_year(a.year)
-    OUT, YEAR = stt.OUT, a.year
+    OUT, YEAR = (Path(a.file) if a.file else stt.OUT), a.year
     CAND_CACHE = ROOT / "data" / f"tl_candidate_teams_{YEAR}.json"
     yl = ROOT / "data" / f"ntrp_nv_{YEAR}.json"   # that year's list (players active then)
     if yl.exists():
