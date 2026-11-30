@@ -9,3 +9,4 @@ __pycache__/
 *.output
 /tmp/
 /data/.cache/
+_site/

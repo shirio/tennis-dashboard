@@ -1,0 +1,81 @@
+name: Deploy public site to Cloudflare R2
+
+# Builds player pages for every supported state (ALL_STATES=1, ~62k pages,
+# too big for GitHub Pages' 1 GB cap) and uploads the site to the R2 bucket
+# behind the public domain. rclone --checksum uploads only files whose content
+# changed, so a rebuild that touches few pages costs few R2 writes.
+#
+# Needs these repo settings (Settings > Secrets and variables > Actions):
+#   secrets   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+#   variable  R2_BUCKET   (the bucket name)
+# Until they exist the job is skipped, so merges stay green.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-r2
+  cancel-in-progress: true   # a newer merge supersedes a deploy still running
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+    steps:
+      - name: Check R2 settings
+        id: cfg
+        run: |
+          if [ -n "$R2_ACCOUNT_ID" ] && [ -n "$R2_BUCKET" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "R2 secrets/variable not set yet; skipping deploy."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Build player pages for all states
+        if: steps.cfg.outputs.ok == 'true'
+        env:
+          ALL_STATES: "1"
+        run: python3 -W ignore -c "from engine.build_directory import build_directory; build_directory()"
+
+      - name: Stage site files
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          mkdir -p _site
+          cp ./*.html _site/
+          cp -r assets players _site/
+          du -sh _site; find _site -type f | wc -l
+
+      - name: Install rclone
+        if: steps.cfg.outputs.ok == 'true'
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
+
+      - name: Upload changed files to R2
+        if: steps.cfg.outputs.ok == 'true'
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+        run: |
+          rclone sync _site "r2:$R2_BUCKET" \
+            --checksum --fast-list --transfers 32 --checkers 64 \
+            --header-upload "Cache-Control: public, max-age=300" \
+            --stats 30s --stats-one-line
