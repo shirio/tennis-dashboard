@@ -53,6 +53,8 @@ LEVEL_WIDTH = 0.50
 # Category thresholds on (year-end estimate - level top) / floor distance.
 LOWEST_LEVEL = 2.5        # adult leagues bottom out here
 CLEAR_MARGIN = 0.05      # this far past the line = "likely"
+UP_CLEAR_MARGIN = 0.10   # "Likely up" needs this much: 2024+2025 NV, est >= +0.10 went up 97%,
+                          # +0.05..+0.10 only 74% (Shirin, 2026-11-30)
 LEAN_DOWN_ZONE = 0.10    # this close above the down line = "Leaning down". Down calls are
                          # strict (84% right) but catch under half of real downs, and most
                          # misses sat within 0.10 of the line (Shirin, 2026-11-26).
@@ -323,7 +325,7 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
     top, floor = level, level - LEVEL_WIDTH + DOWN_LINE_SHIFT.get(level, 0.0)
     if est > top:
         margin = est - top
-        call = "up" if margin >= CLEAR_MARGIN else "lean_up"
+        call = "up" if margin >= UP_CLEAR_MARGIN else "lean_up"
     elif est <= floor:
         margin = est - floor
         call = "down" if -margin >= CLEAR_MARGIN else "lean_down"

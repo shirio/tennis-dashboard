@@ -225,3 +225,10 @@ def test_nv_crawl_key_uses_area_not_key_text():
     assert B.is_nv_crawl_key("tl::kara-gaston|NEVADA|0")   # old-style keys still work
     assert not B.is_nv_crawl_key("Kara Gaston")
     B.TL_AREA.clear()
+
+
+def test_likely_up_needs_a_tenth_past_the_line():
+    from engine.bump import year_end_call
+    assert year_end_call(3.08, 10, 3.0, "C")["call"] == "lean_up"
+    assert year_end_call(3.08, 10, 3.0, "C")["direction"] == "up"
+    assert year_end_call(3.11, 10, 3.0, "C")["call"] == "up"

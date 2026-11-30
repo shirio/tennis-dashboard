@@ -1720,8 +1720,8 @@
     "bump": {
       "estimate": 2.59,
       "margin": 0.09,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 14,
       "direction": "up"
     },
@@ -3711,8 +3711,8 @@
     "bump": {
       "estimate": 2.567,
       "margin": 0.067,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 14,
       "direction": "up"
     },
@@ -9992,8 +9992,8 @@
     "bump": {
       "estimate": 2.568,
       "margin": 0.068,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 27,
       "direction": "up",
       "strikes": 0
@@ -26839,8 +26839,8 @@
     "bump": {
       "estimate": 3.076,
       "margin": 0.076,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 54,
       "direction": "up"
     },
@@ -29890,8 +29890,8 @@
     "bump": {
       "estimate": 3.083,
       "margin": 0.083,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 51,
       "direction": "up"
     },
@@ -31135,8 +31135,8 @@
     "bump": {
       "estimate": 3.053,
       "margin": 0.053,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 44,
       "direction": "up"
     },
@@ -31598,8 +31598,8 @@
     "bump": {
       "estimate": 3.071,
       "margin": 0.071,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 51,
       "direction": "up"
     },
@@ -41869,8 +41869,8 @@
     "bump": {
       "estimate": 3.082,
       "margin": 0.082,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 43,
       "direction": "up"
     },
@@ -48833,8 +48833,8 @@
     "bump": {
       "estimate": 3.051,
       "margin": 0.051,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 16,
       "direction": "up"
     },
@@ -68108,8 +68108,8 @@
     "bump": {
       "estimate": 3.062,
       "margin": 0.062,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 27,
       "direction": "up",
       "strikes": 0
@@ -102634,8 +102634,8 @@
     "bump": {
       "estimate": 3.551,
       "margin": 0.051,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 56,
       "direction": "up"
     },
@@ -109213,8 +109213,8 @@
     "bump": {
       "estimate": 3.582,
       "margin": 0.082,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 21,
       "direction": "up"
     },
@@ -121937,8 +121937,8 @@
     "bump": {
       "estimate": 3.589,
       "margin": 0.089,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 38,
       "direction": "up"
     },
@@ -157202,8 +157202,8 @@
     "bump": {
       "estimate": 3.093,
       "margin": 0.093,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 32,
       "direction": "up"
     },
@@ -218924,8 +218924,8 @@
     "bump": {
       "estimate": 3.07,
       "margin": 0.07,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 16,
       "direction": "up"
     },
@@ -220599,8 +220599,8 @@
     "bump": {
       "estimate": 3.093,
       "margin": 0.093,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 21,
       "direction": "up"
     },
@@ -225503,8 +225503,8 @@
     "bump": {
       "estimate": 3.059,
       "margin": 0.059,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 16,
       "direction": "up",
       "strikes": 0
@@ -232722,8 +232722,8 @@
     "bump": {
       "estimate": 3.062,
       "margin": 0.062,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 10,
       "direction": "up",
       "strikes": 0
@@ -237745,8 +237745,8 @@
     "bump": {
       "estimate": 3.061,
       "margin": 0.061,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 21,
       "direction": "up"
     },
@@ -253369,8 +253369,8 @@
     "bump": {
       "estimate": 3.08,
       "margin": 0.08,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 12,
       "direction": "up"
     },
@@ -270785,8 +270785,8 @@
     "bump": {
       "estimate": 3.062,
       "margin": 0.062,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 13,
       "direction": "up"
     },
@@ -285628,8 +285628,8 @@
     "bump": {
       "estimate": 3.061,
       "margin": 0.061,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 20,
       "direction": "up"
     },
@@ -286699,8 +286699,8 @@
     "bump": {
       "estimate": 3.056,
       "margin": 0.056,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 7,
       "direction": "up"
     },
@@ -293233,8 +293233,8 @@
     "bump": {
       "estimate": 2.588,
       "margin": 0.088,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 10,
       "direction": "up"
     },
@@ -299133,8 +299133,8 @@
     "bump": {
       "estimate": 2.581,
       "margin": 0.081,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 19,
       "direction": "up"
     },
@@ -301310,8 +301310,8 @@
     "bump": {
       "estimate": 3.073,
       "margin": 0.073,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 26,
       "direction": "up"
     },
@@ -322558,8 +322558,8 @@
     "bump": {
       "estimate": 3.086,
       "margin": 0.086,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 5,
       "direction": "up",
       "strikes": 0
@@ -323121,8 +323121,8 @@
     "bump": {
       "estimate": 3.086,
       "margin": 0.086,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 13,
       "direction": "up"
     },
@@ -331305,8 +331305,8 @@
     "bump": {
       "estimate": 3.074,
       "margin": 0.074,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 9,
       "direction": "up"
     },
@@ -339169,8 +339169,8 @@
     "bump": {
       "estimate": 3.057,
       "margin": 0.057,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 26,
       "direction": "up"
     },
@@ -363609,8 +363609,8 @@
     "bump": {
       "estimate": 3.055,
       "margin": 0.055,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 7,
       "direction": "up"
     },
@@ -370034,8 +370034,8 @@
     "bump": {
       "estimate": 3.058,
       "margin": 0.058,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 11,
       "direction": "up"
     },
@@ -378164,8 +378164,8 @@
     "bump": {
       "estimate": 2.565,
       "margin": 0.065,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 15,
       "direction": "up"
     },
@@ -388043,8 +388043,8 @@
     "bump": {
       "estimate": 3.054,
       "margin": 0.054,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 18,
       "direction": "up"
     },
@@ -395844,8 +395844,8 @@
     "bump": {
       "estimate": 3.064,
       "margin": 0.064,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 22,
       "direction": "up"
     },
@@ -415146,8 +415146,8 @@
     "bump": {
       "estimate": 2.582,
       "margin": 0.082,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 18,
       "direction": "up"
     },
@@ -415805,8 +415805,8 @@
     "bump": {
       "estimate": 3.079,
       "margin": 0.079,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 12,
       "direction": "up",
       "strikes": 0
@@ -420156,8 +420156,8 @@
     "bump": {
       "estimate": 3.074,
       "margin": 0.074,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 18,
       "direction": "up"
     },
@@ -432935,8 +432935,8 @@
     "bump": {
       "estimate": 3.089,
       "margin": 0.089,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 24,
       "direction": "up"
     },
@@ -449105,8 +449105,8 @@
     "bump": {
       "estimate": 3.065,
       "margin": 0.065,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 9,
       "direction": "up"
     },
@@ -451606,8 +451606,8 @@
     "bump": {
       "estimate": 3.089,
       "margin": 0.089,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 16,
       "direction": "up"
     },
@@ -457445,8 +457445,8 @@
     "bump": {
       "estimate": 2.557,
       "margin": 0.057,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 11,
       "direction": "up"
     },
@@ -472327,8 +472327,8 @@
     "bump": {
       "estimate": 2.554,
       "margin": 0.054,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 14,
       "direction": "up"
     },
@@ -483437,8 +483437,8 @@
     "bump": {
       "estimate": 3.099,
       "margin": 0.099,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 14,
       "direction": "up",
       "strikes": 0
@@ -502613,8 +502613,8 @@
     "bump": {
       "estimate": 3.087,
       "margin": 0.087,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 22,
       "direction": "up"
     },
@@ -537549,8 +537549,8 @@
     "bump": {
       "estimate": 3.088,
       "margin": 0.088,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 13,
       "direction": "up"
     },
@@ -542284,8 +542284,8 @@
     "bump": {
       "estimate": 3.073,
       "margin": 0.073,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 14,
       "direction": "up"
     },
@@ -555238,8 +555238,8 @@
     "bump": {
       "estimate": 3.091,
       "margin": 0.091,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 23,
       "direction": "up"
     },
@@ -559023,8 +559023,8 @@
     "bump": {
       "estimate": 3.051,
       "margin": 0.051,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 31,
       "direction": "up"
     },
@@ -560968,8 +560968,8 @@
     "bump": {
       "estimate": 3.068,
       "margin": 0.068,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 39,
       "direction": "up"
     },
@@ -564802,8 +564802,8 @@
     "bump": {
       "estimate": 3.1,
       "margin": 0.1,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 11,
       "direction": "up"
     },
@@ -567268,8 +567268,8 @@
     "bump": {
       "estimate": 3.063,
       "margin": 0.063,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 15,
       "direction": "up"
     },
@@ -576819,8 +576819,8 @@
     "bump": {
       "estimate": 3.089,
       "margin": 0.089,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 11,
       "direction": "up",
       "strikes": 0
@@ -577834,8 +577834,8 @@
     "bump": {
       "estimate": 3.088,
       "margin": 0.088,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 15,
       "direction": "up"
     },
@@ -578694,8 +578694,8 @@
     "bump": {
       "estimate": 3.08,
       "margin": 0.08,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 17,
       "direction": "up"
     },
@@ -579832,8 +579832,8 @@
     "bump": {
       "estimate": 2.561,
       "margin": 0.061,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 15,
       "direction": "up"
     },
@@ -591066,8 +591066,8 @@
     "bump": {
       "estimate": 3.078,
       "margin": 0.078,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 12,
       "direction": "up"
     },
@@ -605019,8 +605019,8 @@
     "bump": {
       "estimate": 3.575,
       "margin": 0.075,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 18,
       "direction": "up"
     },
@@ -613767,8 +613767,8 @@
     "bump": {
       "estimate": 3.553,
       "margin": 0.053,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 14,
       "direction": "up"
     },
@@ -640547,8 +640547,8 @@
     "bump": {
       "estimate": 3.096,
       "margin": 0.096,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 13,
       "direction": "up"
     },
@@ -652789,8 +652789,8 @@
     "bump": {
       "estimate": 3.584,
       "margin": 0.084,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 18,
       "direction": "up"
     },
@@ -654671,8 +654671,8 @@
     "bump": {
       "estimate": 3.092,
       "margin": 0.092,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 18,
       "direction": "up"
     },
@@ -657018,8 +657018,8 @@
     "bump": {
       "estimate": 3.552,
       "margin": 0.052,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 15,
       "direction": "up"
     },
@@ -660883,8 +660883,8 @@
     "bump": {
       "estimate": 3.051,
       "margin": 0.051,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 6,
       "direction": "up"
     },
@@ -667199,8 +667199,8 @@
     "bump": {
       "estimate": 3.562,
       "margin": 0.062,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 18,
       "direction": "up"
     },
@@ -667815,8 +667815,8 @@
     "bump": {
       "estimate": 3.576,
       "margin": 0.076,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 20,
       "direction": "up"
     },
@@ -692263,8 +692263,8 @@
     "bump": {
       "estimate": 3.093,
       "margin": 0.093,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 16,
       "direction": "up"
     },
@@ -726906,8 +726906,8 @@
     "bump": {
       "estimate": 3.554,
       "margin": 0.054,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 16,
       "direction": "up"
     },
@@ -731748,8 +731748,8 @@
     "bump": {
       "estimate": 3.553,
       "margin": 0.053,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 9,
       "direction": "up"
     },
@@ -738226,8 +738226,8 @@
     "bump": {
       "estimate": 3.585,
       "margin": 0.085,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 18,
       "direction": "up"
     },
@@ -744074,8 +744074,8 @@
     "bump": {
       "estimate": 3.094,
       "margin": 0.094,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 7,
       "direction": "up",
       "strikes": 0
@@ -745643,8 +745643,8 @@
     "bump": {
       "estimate": 3.558,
       "margin": 0.058,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 31,
       "direction": "up"
     },
@@ -764146,8 +764146,8 @@
     "bump": {
       "estimate": 3.583,
       "margin": 0.083,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 6,
       "direction": "up"
     },
@@ -767516,8 +767516,8 @@
     "bump": {
       "estimate": 3.07,
       "margin": 0.07,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 18,
       "direction": "up"
     },
@@ -767951,8 +767951,8 @@
     "bump": {
       "estimate": 3.581,
       "margin": 0.081,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 22,
       "direction": "up"
     },
@@ -789401,8 +789401,8 @@
     "bump": {
       "estimate": 3.067,
       "margin": 0.067,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 14,
       "direction": "up"
     },
@@ -795778,8 +795778,8 @@
     "bump": {
       "estimate": 3.092,
       "margin": 0.092,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 12,
       "direction": "up"
     },
@@ -808124,8 +808124,8 @@
     "bump": {
       "estimate": 3.57,
       "margin": 0.07,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 21,
       "direction": "up"
     },
@@ -822427,8 +822427,8 @@
     "bump": {
       "estimate": 3.094,
       "margin": 0.094,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 19,
       "direction": "up"
     },
@@ -846266,8 +846266,8 @@
     "bump": {
       "estimate": 3.564,
       "margin": 0.064,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 12,
       "direction": "up"
     },
@@ -858589,8 +858589,8 @@
     "bump": {
       "estimate": 3.577,
       "margin": 0.077,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 22,
       "direction": "up"
     },
@@ -863366,8 +863366,8 @@
     "bump": {
       "estimate": 3.582,
       "margin": 0.082,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 17,
       "direction": "up"
     },
@@ -874746,8 +874746,8 @@
     "bump": {
       "estimate": 3.556,
       "margin": 0.056,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 8,
       "direction": "up"
     },
@@ -876951,8 +876951,8 @@
     "bump": {
       "estimate": 3.572,
       "margin": 0.072,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 15,
       "direction": "up"
     },
@@ -900226,8 +900226,8 @@
     "bump": {
       "estimate": 3.564,
       "margin": 0.064,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 12,
       "direction": "up"
     },
@@ -903700,8 +903700,8 @@
     "bump": {
       "estimate": 3.074,
       "margin": 0.074,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 12,
       "direction": "up"
     },
@@ -908831,8 +908831,8 @@
     "bump": {
       "estimate": 3.556,
       "margin": 0.056,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 15,
       "direction": "up"
     },
@@ -916820,8 +916820,8 @@
     "bump": {
       "estimate": 3.588,
       "margin": 0.088,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 17,
       "direction": "up"
     },
@@ -924500,8 +924500,8 @@
     "bump": {
       "estimate": 3.053,
       "margin": 0.053,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 50,
       "direction": "up",
       "strikes": 0
@@ -928018,8 +928018,8 @@
     "bump": {
       "estimate": 3.074,
       "margin": 0.074,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 38,
       "direction": "up"
     },
@@ -928431,8 +928431,8 @@
     "bump": {
       "estimate": 3.063,
       "margin": 0.063,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 23,
       "direction": "up"
     },
@@ -934701,8 +934701,8 @@
     "bump": {
       "estimate": 3.069,
       "margin": 0.069,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 19,
       "direction": "up"
     },
@@ -951462,8 +951462,8 @@
     "bump": {
       "estimate": 3.073,
       "margin": 0.073,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 25,
       "direction": "up"
     },
@@ -970844,8 +970844,8 @@
     "bump": {
       "estimate": 3.083,
       "margin": 0.083,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 16,
       "direction": "up"
     },
@@ -980182,8 +980182,8 @@
     "bump": {
       "estimate": 3.097,
       "margin": 0.097,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 65,
       "direction": "up"
     },
@@ -981239,8 +981239,8 @@
     "bump": {
       "estimate": 3.079,
       "margin": 0.079,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 39,
       "direction": "up"
     },
@@ -982550,8 +982550,8 @@
     "bump": {
       "estimate": 3.097,
       "margin": 0.097,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 49,
       "direction": "up"
     },
@@ -990647,8 +990647,8 @@
     "bump": {
       "estimate": 3.058,
       "margin": 0.058,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 15,
       "direction": "up"
     },
@@ -1010744,8 +1010744,8 @@
     "bump": {
       "estimate": 3.066,
       "margin": 0.066,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 26,
       "direction": "up"
     },
@@ -1011673,8 +1011673,8 @@
     "bump": {
       "estimate": 3.072,
       "margin": 0.072,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 26,
       "direction": "up"
     },
@@ -1020108,8 +1020108,8 @@
     "bump": {
       "estimate": 3.063,
       "margin": 0.063,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 61,
       "direction": "up"
     },
@@ -1025226,8 +1025226,8 @@
     "bump": {
       "estimate": 3.058,
       "margin": 0.058,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 33,
       "direction": "up"
     },
@@ -1045911,8 +1045911,8 @@
     "bump": {
       "estimate": 3.084,
       "margin": 0.084,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 21,
       "direction": "up"
     },
@@ -1052815,8 +1052815,8 @@
     "bump": {
       "estimate": 3.568,
       "margin": 0.068,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 13,
       "direction": "up"
     },
@@ -1053891,8 +1053891,8 @@
     "bump": {
       "estimate": 3.559,
       "margin": 0.059,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 48,
       "direction": "up"
     },
@@ -1054975,8 +1054975,8 @@
     "bump": {
       "estimate": 3.587,
       "margin": 0.087,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 22,
       "direction": "up"
     },
@@ -1057302,8 +1057302,8 @@
     "bump": {
       "estimate": 3.599,
       "margin": 0.099,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 31,
       "direction": "up"
     },
@@ -1061347,8 +1061347,8 @@
     "bump": {
       "estimate": 3.059,
       "margin": 0.059,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 15,
       "direction": "up"
     },
@@ -1072011,8 +1072011,8 @@
     "bump": {
       "estimate": 3.577,
       "margin": 0.077,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 52,
       "direction": "up"
     },
@@ -1088115,8 +1088115,8 @@
     "bump": {
       "estimate": 3.553,
       "margin": 0.053,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 8,
       "direction": "up"
     },
@@ -1088272,8 +1088272,8 @@
     "bump": {
       "estimate": 3.577,
       "margin": 0.077,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 34,
       "direction": "up"
     },
@@ -1091452,8 +1091452,8 @@
     "bump": {
       "estimate": 3.584,
       "margin": 0.084,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 38,
       "direction": "up"
     },
@@ -1094816,8 +1094816,8 @@
     "bump": {
       "estimate": 3.56,
       "margin": 0.06,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 58,
       "direction": "up",
       "strikes": 14
@@ -1103232,8 +1103232,8 @@
     "bump": {
       "estimate": 3.572,
       "margin": 0.072,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 45,
       "direction": "up"
     },
@@ -1116434,8 +1116434,8 @@
     "bump": {
       "estimate": 3.593,
       "margin": 0.093,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 35,
       "direction": "up"
     },
@@ -1120439,8 +1120439,8 @@
     "bump": {
       "estimate": 3.577,
       "margin": 0.077,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 30,
       "direction": "up"
     },
@@ -1121467,8 +1121467,8 @@
     "bump": {
       "estimate": 3.571,
       "margin": 0.071,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 11,
       "direction": "up"
     },
@@ -1124533,8 +1124533,8 @@
     "bump": {
       "estimate": 3.076,
       "margin": 0.076,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 17,
       "direction": "up"
     },
@@ -1137524,8 +1137524,8 @@
     "bump": {
       "estimate": 3.559,
       "margin": 0.059,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 30,
       "direction": "up"
     },
@@ -1143413,8 +1143413,8 @@
     "bump": {
       "estimate": 3.558,
       "margin": 0.058,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 27,
       "direction": "up"
     },
@@ -1148469,8 +1148469,8 @@
     "bump": {
       "estimate": 3.565,
       "margin": 0.065,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 34,
       "direction": "up"
     },
@@ -1149221,8 +1149221,8 @@
     "bump": {
       "estimate": 3.591,
       "margin": 0.091,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 20,
       "direction": "up"
     },
@@ -1154757,8 +1154757,8 @@
     "bump": {
       "estimate": 3.584,
       "margin": 0.084,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 22,
       "direction": "up"
     },
@@ -1164483,8 +1164483,8 @@
     "bump": {
       "estimate": 3.562,
       "margin": 0.062,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 23,
       "direction": "up"
     },
@@ -1169703,8 +1169703,8 @@
     "bump": {
       "estimate": 3.052,
       "margin": 0.052,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 33,
       "direction": "up"
     },
@@ -1176273,8 +1176273,8 @@
     "bump": {
       "estimate": 3.088,
       "margin": 0.088,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 8,
       "direction": "up"
     },
@@ -1180549,8 +1180549,8 @@
     "bump": {
       "estimate": 3.052,
       "margin": 0.052,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 33,
       "direction": "up"
     },
@@ -1212579,8 +1212579,8 @@
     "bump": {
       "estimate": 2.598,
       "margin": 0.098,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 22,
       "direction": "up"
     },
@@ -1222970,8 +1222970,8 @@
     "bump": {
       "estimate": 3.589,
       "margin": 0.089,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 26,
       "direction": "up"
     },
@@ -1229371,8 +1229371,8 @@
     "bump": {
       "estimate": 3.065,
       "margin": 0.065,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 19,
       "direction": "up"
     },
@@ -1231307,8 +1231307,8 @@
     "bump": {
       "estimate": 3.574,
       "margin": 0.074,
-      "call": "up",
-      "label": "Likely up",
+      "call": "lean_up",
+      "label": "Leaning up",
       "matches": 21,
       "direction": "up"
     },
