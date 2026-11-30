@@ -36,6 +36,7 @@ def main():
     todo = [tid for tid, t in d["teams"].items()
             if t.get("kind") == "league" and t.get("url")
             and ("captain" not in t or (not t["captain"] and "t=0" in t["url"]))
+            and "|HOLDING" not in tid
             and (not a.district or tid.startswith(a.district.upper() + "|"))
             and a.league.upper() in t.get("league", "").upper()]
     print(f"{a.year}: {len(todo)} teams to read", flush=True)
