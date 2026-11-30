@@ -94,6 +94,9 @@ def _person_level(person: dict) -> Optional[float]:
     return None
 
 
+TRI_LEVEL_MAX_UP = 0.5   # Tri-Level: play at your level or one level up
+
+
 def fix_tri_level_lines(crawl: dict) -> int:
     """Fix Tri-Level scorecards whose line levels are mislabeled (Shirin,
     2026-11-30). TennisLink sometimes prints the levels in the wrong order,
@@ -101,7 +104,10 @@ def fix_tri_level_lines(crawl: dict) -> int:
     '3.5' when three 4.5 players did. Nobody may play below their own level,
     so each line's level must be at least its highest-rated player's. When the
     printed levels break that rule and a reordering of the same levels fits,
-    use the reordering closest to the printed one. Changes ``crawl`` in place;
+    use the reordering closest to the printed one. Players may also play at
+    most one level up (TRI_LEVEL_MAX_UP, Shirin 2026-11-30), so a line is at
+    most half a point above its lowest-rated player; when no reordering meets
+    both rules, only the first one is used. Changes ``crawl`` in place;
     returns how many lines changed."""
     from itertools import permutations
     people = crawl.get("people", {})
@@ -127,15 +133,21 @@ def fix_tri_level_lines(crawl: dict) -> int:
         if len(set(printed)) < 2:
             continue
         need = [max(on_line.get((mid, l.get("line")), [0.0])) for l in lines]
-        if all(p >= n for p, n in zip(printed, need)):
+        cap = [min(on_line.get((mid, l.get("line")), [9.0])) + TRI_LEVEL_MAX_UP for l in lines]
+        fits_low = lambda lv: all(p >= n for p, n in zip(lv, need))
+        fits_both = lambda lv: fits_low(lv) and all(p <= c for p, c in zip(lv, cap))
+        if fits_both(printed):
             continue
         best = None
-        for perm in set(permutations(printed)):
-            if all(p >= n for p, n in zip(perm, need)):
-                moves = sum(a != b for a, b in zip(perm, printed))
-                if best is None or moves < best[0]:
-                    best = (moves, perm)
-        if best is None:
+        for rule in (fits_both, fits_low):
+            for perm in set(permutations(printed)):
+                if rule(perm):
+                    moves = sum(a != b for a, b in zip(perm, printed))
+                    if best is None or moves < best[0]:
+                        best = (moves, perm)
+            if best is not None:
+                break
+        if best is None or list(best[1]) == printed:
             continue
         for l, lv in zip(lines, best[1]):
             if float(l["level"]) != lv:

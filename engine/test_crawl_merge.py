@@ -65,3 +65,17 @@ def test_tri_level_lines_relabeled_when_players_are_above_the_printed_level():
     assert [l["level"] for l in lines] == ["3.5", "4.0", "4.5"]
     assert lines[0]["printed_level"] == "4.5"
     assert fix_tri_level_lines(crawl) == 0        # already consistent: left alone
+
+
+def test_tri_level_lines_respect_one_level_up_at_most():
+    from engine.crawl_events import fix_tri_level_lines
+    # Printed order breaks no "play down" rule, but has two 3.5s on the 4.5 line.
+    lines = [{"line": "#1 Doubles", "level": "4.5"}, {"line": "#2 Doubles", "level": "4.0"},
+             {"line": "#3 Doubles", "level": "3.5"}]
+    people = {}
+    for i, (line, lv) in enumerate([("#1 Doubles", "3.5 C")] * 2 + [("#1 Doubles", "3.0 C")] * 2
+                                   + [("#2 Doubles", "4.0 C")] * 4 + [("#3 Doubles", "4.0 C")] * 4):
+        people[str(i)] = {"name": f"p{i}", "level": lv, "matches": [["M", line, "home"]]}
+    crawl = {"matches": {"M": {"lines": lines}}, "people": people}
+    fix_tri_level_lines(crawl)
+    assert [l["level"] for l in lines] == ["3.5", "4.0", "4.5"]
