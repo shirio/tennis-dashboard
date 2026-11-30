@@ -278,8 +278,8 @@
       return hit ? { label: DIVN[dv], href: leagueUrl(D.year, D.season, hit), on: dv === L.div } : null;
     }).filter(Boolean);
     return '<nav class="chips" aria-label="Filters">' + pill(String(D.year), true, yItems) + pill(D.stateName, true, stateItems(IX)) +
-      pill(cap(D.season), true, sItems) + (tags.length > 1 || L.tag !== '18+' ? pill(L.tag, true, tItems) : '') +
-      pill(L.level, true, lvls) + pill(DIVN[L.div], true, dItems) + (extra || '') + '</nav>';
+      pill(cap(D.season), true, sItems) + pill(DIVN[L.div], true, dItems) + (tags.length > 1 || L.tag !== '18+' ? pill(L.tag, true, tItems) : '') +
+      pill(L.level, true, lvls) + (extra || '') + '</nav>';
   }
   function stateItems(IX) {
     var sts = (window.TM_STATES || [[IX.state, IX.name]]);
@@ -563,8 +563,8 @@
     }
     function obj(k, v) { var o = {}; o[k] = v; return o; }
     return '<nav class="chips">' + pill(y, true, ys) + pill(f.season ? cap(f.season) : 'Season', !!f.season, items('season', SEAS.filter(function (s) { return Y[s]; }), cap)) +
-      pill(f.tag || 'League', !!f.tag, items('tag', tags)) + pill(f.level || 'Level', !!f.level, items('level', lvls)) +
-      pill(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', ['W', 'M', 'X'].filter(function (d) { return SEAS.some(function (s) { return Object.keys(Y[s] || {}).some(function (k) { return Y[s][k].div === d; }); }); }), function (d) { return DIVN[d]; })) + '</nav>';
+      pill(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', ['W', 'M', 'X'].filter(function (d) { return SEAS.some(function (s) { return Object.keys(Y[s] || {}).some(function (k) { return Y[s][k].div === d; }); }); }), function (d) { return DIVN[d]; })) +
+      pill(f.tag || 'League', !!f.tag, items('tag', tags)) + pill(f.level || 'Level', !!f.level, items('level', lvls)) + '</nav>';
   }
   function filtersFromQuery() { var f = {}; ['season', 'tag', 'level', 'div'].forEach(function (k) { if (Q.get(k)) f[k] = Q.get(k); }); return f; }
 
