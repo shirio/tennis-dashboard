@@ -74,3 +74,13 @@ with only that file's match refs. Interstate matches and people sit in more than
 one file under the same id, so readers load every file for the year and merge by
 id, taking the union of a person's match refs. Team ids drop the district's
 area ("TEXAS - HOUSTON|…" becomes "TEXAS|…").
+
+## Team captains (2026-11-30)
+
+Each league team record (in data/crawl/<year>/<code>.json, `teams`) may carry
+`captain`, `co_captain`, `facility`, `facility_address` and `league_dates`,
+read from the team page header. Email addresses are not kept. The crawler
+reads these on every team page it opens. scrapers/tl_team_captains.py
+backfills teams that were saved earlier (one page load per team) and repairs
+teams whose saved url was a player page (t=0). Done so far: all 190 NV 2026
+fall teams. 187 have a captain; the 3 without one are holding teams.

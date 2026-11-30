@@ -196,6 +196,28 @@ def player_team_rows(page) -> list[dict]:
 # Step B: team page
 # ---------------------------------------------------------------------------
 
+# Team page header: Captain | Co-Captain | Facility | League Date (no emails kept)
+_TEAM_HEAD = r"""() => {
+  const h = [...document.querySelectorAll('td.subhead')].find(td => td.innerText.trim() === 'Captain');
+  if (!h) return null;
+  const row = h.closest('tr').nextElementSibling;
+  if (!row) return null;
+  const cell = i => { const td = row.children[i]; if (!td) return '';
+    return [...td.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue.trim()).filter(Boolean); };
+  const cap = cell(0), co = cell(1), fac = cell(2), dates = cell(3);
+  return {captain: cap[0] || '', co_captain: co[0] || '',
+          facility: fac[0] || '', facility_address: fac[1] || '', league_dates: dates[0] || ''};
+}"""
+
+
+def parse_team_head(page) -> dict:
+    """{captain, co_captain, facility, facility_address, league_dates} from a team page."""
+    try:
+        return page.evaluate(_TEAM_HEAD) or {}
+    except Exception:
+        return {}
+
+
 def parse_team_page(page) -> dict:
     txt = page.inner_text("body")
     hdr = re.search(r"Section\tDistrict/Area\tLeague\tFlight/SubFlight\n([^\n]*)", txt)
@@ -216,6 +238,7 @@ def parse_team_page(page) -> dict:
         "url": (SS_URL.rsplit("/", 1)[0] + "/" + share.get_attribute("href")) if share else "",
         "roster": _extract_roster(page),
         "match_ids": ids, "champs": champs,
+        "head": parse_team_head(page),
     }
 
 
@@ -229,6 +252,7 @@ def crawl_team(page, d, tid, row) -> None:
             "flight": info["flight"] or row["flight"], "kind": "league",
             "roster": info["roster"], "url": info["url"], "match_ids": info["match_ids"],
             "champs": [{"name": c["name"], "date": c["date"]} for c in info["champs"]]}
+    team.update({k: v for k, v in info["head"].items() if v})
     d["teams"][tid] = team
     for r in info["roster"]:
         add_player(d, r["name"], team["district"], tid, r.get("ntrp"))
