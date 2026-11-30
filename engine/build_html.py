@@ -51,6 +51,9 @@ def _get_state_config(state_code: str) -> dict:
 # Helpers
 # ---------------------------------------------------------------------------
 
+from engine.shiq_display import display_players, from_display
+
+
 def _load(path: Path, default):
     if path.exists():
         return json.loads(path.read_text())
@@ -3265,7 +3268,7 @@ def _build_matchup_page(ntrp: str, standings: dict, players: list[dict],
                         desc = _score_desc_short(score)
                         exp_prob: Optional[float] = None
                         if pit is not None and opp_pit is not None:
-                            exp_prob = _win_prob_gap(pit - opp_pit)
+                            exp_prob = _win_prob_gap(from_display(pit) - from_display(opp_pit))
 
                         if norm not in singles_by_player:
                             team = _team_by_name.get(norm) or side_team
@@ -3715,7 +3718,7 @@ def _build_matchup_page(ntrp: str, standings: dict, players: list[dict],
 
 def build_dashboards(states: list[str] | None = None) -> dict:
     """Build dashboards for the specified states (or all states in regions.json)."""
-    players = _load(PLAYERS_JSON, [])
+    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     regions = _load_regions()
     results = {}
 
@@ -3764,7 +3767,7 @@ def build_dashboards(states: list[str] | None = None) -> dict:
 
 def build_dashboards_legacy() -> dict:
     """Legacy single-state builder for backward compat. Generates women_30/35.html."""
-    players = _load(PLAYERS_JSON, [])
+    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     results = {}
     s30 = _load(STANDINGS_30, {"ntrp": "3.0", "year": 2026, "subflights": []})
     s35 = _load(STANDINGS_35, {"ntrp": "3.5", "year": 2026, "subflights": []})
@@ -3891,7 +3894,7 @@ def build_sectionals_page() -> str | None:
         print("  [sectionals] No qualified teams found, skipping")
         return None
 
-    players = _load(PLAYERS_JSON, [])
+    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     regions = _load_regions()
 
     # Build set of qualified team names (lowered) by state

@@ -59,6 +59,9 @@ def _esc(s) -> str:
     return _html.escape(str(s if s is not None else ""), quote=True)
 
 
+from engine.shiq_display import display_crawl_people, display_players
+
+
 def _load(path: Path, default):
     return json.loads(path.read_text()) if path.exists() else default
 
@@ -1606,7 +1609,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             pid_page[cpid] = p["id"]
         elif histories.get(_nkey(p["name"])):
             pages[p["id"]] = {"p": p, "hist": histories[_nkey(p["name"])], "pit": pit}
-    shiq = _load(DATA_DIR / "shiq_crawl_people.json", {})
+    shiq = display_crawl_people(_load(DATA_DIR / "shiq_crawl_people.json", {}))
     # Every crawled person gets a page (all supported states, plus the
     # out-of-state teams they met). The site is served from Cloudflare R2, which
     # has no size or file-count cap. Without ALL_STATES only Nevada's crawl
@@ -1636,7 +1639,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
 
 
 def build_directory() -> dict:
-    players = _load(PLAYERS_JSON, [])
+    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     db = [p for p in players if p.get("state") == STATE and p.get("id")]
 
     s30 = _load(DATA_DIR / f"standings_{STATE.lower()}_30.json", {"subflights": []})
@@ -1647,7 +1650,7 @@ def build_directory() -> dict:
     pages, pid_page = _plan_pages(players, db, histories, pit)
     with_hist = {k: v["p"] for k, v in pages.items()}
     person_by_url = {}
-    crawl_shiq = _load(DATA_DIR / "shiq_crawl_people.json", {})
+    crawl_shiq = display_crawl_people(_load(DATA_DIR / "shiq_crawl_people.json", {}))
     for cpid, person in (_CRAWL.get("people") or {}).items():
         if person.get("history_url") and cpid in pid_page:
             person_by_url.setdefault(person["history_url"], cpid)

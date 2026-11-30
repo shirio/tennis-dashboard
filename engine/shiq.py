@@ -206,6 +206,34 @@ def _write_crawl_people(res) -> int:
     return len(out)
 
 
+def _c_level(ntrp: Optional[str]) -> Optional[float]:
+    parts = (ntrp or "").split()
+    if len(parts) == 2 and parts[1] == "C":
+        try:
+            return float(parts[0])
+        except ValueError:
+            return None
+    return None
+
+
+def _fit_display_map(pbn: dict, res) -> None:
+    """Fit and save the shIQ display map (engine/shiq_display.py) on Nevada
+    players with a computer rating."""
+    from engine import shiq_display as D
+    pairs = []
+    for k, p in pbn.items():
+        lv = _c_level(p.get("ntrp_rating"))
+        if lv and (p.get("state") or "NV").upper() == "NV" and k in res.matches:
+            pairs.append((res.rating[k], lv))
+    for k, person in getattr(res, "crawl_people", {}).items():
+        lv = _c_level(person.get("level"))
+        if lv and person.get("area") == "NEVADA" and k in res.matches:
+            pairs.append((res.rating[k], lv))
+    m = D.fit(pairs)
+    D.save(m)
+    print(f"  [shiq display] map fit on {m['players']} NV C-rated players {m['levels']}")
+
+
 def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
     own = players is None
     if own:
@@ -255,6 +283,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
     if own and save:
         R._save(R.PLAYERS_JSON, players)
         n_crawl = _write_crawl_people(res)
+        _fit_display_map(pbn, res)
     print(f"  [shiq v9] {n} players rated from {len(res.pre_match)} court lines"
           f" (+{n_crawl} crawled players not in players.json)")
     return {"players": n, "lines": len(res.pre_match)}
