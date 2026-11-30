@@ -53,6 +53,11 @@ LEVEL_WIDTH = 0.50
 # Category thresholds on (year-end estimate - level top) / floor distance.
 LOWEST_LEVEL = 2.5        # adult leagues bottom out here
 CLEAR_MARGIN = 0.05      # this far past the line = "likely"
+# Holds just under the up line, with the share that went up in the 2024+2025
+# NV backtest (Shirin 2026-11-30: "Holds, 45% chance to bump up"). Leaning up
+# ("maybe") is only for scores over the line.
+UP_CHANCE_BANDS = ((0.04, 45), (0.10, 25))   # (under the line by less than, % up)
+UP_CHANCE_HIGH_MAX = 0.06                    # 4.0+: no chance shown past this
 UP_CLEAR_MARGIN = 0.10   # "Likely up" needs this much: 2024+2025 NV, est >= +0.10 went up 97%,
                           # +0.05..+0.10 only 74% (Shirin, 2026-11-30)
 LEAN_DOWN_ZONE = 0.10    # this close above the down line = "Leaning down". Down calls are
@@ -372,8 +377,7 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
     else:
         # Inside the level: distance to the nearer edge, signed toward it.
         margin = est - top if (top - est) < (est - floor) else est - floor
-        call = ("lean_up" if est > top - CLEAR_MARGIN / 2 else
-                "lean_down" if est <= floor + LEAN_DOWN_ZONE else "hold")
+        call = "lean_down" if est <= floor + LEAN_DOWN_ZONE else "hold"
     # Without signals (older callers): the play-up tiebreak. With signals the
     # play-up share is the U sign, already in the score.
     tiebreak = (signals is None and not high and floor < est <= top
@@ -407,6 +411,13 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
     if tiebreak:
         out["label"] = "Leaning up (plays up)"
         out["play_up"] = round(play_up, 2)
+    under = top - est
+    if call == "hold" and out["direction"] == "hold" and 0 <= under and not (high and under >= UP_CHANCE_HIGH_MAX):
+        for width, pct in UP_CHANCE_BANDS:
+            if under < width:
+                out["up_chance"] = pct
+                out["label"] = f"Holds, {pct}% chance to bump up"
+                break
     if signals is not None:
         out["signals"] = "".join(x for x in "WUPS" if signals.get(x))
     # Past the top of the NEXT level too: a two-level move (e.g. 3.5 -> 4.5).

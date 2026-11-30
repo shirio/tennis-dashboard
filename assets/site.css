@@ -216,11 +216,12 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .season h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
 .dcard { border-radius: 14px; background: linear-gradient(180deg, #EEF0E8 0%, #E7EADF 100%); padding: 12px 16px; margin-bottom: 12px; }
 .dcard .dh { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink2); margin-bottom: 6px; }
-.lrow { display: grid; grid-template-columns: 14px max-content max-content minmax(24px,1fr); column-gap: 8px; align-items: center; padding: 4px 0; }
+.lrow { display: grid; grid-template-columns: 14px 78px minmax(0,1fr) max-content; column-gap: 8px; align-items: center; padding: 4px 0; }
 .lrow .tg { font-weight: 600; font-size: 15px; cursor: pointer; }
 .lrow .tri { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
 .lrow .cnt { color: var(--muted); font-size: 13px; justify-self: end; }
-.lrow .lvs { display: flex; gap: 0; flex-wrap: nowrap; }
+.lrow .lvs { display: flex; gap: 0; flex-wrap: wrap; min-width: 0; row-gap: 4px; }
+.lrow .lvs .lvs { flex-wrap: nowrap; }
 .lwin[hidden] { display: none; }
 .lrow .lvs a.lv { border-radius: 0; }
 .lrow .lvs a.lv:first-child { border-radius: 6px 0 0 6px; } .lrow .lvs a.lv:last-child { border-radius: 0 6px 6px 0; }
@@ -360,9 +361,5 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .season.coll .sz-chev { display: inline-flex; transition: transform .15s; }
   .season.coll.open .sz-chev { transform: rotate(90deg); }
   .season.coll:not(.open) > .dcard { display: none; }
-}
-@media (max-width: 760px) {
-  .lrow { column-gap: 8px; }
-  .lrow .lvs a.lv { padding-left: 4px; padding-right: 4px; }
 }
 @media (max-width: 760px) { .dcard { padding-left: 12px; padding-right: 12px; } .seasons .card, .seasons { min-width: 0; } }
