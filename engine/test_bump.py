@@ -234,21 +234,34 @@ def test_likely_up_needs_a_tenth_past_the_line():
     assert year_end_call(3.11, 10, 3.0, "C")["call"] == "up"
 
 
-def test_up_signals_promote_cusp_calls_below_4_0():
+def test_up_signs_move_the_bump_score_below_4_0():
     from engine.bump import year_end_call
-    two = {"W": True, "U": False, "P": False, "S": True}
+    none, two = {}, {"W": True, "U": False, "P": False, "S": True}
     four = {"W": True, "U": True, "P": True, "S": True}
-    assert year_end_call(3.03, 10, 3.0, "C", signals=two)["call"] == "up"
-    assert year_end_call(3.03, 10, 3.0, "C", signals={})["call"] == "lean_up"
-    under = year_end_call(2.95, 10, 3.0, "C", signals=four)
+    c = year_end_call(3.03, 10, 3.0, "C", signals=two)        # 3.03 + 0.10 - 0.06
+    assert c["estimate"] == 3.07 and c["raw_estimate"] == 3.03
+    assert c["call"] == "lean_up" and c["direction"] == "up"
+    assert year_end_call(3.03, 10, 3.0, "C", signals=none)["direction"] == "hold"   # 2.97
+    assert year_end_call(3.10, 10, 3.0, "C", signals=four)["call"] == "up"          # 3.24
+    under = year_end_call(2.95, 10, 3.0, "C", signals=four)                          # 3.09
     assert under["call"] == "lean_up" and under["direction"] == "up"
-    assert year_end_call(2.95, 10, 3.0, "C", signals=two)["direction"] == "hold"
+    assert year_end_call(2.95, 10, 3.0, "C", signals=two)["direction"] == "hold"    # 2.99
+
+
+def test_bump_score_leaves_the_down_side_alone():
+    from engine.bump import year_end_call
+    four = {"W": True, "U": True, "P": True, "S": True}
+    for est in (2.55, 2.60, 2.70):
+        c = year_end_call(est, 10, 3.0, "C", signals=four)
+        assert c["estimate"] == est and c["call"] == year_end_call(est, 10, 3.0, "C")["call"]
 
 
 def test_4_0_ignores_signals_and_never_leans_up_under_the_line():
     from engine.bump import year_end_call
     four = {"W": True, "U": True, "P": True, "S": True}
-    assert year_end_call(4.03, 10, 4.0, "C", signals=four)["call"] == "lean_up"
+    assert year_end_call(4.03, 10, 4.0, "C", signals=four)["direction"] == "hold"   # 3.97
+    c = year_end_call(4.10, 10, 4.0, "C", signals=four)                               # 4.04
+    assert c["call"] == "lean_up" and c["direction"] == "up"
     c = year_end_call(3.99, 10, 4.0, "C", signals=four, play_up=1.0)
     assert c["call"] == "hold" and c["direction"] == "hold"
 
