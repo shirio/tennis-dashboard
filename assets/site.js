@@ -579,7 +579,7 @@
     }).join('');
     main().innerHTML = '<div class="hero"><div class="hero-s tm-search-box"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#C4622D" stroke-width="2.2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#C4622D" stroke-width="2.2"/></svg>' +
       '<input id="hero-q" placeholder="Search players, teams, leagues" autocomplete="off" aria-label="Search"><div class="tm-sugg" hidden></div></div></div>' +
-      '<section class="sec row" style="align-items:flex-start"><div class="fol" id="fol" style="flex:1 1 600px">' + (fol.length ? '<span class="loading">Loading…</span>' : '') + '</div>' +
+      '<section class="sec row" style="align-items:flex-start">' + (fol.length ? '<div class="fol" id="fol" style="flex:1 1 600px"><span class="loading">Loading…</span></div>' : '') +
       (watch ? '<div class="card watch"><div class="ct">EoY Bump watch</div><div class="g">' + watch + '</div></div>' : '') + '</section>' +
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'index.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
     wireSearch(document.querySelector('.hero-s'), IX);
@@ -594,7 +594,7 @@
     seasons.forEach(function (s) { needs[ST + '/' + y + '-' + s] = 1; });
     Promise.all(Object.keys(needs).map(load)).then(function () {
       var html = fol.map(function (f) { return f.type === 'team' ? teamCard(f) : playerCard(f, y, seasons); }).join('');
-      document.getElementById('fol').innerHTML = html;
+      var fe = document.getElementById('fol'); if (fe) fe.innerHTML = html;
     });
   }
   function cardLink(href) { return ' data-href="' + esc(href) + '"'; }

@@ -363,3 +363,4 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .season.coll:not(.open) > .dcard { display: none; }
 }
 @media (max-width: 760px) { .dcard { padding-left: 12px; padding-right: 12px; } .seasons .card, .seasons { min-width: 0; } }
+@media (max-width: 760px) { .watch { flex: 1 1 100%; } .hero + .sec { padding-top: 0; } }
