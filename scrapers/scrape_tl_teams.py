@@ -407,9 +407,10 @@ _FIX_LINE_LABELS = r"""() => {
     if (skip) { n.nodeValue = ''; skip = false; continue; }
     let m = t.match(/^(\d+)\s+(?:Female|Male|Women'?s|Men'?s|Mixed)?\s*(Singles|Doubles)$/i);
     let lvl = null;
-    if (!m) {   // Tri-Level / combo: "4.0 Doubles #1"
-      const k = t.match(/^(\d\.\d)\s+(Singles|Doubles)\s*#\s*(\d+)$/i);
-      if (k) { m = [t, k[3], k[2]]; lvl = k[1]; }
+    if (!m) {   // Tri-Level / combo: "4.0 Doubles #1"; some label lines by
+                // handicap instead ("0.0 Doubles #1", "-0.5 Doubles #2"), which is no level
+      const k = t.match(/^(-?\d\.\d)\s+(Singles|Doubles)\s*#\s*(\d+)$/i);
+      if (k) { m = [t, k[3], k[2]]; lvl = parseFloat(k[1]) >= 1 ? k[1] : null; }
     }
     if (!m) {   // Tri-Level championship scorecards: "4.0 1 Doubles"
       const c = t.match(/^(\d\.\d)\s+(\d+)\s+(Singles|Doubles)$/i);
@@ -422,8 +423,8 @@ _FIX_LINE_LABELS = r"""() => {
 
 
 _NOT_A_NAME = re.compile(r"tie[- ]?break|scoring format|^\s*(rd|nd|st|th)\b|pro set|match tb"
-                         r"|^note\b|^timed match|^tie$|^\(dq\)|^\*\s*-|awarded to|disqualified|^dbl\.? default", re.I)
-_DQ_SUFFIX = re.compile(r"\s*-\s*\(DQ\)\*?\s*$", re.I)
+                         r"|^note\b|^timed match|^tie$|^\(dq\)|^\*\s*-|awarded to|disqualified|^\(sp\)|was suspended|^dbl\.? default", re.I)
+_DQ_SUFFIX = re.compile(r"\s*-\s*\((DQ|SP)\)\*?\s*$", re.I)  # disqualified / suspended
 
 
 def _names(s: str) -> list[str]:
