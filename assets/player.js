@@ -1,97 +1,135 @@
-// Renamed teams: tap shows the full TennisLink name (hover does on desktop)
-document.addEventListener('click', function(e) {
-  var t = e.target.closest && e.target.closest('.rn');
-  document.querySelectorAll('.rn.open').forEach(function(x) { if (x !== t) x.classList.remove('open'); });
-  if (t) t.classList.toggle('open');
-});
-document.querySelectorAll('.yr').forEach(function(b) {
-  b.onclick = function() {
-    var y = b.dataset.y;
-    document.querySelectorAll('.yr').forEach(function(x) { x.classList.toggle('on', x === b); });
-    document.querySelectorAll('.strip').forEach(function(s) { s.hidden = s.dataset.y !== y; });
-    document.querySelectorAll('.hist tbody tr').forEach(function(tr) {
-      tr.hidden = y !== 'all' && tr.dataset.y !== y; });
-    runs();
-    document.getElementById('cnt').textContent = COUNTS[y] || '';
-  };
-});
-// Consecutive visible postseason rows form one block: mark each run's first and last row
-function runs() {
-  var vis = [].filter.call(document.querySelectorAll('.hist tbody tr'), function(tr) { return !tr.hidden; });
-  vis.forEach(function(tr, i) {
-    var p = tr.classList.contains('post');
-    tr.classList.toggle('po-top', p && !(vis[i - 1] && vis[i - 1].classList.contains('post')));
-    tr.classList.toggle('po-bot', p && !(vis[i + 1] && vis[i + 1].classList.contains('post')));
-  });
-}
-runs();
-// Phone drops the year from dates in the current year.
-(function() { var cy = String(new Date().getFullYear());
-  document.querySelectorAll('.hist tbody tr').forEach(function(tr) { if (tr.dataset.y === cy) tr.classList.add('cy'); }); })();
-(function() {
-  var ALL = ['sq','date','div','lg','team','line','score','partner','opp','oppteam'];
-  var DEF = {sq:1, date:1, div:1, line:1, score:1, partner:1, opp:1};
-  var KEY = 'nvPlayerCols4';  // bumped when the defaults changed
-  var tbl = document.querySelector('table.hist'), btn = document.getElementById('colbtn'),
-      menu = document.getElementById('colmenu'), on;
-  try { on = JSON.parse(localStorage.getItem(KEY)); } catch (e) { on = null; }
-  if (!on || typeof on !== 'object') on = Object.assign({}, DEF);
-  function apply() {
-    ALL.forEach(function(k) { tbl.classList.toggle('h-' + k, !on[k]); });
-    ends();
-    menu.querySelectorAll('input').forEach(function(i) { i.checked = !!on[i.dataset.c]; });
-  }
-  // first / last column actually showing (desktop shows them all), for the
-  // rounded ends of washed rows
-  function ends() {
-    ALL.forEach(function(k) { tbl.classList.remove('fc-' + k, 'lc-' + k); });
-    var vis = ALL.filter(function(k) { var th = tbl.querySelector('th.c-' + k);
-      return th && getComputedStyle(th).display !== 'none'; });
-    if (vis.length) tbl.classList.add('fc-' + vis[0], 'lc-' + vis[vis.length - 1]);
-  }
-  window.addEventListener('resize', ends);
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) {} }
-  function setOpen(v) { menu.hidden = !v; btn.setAttribute('aria-expanded', v); btn.textContent = v ? 'Columns ▴' : 'Columns ▾'; }
-  btn.onclick = function(e) { e.stopPropagation(); setOpen(menu.hidden); };
-  menu.addEventListener('change', function(e) { var c = e.target.dataset.c; if (!c) return;
-    on[c] = e.target.checked ? 1 : 0; apply(); save(); });
-  document.getElementById('colreset').onclick = function() { on = Object.assign({}, DEF); apply();
-    try { localStorage.removeItem(KEY); } catch (e) {} };
-  document.addEventListener('click', function(e) { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); });
-  apply();
-})();
-// Back / Forward buttons (the Claude preview has no browser buttons). The
-// "Nevada players" link goes back in history when the directory is the page you
-// came from, so its search, sort and scroll are just as you left them.
-(function() {
-  var back = document.getElementById('navback'), fwd = document.getElementById('navfwd'),
-      dir = document.getElementById('dirlink');
-  if (!back) return;
-  if (history.length > 1) back.hidden = false;
-  back.onclick = function() { history.back(); };
-  fwd.onclick = function() { history.forward(); };
-  dir.addEventListener('click', function(e) {
-    var ref = document.referrer || '';
-    if (/nv_directory\.html|\/index\.html$|\/$/.test(ref.split('?')[0]) && ref.indexOf('/players/') === -1 && history.length > 1) {
-      e.preventDefault(); history.back();
+// Player page: filter pills (each option shows its record), Columns menu,
+// match count, playoff-run corners. Rows carry data-y / lv / lg / ln / pt / w.
+(function () {
+  var TM = window.TM, esc = TM.esc;
+  var tbody = document.querySelector('table.pm tbody');
+  if (!tbody) return;
+  var rows = Array.prototype.slice.call(tbody.rows);
+  var F = { y: '', lv: '', lg: '', ln: '', pt: '' };
+  var CHEV = function (c) { return '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="' + c + '" stroke-width="1.5" fill="none"/></svg>'; };
+
+  // partner labels from the rows themselves
+  var ptName = { S: 'Singles' };
+  rows.forEach(function (r) {
+    var k = r.dataset.pt;
+    if (k && !ptName[k]) {
+      var a = r.querySelectorAll('.c-pt .pn .fn');
+      ptName[k] = Array.prototype.map.call(a, function (x) { return x.textContent; }).join(' / ') || k;
     }
   });
-})();
-// Sticky column titles: the table sits in a sideways-scroll box, which stops CSS sticky
-// from following the page, so slide the header cells down as the page scrolls.
-(function() {
-  var t = document.querySelector('table#tbl, table.hist'); if (!t) return;
-  function stick() {
-    var th = t.tHead; if (!th) return;
-    // The count + Columns bar above the table is CSS-sticky; titles stick just under it.
-    var cb = document.querySelector('.colbar'), top = cb ? cb.offsetHeight : 0;
-    var r = t.getBoundingClientRect(), h = th.offsetHeight;
-    var off = Math.max(0, Math.min(top - r.top, r.height - h * 2));
-    var v = off ? 'translateY(' + off + 'px)' : '';
-    t.classList.toggle('stuck', off > 0);
-    th.querySelectorAll('th').forEach(function(c) { c.style.transform = v; });
+
+  function lineMatch(r, v) {
+    if (!v) return true;
+    if (v === 'S' || v === 'D') return r.dataset.ln.charAt(0) === v;
+    return r.dataset.ln === v;
   }
-  window.addEventListener('scroll', stick, { passive: true });
-  window.addEventListener('resize', stick);
-  stick();
+  function pass(r, skip) {
+    for (var k in F) {
+      if (k === skip || !F[k]) continue;
+      if (k === 'ln') { if (!lineMatch(r, F.ln)) return false; }
+      else if (k === 'lg') { if (r.dataset.lg.split(' ')[0] !== F.lg) return false; }
+      else if (r.dataset[k] !== F[k]) return false;
+    }
+    return true;
+  }
+  function rec(list) {
+    var w = 0, l = 0;
+    list.forEach(function (r) { if (r.dataset.w === '1') w++; else if (r.dataset.w === '0') l++; });
+    return w + '–' + l;
+  }
+  function opts(key) {
+    var base = rows.filter(function (r) { return pass(r, key); });
+    var seen = {}, out = [];
+    base.forEach(function (r) {
+      var v = key === 'lg' ? r.dataset.lg.split(' ')[0] : r.dataset[key];
+      if (v && !seen[v]) { seen[v] = 1; out.push(v); }
+    });
+    if (key === 'lv') out.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
+    if (key === 'y') out.sort().reverse();
+    var items = out.map(function (v) {
+      return { v: v, label: key === 'lv' ? TM.lvChip(v, document.body.dataset.g || 'W') : key === 'pt' ? esc(ptName[v] || v) : esc(v),
+        rec: rec(base.filter(function (r) { return (key === 'lg' ? r.dataset.lg.split(' ')[0] : r.dataset[key]) === v; })) };
+    });
+    if (key === 'ln') {
+      var order = ['S1', 'S2', 'S3', 'D1', 'D2', 'D3', 'D4', 'D5'];
+      items.sort(function (a, b) { return order.indexOf(a.v) - order.indexOf(b.v); });
+      items = items.map(function (it) { return { v: it.v, label: TM.lnChip(it.v), rec: it.rec }; });
+      var s = base.filter(function (r) { return r.dataset.ln.charAt(0) === 'S'; });
+      var d = base.filter(function (r) { return r.dataset.ln.charAt(0) === 'D'; });
+      var pre = [];
+      if (s.length) pre.push({ v: 'S', label: 'Singles', rec: rec(s) });
+      if (d.length) pre.push({ v: 'D', label: 'Doubles', rec: rec(d) });
+      items = pre.concat(pre.length && items.length ? [{ hr: 1 }] : [], items);
+    }
+    if (key === 'pt') items.sort(function (a, b) { return (a.v === 'S') - (b.v === 'S'); });
+    return { all: rec(base), items: items };
+  }
+  var LAB = { y: ['Year', 'All years'], lv: ['Level', 'All levels'], lg: ['League', 'All leagues'], ln: ['All lines', 'All lines'], pt: ['Partner', 'All partners'] };
+  var nav = document.getElementById('pf');
+  function render() {
+    var html = '';
+    ['y', 'lv', 'lg', 'ln', 'pt'].forEach(function (k) {
+      var o = opts(k);
+      if (o.items.filter(function (i) { return !i.hr; }).length < 2 && !F[k]) return;
+      var on = !!F[k];
+      var label = on ? (k === 'pt' ? (ptName[F[k]] || F[k]) : k === 'ln' ? ({ S: 'Singles', D: 'Doubles' }[F[k]] || F[k]) : F[k]) : LAB[k][0];
+      var menu = '<span class="menu" hidden><button type="button" data-k="' + k + '" data-v=""' + (on ? '' : ' class="on"') + '><span>' + LAB[k][1] + '</span><span>' + o.all + '</span></button>' +
+        o.items.map(function (it) {
+          return it.hr ? '<hr>' : '<button type="button" data-k="' + k + '" data-v="' + esc(it.v) + '"' + (F[k] === it.v ? ' class="on"' : '') + '><span>' + it.label + '</span><span class="rv">' + it.rec + '</span></button>';
+        }).join('') + '</span>';
+      html += '<span class="pill' + (on ? ' on' : '') + '" data-menu="1" role="button" tabindex="0">' + esc(label) + ' ' + CHEV(on ? '#FFFFFF' : '#A84C1C') + menu + '</span>';
+    });
+    nav.innerHTML = html;
+    var vis = rows.filter(function (r) { return pass(r); });
+    rows.forEach(function (r) { r.hidden = vis.indexOf(r) < 0; });
+    var c = document.getElementById('cnt');
+    if (c) c.textContent = rec(vis);
+    // playoff runs: one continuous wash with rounded outer corners
+    vis.forEach(function (r, i) {
+      var p = r.classList.contains('post');
+      r.classList.toggle('pf', p && !(vis[i - 1] && vis[i - 1].classList.contains('post')));
+      r.classList.toggle('pl', p && !(vis[i + 1] && vis[i + 1].classList.contains('post')));
+    });
+  }
+  nav.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-k]');
+    if (!b) return;
+    e.stopPropagation();
+    F[b.dataset.k] = b.dataset.v;
+    render();
+  });
+  render();
+
+  // Columns menu
+  var COLS = [['c-lv', 'Level'], ['c-lg', 'League'], ['c-dl', 'shIQ change'], ['c-sq', 'shIQ after'], ['c-pt', 'Partner'], ['c-op', 'Opponents']];
+  var table = document.querySelector('table.pm');
+  var hidden = {};
+  try { hidden = JSON.parse(localStorage.getItem('tmCols1')) || {}; } catch (e) {}
+  var cm = document.getElementById('colmenu'), cb = document.getElementById('colbtn');
+  function applyCols() {
+    COLS.forEach(function (c) { table.classList.toggle('no-' + c[0], !!hidden[c[0]]); });
+    cm.innerHTML = COLS.map(function (c) {
+      return '<button type="button" data-col="' + c[0] + '"><span>' + c[1] + '</span><span>' + (hidden[c[0]] ? '' : '✓') + '</span></button>';
+    }).join('');
+  }
+  applyCols();
+  cb.addEventListener('click', function (e) { e.stopPropagation(); cm.hidden = !cm.hidden; });
+  cm.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-col]');
+    if (!b) return;
+    e.stopPropagation();
+    hidden[b.dataset.col] = !hidden[b.dataset.col];
+    try { localStorage.setItem('tmCols1', JSON.stringify(hidden)); } catch (x) {}
+    applyCols();
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.colw')) cm.hidden = true; });
+
+  // follow star reflects this browser's saved follows
+  var st = document.querySelector('.phd .star[data-follow]');
+  if (st) {
+    var item = JSON.parse(st.getAttribute('data-follow'));
+    var tmp = document.createElement('span');
+    tmp.innerHTML = TM.starButton(item, 24);
+    st.replaceWith(tmp.firstChild);
+  }
 })();

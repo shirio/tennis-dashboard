@@ -1641,6 +1641,83 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     return pages, pid_page
 
 
+def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq) -> None:
+    """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
+    from engine.build_site import build_site, _bump_brief, STATE_NAMES
+    from engine.crawl_events import load_crawl, crawl_dir
+    from engine.crawl_history import load_line_timelines
+    info: dict[str, dict] = {}
+    for cpid, v in crawl_shiq.items():
+        info[cpid] = {"name": v.get("name"), "shiq": v.get("shiq")}
+    page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
+    watch = []
+    for pg, v in pages.items():
+        cpid = page_cpid.get(pg)
+        if not cpid:
+            continue
+        i = info_by_id.get(pg) or v.get("info") or {}
+        lvl = i.get("cur_level", i.get("level"))
+        let = i.get("cur_type", i.get("rating_type")) or ""
+        usta = f"{float(lvl):.1f}{let.lower()}" if lvl is not None else ""
+        b = i.get("bump") or crawl_bumps.get(cpid)
+        sq = v["p"].get("global_rating")
+        rec = info.setdefault(cpid, {})
+        rec.update(name=v["p"]["name"], page=f"{PLAYER_DIR.as_posix()}/{pg}.html", usta=usta,
+                   shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b))
+        if b and b.get("call") == "up" and usta:
+            watch.append([usta, b.get("levels") or 1, v["p"]["name"], rec["page"], b.get("margin") or 0])
+    watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
+    years = {}
+    line_tl: dict = {}
+    for y in (2024, 2025, 2026):
+        c = load_crawl(y)
+        if not c:
+            continue
+        years[y] = c
+        for pid, d in load_line_timelines(players, c).items():
+            line_tl.setdefault(pid, {}).update(d)
+    codes = sorted(f.stem.upper() for f in crawl_dir(YEAR_FROM).glob("*.json")) if ALL_STATES else [STATE]
+    codes = [c for c in codes if c in STATE_NAMES]
+    if os.environ.get("SITE_ARGS_DUMP"):  # dev: rerun build_site alone from this dump
+        import pickle
+        Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch[:10])))
+    stats = build_site(years, codes, info, line_tl, watch[:10])
+    print(f"  [site] sitedata/  {len(stats)} state-years: "
+          + ", ".join(f"{s} {y} {n[0]} leagues {n[1]} teams" for (s, y), n in sorted(stats.items())))
+    return info
+
+
+def _site_team_name(name: str) -> str:
+    """Team names as the league/team pages show them (DTC3, S. Trail 1)."""
+    from engine.build_site import short_team
+    return short_team(name, STATE) if name else ""
+
+
+def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
+    """History rows with "sq" = [before, after] wherever we can tell: crawl rows
+    carry their own; others use the engine timeline (after = next match's before
+    when there's no post value)."""
+    nk = _nkey(p["name"])
+
+    def _f(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+    pits = [r["sq"][0] if r.get("sq") else _f(pit(nk, r["date"], r["div"].replace(".", ""))) for r in history]
+    out = []
+    post_fn = getattr(pit, "post", None)
+    for i, (r, before) in enumerate(zip(history, pits)):
+        if r.get("sq") or r.get("wko") or before is None:
+            out.append(r)
+            continue
+        after = post_fn(nk, r["date"], r["div"].replace(".", "")) if post_fn else None
+        if after is None:
+            after = next((x for x in pits[i + 1:] if x is not None), _f(p.get("global_rating")))
+        out.append(dict(r, sq=[before, after]) if after is not None else r)
+    return out
+
+
 def build_directory() -> dict:
     players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     db = [p for p in players if p.get("state") == STATE and p.get("id")]
@@ -1782,7 +1859,6 @@ def build_directory() -> dict:
 
     # Player pages
     PLAYER_DIR.mkdir(parents=True, exist_ok=True)
-    write_player_assets()
     name_count: dict[str, int] = defaultdict(int)
     for v in pages.values():
         name_count[_nkey(v["p"]["name"])] += 1
@@ -1795,12 +1871,19 @@ def build_directory() -> dict:
             return f"{pid_page[key]}.html"
         return page_for_name.get(_nkey(key))
 
+    # sitedata/ first: player pages link to the team, league and match pages it defines
+    from engine import player_page, build_site
+    player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq)
+    player_page.SITE["teams"] = build_site.TEAM_LINKS
+
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     for pid, v in pages.items():
         info = info_by_id.get(pid) or v.get("info") or {"state": STATE, "gender": "F"}
         if not info.get("bump") and page_cpid.get(pid) in crawl_bumps:
             info = dict(info, bump=crawl_bumps[page_cpid[pid]])
-        html = _player_html(v["p"], info, v["hist"], v["pit"], link_for)
+        info = dict(info, cpid=page_cpid.get(pid))
+        hist = _with_shiq(v["p"], v["hist"], v["pit"])
+        html = player_page.player_html(v["p"], info, hist, link_for, _site_team_name)
         (PLAYER_DIR / f"{pid}.html").write_text(html, encoding="utf-8")
     # Pages left over from an earlier build (renamed or no longer linked)
     for old in PLAYER_DIR.glob("*.html"):
