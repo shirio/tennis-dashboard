@@ -277,3 +277,14 @@ def test_up_signals_counts():
     lv = {"a": (3.0, "C"), "b": (3.5, "C"), "x": (3.5, "C"), "y": (3.5, "C")}
     s = up_signals(ev, lv, {"a": 2.9, "b": 3.3, "x": 3.3, "y": 3.3})["a"]
     assert s == {"W": True, "U": True, "P": True, "S": True}
+
+
+def test_holds_just_under_the_up_line_show_their_chance():
+    from engine.bump import year_end_call
+    near = year_end_call(2.98, 20, 3.0, "C")
+    assert near["call"] == "hold" and near["up_chance"] == 45
+    assert near["label"] == "Holds, 45% chance to bump up"
+    mid = year_end_call(2.94, 20, 3.0, "C")
+    assert mid.get("up_chance") in (45, 25)
+    far = year_end_call(2.80, 20, 3.0, "C")
+    assert "up_chance" not in far and far["label"] == "Holds"
