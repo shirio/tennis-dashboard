@@ -65,6 +65,22 @@ BUMPED_UP_DOWN_ZONE = 0.10  # bumped up last year and this close above the down 
 DOWN_LINE_SHIFT = {4.0: 0.03}  # 4.0 pools sit low; downs there were caught only 4 of 16.
 PLAY_UP_ZONE = 0.05      # this close under the up line, and ...
 PLAY_UP_SHARE = 0.90     # ... this share of matches on higher-level flights = "Leaning up".
+# Up signals (cusp study, NV 2024+2025, Shirin 2026-11-30). Near the up line,
+# players with these went up far more often than their estimate alone said:
+#   W  2+ wins over opponents rated at a higher level
+#   U  25%+ of matches played up
+#   P  doubles partners rated at or above the player
+#   S  any singles
+# 2.5-3.5, 0..+0.10 over the line: 2+ signals 63/68 went up, none 2/15.
+# 2.5-3.5, 0.10 under to the line: all 4 signals 21/30 went up.
+CUSP_ZONE = 0.10
+SIGNALS_FOR_LIKELY = 2
+SIGNALS_UNDER_LINE = 4
+SIGNAL_MIN_WINS_VS_HIGHER = 2
+SIGNAL_MIN_PLAY_UP = 0.25
+# 4.0 and up: harder to move up. Signals barely help there; just under the line
+# almost nobody went up (11/136), just over it about half did (22/45).
+HIGH_LEVEL = 4.0
                          # Near the line, players who mostly play up went up far more often
                          # (2025 backtest: ups caught 68 -> 70 of 95, calls still 82% right).
 
@@ -305,13 +321,18 @@ def recenter_levels(year_end: dict[str, float], counts: dict[str, int],
 
 def year_end_call(estimate: Optional[float], matches: int, level: Optional[float],
                   letter: str = "", strikes: Optional[int] = None,
-                  play_up: float = 0.0, bumped_up: bool = False) -> dict:
+                  play_up: float = 0.0, bumped_up: bool = False,
+                  signals: Optional[dict] = None) -> dict:
     """Summarise one player's bump outlook.
 
     Returns {estimate, margin, call, label, matches, strikes}. ``call`` is one
     of up / lean_up / hold / lean_down / down / few_matches / unknown.
     ``play_up`` is the share of counted matches on higher-level flights.
     ``bumped_up``: the player's level went up at last year's year-end.
+    ``signals``: {"W","U","P","S": bool} up signals (see up_signals). Below
+    4.0, 2+ signals just over the line make it "Likely up", and all 4 just
+    under the line make it "Leaning up" (predicted up). At 4.0 and up the
+    signals are ignored and nobody under the line leans up.
     ``direction`` (up / hold / down) is the backtested prediction: up when the
     estimate is past the top (or the play-up tiebreak applies), down when at or
     under the floor.
@@ -334,10 +355,20 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
         margin = est - top if (top - est) < (est - floor) else est - floor
         call = ("lean_up" if est > top - CLEAR_MARGIN / 2 else
                 "lean_down" if est <= floor + LEAN_DOWN_ZONE else "hold")
-    tiebreak = (floor < est <= top and top - est < PLAY_UP_ZONE
+    high = level >= HIGH_LEVEL
+    n_sig = sum(bool(v) for v in (signals or {}).values())
+    tiebreak = (not high and floor < est <= top and top - est < PLAY_UP_ZONE
                 and play_up >= PLAY_UP_SHARE)
     if tiebreak:
         call = "lean_up"
+    sig_up = sig_under = False
+    if signals is not None and not high:
+        if call == "lean_up" and est > top and n_sig >= SIGNALS_FOR_LIKELY:
+            call, sig_up = "up", True
+        elif floor < est <= top and top - est < CUSP_ZONE and n_sig >= SIGNALS_UNDER_LINE:
+            call, sig_under = "lean_up", True
+    if high and est <= top and call == "lean_up":
+        call = "hold"
     slide_back = (bumped_up and level > LOWEST_LEVEL and not tiebreak
                   and floor < est <= floor + BUMPED_UP_DOWN_ZONE)
     if level <= LOWEST_LEVEL and call in ("down", "lean_down"):
@@ -353,7 +384,7 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
             "lean_down": "Leaning down", "down": "Likely down",
         }[call],
         "matches": matches,
-        "direction": ("up" if est > top or tiebreak else
+        "direction": ("up" if est > top or tiebreak or sig_under else
                       "down" if (est <= floor and level > LOWEST_LEVEL) or slide_back
                       else "hold"),
     }
@@ -362,6 +393,10 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
     if tiebreak:
         out["label"] = "Leaning up (plays up)"
         out["play_up"] = round(play_up, 2)
+    if signals is not None:
+        out["signals"] = "".join(x for x in "WUPS" if signals.get(x))
+    if sig_up or sig_under:
+        out["label"] += " (up signs)"
     # Past the top of the NEXT level too: a two-level move (e.g. 3.5 -> 4.5).
     if call == "up" and est > top + LEVEL_WIDTH + CLEAR_MARGIN:
         out["levels"] = 2
@@ -495,6 +530,38 @@ def play_up_shares(events, levels) -> dict[str, float]:
     return {k: up.get(k, 0) / n for k, n in total.items()}
 
 
+def up_signals(events, levels, ratings) -> dict[str, dict]:
+    """Up signals per player (see year_end_call): W wins over higher-level
+    opponents, U play-up share, P doubles partners rated at or above the
+    player (by ``ratings``, the year-end estimates), S any singles."""
+    play_up = play_up_shares(events, levels)
+    wins: dict[str, int] = {}
+    singles: dict[str, int] = {}
+    gaps: dict[str, list] = {}
+    lv = lambda k: (levels.get(k) or (None,))[0]
+    for e in events:
+        if not e.winner_keys or len(e.winner_keys) != len(e.loser_keys):
+            continue
+        for side, opp, won in ((e.winner_keys, e.loser_keys, True),
+                               (e.loser_keys, e.winner_keys, False)):
+            opp_lv = [lv(o) for o in opp if lv(o) is not None]
+            for k in side:
+                if len(side) == 1:
+                    singles[k] = singles.get(k, 0) + 1
+                else:
+                    mate = [x for x in side if x != k]
+                    if mate and k in ratings and mate[0] in ratings:
+                        gaps.setdefault(k, []).append(ratings[mate[0]] - ratings[k])
+                own = lv(k)
+                if won and own is not None and opp_lv and sum(opp_lv) / len(opp_lv) > own:
+                    wins[k] = wins.get(k, 0) + 1
+    keys = set(play_up) | set(wins) | set(singles) | set(gaps)
+    return {k: {"W": wins.get(k, 0) >= SIGNAL_MIN_WINS_VS_HIGHER,
+                "U": play_up.get(k, 0.0) >= SIGNAL_MIN_PLAY_UP,
+                "P": bool(gaps.get(k)) and sum(gaps[k]) / len(gaps[k]) >= 0,
+                "S": singles.get(k, 0) > 0} for k in keys}
+
+
 def little_known_playoffs(events: list, playoffs: set[str]) -> set[str]:
     """Playoff matches with an out-of-state player we know little about: no
     season of her own in our data and no hand-collected TennisRecord start.
@@ -547,6 +614,7 @@ def compute_bumps(players: list[dict], events: Optional[list] = None,
     year_end = recenter_levels(year_end, counts, levels, is_nv)
     strikes = run_bump(events, starts, levels)    # running rating: strikes only
     play_up = play_up_shares(events, levels)
+    signals = up_signals(events, levels, year_end)
     out = {}
     keys = list(pbn)
     if include_crawl:
@@ -556,6 +624,7 @@ def compute_bumps(players: list[dict], events: Optional[list] = None,
         out[k] = year_end_call(year_end.get(k), counts.get(k, 0), *levels[k],
                                strikes=st.strikes if st else None,
                                play_up=play_up.get(k, 0.0),
+                               signals=signals.get(k, {}),
                                bumped_up=(levels[k][0] is not None and k in PRIOR_LEVELS
                                           and PRIOR_LEVELS[k] < levels[k][0]))
     return out

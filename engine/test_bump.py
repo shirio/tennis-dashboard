@@ -232,3 +232,35 @@ def test_likely_up_needs_a_tenth_past_the_line():
     assert year_end_call(3.08, 10, 3.0, "C")["call"] == "lean_up"
     assert year_end_call(3.08, 10, 3.0, "C")["direction"] == "up"
     assert year_end_call(3.11, 10, 3.0, "C")["call"] == "up"
+
+
+def test_up_signals_promote_cusp_calls_below_4_0():
+    from engine.bump import year_end_call
+    two = {"W": True, "U": False, "P": False, "S": True}
+    four = {"W": True, "U": True, "P": True, "S": True}
+    assert year_end_call(3.03, 10, 3.0, "C", signals=two)["call"] == "up"
+    assert year_end_call(3.03, 10, 3.0, "C", signals={})["call"] == "lean_up"
+    under = year_end_call(2.95, 10, 3.0, "C", signals=four)
+    assert under["call"] == "lean_up" and under["direction"] == "up"
+    assert year_end_call(2.95, 10, 3.0, "C", signals=two)["direction"] == "hold"
+
+
+def test_4_0_ignores_signals_and_never_leans_up_under_the_line():
+    from engine.bump import year_end_call
+    four = {"W": True, "U": True, "P": True, "S": True}
+    assert year_end_call(4.03, 10, 4.0, "C", signals=four)["call"] == "lean_up"
+    c = year_end_call(3.99, 10, 4.0, "C", signals=four, play_up=1.0)
+    assert c["call"] == "hold" and c["direction"] == "hold"
+
+
+def test_up_signals_counts():
+    from engine import ratings as R
+    from engine.bump import up_signals
+    ev = [R.CourtEvent(date="3/1/2026", match_id=str(i), line_label="D1", division="3.5",
+                       winner_keys=["a", "b"], loser_keys=["x", "y"], score="6-4 6-4")
+          for i in range(2)]
+    ev.append(R.CourtEvent(date="3/2/2026", match_id="9", line_label="S1", division="3.0",
+                           winner_keys=["x"], loser_keys=["a"], score="6-4 6-4"))
+    lv = {"a": (3.0, "C"), "b": (3.5, "C"), "x": (3.5, "C"), "y": (3.5, "C")}
+    s = up_signals(ev, lv, {"a": 2.9, "b": 3.3, "x": 3.3, "y": 3.3})["a"]
+    assert s == {"W": True, "U": True, "P": True, "S": True}
