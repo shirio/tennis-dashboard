@@ -532,10 +532,17 @@
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
       }).join('');
       if (!cards) return '';
-      return '<div class="season"><h3>' + cap(s) + ' <span class="st-pill st-' + (allDone ? 'complete' : 'progress') + '">' + (allDone ? 'Complete' : 'In progress') + '</span></h3>' + cards + '</div>';
+      var latest = Object.keys(IX.years).sort().pop();
+      var coll = allDone && String(y) === String(latest);  // phone: completed seasons of the current year start collapsed
+      return '<div class="season' + (coll ? ' coll' : '') + '"><h3' + (coll ? ' class="szh" role="button" tabindex="0"' : '') + '>' +
+        (coll ? '<span class="sz-chev"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5l3.5 3.5L3 8.5" stroke="#66706A" stroke-width="1.8" fill="none"/></svg></span>' : '') + cap(s) + ' <span class="st-pill st-' + (allDone ? 'complete' : 'progress') + '">' + (allDone ? 'Complete' : 'In progress') + '</span></h3>' + cards + '</div>';
     }).join('');
     return '<div class="seasons">' + (cols || '<p class="mut">No leagues match.</p>') + '</div>';
   }
+  document.addEventListener('click', function (e) {
+    var h = e.target.closest && e.target.closest('.season.coll > h3');
+    if (h) h.parentNode.classList.toggle('open');
+  });
   document.addEventListener('click', function (e) {
     var o = e.target.closest && e.target.closest('[data-open]');
     if (!o) return;
