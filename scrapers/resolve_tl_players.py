@@ -186,6 +186,14 @@ def build_identities(d) -> dict:
                     ref = [mid, ln["line"], side]
                     if ref not in it["matches"]:
                         it["matches"].append(ref)
+    # A champ team mapped to a local team by name alone, where the player is not
+    # on that team's roster, is some other team of that name (Wasatch Faults):
+    # drop the link instead of letting it clash with the player's real teams.
+    for it in ids.values():
+        lt = it["local_team"]
+        if lt and lt != it["team"] and d["teams"].get(lt, {}).get("roster") \
+                and f"{it['nname']}#{lt}" not in ids:
+            it["local_team"] = None
     # roster NTRP onto champ identities mapped to a local team
     for it in ids.values():
         if not it["ntrp"] and it["local_team"] and it["local_team"] != it["team"]:
@@ -205,6 +213,30 @@ def conflicts(a: dict, b: dict) -> str | None:
     if {r[0] for r in a["matches"]} & {r[0] for r in b["matches"]} and ta != tb:
         return "same_match"
     return None
+
+
+def _lvl_of(x) -> str:
+    try:
+        return f"{float(str(x)[:3]):.1f}"
+    except ValueError:
+        return ""
+
+
+def _lvl(row) -> str:
+    return _lvl_of(row.get("level") or "")
+
+
+_MEN = re.compile(r"\bMEN'?S?\b|\bM\d\.\d|\d\.\dM\b|\bMALE\b", re.I)
+_WOMEN = re.compile(r"\bWOMEN'?S?\b|\bW\d\.\d|\d\.\dW\b|\bLADIES\b|\bFEMALE\b", re.I)
+
+
+def _team_gender(tid: str) -> str | None:
+    """'M' / 'F' from a team id's league and flight text, None for mixed or unclear."""
+    txt = " ".join(tid.split("|")[1:3]).upper()
+    if "MIXED" in txt:
+        return None
+    w, m = bool(_WOMEN.search(txt)), bool(_MEN.search(txt))
+    return "F" if w and not m else "M" if m and not w else None
 
 
 def merge_groups(items: list[dict]) -> list[list[dict]]:
@@ -311,6 +343,23 @@ def resolve(d, fetch: bool) -> dict:
         h = MOVED.get((it["area"], it["nname"]))
         if h:
             it["area"] = h
+
+    # Match the rating (Shirin): an identity whose roster NTRP fits none of
+    # its district's list entries for the name, but fits exactly one entry
+    # on another loaded list, is that player (Cheryl Johnson: Littleton 2.5
+    # in Colorado, Laramie 4.0 in Wyoming).
+    for it in ids.values():
+        cands = area_lists.get(it["area"], {}).get(it["nname"], [])
+        if it["area"] == "NEVADA" or not it["ntrp"] or not cands \
+                or any(_lvl(c) == _lvl_of(it["ntrp"]) for c in cands):
+            continue
+        team = it["local_team"] or it["team"]
+        if any(team in d.get("player_teams_by_url", {}).get(c.get("history_url"), []) for c in cands):
+            continue  # on the listed player's own team list: a rating change, same person
+        other = [(a, c) for a, l in area_lists.items() if a != it["area"]
+                 for c in l.get(it["nname"], []) if _lvl(c) == _lvl_of(it["ntrp"])]
+        if len(other) == 1:
+            it["area"] = other[0][0]
 
     print("lists:", {a: sum(map(len, l.values())) for a, l in area_lists.items()})
     cache = json.loads(CAND_CACHE.read_text()) if CAND_CACHE.exists() else {}
@@ -458,6 +507,14 @@ def resolve(d, fetch: bool) -> dict:
             for it in items:
                 team = it["local_team"] or it["team"]
                 owners = [c for c in cands if team in cache.get(c.get("history_url"), [])]
+                if len(owners) != 1:
+                    # Shirin's checks: the team's gender, then the rating
+                    owners = cands
+                    g = _team_gender(team)
+                    if g:
+                        owners = [c for c in owners if (c.get("gender") or g) == g]
+                    if len(owners) > 1 and it["ntrp"]:
+                        owners = [c for c in owners if _lvl(c) == _lvl_of(it["ntrp"])] or owners
                 if len(owners) == 1:
                     assigned[owners[0]["history_url"]].append(it)
                 else:
