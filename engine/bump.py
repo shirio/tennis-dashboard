@@ -73,14 +73,25 @@ PLAY_UP_SHARE = 0.90     # ... this share of matches on higher-level flights = "
 #   S  any singles
 # 2.5-3.5, 0..+0.10 over the line: 2+ signals 63/68 went up, none 2/15.
 # 2.5-3.5, 0.10 under to the line: all 4 signals 21/30 went up.
-CUSP_ZONE = 0.10
-SIGNALS_FOR_LIKELY = 2
-SIGNALS_UNDER_LINE = 4
+# They now move the Bump score itself (SIGN_STEP below).
 SIGNAL_MIN_WINS_VS_HIGHER = 2
 SIGNAL_MIN_PLAY_UP = 0.25
 # 4.0 and up: harder to move up. Signals barely help there; just under the line
 # almost nobody went up (11/136), just over it about half did (22/45).
 HIGH_LEVEL = 4.0
+# Bump score (Shirin, 2026-11-30): the up signs are folded into the score, so
+# the score and the call agree. Near the up line the score is
+#   estimate + SIGN_STEP x signs + SCORE_OFFSET     (below 4.0)
+#   estimate + SCORE_OFFSET                         (4.0 and up: signs ignored)
+# Fit on NV 2024+2025 up-vs-hold (both genders): each sign is worth +0.047,
+# and with no signs a player needs about +0.06 past the line for even odds;
+# 4.0+ fit on its own also needs +0.065. Same numbers fit on either year alone.
+# The adjustment fades in from SCORE_FADE_FROM under the line to full weight
+# SCORE_FADE_WIDTH later, so down calls (near the floor) never move.
+SIGN_STEP = 0.05
+SCORE_OFFSET = -0.06
+SCORE_FADE_FROM = 0.30
+SCORE_FADE_WIDTH = 0.20
                          # Near the line, players who mostly play up went up far more often
                          # (2025 backtest: ups caught 68 -> 70 of 95, calls still 82% right).
 
@@ -329,21 +340,29 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
     of up / lean_up / hold / lean_down / down / few_matches / unknown.
     ``play_up`` is the share of counted matches on higher-level flights.
     ``bumped_up``: the player's level went up at last year's year-end.
-    ``signals``: {"W","U","P","S": bool} up signals (see up_signals). Below
-    4.0, 2+ signals just over the line make it "Likely up", and all 4 just
-    under the line make it "Leaning up" (predicted up). At 4.0 and up the
-    signals are ignored and nobody under the line leans up.
+    ``signals``: {"W","U","P","S": bool} up signals (see up_signals). When
+    given, ``estimate`` in the result is the Bump score: the raw estimate plus
+    SIGN_STEP per sign (below 4.0) and SCORE_OFFSET, faded in near the up line
+    (``raw_estimate`` keeps the raw number). Calls come from the score. At 4.0
+    and up nobody under the line leans up.
     ``direction`` (up / hold / down) is the backtested prediction: up when the
-    estimate is past the top (or the play-up tiebreak applies), down when at or
-    under the floor.
+    score is past the top (or, without signals, the play-up tiebreak applies),
+    down when at or under the floor.
     """
     if level is None:
         return {"call": "unknown", "label": "No NTRP level"}
     if estimate is None or matches < MIN_MATCHES:
         return {"call": "few_matches", "label": f"Too few matches ({matches})",
                 "matches": matches}
-    est = estimate
+    raw = estimate
     top, floor = level, level - LEVEL_WIDTH + DOWN_LINE_SHIFT.get(level, 0.0)
+    high = level >= HIGH_LEVEL
+    n_sig = sum(bool(v) for v in (signals or {}).values())
+    est = raw
+    if signals is not None:
+        adj = SCORE_OFFSET + (0.0 if high else SIGN_STEP * n_sig)
+        weight = min(1.0, max(0.0, (raw - (top - SCORE_FADE_FROM)) / SCORE_FADE_WIDTH))
+        est = raw + weight * adj
     if est > top:
         margin = est - top
         call = "up" if margin >= UP_CLEAR_MARGIN else "lean_up"
@@ -355,18 +374,12 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
         margin = est - top if (top - est) < (est - floor) else est - floor
         call = ("lean_up" if est > top - CLEAR_MARGIN / 2 else
                 "lean_down" if est <= floor + LEAN_DOWN_ZONE else "hold")
-    high = level >= HIGH_LEVEL
-    n_sig = sum(bool(v) for v in (signals or {}).values())
-    tiebreak = (not high and floor < est <= top and top - est < PLAY_UP_ZONE
-                and play_up >= PLAY_UP_SHARE)
+    # Without signals (older callers): the play-up tiebreak. With signals the
+    # play-up share is the U sign, already in the score.
+    tiebreak = (signals is None and not high and floor < est <= top
+                and top - est < PLAY_UP_ZONE and play_up >= PLAY_UP_SHARE)
     if tiebreak:
         call = "lean_up"
-    sig_up = sig_under = False
-    if signals is not None and not high:
-        if call == "lean_up" and est > top and n_sig >= SIGNALS_FOR_LIKELY:
-            call, sig_up = "up", True
-        elif floor < est <= top and top - est < CUSP_ZONE and n_sig >= SIGNALS_UNDER_LINE:
-            call, sig_under = "lean_up", True
     if high and est <= top and call == "lean_up":
         call = "hold"
     slide_back = (bumped_up and level > LOWEST_LEVEL and not tiebreak
@@ -377,6 +390,7 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
         call = "hold"
     out = {
         "estimate": round(est, 3),
+        "raw_estimate": round(raw, 3),
         "margin": round(margin, 3),
         "call": call,
         "label": {
@@ -384,7 +398,7 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
             "lean_down": "Leaning down", "down": "Likely down",
         }[call],
         "matches": matches,
-        "direction": ("up" if est > top or tiebreak or sig_under else
+        "direction": ("up" if est > top or tiebreak else
                       "down" if (est <= floor and level > LOWEST_LEVEL) or slide_back
                       else "hold"),
     }
@@ -395,8 +409,6 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
         out["play_up"] = round(play_up, 2)
     if signals is not None:
         out["signals"] = "".join(x for x in "WUPS" if signals.get(x))
-    if sig_up or sig_under:
-        out["label"] += " (up signs)"
     # Past the top of the NEXT level too: a two-level move (e.g. 3.5 -> 4.5).
     if call == "up" and est > top + LEVEL_WIDTH + CLEAR_MARGIN:
         out["levels"] = 2

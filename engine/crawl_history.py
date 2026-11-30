@@ -22,6 +22,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _disp(tl: dict, level=None) -> dict:
+    """A {key: [before, after]} timeline on the shIQ display scale. Players.json
+    timelines arrive already mapped (callers pass display_players)."""
+    from engine.shiq_display import to_display
+    return {d: [to_display(x, level) for x in v] if isinstance(v, list) else to_display(v, level)
+            for d, v in tl.items()}
+
+
 def _js(v):
     if isinstance(v, str):
         try:
@@ -176,7 +184,7 @@ def load_timelines(players: list[dict], crawl: dict, crawl_people_path: Path | N
     if path.exists():
         for pid, v in json.loads(path.read_text()).items():
             if pid not in out and v.get("timeline"):
-                out[pid] = v["timeline"]
+                out[pid] = _disp(_js(v["timeline"]), v.get("level_played"))
     return out
 
 
@@ -195,7 +203,7 @@ def load_line_timelines(players: list[dict], crawl: dict,
     if path.exists():
         for pid, v in json.loads(path.read_text()).items():
             if pid not in out and v.get("lines"):
-                out[pid] = v["lines"]
+                out[pid] = _disp(_js(v["lines"]), v.get("level_played"))
     return out
 
 
