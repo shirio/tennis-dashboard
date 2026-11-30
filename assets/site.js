@@ -448,10 +448,10 @@
       '<div class="card col"><span class="ct">Matches</span><div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' +
       (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></div></section>';
   }
-  function bumpHtml(p) {
+  function bumpHtml(p, inline) {
     var b = p.bump; if (!b) return '';
     var lvl = parseFloat(p.usta);
-    if (b[0] === 'hold') return '<span>' + (isNaN(lvl) ? 'holds' : lvl.toFixed(1)) + '</span>';
+    if (b[0] === 'hold') return '<span>' + (inline || isNaN(lvl) ? 'holds' : lvl.toFixed(1)) + '</span>';
     if (isNaN(lvl)) return '';
     var up = b[0] === 'up', to = lvl + (up ? 0.5 : -0.5) * (b[1] || 1), sure = b[2] === 'likely';
     var cls = up ? (sure ? 'bump-up' : 'bump-upm') : (sure ? 'bump-dn' : 'bump-dnm');
@@ -540,7 +540,7 @@
       }).join('');
       if (!cards) return '';
       var latest = Object.keys(IX.years).sort().pop();
-      var coll = allDone && String(y) === String(latest);  // phone: completed seasons of the current year start collapsed
+      var coll = allDone && String(y) === String(latest) && !(f.season || f.tag || f.level || f.div);  // a filter shows everything open  // phone: completed seasons of the current year start collapsed
       return '<div class="season' + (coll ? ' coll' : '') + '"><h3' + (coll ? ' class="szh" role="button" tabindex="0"' : '') + '>' +
         (coll ? '<span class="sz-chev"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5l3.5 3.5L3 8.5" stroke="#66706A" stroke-width="1.8" fill="none"/></svg></span>' : '') + cap(s) + ' <span class="st-pill st-' + (allDone ? 'complete' : 'progress') + '">' + (allDone ? 'Complete' : 'In progress') + '</span></h3>' + cards + '</div>';
     }).join('');
@@ -661,11 +661,12 @@
         return '<span class="' + (won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
       }).join('<br>');
       var partner = mine.filter(function (x) { return x !== r.me; });
-      return '<span class="mut">' + md(r.m.d) + '</span><span>' + sets + '</span><span class="lab">' + (partner.length ? 'w/<br>vs' : 'vs') + '</span><span>' +
-        (partner.length ? partner.map(function (x) { return plink(r.D, x, true); }).join('') + '<br>' : '') + opp.map(function (x) { return plink(r.D, x, true); }).join('<br>') + '</span><span class="ln-t">' + ln.l + '</span>';
+      return '<span class="mut">' + md(r.m.d) + '</span><span>' + sets + '</span><span class="who">' +
+        (partner.length ? '<span class="lab">w/</span><span>' + partner.map(function (x) { return plink(r.D, x, true); }).join('<br>') + '</span>' : '') +
+        '<span class="lab">vs</span><span>' + opp.map(function (x) { return plink(r.D, x, true); }).join('<br>') + '</span></span><span class="ln-t">' + ln.l + '</span>';
     }).join('');
     return '<div class="card fc"' + cardLink(ROOT + f.page) + '>' + TM.starButton(f, 20) + '<a class="nm" href="' + esc(ROOT + f.page) + '">' + esc(p.n) + '</a>' +
-      '<span class="mut">' + esc(p.usta || '') + ' ' + bumpHtml(p) + '</span>' +
+      '<span class="mut">' + esc(p.usta || '') + ' ' + bumpHtml(p, true) + '</span>' +
       '<div class="kv"><span class="mut">' + y + '</span><span class="mut">sh<span class="iq">I</span>Q</span><span style="font-size:15px">' + wl(w, l) + '</span><span style="font-size:15px">' + f2(p.sq) + '</span></div>' +
       '<div class="ms">' + ms + '</div></div>';
   }
