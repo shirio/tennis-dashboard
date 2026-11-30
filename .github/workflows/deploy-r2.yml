@@ -29,6 +29,7 @@ jobs:
     env:
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_BUCKET: ${{ vars.R2_BUCKET }}
+      SITE_URL: https://tennismenace.app
     steps:
       - name: Check R2 settings
         id: cfg
@@ -59,6 +60,7 @@ jobs:
           mkdir -p _site
           cp ./*.html _site/
           cp -r assets players _site/
+          python3 scripts/make_sitemap.py _site "$SITE_URL"
           du -sh _site; find _site -type f | wc -l
 
       - name: Install rclone
