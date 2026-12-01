@@ -303,7 +303,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     cols.append(("b", "Bump arrows"))
     cols.append(("e", "EoY Bump"))
     default_on = {k: 1 for k, _ in cols
-                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k == "b")}
+                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e"))}
+    # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
     hide_css = "\n".join(f"table.h-{k} .c-{k} {{ display: none; }}" for k, _ in cols)
     heads = ['<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
@@ -621,9 +622,9 @@ function centerCarets() {{
   }});
 }}
 window.addEventListener('resize', centerCarets);
-// Columns menu: choice saved per browser
+// Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {{
-  var KEY = 'nvDirCols', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  var KEY = 'nvDirCols2', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
