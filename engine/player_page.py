@@ -250,8 +250,9 @@ def _bump_html(bump: dict | None, level) -> tuple[str, str]:
         return "", ""
     call = bump.get("call")
     if call == "hold":
-        pct = bump.get("up_chance")
-        return f'<span class="bump">{float(level):.1f}</span>', (f"holds · {pct}% chance up" if pct else "holds")
+        pct, dpct = bump.get("up_chance"), bump.get("down_chance")
+        conf = f"holds · {pct}% chance up" if pct else f"holds · {dpct}% chance down" if dpct else "holds"
+        return f'<span class="bump">{float(level):.1f}</span>', conf
     if call not in ("up", "lean_up", "down", "lean_down"):
         return "", ""
     up = "up" in call
