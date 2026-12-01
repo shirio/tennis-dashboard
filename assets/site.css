@@ -223,12 +223,15 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .lrow .tg { font-weight: 600; font-size: 15px; cursor: pointer; }
 .lrow .tri { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
 .lrow .cnt { color: var(--muted); font-size: 13px; justify-self: end; }
-.lrow .lvs { display: flex; gap: 0; flex-wrap: wrap; min-width: 0; row-gap: 4px; }
+.lrow .lvs { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; row-gap: 4px; }
+.lrow .lvs .lvs { gap: 0; }
 .lrow .lvs .lvs { flex-wrap: nowrap; }
 .lwin[hidden] { display: none; }
-.lrow .lvs a.lv { border-radius: 0; }
-.lrow .lvs a.lv:first-child { border-radius: 6px 0 0 6px; } .lrow .lvs a.lv:last-child { border-radius: 0 6px 6px 0; }
-.lrow .lvs a.lv:only-child { border-radius: 6px; }
+/* each level of a league is its own league: separate pills; only a Tri-Level flight's levels join (Shirin, 2026-12-01) */
+.lrow .lvs a.lv { border-radius: 6px; }
+.lrow .lvs .lvs a.lv { border-radius: 0; }
+.lrow .lvs .lvs a.lv:first-child { border-radius: 6px 0 0 6px; } .lrow .lvs .lvs a.lv:last-child { border-radius: 0 6px 6px 0; }
+.lrow .lvs .lvs a.lv:only-child { border-radius: 6px; }
 .lrow .lvs a.lv:hover { filter: brightness(1.08); }
 .lwin { grid-column: 2 / -1; display: grid; grid-template-columns: max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 6px; align-items: center; padding: 4px 0 8px; font-size: 14px; }
 .natl { padding: 1px 8px; border-radius: 999px; background: #FBE7B5; color: #7A4A00; font-size: 12px; font-weight: 600; }
