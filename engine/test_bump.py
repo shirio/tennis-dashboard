@@ -53,9 +53,8 @@ class TestBump(unittest.TestCase):
     def test_recency_weights_shape(self):
         w = bump.recency_weights(25)
         self.assertEqual(len(w), 25)
-        self.assertGreater(w[-1], w[0])             # newest heavier than oldest
-        last5, older = sum(w[-5:]), sum(w[:5])
-        self.assertAlmostEqual(last5 / older, 0.26 / 0.19, places=6)
+        self.assertAlmostEqual(w[-1], w[0])        # every match counts the same
+        self.assertAlmostEqual(sum(w), 5 / 1.3, places=6)  # total weight unchanged
 
     def test_playoff_match_counts_more(self):
         bl = {"a": 2.8, "b": 2.8, "c": 2.8}
