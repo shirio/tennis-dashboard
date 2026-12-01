@@ -333,7 +333,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
                          f'<th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
     # label text in its own span, so the serif-I span in shIQ isn't a separate flex item
     menu = "".join(f'<label><input type="checkbox" data-c="{k}"><span>'
-                   + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>' for k, lbl in cols if k != "s")
+                   + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>' for k, lbl in cols)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
             "list is loaded.</p>" if placeholder else "")
     return f"""<!DOCTYPE html>
@@ -676,7 +676,7 @@ function wtnHead() {{
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {{
-  var KEY = 'nvDirCols3', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  var KEY = 'nvDirCols4', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
@@ -704,12 +704,11 @@ window.addEventListener('resize', centerCarets);
   btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); }};
   menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
     on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); render(); if (lockW) fitWidths(); }});
-  document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); window.on = on; sexCol(); applyCols(); render(); if (lockW) fitWidths();
+  document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); render(); if (lockW) fitWidths();
     try {{ localStorage.removeItem(KEY); }} catch (e) {{}} }};
   document.addEventListener('click', function(e) {{ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); }});
   applyCols();
 }})();
-sexCol();
 document.getElementById('more').onclick = function() {{ shown += PAGE * 3; render(); }};
 document.getElementById('q').addEventListener('input', apply);
 (function() {{
@@ -721,9 +720,8 @@ document.getElementById('q').addEventListener('input', apply);
 }})();
 document.getElementById('fr').addEventListener('change', apply);
 function pillOn() {{ ['fgs', 'fr'].forEach(function(id) {{ var el = document.getElementById(id); el.classList.toggle('on', !!el.value); }}); }}
-// Gender drives the Sex column: shown only when All is picked (Shirin, 2026-12-01)
-function sexCol() {{ if (window.on) {{ on.s = sex === 'A' ? 1 : 0; if (window.applyCols) applyCols(); }} }}
-document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; this.blur(); pillOn(); sexCol(); apply(); if (window.saveView) saveView(); }});
+// Gender only filters the rows; the Sex column is its own Columns toggle, hidden by default (Shirin, 2026-12-01)
+document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; this.blur(); pillOn(); apply(); if (window.saveView) saveView(); }});
 document.getElementById('fr').addEventListener('change', pillOn);
 document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function() {{
@@ -783,7 +781,7 @@ function saveView() {{
     sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex || '';
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
-    document.getElementById('fgs').value = sex; pillOn(); sexCol();
+    document.getElementById('fgs').value = sex; pillOn();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
     if (v.shown > shown) {{ shown = v.shown; render(); }}
