@@ -67,8 +67,18 @@
     var tag = href ? 'a href="' + esc(href) + '"' : 'span';
     return '<' + tag + ' class="lv" style="' + lvStyle(level, div) + '">' + esc(level) + '</' + (href ? 'a' : 'span') + '>';
   }
+  // Tri-Level flight = ONE pill: blend from the lowest level's light start through the middle and
+  // top levels' colors; each number keeps its own level's text color (Shirin's pick T1, 2026-12-01)
   function triChips(level, div, href) {
-    return String(level).split('/').map(function (l) { return lvChip(l, div, href); }).join('');
+    var ls = String(level).split('/');
+    if (ls.length < 2 || div === 'X') return ls.map(function (l) { return lvChip(l, div, href); }).join('');
+    var G = GBG[div === 'M' ? 'M' : 'W'], F = GFG[div === 'M' ? 'M' : 'W'];
+    var ix = function (l) { return Math.round((Math.min(5, Math.max(2.5, parseFloat(l))) - 2.5) * 2); };
+    var lo = ix(ls[0]), mid = ix(ls[ls.length >> 1]), hi = ix(ls[ls.length - 1]);
+    var bg = 'linear-gradient(90deg,' + G[lo][0] + ' 0%,' + G[mid][1] + ' 50%,' + G[hi][1] + ' 100%)';
+    var nums = ls.map(function (l) { return '<span style="color:' + F[ix(l)] + '">' + esc(l) + '</span>'; }).join('');
+    var tag = href ? 'a href="' + esc(href) + '"' : 'span';
+    return '<' + tag + ' class="lv lvt" style="background:' + bg + '" title="Tri-Level ' + esc(ls.join(' / ')) + '">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
   TM.lvChip = lvChip;
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
@@ -538,7 +548,7 @@
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
           return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '" title="' + esc(t) + '">' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
-            '<span class="lvs">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
+            '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
       }).join('');
