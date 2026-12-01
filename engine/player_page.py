@@ -558,8 +558,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         opt_h = f'<a class="tm" href="{oth}">{_e(opt)}</a>' if oth else f'<span class="tm">{_e(opt)}</span>'
         score = '<em class="mut">default</em>' if wko else _score(r.get("score") or "", r["won"])
         mid = r.get("mid") or ""
-        mt = _site_team(r.get("my_tid"))
-        mhref = f'{root}match.html?st={mt[0]}&y={mt[1]}&s={mt[2]}&m={_e(mid)}' if mt and mid else None
+        mt = _site_team(r.get("my_tid")) or (SITE.get("matches") or {}).get(mid)  # playoff rows: by the match itself
+        mhref = f'{root}match.html?st={mt[0]}&y={mt[1]}&s={mt[2]}&m={_e(mid)}' if mt and mid and mid in (SITE.get("matches") or {mid: 1}) else None
         if mhref:
             score = f'<a class="scl" href="{mhref}" title="Match page">{score}</a>'
         pids = "|".join(x for x in (r.get("partner_ids") or []) if x) or ("S" if not r.get("partners") else "|".join(r.get("partners") or []))

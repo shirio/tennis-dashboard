@@ -1974,6 +1974,7 @@ def build_directory() -> dict:
     from engine import player_page, build_site
     player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq)
     player_page.SITE["teams"] = build_site.TEAM_LINKS
+    player_page.SITE["matches"] = build_site.MATCH_LINKS
     player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)
 
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
