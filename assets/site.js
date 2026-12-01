@@ -546,6 +546,7 @@
     opts = opts || {};
     var Y = IX.years[y] || {};
     var f = opts.filter || {};
+    var maxN = 0;  // count column sized to the biggest count in view (Colorado has 3 digits)
     var cols = SEAS.filter(function (s) { return Y[s] && (!f.season || f.season === s); }).map(function (s) {
       var lg = Y[s], keys = Object.keys(lg);
       var allDone = keys.every(function (k) { return lg[k].status === 'complete'; });
@@ -558,6 +559,7 @@
         var rows = tl.map(function (t) {
           var ks = tags[t].sort(function (a, b) { return parseFloat(lg[a].level) - parseFloat(lg[b].level); });
           var n = ks.reduce(function (s, k) { return s + lg[k].n; }, 0);
+          maxN = Math.max(maxN, n);
           var chips = ks.map(function (k) { var x = lg[k]; return t === 'Tri-Level' ? '<span class="lvs">' + triChips(x.level, dv, leagueUrl(y, s, k)) + '</span>' : lvChip(x.level, dv, leagueUrl(y, s, k)); }).join('');
           var wins = ks.map(function (k) {
             var x = lg[k], w = x.win;
@@ -577,7 +579,7 @@
       return '<div class="season' + (coll ? ' coll' : '') + '"><h3' + (coll ? ' class="szh" role="button" tabindex="0"' : '') + '>' +
         (coll ? '<span class="sz-chev"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5l3.5 3.5L3 8.5" stroke="#66706A" stroke-width="1.8" fill="none"/></svg></span>' : '') + cap(s) + ' <span class="st-pill st-' + (allDone ? 'complete' : 'progress') + '">' + (allDone ? 'Complete' : 'In progress') + '</span></h3>' + cards + '</div>';
     }).join('');
-    return '<div class="seasons">' + (cols || '<p class="mut">No leagues match.</p>') + '</div>';
+    return '<div class="seasons" style="--cntw:' + Math.max(1, String(maxN).length) + 'ch">' + (cols || '<p class="mut">No leagues match.</p>') + '</div>';
   }
   document.addEventListener('click', function (e) {
     var h = e.target.closest && e.target.closest('.season.coll > h3');

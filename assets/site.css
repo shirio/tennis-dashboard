@@ -226,7 +226,7 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .lrow { display: contents; }
 .lrow .tg { display: block; font-weight: 600; font-size: 14px; cursor: pointer; margin-left: 4px; }  /* block: the player page's .tg grid rule must not widen league names */  /* caret + name, then 8px to the chips */
 .lrow .tri { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
-.lrow .cnt { color: var(--muted); font-size: 13px; justify-self: end; margin-left: 8px; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.lrow .cnt { color: var(--muted); font-size: 13px; justify-self: end; margin-left: 8px; min-width: var(--cntw, 2ch); text-align: right; font-variant-numeric: tabular-nums; }
 .lrow .lvs { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; row-gap: 4px; margin-left: 8px; }
 .lrow .lvs a.lv { padding: 1px 5px; }
 .lrow .lvs .lvs { margin-left: 0; }
