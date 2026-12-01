@@ -389,7 +389,9 @@ function wtnHead() {
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {
-  var KEY = 'nvDirCols4', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
+  if (window.matchMedia('(min-width: 761px)').matches) DEF.s = 1;
+  var KEY = 'nvDirCols5', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try { on = JSON.parse(localStorage.getItem(KEY)); } catch (e) { on = null; }
   if (!on || typeof on !== 'object') on = Object.assign({}, DEF);
