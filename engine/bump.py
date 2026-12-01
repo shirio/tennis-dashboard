@@ -58,6 +58,10 @@ CLEAR_MARGIN = 0.05      # this far past the line = "likely"
 # ("maybe") is only for scores over the line.
 UP_CHANCE_BANDS = ((0.04, 45), (0.10, 25))   # (under the line by less than, % up)
 UP_CHANCE_HIGH_MAX = 0.06                    # 4.0+: no chance shown past this
+# Holds just above the down line (Shirin 2026-12-01: "Holds, X% chance down"
+# replaces "Leaning down" there). NV 2024-26 backtest, above 2.5: within 0.03
+# of the floor 37% went down, 0.03-0.10 above 18-23%.
+DOWN_CHANCE_BANDS = ((0.03, 35), (0.10, 20))  # (above the floor by at most, % down)
 UP_CLEAR_MARGIN = 0.10   # "Likely up" needs this much: 2024+2025 NV, est >= +0.10 went up 97%,
                           # +0.05..+0.10 only 74% (Shirin, 2026-11-30)
 LEAN_DOWN_ZONE = 0.10    # this close above the down line = "Leaning down". Down calls are
@@ -381,7 +385,7 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
     else:
         # Inside the level: distance to the nearer edge, signed toward it.
         margin = est - top if (top - est) < (est - floor) else est - floor
-        call = "lean_down" if est <= floor + LEAN_DOWN_ZONE else "hold"
+        call = "hold"
     # Without signals (older callers): the play-up tiebreak. With signals the
     # play-up share is the U sign, already in the score.
     tiebreak = (signals is None and not high and floor < est <= top
@@ -392,6 +396,8 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
         call = "hold"
     slide_back = (bumped_up and level > LOWEST_LEVEL and not tiebreak
                   and floor < est <= floor + BUMPED_UP_DOWN_ZONE)
+    if slide_back:
+        call = "lean_down"
     if level <= LOWEST_LEVEL and call in ("down", "lean_down"):
         # Nobody drops below 2.5 (no NV player is rated 2.0); in the 2025
         # backtest all 13 "down" calls at 2.5 held.
@@ -421,6 +427,14 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
             if under < width:
                 out["up_chance"] = pct
                 out["label"] = f"Holds, {pct}% chance to bump up"
+                break
+    above = est - floor
+    if (call == "hold" and out["direction"] == "hold" and "up_chance" not in out
+            and level > LOWEST_LEVEL and 0 < above):
+        for width, pct in DOWN_CHANCE_BANDS:
+            if above <= width:
+                out["down_chance"] = pct
+                out["label"] = f"Holds, {pct}% chance to go down"
                 break
     if signals is not None:
         out["signals"] = "".join(x for x in "WUPS" if signals.get(x))

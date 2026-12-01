@@ -287,3 +287,16 @@ def test_holds_just_under_the_up_line_show_their_chance():
     assert mid.get("up_chance") in (45, 25)
     far = year_end_call(2.80, 20, 3.0, "C")
     assert "up_chance" not in far and far["label"] == "Holds"
+
+
+def test_just_above_floor_holds_with_down_chance():
+    from engine.bump import year_end_call
+    c = year_end_call(3.02, 10, 3.5, "C")      # floor 3.00, 0.02 above
+    assert c["call"] == "hold" and c["direction"] == "hold"
+    assert c["down_chance"] == 35 and c["label"] == "Holds, 35% chance to go down"
+    c = year_end_call(3.08, 10, 3.5, "C")
+    assert c["down_chance"] == 20
+    c = year_end_call(2.03, 10, 2.5, "C")      # 2.5 never goes down
+    assert "down_chance" not in c
+    c = year_end_call(3.05, 10, 3.5, "C", bumped_up=True)
+    assert c["call"] == "lean_down" and c["direction"] == "down"
