@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir -p _site
           cp ./*.html _site/
-          cp -r assets players _site/
+          cp -r assets players sitedata _site/
           python3 scripts/make_sitemap.py _site "$SITE_URL"
           du -sh _site; find _site -type f | wc -l
 
