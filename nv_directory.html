@@ -70,6 +70,7 @@ th.num.sorted .hl { left: -9px; }
 th.sex.sorted .hl, th.bump.sorted .hl { left: -5px; }
 th.delta.sorted .hl { left: calc(var(--dx, 0px) - 5px); }
 th.sex, td.sex { text-align: center; color: var(--muted); }
+#tbl th.sex, #tbl td.sex { text-align: center; }  /* #tbl th/td left-align was winning */
 th.bump, td.bump { text-align: center; cursor: default; padding-left: 4px; padding-right: 4px; }
 .bu { color: #27500A; } .blu { color: #8FB36C; } .bd { color: #791F1F; } .bld { color: #C98B86; } .bh { color: var(--label); }
 .mv-up { color: #27500A; } .mv-down { color: #791F1F; }
