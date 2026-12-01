@@ -304,13 +304,17 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     cols.append(("b", "Bump arrows"))
     cols.append(("e", "EoY Bump"))
     default_on = {k: 1 for k, _ in cols
-                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e"))}
+                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s"))}
     # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
+    _ks = ["s", "n"] + [k for k, _ in cols if k != "s"]
+    ends_css = ("\n".join(f"#tbl.fc-{k} tbody tr:hover td.c-{k} {{ border-radius: 8px 0 0 8px; }}" for k in _ks) + "\n"
+                + "\n".join(f"#tbl.lc-{k} tbody tr:hover td.c-{k} {{ border-radius: 0 8px 8px 0; }}" for k in _ks))
     hide_css = "\n".join(f"table.h-{k} .c-{k} {{ display: none; }}" for k, _ in cols)
-    heads = ['<th data-k="n" class="c-n">Name</th>']
+    # Sex sits left of Name, off by default, so Name leads into the ratings (Shirin, 2026-12-01)
+    heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
-            heads.append('<th data-k="s" class="c-s sex">Sex</th>')
+            pass
         elif k[0] == "d":
             i = int(k[1:])
             heads.append(f'<th data-k="{k}" class="c-{k} delta" title="Change from {years[i-1]} to {years[i]}" '
@@ -359,10 +363,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .qx {{ width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }}
 .qx:hover {{ background: #E0DACB; color: var(--ink); }}
 .qx[hidden] {{ display: none; }}
-.colwrap {{ position: relative; display: inline-flex; }}
-/* Columns only changes what's shown about the same players, so it lives in the table card,
-   not with the filters that change the list (Shirin, 2026-12-01) */
-.dir-hd {{ display: flex; justify-content: flex-end; padding: 0 10px 6px; }}
+.colwrap {{ position: relative; display: inline-flex; margin-left: 4px; }}
+/* Columns only changes what's shown about the same players: a text link right of the search box,
+   not a filter pill (Shirin, 2026-12-01) */
 .colbtn {{ border: 0; background: none; font: inherit; font-size: 13px; color: #A84C1C; cursor: pointer; padding: 2px 4px; border-radius: 6px; }}
 .colbtn:hover {{ background: #F1ECE0; }}
 .colmenu {{ position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
@@ -395,8 +398,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl td.c-n span.nolink {{ color: var(--muted); }}
 #tbl tbody tr td {{ transition: background .1s; }}
 #tbl tbody tr:hover td {{ background: #F3EFE4; }}
-#tbl tbody tr:hover td:first-child {{ border-radius: 8px 0 0 8px; }}
-#tbl tbody tr:hover td:last-child {{ border-radius: 0 8px 8px 0; }}
+/* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
+{ends_css}
 th .hl {{ position: relative; }}
 th.sorted {{ z-index: 4; color: var(--ink) !important; }}
 th.sorted .hl::after {{ content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px; top: 50%; transform: translateY(-50%); color: var(--ink); }}
@@ -405,10 +408,11 @@ th.num.sorted .hl {{ left: -9px; }}
 th.sex.sorted .hl, th.bump.sorted .hl {{ left: -5px; }}
 th.delta.sorted .hl {{ left: calc(var(--dx, 0px) - 5px); }}
 th.sex, td.sex {{ text-align: center; color: var(--muted); }}
+#tbl th.sex, #tbl td.sex {{ text-align: center; }}  /* #tbl th/td left-align was winning */
 th.bump, td.bump {{ text-align: center; cursor: default; padding-left: 4px; padding-right: 4px; }}
 .bu {{ color: #27500A; }} .blu {{ color: #8FB36C; }} .bd {{ color: #791F1F; }} .bld {{ color: #C98B86; }} .bh {{ color: var(--label); }}
 .mv-up {{ color: #27500A; }} .mv-down {{ color: #791F1F; }}
-th.delta, td.delta {{ text-align: center; padding-left: 6px; padding-right: 6px; }}
+#tbl th.delta, #tbl td.delta {{ text-align: center; padding-left: 4px; padding-right: 4px; }}  /* #tbl: the table's 10px cell padding was winning */
 th.delta .hl {{ left: var(--dx, 0); }}
 thead th.delta {{ z-index: 4; }}
 td.num, th.num {{ text-align: right; }}
@@ -417,7 +421,7 @@ td.ctr, th.ctr {{ text-align: center; }}
 th.ctr.sorted .hl {{ left: -5px; }}
 .lt {{ color: inherit; text-transform: lowercase; cursor: help; }}
 td.num .lt {{ display: inline-block; width: 1.4em; text-align: left; }}
-th.yr, td[class^="c-y"] {{ padding-left: 2px; padding-right: 2px; }}
+#tbl th.yr, #tbl td[class^="c-y"] {{ padding-left: 2px; padding-right: 2px; }}
 th.yr {{ text-align: center; }}
 th.yr .hl {{ left: var(--cx, 0); }}
 th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
@@ -430,7 +434,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 .more {{ margin: 12px 0 0; }}
 .note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
-@media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 100%; order: 9; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
+@media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
 /* Phones: the Name column stays put while the table scrolls sideways. */
 @media (max-width: 500px) {{
   #tbl td.c-n {{ position: static; background: none; }}
@@ -442,13 +446,13 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 {note}
 <div class="controls">
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
-  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="F">Women</option><option value="M">Men</option></select>{_CHEV}</span>
+  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="" hidden>Gender</option><option value="A">All</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
+  <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
+  <div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
-<div class="dir-hd"><span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
-<div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span></div>
 <div class="tbl-wrap"><table id="tbl">
 <thead><tr>{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
 </div>
@@ -508,7 +512,9 @@ function uniq(f) {{ var s = {{}}; ROWS.forEach(function(r) {{ var v = f(r); if (
 // no level (stored as 0) is not a choice; those players show under All
 fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), function(v) {{ return v; }});
 // The empty choice reads "All" in the open list, and the pill's name when closed
-['fgs', 'fr'].forEach(function(id) {{
+// Gender lists All / Men / Women itself; its pill keeps the width of its widest label ("Gender")
+(function() {{ var g = document.getElementById('fgs'); g.style.minWidth = g.getBoundingClientRect().width + 'px'; }})();
+['fr'].forEach(function(id) {{
   var el = document.getElementById(id), o = el.options[0], name = o.textContent;
   // hold the pill's width while the label reads All, so the row doesn't shift
   function open() {{ if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }}
@@ -555,7 +561,7 @@ function apply() {{
   var lv = document.getElementById('fr').value;
   view = ROWS.filter(function(r) {{
     if (q && r[0].toLowerCase().indexOf(q) === -1) return false;
-    if (sex && r[1] !== sex) return false;
+    if (sex && sex !== 'A' && r[1] !== sex) return false;
     if (lv && fmt(cur(r)) !== lv) return false;
     return true;
   }});
@@ -566,7 +572,7 @@ function render() {{
   var out = [];
   view.slice(0, shown).forEach(function(r) {{
     var nm = r[3] ? '<a href="' + r[3] + '">' + esc(r[0]) + '</a>' : '<span class="nolink">' + esc(r[0]) + '</span>';
-    var h = '<tr><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td><td class="c-s sex">' + (r[1] || '') + '</td>';
+    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td>';
     for (var i = 0; i < YEARS.length; i++) {{
       var d = i ? delta(r, i) : 0;
       if (i) {{
@@ -610,18 +616,22 @@ function inkRight(nw) {{
   return r;
 }}
 function centerCarets() {{
-  var moves = [];
+  // Even gaps (Shirin): center each Δ column's carets between the visible old rating (number +
+  // letter) and the new number, using the column's median so carets still line up row to row.
+  var moves = [], per = {{}};
   document.querySelectorAll('#tb td.delta svg').forEach(function(svg) {{
     var td = svg.parentNode, a = td.previousElementSibling, b = td.nextElementSibling;
     var an = a && a.querySelector('.nw'), bn = b && b.querySelector('.nv');
     if (!an || !bn || !td.offsetParent) return;
-    // numbers only: letters never move the caret, so every caret in a column lines up
-    var ar = an.querySelector('.nv').getBoundingClientRect().right, br = bn.getBoundingClientRect(),
-        sr = svg.getBoundingClientRect();
+    var ar = inkRight(an), br = bn.getBoundingClientRect(), sr = svg.getBoundingClientRect();
     if (!ar || !br.width) return;
-    var cur = parseFloat(svg.style.left) || 0;
-    moves.push([svg, cur + (ar + br.left) / 2 - (sr.left + sr.right) / 2]);
+    var cur = parseFloat(svg.style.left) || 0, k = td.className.split(' ')[0];
+    (per[k] = per[k] || []).push(cur + (ar + br.left) / 2 - (sr.left + sr.right) / 2);
+    moves.push([svg, k]);
   }});
+  var med = {{}};
+  Object.keys(per).forEach(function(k) {{ var v = per[k].sort(function(x, y) {{ return x - y; }}); med[k] = v[v.length >> 1]; }});
+  moves = moves.map(function(m) {{ return [m[0], med[m[1]]]; }});
   // Center each year title over what its cells actually show (number + letter),
   // not over the cell, whose reserved letter slot is often empty
   document.querySelectorAll('#tbl th.yr').forEach(function(th) {{
@@ -666,22 +676,25 @@ function wtnHead() {{
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {{
-  var KEY = 'nvDirCols2', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
+  if (window.matchMedia('(min-width: 761px)').matches) DEF.s = 1;
+  var KEY = 'nvDirCols5', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
   COLS.forEach(function(k) {{ if (!(k in on)) on[k] = DEF[k]; }});  // columns added since the choice was saved
   window.applyCols = function() {{
     COLS.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
-    tbl.classList.toggle('show-s', !!on.s && on._s === 1);
+    tbl.classList.toggle('show-s', !!on.s);
     tbl.classList.toggle('show-w', on._w === 1);
     wtnHead();
     menu.querySelectorAll('input').forEach(function(i) {{ i.checked = !!on[i.dataset.c]; }});
+    ends();
   }};
   // first / last column actually showing (desktop shows them all), for the
   // rounded ends of washed rows
   function ends() {{
-    var ALL = ['n'].concat(COLS);
+    var ALL = ['s', 'n'].concat(COLS.filter(function(k) {{ return k !== 's'; }}));
     ALL.forEach(function(k) {{ tbl.classList.remove('fc-' + k, 'lc-' + k); }});
     var vis = ALL.filter(function(k) {{ var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; }});
@@ -709,7 +722,8 @@ document.getElementById('q').addEventListener('input', apply);
 }})();
 document.getElementById('fr').addEventListener('change', apply);
 function pillOn() {{ ['fgs', 'fr'].forEach(function(id) {{ var el = document.getElementById(id); el.classList.toggle('on', !!el.value); }}); }}
-document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; pillOn(); apply(); if (window.saveView) saveView(); }});
+// Gender only filters the rows; the Sex column is its own Columns toggle, hidden by default (Shirin, 2026-12-01)
+document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; this.blur(); pillOn(); apply(); if (window.saveView) saveView(); }});
 document.getElementById('fr').addEventListener('change', pillOn);
 document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function() {{
