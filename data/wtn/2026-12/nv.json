@@ -1,4 +1,4164 @@
 {
  "snapshot_date": "2026-12-01",
- "players": []
+ "players": [
+  {
+   "name": "Jennifer Anne Andrade",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2001563487",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jennifer Anne Andrade",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AND7782808",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.89,
+      "confidence": 90,
+      "gameZoneLower": 29.72,
+      "gameZoneUpper": 24.16,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.14,
+      "confidence": 60,
+      "gameZoneLower": 25.21,
+      "gameZoneUpper": 19.27,
+      "lastPlayed": "2025-12-15",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "non_nv_candidates": {
+    "Jennifer Andrade": [
+     {
+      "uaid": "2020005854",
+      "city": null,
+      "state": null
+     },
+     {
+      "uaid": "2020491668",
+      "city": null,
+      "state": null
+     }
+    ]
+   },
+   "searched_as": "Jennifer Anne Andrade",
+   "seconds": 8.82,
+   "id": "+Luk0EnoE/TeFw3oe2udjQ==",
+   "snapshot_at": "2026-12-01T13:40:19"
+  },
+  {
+   "name": "Meghan Arnold",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2019397266",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Meghan Arnold",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ARN5333674",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.1,
+      "confidence": 60,
+      "gameZoneLower": 36.1,
+      "gameZoneUpper": 30.12,
+      "lastPlayed": "2026-09-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.78,
+      "confidence": 100,
+      "gameZoneLower": 30.96,
+      "gameZoneUpper": 24.7,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Meghan Arnold",
+   "seconds": 3.61,
+   "id": "034AlCmniL8oQodWODlGGQ==",
+   "snapshot_at": "2026-12-01T13:42:27"
+  },
+  {
+   "name": "Tim Austin",
+   "city_hint": "North Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2000261109",
+     "search_city": "North Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Tim Austin",
+     "city": "North Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "AUS8202178",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.63,
+      "confidence": 80,
+      "gameZoneLower": 27.77,
+      "gameZoneUpper": 21.64,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Tim Austin",
+   "seconds": 2.15,
+   "id": "0ZJ6qLUYqG1GVYCIin/Zuw==",
+   "snapshot_at": "2026-12-01T13:43:04"
+  },
+  {
+   "name": "Dianne Austin",
+   "city_hint": "North Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2000261135",
+     "search_city": "North Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Dianne Austin",
+     "city": "North Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AUS3375292",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.41,
+      "confidence": 100,
+      "gameZoneLower": 31.62,
+      "gameZoneUpper": 25.29,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Dianne Austin",
+   "seconds": 2.17,
+   "id": "0ZJ6qLUYqG355zxIvceb8w==",
+   "snapshot_at": "2026-12-01T13:42:53"
+  },
+  {
+   "name": "Emelia Allen",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010566831",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "EMELIA ALLEN",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALL8012911",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.92,
+      "confidence": 10,
+      "gameZoneLower": 36.07,
+      "gameZoneUpper": 29.78,
+      "lastPlayed": "2023-08-30",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.61,
+      "confidence": 100,
+      "gameZoneLower": 26.65,
+      "gameZoneUpper": 20.72,
+      "lastPlayed": "2026-11-16",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Emelia Allen",
+   "seconds": 2.1,
+   "id": "1cbmfC93tbL1FuQpBNJzKA==",
+   "snapshot_at": "2026-12-01T13:38:46"
+  },
+  {
+   "name": "Brian Allen",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2017169268",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brian Allen",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ALL8806278",
+     "ntrp": {
+      "ntrpRating": 5.0,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 21.33,
+      "confidence": 20,
+      "gameZoneLower": 24.12,
+      "gameZoneUpper": 18.73,
+      "lastPlayed": "2024-11-16",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "DECAY",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.11,
+      "confidence": 70,
+      "gameZoneLower": 23.0,
+      "gameZoneUpper": 17.43,
+      "lastPlayed": "2026-09-28",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Brian Allen",
+   "seconds": 3.19,
+   "id": "1w0M6IUCq0Yv/c7OrOjmsw==",
+   "snapshot_at": "2026-12-01T13:38:42"
+  },
+  {
+   "name": "Tracey Allan",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2019296278",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Tracey Allan",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALL3690236",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 39.25,
+      "confidence": 30,
+      "gameZoneLower": 40.0,
+      "gameZoneUpper": 36.22,
+      "lastPlayed": "2026-05-09",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 32.45,
+      "confidence": 90,
+      "gameZoneLower": 35.69,
+      "gameZoneUpper": 29.22,
+      "lastPlayed": "2026-11-12",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Tracey Allan",
+   "seconds": 3.06,
+   "id": "3t6F9YXYppASv1sFyQeZRg==",
+   "snapshot_at": "2026-12-01T13:38:33"
+  },
+  {
+   "name": "Paula Aquinde",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2019559725",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Paula Aquinde",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AQU8745418",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.0,
+      "confidence": 10,
+      "gameZoneLower": 34.14,
+      "gameZoneUpper": 27.9,
+      "lastPlayed": "2025-04-23",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 29.1,
+      "confidence": 80,
+      "gameZoneLower": 32.35,
+      "gameZoneUpper": 25.93,
+      "lastPlayed": "2026-11-11",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Paula Aquinde",
+   "seconds": 3.69,
+   "id": "4Eq5QHZFOku/mNG5O2jRaA==",
+   "snapshot_at": "2026-12-01T13:41:58"
+  },
+  {
+   "name": "Nehme Abouzeid",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "920217995",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Nehme Abouzeid",
+     "city": "Henderson",
+     "gender": "MALE",
+     "itf_tennis_id": "ABO9111297",
+     "ntrp": {
+      "ntrpRating": 5.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 22.4,
+      "confidence": 50,
+      "gameZoneLower": 25.16,
+      "gameZoneUpper": 19.81,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.58,
+      "confidence": 10,
+      "gameZoneLower": 23.72,
+      "gameZoneUpper": 17.68,
+      "lastPlayed": "2022-12-03",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "SEED",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Nehme Abouzeid",
+   "seconds": 2.24,
+   "id": "54YlXNyfubf/PXDU6kRsFQ==",
+   "snapshot_at": "2026-12-01T13:36:54"
+  },
+  {
+   "name": "Jihee Anh",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018146386",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jihee Anh",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ANH7686893",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.84,
+      "confidence": 40,
+      "gameZoneLower": 34.9,
+      "gameZoneUpper": 28.81,
+      "lastPlayed": "2026-04-11",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.26,
+      "confidence": 100,
+      "gameZoneLower": 30.43,
+      "gameZoneUpper": 24.19,
+      "lastPlayed": "2026-11-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jihee Anh",
+   "seconds": 2.53,
+   "id": "5eXqxeq7gdCK5xnSAgZhiA==",
+   "snapshot_at": "2026-12-01T13:41:21"
+  },
+  {
+   "name": "Elan Akerman",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2017325575",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "ELAN AKERMAN",
+     "city": "Henderson",
+     "gender": "MALE",
+     "itf_tennis_id": "AKE4553129",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2026-02-27T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.32,
+      "confidence": 10,
+      "gameZoneLower": 29.38,
+      "gameZoneUpper": 23.38,
+      "lastPlayed": "2022-04-30",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.12,
+      "confidence": 30,
+      "gameZoneLower": 30.52,
+      "gameZoneUpper": 23.84,
+      "lastPlayed": "2026-04-25",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Elan Akerman",
+   "seconds": 2.07,
+   "id": "5wDSPvpv85xn2dFtmRl1lA==",
+   "snapshot_at": "2026-12-01T13:37:42"
+  },
+  {
+   "name": "Gina Alcoser",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010774745",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Gina Alcoser",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALC3605888",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.19,
+      "confidence": 100,
+      "gameZoneLower": 31.39,
+      "gameZoneUpper": 25.07,
+      "lastPlayed": "2026-11-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Gina Alcoser",
+   "seconds": 2.27,
+   "id": "74MWRkHrd33EwWv5hBnvaw==",
+   "snapshot_at": "2026-12-01T13:38:10"
+  },
+  {
+   "name": "Lisa Aldulaimi",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018769517",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lisa Aldulaimi",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALD9081109",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 36.99,
+      "confidence": 40,
+      "gameZoneLower": 39.97,
+      "gameZoneUpper": 33.96,
+      "lastPlayed": "2025-12-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 29.5,
+      "confidence": 100,
+      "gameZoneLower": 32.72,
+      "gameZoneUpper": 26.35,
+      "lastPlayed": "2026-10-29",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lisa Aldulaimi",
+   "seconds": 1.93,
+   "id": "7Lq83NmfEBVlvDUNcb1IZw==",
+   "snapshot_at": "2026-12-01T13:38:18"
+  },
+  {
+   "name": "Leigh Aurbach",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "11126757",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Leigh Aurbach",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AUR6180325",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 37.86,
+      "confidence": 10,
+      "gameZoneLower": 40.0,
+      "gameZoneUpper": 34.73,
+      "lastPlayed": "2022-11-05",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.46,
+      "confidence": 70,
+      "gameZoneLower": 30.72,
+      "gameZoneUpper": 24.3,
+      "lastPlayed": "2026-03-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Leigh Aurbach",
+   "seconds": 2.29,
+   "id": "8Lnzbns4MduOOMJaQTQDyA==",
+   "snapshot_at": "2026-12-01T13:42:46"
+  },
+  {
+   "name": "Sara Altfas",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010031079",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sara Altfas",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALT5963895",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 24.77,
+      "confidence": 60,
+      "gameZoneLower": 27.62,
+      "gameZoneUpper": 22.05,
+      "lastPlayed": "2026-05-16",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.12,
+      "confidence": 60,
+      "gameZoneLower": 26.23,
+      "gameZoneUpper": 20.19,
+      "lastPlayed": "2026-09-12",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Sara Altfas",
+   "seconds": 2.89,
+   "id": "9TqaXJ/g3vsuaU+J8BO5kg==",
+   "snapshot_at": "2026-12-01T13:39:40"
+  },
+  {
+   "name": "Christopher Andre",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010342211",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christopher Andre",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "AND6620776",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 23.59,
+      "confidence": 10,
+      "gameZoneLower": 26.54,
+      "gameZoneUpper": 20.8,
+      "lastPlayed": "2024-12-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "DECAY",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.18,
+      "confidence": 50,
+      "gameZoneLower": 23.13,
+      "gameZoneUpper": 17.44,
+      "lastPlayed": "2026-08-09",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2010486219",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christopher Andre",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "AND9755251",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 26.81,
+      "confidence": 10,
+      "gameZoneLower": 29.89,
+      "gameZoneUpper": 23.85,
+      "lastPlayed": "2020-01-02",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.94,
+      "confidence": 10,
+      "gameZoneLower": 27.28,
+      "gameZoneUpper": 20.78,
+      "lastPlayed": "2019-04-06",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "SEED",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Christopher Andre",
+   "picked_by": "ntrp",
+   "seconds": 4.53,
+   "id": "C1EQ49DTS3fWTFsY4TwgFg==",
+   "snapshot_at": "2026-12-01T13:40:29"
+  },
+  {
+   "name": "Dani Ambrosio",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2020538687",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Dani Ambrosio",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AMB7711323",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 34.57,
+      "confidence": 40,
+      "gameZoneLower": 37.59,
+      "gameZoneUpper": 31.53,
+      "lastPlayed": "2026-10-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.83,
+      "confidence": 60,
+      "gameZoneLower": 32.15,
+      "gameZoneUpper": 25.6,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Dani Ambrosio",
+   "seconds": 2.17,
+   "id": "CUMZSiY5dePwwZCpEbgz9g==",
+   "snapshot_at": "2026-12-01T13:39:47"
+  },
+  {
+   "name": "Gelico Agcaoili",
+   "city_hint": "North Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018487031",
+     "search_city": "North Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Gelico Agcaoili",
+     "city": "North Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "AGC5243888",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2024-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 21.85,
+      "confidence": 20,
+      "gameZoneLower": 25.03,
+      "gameZoneUpper": 18.89,
+      "lastPlayed": "2026-05-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Gelico Agcaoili",
+   "seconds": 2.5,
+   "id": "FNWcAUU/D4ajgGZlHnpjzA==",
+   "snapshot_at": "2026-12-01T13:37:26"
+  },
+  {
+   "name": "Anne Alba",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "11682523",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Anne Alba",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALB8294926",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.32,
+      "confidence": 10,
+      "gameZoneLower": 36.47,
+      "gameZoneUpper": 30.18,
+      "lastPlayed": "2020-09-25",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.49,
+      "confidence": 100,
+      "gameZoneLower": 28.61,
+      "gameZoneUpper": 22.51,
+      "lastPlayed": "2026-11-12",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Anne Alba",
+   "seconds": 2.14,
+   "id": "Ff8BhkHzh2ajXnaF5HyNUw==",
+   "snapshot_at": "2026-12-01T13:37:56"
+  },
+  {
+   "name": "Nick Arriola",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2008798483",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Nick Arriola",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ARR5076047",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 23.97,
+      "confidence": 90,
+      "gameZoneLower": 26.71,
+      "gameZoneUpper": 21.37,
+      "lastPlayed": "2026-10-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.15,
+      "confidence": 70,
+      "gameZoneLower": 26.23,
+      "gameZoneUpper": 20.24,
+      "lastPlayed": "2026-09-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Nick Arriola",
+   "seconds": 2.29,
+   "id": "HAiK4KNiKUh5BPRjzrRTzw==",
+   "snapshot_at": "2026-12-01T13:42:31"
+  },
+  {
+   "name": "Elise Altfas",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010735810",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Elise Altfas",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALT9106679",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 25.74,
+      "confidence": 70,
+      "gameZoneLower": 28.6,
+      "gameZoneUpper": 23.0,
+      "lastPlayed": "2026-05-09",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.01,
+      "confidence": 70,
+      "gameZoneLower": 27.14,
+      "gameZoneUpper": 21.05,
+      "lastPlayed": "2026-11-12",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Elise Altfas",
+   "seconds": 2.05,
+   "id": "HElUqU/1nEZsT0LB1+yD8w==",
+   "snapshot_at": "2026-12-01T13:39:36"
+  },
+  {
+   "name": "Rhona Alter",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2008835114",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Rhona Alter",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALT3531177",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 29.44,
+      "confidence": 100,
+      "gameZoneLower": 32.66,
+      "gameZoneUpper": 26.3,
+      "lastPlayed": "2026-11-10",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Rhona Alter",
+   "seconds": 2.02,
+   "id": "IFCgcbXp9nPAHf6STd2mBA==",
+   "snapshot_at": "2026-12-01T13:39:28"
+  },
+  {
+   "name": "Jim Aktac",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2018446962",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jim Aktac",
+     "city": "Henderson",
+     "gender": "MALE",
+     "itf_tennis_id": "AKT4439976",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 27.25,
+      "confidence": 30,
+      "gameZoneLower": 30.28,
+      "gameZoneUpper": 24.33,
+      "lastPlayed": "2026-01-31",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.54,
+      "confidence": 80,
+      "gameZoneLower": 25.57,
+      "gameZoneUpper": 19.69,
+      "lastPlayed": "2026-09-16",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jim Aktac",
+   "seconds": 2.8,
+   "id": "JHDMRIiMgAwJy97C70B4Xg==",
+   "snapshot_at": "2026-12-01T13:37:46"
+  },
+  {
+   "name": "David Altfas",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "11516082",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "David Altfas",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ALT5082087",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 22.42,
+      "confidence": 100,
+      "gameZoneLower": 25.41,
+      "gameZoneUpper": 19.62,
+      "lastPlayed": "2026-11-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "David Altfas",
+   "seconds": 3.1,
+   "id": "KeSqOSL4nYdhGR24WxeF9A==",
+   "snapshot_at": "2026-12-01T13:39:32"
+  },
+  {
+   "name": "Kristyl Addison",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018715696",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kristyl Addison",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ADD3562523",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.69,
+      "confidence": 60,
+      "gameZoneLower": 34.69,
+      "gameZoneUpper": 28.72,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.09,
+      "confidence": 100,
+      "gameZoneLower": 27.15,
+      "gameZoneUpper": 21.19,
+      "lastPlayed": "2026-11-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kristyl Addison",
+   "seconds": 3.27,
+   "id": "L95ByLAo68/Wn/vdetOQaw==",
+   "snapshot_at": "2026-12-01T13:37:09"
+  },
+  {
+   "name": "Lance Allgower",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010235053",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lance Allgower",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ALL9397586",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 27.68,
+      "confidence": 100,
+      "gameZoneLower": 30.86,
+      "gameZoneUpper": 24.6,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lance Allgower",
+   "seconds": 2.02,
+   "id": "LzZIF9157f4ZGgUg+0T9aw==",
+   "snapshot_at": "2026-12-01T13:39:03"
+  },
+  {
+   "name": "Arsenio Angus",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010054017",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Arsenio Angus",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ANG5433398",
+     "ntrp": {
+      "ntrpRating": 5.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 20.14,
+      "confidence": 20,
+      "gameZoneLower": 22.85,
+      "gameZoneUpper": 17.62,
+      "lastPlayed": "2024-11-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "DECAY",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 18.56,
+      "confidence": 80,
+      "gameZoneLower": 21.32,
+      "gameZoneUpper": 16.03,
+      "lastPlayed": "2026-10-18",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "921331816",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Arsenio Angus",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2010-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Arsenio Angus",
+   "picked_by": "ntrp",
+   "seconds": 26.85,
+   "id": "Mt1OjGvngwhQGYuPA5eA+w==",
+   "snapshot_at": "2026-12-01T13:41:12"
+  },
+  {
+   "name": "Daejoon Anh",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018651493",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Daejoon Anh",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ANH7761629",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 37.25,
+      "confidence": 40,
+      "gameZoneLower": 40.0,
+      "gameZoneUpper": 34.23,
+      "lastPlayed": "2026-10-24",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 31.03,
+      "confidence": 80,
+      "gameZoneLower": 34.3,
+      "gameZoneUpper": 27.8,
+      "lastPlayed": "2026-11-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Daejoon Anh",
+   "seconds": 2.96,
+   "id": "NCB5J6434hWOTru+OSELyw==",
+   "snapshot_at": "2026-12-01T13:41:17"
+  },
+  {
+   "name": "Kristy Andrade",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "11307799",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kristy Andrade",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AND2584038",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 34.49,
+      "confidence": 10,
+      "gameZoneLower": 37.62,
+      "gameZoneUpper": 31.34,
+      "lastPlayed": "2024-09-06",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.17,
+      "confidence": 100,
+      "gameZoneLower": 31.36,
+      "gameZoneUpper": 25.07,
+      "lastPlayed": "2026-11-20",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kristy Andrade",
+   "seconds": 2.47,
+   "id": "NIoInGOQNO5bQYEcwz5Xvw==",
+   "snapshot_at": "2026-12-01T13:40:23"
+  },
+  {
+   "name": "Benjamin Almario",
+   "city_hint": "LAS VEGAS",
+   "candidates": [
+    {
+     "uaid": "2018654528",
+     "search_city": "LAS VEGAS",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Benjamin Almario",
+     "city": "LAS VEGAS",
+     "gender": "MALE",
+     "itf_tennis_id": "ALM5843707",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.59,
+      "confidence": 60,
+      "gameZoneLower": 31.53,
+      "gameZoneUpper": 25.72,
+      "lastPlayed": "2026-09-12",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.49,
+      "confidence": 70,
+      "gameZoneLower": 27.64,
+      "gameZoneUpper": 21.5,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Benjamin Almario",
+   "seconds": 4.75,
+   "id": "Ov7KWPv0MJM6mLr45NlkTA==",
+   "snapshot_at": "2026-12-01T13:39:20"
+  },
+  {
+   "name": "Ace Apichard",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2006779495",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ace Apichard",
+     "city": "Henderson",
+     "gender": "MALE",
+     "itf_tennis_id": "API5005924",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.53,
+      "confidence": 50,
+      "gameZoneLower": 29.46,
+      "gameZoneUpper": 23.71,
+      "lastPlayed": "2026-04-09",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.1,
+      "confidence": 50,
+      "gameZoneLower": 27.3,
+      "gameZoneUpper": 21.07,
+      "lastPlayed": "2026-01-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ace Apichard",
+   "seconds": 2.0,
+   "id": "PAo/gO0lyuI1sUMQSYuP6w==",
+   "snapshot_at": "2026-12-01T13:41:38"
+  },
+  {
+   "name": "Dawn Anderson",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2018147073",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Dawn Anderson",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AND7732348",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.26,
+      "confidence": 10,
+      "gameZoneLower": 36.41,
+      "gameZoneUpper": 30.12,
+      "lastPlayed": "2022-09-24",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.36,
+      "confidence": 100,
+      "gameZoneLower": 25.33,
+      "gameZoneUpper": 19.57,
+      "lastPlayed": "2026-11-23",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Dawn Anderson",
+   "seconds": 4.6,
+   "id": "PXiyroJfpt4tGNUctahrcw==",
+   "snapshot_at": "2026-12-01T13:39:53"
+  },
+  {
+   "name": "Riz Articulo",
+   "city_hint": "North Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2020249401",
+     "search_city": "North Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Riz Articulo",
+     "city": "North Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ART8297352",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.23,
+      "confidence": 60,
+      "gameZoneLower": 34.22,
+      "gameZoneUpper": 28.27,
+      "lastPlayed": "2026-10-10",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.48,
+      "confidence": 70,
+      "gameZoneLower": 31.76,
+      "gameZoneUpper": 25.29,
+      "lastPlayed": "2026-11-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Riz Articulo",
+   "seconds": 2.53,
+   "id": "PuRfX3rGh/Be4viJfFlUSw==",
+   "snapshot_at": "2026-12-01T13:42:35"
+  },
+  {
+   "name": "Fred Aguilar",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "10792292",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Fred Aguilar",
+     "city": "Henderson",
+     "gender": "MALE",
+     "itf_tennis_id": "AGU4965575",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 27.17,
+      "confidence": 60,
+      "gameZoneLower": 30.47,
+      "gameZoneUpper": 24.0,
+      "lastPlayed": "2026-05-09",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Fred Aguilar",
+   "seconds": 3.94,
+   "id": "Q2YmHwfeKDn9GrVgl7Sjlg==",
+   "snapshot_at": "2026-12-01T13:37:31"
+  },
+  {
+   "name": "Anuhea Alefosio",
+   "city_hint": "SAINT GEORGE",
+   "candidates": [
+    {
+     "uaid": "2019118364",
+     "search_city": "SAINT GEORGE",
+     "search_state": "UT",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Anuhea Alefosio",
+     "city": "SAINT GEORGE",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALE6156567",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "S",
+      "ratingDate": "2026-04-15T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.98,
+      "confidence": 30,
+      "gameZoneLower": 33.06,
+      "gameZoneUpper": 26.97,
+      "lastPlayed": "2026-02-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.6,
+      "confidence": 60,
+      "gameZoneLower": 31.91,
+      "gameZoneUpper": 25.39,
+      "lastPlayed": "2026-04-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Anuhea Alefosio",
+   "seconds": 2.06,
+   "id": "QGeLFXM/kozYWULLWs/+8Q==",
+   "snapshot_at": "2026-12-01T13:38:21"
+  },
+  {
+   "name": "Margaret Albert",
+   "city_hint": "Bethlehem",
+   "candidates": [
+    {
+     "uaid": "2010619541",
+     "search_city": "Bethlehem",
+     "search_state": "PA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Margaret Albert",
+     "city": "Bethlehem",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALB9756060",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.79,
+      "confidence": 10,
+      "gameZoneLower": 36.93,
+      "gameZoneUpper": 30.65,
+      "lastPlayed": "2022-05-01",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.72,
+      "confidence": 90,
+      "gameZoneLower": 29.92,
+      "gameZoneUpper": 23.65,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Margaret Albert",
+   "seconds": 2.01,
+   "id": "Qp73z680u60IjBfWmozFRg==",
+   "snapshot_at": "2026-12-01T13:38:03"
+  },
+  {
+   "name": "Chad Alligood",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010349064",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Chad Alligood",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ALL9775725",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.35,
+      "confidence": 10,
+      "gameZoneLower": 31.46,
+      "gameZoneUpper": 25.32,
+      "lastPlayed": "2026-09-12",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.63,
+      "confidence": 90,
+      "gameZoneLower": 27.73,
+      "gameZoneUpper": 21.68,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Chad Alligood",
+   "seconds": 2.02,
+   "id": "Qtdt/LWHp6JSzYzA/GWMkg==",
+   "snapshot_at": "2026-12-01T13:39:06"
+  },
+  {
+   "name": "Kristina Allan",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2004112007",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kristina Allan",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALL5744082",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.94,
+      "confidence": 10,
+      "gameZoneLower": 34.09,
+      "gameZoneUpper": 27.84,
+      "lastPlayed": "2019-05-18",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.53,
+      "confidence": 50,
+      "gameZoneLower": 27.76,
+      "gameZoneUpper": 21.47,
+      "lastPlayed": "2025-09-15",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kristina Allan",
+   "seconds": 2.32,
+   "id": "R+d6ZWMWPFDzwDJwYKAYVA==",
+   "snapshot_at": "2026-12-01T13:38:29"
+  },
+  {
+   "name": "Rod Allison",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "11229454",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Rod Allison",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ALL3633269",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.3,
+      "confidence": 70,
+      "gameZoneLower": 27.44,
+      "gameZoneUpper": 21.32,
+      "lastPlayed": "2026-06-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Rod Allison",
+   "seconds": 1.93,
+   "id": "RzVJg5wKmIhHz00HHzEgsw==",
+   "snapshot_at": "2026-12-01T13:39:10"
+  },
+  {
+   "name": "Melissa Arcella",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2019291381",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Melissa Arcella",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ARC4894832",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.99,
+      "confidence": 50,
+      "gameZoneLower": 33.0,
+      "gameZoneUpper": 27.03,
+      "lastPlayed": "2026-07-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.63,
+      "confidence": 100,
+      "gameZoneLower": 28.76,
+      "gameZoneUpper": 22.63,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Melissa Arcella",
+   "seconds": 2.66,
+   "id": "S8iixotU+xvheX9QokX1+A==",
+   "snapshot_at": "2026-12-01T13:42:10"
+  },
+  {
+   "name": "Terri Andrews",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2004982153",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Terri Andrews",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AND7337701",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 35.33,
+      "confidence": 10,
+      "gameZoneLower": 38.44,
+      "gameZoneUpper": 32.18,
+      "lastPlayed": "2017-03-25",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.28,
+      "confidence": 90,
+      "gameZoneLower": 29.46,
+      "gameZoneUpper": 23.24,
+      "lastPlayed": "2026-11-18",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Terri Andrews",
+   "seconds": 2.58,
+   "id": "Sesk2BiUZ+5LmMDLtPHEbg==",
+   "snapshot_at": "2026-12-01T13:40:33"
+  },
+  {
+   "name": "Shannon Ashcraft",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010569569",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Shannon Ashcraft",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ASH8868942",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.68,
+      "confidence": 10,
+      "gameZoneLower": 35.83,
+      "gameZoneUpper": 29.54,
+      "lastPlayed": "2022-09-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.86,
+      "confidence": 100,
+      "gameZoneLower": 25.86,
+      "gameZoneUpper": 20.03,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Shannon Ashcraft",
+   "seconds": 2.24,
+   "id": "SkBC3uH3Va8kYbG9I9LgEA==",
+   "snapshot_at": "2026-12-01T13:42:39"
+  },
+  {
+   "name": "Emily Alexander",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018965167",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Emily Alexander",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALE9929534",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.99,
+      "confidence": 50,
+      "gameZoneLower": 36.02,
+      "gameZoneUpper": 29.97,
+      "lastPlayed": "2026-10-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 30.01,
+      "confidence": 100,
+      "gameZoneLower": 33.23,
+      "gameZoneUpper": 26.85,
+      "lastPlayed": "2026-11-18",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Emily Alexander",
+   "seconds": 2.33,
+   "id": "Swbqa5yoiG6RbxKNhxV8Kg==",
+   "snapshot_at": "2026-12-01T13:38:25"
+  },
+  {
+   "name": "McKenzie Anderson",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018962898",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "McKenzie Anderson",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AND5332140",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.5,
+      "confidence": 10,
+      "gameZoneLower": 31.62,
+      "gameZoneUpper": 25.47,
+      "lastPlayed": "2024-04-27",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 18.79,
+      "confidence": 90,
+      "gameZoneLower": 21.56,
+      "gameZoneUpper": 16.25,
+      "lastPlayed": "2026-11-13",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "McKenzie Anderson",
+   "seconds": 3.38,
+   "id": "U0lZR39eq2GdRUBdJNqH5A==",
+   "snapshot_at": "2026-12-01T13:40:04"
+  },
+  {
+   "name": "Kate Alred",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2018772772",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kate Alred",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALL8525799",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.77,
+      "confidence": 50,
+      "gameZoneLower": 34.77,
+      "gameZoneUpper": 28.8,
+      "lastPlayed": "2026-10-10",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.86,
+      "confidence": 100,
+      "gameZoneLower": 24.8,
+      "gameZoneUpper": 19.1,
+      "lastPlayed": "2026-11-23",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kate Alred",
+   "seconds": 2.27,
+   "id": "WQaCW2U/1CokZw8JVUNeQQ==",
+   "snapshot_at": "2026-12-01T13:39:24"
+  },
+  {
+   "name": "Brooke Abel",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2019754082",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brooke Abel",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ABE7798862",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 33.18,
+      "confidence": 70,
+      "gameZoneLower": 36.48,
+      "gameZoneUpper": 29.89,
+      "lastPlayed": "2026-10-29",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Brooke Abel",
+   "seconds": 2.96,
+   "id": "WeOpmQUvQ+ktq12oDMRG2Q==",
+   "snapshot_at": "2026-12-01T13:36:50"
+  },
+  {
+   "name": "Maria Allen",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2019545171",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Maria Allen",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALL3621556",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.97,
+      "confidence": 70,
+      "gameZoneLower": 31.9,
+      "gameZoneUpper": 26.11,
+      "lastPlayed": "2026-06-15",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.24,
+      "confidence": 100,
+      "gameZoneLower": 26.28,
+      "gameZoneUpper": 20.38,
+      "lastPlayed": "2026-10-24",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Maria Allen",
+   "seconds": 2.83,
+   "id": "Xg/t4INmowtLvYXkMHw/hw==",
+   "snapshot_at": "2026-12-01T13:38:55"
+  },
+  {
+   "name": "Maria Adolf",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2019142070",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Maria Adolf",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ADO6498256",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2024-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.68,
+      "confidence": 40,
+      "gameZoneLower": 29.66,
+      "gameZoneUpper": 23.81,
+      "lastPlayed": "2025-02-15",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.75,
+      "confidence": 10,
+      "gameZoneLower": 32.25,
+      "gameZoneUpper": 25.34,
+      "lastPlayed": "2023-09-25",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Maria Adolf",
+   "seconds": 3.04,
+   "id": "YbGQiOVNi9jWXm4EejmB3w==",
+   "snapshot_at": "2026-12-01T13:37:14"
+  },
+  {
+   "name": "Suelue Anderson",
+   "city_hint": "Litchfield Park",
+   "candidates": [
+    {
+     "uaid": "2008157457",
+     "search_city": "Litchfield Park",
+     "search_state": "AZ",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Suelue Anderson",
+     "city": "Litchfield Park",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AND2609458",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 26.84,
+      "confidence": 70,
+      "gameZoneLower": 30.09,
+      "gameZoneUpper": 23.71,
+      "lastPlayed": "2026-03-13",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Suelue Anderson",
+   "seconds": 2.74,
+   "id": "YoDwnHjTNSRQv/x3po8hCw==",
+   "snapshot_at": "2026-12-01T13:40:08"
+  },
+  {
+   "name": "Denise Antoniadis",
+   "city_hint": "LAS VEGAS",
+   "candidates": [
+    {
+     "uaid": "10108593",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Denise Antoniadis",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ANT4228765",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.1,
+      "confidence": 10,
+      "gameZoneLower": 36.25,
+      "gameZoneUpper": 29.96,
+      "lastPlayed": "2020-03-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.96,
+      "confidence": 80,
+      "gameZoneLower": 27.07,
+      "gameZoneUpper": 21.03,
+      "lastPlayed": "2026-05-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Denise Antoniadis",
+   "seconds": 3.12,
+   "id": "aDxNjl+gjDLAto2Y1pwkVQ==",
+   "snapshot_at": "2026-12-01T13:41:34"
+  },
+  {
+   "name": "Pilar Ahlstrom",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010383063",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Pilar Ahlstrom",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AHL5835546",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.32,
+      "confidence": 10,
+      "gameZoneLower": 32.46,
+      "gameZoneUpper": 26.27,
+      "lastPlayed": "2023-04-01",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.22,
+      "confidence": 90,
+      "gameZoneLower": 28.35,
+      "gameZoneUpper": 22.24,
+      "lastPlayed": "2026-11-11",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Pilar Ahlstrom",
+   "seconds": 1.97,
+   "id": "aQam9kwJ1Z1UxqoqoAAzVQ==",
+   "snapshot_at": "2026-12-01T13:37:38"
+  },
+  {
+   "name": "Skye Alleman",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010332507",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Skye Alleman",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALL4381338",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 25.04,
+      "confidence": 90,
+      "gameZoneLower": 28.17,
+      "gameZoneUpper": 22.06,
+      "lastPlayed": "2026-11-18",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Skye Alleman",
+   "seconds": 2.97,
+   "id": "aqrqJ6VatilmZS7vuheOsQ==",
+   "snapshot_at": "2026-12-01T13:38:38"
+  },
+  {
+   "name": "Jose Avila",
+   "status": "error",
+   "error": "Page.evaluate: TypeError: Failed to fetch\n    at yn.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:45512)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
+   "candidates": [],
+   "id": "bXztJPZKOxgzD7mD659iBw==",
+   "snapshot_at": "2026-12-01T13:43:42"
+  },
+  {
+   "name": "Blanca Avila",
+   "status": "error",
+   "error": "Page.evaluate: TypeError: Failed to fetch\n    at yn.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:45512)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
+   "candidates": [],
+   "id": "bXztJPZKOxiYwWXKDGsvUQ==",
+   "snapshot_at": "2026-12-01T13:43:27"
+  },
+  {
+   "name": "Nicole Austin",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018410666",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Nicole Austin",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AUS5039613",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.25,
+      "confidence": 30,
+      "gameZoneLower": 36.34,
+      "gameZoneUpper": 30.16,
+      "lastPlayed": "2026-08-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.22,
+      "confidence": 100,
+      "gameZoneLower": 26.23,
+      "gameZoneUpper": 20.37,
+      "lastPlayed": "2026-11-18",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Nicole Austin",
+   "seconds": 2.24,
+   "id": "c9hsMLO0H18eguPIcrGWKg==",
+   "snapshot_at": "2026-12-01T13:43:01"
+  },
+  {
+   "name": "Neil Assur",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2020319200",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Neil Assur",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ASS7439146",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.26,
+      "confidence": 90,
+      "gameZoneLower": 31.49,
+      "gameZoneUpper": 25.12,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Neil Assur",
+   "seconds": 2.15,
+   "id": "chCfqEs4M0AFSo7OLn2S6g==",
+   "snapshot_at": "2026-12-01T13:42:42"
+  },
+  {
+   "name": "Erin Anderson",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2001674949",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Erin Anderson",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AND5811819",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 21.22,
+      "confidence": 100,
+      "gameZoneLower": 24.12,
+      "gameZoneUpper": 18.51,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2018624726",
+     "search_city": "Incline Village",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Erin Anderson",
+     "city": "Incline Village",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AND6511677",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "S",
+      "ratingDate": "2021-06-21T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 30.05,
+      "confidence": 10,
+      "gameZoneLower": 33.57,
+      "gameZoneUpper": 26.6,
+      "lastPlayed": "2021-07-11",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "SEED",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Erin Anderson",
+   "picked_by": "city",
+   "seconds": 4.22,
+   "id": "dO9h9jjJ4M92xjPqWbSHdw==",
+   "snapshot_at": "2026-12-01T13:39:59"
+  },
+  {
+   "name": "Francie Angelov",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2007923914",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Francie Angelov",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ANG5766116",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 39.02,
+      "confidence": 20,
+      "gameZoneLower": 40.0,
+      "gameZoneUpper": 35.95,
+      "lastPlayed": "2026-06-06",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 29.8,
+      "confidence": 90,
+      "gameZoneLower": 33.04,
+      "gameZoneUpper": 26.63,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Francie Angelov",
+   "seconds": 2.22,
+   "id": "dgQrKYQJ+TGX8MrxO/3Oxw==",
+   "snapshot_at": "2026-12-01T13:40:40"
+  },
+  {
+   "name": "Bill Alaimo",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "922737153",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Bill Alaimo",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ALA7537535",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.48,
+      "confidence": 20,
+      "gameZoneLower": 34.6,
+      "gameZoneUpper": 28.4,
+      "lastPlayed": "2025-02-08",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.35,
+      "confidence": 90,
+      "gameZoneLower": 28.48,
+      "gameZoneUpper": 22.36,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Bill Alaimo",
+   "seconds": 4.22,
+   "id": "dvZFH7fT/4F2yov1PpZ11w==",
+   "snapshot_at": "2026-12-01T13:37:52"
+  },
+  {
+   "name": "Daniel Armellino",
+   "city_hint": "Bothell",
+   "candidates": [
+    {
+     "uaid": "2000484995",
+     "search_city": "Bothell",
+     "search_state": "WA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Daniel Armellino",
+     "city": "Bothell",
+     "gender": "MALE",
+     "itf_tennis_id": "ARM1295057",
+     "ntrp": {
+      "ntrpRating": 5.0,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 17.28,
+      "confidence": 50,
+      "gameZoneLower": 19.68,
+      "gameZoneUpper": 15.08,
+      "lastPlayed": "2026-10-25",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 18.08,
+      "confidence": 90,
+      "gameZoneLower": 20.78,
+      "gameZoneUpper": 15.6,
+      "lastPlayed": "2026-08-09",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Daniel Armellino",
+   "seconds": 2.16,
+   "id": "ebRVnpeorlGsX2LuLSt7+w==",
+   "snapshot_at": "2026-12-01T13:42:22"
+  },
+  {
+   "name": "Adam Austin",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "919522459",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Adam Austin",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "AUS4967445",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.56,
+      "confidence": 40,
+      "gameZoneLower": 31.56,
+      "gameZoneUpper": 25.63,
+      "lastPlayed": "2026-10-10",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.0,
+      "confidence": 90,
+      "gameZoneLower": 29.16,
+      "gameZoneUpper": 22.98,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Adam Austin",
+   "seconds": 2.11,
+   "id": "f1Rur2S1W4HcezUqZgmnMw==",
+   "snapshot_at": "2026-12-01T13:42:50"
+  },
+  {
+   "name": "Carlos Aguirre",
+   "city_hint": "North Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018137565",
+     "search_city": "North Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Carlos Aguirre",
+     "city": "North Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "AGU5223557",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 25.57,
+      "confidence": 80,
+      "gameZoneLower": 28.4,
+      "gameZoneUpper": 22.86,
+      "lastPlayed": "2026-05-30",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.58,
+      "confidence": 100,
+      "gameZoneLower": 25.56,
+      "gameZoneUpper": 19.77,
+      "lastPlayed": "2026-11-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Carlos Aguirre",
+   "seconds": 2.28,
+   "id": "fDTaHJPkrSPm3EhhlQOQmg==",
+   "snapshot_at": "2026-12-01T13:37:35"
+  },
+  {
+   "name": "Zachary Austin",
+   "status": "error",
+   "error": "Page.evaluate: TypeError: Failed to fetch\n    at yn.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:45512)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
+   "candidates": [],
+   "id": "fvRKil+8d5pal4LU/hYEIA==",
+   "snapshot_at": "2026-12-01T13:43:12"
+  },
+  {
+   "name": "Alexandra Angelov",
+   "city_hint": "SAN ANTONIO",
+   "candidates": [
+    {
+     "uaid": "2010104610",
+     "search_city": "SAN ANTONIO",
+     "search_state": "TX",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Alexandra Angelov",
+     "city": "SAN ANTONIO",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ANG8965458",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "S",
+      "ratingDate": "2026-06-23T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 29.48,
+      "confidence": 20,
+      "gameZoneLower": 32.98,
+      "gameZoneUpper": 26.07,
+      "lastPlayed": "2026-07-20",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Alexandra Angelov",
+   "seconds": 2.06,
+   "id": "gBbX/8vWhLFJjkroLnQnFw==",
+   "snapshot_at": "2026-12-01T13:40:36"
+  },
+  {
+   "name": "Ramona Acosta",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010297891",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ramona Acosta",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ACO5573608",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.63,
+      "confidence": 90,
+      "gameZoneLower": 35.53,
+      "gameZoneUpper": 29.74,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.67,
+      "confidence": 80,
+      "gameZoneLower": 27.82,
+      "gameZoneUpper": 21.68,
+      "lastPlayed": "2026-10-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ramona Acosta",
+   "seconds": 1.99,
+   "id": "k8CFVgGw95nbcdjyipMHmg==",
+   "snapshot_at": "2026-12-01T13:36:57"
+  },
+  {
+   "name": "Kami Adamson",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "920376998",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kami Adamson",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ADA5066217",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 21.02,
+      "confidence": 100,
+      "gameZoneLower": 23.9,
+      "gameZoneUpper": 18.32,
+      "lastPlayed": "2026-11-15",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kami Adamson",
+   "seconds": 2.07,
+   "id": "lAh6ygT6Nj2+uxmo1fHDpw==",
+   "snapshot_at": "2026-12-01T13:37:05"
+  },
+  {
+   "name": "Michael Arage",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2019010048",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Michael Arage",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ARA2258479",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "T",
+      "ratingDate": "2023-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 24.36,
+      "confidence": 10,
+      "gameZoneLower": 27.34,
+      "gameZoneUpper": 21.52,
+      "lastPlayed": "2023-05-27",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Michael Arage",
+   "seconds": 2.52,
+   "id": "lmrUtcPedTRbV5uxOiumlw==",
+   "snapshot_at": "2026-12-01T13:42:02"
+  },
+  {
+   "name": "Jared Avila",
+   "status": "error",
+   "error": "Page.evaluate: TypeError: Failed to fetch\n    at yn.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:45512)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
+   "candidates": [],
+   "id": "nNhRCHbdM14JkTVKH7pyMg==",
+   "snapshot_at": "2026-12-01T13:43:35"
+  },
+  {
+   "name": "Yesenia Arias",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018786830",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Yesenia Arias",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ARI9619377",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.47,
+      "confidence": 10,
+      "gameZoneLower": 35.62,
+      "gameZoneUpper": 29.34,
+      "lastPlayed": "2025-03-29",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.42,
+      "confidence": 100,
+      "gameZoneLower": 29.57,
+      "gameZoneUpper": 23.4,
+      "lastPlayed": "2026-11-17",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Yesenia Arias",
+   "seconds": 2.15,
+   "id": "nfT1xsqvIGUuazHuyzYrSA==",
+   "snapshot_at": "2026-12-01T13:42:18"
+  },
+  {
+   "name": "Sean Amberg",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "922466480",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sean Amberg",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "AMB6175917",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 23.21,
+      "confidence": 10,
+      "gameZoneLower": 26.13,
+      "gameZoneUpper": 20.44,
+      "lastPlayed": "2025-05-31",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "DECAY",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 19.42,
+      "confidence": 100,
+      "gameZoneLower": 22.2,
+      "gameZoneUpper": 16.85,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Sean Amberg",
+   "seconds": 1.96,
+   "id": "oDhobu4XIbXN4V71ziziqg==",
+   "snapshot_at": "2026-12-01T13:39:44"
+  },
+  {
+   "name": "Fara Anjom",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2019386424",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Fara Anjom",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ANJ3946089",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 25.15,
+      "confidence": 50,
+      "gameZoneLower": 28.04,
+      "gameZoneUpper": 22.4,
+      "lastPlayed": "2025-08-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.62,
+      "confidence": 70,
+      "gameZoneLower": 30.89,
+      "gameZoneUpper": 24.46,
+      "lastPlayed": "2026-10-31",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2019313918",
+     "search_city": null,
+     "search_state": null,
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Fara Anjom",
+     "city": null,
+     "gender": "MALE",
+     "itf_tennis_id": "ANJ6158846",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2023-09-14T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Fara Anjom",
+   "picked_by": "city",
+   "seconds": 3.89,
+   "id": "pBaoBMZCChJPFEjsyxsq3A==",
+   "snapshot_at": "2026-12-01T13:41:26"
+  },
+  {
+   "name": "Kari Allen",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2010617558",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kari Allen",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALL3989086",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.88,
+      "confidence": 50,
+      "gameZoneLower": 36.9,
+      "gameZoneUpper": 30.86,
+      "lastPlayed": "2026-10-24",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.07,
+      "confidence": 90,
+      "gameZoneLower": 28.2,
+      "gameZoneUpper": 22.08,
+      "lastPlayed": "2026-11-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kari Allen",
+   "seconds": 2.89,
+   "id": "pR1B+g5JDzKNR8HM41AM+g==",
+   "snapshot_at": "2026-12-01T13:38:50"
+  },
+  {
+   "name": "Emily Adams",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2017325474",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Emily Adams",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ADA1544291",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 23.76,
+      "confidence": 80,
+      "gameZoneLower": 26.5,
+      "gameZoneUpper": 21.16,
+      "lastPlayed": "2026-11-15",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.86,
+      "confidence": 100,
+      "gameZoneLower": 24.81,
+      "gameZoneUpper": 19.1,
+      "lastPlayed": "2026-11-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Emily Adams",
+   "seconds": 2.3,
+   "id": "r54axJNXKay42F79R0fCUw==",
+   "snapshot_at": "2026-12-01T13:37:01"
+  },
+  {
+   "name": "Elizabeth Abatangelo",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "11229866",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Elizabeth Abatangelo",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ABA7593390",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 30.43,
+      "confidence": 70,
+      "gameZoneLower": 33.74,
+      "gameZoneUpper": 27.18,
+      "lastPlayed": "2026-06-06",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Elizabeth Abatangelo",
+   "seconds": 2.66,
+   "id": "r7eVeR/1NzZyE9Uw7kMN4g==",
+   "snapshot_at": "2026-12-01T13:36:38"
+  },
+  {
+   "name": "Carly Aldrian",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018541034",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Carly Aldrian",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALD5199970",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.48,
+      "confidence": 20,
+      "gameZoneLower": 31.56,
+      "gameZoneUpper": 25.49,
+      "lastPlayed": "2025-08-18",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.88,
+      "confidence": 90,
+      "gameZoneLower": 25.9,
+      "gameZoneUpper": 20.03,
+      "lastPlayed": "2026-11-18",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Carly Aldrian",
+   "seconds": 2.14,
+   "id": "raEJR2ns3IaRhAYazPa2sg==",
+   "snapshot_at": "2026-12-01T13:38:14"
+  },
+  {
+   "name": "Mark Joseph Apostol",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2019999339",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Mark Joseph Apostol",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "APO6261630",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 23.9,
+      "confidence": 80,
+      "gameZoneLower": 26.66,
+      "gameZoneUpper": 21.28,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.04,
+      "confidence": 100,
+      "gameZoneLower": 23.95,
+      "gameZoneUpper": 18.33,
+      "lastPlayed": "2026-11-20",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Mark Joseph Apostol",
+   "seconds": 5.15,
+   "id": "snyyCPzT5zVcfRSW6mA/aQ==",
+   "snapshot_at": "2026-12-01T13:41:53"
+  },
+  {
+   "name": "Mary Ann Apone",
+   "city_hint": "HENDERSON",
+   "candidates": [
+    {
+     "uaid": "2018788049",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Mary Ann Apone",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "APO4926261",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 29.32,
+      "confidence": 100,
+      "gameZoneLower": 32.53,
+      "gameZoneUpper": 26.18,
+      "lastPlayed": "2026-11-10",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Mary Ann Apone",
+   "seconds": 3.55,
+   "id": "t1/UuqZZd6cJUfMoqQfvjQ==",
+   "snapshot_at": "2026-12-01T13:41:43"
+  },
+  {
+   "name": "Michelle Alber",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2008335762",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Michelle Alber",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALB7850757",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.9,
+      "confidence": 80,
+      "gameZoneLower": 28.05,
+      "gameZoneUpper": 21.9,
+      "lastPlayed": "2026-05-27",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Michelle Alber",
+   "seconds": 1.93,
+   "id": "tB+TGetd1HtTRe1QZKDHOQ==",
+   "snapshot_at": "2026-12-01T13:37:59"
+  },
+  {
+   "name": "Rita Abboud",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018408103",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Rita Abboud",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ABB3348399",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 29.8,
+      "confidence": 40,
+      "gameZoneLower": 33.21,
+      "gameZoneUpper": 26.46,
+      "lastPlayed": "2025-12-06",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Rita Abboud",
+   "seconds": 2.12,
+   "id": "tTN8tvpUfnujBbquEjEQEg==",
+   "snapshot_at": "2026-12-01T13:36:42"
+  },
+  {
+   "name": "Shari Abdoulah",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010701911",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Shari Abdoulah",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ABD2358111",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 35.91,
+      "confidence": 10,
+      "gameZoneLower": 39.01,
+      "gameZoneUpper": 32.76,
+      "lastPlayed": "2024-02-03",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.85,
+      "confidence": 100,
+      "gameZoneLower": 32.07,
+      "gameZoneUpper": 25.72,
+      "lastPlayed": "2026-11-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Shari Abdoulah",
+   "seconds": 2.33,
+   "id": "uavo57sg9iJ0iSbKeVgvQw==",
+   "snapshot_at": "2026-12-01T13:36:46"
+  },
+  {
+   "name": "Luis Almanzar",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "2019516792",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Luis Almanzar",
+     "city": "Henderson",
+     "gender": "MALE",
+     "itf_tennis_id": "ALM5885655",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 24.8,
+      "confidence": 80,
+      "gameZoneLower": 27.58,
+      "gameZoneUpper": 22.14,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.31,
+      "confidence": 80,
+      "gameZoneLower": 24.27,
+      "gameZoneUpper": 18.56,
+      "lastPlayed": "2026-10-31",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Luis Almanzar",
+   "seconds": 3.03,
+   "id": "uq7p1QYk1e/DCgK98Bsmyg==",
+   "snapshot_at": "2026-12-01T13:39:14"
+  },
+  {
+   "name": "Thanakom Angsavothai",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2018495655",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Thanakom Angsavothai",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ANG7277951",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.36,
+      "confidence": 60,
+      "gameZoneLower": 32.32,
+      "gameZoneUpper": 26.47,
+      "lastPlayed": "2026-04-18",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.61,
+      "confidence": 30,
+      "gameZoneLower": 28.95,
+      "gameZoneUpper": 22.42,
+      "lastPlayed": "2025-02-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Thanakom Angsavothai",
+   "seconds": 2.16,
+   "id": "vEtSh3+e6rcueb0bLQYJwQ==",
+   "snapshot_at": "2026-12-01T13:40:44"
+  },
+  {
+   "name": "Margaret Argier",
+   "city_hint": "Henderson",
+   "candidates": [
+    {
+     "uaid": "11006138",
+     "search_city": "Henderson",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Margaret Argier",
+     "city": "Henderson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ARG7887437",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 23.66,
+      "confidence": 100,
+      "gameZoneLower": 26.71,
+      "gameZoneUpper": 20.77,
+      "lastPlayed": "2026-11-23",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Margaret Argier",
+   "seconds": 3.43,
+   "id": "vNekVrh4tTitChNLMJj6lQ==",
+   "snapshot_at": "2026-12-01T13:42:15"
+  },
+  {
+   "name": "Jon Afalla",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2006589400",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jon Afalla",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "AFA9513712",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.48,
+      "confidence": 60,
+      "gameZoneLower": 29.36,
+      "gameZoneUpper": 23.7,
+      "lastPlayed": "2026-02-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.37,
+      "confidence": 60,
+      "gameZoneLower": 27.55,
+      "gameZoneUpper": 21.36,
+      "lastPlayed": "2026-02-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jon Afalla",
+   "seconds": 2.05,
+   "id": "vZ8l/6kT+ko+hRyy86xJSw==",
+   "snapshot_at": "2026-12-01T13:37:18"
+  },
+  {
+   "name": "Amy Arbeli",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "2010158315",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Amy Arbeli",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ARB6587258",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.06,
+      "confidence": 50,
+      "gameZoneLower": 34.07,
+      "gameZoneUpper": 28.09,
+      "lastPlayed": "2026-06-06",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.84,
+      "confidence": 100,
+      "gameZoneLower": 28.98,
+      "gameZoneUpper": 22.84,
+      "lastPlayed": "2026-11-04",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Amy Arbeli",
+   "seconds": 2.01,
+   "id": "vq9VlDT9lzD60NOQ2hnCIg==",
+   "snapshot_at": "2026-12-01T13:42:05"
+  },
+  {
+   "name": "Nichole Averett",
+   "status": "error",
+   "error": "Page.evaluate: TypeError: Failed to fetch\n    at yn.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:45512)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
+   "candidates": [],
+   "id": "wjWcC1tBbaBRdtANHMq4AA==",
+   "snapshot_at": "2026-12-01T13:43:19"
+  },
+  {
+   "name": "Absalom Alcaraz",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "10813316",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Absalom Alcaraz",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ALC8539682",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 22.95,
+      "confidence": 80,
+      "gameZoneLower": 26.01,
+      "gameZoneUpper": 20.06,
+      "lastPlayed": "2026-08-29",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Absalom Alcaraz",
+   "seconds": 2.54,
+   "id": "woPvaHovE3quU8ke+DV2ZQ==",
+   "snapshot_at": "2026-12-01T13:38:07"
+  },
+  {
+   "name": "Ui Afualo",
+   "city_hint": "St George",
+   "candidates": [
+    {
+     "uaid": "2010924269",
+     "search_city": "Saint George",
+     "search_state": "UT",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ui Afualo",
+     "city": "Saint George",
+     "gender": "FEMALE",
+     "itf_tennis_id": "AFU6394508",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.29,
+      "confidence": 10,
+      "gameZoneLower": 34.44,
+      "gameZoneUpper": 28.18,
+      "lastPlayed": "2024-11-08",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.09,
+      "confidence": 100,
+      "gameZoneLower": 25.06,
+      "gameZoneUpper": 19.32,
+      "lastPlayed": "2026-10-24",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ui Afualo",
+   "seconds": 2.64,
+   "id": "y7WKcDh/0mtmgElPxKXHVg==",
+   "snapshot_at": "2026-12-01T13:37:22"
+  },
+  {
+   "name": "Michael Apone",
+   "city_hint": "HENDERSON",
+   "candidates": [
+    {
+     "uaid": "2018973480",
+     "search_city": "HENDERSON",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Michael Apone",
+     "city": "HENDERSON",
+     "gender": "MALE",
+     "itf_tennis_id": "APO7583037",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "S",
+      "ratingDate": "2026-02-21T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Michael Apone",
+   "seconds": 1.97,
+   "id": "y9bjWlwlVUeahoxV9jA3fQ==",
+   "snapshot_at": "2026-12-01T13:41:46"
+  },
+  {
+   "name": "Devon Allgower",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "922399458",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Devon Allgower",
+     "city": "Las Vegas",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALL4436006",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.15,
+      "confidence": 10,
+      "gameZoneLower": 34.3,
+      "gameZoneUpper": 28.05,
+      "lastPlayed": "2025-02-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.48,
+      "confidence": 100,
+      "gameZoneLower": 24.41,
+      "gameZoneUpper": 18.74,
+      "lastPlayed": "2026-11-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Devon Allgower",
+   "seconds": 2.8,
+   "id": "ydFx0tRg7xnekwZo7eIx+w==",
+   "snapshot_at": "2026-12-01T13:38:59"
+  },
+  {
+   "name": "William Anstett",
+   "city_hint": "Las Vegas",
+   "candidates": [
+    {
+     "uaid": "919663961",
+     "search_city": "Las Vegas",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "William Anstett",
+     "city": "Las Vegas",
+     "gender": "MALE",
+     "itf_tennis_id": "ANS2338477",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 21.75,
+      "confidence": 70,
+      "gameZoneLower": 24.75,
+      "gameZoneUpper": 18.95,
+      "lastPlayed": "2026-05-31",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "William Anstett",
+   "seconds": 1.98,
+   "id": "zUp49VoEtEGgUEf72lDwbg==",
+   "snapshot_at": "2026-12-01T13:41:29"
+  },
+  {
+   "name": "Max Austin",
+   "city_hint": "HURRICANE",
+   "candidates": [
+    {
+     "uaid": "2010613302",
+     "search_city": "HURRICANE",
+     "search_state": "UT",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Max Austin",
+     "city": "HURRICANE",
+     "gender": "MALE",
+     "itf_tennis_id": "AUS8217898",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 23.56,
+      "confidence": 60,
+      "gameZoneLower": 26.35,
+      "gameZoneUpper": 20.92,
+      "lastPlayed": "2026-03-12",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:41:12",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.65,
+      "confidence": 80,
+      "gameZoneLower": 24.62,
+      "gameZoneUpper": 18.87,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Max Austin",
+   "seconds": 1.93,
+   "id": "zl2QGblwJDAS/K7oSF5bEw==",
+   "snapshot_at": "2026-12-01T13:42:57"
+  }
+ ]
 }

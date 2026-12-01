@@ -280,7 +280,10 @@ def main(argv=None):
                 page.get_by_role("button", name="Reject All").click(timeout=5000)
             except Exception:
                 pass
-            page.get_by_text("SIGN IN", exact=True).first.click(timeout=10_000, no_wait_after=True)
+            try:   # already signed in (saved profile) -> no SIGN IN button
+                page.get_by_text("SIGN IN", exact=True).first.click(timeout=10_000, no_wait_after=True)
+            except Exception:
+                pass
             for _ in range(60):                     # SSO redirect can be slow
                 page.wait_for_timeout(1000)
                 try:
