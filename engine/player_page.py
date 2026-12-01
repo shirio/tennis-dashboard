@@ -382,11 +382,15 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                       "nm": abbrev_team(t["name"]), "th": _team_href(t["tid"], root), "lh": _league_href(t["tid"], root), "rec": rec})
     trows.sort(key=lambda x: (-x["srank"], -x["lv"], x["nm"]))
 
-    def _trow(x, lab, cls=""):
-        c = f' class="{cls}"' if cls else ""
+    def _hr(cells, href, cls=""):
+        # one row of a list card: subgrid wrapper so the whole line can take a hover wash and a click target
+        c = " ".join(x for x in ("hr", cls) if x)
+        return f'<div class="{c}"' + (f' data-href="{_e(href)}"' if href else "") + f'>{cells}</div>'
+
+    def _trow(x, lab):
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
-        return (f'<span class="tl{(" " + cls) if cls else ""}">{_e(lab)}</span><span class="tc{(" " + cls) if cls else ""}">{x["chip"]}</span>'
-                f'<span{c}>{nm_h}</span><span class="tr{(" " + cls) if cls else ""}">{_wl(x["rec"]) if x["rec"] else ""}</span>')
+        return _hr(f'<span class="tl">{_e(lab)}</span><span class="tc">{x["chip"]}</span>'
+                   f'<span>{nm_h}</span><span class="tr">{_wl(x["rec"]) if x["rec"] else ""}</span>', x["th"])
     team_rows = "".join(_trow(x, x["l"]) for x in trows)
     teams_card = (f'<div class="card pc-list"><div class="ct">Teams</div><div class="tg">{team_rows}</div></div>') if team_rows else ""
     # ---- partners card (latest year)
@@ -404,6 +408,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             e["id"] = (r.get("partner_ids") or [None])[0]
     prow = ""
     for key, e in sorted(pr.items(), key=lambda kv: (kv[0] == ("~S",), -(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], -round(kv[1]["d"], 2), kv[1]["n"])):
+        href = None
         if key == ("~S",):
             label = '<span class="pn"><em>Singles</em></span>'
         else:
@@ -415,7 +420,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                 f'{" · " if pu else ""}{psq}' if psq else "")
             label = (f'<span class="pn">' + (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"]))
                      + (f' <span class="rt">{meta}</span>' if meta else "") + '</span>')
-        prow += f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span>{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>'
+        prow += _hr(f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span class="pd">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>', href)
     partners_card = f'<div class="card pc-list"><div class="ct">Partners</div><div class="pg">{prow}</div></div>' if prow else ""
     # ---- phone header (one summary card + one Teams/Partners card; desktop cards hidden on phone)
     wtn_sd = ""
@@ -445,10 +450,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         short = "" if all_cur else x["s"]  # the heading already says "Fall teams"
         lab_h = f'<span class="lc">{_e(short)}</span><span class="le">{_e(x["l"])}</span>'
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
-        c = f' class="{hid}"' if hid else ""
-        m_trows += (f'<span class="tl{(" " + hid) if hid else ""}">{lab_h}</span><span class="tc{(" " + hid) if hid else ""}">{x["chip"]}</span>'
-                    f'<span{c}>{nm_h}</span>'
-                    f'<span class="tr{(" " + hid) if hid else ""}">{_wl(x["rec"]) if x["rec"] else ""}</span>')
+        m_trows += _hr(f'<span class="tl">{lab_h}</span><span class="tc">{x["chip"]}</span><span>{nm_h}</span>'
+                       f'<span class="tr">{_wl(x["rec"]) if x["rec"] else ""}</span>', x["th"], hid)
     n_t = len(trows)
 
     def _tog(kind, n):
@@ -469,9 +472,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         ink = rating_ink(pu, g)
         nm = (f'<a href="{_e(href)}">{lab}</a>' if href else lab) + (
             f' <span class="rt"{f" style=\"color:{ink}\"" if ink else ""}>{_e(pu)}</span>' if pu else "")
-        hid = " xp" if n_p > TOPN else ""
-        m_prow += (f'<span class="pn{hid}">{nm}</span><span class="pr{hid}">{e["w"]}–{e["l"]}</span>'
-                   f'<span class="pd{hid}">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>')
+        hid = "xp" if n_p > TOPN else ""
+        m_prow += _hr(f'<span class="pn">{nm}</span><span class="pr">{e["w"]}–{e["l"]}</span>'
+                      f'<span class="pd">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>', href, hid)
     p_title = f'<span class="hd">Partners{_tog("p", n_p)}</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>{_TRI}</span>'
     m_parts = f'<div class="mpl">{p_title}{m_prow}</div>' if m_prow else ""
     m_tp = (f'<div class="card mtp{"" if (m_teams and m_parts) else " one"}">{m_teams}'
@@ -526,7 +529,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         body.append(
             f'<tr data-y="{_year(r["date"])}" data-lv="{_e(r["div"])}" data-lg="{_e(lg + (" " + r["league_sub"] if r.get("league_sub") else ""))}" '
             f'data-ln="{_e(ls)}" data-pt="{_e(pids)}" data-w="{"" if wko or r.get("dq") else (1 if r["won"] else 0)}"'
-            + (f' class="{cls}"' if cls else "") + '>'
+            + (f' class="{cls}"' if cls else "") + (f' data-href="{mhref}"' if mhref else "") + '>'
             f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], g)}</td><td class="c-lg">{lgh}</td>'
             f'<td class="c-line"><span class="ln ln-{_e(ls)}">{_e(ls)}</span></td>'
             f'<td class="c-dl">{dlt}</td><td class="c-sq">{after}</td>'

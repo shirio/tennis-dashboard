@@ -315,7 +315,18 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .tg a:hover, .pg a:hover { color: var(--accent); }
 .pg { display: grid; grid-template-columns: max-content max-content max-content; column-gap: 20px; row-gap: 4px; align-items: baseline; font-size: 14px; }
 .pg .rv { text-align: right; font-weight: 400; }
-.pg > span:nth-child(3n) { text-align: right; font-size: 13px; }
+.pg .pd { text-align: right; font-size: 13px; }
+/* list-card rows (Teams, Partners): whole-line wash + click target; inner links keep their own hover */
+.tg, .pg, .mtg, .mpl { row-gap: 0 !important; }
+.hr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; margin: 0 -8px; padding: 2px 8px; border-radius: 8px; transition: background-color 100ms; }
+.hr[data-href] { cursor: pointer; }
+.hr[data-href]:hover, .hr[data-href]:focus-within { background: #F3EFE4; }
+table.pm tr[data-href] { cursor: pointer; }
+table.pm tr[data-href] td { transition: background-color 100ms; }
+table.pm tr[data-href]:hover td, table.pm tr[data-href]:focus-within td { background: #F3EFE4; }
+table.pm tr[data-href]:hover td.c-date, table.pm tr[data-href]:focus-within td.c-date { border-radius: 8px 0 0 8px; }
+table.pm:not(.no-c-op) tr[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr[data-href]:hover td.c-sc, table.pm.no-c-op tr[data-href]:focus-within td.c-sc { border-radius: 0 8px 8px 0; }
 .pn a { color: var(--ink); }
 .pn a:hover { color: var(--accent); text-decoration: underline; }
 .mcard { width: fit-content; max-width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
@@ -430,5 +441,6 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .mtp.allp .mpl .pd, .mtp.allp .mpl .pdh { display: block; text-align: right; font-size: 12px; }
   .mtp.allp .mpl .pdh { color: var(--muted); display: inline-flex; align-items: center; gap: 3px; justify-content: flex-end; }
   .mtp:not(.allp) .xp { display: none !important; }
+  .mtp .hr { margin: 0 -5px; padding: 2px 5px; }
   .seeall { border: 0; background: none; padding: 0 0 0 6px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
 }
