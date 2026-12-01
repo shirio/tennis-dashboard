@@ -325,7 +325,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
                          f'converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>{fmt_name.title()}</th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
-                         '<th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY Bump</th>' if k == "e" else
+                         '<th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY<br>Bump</th>' if k == "e" else
                          f'<th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
     menu = "".join(f'<label><input type="checkbox" data-c="{k}"> {_esc(lbl)}</label>' for k, lbl in cols)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
@@ -407,6 +407,7 @@ th.delta, td.delta {{ text-align: center; padding-left: 6px; padding-right: 6px;
 th.delta .hl {{ left: var(--dx, 0); }}
 thead th.delta {{ z-index: 4; }}
 td.num, th.num {{ text-align: right; }}
+th.c-e .hl {{ display: inline-block; text-align: right; }}
 td.ctr, th.ctr {{ text-align: center; }}
 th.ctr.sorted .hl {{ left: -5px; }}
 .lt {{ color: inherit; text-transform: lowercase; cursor: help; }}
@@ -499,7 +500,16 @@ function fillSelect(id, vals, label) {{
   vals.forEach(function(v) {{ var o = document.createElement('option'); o.value = v; o.textContent = label(v); el.appendChild(o); }});
 }}
 function uniq(f) {{ var s = {{}}; ROWS.forEach(function(r) {{ var v = f(r); if (v != null && v !== '') s[v] = 1; }}); return Object.keys(s).sort(); }}
-fillSelect('fr', uniq(function(r) {{ return cur(r) == null ? null : fmt(cur(r)); }}), function(v) {{ return v; }});
+// no level (stored as 0) is not a choice; those players show under All
+fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), function(v) {{ return v; }});
+// The empty choice reads "All" in the open list, and the pill's name when closed
+['fgs', 'fr'].forEach(function(id) {{
+  var el = document.getElementById(id), o = el.options[0], name = o.textContent;
+  function open() {{ o.textContent = 'All'; }}
+  function shut() {{ o.textContent = name; }}
+  el.addEventListener('mousedown', open); el.addEventListener('focus', open);
+  el.addEventListener('change', function() {{ shut(); el.blur(); }}); el.addEventListener('blur', shut);
+}});
 function val(r, k) {{
   if (k === 'n') return r[0];
   if (k === 's') return r[1];
