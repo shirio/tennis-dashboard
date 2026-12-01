@@ -215,22 +215,29 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .empty-fol { color: var(--muted); font-size: 14px; padding: 8px 2px; }
 .watch { flex: 0 1 380px; padding: 18px 22px; }
 .watch .g { display: grid; grid-template-columns: max-content max-content minmax(0,1fr); column-gap: 12px; row-gap: 8px; align-items: center; font-size: 14px; margin-top: 10px; }
-.seasons { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 16px; align-items: start; }
+.seasons { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; align-items: start; }
 .season h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
-.dcard { border-radius: 14px; background: linear-gradient(180deg, #EEF0E8 0%, #E7EADF 100%); padding: 12px 16px; margin-bottom: 12px; }
-.dcard .dh { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink2); margin-bottom: 6px; }
-.lrow { display: grid; grid-template-columns: 14px 78px minmax(0,1fr) max-content; column-gap: 8px; align-items: center; padding: 4px 0; }
-.lrow .tg { font-weight: 600; font-size: 15px; cursor: pointer; }
+/* one grid per card so every row's pills line up; name column sized to its content (Shirin, 2026-12-01) */
+.dcard { border-radius: 14px; background: linear-gradient(180deg, #EEF0E8 0%, #E7EADF 100%); padding: 12px 12px; margin-bottom: 12px;
+  display: grid; grid-template-columns: 10px max-content minmax(0,1fr) max-content; row-gap: 8px; align-items: center; }
+.dcard .dh { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 14px; color: var(--ink2); margin-bottom: -2px; }
+.lrow { display: contents; }
+.lrow .tg { font-weight: 600; font-size: 14px; cursor: pointer; margin-left: 4px; }
 .lrow .tri { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
-.lrow .cnt { color: var(--muted); font-size: 13px; justify-self: end; }
-.lrow .lvs { display: flex; gap: 0; flex-wrap: wrap; min-width: 0; row-gap: 4px; }
+.lrow .cnt { color: var(--muted); font-size: 13px; justify-self: end; margin-left: 8px; }
+.lrow .lvs { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; row-gap: 4px; margin-left: 10px; }
+.lrow .lvs a.lv { padding: 1px 5px; }
+.lrow .lvs .lvs { margin-left: 0; }
+.lrow .lvs .lvs { gap: 0; }
 .lrow .lvs .lvs { flex-wrap: nowrap; }
 .lwin[hidden] { display: none; }
-.lrow .lvs a.lv { border-radius: 0; }
-.lrow .lvs a.lv:first-child { border-radius: 6px 0 0 6px; } .lrow .lvs a.lv:last-child { border-radius: 0 6px 6px 0; }
-.lrow .lvs a.lv:only-child { border-radius: 6px; }
+/* each level of a league is its own league: separate pills; only a Tri-Level flight's levels join (Shirin, 2026-12-01) */
+.lrow .lvs a.lv { border-radius: 6px; }
+.lrow .lvs .lvs a.lv { border-radius: 0; }
+.lrow .lvs .lvs a.lv:first-child { border-radius: 6px 0 0 6px; } .lrow .lvs .lvs a.lv:last-child { border-radius: 0 6px 6px 0; }
+.lrow .lvs .lvs a.lv:only-child { border-radius: 6px; }
 .lrow .lvs a.lv:hover { filter: brightness(1.08); }
-.lwin { grid-column: 2 / -1; display: grid; grid-template-columns: max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 6px; align-items: center; padding: 4px 0 8px; font-size: 14px; }
+.lwin { grid-column: 2 / -1; margin-left: 4px; display: grid; grid-template-columns: max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 6px; align-items: center; padding: 4px 0 8px; font-size: 14px; }
 .natl { padding: 1px 8px; border-radius: 999px; background: #FBE7B5; color: #7A4A00; font-size: 12px; font-weight: 600; }
 
 /* FAQ */

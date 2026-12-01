@@ -40,7 +40,7 @@
   TM.esc = esc; TM.mdy = mdy; TM.md = md;
 
   var CHEV = function (c) { return '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="' + (c || 'currentColor') + '" stroke-width="1.5" fill="none"/></svg>'; };
-  var TRI = function (open) { return '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(' + (open ? 90 : 0) + 'deg)"><path d="M3 1.5L8 5 3 8.5Z" fill="#8E978B"/></svg>'; };
+  var TRI = function (open) { return '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(' + (open ? 90 : 0) + 'deg)"><path d="M2 1L9 5 2 9Z" fill="#8E978B"/></svg>'; };
   var DELTA = function (d) {
     if (d == null) return '';
     if (Math.abs(d) < 0.0005) return '<span class="rt">±0</span>';
@@ -529,7 +529,7 @@
         var rows = tl.map(function (t) {
           var ks = tags[t].sort(function (a, b) { return parseFloat(lg[a].level) - parseFloat(lg[b].level); });
           var n = ks.reduce(function (s, k) { return s + lg[k].n; }, 0);
-          var chips = ks.map(function (k) { var x = lg[k]; return t === 'Tri-Level' ? '<span class="lvs" style="margin-right:6px">' + triChips(x.level, dv, leagueUrl(y, s, k)) + '</span>' : lvChip(x.level, dv, leagueUrl(y, s, k)); }).join('');
+          var chips = ks.map(function (k) { var x = lg[k]; return t === 'Tri-Level' ? '<span class="lvs">' + triChips(x.level, dv, leagueUrl(y, s, k)) + '</span>' : lvChip(x.level, dv, leagueUrl(y, s, k)); }).join('');
           var wins = ks.map(function (k) {
             var x = lg[k], w = x.win;
             return (t === 'Tri-Level' ? '<span class="lvs">' + triChips(x.level, dv, leagueUrl(y, s, k)) + '</span>' : lvChip(x.level, dv, leagueUrl(y, s, k))) +
@@ -537,7 +537,7 @@
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
-          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '">' + esc(t) + '</span>' +
+          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '" title="' + esc(t) + '">' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
             '<span class="lvs">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
