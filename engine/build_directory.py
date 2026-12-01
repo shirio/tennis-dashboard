@@ -322,7 +322,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
             heads.append(f'<th data-k="{k}" class="c-{k} num ctr" title="USTA World Tennis Number ({fmt_name}) '
-                         f'converted to the NTRP scale"><span class="grp">WTN</span>{fmt_name.title()}</th>')
+                         f'converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>{fmt_name.title()}</th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
                          '<th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY Bump</th>' if k == "e" else
@@ -375,9 +375,15 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl th {{ font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 6px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
   position: sticky; top: 0; background: #FFFFFF; z-index: 3; }}
 #tbl th:hover {{ color: var(--ink); }}
-#tbl th.c-ws, #tbl th.c-wd {{ padding-top: 18px; }}
+#tbl th.c-ws, #tbl th.c-wd {{ padding-top: 20px; }}
 #tbl thead th.c-ws {{ z-index: 5; }}  /* its WTN label spills over the Doubles header */
-#tbl th .grp {{ position: absolute; top: 0; left: 0; margin: 0; font-size: 13px; font-weight: 400; color: inherit; text-align: center; white-space: nowrap; pointer-events: none; }}  /* one WTN label over Singles + Doubles, sized by wtnHead() */
+#tbl th .grp {{ position: absolute; top: 0; left: 10px; box-sizing: border-box; margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; cursor: default; }}
+.tipw {{ position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: help; outline: none; }}
+.tq {{ text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }}
+/* tooltip opens leftward: the table's scroll box clips anything past its right edge */
+.tipb {{ display: none; position: absolute; top: calc(100% + 6px); right: -8px; width: 220px; padding: 8px 10px; border-radius: 10px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 12px; line-height: 1.4; color: #3F4A40; text-align: left; white-space: normal; z-index: 20; }}
+.tipw:hover .tipb, .tipw:focus .tipb {{ display: block; }}  /* one WTN label over Singles + Doubles, sized by wtnHead() */
 #tbl.stuck thead th {{ box-shadow: 0 1px 0 #E4DFD2; }}
 #tbl td.c-n a {{ color: var(--ink); }}
 #tbl td.c-n a:hover {{ color: var(--accent); }}
@@ -632,8 +638,11 @@ function wtnHead() {{
   var gs = s.querySelector('.grp'), gd = d.querySelector('.grp'), vs = !!s.offsetParent, vd = !!d.offsetParent;
   gs.style.display = vs ? '' : 'none';
   gd.style.display = vs || !vd ? 'none' : '';
-  if (vs) gs.style.width = (s.offsetWidth + (vd ? d.offsetWidth : 0)) + 'px';
-  if (!vs && vd) gd.style.width = d.offsetWidth + 'px';
+  // inset by the column padding on each side, so the line spans just the two titles
+  var pad = parseFloat(getComputedStyle(vs ? s : d).paddingLeft) || 0;
+  [gs, gd].forEach(function(g) {{ g.style.left = pad + 'px'; }});
+  if (vs) gs.style.width = (s.offsetWidth + (vd ? d.offsetWidth : 0) - 2 * pad) + 'px';
+  if (!vs && vd) gd.style.width = (d.offsetWidth - 2 * pad) + 'px';
 }}
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
