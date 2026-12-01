@@ -238,8 +238,8 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .lrow .lvs .lvs a.lv:only-child { border-radius: 6px; }
 /* level pills light up as one unit (a Tri flight is one pill, one link) */
 a.lv { transition: filter .12s, transform .12s, box-shadow .12s; }
-a.lv:hover, a.lv:focus-visible { filter: brightness(1.08) saturate(1.15); transform: translateY(-1px); outline: none;
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3.5px #E39A4C, 0 4px 10px rgba(120,70,30,.18); position: relative; z-index: 1; }
+a.lv:hover, a.lv:focus-visible { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 3px 6px rgba(40,30,20,.22); position: relative; z-index: 1; }  /* H3 lift, no ring (Shirin) */
+a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px; }  /* keyboard users still see focus */
 .lv.lvt { display: inline-flex; gap: 9px; padding: 1px 7px; }
 .lrow .lvs.lvtri { flex-direction: column; align-items: flex-start; }  /* one Tri flight per line, as on the board */
 .lrow .lvs a.lv.lvt { padding: 1px 7px; border-radius: 6px; }
