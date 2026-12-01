@@ -621,8 +621,9 @@
     var nd = Math.min(3, dns.length), show = ups.slice(0, 8 - nd).concat(dns.slice(0, 8 - Math.min(8 - nd, ups.length)));
     var g2 = show.map(function (b) {
       var up = b[2] > 0, k = Math.abs(b[2]), col = up ? (k > 1 ? HP_UP2 : '#1E7B3A') : (k > 1 ? HP_DN2 : '#A33A2E');
-      return '<div class="hr" data-href="' + esc(ROOT + b[4]) + '"><span class="rt" style="font-size:14px">' + esc(b[0]) + '</span><span class="nw" style="color:' + col + '">' + caret(up, Math.min(k, 2)) + ' ' + esc(b[1]) + '</span>' +
-        '<a href="' + esc(ROOT + b[4]) + '" class="nw">' + esc(b[3]) + '</a></div>';
+      // no player page: plain text, no link, no row highlight
+      return '<div class="hr' + (b[4] ? '" data-href="' + esc(ROOT + b[4]) : ' nolink') + '"><span class="rt" style="font-size:14px">' + esc(b[0]) + '</span><span class="nw" style="color:' + col + '">' + caret(up, Math.min(k, 2)) + ' ' + esc(b[1]) + '</span>' +
+        (b[4] ? '<a href="' + esc(ROOT + b[4]) + '" class="nw">' + esc(b[3]) + '</a>' : '<span class="nw">' + esc(b[3]) + '</span>') + '</div>';
     }).join('');
     var all = ROOT + 'nv_directory.html?sort=d' + H.y + (g ? '&sex=' + g : '');
     return '<div class="hsum">' + sum + '</div>' + hpSeg('hg', [['', 'All'], ['F', 'Women'], ['M', 'Men']], g) +
@@ -692,7 +693,7 @@
     var watch = homePanel(IX);
     main().innerHTML = '<div class="hero"><div class="hero-s tm-search-box"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#C4622D" stroke-width="2.2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#C4622D" stroke-width="2.2"/></svg>' +
       '<input id="hero-q" placeholder="Search players, teams, leagues" autocomplete="off" aria-label="Search"><div class="tm-sugg" hidden></div></div></div>' +
-      '<section class="sec row" style="align-items:flex-start">' + (fol.length ? '<div class="fol" id="fol" style="flex:1 1 600px"><span class="loading">Loading…</span></div>' : '') +
+      '<section class="sec row' + (fol.length ? '' : ' solo') + '" style="align-items:flex-start">' + (fol.length ? '<div class="fol" id="fol" style="flex:1 1 600px"><span class="loading">Loading…</span></div>' : '') +
       watch + '</section>' +
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'index.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
     wireSearch(document.querySelector('.hero-s'), IX);

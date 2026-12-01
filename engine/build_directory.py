@@ -1752,7 +1752,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     return pages, pid_page
 
 
-def _home_panel(pages, page_cpid, info_by_id, info) -> dict:
+def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
     """Data for Home's seasonal ratings panel (Shirin, 2026-12-01):
     bumped  = every NV player whose newest year-end level differs from the year before
               ([old level+letter, new level, half-level steps, name, page, F/M]);
@@ -1773,7 +1773,7 @@ def _home_panel(pages, page_cpid, info_by_id, info) -> dict:
             continue  # NV list players only
         g = "M" if (i.get("gender") or "F") == "M" else "F"
         yrs = {y: (float(l), (t or "").lower()) for y, l, t in (i.get("years") or []) if l is not None}
-        if yrs:
+        if yrs and rows is None:
             y1 = max(yrs)
             ny = max(ny or y1, y1)
             if y1 - 1 in yrs:
@@ -1782,6 +1782,17 @@ def _home_panel(pages, page_cpid, info_by_id, info) -> dict:
                 if k:
                     bumped.append([f"{a:.1f}{at}", f"{b:.1f}", k, rec["name"], rec["page"], g, y1])
         people.append((rec, g, v.get("hist") or []))
+    if rows is not None:
+        # Every NV list player whose level changed, same as the directory's change
+        # column; players without a page have no link (Shirin, 2026-12-01)
+        n_y = max((j for r in rows for j, l in enumerate(r[4]) if l is not None), default=0)
+        ny = DIR_YEARS[n_y]
+        for r in rows:
+            a, b = r[4][n_y - 1], r[4][n_y]
+            if a is None or b is None or not round((b - a) * 2):
+                continue
+            g = "M" if r[1] == "M" else "F"
+            bumped.append([f"{a:.1f}{(r[5][n_y - 1] or '').lower()}", f"{b:.1f}", round((b - a) * 2), r[0], r[3] or "", g, ny])
     bumped = [b for b in bumped if b[6] == ny]
     bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
     end = max((d for _, _, h in people for r in h if not r.get("wko") and (d := _d(r.get("date")))), default=None)
@@ -1811,7 +1822,7 @@ def _home_panel(pages, page_cpid, info_by_id, info) -> dict:
             "rising": rising[:5], "winning": winning[:5]}
 
 
-def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq) -> None:
+def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
     from engine.build_site import build_site, _bump_brief, STATE_NAMES
     from engine.crawl_events import load_crawl, crawl_dir
@@ -1837,7 +1848,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         if b and b.get("call") == "up" and usta:
             watch.append([usta, b.get("levels") or 1, v["p"]["name"], rec["page"], b.get("margin") or 0])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
-    home = _home_panel(pages, page_cpid, info_by_id, info)
+    home = _home_panel(pages, page_cpid, info_by_id, info, rows)
     years = {}
     line_tl: dict = {}
     for y in (2024, 2025, 2026):
@@ -2050,7 +2061,7 @@ def build_directory() -> dict:
 
     # sitedata/ first: player pages link to the team, league and match pages it defines
     from engine import player_page, build_site
-    player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq)
+    player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows)
     player_page.SITE["teams"] = build_site.TEAM_LINKS
     player_page.SITE["matches"] = build_site.MATCH_LINKS
     player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)

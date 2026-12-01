@@ -461,3 +461,6 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .mtp .hr { margin: 0 -5px; padding: 2px 5px; }
   .seeall { border: 0; background: none; padding: 0 0 0 6px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
 }
+/* nothing followed: the ratings panel sits centered under the search bar (Shirin, 2026-12-01) */
+.sec.row.solo { justify-content: center; }
+.hr.nolink, .hr.nolink:hover { cursor: default; background: none !important; }
