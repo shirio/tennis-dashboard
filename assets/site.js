@@ -40,7 +40,7 @@
   TM.esc = esc; TM.mdy = mdy; TM.md = md;
 
   var CHEV = function (c) { return '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="' + (c || 'currentColor') + '" stroke-width="1.5" fill="none"/></svg>'; };
-  var TRI = function (open) { return '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(' + (open ? 90 : 0) + 'deg)"><path d="M3 1.5L8 5 3 8.5Z" fill="#8E978B"/></svg>'; };
+  var TRI = function (open) { return '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="transform:rotate(' + (open ? 90 : 0) + 'deg)"><path d="M2 1L9 5 2 9Z" fill="#8E978B"/></svg>'; };
   var DELTA = function (d) {
     if (d == null) return '';
     if (Math.abs(d) < 0.0005) return '<span class="rt">±0</span>';
@@ -537,7 +537,7 @@
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
-          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '">' + esc(t) + '</span>' +
+          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '" title="' + esc(t) + '">' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
             '<span class="lvs">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
