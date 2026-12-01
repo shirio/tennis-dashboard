@@ -333,7 +333,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
                          f'<th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
     # label text in its own span, so the serif-I span in shIQ isn't a separate flex item
     menu = "".join(f'<label><input type="checkbox" data-c="{k}"><span>'
-                   + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>' for k, lbl in cols)
+                   + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>' for k, lbl in cols if k != "s")
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
             "list is loaded.</p>" if placeholder else "")
     return f"""<!DOCTYPE html>
@@ -446,7 +446,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 {note}
 <div class="controls">
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
-  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="F">Women</option><option value="M">Men</option></select>{_CHEV}</span>
+  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="" hidden>Gender</option><option value="A">All</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
@@ -512,7 +512,9 @@ function uniq(f) {{ var s = {{}}; ROWS.forEach(function(r) {{ var v = f(r); if (
 // no level (stored as 0) is not a choice; those players show under All
 fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), function(v) {{ return v; }});
 // The empty choice reads "All" in the open list, and the pill's name when closed
-['fgs', 'fr'].forEach(function(id) {{
+// Gender lists All / Men / Women itself; its pill keeps the width of its widest label ("Gender")
+(function() {{ var g = document.getElementById('fgs'); g.style.minWidth = g.getBoundingClientRect().width + 'px'; }})();
+['fr'].forEach(function(id) {{
   var el = document.getElementById(id), o = el.options[0], name = o.textContent;
   // hold the pill's width while the label reads All, so the row doesn't shift
   function open() {{ if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }}
@@ -559,7 +561,7 @@ function apply() {{
   var lv = document.getElementById('fr').value;
   view = ROWS.filter(function(r) {{
     if (q && r[0].toLowerCase().indexOf(q) === -1) return false;
-    if (sex && r[1] !== sex) return false;
+    if (sex && sex !== 'A' && r[1] !== sex) return false;
     if (lv && fmt(cur(r)) !== lv) return false;
     return true;
   }});
@@ -681,7 +683,7 @@ window.addEventListener('resize', centerCarets);
   COLS.forEach(function(k) {{ if (!(k in on)) on[k] = DEF[k]; }});  // columns added since the choice was saved
   window.applyCols = function() {{
     COLS.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
-    tbl.classList.toggle('show-s', !!on.s && on._s === 1);
+    tbl.classList.toggle('show-s', !!on.s);
     tbl.classList.toggle('show-w', on._w === 1);
     wtnHead();
     menu.querySelectorAll('input').forEach(function(i) {{ i.checked = !!on[i.dataset.c]; }});
@@ -702,11 +704,12 @@ window.addEventListener('resize', centerCarets);
   btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); }};
   menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
     on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); render(); if (lockW) fitWidths(); }});
-  document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); render(); if (lockW) fitWidths();
+  document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); window.on = on; sexCol(); applyCols(); render(); if (lockW) fitWidths();
     try {{ localStorage.removeItem(KEY); }} catch (e) {{}} }};
   document.addEventListener('click', function(e) {{ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); }});
   applyCols();
 }})();
+sexCol();
 document.getElementById('more').onclick = function() {{ shown += PAGE * 3; render(); }};
 document.getElementById('q').addEventListener('input', apply);
 (function() {{
@@ -718,7 +721,9 @@ document.getElementById('q').addEventListener('input', apply);
 }})();
 document.getElementById('fr').addEventListener('change', apply);
 function pillOn() {{ ['fgs', 'fr'].forEach(function(id) {{ var el = document.getElementById(id); el.classList.toggle('on', !!el.value); }}); }}
-document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; pillOn(); apply(); if (window.saveView) saveView(); }});
+// Gender drives the Sex column: shown only when All is picked (Shirin, 2026-12-01)
+function sexCol() {{ if (window.on) {{ on.s = sex === 'A' ? 1 : 0; if (window.applyCols) applyCols(); }} }}
+document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; this.blur(); pillOn(); sexCol(); apply(); if (window.saveView) saveView(); }});
 document.getElementById('fr').addEventListener('change', pillOn);
 document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function() {{
@@ -778,7 +783,7 @@ function saveView() {{
     sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex || '';
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
-    document.getElementById('fgs').value = sex; pillOn();
+    document.getElementById('fgs').value = sex; pillOn(); sexCol();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
     if (v.shown > shown) {{ shown = v.shown; render(); }}
