@@ -600,7 +600,7 @@
   // Jul-Nov "EoY Bump watch". ?panel=bumped|shiq|bump previews a mode.
   var HP_UP2 = '#145A2A', HP_DN2 = '#7E2219';
   function homeMode(IX) {
-    var H = IX.home || {}, q = Q.get('panel'), m = new Date().getMonth() + 1;
+    var H = IX.home || {}, q = TM._panel || Q.get('panel'), m = new Date().getMonth() + 1;
     var mode = q === 'bumped' || q === 'shiq' || q === 'bump' ? q : (m === 12 || m === 1) ? 'bumped' : (m >= 2 && m <= 6) ? 'shiq' : 'bump';
     if (mode === 'bumped' && !(H.bumped || []).length) mode = 'bump';
     if (mode === 'shiq' && !(H.rising || []).length && !(H.winning || []).length) mode = 'bump';
@@ -621,8 +621,8 @@
     var nd = Math.min(3, dns.length), show = ups.slice(0, 8 - nd).concat(dns.slice(0, 8 - Math.min(8 - nd, ups.length)));
     var g2 = show.map(function (b) {
       var up = b[2] > 0, k = Math.abs(b[2]), col = up ? (k > 1 ? HP_UP2 : '#1E7B3A') : (k > 1 ? HP_DN2 : '#A33A2E');
-      return '<span class="rt" style="font-size:14px">' + esc(b[0]) + '</span><span class="nw" style="color:' + col + '">' + caret(up, Math.min(k, 2)) + ' ' + esc(b[1]) + '</span>' +
-        '<a href="' + esc(ROOT + b[4]) + '" class="nw">' + esc(b[3]) + '</a>';
+      return '<div class="hr" data-href="' + esc(ROOT + b[4]) + '"><span class="rt" style="font-size:14px">' + esc(b[0]) + '</span><span class="nw" style="color:' + col + '">' + caret(up, Math.min(k, 2)) + ' ' + esc(b[1]) + '</span>' +
+        '<a href="' + esc(ROOT + b[4]) + '" class="nw">' + esc(b[3]) + '</a></div>';
     }).join('');
     var all = ROOT + 'nv_directory.html?sort=d' + H.y + (g ? '&sex=' + g : '');
     return '<div class="hsum">' + sum + '</div>' + hpSeg('hg', [['', 'All'], ['F', 'Women'], ['M', 'Men']], g) +
@@ -633,7 +633,7 @@
     var rows = (tab === 'w' ? H.winning : H.rising).map(function (r) {
       var right = tab === 'w' ? '<span class="r">' + r[3] + '–' + r[4] + '</span>'
         : '<span class="r">' + r[3].toFixed(2) + ' <span class="hdl">' + tri + String(r[4].toFixed(2)).replace(/^0/, '') + '</span></span>';
-      return '<span class="rt" style="font-size:14px">' + esc(r[0]) + '</span><a href="' + esc(ROOT + r[2]) + '" class="nw">' + esc(r[1]) + '</a>' + right;
+      return '<div class="hr" data-href="' + esc(ROOT + r[2]) + '"><span class="rt" style="font-size:14px">' + esc(r[0]) + '</span><a href="' + esc(ROOT + r[2]) + '" class="nw">' + esc(r[1]) + '</a>' + right + '</div>';
     }).join('');
     var all = ROOT + 'nv_directory.html' + (tab === 'w' ? '' : '?sort=q');
     return hpSeg('ht', [['r', 'Rising'], ['w', 'Winning']], tab) + '<div class="g g3">' + rows + '</div><a class="hmore" href="' + esc(all) + '">See all</a>';
@@ -647,15 +647,31 @@
       return '<div class="card watch hpanel" data-mode="shiq"><div class="ct">sh<span class="iq">I</span>Q watch</div><div class="hsub" data-r="' + esc(H.season) + ' · last 30 days" data-w="' + esc(H.season) + '">' + esc(H.season) + ' · last 30 days</div>' +
         '<div class="hbody">' + hpShiqBody(IX, 'r') + '</div></div>';
     var watch = (IX.bumpWatch || []).map(function (w) {
-      return '<span class="rt" style="font-size:14px">' + esc(w[0]) + '</span><span class="bump bump-up nw">' + caret(true, w[1]) + ' ' + (parseFloat(w[0]) + 0.5 * w[1]).toFixed(1) + '</span><a href="' + esc(ROOT + w[3]) + '" class="nw">' + esc(w[2]) + '</a>';
+      return '<div class="hr" data-href="' + esc(ROOT + w[3]) + '"><span class="rt" style="font-size:14px">' + esc(w[0]) + '</span><span class="bump bump-up nw">' + caret(true, w[1]) + ' ' + (parseFloat(w[0]) + 0.5 * w[1]).toFixed(1) + '</span><a href="' + esc(ROOT + w[3]) + '" class="nw">' + esc(w[2]) + '</a></div>';
     }).join('');
     return watch ? '<div class="card watch hpanel" data-mode="bump"><div class="ct">EoY Bump watch</div><div class="hsub">Likely year-end moves, updated weekly</div><div class="g">' + watch + '</div>' +
       '<a class="hmore" href="' + esc(ROOT + 'nv_directory.html?sort=b') + '">See all</a></div>' : '';
   }
+  // switch the panel mode in place (used by the staging preview, which can't pass ?panel=)
+  TM.setHomePanel = function (m) {
+    var c = document.querySelector('.hpanel');
+    if (!c || !TM._homeIX) return;
+    TM._panel = m;
+    var tmp = document.createElement('div'); tmp.innerHTML = homePanel(TM._homeIX);
+    if (tmp.firstChild) { c.replaceWith(tmp.firstChild); wireHomePanel(TM._homeIX); }
+  };
   function wireHomePanel(IX) {
+    TM._homeIX = IX;
     var card = document.querySelector('.hpanel');
     if (!card) return;
     card.addEventListener('click', function (e) {
+      var r = e.target.closest('.hr[data-href]');
+      if (r && !e.target.closest('a, button')) {  // whole row opens the player (links keep their own target)
+        if (window.getSelection && String(window.getSelection())) return;
+        var h = r.getAttribute('data-href');
+        if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
+        return;
+      }
       var b = e.target.closest('.hseg button');
       if (!b) return;
       var body = card.querySelector('.hbody');
