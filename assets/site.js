@@ -116,6 +116,13 @@
     if (r.right > W - 8) { m.style.left = 'auto'; m.style.right = '0'; r = m.getBoundingClientRect(); if (r.left < 8) { m.style.right = ''; m.style.left = (8 - m.parentNode.getBoundingClientRect().left) + 'px'; } }
   }
   TM.fitMenu = fitMenu;
+  // league tags: ages ascending (18+, 40+, 55+ ...), then Senior, Weekday, Tri-Level, others
+  function tagCmp(a, b) {
+    var na = parseInt(a, 10), nb = parseInt(b, 10), o = ['Senior', 'Weekday', 'Tri-Level'];
+    if (!isNaN(na) || !isNaN(nb)) return isNaN(na) ? 1 : isNaN(nb) ? -1 : na - nb;
+    var ia = o.indexOf(a), ib = o.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || String(a).localeCompare(b);
+  }
   function pill(label, on, items) {
     // items: [{label, href, on, right, dim}]; label shown on the pill
     var menu = items && items.length ? '<span class="menu" hidden>' + items.map(function (it) {
@@ -271,6 +278,7 @@
     });
     var here = cur[D.season] || {};
     var tags = []; Object.keys(here).forEach(function (k) { if (tags.indexOf(here[k].tag) < 0) tags.push(here[k].tag); });
+    tags.sort(tagCmp);
     var tItems = tags.map(function (t) {
       var hit = Object.keys(here).find(function (k) { var x = here[k]; return x.tag === t && x.div === L.div && x.level === L.level; }) ||
                 Object.keys(here).find(function (k) { var x = here[k]; return x.tag === t && x.div === L.div; });
@@ -564,6 +572,7 @@
     var ys = Object.keys(IX.years).sort().reverse().map(function (yy) { return { label: yy, href: u(page, Object.assign({}, f, { y: yy })), on: yy === y }; });
     var tags = [], lvls = [];
     SEAS.forEach(function (s) { Object.keys(Y[s] || {}).forEach(function (k) { var x = Y[s][k]; if (tags.indexOf(x.tag) < 0) tags.push(x.tag); x.level.split('/').forEach(function (l) { if (lvls.indexOf(l) < 0) lvls.push(l); }); }); });
+    tags.sort(tagCmp);
     lvls.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
     function items(key, vals, lab) {
       return [{ label: 'All', href: href(obj(key, '')), on: !f[key] }].concat(vals.map(function (v) { return { label: lab ? lab(v) : v, href: href(obj(key, v)), on: f[key] === v }; }));

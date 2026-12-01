@@ -276,7 +276,11 @@ _DH = ('<svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="curre
 _BH = _DH.replace('</svg>', '<circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg>')
 
 
+_CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg>'
+
+
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
+    from engine.site_pages import header_html, asset_v
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
     # ratings come out); the year and its change column come back once data exists.
@@ -293,13 +297,13 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
         if i:
             cols.append((f"d{i}", f"Δ {years[i-1]}–{str(y)[-2:]}"))
         cols.append((f"y{i}", str(y)))
-    cols.append(("q", "ShiQ"))
+    cols.append(("q", "shIQ"))
     cols.append(("ws", "WTN Singles"))
     cols.append(("wd", "WTN Doubles"))
-    cols.append(("b", "Bump"))
-    cols.append(("e", "Bump Score"))
+    cols.append(("b", "Bump arrows"))
+    cols.append(("e", "EoY Bump"))
     default_on = {k: 1 for k, _ in cols
-                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from))}
+                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k == "b")}
     hide_css = "\n".join(f"table.h-{k} .c-{k} {{ display: none; }}" for k, _ in cols)
     heads = ['<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
@@ -316,10 +320,10 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
             heads.append(f'<th data-k="{k}" class="c-{k} num ctr" title="USTA World Tennis Number ({fmt_name}) '
-                         f'converted to the NTRP scale">WTN<br>{fmt_name.title()}</th>')
+                         f'converted to the NTRP scale"><span class="grp">WTN</span>{fmt_name.title()}</th>')
         else:
-            heads.append('<th data-k="q" class="c-q num">ShiQ</th>' if k == "q" else
-                         '<th data-k="e" class="c-e num ctr" title="Year-end estimate from the Bump engine">Bump<br>Score</th>' if k == "e" else
+            heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
+                         '<th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY Bump</th>' if k == "e" else
                          f'<th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
     menu = "".join(f'<label><input type="checkbox" data-c="{k}"> {_esc(lbl)}</label>' for k, lbl in cols)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
@@ -327,121 +331,113 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nevada Players</title>
-<style>{_BASE_CSS}
-body {{ background: #fff; }}
-h1 {{ font-size: 20px; font-weight: 600; margin-bottom: .8rem; }}
-.controls {{ display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .6rem; }}
-.controls input[type=search] {{ flex: 0 1 260px; padding: .35rem .8rem; border: 1px solid #ccc;
-  border-radius: 20px; font-size: 13px; outline: none; }}
-.controls input[type=search]:focus {{ border-color: #1a5fb4; }}
-.qwrap {{ position: relative; display: inline-flex; flex: 0 1 260px; }}
-.qwrap input[type=search] {{ flex: 1 1 auto; width: 100%; padding-right: 1.9rem; }}
+<title>Players · Tennis Menace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v={asset_v("site.css")}">
+<style>
+.dir {{ padding: 24px 24px 40px; }}
+.dir-top {{ display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }}
+.dir-top h1 {{ font-size: 30px; font-weight: 600; margin: 0; }}
+.dir-top .count {{ font-size: 14px; color: var(--muted); }}
+.controls {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; position: relative; z-index: 30; }}
+.dpill {{ position: relative; display: inline-flex; align-items: center; }}
+.dpill select {{ appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: #3F4A40; cursor: pointer;
+  padding: 6px 30px 6px 12px; background: linear-gradient(180deg, #FFFFFF 0%, #EEF1E8 100%); box-shadow: 0 1px 2px rgba(50,45,30,.08), 0 4px 12px rgba(120,70,30,.06); }}
+.dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
+.dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
+.dpill select.on + svg path {{ stroke: #FFFFFF; }}
+.dpill select:hover {{ filter: brightness(1.04); }}
+.qwrap {{ position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }}
+.qwrap input {{ border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }}
 .qwrap input::-webkit-search-cancel-button {{ -webkit-appearance: none; display: none; }}
-.qx {{ position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px;
-      border: 0; border-radius: 50%; background: #e4e4e4; color: #555; font-size: 14px; line-height: 20px;
-      padding: 0; cursor: pointer; }}
-.qx:hover {{ background: #d0d0d0; color: #222; }}
+.qx {{ width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }}
+.qx:hover {{ background: #E0DACB; color: var(--ink); }}
 .qx[hidden] {{ display: none; }}
-.controls select {{ appearance: none; -webkit-appearance: none; padding: .35rem 1.8rem .35rem .8rem;
-  border: 1px solid #ccc; border-radius: 20px; font-size: 13px; color: #333; cursor: pointer;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .7rem center; }}
-.seg {{ display: inline-flex; gap: 2px; padding: 2px; border: 1px solid #ccc; border-radius: 20px; background: #fff; }}
-.seg button {{ border: 0; background: transparent; padding: .25rem .75rem; border-radius: 16px; font-size: 13px; cursor: pointer; color: #555; }}
-.seg button.on {{ background: linear-gradient(180deg,#f3f3f3,#e6e6e6); color: #222; font-weight: 600;
-                 box-shadow: 0 1px 1px rgba(0,0,0,.08); }}
-.mv-up {{ color: #27500A; font-weight: 600; }}
-.mv-down {{ color: #791F1F; font-weight: 600; }}
-.colbar {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 0;
-          padding: 4px 0; position: sticky; top: 0; z-index: 7; background: #fff; max-width: 640px; }}
-.count {{ font-size: 11px; color: #888; }}
-.colbtn {{ padding: 4px 10px; border: 1px solid #ccc; border-radius: 20px; font: inherit; font-size: 11px;
-          color: #222; background: #fff; cursor: pointer; }}
-.colmenu {{ position: absolute; right: 0; top: 28px; z-index: 6; background: #fff; border-radius: 10px; padding: 4px;
-           min-width: 160px; box-shadow: 0 6px 24px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.08); }}
+.colwrap {{ position: relative; display: inline-flex; }}
+.colbtn {{ display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: #3F4A40; cursor: pointer;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EEF1E8 100%); box-shadow: 0 1px 2px rgba(50,45,30,.08), 0 4px 12px rgba(120,70,30,.06); }}
+.colbtn:hover {{ filter: brightness(1.04); }}
+.colmenu {{ position: absolute; left: 0; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
+  box-shadow: 0 10px 30px rgba(50,45,30,.18); }}
 .colmenu[hidden] {{ display: none; }}
-.colmenu label {{ display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 6px;
-                 font-size: 12px; cursor: pointer; white-space: nowrap; }}
-.colmenu label:hover {{ background: #f3f2ee; }}
-.colmenu .reset {{ color: #1a5fb4; font-size: 11px; padding: 6px 10px; cursor: pointer; }}
+.colmenu label {{ display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
+.colmenu label:hover {{ background: #F1ECE0; }}
+.colmenu .reset {{ color: var(--accent); font-size: 13px; padding: 6px 10px; cursor: pointer; }}
+.dir-card {{ display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07); }}
 .tbl-wrap {{ overflow-x: auto; }}
-table {{ border-collapse: collapse; font-size: 12px; }}
-th, td {{ padding: 4px 6px; text-align: left; white-space: nowrap; }}
-th:first-child, td:first-child {{ padding-left: 0; }}
-th {{ font-size: 11px; font-weight: 600; color: #888; cursor: pointer; user-select: none;
-     position: sticky; top: 0; background: #fff; z-index: 3; }}
-table.stuck thead th {{ background: linear-gradient(to top, #ddd 1px, #fff 1px); }}
-/* Sort arrow takes no width: drawn just past the header text, over the gap. */
+#tbl {{ border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.35; }}
+#tbl th, #tbl td {{ padding: 0 10px; text-align: left; white-space: nowrap; }}
+#tbl td {{ height: 30px; vertical-align: middle; }}
+#tbl th {{ font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 6px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
+  position: sticky; top: 0; background: #FFFFFF; z-index: 3; }}
+#tbl th:hover {{ color: var(--ink); }}
+#tbl th .grp {{ display: block; font-size: 12px; color: var(--label); border-bottom: 1px solid #E4DFD2; padding-bottom: 2px; margin-bottom: 2px; text-align: center; }}
+#tbl.stuck thead th {{ box-shadow: 0 1px 0 #E4DFD2; }}
+#tbl td.c-n a {{ color: var(--ink); }}
+#tbl td.c-n a:hover {{ color: var(--accent); }}
+#tbl td.c-n span.nolink {{ color: var(--muted); }}
+#tbl tbody tr td {{ transition: background .1s; }}
+#tbl tbody tr:hover td {{ background: #F3EFE4; }}
+#tbl tbody tr:hover td:first-child {{ border-radius: 8px 0 0 8px; }}
+#tbl tbody tr:hover td:last-child {{ border-radius: 0 8px 8px 0; }}
 th .hl {{ position: relative; }}
-th.sorted {{ z-index: 4; }}
-th.sorted .hl::after {{ content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px;
-  top: 50%; transform: translateY(-50%); }}
+th.sorted {{ z-index: 4; color: var(--ink) !important; }}
+th.sorted .hl::after {{ content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px; top: 50%; transform: translateY(-50%); color: var(--ink); }}
 th.sorted.desc .hl::after {{ content: "▼"; }}
-/* when sorted, nudge right-aligned / centered titles left so the arrow fits inside the column */
 th.num.sorted .hl {{ left: -9px; }}
 th.sex.sorted .hl, th.bump.sorted .hl {{ left: -5px; }}
 th.delta.sorted .hl {{ left: calc(var(--dx, 0px) - 5px); }}
-tbody tr:hover td {{ background: #faf9f6; }}
-th.sex, td.sex {{ text-align: center; }}
-th.bump, td.bump {{ text-align: center; cursor: default; font-variant-numeric: tabular-nums;
-  padding-left: 4px; padding-right: 4px; }}
-.bu {{ color: #27500A; font-weight: 600; }}
-.blu {{ color: #8fb36c; font-weight: 600; }}
-.bd {{ color: #791F1F; font-weight: 600; }}
-.bld {{ color: #c98b86; font-weight: 600; }}
-.bh {{ color: #aaa; font-weight: 400; }}
-th.delta, td.delta {{ text-align: center; padding-left: 8px; padding-right: 8px; }}
-/* Move the whole title (triangle + sort arrow) to sit over the carets, so the
-   sort arrow stays beside the triangle instead of on top of it */
+th.sex, td.sex {{ text-align: center; color: var(--muted); }}
+th.bump, td.bump {{ text-align: center; cursor: default; padding-left: 4px; padding-right: 4px; }}
+.bu {{ color: #27500A; }} .blu {{ color: #8FB36C; }} .bd {{ color: #791F1F; }} .bld {{ color: #C98B86; }} .bh {{ color: var(--label); }}
+.mv-up {{ color: #27500A; }} .mv-down {{ color: #791F1F; }}
+th.delta, td.delta {{ text-align: center; padding-left: 6px; padding-right: 6px; }}
 th.delta .hl {{ left: var(--dx, 0); }}
 thead th.delta {{ z-index: 4; }}
-td.num, th.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
+td.num, th.num {{ text-align: right; }}
 td.ctr, th.ctr {{ text-align: center; }}
-th {{ vertical-align: bottom; line-height: 1.25; }}
 th.ctr.sorted .hl {{ left: -5px; }}
-.lt {{ font-size: 10px; color: inherit; margin-left: 2px; cursor: help; }}
-/* Fixed-width letter slot, filled or empty, so numbers line up and letters line up */
-td.num .lt {{ display: inline-block; width: 1.8em; text-align: left; }}
-/* Year columns hug the Δ columns beside them (Shirin) */
+.lt {{ color: inherit; text-transform: lowercase; cursor: help; }}
+td.num .lt {{ display: inline-block; width: 1.4em; text-align: left; }}
 th.yr, td[class^="c-y"] {{ padding-left: 2px; padding-right: 2px; }}
-/* Year titles sit centered over what the column shows (number + letter); JS sets --cx (Shirin) */
 th.yr {{ text-align: center; }}
 th.yr .hl {{ left: var(--cx, 0); }}
 th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
-.ap {{ margin-left: 1px; }}
+.ap {{ margin-left: 1px; font-size: 11px; }}
 .apc {{ color: #b26a00; }}
-.up {{ color: #27500A; }}
 .caret {{ vertical-align: middle; position: relative; }}
 .caret.down {{ transform: scaleY(-1); }}
-.down {{ color: #791F1F; }}
-.more {{ margin: .8rem 0; padding: .35rem 1rem; border: 1px solid #ccc;
-        border-radius: 20px; background: #fff; cursor: pointer; font-size: 12px; }}
-.note {{ background: #fff8e1; border: 1px solid #f0d58a; border-radius: 6px; padding: .5rem .8rem;
-        font-size: 13px; margin-bottom: .8rem; }}
+.up {{ color: #27500A; }} .down {{ color: #791F1F; }}
+.ech {{ margin-right: 4px; vertical-align: 1px; }}
+.more {{ margin: 12px 0 0; }}
+.note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
-@media (max-width: 500px) {{ table:not(.show-s) .c-s {{ display: none; }} }}
+@media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 100%; order: 9; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
 /* Phones: the Name column stays put while the table scrolls sideways. */
 @media (max-width: 500px) {{
-  #tbl .c-n {{ position: sticky; left: 0; background: #fff; z-index: 2; }}
+  #tbl td.c-n {{ position: static; background: none; }}
   .tbl-wrap.xs #tbl .c-n {{ box-shadow: 1px 0 0 #eee; }}
   #tbl th.c-n {{ z-index: 5; }}
 }}
-</style></head><body><div class="wrap">
-<div class="crumbs"><a href="index.html">Tennis Dashboard</a> › Nevada</div>
-<h1>Nevada players</h1>
+</style></head><body data-page="static">{header_html("", "players")}<main class="dir">
+<div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
 {note}
 <div class="controls">
-  <span class="qwrap"><input type="search" id="q" placeholder="Search name…" aria-label="Search name"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
-  <span class="seg" id="fg" role="group" aria-label="Sex"><button class="on" data-v="">All</button><button data-v="M">M</button><button data-v="F">F</button></span>
-  <select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating: all</option></select>
+  <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
+  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="F">Women</option><option value="M">Men</option></select>{_CHEV}</span>
+  <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
+  <span class="colwrap"><button class="colbtn" id="colbtn" aria-haspopup="true" aria-expanded="false">Columns {_CHEV}</button>
+  <div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span>
+  <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
 </div>
-<div class="colbar"><span class="count" id="count"></span>
-<button class="colbtn" id="colbtn" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
-<div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></div>
+<div class="dir-card">
 <div class="tbl-wrap"><table id="tbl">
 <thead><tr>{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
-<button class="more" id="more" hidden>Show more</button>
 </div>
+<div><button class="more" id="more" type="button" hidden>Show more</button></div>
+</main>
 <script>
 // rows: [name, gender, shiq, link, [level per year], [letter per year], bump, wtn]; YEARS gives the year order.
 var ROWS = {data};
@@ -481,6 +477,11 @@ function wtnCell(r, o, k, f) {{
   if (!w || w[o] == null) return '<td class="c-' + k + ' num ctr"></td>';
   return '<td class="c-' + k + ' num ctr" title="WTN ' + f + ' ' + w[o + 1].toFixed(2) + ' (confidence ' + w[o + 2]
     + '%) = NTRP ' + w[o].toFixed(2) + '">' + w[o].toFixed(2) + '</td>';
+}}
+function ECH(c) {{
+  var up = c === 'bu' || c === 'blu', dn = c === 'bd' || c === 'bld';
+  if (!up && !dn) return '';
+  return '<svg class="ech" width="10" height="8" viewBox="0 0 11 9" aria-hidden="true"><path d="' + (up ? 'M1.5 7l4-4 4 4' : 'M1.5 2l4 4 4-4') + '" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>';
 }}
 function esc(s) {{ return String(s).replace(/[&<>"]/g, function(c) {{ return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]; }}); }}
 function fillSelect(id, vals, label) {{
@@ -535,7 +536,7 @@ function apply() {{
 function render() {{
   var out = [];
   view.slice(0, shown).forEach(function(r) {{
-    var nm = r[3] ? '<a href="' + r[3] + '">' + esc(r[0]) + '</a>' : esc(r[0]);
+    var nm = r[3] ? '<a href="' + r[3] + '">' + esc(r[0]) + '</a>' : '<span class="nolink">' + esc(r[0]) + '</span>';
     var h = '<tr><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td><td class="c-s sex">' + (r[1] || '') + '</td>';
     for (var i = 0; i < YEARS.length; i++) {{
       var d = i ? delta(r, i) : 0;
@@ -554,14 +555,14 @@ function render() {{
     h += '<td class="c-b bump"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
       + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
     var e = r[8];
-    h += '<td class="c-e num ctr"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
-      + (e ? '<span class="' + e[1] + '">' + e[0].toFixed(2) + '</span>' : '') + '</td></tr>';
+    h += '<td class="c-e num"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
+      + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td></tr>';
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
   document.getElementById('count').textContent = view.length === ROWS.length
-    ? ROWS.length.toLocaleString() + ' players'
-    : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' players';
+    ? ROWS.length.toLocaleString() + ' in Nevada'
+    : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' in Nevada';
   document.getElementById('more').hidden = shown >= view.length;
   centerCarets();
 }}
@@ -630,11 +631,13 @@ window.addEventListener('resize', centerCarets);
   window.applyCols = function() {{
     COLS.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
     tbl.classList.toggle('show-s', !!on.s && on._s === 1);
+    tbl.classList.toggle('show-w', on._w === 1);
     menu.querySelectorAll('input').forEach(function(i) {{ i.checked = !!on[i.dataset.c]; }});
   }};
   // first / last column actually showing (desktop shows them all), for the
   // rounded ends of washed rows
   function ends() {{
+    var ALL = ['n'].concat(COLS);
     ALL.forEach(function(k) {{ tbl.classList.remove('fc-' + k, 'lc-' + k); }});
     var vis = ALL.filter(function(k) {{ var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; }});
@@ -642,10 +645,10 @@ window.addEventListener('resize', centerCarets);
   }}
   window.addEventListener('resize', ends);
   function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(on)); }} catch (e) {{}} }}
-  function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); btn.textContent = v ? 'Columns ▴' : 'Columns ▾'; }}
+  function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && window.TM && TM.fitMenu) TM.fitMenu(menu); }}
   btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); }};
   menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
-    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; applyCols(); save(); render(); if (lockW) fitWidths(); }});
+    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); render(); if (lockW) fitWidths(); }});
   document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); render(); if (lockW) fitWidths();
     try {{ localStorage.removeItem(KEY); }} catch (e) {{}} }};
   document.addEventListener('click', function(e) {{ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); }});
@@ -661,13 +664,9 @@ document.getElementById('q').addEventListener('input', apply);
   window.syncQx = sync;
 }})();
 document.getElementById('fr').addEventListener('change', apply);
-document.querySelectorAll('#fg button').forEach(function(b) {{
-  b.onclick = function() {{
-    sex = b.dataset.v;
-    document.querySelectorAll('#fg button').forEach(function(x) {{ x.classList.toggle('on', x === b); }});
-    apply();
-  }};
-}});
+function pillOn() {{ ['fgs', 'fr'].forEach(function(id) {{ var el = document.getElementById(id); el.classList.toggle('on', !!el.value); }}); }}
+document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; pillOn(); apply(); if (window.saveView) saveView(); }});
+document.getElementById('fr').addEventListener('change', pillOn);
 document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function() {{
     var k = th.dataset.k;
@@ -725,7 +724,7 @@ function saveView() {{
     sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex || '';
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
-    document.querySelectorAll('#fg button').forEach(function(x) {{ x.classList.toggle('on', x.dataset.v === sex); }});
+    document.getElementById('fgs').value = sex; pillOn();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
     if (v.shown > shown) {{ shown = v.shown; render(); }}
@@ -753,7 +752,7 @@ function saveView() {{
   function stick() {{
     var th = t.tHead; if (!th) return;
     // The count + Columns bar above the table is CSS-sticky; titles stick just under it.
-    var cb = document.querySelector('.colbar'), top = cb ? cb.offsetHeight : 0;
+    var top = 0;
     var r = t.getBoundingClientRect(), h = th.offsetHeight;
     var off = Math.max(0, Math.min(top - r.top, r.height - h * 2));
     var v = off ? 'translateY(' + off + 'px)' : '';
@@ -764,7 +763,10 @@ function saveView() {{
   window.addEventListener('resize', stick);
   stick();
 }})();
-</script></body></html>
+</script>
+<script>window.TM_STATES=[["NV","Nevada"]];</script>
+<script src="assets/site.js?v={asset_v("site.js")}"></script>
+</body></html>
 """
 
 
