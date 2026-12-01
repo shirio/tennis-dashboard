@@ -292,48 +292,73 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     data = json.dumps(rows, separators=(",", ":"), ensure_ascii=False)
     types_json = json.dumps(RATING_TYPES)
     i_from = years.index(YEAR_FROM)
-    # Column keys: s (sex), y<i> (year i), d<i> (change from year i-1 to year i), q (ShiQ)
-    cols = [("s", "Sex")]
-    for i, y in enumerate(years):
+    # Column keys: s (sex), y<i> (year i), d<i> (change from year i-1 to year i), q (shIQ),
+    # g1-g3 (spacer columns between sections).
+    # Option B (Shirin, 2026-12-01): Sex, Name, the latest year and its change lead; then
+    # "Rating history" newest first (each caret is the change into the year on its left);
+    # then "Win power" (shIQ, WTN singles / doubles); then "Bump".
+    L = n - 1
+    sec = {"s": "", "n": ""}
+    cols = [("s", "Sex"), ("y%d" % L, str(years[L]))]
+    if L:
+        cols.append((f"d{L}", f"Δ {years[L-1]}–{str(years[L])[-2:]}"))
+    cols.append(("g1", ""))
+    for i in range(L - 1, -1, -1):
+        cols.append((f"y{i}", str(years[i])))
+        sec[f"y{i}"] = "h"
         if i:
-            cols.append((f"d{i}", f"Δ {years[i-1]}–{str(y)[-2:]}"))
-        cols.append((f"y{i}", str(y)))
-    cols.append(("q", "shIQ"))
-    cols.append(("ws", "WTN Singles"))
-    cols.append(("wd", "WTN Doubles"))
-    cols.append(("b", "Bump arrows"))
-    cols.append(("e", "EoY Bump"))
+            cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
+            sec[f"d{i}"] = "h"
+    cols += [("g2", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"),
+             ("g3", ""), ("b", "Forecast"), ("e", "EoY")]
+    sec.update({"q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
+                "y%d" % L: "", f"d{L}": ""})
+    SECS = {"h": "Rating history", "w": "Win power", "b": "Bump"}
+    gaps = ("g1", "g2", "g3")
     default_on = {k: 1 for k, _ in cols
                   if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s"))}
     # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
-    _ks = ["s", "n"] + [k for k, _ in cols if k != "s"]
+    ckeys = [k for k, _ in cols if k not in gaps]
+    _ks = ["s", "n"] + [k for k in ckeys if k != "s"]
     ends_css = ("\n".join(f"#tbl.fc-{k} tbody tr:hover td.c-{k} {{ border-radius: 8px 0 0 8px; }}" for k in _ks) + "\n"
                 + "\n".join(f"#tbl.lc-{k} tbody tr:hover td.c-{k} {{ border-radius: 0 8px 8px 0; }}" for k in _ks))
     hide_css = "\n".join(f"table.h-{k} .c-{k} {{ display: none; }}" for k, _ in cols)
-    # Sex sits left of Name, off by default, so Name leads into the ratings (Shirin, 2026-12-01)
+    band = [k for k in ckeys if sec.get(k) in ("h", "b")]
+    band_css = (", ".join(f"#tbl td.c-{k}" for k in band) + " { background: var(--band); }\n"
+                + ", ".join(f"#tbl thead tr.ch th.c-{k}" for k in band)
+                + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }")
     heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
             pass
+        elif k in gaps:
+            heads.append(f'<th class="c-{k} gap" aria-hidden="true"></th>')
         elif k[0] == "d":
             i = int(k[1:])
             heads.append(f'<th data-k="{k}" class="c-{k} delta" title="Change from {years[i-1]} to {years[i]}" '
                          f'aria-label="Change from {years[i-1]} to {years[i]}">{_DH}</th>')
         elif k[0] == "y":
-            # Seasons before the current one read 'yy to keep the columns narrow (Shirin)
-            yl = f"’{lbl[-2:]}" if int(lbl) < YEAR_FROM else lbl
-            heads.append(f'<th data-k="{k}" class="c-{k} num yr" title="{lbl}">{yl}</th>')
+            heads.append(f'<th data-k="{k}" class="c-{k} num yr" title="{lbl}">{lbl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
-            heads.append(f'<th data-k="{k}" class="c-{k} num ctr" title="USTA World Tennis Number ({fmt_name}) '
-                         f'converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>{fmt_name.title()}</th>')
+            heads.append(f'<th data-k="{k}" class="c-{k} num ctr" title="World Tennis Number ({fmt_name}), '
+                         f'mapped to the NTRP scale"><span class="tq">{lbl}</span></th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
-                         '<th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY<br>Bump</th>' if k == "e" else
-                         f'<th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
-    # label text in its own span, so the serif-I span in shIQ isn't a separate flex item
-    menu = "".join(f'<label><input type="checkbox" data-c="{k}"><span>'
-                   + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>' for k, lbl in cols)
+                         '<th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY</th>' if k == "e" else
+                         '<th data-k="b" class="c-b bump" title="Predicted USTA change">forecast</th>')
+    # Columns menu grouped by section; the lead section has no label
+    menu, last = [], None
+    for k, lbl in cols:
+        if k in gaps:
+            continue
+        s = sec.get(k, "")
+        if s != last and s in SECS:
+            menu.append(f'<div class="mh">{SECS[s]}</div>')
+        last = s
+        menu.append(f'<label><input type="checkbox" data-c="{k}"><span>'
+                    + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>')
+    menu = "".join(menu)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
             "list is loaded.</p>" if placeholder else "")
     return f"""<!DOCTYPE html>
@@ -383,15 +408,14 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl th {{ font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 6px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
   position: sticky; top: 0; background: #FFFFFF; z-index: 3; }}
 #tbl th:hover {{ color: var(--ink); }}
-#tbl th.c-ws, #tbl th.c-wd {{ padding-top: 20px; }}
-#tbl thead th.c-ws {{ z-index: 5; }}  /* its WTN label spills over the Doubles header */
-#tbl th .grp {{ position: absolute; bottom: 23px;  /* just above the Singles / Doubles titles, however tall the row */ left: 10px; box-sizing: border-box; margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; cursor: default; }}
-.tipw {{ position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: help; outline: none; }}
 .tq {{ text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }}
-/* tooltip opens leftward: the table's scroll box clips anything past its right edge */
-.tipb {{ display: none; position: absolute; top: calc(100% + 6px); right: -8px; width: 220px; padding: 8px 10px; border-radius: 10px; background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 12px; line-height: 1.4; color: #3F4A40; text-align: left; white-space: normal; z-index: 20; }}
-.tipw:hover .tipb, .tipw:focus .tipb {{ display: block; }}  /* one WTN label over Singles + Doubles, sized by wtnHead() */
+#tbl {{ --band: rgba(120,110,80,.045); }}
+#tbl th.gap, #tbl td.gap {{ width: 14px; min-width: 14px; padding: 0; cursor: default; }}
+#tbl thead tr.gh th {{ font-size: 12px; color: #9A9F95; text-align: center; padding: 4px 0 0; height: 16px; cursor: default; vertical-align: bottom; }}
+#tbl thead tr.gh th.band {{ background: linear-gradient(var(--band), var(--band)), #FFFFFF; border-radius: 8px 8px 0 0; }}
+#tbl thead tr.ch th {{ top: var(--gh, 0px); }}
+.colmenu .mh {{ font-size: 12px; color: #9A9F95; padding: 6px 8px 2px; }}
+{band_css}
 #tbl.stuck thead th {{ box-shadow: 0 1px 0 #E4DFD2; }}
 #tbl td.c-n a {{ color: var(--ink); }}
 #tbl td.c-n a:hover {{ color: var(--accent); }}
@@ -454,7 +478,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl">
-<thead><tr>{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
+<thead><tr class="gh" id="gh"></tr><tr class="ch">{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -464,7 +488,10 @@ var ROWS = {data};
 var YEARS = {json.dumps(years)};
 var IFROM = {i_from};
 var TYPES = {types_json};
-var COLS = {json.dumps([k for k, _ in cols])};
+var COLS = {json.dumps(ckeys)};
+var ORDER = {json.dumps([k for k, _ in cols])};
+var SEC = {json.dumps(sec)};
+var SECN = {json.dumps(SECS)};
 var DEF = {json.dumps(default_on)};
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
@@ -571,27 +598,37 @@ function apply() {{
 function render() {{
   var out = [];
   view.slice(0, shown).forEach(function(r) {{
-    var nm = r[3] ? '<a href="' + r[3] + '">' + esc(r[0]) + '</a>' : '<span class="nolink">' + esc(r[0]) + '</span>';
-    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td>';
-    for (var i = 0; i < YEARS.length; i++) {{
-      var d = i ? delta(r, i) : 0;
-      if (i) {{
-        // one arrow per 0.5 level moved
-        var n = Math.round(Math.abs(d) / 0.5);
+    var full = esc(r[0]), sn = esc(shortName(r));
+    var nm = r[3] ? '<a href="' + r[3] + '">' + sn + '</a>' : '<span class="nolink">' + sn + '</span>';
+    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n" title="' + full + '">' + nm + '</td>';
+    ORDER.forEach(function(k) {{
+      if (k === 's') return;
+      if (k[0] === 'g') {{ h += '<td class="c-' + k + ' gap"></td>'; return; }}
+      var i = +k.slice(1);
+      if (k[0] === 'd') {{
+        // one caret per 0.5 level moved
+        var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
         h += '<td class="c-d' + i + ' delta">' + (n ? caret(d > 0, n) : '') + '</td>';
+      }} else if (k[0] === 'y') {{
+        // only the latest rating is colored by its change, and only when its Δ column is showing
+        var dd = i ? delta(r, i) : 0;
+        var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
+        h += '<td class="c-y' + i + ' num">' + ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]) + '</td>';
+      }} else if (k === 'q') {{
+        h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
+      }} else if (k === 'ws') {{ h += wtnCell(r, 0, 'ws', 'singles');
+      }} else if (k === 'wd') {{ h += wtnCell(r, 3, 'wd', 'doubles');
+      }} else if (k === 'b') {{
+        var b = r[6];
+        h += '<td class="c-b bump"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
+          + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
+      }} else if (k === 'e') {{
+        var e = r[8], b2 = r[6];
+        h += '<td class="c-e num"' + (b2 ? ' title="' + esc(b2[3]) + '"' : '') + '>'
+          + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td>';
       }}
-      // color a changed rating only when its Δ column is showing
-      var cls = (i && on['d' + i]) ? (d > 0 ? 'mv-up' : d < 0 ? 'mv-down' : '') : '';
-      h += '<td class="c-y' + i + ' num">' + ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]) + '</td>';
-    }}
-    h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
-    h += wtnCell(r, 0, 'ws', 'singles') + wtnCell(r, 3, 'wd', 'doubles');
-    var b = r[6];
-    h += '<td class="c-b bump"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
-      + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
-    var e = r[8];
-    h += '<td class="c-e num"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
-      + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td></tr>';
+    }});
+    h += '</tr>';
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
@@ -658,27 +695,36 @@ function centerCarets() {{
     v.sort(function(a, b) {{ return a - b; }});
     th.style.setProperty('--dx', v[v.length >> 1].toFixed(1) + 'px');
   }});
-  wtnHead();
+  groupHead();
 }}
-// One plain "WTN" label spanning whichever of Singles / Doubles is showing (Shirin, 2026-12-01)
-function wtnHead() {{
-  var s = document.querySelector('#tbl th.c-ws'), d = document.querySelector('#tbl th.c-wd');
-  if (!s || !d) return;
-  var gs = s.querySelector('.grp'), gd = d.querySelector('.grp'), vs = !!s.offsetParent, vd = !!d.offsetParent;
-  gs.style.display = vs ? '' : 'none';
-  gd.style.display = vs || !vd ? 'none' : '';
-  // inset by the column padding on each side, so the line spans just the two titles
-  var pad = parseFloat(getComputedStyle(vs ? s : d).paddingLeft) || 0;
-  [gs, gd].forEach(function(g) {{ g.style.left = pad + 'px'; }});
-  if (vs) gs.style.width = (s.offsetWidth + (vd ? d.offsetWidth : 0) - 2 * pad) + 'px';
-  if (!vs && vd) gd.style.width = (d.offsetWidth - 2 * pad) + 'px';
+// Section labels over their visible columns, and a 14px spacer before each section that
+// has a column showing (Shirin's option B, 2026-12-01). A label hides with all its columns.
+function groupHead() {{
+  var tbl = document.getElementById('tbl'), gh = document.getElementById('gh');
+  function vis(k) {{ var th = tbl.querySelector('tr.ch th.c-' + k); return th && getComputedStyle(th).display !== 'none'; }}
+  ['g1', 'g2', 'g3'].forEach(function(g) {{
+    var i = ORDER.indexOf(g), any = false;
+    for (var j = i + 1; j < ORDER.length && ORDER[j][0] !== 'g'; j++) if (vis(ORDER[j])) any = true;
+    tbl.classList.toggle('h-' + g, !any);
+  }});
+  var runs = [], prev = null;
+  ['s', 'n'].concat(ORDER.filter(function(k) {{ return k !== 's'; }})).forEach(function(k) {{
+    if (!vis(k)) return;
+    var s = SEC[k] || '';
+    if (prev && prev.s === s) prev.n++; else runs.push(prev = {{ s: s, n: 1 }});
+  }});
+  gh.innerHTML = runs.map(function(r) {{
+    var lb = SECN[r.s];
+    return '<th colspan="' + r.n + '"' + (lb ? ' class="' + (r.s === 'w' ? '' : 'band') + '">' + lb : '>') + '</th>';
+  }}).join('');
+  tbl.style.setProperty('--gh', gh.getBoundingClientRect().height + 'px');
 }}
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {{
   // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
   if (window.matchMedia('(min-width: 761px)').matches) DEF.s = 1;
-  var KEY = 'nvDirCols5', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  var KEY = 'nvDirCols6', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
@@ -687,7 +733,6 @@ window.addEventListener('resize', centerCarets);
     COLS.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
     tbl.classList.toggle('show-s', !!on.s);
     tbl.classList.toggle('show-w', on._w === 1);
-    wtnHead();
     menu.querySelectorAll('input').forEach(function(i) {{ i.checked = !!on[i.dataset.c]; }});
     ends();
   }};
@@ -699,6 +744,7 @@ window.addEventListener('resize', centerCarets);
     var vis = ALL.filter(function(k) {{ var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; }});
     if (vis.length) tbl.classList.add('fc-' + vis[0], 'lc-' + vis[vis.length - 1]);
+    groupHead();
   }}
   window.addEventListener('resize', ends);
   function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(on)); }} catch (e) {{}} }}
@@ -756,14 +802,59 @@ function fitWidths() {{
     if (th.dataset.k !== 'n') {{ th.style.minWidth = lockW[th.dataset.k] + 'px'; if (th.offsetParent) others += lockW[th.dataset.k]; }}
   }});
   var room = tbl.parentNode.clientWidth - others;
-  var nw = Math.max(110, Math.min(lockW.n, room));
-  var thn = tbl.querySelector('th[data-k="n"]');
+  var thn = tbl.querySelector('th[data-k="n"]'), cs = getComputedStyle(thn);
+  var pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  // Name column fits the 98th-percentile name, not the longest (Shirin, 2026-12-01);
+  // longer names are shortened by shortName() to fit
+  var nw = Math.max(110, Math.min(ncap() + pad, lockW.n, room));
   thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px';
-  document.getElementById('nmcap').textContent = nw < lockW.n
-    ? '#tbl td.c-n {{ max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }}' : '';  centerCarets();
+  document.getElementById('nmcap').textContent =
+    '#tbl td.c-n {{ max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }}';
+  var fit = Math.floor(nw - pad);
+  if (fit !== NFIT) {{ NFIT = fit; render(); }}
+  centerCarets();
 }}
+// Name widths, measured in the table's own font
+var NCTX = null, NFIT = 1e9, NCAP = null;
+function nameW(s) {{
+  if (!NCTX) {{
+    NCTX = document.createElement('canvas').getContext('2d');
+    var td = document.querySelector('#tb td.c-n') || document.getElementById('tbl'), cs = getComputedStyle(td);
+    NCTX.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  }}
+  return NCTX.measureText(s).width;
+}}
+function ncap() {{
+  if (NCAP == null) {{
+    var w = ROWS.map(function(r) {{ return nameW(r[0]); }}).sort(function(a, b) {{ return a - b; }});
+    NCAP = Math.ceil(w[Math.floor(w.length * 0.98)] || 0);
+  }}
+  return NCAP;
+}}
+// Names wider than the column: initial the middle names, then the first name too;
+// past that the cell's ellipsis takes over. Never wraps; the full name is in title=.
+function shortName(r) {{
+  var s = r[0];
+  if (r._fit === NFIT) return r._sn;
+  r._fit = NFIT; r._sn = s;
+  if (nameW(s) <= NFIT) return s;
+  var p = s.split(/\\s+/);
+  if (p.length < 2) return s;
+  // surname = last word plus any lowercase particles before it ("van der Enden")
+  var k = p.length - 1;
+  while (k > 1 && /^(van|von|der|den|de|del|della|di|da|dos|du|la|le|st\\.?)$/i.test(p[k - 1])) k--;
+  var last = p.slice(k).join(' '), mid = p.slice(1, k);
+  if (mid.length) {{
+    var m = [p[0]].concat(mid.map(function(x) {{ return x[0] + '.'; }}), [last]).join(' ');
+    if (nameW(m) <= NFIT) return (r._sn = m);
+    m = p[0] + ' ' + last;
+    if (nameW(m) <= NFIT) return (r._sn = m);
+  }}
+  return (r._sn = p[0][0] + '. ' + last);
+}}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() {{ NCTX = null; NCAP = null; NFIT = -1; ROWS.forEach(function(r) {{ r._fit = null; }}); fitWidths(); }});
 document.querySelectorAll('#tbl th[data-k]').forEach(function(th) {{ th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>';
-  var g = th.querySelector('.grp'); if (g) th.insertBefore(g, th.firstChild); }});
+ }});
 var nmcap = document.createElement('style'); nmcap.id = 'nmcap'; document.head.appendChild(nmcap);
 fitWidths();
 window.addEventListener('resize', fitWidths);
