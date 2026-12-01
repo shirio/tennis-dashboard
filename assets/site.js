@@ -67,8 +67,22 @@
     var tag = href ? 'a href="' + esc(href) + '"' : 'span';
     return '<' + tag + ' class="lv" style="' + lvStyle(level, div) + '">' + esc(level) + '</' + (href ? 'a' : 'span') + '>';
   }
+  // Tri-Level flight = ONE calm pill showing the range (Shirin's picks C1 + C2, 2026-12-01): a soft blend of the three
+  // levels' colors eased toward white (low 65%, middle 45%, top 42%), one text color, medium weight
+  function tint(hex, t) {
+    var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+    return '#' + c.map(function (v) { var x = Math.round(v + (255 - v) * t).toString(16); return x.length < 2 ? '0' + x : x; }).join('');
+  }
   function triChips(level, div, href) {
-    return String(level).split('/').map(function (l) { return lvChip(l, div, href); }).join('');
+    var ls = String(level).split('/');
+    if (ls.length < 2 || div === 'X') return ls.map(function (l) { return lvChip(l, div, href); }).join('');
+    var G = GBG[div === 'M' ? 'M' : 'W'];
+    var ix = function (l) { return Math.round((Math.min(5, Math.max(2.5, parseFloat(l))) - 2.5) * 2); };
+    var lo = ix(ls[0]), mid = ix(ls[ls.length >> 1]), hi = ix(ls[ls.length - 1]);
+    var bg = 'linear-gradient(90deg,' + tint(G[lo][1], .65) + ' 0%,' + tint(G[mid][1], .45) + ' 50%,' + tint(G[hi][1], .42) + ' 100%)';
+    var nums = esc(ls[0]) + '\u2013' + esc(ls[ls.length - 1]);  // range only, C2 (Shirin, 2026-12-01)
+    var tag = href ? 'a href="' + esc(href) + '"' : 'span';
+    return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:' + (div === 'M' ? '#14284A' : '#4A1232') + '" title="Tri-Level ' + esc(ls.join(' / ')) + '">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
   TM.lvChip = lvChip;
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
@@ -538,7 +552,7 @@
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
           return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '" title="' + esc(t) + '">' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
-            '<span class="lvs">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
+            '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
       }).join('');
