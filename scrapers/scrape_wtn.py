@@ -41,13 +41,13 @@ from scrapers.scrape_tennislink import login  # noqa: E402
 SEARCH_PAGE = "https://www.usta.com/en/home/play/player-search.html"
 PROFILE = "https://www.usta.com/en/home/play/player-search/profile.html#uaid={}&tab=tournaments"
 
-FEED_JS = """async ([fname, lname, tryInfo]) => {
+FEED_JS = """async ([fname, lname, tryInfo, st, dist]) => {
   const tok = (await (await fetch('/libs/granite/csrf/token.json')).json()).token;
   const sr = await fetch('https://services.usta.com/v1/dataexchange/profile/search/public', {
      method: 'POST', headers: {'content-type': 'application/json', 'accept': 'application/json'},
      body: JSON.stringify({pagination: {pageSize: '51', currentPage: '1'}, selection: {name: {fname, lname}}})});
   const s = await sr.json();
-  const hits = (s.data || []).filter(h => h.state === 'NV' || (h.district && h.district.name === 'Nevada'));
+  const hits = (s.data || []).filter(h => h.state === st || (dist && h.district && h.district.name === dist));
   const out = [];
   for (const h of hits) {
     if (!tryInfo) { out.push({hit: h, status: 0, info: null, err: 'skipped'}); continue; }
@@ -120,14 +120,14 @@ def name_variants(name: str):
     return v
 
 
-STATE = {'feed_400s': 0}
+STATE = {'feed_400s': 0, 'st': 'NV', 'dist': 'Nevada'}
 
 
-def lookup(page, name: str, city_hint: str | None, test=False) -> dict:
+def lookup(page, name: str, city_hint: str | None, test=False, gender: str | None = None, ntrp: str | None = None) -> dict:
     t = time.time()
     rec = {"name": name, "city_hint": city_hint, "candidates": [], "status": "not_found"}
     for fn, ln in name_variants(name):
-        res = page.evaluate(FEED_JS, [fn, ln, STATE['feed_400s'] < 3])
+        res = page.evaluate(FEED_JS, [fn, ln, STATE['feed_400s'] < 3, STATE['st'], STATE['dist']])
         for o in res['out']:
             if o['status'] == 400:
                 STATE['feed_400s'] += 1
@@ -162,11 +162,13 @@ def lookup(page, name: str, city_hint: str | None, test=False) -> dict:
         rec["status"] = "ok"
     elif len(cands) > 1:
         same = [c for c in cands if city_hint and (c.get("search_city") or "").lower() == city_hint.lower()]
-        women = [c for c in (same or cands) if c.get("gender") == "FEMALE"]
-        pick = same if len(same) == 1 else (women if len(women) == 1 else None)
+        want_g = {"F": "FEMALE", "M": "MALE"}.get(gender or "", "FEMALE")
+        women = [c for c in (same or cands) if c.get("gender") == want_g]
+        rated = [c for c in (same or women or cands) if ntrp and str((c.get("ntrp") or {}).get("ntrpRating")) == str(float(ntrp))]
+        pick = same if len(same) == 1 else (women if len(women) == 1 else (rated if len(rated) == 1 else None))
         if pick:
             rec["status"] = "ok"
-            rec["picked_by"] = "city" if len(same) == 1 else "gender"
+            rec["picked_by"] = "city" if len(same) == 1 else ("gender" if len(women) == 1 else "ntrp")
             rec["candidates"] = pick + [c for c in cands if c is not pick[0]]
         else:
             rec["status"] = "ambiguous"
@@ -218,20 +220,36 @@ def main(argv=None):
     ap.add_argument("--pause", type=float, default=1.5)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--redo", default="error", help="Comma-separated statuses to retry on resume")
+    ap.add_argument("--list", help="NTRP list file (data/ntrp_<code>_<year>.json): every player on it, keyed by TL par1 id")
+    ap.add_argument("--state", help="with --list: home state code to match in the name search (default: each row's state)")
+    ap.add_argument("--district", default="", help="with --list: USTA district name that also counts as a match")
+    ap.add_argument("--profile", action="store_true", help="use the crawler's saved browser profile (no password typed)")
     args = ap.parse_args(argv)
 
     load_dotenv(ROOT / ".env")
     user, pw_ = os.getenv("TENNISLINK_USER"), os.getenv("TENNISLINK_PASS")
-    if not user or not pw_:
+    if (not user or not pw_) and not args.profile:
         print("TENNISLINK_USER / TENNISLINK_PASS not set")
         return 1
     city = {}
     for r in json.loads((ROOT / "data" / "ntrp_nv_2026.json").read_text()):
         city.setdefault(r["name"].lower(), r.get("city"))
 
+    hints = {}
+    if args.list:
+        import urllib.parse
+        rows = json.loads(Path(args.list).read_text())
+        names = []
+        for r in rows:
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(r.get("history_url") or "").query)
+            pid = (q.get("par1") or [r["name"]])[0]
+            names.append((pid, r["name"]))
+            hints[pid] = r
+        STATE["dist"] = args.district or None
     out = Path(args.out)
     done = {} if args.test or not out.exists() else {r["id"]: r for r in json.loads(out.read_text())["players"]}
-    names = [(n.strip(), n.strip()) for n in args.test.split(",")] if args.test else nv_players()
+    if not args.list:
+        names = [(n.strip(), n.strip()) for n in args.test.split(",")] if args.test else nv_players()
     todo = [(i, n) for i, n in names if i not in done or done[i]["status"] in args.redo.split(",")]
     if args.limit:
         todo = todo[:args.limit]
@@ -245,11 +263,18 @@ def main(argv=None):
         tmp.replace(out)
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=False)
-        page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()
+        if args.profile:
+            import scrapers.scrape_tl_teams as stt
+            browser, page = stt.open_browser(pw)      # persistent context: close() works the same
+            stt.session_login(page)                   # reuses the saved USTA sign-in; stops on a CAPTCHA
+        else:
+            browser = pw.chromium.launch(headless=False)
+            page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()
         try:
-            login(page, user, pw_)
-            page.goto(SEARCH_PAGE, wait_until="domcontentloaded", timeout=45_000)
+            if not args.profile:
+                login(page, user, pw_)
+            page.goto(SEARCH_PAGE, wait_until="commit", timeout=60_000)
+            page.wait_for_timeout(6000)
             page.wait_for_timeout(2500)
             try:
                 page.get_by_role("button", name="Reject All").click(timeout=5000)
@@ -271,13 +296,17 @@ def main(argv=None):
             for i, (pid, n) in enumerate(todo, 1):
                 try:
                     try:
-                        r = lookup(page, n, city.get(n.lower()), test=bool(args.test))
+                        h = hints.get(pid, {})
+                        if args.list:
+                            STATE["st"] = args.state or h.get("state") or "NV"
+                        kw = dict(test=bool(args.test), gender=h.get("gender"), ntrp=(h.get("level") or "")[:3] or None)
+                        r = lookup(page, n, h.get("city") or city.get(n.lower()), **kw)
                     except Blocked:
                         raise
                     except Exception:                 # e.g. "Failed to fetch" right after sign-in
-                        page.goto(SEARCH_PAGE, wait_until="domcontentloaded", timeout=45_000)
-                        page.wait_for_timeout(4000)
-                        r = lookup(page, n, city.get(n.lower()), test=bool(args.test))
+                        page.goto(SEARCH_PAGE, wait_until="commit", timeout=60_000)
+                        page.wait_for_timeout(6000)
+                        r = lookup(page, n, h.get("city") or city.get(n.lower()), **kw)
                     fails = 0
                 except Blocked as e:
                     print(f"  BLOCKED on {n}: {e} -- stopping")
