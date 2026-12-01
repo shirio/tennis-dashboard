@@ -46,10 +46,17 @@ def header_html(root: str = "", active: str = "", search: bool = True, states: l
             f'<nav class="tm-nav">{nav}</nav>{right}</header>')
 
 
+def icons_html(root: str = "") -> str:
+    """Tennis ball favicon (SVG, 32px PNG fallback, 180px Apple touch icon)."""
+    return (f'<link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">'
+            f'<link rel="icon" type="image/png" sizes="32x32" href="{root}assets/favicon-32.png">'
+            f'<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">')
+
+
 def head_html(title: str, root: str = "", extra: str = "") -> str:
     return (f'<!DOCTYPE html>\n<html lang="en" data-root="{root}"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-            f'<title>{title}</title>\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css?v={asset_v("site.css")}">{extra}\n</head>')
+            f'<title>Tennis Menace</title>\n{icons_html(root)}\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css?v={asset_v("site.css")}">{extra}\n</head>')
 
 
 def shell(page: str, title: str, states: list, body_extra: str = "", home: bool = False) -> str:
@@ -75,6 +82,6 @@ def write_shells(states: list) -> None:
     for fn, (page, title, home) in pages.items():
         (ROOT / fn).write_text(shell(page, title, states, home=home), encoding="utf-8")
     faq = (Path(__file__).parent / "faq_body.html").read_text(encoding="utf-8")
-    (ROOT / "faq.html").write_text(shell("static", "FAQ · Tennis Menace", states, body_extra=faq)
+    (ROOT / "faq.html").write_text(shell("static", "Tennis Menace", states, body_extra=faq)
                                    .replace('<body data-page="static">', '<body data-page="static">')
                                    .replace(header_html("", ""), header_html("", "faq")), encoding="utf-8")

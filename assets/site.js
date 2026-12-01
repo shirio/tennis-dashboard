@@ -314,7 +314,6 @@
   function renderLeague(D, IX) {
     var L = D.leagues[Q.get('l')];
     if (!L) return notFound('That league isn’t in our data.');
-    document.title = leagueTitle(L) + ' · ' + seasonLine(D, L) + ' · Tennis Menace';
     var nfl = L.flights.length;
     var head = '<section class="sec col">' + leagueChips(D, IX, L) +
       '<div class="col" style="gap:4px"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' +
@@ -361,7 +360,6 @@
     var C = D.champs[Q.get('c')];
     if (!C) return notFound('That playoff isn’t in our data.');
     var L = D.leagues[C.lid], local = C.stage === 'Districts';
-    document.title = C.stage + ' · ' + leagueTitle(L) + ' · ' + D.year + ' · Tennis Menace';
     var rows = C.teams.map(function (r, j) { return { place: j + 1, label: champLabel(D, r, local), st: r.st }; });
     var hasRounds = C.mids.some(function (x) { return D.matches[x] && D.matches[x].rd; });
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L) +
@@ -384,7 +382,6 @@
     var tid = Q.get('t'), t = D.teams[tid];
     if (!t) return notFound('That team isn’t in our data.');
     var tm = teamMatches(D, tid), L = tm.L, f = tm.f;
-    document.title = t.n + ' · ' + leagueTitle(L) + ' · ' + seasonLine(D, L) + ' · Tennis Menace';
     var place = f ? f.st.findIndex(function (r) { return r[0] === tid; }) + 1 : 0;
     var srow = f ? f.st[place - 1] : null, rec = srow ? srow.slice(1) : [0, 0, 0, 0, 0, 0];
     var left = tm.mids.filter(function (x) { return !D.matches[x].r; }).length;
@@ -490,7 +487,6 @@
     var crumbs = '<span class="crumb">›</span>' + (C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '')) +
       (C ? '' : '<span class="crumb">›</span>' + (m.a ? tlink(D, m.a) : esc(an))) + '<span class="crumb">› ' + esc(mdy(m.d)) + ' at ' + (C ? '' : esc(sideName(D, m, 'h'))) + '</span>';
     if (C) crumbs = '<span class="crumb">›</span><a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a><span class="crumb">› ' + esc(mdy(m.d)) + (m.rd ? ' · ' + esc(m.rd) : '') + '</span>';
-    document.title = (homeLeft ? sideName(D, m, 'h') : sideName(D, m, 'a')) + ' ' + r[0] + '–' + r[1] + ' · ' + mdy(m.d) + ' · Tennis Menace';
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {}, dL = null, dR = null;

@@ -213,6 +213,44 @@ def _playoff_href(tid, root, stage):
     return f"{root}playoff.html?st={st}&y={y}&s={s}&c={_e(lid)}-{stage.lower()}"
 
 
+_TRI = ('<svg width="9" height="8" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2L11 10H1Z" fill="none" '
+        'stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>')
+_SEASON_RANK = {"winter": 0, "spring": 1, "summer": 2, "fall": 3}
+
+
+def _team_season(st, t) -> str:
+    """Season of a team: the site's season, else the league name's, else the month of its first match
+    (TPC had no site team, so its season showed blank)."""
+    if st and st[2]:
+        return str(st[2]).lower()
+    x = re.search(r"\b(FALL|SPRING|SUMMER|WINTER)\b", (t.get("full") or "").upper())
+    if x:
+        return x.group(1).lower()
+    lg = (t.get("lg") or "").lower()
+    if lg in _SEASON_RANK:
+        return lg
+    try:
+        mo = int(str(t.get("first") or "").split("-")[1]) if "-" in str(t.get("first")) else int(str(t.get("first")).split("/")[0])
+    except (ValueError, IndexError):
+        return ""
+    return "spring" if mo <= 5 else "summer" if mo <= 8 else "fall"
+
+
+def _team_labels(st, t, season):
+    """(collapsed label, expanded label, level-only label) for a team row."""
+    lv, lg = t["div"], t.get("lg") or ""
+    if lg == "Tri-Level":
+        nums = re.findall(r"\d\.\d", (st[4] if st else "") or "") or re.findall(r"\d\.\d", t.get("full") or "")
+        lab = f"Tri {nums[0]}–{nums[-1]}" if len(nums) > 1 else f"Tri {lv}"
+        return lab, lab, lab
+    if lg == "Weekday":
+        return f"Wkday {lv}", f"Weekday {lv}", f"Wkday {lv}"
+    if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+"):
+        return f"{lg} {lv}", f"{lg} {lv}", f"{lg} {lv}"
+    lab = f"{season.title()} {lv}".strip()
+    return lab, lab, lv
+
+
 def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team, renamed_label=None) -> str:
     root = "../../"
     gender = info.get("gender") or "F"
@@ -235,7 +273,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     usta_card = (f'<div class="card pc pc-usta" tabindex="0" title="Year-end USTA levels; EoY Bump is our estimate of the next one">'
                  f'<div class="pc-2"><div><div class="l">USTA</div><div class="v" title="{_e(usta_tip)}">{_e(usta)}</div><div class="s">{_e(rdate) or "&nbsp;"}</div></div>'
                  + (f'<div><div class="l">EoY Bump</div><div class="v">{bval}</div><div class="s">{_e(bconf)}</div></div>' if bval else "")
-                 + f'</div>{hist_svg}</div>')
+                 + '</div></div>')
     # ---- records (latest year with matches)
     played = [r for r in history if not r.get("wko") and not r.get("dq")]
     years = sorted({_year(r["date"]) for r in history if _year(r["date"])})
@@ -284,26 +322,35 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     sq_card = (f'<div class="card pc pc-sq"><div class="pc-top"><span class="l">sh<span class="iq">I</span>Q '
                f'<a class="info" href="{root}faq.html#faq-2" title="What is shIQ?">ⓘ</a></span><span class="big">{sq:.2f}</span></div>'
                f'<div class="pc-grid" style="grid-template-columns:max-content max-content">{sq_rows}</div></div>') if sq is not None else ""
-    # ---- teams card (latest year)
+    # ---- teams (latest year): season + level label, team, record (Shirin v221-v235)
     teams = {}
     for r in played if played else history:
         if _year(r["date"]) != ly or r.get("league") in POSTSEASON:
             continue
         k = r.get("my_tid") or r.get("my_team")
-        t = teams.setdefault(k, {"div": r["div"], "name": r.get("my_team", ""), "lg": r.get("league", ""), "tid": r.get("my_tid"), "first": r["date"]})
-    team_rows = ""
-    for k, t in sorted(teams.items(), key=lambda kv: _dk(kv[1]["first"]), reverse=True):
+        t = teams.setdefault(k, {"div": r["div"], "name": r.get("my_team", ""), "lg": r.get("league", ""), "tid": r.get("my_tid"),
+                                 "first": r["date"], "full": r.get("league_full", "")})
+    trows = []
+    for k, t in teams.items():
         st = _site_team(t["tid"])
-        nm = abbrev_team(t["name"])
-        th = _team_href(t["tid"], root)
-        lh = _league_href(t["tid"], root)
-        season = st[2].title() if st else ""
+        season = _team_season(st, t)
+        lab_s, lab_l, lab_lv = _team_labels(st, t, season)
         rec = st[5:7] if st and len(st) > 6 else (SITE.get("crawl_rec") or {}).get(t["tid"] or "")
-        lg = t["lg"] if t["lg"] not in ("Fall", "Spring", "Summer", "18+", "") else ""
-        team_rows += (f'<a class="rt2" href="{lh or "#"}">{_e(t["div"])}</a>'
-                      + (f'<a class="b" href="{th}">{_e(nm)}</a>' if th else f'<span class="b">{_e(nm)}</span>')
-                      + f'<span class="tr">{_wl(rec) if rec else ""}</span>'
-                      + (f'<a href="{lh}" class="mut">{_e(season + (" " + lg if lg else ""))}</a>' if lh else f'<span class="mut">{_e(lg)}</span>'))
+        try:
+            lvn = float(re.sub(r"[^0-9.]", "", t["div"]) or 0)
+        except ValueError:
+            lvn = 0
+        trows.append({"season": season, "srank": _SEASON_RANK.get(season, -1), "lv": lvn, "s": lab_s, "l": lab_l, "lvl": lab_lv,
+                      "nm": abbrev_team(t["name"]), "th": _team_href(t["tid"], root), "lh": _league_href(t["tid"], root), "rec": rec})
+    trows.sort(key=lambda x: (-x["srank"], -x["lv"], x["nm"]))
+
+    def _trow(x, lab, cls=""):
+        c = f' class="{cls}"' if cls else ""
+        lab_h = f'<a href="{x["lh"]}">{_e(lab)}</a>' if x["lh"] else _e(lab)
+        nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
+        return (f'<span class="tl{(" " + cls) if cls else ""}">{lab_h}</span><span{c}>{nm_h}</span>'
+                f'<span class="tr{(" " + cls) if cls else ""}">{_wl(x["rec"]) if x["rec"] else ""}</span>')
+    team_rows = "".join(_trow(x, x["l"]) for x in trows)
     teams_card = (f'<div class="card pc-list"><div class="ct">Teams</div><div class="tg">{team_rows}</div></div>') if team_rows else ""
     # ---- partners card (latest year)
     pr = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None})
@@ -331,11 +378,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         prow += f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span>{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>'
     partners_card = f'<div class="card pc-list"><div class="ct">Partners</div><div class="pg">{prow}</div></div>' if prow else ""
     # ---- phone header (one summary card + one Teams/Partners card; desktop cards hidden on phone)
-    ydl = sum(r["sq"][1] - r["sq"][0] for r in cur if r.get("sq"))
-    wtn_tip = ""
+    wtn_sd = ""
     if w:
-        wtn_tip = " · ".join(f'WTN {lab} {float(w[f]["ntrp"]):.2f}' for f, lab in (("singles", "singles"), ("doubles", "doubles"))
-                             if w.get(f) and w[f].get("ntrp") is not None)
+        _ws = [(lab, w[f]["ntrp"]) for f, lab in (("singles", "S"), ("doubles", "D")) if w.get(f) and w[f].get("ntrp") is not None]
+        wtn_sd = ("WTN " + " · ".join(f"{lab} {float(v):.2f}" for lab, v in _ws)) if _ws else ""
     sd = " · ".join(x for x in ((f'S {_wl(s_tot)}' if (s_tot[0] or s_tot[1]) else ""), (f'D {_wl(d_tot)}' if (d_tot[0] or d_tot[1]) else "")) if x)
     m_cols = (f'<div class="mc"><span class="l">USTA</span><span class="v" title="{_e(usta_tip)}">{_e(usta)}</span>'
               f'<span class="s">{(bval + " " + _e(bconf)) if bval else "&nbsp;"}</span></div>')
@@ -343,9 +389,33 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         m_cols += f'<span class="msep"></span><div class="mc"><span class="l">{_e(ly)}</span><span class="v">{_wl(tot)}</span><span class="s">{sd or "&nbsp;"}</span></div>'
     if sq is not None:
         m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">sh<span class="iq">I</span>Q <a class="info" href="{root}faq.html#faq-2" '
-                   f'title="What is shIQ?{(" " + _e(wtn_tip)) if wtn_tip else ""}">ⓘ</a></span><span class="v">{sq:.2f}</span>'
-                   f'<span class="s">{_delta(ydl, 2) if any(r.get("sq") for r in cur) else "&nbsp;"}</span></div>')
+                   f'title="What is shIQ?">ⓘ</a></span><span class="v">{sq:.2f}</span>'
+                   f'<span class="s">{_e(wtn_sd) or "&nbsp;"}</span></div>')
     m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div></div>'
+    # Teams | Partners card: side by side, natural widths, 1px divider in the spare space (v231/v233).
+    # Collapsed teams: current season first, then the latest past teams, 3 rows; expanding either list
+    # reflows the card to one column.
+    TOPN = 3
+    shown = trows[:TOPN]
+    cur_season = trows[0]["season"] if trows else ""
+    all_cur = bool(shown) and all(x["season"] == cur_season for x in shown)
+    m_trows = ""
+    for i, x in enumerate(trows):
+        hid = "xt" if i >= TOPN else ""
+        short = x["lvl"] if all_cur else x["s"]
+        lab_h = f'<span class="lc">{_e(short)}</span><span class="le">{_e(x["l"])}</span>'
+        lab_h = f'<a href="{x["lh"]}">{lab_h}</a>' if x["lh"] else lab_h
+        nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
+        c = f' class="{hid}"' if hid else ""
+        m_trows += (f'<span class="tl{(" " + hid) if hid else ""}">{lab_h}</span><span{c}>{nm_h}</span>'
+                    f'<span class="tr{(" " + hid) if hid else ""}">{_wl(x["rec"]) if x["rec"] else ""}</span>')
+    n_t = len(trows)
+
+    def _tog(kind, n):
+        return (f'<button type="button" class="seeall" data-x="{kind}" data-n="All {n}">All {n}</button>') if n > TOPN else ""
+    t_title = (f'<span class="hd">' + (f'<span class="lc">{_e(cur_season.title())} teams</span><span class="le">Teams</span>' if all_cur else "Teams")
+               + f'{_tog("t", n_t)}</span>')
+    m_teams = f'<div class="mtg">{t_title}{m_trows}</div>' if trows else ""
     m_prow, n_p = "", 0
     for key, e in sorted(pr.items(), key=lambda kv: (-(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], -round(kv[1]["d"], 2), kv[1]["n"])):
         if key == ("~S",):
@@ -353,16 +423,17 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         n_p += 1
         href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
         pu = (SITE["people"].get(e["id"] or "") or {}).get("usta") or ""
-        nm = (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"])) + (f' <span class="rt">{_e(pu)}</span>' if pu else "")
-        nm = f'<span class="pn">{nm}</span>'
-        hid = ' class="xp"' if n_p > 3 else ""
-        m_prow += (f'<span{hid}>{nm}</span><span{hid}><b>{e["w"]}–{e["l"]}</b></span>'
-                   f'<span{hid}>{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>')
-    m_more = (f' <button type="button" class="seeall" onclick="this.closest(\'.mtp\').classList.toggle(\'all\');'
-              f'this.textContent=this.closest(\'.mtp\').classList.contains(\'all\')?\'Top 3\':\'See all\'">See all</button>') if n_p > 3 else ""
-    m_parts = (f'<div class="mpl"><span class="l">Partners{(" · 3 of " + str(n_p)) if n_p > 3 else ""}{m_more}</span>{m_prow}</div>') if m_prow else ""
-    m_tp = (f'<div class="card mtp">' + (f'<div class="tg mtg"><span class="l">Teams</span>{team_rows}</div>' if team_rows else "")
-            + ('<div class="mhr"></div>' if team_rows and m_parts else "") + m_parts + '</div>') if (team_rows or m_parts) else ""
+        parts = e["n"].split()
+        sn = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else e["n"]
+        lab = f'<span class="fn">{_e(e["n"])}</span><span class="sn">{_e(sn)}</span>'
+        nm = (f'<a href="{_e(href)}">{lab}</a>' if href else lab) + (f' <span class="rt">{_e(pu)}</span>' if pu else "")
+        hid = " xp" if n_p > TOPN else ""
+        m_prow += (f'<span class="pn{hid}">{nm}</span><span class="pr{hid}">{e["w"]}–{e["l"]}</span>'
+                   f'<span class="pd{hid}">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>')
+    p_title = f'<span class="hd">Partners{_tog("p", n_p)}</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>{_TRI}</span>'
+    m_parts = f'<div class="mpl">{p_title}{m_prow}</div>' if m_prow else ""
+    m_tp = (f'<div class="card mtp{"" if (m_teams and m_parts) else " one"}">{m_teams}'
+            + ('<span class="mdiv"></span>' if m_teams and m_parts else "") + m_parts + '</div>') if (m_teams or m_parts) else ""
     mob = f'<section class="sec pmob">{m_sum}{m_tp}</section>'
     # ---- matches table
     body = []
@@ -425,12 +496,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                          "n": name, "pid": info.get("cpid")})
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" title="Follow: show on your homepage">'
             '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="#8E978B" stroke-width="1.4" stroke-linejoin="round"/></svg></button>')
-    head = head_html(f"{_e(name)} · Tennis Menace", root)
+    head = head_html("Tennis Menace", root)  # every tab reads Tennis Menace (Shirin, 2026-12-01)
     return f"""{head}
 <body data-page="player" data-g="{g}">{header_html(root)}
 <main id="main">
 <section class="sec phd">
-  <div class="who"><h1 class="t">{_e(name)} {star}</h1><div class="sub">{_e(sub)}</div></div>{('<div class="mhist">' + m_hist + '</div>') if m_hist else ''}
+  <div class="who"><h1 class="t">{_e(name)} {star}</h1><div class="sub">{_e(sub)}</div>{('<div class="dhist">' + hist_svg + '</div>') if hist_svg else ''}</div>{('<div class="mhist">' + m_hist + '</div>') if m_hist else ''}
   <div class="pcards">{usta_card}{rec_card}{sq_card}</div>
 </section>
 <section class="sec row pdesk" style="gap:16px">{teams_card}{partners_card}</section>
