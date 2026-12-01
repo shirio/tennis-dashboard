@@ -33,6 +33,8 @@ button { font: inherit; color: inherit; }
 .tm-hdr { display: flex; align-items: center; gap: 20px; padding: 14px 24px 26px; color: #1F2E22; flex-wrap: wrap;
           background: linear-gradient(180deg, #A3B89F 0%, #C4D2BE 60%, #F6F3EA 100%); }
 .tm-hdr.tall { padding-bottom: 34px; }
+/* top bar stays on screen on every page (Shirin, 2026-12-01); its faded bottom hides what scrolls under it */
+.tm-hdr { position: sticky; top: 0; z-index: 50; }
 .tm-logo { display: flex; align-items: center; gap: 10px; color: #1F2E22; font-size: 17px; font-weight: 600; }
 .tm-logo:hover { color: #1F2E22; }
 .tm-nav { display: flex; gap: 18px; font-size: 14px; flex: 1 1 auto; flex-wrap: wrap; }

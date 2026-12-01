@@ -281,7 +281,7 @@ _CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path 
 
 
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
-    from engine.site_pages import header_html, asset_v
+    from engine.site_pages import icons_html, header_html, asset_v
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
     # ratings come out); the year and its change column come back once data exists.
@@ -327,13 +327,16 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
                          '<th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY<br>Bump</th>' if k == "e" else
                          f'<th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
-    menu = "".join(f'<label><input type="checkbox" data-c="{k}"> {_esc(lbl)}</label>' for k, lbl in cols)
+    # label text in its own span, so the serif-I span in shIQ isn't a separate flex item
+    menu = "".join(f'<label><input type="checkbox" data-c="{k}"><span>'
+                   + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>' for k, lbl in cols)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
             "list is loaded.</p>" if placeholder else "")
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Players · Tennis Menace</title>
+<title>Tennis Menace</title>
+{icons_html("")}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css?v={asset_v("site.css")}">
@@ -357,15 +360,17 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .qx:hover {{ background: #E0DACB; color: var(--ink); }}
 .qx[hidden] {{ display: none; }}
 .colwrap {{ position: relative; display: inline-flex; }}
-.colbtn {{ display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: #3F4A40; cursor: pointer;
-  background: linear-gradient(180deg, #FFFFFF 0%, #EEF1E8 100%); box-shadow: 0 1px 2px rgba(50,45,30,.08), 0 4px 12px rgba(120,70,30,.06); }}
-.colbtn:hover {{ filter: brightness(1.04); }}
-.colmenu {{ position: absolute; left: 0; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
+/* Columns only changes what's shown about the same players, so it lives in the table card,
+   not with the filters that change the list (Shirin, 2026-12-01) */
+.dir-hd {{ display: flex; justify-content: flex-end; padding: 0 10px 6px; }}
+.colbtn {{ border: 0; background: none; font: inherit; font-size: 13px; color: #A84C1C; cursor: pointer; padding: 2px 4px; border-radius: 6px; }}
+.colbtn:hover {{ background: #F1ECE0; }}
+.colmenu {{ position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
   box-shadow: 0 10px 30px rgba(50,45,30,.18); }}
 .colmenu[hidden] {{ display: none; }}
-.colmenu label {{ display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
+.colmenu label {{ display: flex; gap: 8px; align-items: center; padding: 2px 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
 .colmenu label:hover {{ background: #F1ECE0; }}
-.colmenu .reset {{ color: var(--accent); font-size: 13px; padding: 6px 10px; cursor: pointer; }}
+.colmenu .reset {{ color: var(--accent); font-size: 13px; padding: 4px 8px; cursor: pointer; }}
 .dir-card {{ display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07); }}
 .tbl-wrap {{ overflow-x: auto; }}
@@ -439,11 +444,11 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="F">Women</option><option value="M">Men</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
-  <span class="colwrap"><button class="colbtn" id="colbtn" aria-haspopup="true" aria-expanded="false">Columns {_CHEV}</button>
-  <div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
 </div>
 <div class="dir-card">
+<div class="dir-hd"><span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
+<div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span></div>
 <div class="tbl-wrap"><table id="tbl">
 <thead><tr>{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
 </div>
@@ -505,8 +510,9 @@ fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), f
 // The empty choice reads "All" in the open list, and the pill's name when closed
 ['fgs', 'fr'].forEach(function(id) {{
   var el = document.getElementById(id), o = el.options[0], name = o.textContent;
-  function open() {{ o.textContent = 'All'; }}
-  function shut() {{ o.textContent = name; }}
+  // hold the pill's width while the label reads All, so the row doesn't shift
+  function open() {{ if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }}
+  function shut() {{ o.textContent = name; el.style.width = ''; }}
   el.addEventListener('mousedown', open); el.addEventListener('focus', open);
   el.addEventListener('change', function() {{ shut(); el.blur(); }}); el.addEventListener('blur', shut);
 }});
@@ -531,9 +537,12 @@ function val(r, k) {{
 var LETTER_RANK = {{ D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 }};
 function cmp(a, b) {{
   var x, y;
-  if (sortK[0] === 'd') {{ var i = +sortK.slice(1); x = delta(a, i); y = delta(b, i);
-    // movers first: biggest move up, then down; non-movers last
-    if ((x === 0) !== (y === 0)) return x === 0 ? 1 : -1;
+  if (sortK[0] === 'd') {{ var i = +sortK.slice(1); x = a[4][i] == null ? null : delta(a, i); y = b[4][i] == null ? null : delta(b, i);
+    // Shirin 2026-12-01: size of the move (double up, up, same, down, double down), then the new
+    // level high to low, then shIQ high to low; tapping again reverses it all. No new level: last.
+    if (x == null || y == null) return x == null && y == null ? 0 : x == null ? 1 : -1;
+    var o = sortDir * (x - y) || sortDir * ((a[4][i] || 0) - (b[4][i] || 0)) || sortDir * ((a[2] || 0) - (b[2] || 0));
+    return o;
   }} else {{ x = val(a, sortK); y = val(b, sortK); }}
   if (x == null && y == null) return 0;
   if (x == null) return 1;
@@ -787,8 +796,8 @@ function saveView() {{
   var t = document.querySelector('table#tbl, table.hist'); if (!t) return;
   function stick() {{
     var th = t.tHead; if (!th) return;
-    // The count + Columns bar above the table is CSS-sticky; titles stick just under it.
-    var top = 0;
+    // Titles stick just under the sticky site top bar (its height changes on phone).
+    var bar = document.querySelector('.tm-hdr'), top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
     var r = t.getBoundingClientRect(), h = th.offsetHeight;
     var off = Math.max(0, Math.min(top - r.top, r.height - h * 2));
     var v = off ? 'translateY(' + off + 'px)' : '';

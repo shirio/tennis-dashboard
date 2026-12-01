@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Players · Tennis Menace</title>
+<title>Tennis Menace</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=9559ed37e0">
+<link rel="stylesheet" href="assets/site.css?v=a1b663df2d">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -25,15 +26,17 @@
 .qx:hover { background: #E0DACB; color: var(--ink); }
 .qx[hidden] { display: none; }
 .colwrap { position: relative; display: inline-flex; }
-.colbtn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: #3F4A40; cursor: pointer;
-  background: linear-gradient(180deg, #FFFFFF 0%, #EEF1E8 100%); box-shadow: 0 1px 2px rgba(50,45,30,.08), 0 4px 12px rgba(120,70,30,.06); }
-.colbtn:hover { filter: brightness(1.04); }
-.colmenu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
+/* Columns only changes what's shown about the same players, so it lives in the table card,
+   not with the filters that change the list (Shirin, 2026-12-01) */
+.dir-hd { display: flex; justify-content: flex-end; padding: 0 10px 6px; }
+.colbtn { border: 0; background: none; font: inherit; font-size: 13px; color: #A84C1C; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.colbtn:hover { background: #F1ECE0; }
+.colmenu { position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
   box-shadow: 0 10px 30px rgba(50,45,30,.18); }
 .colmenu[hidden] { display: none; }
-.colmenu label { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.colmenu label { display: flex; gap: 8px; align-items: center; padding: 2px 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
 .colmenu label:hover { background: #F1ECE0; }
-.colmenu .reset { color: var(--accent); font-size: 13px; padding: 6px 10px; cursor: pointer; }
+.colmenu .reset { color: var(--accent); font-size: 13px; padding: 4px 8px; cursor: pointer; }
 .dir-card { display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07); }
 .tbl-wrap { overflow-x: auto; }
@@ -123,11 +126,11 @@ table.h-e .c-e { display: none; }
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="F">Women</option><option value="M">Men</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
   <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: 2027 when published, otherwise 2026"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
-  <span class="colwrap"><button class="colbtn" id="colbtn" aria-haspopup="true" aria-expanded="false">Columns <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></button>
-  <div class="colmenu" id="colmenu" hidden><label><input type="checkbox" data-c="s"> Sex</label><label><input type="checkbox" data-c="y0"> 2022</label><label><input type="checkbox" data-c="d1"> Δ 2022–23</label><label><input type="checkbox" data-c="y1"> 2023</label><label><input type="checkbox" data-c="d2"> Δ 2023–24</label><label><input type="checkbox" data-c="y2"> 2024</label><label><input type="checkbox" data-c="d3"> Δ 2024–25</label><label><input type="checkbox" data-c="y3"> 2025</label><label><input type="checkbox" data-c="d4"> Δ 2025–26</label><label><input type="checkbox" data-c="y4"> 2026</label><label><input type="checkbox" data-c="d5"> Δ 2026–27</label><label><input type="checkbox" data-c="y5"> 2027</label><label><input type="checkbox" data-c="q"> shIQ</label><label><input type="checkbox" data-c="ws"> WTN Singles</label><label><input type="checkbox" data-c="wd"> WTN Doubles</label><label><input type="checkbox" data-c="b"> Bump arrows</label><label><input type="checkbox" data-c="e"> EoY Bump</label><div class="reset" id="colreset">Reset</div></div></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
 </div>
 <div class="dir-card">
+<div class="dir-hd"><span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
+<div class="colmenu" id="colmenu" hidden><label><input type="checkbox" data-c="s"><span>Sex</span></label><label><input type="checkbox" data-c="y0"><span>2022</span></label><label><input type="checkbox" data-c="d1"><span>Δ 2022–23</span></label><label><input type="checkbox" data-c="y1"><span>2023</span></label><label><input type="checkbox" data-c="d2"><span>Δ 2023–24</span></label><label><input type="checkbox" data-c="y2"><span>2024</span></label><label><input type="checkbox" data-c="d3"><span>Δ 2024–25</span></label><label><input type="checkbox" data-c="y3"><span>2025</span></label><label><input type="checkbox" data-c="d4"><span>Δ 2025–26</span></label><label><input type="checkbox" data-c="y4"><span>2026</span></label><label><input type="checkbox" data-c="d5"><span>Δ 2026–27</span></label><label><input type="checkbox" data-c="y5"><span>2027</span></label><label><input type="checkbox" data-c="q"><span>sh<span class="iq">I</span>Q</span></label><label><input type="checkbox" data-c="ws"><span>WTN Singles</span></label><label><input type="checkbox" data-c="wd"><span>WTN Doubles</span></label><label><input type="checkbox" data-c="b"><span>Bump arrows</span></label><label><input type="checkbox" data-c="e"><span>EoY Bump</span></label><div class="reset" id="colreset">Reset</div></div></span></div>
 <div class="tbl-wrap"><table id="tbl">
 <thead><tr><th data-k="n" class="c-n">Name</th><th data-k="s" class="c-s sex">Sex</th><th data-k="y0" class="c-y0 num yr" title="2022">’22</th><th data-k="d1" class="c-d1 delta" title="Change from 2022 to 2023" aria-label="Change from 2022 to 2023"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y1" class="c-y1 num yr" title="2023">’23</th><th data-k="d2" class="c-d2 delta" title="Change from 2023 to 2024" aria-label="Change from 2023 to 2024"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y2" class="c-y2 num yr" title="2024">’24</th><th data-k="d3" class="c-d3 delta" title="Change from 2024 to 2025" aria-label="Change from 2024 to 2025"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y3" class="c-y3 num yr" title="2025">’25</th><th data-k="d4" class="c-d4 delta" title="Change from 2025 to 2026" aria-label="Change from 2025 to 2026"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y4" class="c-y4 num yr" title="2026">2026</th><th data-k="d5" class="c-d5 delta" title="Change from 2026 to 2027" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y5" class="c-y5 num yr" title="2027">2027</th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr" title="USTA World Tennis Number (singles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Singles</th><th data-k="wd" class="c-wd num ctr" title="USTA World Tennis Number (doubles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Doubles</th><th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/><circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg></th><th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY<br>Bump</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
@@ -189,8 +192,9 @@ fillSelect('fr', uniq(function(r) { return !cur(r) ? null : fmt(cur(r)); }), fun
 // The empty choice reads "All" in the open list, and the pill's name when closed
 ['fgs', 'fr'].forEach(function(id) {
   var el = document.getElementById(id), o = el.options[0], name = o.textContent;
-  function open() { o.textContent = 'All'; }
-  function shut() { o.textContent = name; }
+  // hold the pill's width while the label reads All, so the row doesn't shift
+  function open() { if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }
+  function shut() { o.textContent = name; el.style.width = ''; }
   el.addEventListener('mousedown', open); el.addEventListener('focus', open);
   el.addEventListener('change', function() { shut(); el.blur(); }); el.addEventListener('blur', shut);
 });
@@ -215,9 +219,12 @@ function val(r, k) {
 var LETTER_RANK = { D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 };
 function cmp(a, b) {
   var x, y;
-  if (sortK[0] === 'd') { var i = +sortK.slice(1); x = delta(a, i); y = delta(b, i);
-    // movers first: biggest move up, then down; non-movers last
-    if ((x === 0) !== (y === 0)) return x === 0 ? 1 : -1;
+  if (sortK[0] === 'd') { var i = +sortK.slice(1); x = a[4][i] == null ? null : delta(a, i); y = b[4][i] == null ? null : delta(b, i);
+    // Shirin 2026-12-01: size of the move (double up, up, same, down, double down), then the new
+    // level high to low, then shIQ high to low; tapping again reverses it all. No new level: last.
+    if (x == null || y == null) return x == null && y == null ? 0 : x == null ? 1 : -1;
+    var o = sortDir * (x - y) || sortDir * ((a[4][i] || 0) - (b[4][i] || 0)) || sortDir * ((a[2] || 0) - (b[2] || 0));
+    return o;
   } else { x = val(a, sortK); y = val(b, sortK); }
   if (x == null && y == null) return 0;
   if (x == null) return 1;
@@ -471,8 +478,8 @@ function saveView() {
   var t = document.querySelector('table#tbl, table.hist'); if (!t) return;
   function stick() {
     var th = t.tHead; if (!th) return;
-    // The count + Columns bar above the table is CSS-sticky; titles stick just under it.
-    var top = 0;
+    // Titles stick just under the sticky site top bar (its height changes on phone).
+    var bar = document.querySelector('.tm-hdr'), top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
     var r = t.getBoundingClientRect(), h = th.offsetHeight;
     var off = Math.max(0, Math.min(top - r.top, r.height - h * 2));
     var v = off ? 'translateY(' + off + 'px)' : '';
@@ -485,5 +492,5 @@ function saveView() {
 })();
 </script>
 <script>window.TM_STATES=[["NV","Nevada"]];</script>
-<script src="assets/site.js?v=d369ef7c16"></script>
+<script src="assets/site.js?v=5ef2cbf7a7"></script>
 </body></html>
