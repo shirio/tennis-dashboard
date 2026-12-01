@@ -166,3 +166,14 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   fit();
 })();
+
+// Whole-row click on list cards (Teams, Partners) and the Matches table: the row goes to its own
+// page (team, partner, match); links inside a row keep their own targets.
+document.addEventListener('click', function (e) {
+  var r = e.target.closest('.hr[data-href], table.pm tr[data-href]');
+  if (!r || e.target.closest('a, button')) return;
+  if (window.getSelection && String(window.getSelection())) return;  // let people select text
+  var h = r.getAttribute('data-href');
+  if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
+});
+
