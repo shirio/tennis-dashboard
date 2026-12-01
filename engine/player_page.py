@@ -254,7 +254,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         if not (t[0] or t[1]):
             continue
         cells = "".join(f'<span class="rl">{_e(lv)}</span><span class="rv">{_wl(by[lv]) if lv in by else ""}</span>' for lv in lvls) if len(lvls) > 1 else ""
-        rec_rows += f'<span class="l2">{lab}</span><span class="rv b">{_wl(t)}</span>{cells}'
+        row = f'<span class="l2">{lab}</span><span class="rv b">{_wl(t)}</span>{cells}'
+        k = row.rfind('<span class="rv')
+        rec_rows += row[:k] + row[k:].replace('class="rv', 'class="rv end', 1)
     ncol = 2 + (2 * len(lvls) if len(lvls) > 1 else 0)
     rec_card = (f'<div class="card pc pc-rec"><div class="pc-top"><span class="l">{_e(ly)}</span><span class="big">{_wl(tot)}</span></div>'
                 f'<div class="pc-grid" style="grid-template-columns:repeat({ncol}, max-content)">{rec_rows}</div></div>') if cur else ""
@@ -313,7 +315,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             e["n"] = r["partners"][0]
             e["id"] = (r.get("partner_ids") or [None])[0]
     prow = ""
-    for key, e in sorted(pr.items(), key=lambda kv: (kv[0] == ("~S",), -(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"])):
+    for key, e in sorted(pr.items(), key=lambda kv: (kv[0] == ("~S",), -(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], -round(kv[1]["d"], 2), kv[1]["n"])):
         if key == ("~S",):
             label = '<span class="pn"><em>Singles</em></span>'
         else:
