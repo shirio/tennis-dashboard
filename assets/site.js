@@ -617,8 +617,8 @@
     rows.forEach(function (b) { n[b[2] >= 2 ? 'u2' : b[2] > 0 ? 'u' : b[2] <= -2 ? 'd2' : 'd']++; });
     var sum = [[n.u2, 'double up', HP_UP2], [n.u, 'up', '#1E7B3A'], [n.d, 'down', '#A33A2E'], [n.d2, 'double down', HP_DN2]]
       .filter(function (x) { return x[0]; }).map(function (x) { return '<span style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</span>'; }).join('<span class="mut"> · </span>');
-    var ups = rows.filter(function (b) { return b[2] > 0; }), dns = rows.filter(function (b) { return b[2] < 0; });
-    var nd = Math.min(3, dns.length), show = ups.slice(0, 8 - nd).concat(dns.slice(0, 8 - Math.min(8 - nd, ups.length)));
+    // ups only by name: calling out the downs is rude (Shirin, 2026-12-01); counts and "All N" still include them
+    var show = rows.filter(function (b) { return b[2] > 0; }).slice(0, 8);
     var g2 = show.map(function (b) {
       var up = b[2] > 0, k = Math.abs(b[2]), col = up ? (k > 1 ? HP_UP2 : '#1E7B3A') : (k > 1 ? HP_DN2 : '#A33A2E');
       // no player page: plain text, no link, no row highlight
