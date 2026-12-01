@@ -240,9 +240,10 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 a.lv { transition: filter .12s, transform .12s, box-shadow .12s; }
 a.lv:hover, a.lv:focus-visible { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 3px 6px rgba(40,30,20,.22); position: relative; z-index: 1; }  /* H3 lift, no ring (Shirin) */
 a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px; }  /* keyboard users still see focus */
-.lv.lvt { display: inline-flex; gap: 9px; padding: 1px 7px; }
-.lrow .lvs.lvtri { flex-direction: column; align-items: flex-start; }  /* one Tri flight per line, as on the board */
-.lrow .lvs a.lv.lvt { padding: 1px 7px; border-radius: 6px; }
+.lv.lvt { display: inline-flex; gap: 5px; padding: 1px 6px; font-weight: 500; }
+/* an open league lists each level with its winner, so its header row drops the pills (Shirin) */
+.lrow:has(> .lwin:not([hidden])) > .lvs { visibility: hidden; }
+.lrow .lvs a.lv.lvt { padding: 1px 6px; border-radius: 6px; }
 .lwin { grid-column: 2 / -1; margin-left: 4px; display: grid; grid-template-columns: max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 6px; align-items: center; padding: 4px 0 8px; font-size: 14px; }
 .natl { padding: 1px 8px; border-radius: 999px; background: #FBE7B5; color: #7A4A00; font-size: 12px; font-weight: 600; }
 
