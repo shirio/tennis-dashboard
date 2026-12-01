@@ -304,13 +304,17 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     cols.append(("b", "Bump arrows"))
     cols.append(("e", "EoY Bump"))
     default_on = {k: 1 for k, _ in cols
-                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e"))}
+                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s"))}
     # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
+    _ks = ["s", "n"] + [k for k, _ in cols if k != "s"]
+    ends_css = ("\n".join(f"#tbl.fc-{k} tbody tr:hover td.c-{k} {{ border-radius: 8px 0 0 8px; }}" for k in _ks) + "\n"
+                + "\n".join(f"#tbl.lc-{k} tbody tr:hover td.c-{k} {{ border-radius: 0 8px 8px 0; }}" for k in _ks))
     hide_css = "\n".join(f"table.h-{k} .c-{k} {{ display: none; }}" for k, _ in cols)
-    heads = ['<th data-k="n" class="c-n">Name</th>']
+    # Sex sits left of Name, off by default, so Name leads into the ratings (Shirin, 2026-12-01)
+    heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
-            heads.append('<th data-k="s" class="c-s sex">Sex</th>')
+            pass
         elif k[0] == "d":
             i = int(k[1:])
             heads.append(f'<th data-k="{k}" class="c-{k} delta" title="Change from {years[i-1]} to {years[i]}" '
@@ -394,8 +398,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl td.c-n span.nolink {{ color: var(--muted); }}
 #tbl tbody tr td {{ transition: background .1s; }}
 #tbl tbody tr:hover td {{ background: #F3EFE4; }}
-#tbl tbody tr:hover td:first-child {{ border-radius: 8px 0 0 8px; }}
-#tbl tbody tr:hover td:last-child {{ border-radius: 0 8px 8px 0; }}
+/* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
+{ends_css}
 th .hl {{ position: relative; }}
 th.sorted {{ z-index: 4; color: var(--ink) !important; }}
 th.sorted .hl::after {{ content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px; top: 50%; transform: translateY(-50%); color: var(--ink); }}
@@ -566,7 +570,7 @@ function render() {{
   var out = [];
   view.slice(0, shown).forEach(function(r) {{
     var nm = r[3] ? '<a href="' + r[3] + '">' + esc(r[0]) + '</a>' : '<span class="nolink">' + esc(r[0]) + '</span>';
-    var h = '<tr><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td><td class="c-s sex">' + (r[1] || '') + '</td>';
+    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td>';
     for (var i = 0; i < YEARS.length; i++) {{
       var d = i ? delta(r, i) : 0;
       if (i) {{
@@ -670,7 +674,7 @@ function wtnHead() {{
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {{
-  var KEY = 'nvDirCols2', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  var KEY = 'nvDirCols3', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
@@ -681,11 +685,12 @@ window.addEventListener('resize', centerCarets);
     tbl.classList.toggle('show-w', on._w === 1);
     wtnHead();
     menu.querySelectorAll('input').forEach(function(i) {{ i.checked = !!on[i.dataset.c]; }});
+    ends();
   }};
   // first / last column actually showing (desktop shows them all), for the
   // rounded ends of washed rows
   function ends() {{
-    var ALL = ['n'].concat(COLS);
+    var ALL = ['s', 'n'].concat(COLS.filter(function(k) {{ return k !== 's'; }}));
     ALL.forEach(function(k) {{ tbl.classList.remove('fc-' + k, 'lc-' + k); }});
     var vis = ALL.filter(function(k) {{ var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; }});

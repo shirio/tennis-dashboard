@@ -60,8 +60,43 @@
 #tbl td.c-n span.nolink { color: var(--muted); }
 #tbl tbody tr td { transition: background .1s; }
 #tbl tbody tr:hover td { background: #F3EFE4; }
-#tbl tbody tr:hover td:first-child { border-radius: 8px 0 0 8px; }
-#tbl tbody tr:hover td:last-child { border-radius: 0 8px 8px 0; }
+/* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
+#tbl.fc-s tbody tr:hover td.c-s { border-radius: 8px 0 0 8px; }
+#tbl.fc-n tbody tr:hover td.c-n { border-radius: 8px 0 0 8px; }
+#tbl.fc-y0 tbody tr:hover td.c-y0 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d1 tbody tr:hover td.c-d1 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y1 tbody tr:hover td.c-y1 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d2 tbody tr:hover td.c-d2 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y2 tbody tr:hover td.c-y2 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d3 tbody tr:hover td.c-d3 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y3 tbody tr:hover td.c-y3 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d4 tbody tr:hover td.c-d4 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y4 tbody tr:hover td.c-y4 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d5 tbody tr:hover td.c-d5 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y5 tbody tr:hover td.c-y5 { border-radius: 8px 0 0 8px; }
+#tbl.fc-q tbody tr:hover td.c-q { border-radius: 8px 0 0 8px; }
+#tbl.fc-ws tbody tr:hover td.c-ws { border-radius: 8px 0 0 8px; }
+#tbl.fc-wd tbody tr:hover td.c-wd { border-radius: 8px 0 0 8px; }
+#tbl.fc-b tbody tr:hover td.c-b { border-radius: 8px 0 0 8px; }
+#tbl.fc-e tbody tr:hover td.c-e { border-radius: 8px 0 0 8px; }
+#tbl.lc-s tbody tr:hover td.c-s { border-radius: 0 8px 8px 0; }
+#tbl.lc-n tbody tr:hover td.c-n { border-radius: 0 8px 8px 0; }
+#tbl.lc-y0 tbody tr:hover td.c-y0 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d1 tbody tr:hover td.c-d1 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y1 tbody tr:hover td.c-y1 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d2 tbody tr:hover td.c-d2 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y2 tbody tr:hover td.c-y2 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d3 tbody tr:hover td.c-d3 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y3 tbody tr:hover td.c-y3 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d4 tbody tr:hover td.c-d4 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y4 tbody tr:hover td.c-y4 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d5 tbody tr:hover td.c-d5 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y5 tbody tr:hover td.c-y5 { border-radius: 0 8px 8px 0; }
+#tbl.lc-q tbody tr:hover td.c-q { border-radius: 0 8px 8px 0; }
+#tbl.lc-ws tbody tr:hover td.c-ws { border-radius: 0 8px 8px 0; }
+#tbl.lc-wd tbody tr:hover td.c-wd { border-radius: 0 8px 8px 0; }
+#tbl.lc-b tbody tr:hover td.c-b { border-radius: 0 8px 8px 0; }
+#tbl.lc-e tbody tr:hover td.c-e { border-radius: 0 8px 8px 0; }
 th .hl { position: relative; }
 th.sorted { z-index: 4; color: var(--ink) !important; }
 th.sorted .hl::after { content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px; top: 50%; transform: translateY(-50%); color: var(--ink); }
@@ -132,7 +167,7 @@ table.h-e .c-e { display: none; }
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl">
-<thead><tr><th data-k="n" class="c-n">Name</th><th data-k="s" class="c-s sex">Sex</th><th data-k="y0" class="c-y0 num yr" title="2022">’22</th><th data-k="d1" class="c-d1 delta" title="Change from 2022 to 2023" aria-label="Change from 2022 to 2023"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y1" class="c-y1 num yr" title="2023">’23</th><th data-k="d2" class="c-d2 delta" title="Change from 2023 to 2024" aria-label="Change from 2023 to 2024"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y2" class="c-y2 num yr" title="2024">’24</th><th data-k="d3" class="c-d3 delta" title="Change from 2024 to 2025" aria-label="Change from 2024 to 2025"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y3" class="c-y3 num yr" title="2025">’25</th><th data-k="d4" class="c-d4 delta" title="Change from 2025 to 2026" aria-label="Change from 2025 to 2026"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y4" class="c-y4 num yr" title="2026">2026</th><th data-k="d5" class="c-d5 delta" title="Change from 2026 to 2027" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y5" class="c-y5 num yr" title="2027">2027</th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr" title="USTA World Tennis Number (singles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Singles</th><th data-k="wd" class="c-wd num ctr" title="USTA World Tennis Number (doubles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Doubles</th><th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/><circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg></th><th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY<br>Bump</th></tr></thead><tbody id="tb"></tbody></table></div>
+<thead><tr><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y0" class="c-y0 num yr" title="2022">’22</th><th data-k="d1" class="c-d1 delta" title="Change from 2022 to 2023" aria-label="Change from 2022 to 2023"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y1" class="c-y1 num yr" title="2023">’23</th><th data-k="d2" class="c-d2 delta" title="Change from 2023 to 2024" aria-label="Change from 2023 to 2024"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y2" class="c-y2 num yr" title="2024">’24</th><th data-k="d3" class="c-d3 delta" title="Change from 2024 to 2025" aria-label="Change from 2024 to 2025"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y3" class="c-y3 num yr" title="2025">’25</th><th data-k="d4" class="c-d4 delta" title="Change from 2025 to 2026" aria-label="Change from 2025 to 2026"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y4" class="c-y4 num yr" title="2026">2026</th><th data-k="d5" class="c-d5 delta" title="Change from 2026 to 2027" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y5" class="c-y5 num yr" title="2027">2027</th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr" title="USTA World Tennis Number (singles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Singles</th><th data-k="wd" class="c-wd num ctr" title="USTA World Tennis Number (doubles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Doubles</th><th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/><circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg></th><th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY<br>Bump</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -143,7 +178,7 @@ var YEARS = [2022, 2023, 2024, 2025, 2026, 2027];
 var IFROM = 4;
 var TYPES = {"S": "Self-rate or Medical Appeal", "A": "Appeal", "C": "Computer", "D": "Disqualification", "E": "Early Start League dynamic", "M": "Mixed Exclusive Year-end Rating", "T": "Tournament Exclusive Year End Rating"};
 var COLS = ["s", "y0", "d1", "y1", "d2", "y2", "d3", "y3", "d4", "y4", "d5", "y5", "q", "ws", "wd", "b", "e"];
-var DEF = {"s": 1, "y4": 1, "d5": 1, "y5": 1, "q": 1, "ws": 1, "wd": 1};
+var DEF = {"y4": 1, "d5": 1, "y5": 1, "q": 1, "ws": 1, "wd": 1};
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
 var LAST = YEARS.length - 1;
@@ -248,7 +283,7 @@ function render() {
   var out = [];
   view.slice(0, shown).forEach(function(r) {
     var nm = r[3] ? '<a href="' + r[3] + '">' + esc(r[0]) + '</a>' : '<span class="nolink">' + esc(r[0]) + '</span>';
-    var h = '<tr><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td><td class="c-s sex">' + (r[1] || '') + '</td>';
+    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td>';
     for (var i = 0; i < YEARS.length; i++) {
       var d = i ? delta(r, i) : 0;
       if (i) {
@@ -352,7 +387,7 @@ function wtnHead() {
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {
-  var KEY = 'nvDirCols2', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  var KEY = 'nvDirCols3', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try { on = JSON.parse(localStorage.getItem(KEY)); } catch (e) { on = null; }
   if (!on || typeof on !== 'object') on = Object.assign({}, DEF);
@@ -363,11 +398,12 @@ window.addEventListener('resize', centerCarets);
     tbl.classList.toggle('show-w', on._w === 1);
     wtnHead();
     menu.querySelectorAll('input').forEach(function(i) { i.checked = !!on[i.dataset.c]; });
+    ends();
   };
   // first / last column actually showing (desktop shows them all), for the
   // rounded ends of washed rows
   function ends() {
-    var ALL = ['n'].concat(COLS);
+    var ALL = ['s', 'n'].concat(COLS.filter(function(k) { return k !== 's'; }));
     ALL.forEach(function(k) { tbl.classList.remove('fc-' + k, 'lc-' + k); });
     var vis = ALL.filter(function(k) { var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; });
