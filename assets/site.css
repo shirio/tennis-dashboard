@@ -366,9 +366,14 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 @media (max-width: 760px) { .watch { flex: 1 1 100%; } .hero + .sec { padding-top: 0; } }
 
 /* player page, phone: one summary card + one Teams/Partners card */
-.pmob { display: none; }
+.pmob, .mhist { display: none; }
 @media (max-width: 760px) {
   .pcards, .pdesk { display: none !important; }
+  .phd { flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .phd .who { flex: 1 1 auto; min-width: 0; }
+  .mhist { display: block; flex: 0 0 auto; }
+  .mhist .hist-svg { width: 130px; height: auto; max-height: 48px; margin: 0; }
+  .mtg .b { font-weight: 400; }
   .phd { padding-bottom: 8px; }
   .pmob { display: flex; flex-direction: column; gap: 10px; padding-top: 0; padding-bottom: 6px; }
   .msum { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
@@ -387,7 +392,9 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .mtg .tr { font-size: 13px; }
   .mhr { height: 1px; background: #ECE7DB; }
   .mpl { display: grid; grid-template-columns: minmax(0, max-content) max-content max-content; column-gap: 10px; row-gap: 3px; white-space: nowrap; align-items: baseline; }
-  .mpl .pn { color: var(--ink); overflow: hidden; text-overflow: ellipsis; display: block; }
+  .mpl .pn { overflow: hidden; text-overflow: ellipsis; display: block; }
+  .mpl .pn a { color: var(--ink); }
+  .mpl .pn .rt { color: var(--label); font-size: 12px; }
   .mpl > span:nth-child(3n+3) { text-align: right; }
   .mpl > span:nth-child(3n+4) { font-size: 12px; text-align: right; }
   .mpl b { font-weight: 600; }

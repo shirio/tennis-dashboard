@@ -229,6 +229,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     rdate = _mdy(info.get("cur_date", info.get("rating_date")) or "")
     bval, bconf = _bump_html(bump, lvl)
     hist_svg = _history_svg(info, bump, lvl, letter)
+    _cy = info.get("cur_year")
+    _yrs = [t for t in (info.get("years") or []) if t[1] is not None and (not _cy or t[0] <= _cy)]
+    m_hist = _history_svg(dict(info, years=[t for t in _yrs if t[0] >= _yrs[-1][0] - (1 if bval else 2)]), bump, lvl, letter) if _yrs else hist_svg
     usta_card = (f'<div class="card pc pc-usta" tabindex="0" title="Year-end USTA levels; EoY Bump is our estimate of the next one">'
                  f'<div class="pc-2"><div><div class="l">USTA</div><div class="v" title="{_e(usta_tip)}">{_e(usta)}</div><div class="s">{_e(rdate) or "&nbsp;"}</div></div>'
                  + (f'<div><div class="l">EoY Bump</div><div class="v">{bval}</div><div class="s">{_e(bconf)}</div></div>' if bval else "")
@@ -342,14 +345,16 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">sh<span class="iq">I</span>Q <a class="info" href="{root}faq.html#faq-2" '
                    f'title="What is shIQ?{(" " + _e(wtn_tip)) if wtn_tip else ""}">ⓘ</a></span><span class="v">{sq:.2f}</span>'
                    f'<span class="s">{_delta(ydl, 2) if any(r.get("sq") for r in cur) else "&nbsp;"}</span></div>')
-    m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div>{hist_svg}</div>'
+    m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div></div>'
     m_prow, n_p = "", 0
     for key, e in sorted(pr.items(), key=lambda kv: (-(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], -round(kv[1]["d"], 2), kv[1]["n"])):
         if key == ("~S",):
             continue
         n_p += 1
         href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
-        nm = f'<a class="pn" href="{_e(href)}">{_e(e["n"])}</a>' if href else f'<span class="pn">{_e(e["n"])}</span>'
+        pu = (SITE["people"].get(e["id"] or "") or {}).get("usta") or ""
+        nm = (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"])) + (f' <span class="rt">{_e(pu)}</span>' if pu else "")
+        nm = f'<span class="pn">{nm}</span>'
         hid = ' class="xp"' if n_p > 3 else ""
         m_prow += (f'<span{hid}>{nm}</span><span{hid}><b>{e["w"]}–{e["l"]}</b></span>'
                    f'<span{hid}>{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>')
@@ -425,7 +430,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 <body data-page="player" data-g="{g}">{header_html(root)}
 <main id="main">
 <section class="sec phd">
-  <div class="who"><h1 class="t">{_e(name)} {star}</h1><div class="sub">{_e(sub)}</div></div>
+  <div class="who"><h1 class="t">{_e(name)} {star}</h1><div class="sub">{_e(sub)}</div></div>{('<div class="mhist">' + m_hist + '</div>') if m_hist else ''}
   <div class="pcards">{usta_card}{rec_card}{sq_card}</div>
 </section>
 <section class="sec row pdesk" style="gap:16px">{teams_card}{partners_card}</section>
