@@ -37,6 +37,7 @@ from engine.crawl_history import _league_kind, norm_name
 OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
 TEAM_LINKS: dict[str, list] = {}
+MATCH_LINKS: dict[str, list] = {}  # match key -> [st, year, season]: every match with a match page, playoffs too
 
 SEASONS = ["winter", "spring", "summer", "fall"]
 SEASON_LABEL = {s: s.title() for s in SEASONS}
@@ -366,6 +367,20 @@ class SeasonBuilder:
         self.now = max((_days(m.get("date")) for m in self.matches.values() if played(m)), default=0)
         from engine.crawl_history import renamed_team_origins
         self.origins = renamed_team_origins(crawl)
+        # Some crawled teams have an empty match_ids list although their matches are in the crawl
+        # (e.g. Fall 18+ 3.5 Dragonridge); find those through each match's own "teams" field.
+        self._mids_by_team: dict[str, set] = defaultdict(set)
+        for mid, m in self.matches.items():
+            if not mid.startswith("L"):
+                continue  # league matches only; playoffs live in champ_flights
+            for t in m.get("teams") or []:
+                if t:
+                    self._mids_by_team[t].add(mid)
+
+    def team_mids(self, tid) -> list[str]:
+        """Crawl match keys ("L<tl_id>") for a team: its match_ids plus any match naming it."""
+        out = {m for m in ("L" + i for i in self.teams.get(tid, {}).get("match_ids") or []) if m in self.matches}
+        return sorted(out | self._mids_by_team.get(tid, set()))
 
     # -- helpers
     def pid(self, name, team_id):
@@ -383,7 +398,7 @@ class SeasonBuilder:
             lvl = _level(flight) or _level(league)
             if not tag or not div or not lvl:
                 continue
-            mids = [m for m in ("L" + i for i in t.get("match_ids") or []) if m in self.matches]
+            mids = self.team_mids(tid)
             if not mids:
                 continue
             if not self.section:
@@ -517,9 +532,7 @@ class SeasonBuilder:
                     ft.append(e["t"])
                 fm = set()
                 for tid in ftids:
-                    for i in self.teams[tid].get("match_ids") or []:
-                        if "L" + i in self.matches:
-                            fm.add("L" + i)
+                    fm.update(self.team_mids(tid))
                 flights.append({"name": lab, "teams": ft, "mids": sorted(fm)})
                 all_mids |= fm
             for mid in all_mids:
@@ -799,6 +812,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     summ[k] = {"tag": v["tag"], "div": v["div"], "level": v["level"], "n": v["n"],
                                "status": v["status"], "win": w, "champs": v.get("champs") or {}}
                 ys[season] = summ
+                for mid in ma:
+                    MATCH_LINKS[mid] = [st.lower(), year, season]
                 for t in tm.values():
                     rec = next((r[1:3] for f in lg[t["lid"]]["flights"] for r in f["st"] if r[0] == t["t"]), [0, 0])
                     for raw_tid in sb.raw_of.get(t["t"], []):
