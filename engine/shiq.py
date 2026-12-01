@@ -120,7 +120,7 @@ def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
     events.sort(key=R._date_sort_key)
     known_starts = known_starts or {}
     start.update(known_starts)      # a real earlier rating beats a roster guess
-    return V9.run_v9(events, start,
+    return V9.run_v9(events, start, timelines=True,
                      provisional_keys=frozenset(k for k in start if k not in known_starts))
 
 
@@ -163,6 +163,14 @@ def compute(players: list[dict], use_crawl: bool = True):
     events.sort(key=R._date_sort_key)
     res = V9.run_v9(events, baselines, timelines=True,
                     provisional_keys=frozenset(provisional), state=state)
+    if state is not None:
+        # Earlier seasons' per-match shIQ, so player pages show it on 2024-25
+        # rows too (Shirin, 2026-12-01). Older entries first: the page reads
+        # them in insertion order.
+        for k, tl in state.timeline.items():
+            res.timeline[k] = {**tl, **res.timeline.get(k, {})}
+        for k, tl in state.line_timeline.items():
+            res.line_timeline[k] = {**tl, **res.line_timeline.get(k, {})}
     res.crawl_people = people
     return pbn, res
 
