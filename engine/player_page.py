@@ -153,9 +153,16 @@ def _wl(p) -> str:
     return f"{p[0]}–{p[1]}"
 
 
-def _history_svg(info: dict, bump: dict | None, level, letter) -> str:
-    """Step graph of year-end levels with their letters, plus a dashed green
-    step to our estimate for next year when Bump calls a move."""
+_HIST_N = [0]
+
+
+def _history_svg(info: dict, bump: dict | None, level, letter, gender: str = "W") -> str:
+    """Year-end level step graph (G2, Shirin 2026-12-01): the line blends through each year's level color,
+    solid level-colored dots with a white ring, labels in the level color deepened toward ink. Each player's own
+    vertical range; a move of k half levels is drawn as k stairs (one riser at 75% of the year span; k risers
+    spread evenly from 50% to 80%). A dashed green/red step leads to our estimate for next year when Bump calls a move."""
+    g = "M" if gender == "M" else "W"
+    ink = "#0E1A2E" if g == "M" else "#2A0E1E"
     cur = info.get("cur_year")
     known = [(y, float(v), (t or "").lower()) for y, v, t in info.get("years") or [] if v is not None and (not cur or y <= cur)]
     est = None
@@ -170,39 +177,71 @@ def _history_svg(info: dict, bump: dict | None, level, letter) -> str:
     if est is not None:
         years.append(years[-1] + 1)
     w = max(140, 44 * len(years))
-    h = 52
     vals = [v for _, v, _ in known] + ([est] if est is not None else [])
     lo, hi = min(vals), max(vals)
     span = max(hi - lo, 0.5)
-    xs = {y: 14 + i * (w - 28) / max(1, len(years) - 1) for i, y in enumerate(years)}
+    top, ph = 20, 18  # room for the top label; plot height
+    h = top + ph + 18
+    xs = {y: 16 + i * (w - 32) / max(1, len(years) - 1) for i, y in enumerate(years)}
 
     def yv(v):
-        return 30 - (v - lo) / span * 16
-    d, prev = [], None
-    for y, v, _ in known:
-        x = xs[y]
-        if prev is None:
-            d.append(f"M{x:.1f},{yv(v):.1f}")
-        elif prev[1] != v:
-            mx = (xs[prev[0]] + x) / 2
-            d.append(f"H{mx:.1f}V{yv(v):.1f}H{x:.1f}")
-        else:
-            d.append(f"H{x:.1f}")
-        prev = (y, v)
-    out = f'<path d="{"".join(d)}" fill="none" stroke="#8E978B" stroke-width="1.6" stroke-linejoin="round"/>'
+        return top + (hi - v) / span * ph
+
+    def col(v):
+        return GBG[g][_lv_ix(v)][1]
+
+    def lab_col(v):
+        return _mix(col(v), ink, .45 if v <= 2.5 else (.30 if v <= 3.0 else .18))
+
+    def step(x0, y0, x1, y1):
+        # k half-level moves -> k rounded (4px) stairs: one riser at 75%, or k risers spread 50%..80%
+        if abs(y1 - y0) < 0.01:
+            return f"L{x1:.1f},{y1:.1f}"
+        k = max(1, round(abs(yinv(y1) - yinv(y0)) / 0.5))
+        fr = [0.75] if k == 1 else [0.5 + i * 0.3 / (k - 1) for i in range(k)]
+        dy = (y1 - y0) / k
+        sg = 1 if dy > 0 else -1
+        seg_w = (x1 - x0) * (0.3 / (k - 1) if k > 1 else 0.25)
+        r = min(4, abs(dy) / 2, seg_w / 2)
+        out, yc = [], y0
+        for f in fr:
+            sx = x0 + (x1 - x0) * f
+            yn = yc + dy
+            out.append(f"L{sx - r:.1f},{yc:.1f} Q{sx:.1f},{yc:.1f} {sx:.1f},{yc + sg * r:.1f} L{sx:.1f},{yn - sg * r:.1f} "
+                       f"Q{sx:.1f},{yn:.1f} {sx + r:.1f},{yn:.1f}")
+            yc = yn
+        out.append(f"L{x1:.1f},{y1:.1f}")
+        return " ".join(out)
+
+    def yinv(yy):
+        return hi - (yy - top) / ph * span
+    x_first, x_last = xs[known[0][0]], xs[known[-1][0]]
+    d = f"M{x_first:.1f},{yv(known[0][1]):.1f}"
+    for (y0, v0, _), (y1, v1, _) in zip(known, known[1:]):
+        d += " " + step(xs[y0], yv(v0), xs[y1], yv(v1))
+    # unique per svg: the phone and desktop graphs share a page, and a gradient inside a hidden svg won't paint
+    _HIST_N[0] += 1
+    gid = f"hg{_HIST_N[0]}"
+    xspan = max(1e-6, x_last - x_first)
+    stops = "".join(f'<stop offset="{(xs[y] - x_first) / xspan:.2f}" stop-color="{col(v)}"/>' for y, v, _ in known)
+    out = (f'<defs><linearGradient id="{gid}" x1="{x_first:.1f}" x2="{x_last:.1f}" y1="0" y2="0" gradientUnits="userSpaceOnUse">'
+           f'{stops}</linearGradient></defs>')
+    stroke = f"url(#{gid})" if len(known) > 1 else col(known[0][1])
+    out += f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
     if est is not None:
         ly, lv_ = known[-1][0], known[-1][1]
         x0, x1 = xs[ly], xs[years[-1]]
-        mx = (x0 + x1) / 2
-        col = "#1E7B3A" if est > lv_ else "#A33A2E"
-        out += (f'<path d="M{x0:.1f},{yv(lv_):.1f}H{mx:.1f}V{yv(est):.1f}H{x1:.1f}" fill="none" stroke="{col}" '
-                f'stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="{x1:.1f}" cy="{yv(est):.1f}" r="2.6" fill="{col}"/>'
-                f'<text x="{x1:.1f}" y="{yv(est) - 6:.1f}" font-size="10.5" text-anchor="middle" fill="{col}">{est:.1f}</text>')
+        c = "#1E7B3A" if est > lv_ else "#A33A2E"
+        out += (f'<path d="M{x0:.1f},{yv(lv_):.1f} {step(x0, yv(lv_), x1, yv(est))}" fill="none" stroke="{c}" '
+                f'stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>'
+                f'<circle cx="{x1:.1f}" cy="{yv(est):.1f}" r="3" fill="{c}" stroke="#FFFFFF" stroke-width="1.5"/>'
+                f'<text x="{x1:.1f}" y="{yv(est) - 8:.1f}" font-size="12" font-weight="500" text-anchor="middle" fill="{c}">{est:.1f}</text>')
     for y, v, t in known:
-        out += (f'<circle cx="{xs[y]:.1f}" cy="{yv(v):.1f}" r="2.4" fill="#3F4A40"/>'
-                f'<text x="{xs[y]:.1f}" y="{yv(v) - 6:.1f}" font-size="10.5" text-anchor="middle" fill="#3F4A40">{v:.1f}{t}</text>')
-    out += "".join(f'<text x="{xs[y]:.1f}" y="{h - 3}" font-size="10" text-anchor="middle" fill="#8E978B">’{str(y)[2:]}</text>' for y in years)
-    return f'<svg class="hist-svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Year-end USTA levels">{out}</svg>'
+        out += (f'<circle cx="{xs[y]:.1f}" cy="{yv(v):.1f}" r="4" fill="{col(v)}" stroke="#FFFFFF" stroke-width="1.5"/>'
+                f'<text x="{xs[y]:.1f}" y="{yv(v) - 8:.1f}" font-size="12" font-weight="500" text-anchor="middle" fill="{lab_col(v)}">{v:.1f}{t}</text>')
+    out += "".join(f'<text x="{xs[y]:.1f}" y="{h - 3}" font-size="11" text-anchor="middle" fill="#8E978B">’{str(y)[2:]}</text>' for y in years)
+    return (f'<svg class="hist-svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Inter, sans-serif" '
+            f'style="font-variant-numeric:tabular-nums" role="img" aria-label="Year-end USTA levels">{out}</svg>')
 
 
 def _bump_html(bump: dict | None, level) -> tuple[str, str]:
@@ -304,10 +343,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     usta_tip = RATING_TYPES.get(letter, "") if letter else ""
     rdate = _mdy(info.get("cur_date", info.get("rating_date")) or "")
     bval, bconf = _bump_html(bump, lvl)
-    hist_svg = _history_svg(info, bump, lvl, letter)
+    hist_svg = _history_svg(info, bump, lvl, letter, g)
     _cy = info.get("cur_year")
     _yrs = [t for t in (info.get("years") or []) if t[1] is not None and (not _cy or t[0] <= _cy)]
-    m_hist = _history_svg(dict(info, years=[t for t in _yrs if t[0] >= _yrs[-1][0] - (1 if bval else 2)]), bump, lvl, letter) if _yrs else hist_svg
+    m_hist = _history_svg(dict(info, years=[t for t in _yrs if t[0] >= _yrs[-1][0] - (1 if bval else 2)]), bump, lvl, letter, g) if _yrs else hist_svg
     usta_card = (f'<div class="card pc pc-usta" tabindex="0" title="Year-end USTA levels; EoY Bump is our estimate of the next one">'
                  f'<div class="pc-2"><div><div class="l">USTA</div><div class="v" title="{_e(usta_tip)}">{_e(usta)}</div><div class="s">{_e(rdate) or "&nbsp;"}</div></div>'
                  + (f'<div><div class="l">EoY Bump</div><div class="v">{bval}</div><div class="s">{_e(bconf)}</div></div>' if bval else "")

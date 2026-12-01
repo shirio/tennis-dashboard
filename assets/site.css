@@ -407,7 +407,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .phd { flex-wrap: nowrap; align-items: center; gap: 10px; }
   .phd .who { flex: 1 1 auto; min-width: 0; }
   .mhist { display: block; flex: 0 0 auto; }
-  .mhist .hist-svg { width: 130px; height: auto; max-height: 48px; margin: 0; }
+  .mhist .hist-svg { width: 130px; height: auto; margin: 0; }
   .phd { padding-bottom: 8px; }
   .pmob { display: flex; flex-direction: column; gap: 10px; padding-top: 0; padding-bottom: 6px; }
   .msum { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
