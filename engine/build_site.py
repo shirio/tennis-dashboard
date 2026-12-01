@@ -733,7 +733,7 @@ def _bump_brief(b) -> list | None:
 
 
 def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl: dict,
-               bump_watch: list | None = None) -> dict:
+               bump_watch: list | None = None, home_panel: dict | None = None) -> dict:
     """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
     OUT.mkdir(exist_ok=True)
     stats = {}
@@ -808,6 +808,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             stats[(st, year)] = (len(res["leagues"]), len(res["teams"]), len(res["matches"]))
         index["teams"] = search_teams
         index["bumpWatch"] = bump_watch or []
+        if home_panel and st == "NV":
+            index["home"] = home_panel
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
         plist = sorted({(v.get("name"), v.get("page"), v.get("usta") or "") for v in people_info.values()
