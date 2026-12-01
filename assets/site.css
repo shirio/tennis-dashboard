@@ -215,14 +215,16 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .empty-fol { color: var(--muted); font-size: 14px; padding: 8px 2px; }
 .watch { flex: 0 1 380px; padding: 18px 22px; }
 .watch .g { display: grid; grid-template-columns: max-content max-content minmax(0,1fr); column-gap: 12px; row-gap: 8px; align-items: center; font-size: 14px; margin-top: 10px; }
-.seasons { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; align-items: start; }
+.seasons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cw, 300px)), 1fr)); gap: 14px; margin-top: 16px; align-items: start; }
+.seasons.measure .dcard { width: max-content; }
+.seasons.measure .lrow .lvs { flex-wrap: nowrap; }
 .season h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
 /* one grid per card so every row's pills line up; name column sized to its content (Shirin, 2026-12-01) */
 .dcard { border-radius: 14px; background: linear-gradient(180deg, #EEF0E8 0%, #E7EADF 100%); padding: 12px 12px; margin-bottom: 12px;
   display: grid; grid-template-columns: 10px max-content minmax(0,1fr) max-content; row-gap: 8px; align-items: center; }
 .dcard .dh { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 14px; color: var(--ink2); margin-bottom: -2px; }
 .lrow { display: contents; }
-.lrow .tg { font-weight: 600; font-size: 14px; cursor: pointer; margin-left: 4px; }  /* caret + name, then 8px to the chips */
+.lrow .tg { display: block; font-weight: 600; font-size: 14px; cursor: pointer; margin-left: 4px; }  /* block: the player page's .tg grid rule must not widen league names */  /* caret + name, then 8px to the chips */
 .lrow .tri { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
 .lrow .cnt { color: var(--muted); font-size: 13px; justify-self: end; margin-left: 8px; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
 .lrow .lvs { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; row-gap: 4px; margin-left: 8px; }

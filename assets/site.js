@@ -527,7 +527,22 @@
   // =====================================================================
   // Seasons block (home + Leagues page)
   // =====================================================================
+  // Season columns are exactly as wide as the widest league card needs with every row's chips on one
+  // line, so all four seasons share a row down to the narrowest width where that still fits; below
+  // it a season drops to the next row (Shirin, 2026-12-01).
+  function fitSeasons() {
+    document.querySelectorAll('.seasons').forEach(function (sec) {
+      sec.classList.add('measure');
+      var w = 0;
+      sec.querySelectorAll('.dcard').forEach(function (c) { w = Math.max(w, c.getBoundingClientRect().width); });
+      sec.classList.remove('measure');
+      if (w) sec.style.setProperty('--cw', Math.ceil(w) + 'px');
+    });
+  }
+  window.addEventListener('load', fitSeasons);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSeasons);
   function seasonsBlock(IX, y, opts) {
+    setTimeout(fitSeasons, 0);
     opts = opts || {};
     var Y = IX.years[y] || {};
     var f = opts.filter || {};
