@@ -106,10 +106,17 @@
   var hidden = {};
   try { hidden = JSON.parse(localStorage.getItem('tmCols1')) || {}; } catch (e) {}
   var cm = document.getElementById('colmenu'), cb = document.getElementById('colbtn');
+  // Phones start with Level, League and the shIQ columns off; a choice made
+  // in the menu wins on any screen, so the ticks always match what shows.
+  var PHONE_OFF = {'c-lv': 1, 'c-lg': 1, 'c-dl': 1, 'c-sq': 1};
+  function off(k) {
+    if (k in hidden) return !!hidden[k];
+    return !!PHONE_OFF[k] && window.matchMedia('(max-width: 760px)').matches;
+  }
   function applyCols() {
-    COLS.forEach(function (c) { table.classList.toggle('no-' + c[0], !!hidden[c[0]]); });
+    COLS.forEach(function (c) { table.classList.toggle('no-' + c[0], off(c[0])); });
     cm.innerHTML = COLS.map(function (c) {
-      return '<button type="button" data-col="' + c[0] + '"><span>' + c[1] + '</span><span>' + (hidden[c[0]] ? '' : '✓') + '</span></button>';
+      return '<button type="button" data-col="' + c[0] + '"><span>' + c[1] + '</span><span>' + (off(c[0]) ? '' : '✓') + '</span></button>';
     }).join('');
   }
   applyCols();
@@ -118,7 +125,7 @@
     var b = e.target.closest('button[data-col]');
     if (!b) return;
     e.stopPropagation();
-    hidden[b.dataset.col] = !hidden[b.dataset.col];
+    hidden[b.dataset.col] = !off(b.dataset.col);
     try { localStorage.setItem('tmCols1', JSON.stringify(hidden)); } catch (x) {}
     applyCols();
   });

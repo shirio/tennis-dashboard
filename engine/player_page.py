@@ -295,10 +295,11 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         th = _team_href(t["tid"], root)
         lh = _league_href(t["tid"], root)
         season = st[2].title() if st else ""
+        rec = st[5:7] if st and len(st) > 6 else (SITE.get("crawl_rec") or {}).get(t["tid"] or "")
         lg = t["lg"] if t["lg"] not in ("Fall", "Spring", "Summer", "18+", "") else ""
         team_rows += (f'<a class="rt2" href="{lh or "#"}">{_e(t["div"])}</a>'
                       + (f'<a class="b" href="{th}">{_e(nm)}</a>' if th else f'<span class="b">{_e(nm)}</span>')
-                      + f'<span class="tr">{_wl(st[5:7]) if st and len(st) > 6 else ""}</span>'
+                      + f'<span class="tr">{_wl(rec) if rec else ""}</span>'
                       + (f'<a href="{lh}" class="mut">{_e(season + (" " + lg if lg else ""))}</a>' if lh else f'<span class="mut">{_e(lg)}</span>'))
     teams_card = (f'<div class="card pc-list"><div class="ct">Teams</div><div class="tg">{team_rows}</div></div>') if team_rows else ""
     # ---- partners card (latest year)
