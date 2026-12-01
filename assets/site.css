@@ -240,7 +240,7 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 a.lv { transition: filter .12s, transform .12s, box-shadow .12s; }
 a.lv:hover, a.lv:focus-visible { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 3px 6px rgba(40,30,20,.22); position: relative; z-index: 1; }  /* H3 lift, no ring (Shirin) */
 a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px; }  /* keyboard users still see focus */
-.lv.lvt { display: inline-flex; gap: 5px; padding: 1px 6px; font-weight: 500; }
+.lv.lvt { padding: 1px 6px; font-weight: 500; }
 /* an open league lists each level with its winner, so its header row drops the pills (Shirin) */
 .lrow:has(> .lwin:not([hidden])) > .lvs { visibility: hidden; }
 .lrow .lvs a.lv.lvt { padding: 1px 6px; border-radius: 6px; }

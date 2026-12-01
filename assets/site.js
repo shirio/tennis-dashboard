@@ -67,7 +67,7 @@
     var tag = href ? 'a href="' + esc(href) + '"' : 'span';
     return '<' + tag + ' class="lv" style="' + lvStyle(level, div) + '">' + esc(level) + '</' + (href ? 'a' : 'span') + '>';
   }
-  // Tri-Level flight = ONE calm pill (Shirin's pick C1, 2026-12-01): a soft blend of the three
+  // Tri-Level flight = ONE calm pill showing the range (Shirin's picks C1 + C2, 2026-12-01): a soft blend of the three
   // levels' colors eased toward white (low 65%, middle 45%, top 42%), one text color, medium weight
   function tint(hex, t) {
     var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
@@ -80,7 +80,7 @@
     var ix = function (l) { return Math.round((Math.min(5, Math.max(2.5, parseFloat(l))) - 2.5) * 2); };
     var lo = ix(ls[0]), mid = ix(ls[ls.length >> 1]), hi = ix(ls[ls.length - 1]);
     var bg = 'linear-gradient(90deg,' + tint(G[lo][1], .65) + ' 0%,' + tint(G[mid][1], .45) + ' 50%,' + tint(G[hi][1], .42) + ' 100%)';
-    var nums = ls.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('');
+    var nums = esc(ls[0]) + '\u2013' + esc(ls[ls.length - 1]);  // range only, C2 (Shirin, 2026-12-01)
     var tag = href ? 'a href="' + esc(href) + '"' : 'span';
     return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:' + (div === 'M' ? '#14284A' : '#4A1232') + '" title="Tri-Level ' + esc(ls.join(' / ')) + '">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
