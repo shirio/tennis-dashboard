@@ -43,7 +43,9 @@
 #tbl th { font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 6px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
   position: sticky; top: 0; background: #FFFFFF; z-index: 3; }
 #tbl th:hover { color: var(--ink); }
-#tbl th .grp { display: block; font-size: 12px; color: var(--label); border-bottom: 1px solid #E4DFD2; padding-bottom: 2px; margin-bottom: 2px; text-align: center; }
+#tbl th.c-ws, #tbl th.c-wd { padding-top: 18px; }
+#tbl thead th.c-ws { z-index: 5; }  /* its WTN label spills over the Doubles header */
+#tbl th .grp { position: absolute; top: 0; left: 0; margin: 0; font-size: 13px; font-weight: 400; color: inherit; text-align: center; white-space: nowrap; pointer-events: none; }  /* one WTN label over Singles + Doubles, sized by wtnHead() */
 #tbl.stuck thead th { box-shadow: 0 1px 0 #E4DFD2; }
 #tbl td.c-n a { color: var(--ink); }
 #tbl td.c-n a:hover { color: var(--accent); }
@@ -305,6 +307,17 @@ function centerCarets() {
     v.sort(function(a, b) { return a - b; });
     th.style.setProperty('--dx', v[v.length >> 1].toFixed(1) + 'px');
   });
+  wtnHead();
+}
+// One plain "WTN" label spanning whichever of Singles / Doubles is showing (Shirin, 2026-12-01)
+function wtnHead() {
+  var s = document.querySelector('#tbl th.c-ws'), d = document.querySelector('#tbl th.c-wd');
+  if (!s || !d) return;
+  var gs = s.querySelector('.grp'), gd = d.querySelector('.grp'), vs = !!s.offsetParent, vd = !!d.offsetParent;
+  gs.style.display = vs ? '' : 'none';
+  gd.style.display = vs || !vd ? 'none' : '';
+  if (vs) gs.style.width = (s.offsetWidth + (vd ? d.offsetWidth : 0)) + 'px';
+  if (!vs && vd) gd.style.width = d.offsetWidth + 'px';
 }
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
@@ -318,6 +331,7 @@ window.addEventListener('resize', centerCarets);
     COLS.forEach(function(k) { tbl.classList.toggle('h-' + k, !on[k]); });
     tbl.classList.toggle('show-s', !!on.s && on._s === 1);
     tbl.classList.toggle('show-w', on._w === 1);
+    wtnHead();
     menu.querySelectorAll('input').forEach(function(i) { i.checked = !!on[i.dataset.c]; });
   };
   // first / last column actually showing (desktop shows them all), for the
@@ -390,7 +404,8 @@ function fitWidths() {
   document.getElementById('nmcap').textContent = nw < lockW.n
     ? '#tbl td.c-n { max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }' : '';  centerCarets();
 }
-document.querySelectorAll('#tbl th[data-k]').forEach(function(th) { th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>'; });
+document.querySelectorAll('#tbl th[data-k]').forEach(function(th) { th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>';
+  var g = th.querySelector('.grp'); if (g) th.insertBefore(g, th.firstChild); });
 var nmcap = document.createElement('style'); nmcap.id = 'nmcap'; document.head.appendChild(nmcap);
 fitWidths();
 window.addEventListener('resize', fitWidths);
