@@ -200,9 +200,12 @@ def run_bump(events: list[R.CourtEvent], baselines: dict[str, float],
 # ---------------------------------------------------------------------------
 # The year-end is NOT where the running average lands. It is a re-scoring of
 # the whole rating year:
-#   * every match counts; recent ones only a little more. Share of the
-#     year-end by match recency (newest first):
-#       last 5: 26%, 6-10: 23%, 11-15: 15%, 16-20: 17%, older: 19%
+#   * every match counts the same; USTA does not weight recent matches.
+#     RECENCY_SHARE (newest first: last 5 26%, 6-10 23%, 11-15 15%, 16-20
+#     17%, older 19%) now only sets each player's TOTAL match weight; it is
+#     spread evenly over their matches. Flat beat the recency split on the
+#     NV backtest (Shirin, 2026-12-01): 2024 1732 vs 1720 right, 2025 1744
+#     vs 1728, 2026 1843 vs 1845 (5,988 player-years).
 #   * playoff (Championships) matches carry ~2.5x a regular match
 #   * each match is judged against where opponents and partners FINISH the
 #     year, not where they stood that day (solved jointly, below)
@@ -221,7 +224,7 @@ FIT_DAMPING = 0.5
 
 
 def recency_weights(n: int) -> list[float]:
-    """Per-match weights, oldest first, for a player with n counted matches.
+    """Per-match weights for a player with n counted matches: all equal.
 
     Scaled so a match in the newest block weighs about 1.
     """
@@ -231,7 +234,8 @@ def recency_weights(n: int) -> list[float]:
     if n > len(w_rev):
         older = n - len(w_rev)
         w_rev += [OLDER_SHARE * 5 / 1.3 / older] * older
-    return list(reversed(w_rev[:n]))
+    w_rev = w_rev[:n]
+    return [sum(w_rev) / n] * n if n else []
 
 
 def playoff_match_ids() -> set[str]:

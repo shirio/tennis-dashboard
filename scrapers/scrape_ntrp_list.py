@@ -105,9 +105,16 @@ def _next_page_link(page, current: int):
     return None
 
 
+def _open_search(page):
+    """Open Advanced Search. Some days the page's third-party scripts hold up
+    DOMContentLoaded for over a minute; go on once the year box is there."""
+    page.goto(SEARCH_URL, wait_until="commit", timeout=60_000)
+    page.wait_for_selector("#ctl00_mainContent_ddlCYear", timeout=120_000)
+
+
 def _district_areas(page, year, args) -> list[str]:
     """Areas the district is split into (Utah: UT-SALT LAKE CITY, ...), if any."""
-    page.goto(SEARCH_URL, wait_until="domcontentloaded", timeout=45_000)
+    _open_search(page)
     time.sleep(2)
     _dismiss_cookie_banner(page)
     _select_by_option_text(page, str(year), "year")
@@ -123,7 +130,7 @@ def _district_areas(page, year, args) -> list[str]:
 def _search_year(page, year, args, out, tag, area=None) -> None:
     """Fresh Advanced Search for one year; save every results page."""
     print(f"  opening Advanced Search for {year} …")
-    page.goto(SEARCH_URL, wait_until="domcontentloaded", timeout=45_000)
+    _open_search(page)
     time.sleep(2)
     _dismiss_cookie_banner(page)
     if not _select_by_option_text(page, str(year), "year"):
