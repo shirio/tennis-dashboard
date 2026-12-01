@@ -359,10 +359,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .qx {{ width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }}
 .qx:hover {{ background: #E0DACB; color: var(--ink); }}
 .qx[hidden] {{ display: none; }}
-.colwrap {{ position: relative; display: inline-flex; }}
-/* Columns only changes what's shown about the same players, so it lives in the table card,
-   not with the filters that change the list (Shirin, 2026-12-01) */
-.dir-hd {{ display: flex; justify-content: flex-end; padding: 0 10px 6px; }}
+.colwrap {{ position: relative; display: inline-flex; margin-left: 4px; }}
+/* Columns only changes what's shown about the same players: a text link right of the search box,
+   not a filter pill (Shirin, 2026-12-01) */
 .colbtn {{ border: 0; background: none; font: inherit; font-size: 13px; color: #A84C1C; cursor: pointer; padding: 2px 4px; border-radius: 6px; }}
 .colbtn:hover {{ background: #F1ECE0; }}
 .colmenu {{ position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
@@ -408,7 +407,7 @@ th.sex, td.sex {{ text-align: center; color: var(--muted); }}
 th.bump, td.bump {{ text-align: center; cursor: default; padding-left: 4px; padding-right: 4px; }}
 .bu {{ color: #27500A; }} .blu {{ color: #8FB36C; }} .bd {{ color: #791F1F; }} .bld {{ color: #C98B86; }} .bh {{ color: var(--label); }}
 .mv-up {{ color: #27500A; }} .mv-down {{ color: #791F1F; }}
-th.delta, td.delta {{ text-align: center; padding-left: 6px; padding-right: 6px; }}
+#tbl th.delta, #tbl td.delta {{ text-align: center; padding-left: 4px; padding-right: 4px; }}  /* #tbl: the table's 10px cell padding was winning */
 th.delta .hl {{ left: var(--dx, 0); }}
 thead th.delta {{ z-index: 4; }}
 td.num, th.num {{ text-align: right; }}
@@ -417,7 +416,7 @@ td.ctr, th.ctr {{ text-align: center; }}
 th.ctr.sorted .hl {{ left: -5px; }}
 .lt {{ color: inherit; text-transform: lowercase; cursor: help; }}
 td.num .lt {{ display: inline-block; width: 1.4em; text-align: left; }}
-th.yr, td[class^="c-y"] {{ padding-left: 2px; padding-right: 2px; }}
+#tbl th.yr, #tbl td[class^="c-y"] {{ padding-left: 2px; padding-right: 2px; }}
 th.yr {{ text-align: center; }}
 th.yr .hl {{ left: var(--cx, 0); }}
 th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
@@ -430,7 +429,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 .more {{ margin: 12px 0 0; }}
 .note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
-@media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 100%; order: 9; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
+@media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
 /* Phones: the Name column stays put while the table scrolls sideways. */
 @media (max-width: 500px) {{
   #tbl td.c-n {{ position: static; background: none; }}
@@ -445,10 +444,10 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="F">Women</option><option value="M">Men</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
+  <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
+  <div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
-<div class="dir-hd"><span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
-<div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span></div>
 <div class="tbl-wrap"><table id="tbl">
 <thead><tr>{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
 </div>
@@ -610,18 +609,22 @@ function inkRight(nw) {{
   return r;
 }}
 function centerCarets() {{
-  var moves = [];
+  // Even gaps (Shirin): center each Δ column's carets between the visible old rating (number +
+  // letter) and the new number, using the column's median so carets still line up row to row.
+  var moves = [], per = {{}};
   document.querySelectorAll('#tb td.delta svg').forEach(function(svg) {{
     var td = svg.parentNode, a = td.previousElementSibling, b = td.nextElementSibling;
     var an = a && a.querySelector('.nw'), bn = b && b.querySelector('.nv');
     if (!an || !bn || !td.offsetParent) return;
-    // numbers only: letters never move the caret, so every caret in a column lines up
-    var ar = an.querySelector('.nv').getBoundingClientRect().right, br = bn.getBoundingClientRect(),
-        sr = svg.getBoundingClientRect();
+    var ar = inkRight(an), br = bn.getBoundingClientRect(), sr = svg.getBoundingClientRect();
     if (!ar || !br.width) return;
-    var cur = parseFloat(svg.style.left) || 0;
-    moves.push([svg, cur + (ar + br.left) / 2 - (sr.left + sr.right) / 2]);
+    var cur = parseFloat(svg.style.left) || 0, k = td.className.split(' ')[0];
+    (per[k] = per[k] || []).push(cur + (ar + br.left) / 2 - (sr.left + sr.right) / 2);
+    moves.push([svg, k]);
   }});
+  var med = {{}};
+  Object.keys(per).forEach(function(k) {{ var v = per[k].sort(function(x, y) {{ return x - y; }}); med[k] = v[v.length >> 1]; }});
+  moves = moves.map(function(m) {{ return [m[0], med[m[1]]]; }});
   // Center each year title over what its cells actually show (number + letter),
   // not over the cell, whose reserved letter slot is often empty
   document.querySelectorAll('#tbl th.yr').forEach(function(th) {{
