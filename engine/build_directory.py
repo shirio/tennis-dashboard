@@ -1912,15 +1912,18 @@ def build_directory() -> dict:
         # Two blank seasons since she last played: the rating expired, so the
         # season she comes back in is a self-rate (Shirin: Darian McCauley 2025 = 3.0 S).
         _self_rate_after_gap(by_year)
-        # First season after two blank seasons with no earlier play in the
-        # TennisRecord pull (2022 on): a new player, or an expired rating, so
-        # a self-rate either way (Shirin: Adam Bilzerian 2024 = 4.0 S). A first
-        # season in 2022 or 2023 may follow play before the pull, so it's left alone.
-        fy = th.get("first")
-        if fy is not None and fy - 2 >= TR_FIRST_YEAR and fy in by_year \
-                and by_year[fy].get("level") is not None \
-                and not by_year[fy].get("rating_type"):
-            by_year[fy] = dict(by_year[fy], rating_type="S")
+        # First season she ever played: a self-rate (Shirin: Adam Bilzerian
+        # 2024 = 4.0 S; 2026-12-01: Mary Lind 2023 = 2.5 S, Cherry Lutfi 2023 =
+        # 3.5 S). "First" needs at least one season before it inside our data
+        # (TennisRecord rosters from 2022, TennisLink crawls from 2024), so a
+        # first season in the first covered year is left alone. Seasons that
+        # already carry a letter (USTA list, D from rosters) keep it.
+        played = sorted(y for y, v in by_year.items() if (v or {}).get("level") is not None)
+        if played:
+            fy = played[0]
+            cover = min(th.get("first") or 9999, TR_FIRST_YEAR) if th else CRAWL_FIRST_YEAR
+            if fy - 1 >= cover and not by_year[fy].get("rating_type"):
+                by_year[fy] = dict(by_year[fy], rating_type="S")
         # Manual fixes (data/rating_overrides.json) win over lists and rosters
         for ys, fix in (overrides.get(r["name"]) or {}).items():
             if int(ys) in by_year:
@@ -1974,6 +1977,7 @@ def build_directory() -> dict:
     from engine import player_page, build_site
     player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq)
     player_page.SITE["teams"] = build_site.TEAM_LINKS
+    player_page.SITE["matches"] = build_site.MATCH_LINKS
     player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)
 
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}

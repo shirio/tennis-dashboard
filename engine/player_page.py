@@ -52,7 +52,7 @@ def _mdy(d: str) -> str:
     return f"{m}/{dd}/{y % 100:02d}" if y else (d or "")
 
 
-def lv_chip(level: str, gender: str = "W") -> str:
+def lv_chip(level: str, gender: str = "W", href: str | None = None) -> str:
     try:
         x = float(level)
     except (TypeError, ValueError):
@@ -63,7 +63,45 @@ def lv_chip(level: str, gender: str = "W") -> str:
     else:
         i = round((min(5, max(2.5, x)) - 2.5) * 2)
     a, b = GBG[g][i]
-    return f'<span class="lv" style="background:linear-gradient(135deg,{a} 0%,{b} 100%);color:{GFG[g][i]}">{_e(level)}</span>'
+    tag = f'a href="{_e(href)}"' if href else "span"
+    return (f'<{tag} class="lv" style="background:linear-gradient(135deg,{a} 0%,{b} 100%);color:{GFG[g][i]}">{_e(level)}'
+            f'</{"a" if href else "span"}>')
+
+
+def _lv_ix(x: float) -> int:
+    return round((min(5, max(2.5, x)) - 2.5) * 2)
+
+
+def _mix(hex_, to, t):
+    a = [int(hex_[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(to[i:i + 2], 16) for i in (1, 3, 5)] if to else [255, 255, 255]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
+def rating_ink(usta: str, gender: str = "W") -> str:
+    """Partner rating text color: the level's chip color, 18% deeper (Shirin's pick B, 2026-12-01)."""
+    try:
+        x = float((usta or "")[:3])
+    except ValueError:
+        return ""
+    g = "M" if gender == "M" else "W"
+    return _mix(GBG[g][_lv_ix(x)][1], "#0E1A2E" if g == "M" else "#2A0E1E", .18)
+
+
+def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: str | None = None) -> str:
+    """Tri-Level flight pill, C2: the range on a soft blend of the levels' colors (same as the Leagues list)."""
+    g = "M" if gender == "M" else "W"
+    G = GBG[g]
+    try:
+        a, c = float(lo), float(hi)
+        b = float(mid) if mid else (a + c) / 2
+    except ValueError:
+        return lv_chip(f"{lo}–{hi}", gender)
+    bg = (f"linear-gradient(90deg,{_mix(G[_lv_ix(a)][1], None, .65)} 0%,{_mix(G[_lv_ix(b)][1], None, .45)} 50%,"
+          f"{_mix(G[_lv_ix(c)][1], None, .42)} 100%)")
+    tag = f'a href="{_e(href)}"' if href else "span"
+    return (f'<{tag} class="lv lvt" style="background:{bg};color:{"#14284A" if g == "M" else "#4A1232"}" '
+            f'title="Tri-Level {_e(lo)}–{_e(hi)}">{_e(lo)}–{_e(hi)}</{"a" if href else "span"}>')
 
 
 def _line_short(line: str) -> str:
@@ -115,9 +153,16 @@ def _wl(p) -> str:
     return f"{p[0]}–{p[1]}"
 
 
-def _history_svg(info: dict, bump: dict | None, level, letter) -> str:
-    """Step graph of year-end levels with their letters, plus a dashed green
-    step to our estimate for next year when Bump calls a move."""
+_HIST_N = [0]
+
+
+def _history_svg(info: dict, bump: dict | None, level, letter, gender: str = "W") -> str:
+    """Year-end level step graph (G2, Shirin 2026-12-01): the line blends through each year's level color,
+    solid level-colored dots with a white ring, labels in the level color deepened toward ink. Each player's own
+    vertical range; a move of k half levels is drawn as k stairs (one riser at 75% of the year span; k risers
+    spread evenly from 50% to 80%). A dashed green/red step leads to our estimate for next year when Bump calls a move."""
+    g = "M" if gender == "M" else "W"
+    ink = "#0E1A2E" if g == "M" else "#2A0E1E"
     cur = info.get("cur_year")
     known = [(y, float(v), (t or "").lower()) for y, v, t in info.get("years") or [] if v is not None and (not cur or y <= cur)]
     est = None
@@ -132,39 +177,71 @@ def _history_svg(info: dict, bump: dict | None, level, letter) -> str:
     if est is not None:
         years.append(years[-1] + 1)
     w = max(140, 44 * len(years))
-    h = 52
     vals = [v for _, v, _ in known] + ([est] if est is not None else [])
     lo, hi = min(vals), max(vals)
     span = max(hi - lo, 0.5)
-    xs = {y: 14 + i * (w - 28) / max(1, len(years) - 1) for i, y in enumerate(years)}
+    top, ph = 20, 18  # room for the top label; plot height
+    h = top + ph + 18
+    xs = {y: 16 + i * (w - 32) / max(1, len(years) - 1) for i, y in enumerate(years)}
 
     def yv(v):
-        return 30 - (v - lo) / span * 16
-    d, prev = [], None
-    for y, v, _ in known:
-        x = xs[y]
-        if prev is None:
-            d.append(f"M{x:.1f},{yv(v):.1f}")
-        elif prev[1] != v:
-            mx = (xs[prev[0]] + x) / 2
-            d.append(f"H{mx:.1f}V{yv(v):.1f}H{x:.1f}")
-        else:
-            d.append(f"H{x:.1f}")
-        prev = (y, v)
-    out = f'<path d="{"".join(d)}" fill="none" stroke="#8E978B" stroke-width="1.6" stroke-linejoin="round"/>'
+        return top + (hi - v) / span * ph
+
+    def col(v):
+        return GBG[g][_lv_ix(v)][1]
+
+    def lab_col(v):
+        return _mix(col(v), ink, .45 if v <= 2.5 else (.30 if v <= 3.0 else .18))
+
+    def step(x0, y0, x1, y1):
+        # k half-level moves -> k rounded (4px) stairs: one riser at 75%, or k risers spread 50%..80%
+        if abs(y1 - y0) < 0.01:
+            return f"L{x1:.1f},{y1:.1f}"
+        k = max(1, round(abs(yinv(y1) - yinv(y0)) / 0.5))
+        fr = [0.75] if k == 1 else [0.5 + i * 0.3 / (k - 1) for i in range(k)]
+        dy = (y1 - y0) / k
+        sg = 1 if dy > 0 else -1
+        seg_w = (x1 - x0) * (0.3 / (k - 1) if k > 1 else 0.25)
+        r = min(4, abs(dy) / 2, seg_w / 2)
+        out, yc = [], y0
+        for f in fr:
+            sx = x0 + (x1 - x0) * f
+            yn = yc + dy
+            out.append(f"L{sx - r:.1f},{yc:.1f} Q{sx:.1f},{yc:.1f} {sx:.1f},{yc + sg * r:.1f} L{sx:.1f},{yn - sg * r:.1f} "
+                       f"Q{sx:.1f},{yn:.1f} {sx + r:.1f},{yn:.1f}")
+            yc = yn
+        out.append(f"L{x1:.1f},{y1:.1f}")
+        return " ".join(out)
+
+    def yinv(yy):
+        return hi - (yy - top) / ph * span
+    x_first, x_last = xs[known[0][0]], xs[known[-1][0]]
+    d = f"M{x_first:.1f},{yv(known[0][1]):.1f}"
+    for (y0, v0, _), (y1, v1, _) in zip(known, known[1:]):
+        d += " " + step(xs[y0], yv(v0), xs[y1], yv(v1))
+    # unique per svg: the phone and desktop graphs share a page, and a gradient inside a hidden svg won't paint
+    _HIST_N[0] += 1
+    gid = f"hg{_HIST_N[0]}"
+    xspan = max(1e-6, x_last - x_first)
+    stops = "".join(f'<stop offset="{(xs[y] - x_first) / xspan:.2f}" stop-color="{col(v)}"/>' for y, v, _ in known)
+    out = (f'<defs><linearGradient id="{gid}" x1="{x_first:.1f}" x2="{x_last:.1f}" y1="0" y2="0" gradientUnits="userSpaceOnUse">'
+           f'{stops}</linearGradient></defs>')
+    stroke = f"url(#{gid})" if len(known) > 1 else col(known[0][1])
+    out += f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
     if est is not None:
         ly, lv_ = known[-1][0], known[-1][1]
         x0, x1 = xs[ly], xs[years[-1]]
-        mx = (x0 + x1) / 2
-        col = "#1E7B3A" if est > lv_ else "#A33A2E"
-        out += (f'<path d="M{x0:.1f},{yv(lv_):.1f}H{mx:.1f}V{yv(est):.1f}H{x1:.1f}" fill="none" stroke="{col}" '
-                f'stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="{x1:.1f}" cy="{yv(est):.1f}" r="2.6" fill="{col}"/>'
-                f'<text x="{x1:.1f}" y="{yv(est) - 6:.1f}" font-size="10.5" text-anchor="middle" fill="{col}">{est:.1f}</text>')
+        c = "#1E7B3A" if est > lv_ else "#A33A2E"
+        out += (f'<path d="M{x0:.1f},{yv(lv_):.1f} {step(x0, yv(lv_), x1, yv(est))}" fill="none" stroke="{c}" '
+                f'stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>'
+                f'<circle cx="{x1:.1f}" cy="{yv(est):.1f}" r="3" fill="{c}" stroke="#FFFFFF" stroke-width="1.5"/>'
+                f'<text x="{x1:.1f}" y="{yv(est) - 8:.1f}" font-size="12" font-weight="500" text-anchor="middle" fill="{c}">{est:.1f}</text>')
     for y, v, t in known:
-        out += (f'<circle cx="{xs[y]:.1f}" cy="{yv(v):.1f}" r="2.4" fill="#3F4A40"/>'
-                f'<text x="{xs[y]:.1f}" y="{yv(v) - 6:.1f}" font-size="10.5" text-anchor="middle" fill="#3F4A40">{v:.1f}{t}</text>')
-    out += "".join(f'<text x="{xs[y]:.1f}" y="{h - 3}" font-size="10" text-anchor="middle" fill="#8E978B">’{str(y)[2:]}</text>' for y in years)
-    return f'<svg class="hist-svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Year-end USTA levels">{out}</svg>'
+        out += (f'<circle cx="{xs[y]:.1f}" cy="{yv(v):.1f}" r="4" fill="{col(v)}" stroke="#FFFFFF" stroke-width="1.5"/>'
+                f'<text x="{xs[y]:.1f}" y="{yv(v) - 8:.1f}" font-size="12" font-weight="500" text-anchor="middle" fill="{lab_col(v)}">{v:.1f}{t}</text>')
+    out += "".join(f'<text x="{xs[y]:.1f}" y="{h - 3}" font-size="11" text-anchor="middle" fill="#8E978B">’{str(y)[2:]}</text>' for y in years)
+    return (f'<svg class="hist-svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Inter, sans-serif" '
+            f'style="font-variant-numeric:tabular-nums" role="img" aria-label="Year-end USTA levels">{out}</svg>')
 
 
 def _bump_html(bump: dict | None, level) -> tuple[str, str]:
@@ -237,19 +314,19 @@ def _team_season(st, t) -> str:
     return "spring" if mo <= 5 else "summer" if mo <= 8 else "fall"
 
 
-def _team_labels(st, t, season):
-    """(collapsed label, expanded label, level-only label) for a team row."""
+def _team_labels(st, t, season, g="W", href=None):
+    """(short season label, long season label, level chip html) for a team row (Teams list C2, 2026-12-01)."""
     lv, lg = t["div"], t.get("lg") or ""
     if lg == "Tri-Level":
         nums = re.findall(r"\d\.\d", (st[4] if st else "") or "") or re.findall(r"\d\.\d", t.get("full") or "")
-        lab = f"Tri {nums[0]}–{nums[-1]}" if len(nums) > 1 else f"Tri {lv}"
-        return lab, lab, lab
+        chip = tri_chip(nums[0], nums[-1], nums[len(nums) >> 1], g, href) if len(nums) > 1 else lv_chip(lv, g, href)
+        return "Tri", "Tri", chip
+    chip = lv_chip(lv, g, href)
     if lg == "Weekday":
-        return f"Wkday {lv}", f"Weekday {lv}", f"Wkday {lv}"
+        return "Wkday", "Weekday", chip
     if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+"):
-        return f"{lg} {lv}", f"{lg} {lv}", f"{lg} {lv}"
-    lab = f"{season.title()} {lv}".strip()
-    return lab, lab, lv
+        return lg, lg, chip
+    return season.title(), season.title(), chip
 
 
 def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team, renamed_label=None) -> str:
@@ -267,10 +344,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     usta_tip = RATING_TYPES.get(letter, "") if letter else ""
     rdate = _mdy(info.get("cur_date", info.get("rating_date")) or "")
     bval, bconf = _bump_html(bump, lvl)
-    hist_svg = _history_svg(info, bump, lvl, letter)
+    hist_svg = _history_svg(info, bump, lvl, letter, g)
     _cy = info.get("cur_year")
     _yrs = [t for t in (info.get("years") or []) if t[1] is not None and (not _cy or t[0] <= _cy)]
-    m_hist = _history_svg(dict(info, years=[t for t in _yrs if t[0] >= _yrs[-1][0] - (1 if bval else 2)]), bump, lvl, letter) if _yrs else hist_svg
+    m_hist = _history_svg(dict(info, years=[t for t in _yrs if t[0] >= _yrs[-1][0] - (1 if bval else 2)]), bump, lvl, letter, g) if _yrs else hist_svg
     usta_card = (f'<div class="card pc pc-usta" tabindex="0" title="Year-end USTA levels; EoY Bump is our estimate of the next one">'
                  f'<div class="pc-2"><div><div class="l">USTA</div><div class="v" title="{_e(usta_tip)}">{_e(usta)}</div><div class="s">{_e(rdate) or "&nbsp;"}</div></div>'
                  + (f'<div><div class="l">EoY Bump</div><div class="v">{bval}</div><div class="s">{_e(bconf)}</div></div>' if bval else "")
@@ -335,22 +412,25 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     for k, t in teams.items():
         st = _site_team(t["tid"])
         season = _team_season(st, t)
-        lab_s, lab_l, lab_lv = _team_labels(st, t, season)
+        lab_s, lab_l, chip = _team_labels(st, t, season, g, _league_href(t["tid"], root))
         rec = st[5:7] if st and len(st) > 6 else (SITE.get("crawl_rec") or {}).get(t["tid"] or "")
         try:
             lvn = float(re.sub(r"[^0-9.]", "", t["div"]) or 0)
         except ValueError:
             lvn = 0
-        trows.append({"season": season, "srank": _SEASON_RANK.get(season, -1), "lv": lvn, "s": lab_s, "l": lab_l, "lvl": lab_lv,
+        trows.append({"season": season, "srank": _SEASON_RANK.get(season, -1), "lv": lvn, "s": lab_s, "l": lab_l, "chip": chip,
                       "nm": abbrev_team(t["name"]), "th": _team_href(t["tid"], root), "lh": _league_href(t["tid"], root), "rec": rec})
     trows.sort(key=lambda x: (-x["srank"], -x["lv"], x["nm"]))
 
-    def _trow(x, lab, cls=""):
-        c = f' class="{cls}"' if cls else ""
-        lab_h = f'<a href="{x["lh"]}">{_e(lab)}</a>' if x["lh"] else _e(lab)
+    def _hr(cells, href, cls=""):
+        # one row of a list card: subgrid wrapper so the whole line can take a hover wash and a click target
+        c = " ".join(x for x in ("hr", cls) if x)
+        return f'<div class="{c}"' + (f' data-href="{_e(href)}"' if href else "") + f'>{cells}</div>'
+
+    def _trow(x, lab):
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
-        return (f'<span class="tl{(" " + cls) if cls else ""}">{lab_h}</span><span{c}>{nm_h}</span>'
-                f'<span class="tr{(" " + cls) if cls else ""}">{_wl(x["rec"]) if x["rec"] else ""}</span>')
+        return _hr(f'<span class="tl">{_e(lab)}</span><span class="tc">{x["chip"]}</span>'
+                   f'<span>{nm_h}</span><span class="tr">{_wl(x["rec"]) if x["rec"] else ""}</span>', x["th"])
     team_rows = "".join(_trow(x, x["l"]) for x in trows)
     teams_card = (f'<div class="card pc-list"><div class="ct">Teams</div><div class="tg">{team_rows}</div></div>') if team_rows else ""
     # ---- partners card (latest year)
@@ -368,15 +448,19 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             e["id"] = (r.get("partner_ids") or [None])[0]
     prow = ""
     for key, e in sorted(pr.items(), key=lambda kv: (kv[0] == ("~S",), -(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], -round(kv[1]["d"], 2), kv[1]["n"])):
+        href = None
         if key == ("~S",):
             label = '<span class="pn"><em>Singles</em></span>'
         else:
             href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
             pi = SITE["people"].get(e["id"] or "") or {}
-            meta = " · ".join(x for x in (pi.get("usta") or "", f'{pi["shiq"]:.2f}' if pi.get("shiq") is not None else "") if x)
+            pu, psq = pi.get("usta") or "", (f'{pi["shiq"]:.2f}' if pi.get("shiq") is not None else "")
+            ink = rating_ink(pu, g)
+            meta = ((f'<span class="ru" style="color:{ink}">{_e(pu)}</span>' if ink else _e(pu)) if pu else "") + (
+                f'{" · " if pu else ""}{psq}' if psq else "")
             label = (f'<span class="pn">' + (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"]))
-                     + (f' <span class="rt">{_e(meta)}</span>' if meta else "") + '</span>')
-        prow += f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span>{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>'
+                     + (f' <span class="rt">{meta}</span>' if meta else "") + '</span>')
+        prow += _hr(f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span class="pd">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>', href)
     partners_card = f'<div class="card pc-list"><div class="ct">Partners</div><div class="pg">{prow}</div></div>' if prow else ""
     # ---- phone header (one summary card + one Teams/Partners card; desktop cards hidden on phone)
     wtn_sd = ""
@@ -403,13 +487,11 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     m_trows = ""
     for i, x in enumerate(trows):
         hid = "xt" if i >= TOPN else ""
-        short = x["lvl"] if all_cur else x["s"]
+        short = "" if all_cur else x["s"]  # the heading already says "Fall teams"
         lab_h = f'<span class="lc">{_e(short)}</span><span class="le">{_e(x["l"])}</span>'
-        lab_h = f'<a href="{x["lh"]}">{lab_h}</a>' if x["lh"] else lab_h
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
-        c = f' class="{hid}"' if hid else ""
-        m_trows += (f'<span class="tl{(" " + hid) if hid else ""}">{lab_h}</span><span{c}>{nm_h}</span>'
-                    f'<span class="tr{(" " + hid) if hid else ""}">{_wl(x["rec"]) if x["rec"] else ""}</span>')
+        m_trows += _hr(f'<span class="tl">{lab_h}</span><span class="tc">{x["chip"]}</span><span>{nm_h}</span>'
+                       f'<span class="tr">{_wl(x["rec"]) if x["rec"] else ""}</span>', x["th"], hid)
     n_t = len(trows)
 
     def _tog(kind, n):
@@ -427,10 +509,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         parts = e["n"].split()
         sn = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else e["n"]
         lab = f'<span class="fn">{_e(e["n"])}</span><span class="sn">{_e(sn)}</span>'
-        nm = (f'<a href="{_e(href)}">{lab}</a>' if href else lab) + (f' <span class="rt">{_e(pu)}</span>' if pu else "")
-        hid = " xp" if n_p > TOPN else ""
-        m_prow += (f'<span class="pn{hid}">{nm}</span><span class="pr{hid}">{e["w"]}–{e["l"]}</span>'
-                   f'<span class="pd{hid}">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>')
+        ink = rating_ink(pu, g)
+        nm = (f'<a href="{_e(href)}">{lab}</a>' if href else lab) + (
+            f' <span class="rt"{f" style=\"color:{ink}\"" if ink else ""}>{_e(pu)}</span>' if pu else "")
+        hid = "xp" if n_p > TOPN else ""
+        m_prow += _hr(f'<span class="pn">{nm}</span><span class="pr">{e["w"]}–{e["l"]}</span>'
+                      f'<span class="pd">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>', href, hid)
     p_title = f'<span class="hd">Partners{_tog("p", n_p)}</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>{_TRI}</span>'
     m_parts = f'<div class="mpl">{p_title}{m_prow}</div>' if m_prow else ""
     m_tp = (f'<div class="card mtp{"" if (m_teams and m_parts) else " one"}">{m_teams}'
@@ -475,8 +559,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         opt_h = f'<a class="tm" href="{oth}">{_e(opt)}</a>' if oth else f'<span class="tm">{_e(opt)}</span>'
         score = '<em class="mut">default</em>' if wko else _score(r.get("score") or "", r["won"])
         mid = r.get("mid") or ""
-        mt = _site_team(r.get("my_tid"))
-        mhref = f'{root}match.html?st={mt[0]}&y={mt[1]}&s={mt[2]}&m={_e(mid)}' if mt and mid else None
+        mt = _site_team(r.get("my_tid")) or (SITE.get("matches") or {}).get(mid)  # playoff rows: by the match itself
+        mhref = f'{root}match.html?st={mt[0]}&y={mt[1]}&s={mt[2]}&m={_e(mid)}' if mt and mid and mid in (SITE.get("matches") or {mid: 1}) else None
         if mhref:
             score = f'<a class="scl" href="{mhref}" title="Match page">{score}</a>'
         pids = "|".join(x for x in (r.get("partner_ids") or []) if x) or ("S" if not r.get("partners") else "|".join(r.get("partners") or []))
@@ -485,7 +569,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         body.append(
             f'<tr data-y="{_year(r["date"])}" data-lv="{_e(r["div"])}" data-lg="{_e(lg + (" " + r["league_sub"] if r.get("league_sub") else ""))}" '
             f'data-ln="{_e(ls)}" data-pt="{_e(pids)}" data-w="{"" if wko or r.get("dq") else (1 if r["won"] else 0)}"'
-            + (f' class="{cls}"' if cls else "") + '>'
+            + (f' class="{cls}"' if cls else "") + (f' data-href="{mhref}"' if mhref else "") + '>'
             f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], g)}</td><td class="c-lg">{lgh}</td>'
             f'<td class="c-line"><span class="ln ln-{_e(ls)}">{_e(ls)}</span></td>'
             f'<td class="c-dl">{dlt}</td><td class="c-sq">{after}</td>'
