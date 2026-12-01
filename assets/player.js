@@ -140,3 +140,29 @@
     st.replaceWith(tmp.firstChild);
   }
 })();
+
+// Phone Teams | Partners card: "All N" / "Show less" toggles (expanding reflows to one column),
+// and partner names drop to initial + last name, then the rating, only when the card would overflow.
+(function () {
+  var card = document.querySelector('.mtp');
+  if (!card) return;
+  function fit() {
+    card.classList.remove('short', 'nort');
+    if (!card.offsetParent) return;
+    var over = function () { return card.scrollWidth > card.clientWidth + 1; };
+    if (over()) card.classList.add('short');
+    if (over()) card.classList.add('nort');
+  }
+  card.addEventListener('click', function (e) {
+    var b = e.target.closest('.seeall');
+    if (!b) return;
+    var cls = b.dataset.x === 't' ? 'allt' : 'allp', on = !card.classList.contains(cls);
+    card.classList.toggle(cls, on);
+    b.textContent = on ? 'Show less' : b.dataset.n;
+    fit();
+  });
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  fit();
+})();

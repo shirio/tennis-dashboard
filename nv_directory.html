@@ -4,7 +4,7 @@
 <title>Players · Tennis Menace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=f73d2691e8">
+<link rel="stylesheet" href="assets/site.css?v=9559ed37e0">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -48,6 +48,7 @@
 #tbl th .grp { position: absolute; bottom: 23px;  /* just above the Singles / Doubles titles, however tall the row */ left: 10px; box-sizing: border-box; margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; cursor: default; }
 .tipw { position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: help; outline: none; }
 .tq { text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* tooltip opens leftward: the table's scroll box clips anything past its right edge */
 .tipb { display: none; position: absolute; top: calc(100% + 6px); right: -8px; width: 220px; padding: 8px 10px; border-radius: 10px; background: #FFFFFF;
   box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 12px; line-height: 1.4; color: #3F4A40; text-align: left; white-space: normal; z-index: 20; }
 .tipw:hover .tipb, .tipw:focus .tipb { display: block; }  /* one WTN label over Singles + Doubles, sized by wtnHead() */
