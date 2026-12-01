@@ -52,7 +52,7 @@ def _mdy(d: str) -> str:
     return f"{m}/{dd}/{y % 100:02d}" if y else (d or "")
 
 
-def lv_chip(level: str, gender: str = "W") -> str:
+def lv_chip(level: str, gender: str = "W", href: str | None = None) -> str:
     try:
         x = float(level)
     except (TypeError, ValueError):
@@ -63,7 +63,45 @@ def lv_chip(level: str, gender: str = "W") -> str:
     else:
         i = round((min(5, max(2.5, x)) - 2.5) * 2)
     a, b = GBG[g][i]
-    return f'<span class="lv" style="background:linear-gradient(135deg,{a} 0%,{b} 100%);color:{GFG[g][i]}">{_e(level)}</span>'
+    tag = f'a href="{_e(href)}"' if href else "span"
+    return (f'<{tag} class="lv" style="background:linear-gradient(135deg,{a} 0%,{b} 100%);color:{GFG[g][i]}">{_e(level)}'
+            f'</{"a" if href else "span"}>')
+
+
+def _lv_ix(x: float) -> int:
+    return round((min(5, max(2.5, x)) - 2.5) * 2)
+
+
+def _mix(hex_, to, t):
+    a = [int(hex_[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(to[i:i + 2], 16) for i in (1, 3, 5)] if to else [255, 255, 255]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
+def rating_ink(usta: str, gender: str = "W") -> str:
+    """Partner rating text color: the level's chip color, 18% deeper (Shirin's pick B, 2026-12-01)."""
+    try:
+        x = float((usta or "")[:3])
+    except ValueError:
+        return ""
+    g = "M" if gender == "M" else "W"
+    return _mix(GBG[g][_lv_ix(x)][1], "#0E1A2E" if g == "M" else "#2A0E1E", .18)
+
+
+def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: str | None = None) -> str:
+    """Tri-Level flight pill, C2: the range on a soft blend of the levels' colors (same as the Leagues list)."""
+    g = "M" if gender == "M" else "W"
+    G = GBG[g]
+    try:
+        a, c = float(lo), float(hi)
+        b = float(mid) if mid else (a + c) / 2
+    except ValueError:
+        return lv_chip(f"{lo}–{hi}", gender)
+    bg = (f"linear-gradient(90deg,{_mix(G[_lv_ix(a)][1], None, .65)} 0%,{_mix(G[_lv_ix(b)][1], None, .45)} 50%,"
+          f"{_mix(G[_lv_ix(c)][1], None, .42)} 100%)")
+    tag = f'a href="{_e(href)}"' if href else "span"
+    return (f'<{tag} class="lv lvt" style="background:{bg};color:{"#14284A" if g == "M" else "#4A1232"}" '
+            f'title="Tri-Level {_e(lo)}–{_e(hi)}">{_e(lo)}–{_e(hi)}</{"a" if href else "span"}>')
 
 
 def _line_short(line: str) -> str:
@@ -236,19 +274,19 @@ def _team_season(st, t) -> str:
     return "spring" if mo <= 5 else "summer" if mo <= 8 else "fall"
 
 
-def _team_labels(st, t, season):
-    """(collapsed label, expanded label, level-only label) for a team row."""
+def _team_labels(st, t, season, g="W", href=None):
+    """(short season label, long season label, level chip html) for a team row (Teams list C2, 2026-12-01)."""
     lv, lg = t["div"], t.get("lg") or ""
     if lg == "Tri-Level":
         nums = re.findall(r"\d\.\d", (st[4] if st else "") or "") or re.findall(r"\d\.\d", t.get("full") or "")
-        lab = f"Tri {nums[0]}–{nums[-1]}" if len(nums) > 1 else f"Tri {lv}"
-        return lab, lab, lab
+        chip = tri_chip(nums[0], nums[-1], nums[len(nums) >> 1], g, href) if len(nums) > 1 else lv_chip(lv, g, href)
+        return "Tri", "Tri", chip
+    chip = lv_chip(lv, g, href)
     if lg == "Weekday":
-        return f"Wkday {lv}", f"Weekday {lv}", f"Wkday {lv}"
+        return "Wkday", "Weekday", chip
     if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+"):
-        return f"{lg} {lv}", f"{lg} {lv}", f"{lg} {lv}"
-    lab = f"{season.title()} {lv}".strip()
-    return lab, lab, lv
+        return lg, lg, chip
+    return season.title(), season.title(), chip
 
 
 def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team, renamed_label=None) -> str:
@@ -334,22 +372,21 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     for k, t in teams.items():
         st = _site_team(t["tid"])
         season = _team_season(st, t)
-        lab_s, lab_l, lab_lv = _team_labels(st, t, season)
+        lab_s, lab_l, chip = _team_labels(st, t, season, g, _league_href(t["tid"], root))
         rec = st[5:7] if st and len(st) > 6 else (SITE.get("crawl_rec") or {}).get(t["tid"] or "")
         try:
             lvn = float(re.sub(r"[^0-9.]", "", t["div"]) or 0)
         except ValueError:
             lvn = 0
-        trows.append({"season": season, "srank": _SEASON_RANK.get(season, -1), "lv": lvn, "s": lab_s, "l": lab_l, "lvl": lab_lv,
+        trows.append({"season": season, "srank": _SEASON_RANK.get(season, -1), "lv": lvn, "s": lab_s, "l": lab_l, "chip": chip,
                       "nm": abbrev_team(t["name"]), "th": _team_href(t["tid"], root), "lh": _league_href(t["tid"], root), "rec": rec})
     trows.sort(key=lambda x: (-x["srank"], -x["lv"], x["nm"]))
 
     def _trow(x, lab, cls=""):
         c = f' class="{cls}"' if cls else ""
-        lab_h = f'<a href="{x["lh"]}">{_e(lab)}</a>' if x["lh"] else _e(lab)
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
-        return (f'<span class="tl{(" " + cls) if cls else ""}">{lab_h}</span><span{c}>{nm_h}</span>'
-                f'<span class="tr{(" " + cls) if cls else ""}">{_wl(x["rec"]) if x["rec"] else ""}</span>')
+        return (f'<span class="tl{(" " + cls) if cls else ""}">{_e(lab)}</span><span class="tc{(" " + cls) if cls else ""}">{x["chip"]}</span>'
+                f'<span{c}>{nm_h}</span><span class="tr{(" " + cls) if cls else ""}">{_wl(x["rec"]) if x["rec"] else ""}</span>')
     team_rows = "".join(_trow(x, x["l"]) for x in trows)
     teams_card = (f'<div class="card pc-list"><div class="ct">Teams</div><div class="tg">{team_rows}</div></div>') if team_rows else ""
     # ---- partners card (latest year)
@@ -372,9 +409,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         else:
             href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
             pi = SITE["people"].get(e["id"] or "") or {}
-            meta = " · ".join(x for x in (pi.get("usta") or "", f'{pi["shiq"]:.2f}' if pi.get("shiq") is not None else "") if x)
+            pu, psq = pi.get("usta") or "", (f'{pi["shiq"]:.2f}' if pi.get("shiq") is not None else "")
+            ink = rating_ink(pu, g)
+            meta = ((f'<span class="ru" style="color:{ink}">{_e(pu)}</span>' if ink else _e(pu)) if pu else "") + (
+                f'{" · " if pu else ""}{psq}' if psq else "")
             label = (f'<span class="pn">' + (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"]))
-                     + (f' <span class="rt">{_e(meta)}</span>' if meta else "") + '</span>')
+                     + (f' <span class="rt">{meta}</span>' if meta else "") + '</span>')
         prow += f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span>{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>'
     partners_card = f'<div class="card pc-list"><div class="ct">Partners</div><div class="pg">{prow}</div></div>' if prow else ""
     # ---- phone header (one summary card + one Teams/Partners card; desktop cards hidden on phone)
@@ -402,12 +442,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     m_trows = ""
     for i, x in enumerate(trows):
         hid = "xt" if i >= TOPN else ""
-        short = x["lvl"] if all_cur else x["s"]
+        short = "" if all_cur else x["s"]  # the heading already says "Fall teams"
         lab_h = f'<span class="lc">{_e(short)}</span><span class="le">{_e(x["l"])}</span>'
-        lab_h = f'<a href="{x["lh"]}">{lab_h}</a>' if x["lh"] else lab_h
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
         c = f' class="{hid}"' if hid else ""
-        m_trows += (f'<span class="tl{(" " + hid) if hid else ""}">{lab_h}</span><span{c}>{nm_h}</span>'
+        m_trows += (f'<span class="tl{(" " + hid) if hid else ""}">{lab_h}</span><span class="tc{(" " + hid) if hid else ""}">{x["chip"]}</span>'
+                    f'<span{c}>{nm_h}</span>'
                     f'<span class="tr{(" " + hid) if hid else ""}">{_wl(x["rec"]) if x["rec"] else ""}</span>')
     n_t = len(trows)
 
@@ -426,7 +466,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         parts = e["n"].split()
         sn = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else e["n"]
         lab = f'<span class="fn">{_e(e["n"])}</span><span class="sn">{_e(sn)}</span>'
-        nm = (f'<a href="{_e(href)}">{lab}</a>' if href else lab) + (f' <span class="rt">{_e(pu)}</span>' if pu else "")
+        ink = rating_ink(pu, g)
+        nm = (f'<a href="{_e(href)}">{lab}</a>' if href else lab) + (
+            f' <span class="rt"{f" style=\"color:{ink}\"" if ink else ""}>{_e(pu)}</span>' if pu else "")
         hid = " xp" if n_p > TOPN else ""
         m_prow += (f'<span class="pn{hid}">{nm}</span><span class="pr{hid}">{e["w"]}–{e["l"]}</span>'
                    f'<span class="pd{hid}">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>')

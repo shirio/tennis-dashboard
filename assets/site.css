@@ -303,8 +303,11 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .info:hover { color: var(--accent); }
 .pc-list { display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; }
 .pc-list .ct { font-size: 14px; font-weight: 400; color: var(--muted); }
-.tg { display: grid; grid-template-columns: max-content max-content max-content; column-gap: 10px; row-gap: 4px; align-items: baseline; font-size: 14px; }
-.tg .tl, .tg .tl a { text-align: right; color: #8E978B; }
+.tg { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 8px; row-gap: 4px; align-items: baseline; font-size: 14px; }
+.tg .tl { text-align: right; color: #8E978B; }
+.lv.lvt { padding: 1px 6px; font-weight: 500; }  /* Tri-Level range pill (C2) */
+.tg .tc, .mtg .tc { display: flex; }  /* level chip (Teams C2) */
+.tg .tc a.lv:hover, .mtg .tc a.lv:hover { filter: brightness(1.06); }
 .tg .tr { text-align: right; }
 .tg a { color: var(--ink); }
 .tg .rt2 { color: var(--label); }
@@ -407,8 +410,8 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .mdiv { background: #ECE7DB; width: 1px; }
   .mtp.allt .mdiv, .mtp.allp .mdiv { width: auto; height: 1px; }
   .mtp .hd { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
-  .mtg { display: grid; grid-template-columns: max-content max-content max-content; column-gap: 6px; row-gap: 4px; align-content: start; align-items: baseline; }
-  .mtg .tl, .mtg .tl a { text-align: right; color: #8E978B; }
+  .mtg { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 6px; row-gap: 4px; align-content: start; align-items: baseline; }
+  .mtg .tl { text-align: right; color: #8E978B; }
   .mtg .tr { text-align: right; }
   .mtg a { color: var(--ink); }
   .mtg .le, .mtp.allt .mtg .lc { display: none; }
