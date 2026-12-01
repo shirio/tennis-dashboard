@@ -737,11 +737,68 @@
   TM.wireSearch = wireSearch;
 
   // =====================================================================
+  // pinned filter row + table titles (Shirin, 2026-12-01)
+  // The filter row (.pinrow) pins under the top bar, and a table's titles (table.pinhead)
+  // pin under it. Plain CSS sticky; offsets are measured only on load and resize. A table
+  // wider than its box keeps its sideways scroll, and its titles follow the page in JS.
+  // =====================================================================
+  var pinIO = [];
+  function fitPins() {
+    var bar = document.querySelector('.tm-hdr'), barH = bar ? bar.offsetHeight : 0;
+    var row = document.querySelector('.pinrow'), stack = barH;
+    var tables = document.querySelectorAll('table.pinhead');
+    if (!tables.length) return;
+    pinIO.forEach(function (o) { o.disconnect(); }); pinIO = [];
+    if (row) {
+      row.classList.add('pinned'); row.style.top = barH + 'px';
+      var th0 = tables[0].tHead ? tables[0].tHead.offsetHeight : 0;
+      // phones: the pinned stack stays within about a quarter of the screen
+      if (barH + row.offsetHeight + th0 > window.innerHeight * 0.25 && window.innerWidth < 761) row.classList.remove('pinned');
+      else stack = barH + row.offsetHeight;
+    }
+    tables.forEach(function (t) {
+      var w = t.parentNode;
+      w.classList.remove('pin-ok');
+      var fits = t.offsetWidth <= w.clientWidth + 1;
+      w.classList.toggle('pin-ok', fits);
+      t.classList.toggle('pin-js', !fits);
+      t.style.setProperty('--pin-top', stack + 'px');
+      t._pinTop = stack;
+      if (!fits) return;
+      t.tHead.querySelectorAll('th').forEach(function (c) { c.style.transform = ''; });
+      var s = w.previousElementSibling;
+      if (!s || !s.classList.contains('pin-s')) { s = document.createElement('div'); s.className = 'pin-s'; w.parentNode.insertBefore(s, w); }
+      if (!('IntersectionObserver' in window)) return;
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { t.classList.toggle('stuck', !e.isIntersecting && e.boundingClientRect.top < stack); });
+      }, { rootMargin: (-stack) + 'px 0px 0px 0px', threshold: 0 });
+      io.observe(s); pinIO.push(io);
+    });
+    pinJS();
+  }
+  // fallback for tables that scroll sideways: CSS sticky can't follow the page from inside
+  // a scroll box, so the titles slide down as the page scrolls
+  function pinJS() {
+    document.querySelectorAll('table.pinhead.pin-js').forEach(function (t) {
+      var th = t.tHead; if (!th) return;
+      var r = t.getBoundingClientRect(), h = th.offsetHeight;
+      var off = Math.max(0, Math.min(t._pinTop - r.top, r.height - h * 2));
+      t.classList.toggle('stuck', off > 0);
+      th.querySelectorAll('th').forEach(function (c) { c.style.transform = off ? 'translateY(' + off + 'px)' : ''; });
+    });
+  }
+  window.addEventListener('scroll', pinJS, { passive: true });
+  window.addEventListener('resize', function () { clearTimeout(fitPins._t); fitPins._t = setTimeout(fitPins, 80); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitPins(); });
+  TM.fitPins = fitPins;
+
+  // =====================================================================
   // boot
   // =====================================================================
   function boot() {
     try { if (Q.get('st')) localStorage.setItem('tmState', ST); } catch (e) {}
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
+    fitPins();
     var page = document.body.getAttribute('data-page');
     if (!page || page === 'player' || page === 'static') return;
     if (page === 'home' || page === 'leagues') {

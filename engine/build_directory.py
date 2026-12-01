@@ -326,7 +326,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     band = [k for k in ckeys if sec.get(k) in ("h", "b")]
     band_css = (", ".join(f"#tbl td.c-{k}" for k in band) + " { background: var(--band); }\n"
                 + ", ".join(f"#tbl thead tr.ch th.c-{k}" for k in band)
-                + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }")
+                + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }\n"
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band) + ", #tbl.stuck thead tr.gh th.band"
+                + " { background: linear-gradient(var(--band), var(--band)), rgba(255,253,248,.92) !important; }")
     heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
@@ -405,18 +407,18 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl {{ border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.35; }}
 #tbl th, #tbl td {{ padding: 0 10px; text-align: left; white-space: nowrap; }}
 #tbl td {{ height: 30px; vertical-align: middle; }}
-#tbl th {{ font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 6px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
-  position: sticky; top: 0; background: #FFFFFF; z-index: 3; }}
+#tbl th {{ font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 16px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
+  background: #FFFFFF; }}
 #tbl th:hover {{ color: var(--ink); }}
 .tq {{ text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }}
 #tbl {{ --band: rgba(120,110,80,.045); }}
 #tbl th.gap, #tbl td.gap {{ width: 14px; min-width: 14px; padding: 0; cursor: default; }}
 #tbl thead tr.gh th {{ font-size: 12px; color: #9A9F95; text-align: center; padding: 4px 0 0; height: 16px; cursor: default; vertical-align: bottom; }}
 #tbl thead tr.gh th.band {{ background: linear-gradient(var(--band), var(--band)), #FFFFFF; border-radius: 8px 8px 0 0; }}
-#tbl thead tr.ch th {{ top: var(--gh, 0px); }}
+#tbl thead tr.ch th {{ top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }}
+#tbl.pin-js thead tr th {{ top: auto; }}
 .colmenu .mh {{ font-size: 12px; color: #9A9F95; padding: 6px 8px 2px; }}
 {band_css}
-#tbl.stuck thead th {{ box-shadow: 0 1px 0 #E4DFD2; }}
 #tbl td.c-n a {{ color: var(--ink); }}
 #tbl td.c-n a:hover {{ color: var(--accent); }}
 #tbl td.c-n span.nolink {{ color: var(--muted); }}
@@ -468,7 +470,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 </style></head><body data-page="static">{header_html("", "players")}<main class="dir">
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
 {note}
-<div class="controls">
+<div class="controls pinrow">
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="" hidden>Gender</option><option value="A">All</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
@@ -477,7 +479,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   <div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
-<div class="tbl-wrap"><table id="tbl">
+<div class="tbl-wrap"><table id="tbl" class="pinhead">
 <thead><tr class="gh" id="gh"></tr><tr class="ch">{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
@@ -813,6 +815,7 @@ function fitWidths() {{
   var fit = Math.floor(nw - pad);
   if (fit !== NFIT) {{ NFIT = fit; render(); }}
   centerCarets();
+  if (window.TM && TM.fitPins) TM.fitPins();
 }}
 // Name widths, measured in the table's own font
 var NCTX = null, NFIT = 1e9, NCAP = null;
@@ -898,7 +901,7 @@ function saveView() {{
 // Sticky column titles: the table sits in a sideways-scroll box, which stops CSS sticky
 // from following the page, so slide the header cells down as the page scrolls.
 (function() {{
-  var t = document.querySelector('table#tbl, table.hist'); if (!t) return;
+  var t = document.querySelector('table.hist'); if (!t) return;
   function stick() {{
     var th = t.tHead; if (!th) return;
     // Titles stick just under the sticky site top bar (its height changes on phone).
