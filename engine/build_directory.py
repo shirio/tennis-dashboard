@@ -52,6 +52,7 @@ PLAYER_DIR = Path("players") / "nv"
 ALL_STATES = os.environ.get("ALL_STATES") == "1"
 YEAR_FROM = 2026
 YEAR_TO = 2027
+CRAWL_FIRST_YEAR = 2024  # oldest season in data/crawl/
 DIR_YEARS = (2022, 2023, 2024, 2025, 2026, 2027)  # directory columns, oldest first
 
 
@@ -1373,6 +1374,25 @@ def _mdy_key(s):
         return None
 
 
+def _crawl_team_records(year: int) -> dict[str, tuple[int, int]]:
+    """{crawl team id: (wins, losses)} from the year's crawled team matches, for
+    teams the site has no standings for (e.g. a team missing from a league's
+    standings page). A team match goes to the side that won more lines."""
+    from engine.crawl_events import load_crawl
+    rec: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for m in ((load_crawl(year) or {}).get("matches") or {}).values():
+        teams = m.get("teams") or []
+        if m.get("kind") == "champ" or len(teams) != 2:
+            continue
+        won = [sum(1 for ln in m.get("lines") or [] if ln.get("winner") == side) for side in ("home", "away")]
+        if won[0] == won[1]:
+            continue
+        w = 0 if won[0] > won[1] else 1
+        rec[teams[w]][0] += 1
+        rec[teams[1 - w]][1] += 1
+    return {k: (v[0], v[1]) for k, v in rec.items()}
+
+
 def _usta_rows(year: int) -> list[dict]:
     rows = _load(DATA_DIR / f"ntrp_{STATE.lower()}_{year}.json", [])
     for r in rows:
@@ -1602,6 +1622,22 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     if _CRAWL:
         c_tl = load_timelines(players, _CRAWL)
         c_hist = crawl_histories(_CRAWL, c_tl, load_line_timelines(players, _CRAWL))
+        # Earlier seasons' crawls add those years' matches to the same people
+        # (TennisLink person ids are stable across years), so a page shows
+        # every crawled season and the Year filter appears (Shirin, 2026-11-30).
+        for y in range(YEAR_FROM - 1, CRAWL_FIRST_YEAR - 1, -1):
+            old_c = load_crawl(y)
+            if not old_c:
+                continue
+            o_tl = load_timelines(players, old_c)
+            o_hist = crawl_histories(old_c, o_tl, load_line_timelines(players, old_c))
+            for cpid, rows in o_hist.items():
+                if cpid not in c_hist:
+                    continue
+                seen = {(r["mid"], r["line"]) for r in c_hist[cpid]}
+                c_hist[cpid] = [r for r in rows if (r["mid"], r["line"]) not in seen] + c_hist[cpid]
+                if cpid in o_tl:
+                    c_tl[cpid] = {**o_tl[cpid], **(c_tl.get(cpid) or {})}
         for cpid, p in person_player_keys(players, _CRAWL).items():
             if p.get("state") == STATE and p.get("id") and cpid in c_hist:
                 # same-name people can map to one core player: keep the busiest
@@ -1796,7 +1832,10 @@ def build_directory() -> dict:
                             cur_date=r27.get("rating_date"))
             else:
                 info["cur_year"] = YEAR_FROM if not placeholder else None
-            info["bump"] = bump
+            # Once the next year-end list is out, the call it predicted is settled:
+            # don't show it as a prediction on top of the new level.
+            info["bump"] = None if r27.get("level") is not None else bump
+            info["bump_settled"] = r27.get("level") is not None
             info_by_id[page_id] = info
         by_year = {YEAR_FROM: r, YEAR_TO: r27}
         th = tr_hist.get(_nkey(r["name"])) or {}
@@ -1878,11 +1917,12 @@ def build_directory() -> dict:
     from engine import player_page, build_site
     player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq)
     player_page.SITE["teams"] = build_site.TEAM_LINKS
+    player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)
 
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     for pid, v in pages.items():
         info = info_by_id.get(pid) or v.get("info") or {"state": STATE, "gender": "F"}
-        if not info.get("bump") and page_cpid.get(pid) in crawl_bumps:
+        if not info.get("bump") and not info.get("bump_settled") and page_cpid.get(pid) in crawl_bumps:
             info = dict(info, bump=crawl_bumps[page_cpid[pid]])
         info = dict(info, cpid=page_cpid.get(pid))
         hist = _with_shiq(v["p"], v["hist"], v["pit"])
