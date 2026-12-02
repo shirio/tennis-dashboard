@@ -398,7 +398,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl td.c-n span.nolink {{ color: var(--muted); }}
 #tbl tbody tr td {{ transition: background .1s; }}
 #tbl tbody tr:hover td {{ background: #F3EFE4; }}
-#tb tr.go {{ cursor: pointer; }}  /* the whole row opens the player's page */
+#tb tr.rowlink {{ cursor: pointer; }}  /* the whole row opens the player's page */
 /* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
 {ends_css}
 th .hl {{ position: relative; }}
@@ -610,7 +610,7 @@ function render() {{
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
-  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) {{ x.closest('tr').classList.add('go'); }});
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) {{ x.closest('tr').classList.add('rowlink'); }});
   document.getElementById('count').textContent = view.length === ROWS.length
     ? ROWS.length.toLocaleString() + ' in Nevada'
     : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' in Nevada';
