@@ -568,8 +568,20 @@
       if (!row) return '';
       var local = C.stage === 'Districts';
       var main = champSide(D, C, k, local, true);
-      var club = !local && row.club ? '<span class="tl-club">' + esc(row.club) + '</span>' : '';
-      return '<span class="tl"><span class="tl-main">' + main + '</span>' + club + '</span>';
+      return '<span class="tl"><span class="tl-main">' + main + '</span></span>';
+    }
+    // second headline row (Shirin, 2026-12-02): under each team its captain (initial + last name), or at
+    // Sectionals/Nationals the club under the state team; the date sits at the far right of the same row
+    function subOf(k, tid) {
+      if (C) {
+        var row = C.teams[k];
+        if (!row) return '';
+        if (C.stage !== 'Districts') return row.club ? esc(row.club) : '';
+        var tt = row.t && D.teams[row.t];
+        return tt && tt.cap ? esc(tt.cap) : '';
+      }
+      var t = tid && D.teams[tid];
+      return t && t.cap && t.n.indexOf('\u00b7') < 0 ? esc(t.cap) : '';
     }
     var hl = C ? headSide(m.hk) : '<span class="tl">' + (m.h ? '<a href="' + esc(teamUrl(D.year, D.season, m.h)) + '">' + hn + '</a>' : hn) + '</span>';
     var al = C ? headSide(m.ak) : '<span class="tl">' + (m.a ? '<a href="' + esc(teamUrl(D.year, D.season, m.a)) + '">' + an + '</a>' : an) + '</span>';
@@ -582,6 +594,8 @@
     var SEP = ' <span class="crumb">·</span> ';
     var trail = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '')
       : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' + SEP : '') + esc(mdy(m.d)) + ' at ' + esc(sideName(D, m, 'h'));
+    var dateH = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '') : esc(mdy(m.d));
+    var subH = C ? subOf(m.hk) : subOf(null, m.h), subA = C ? subOf(m.ak) : subOf(null, m.a);
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
@@ -601,9 +615,25 @@
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
     main().innerHTML = '<section class="sec col" style="gap:16px">' + (L ? leagueChips(D, IX, L, '') : '') +
-      '<div class="mt-title"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div></section>' +
-      '<section class="sec last">' + '<div class="mt-trail">' + trail + '</div>' + (lines ? '<div class="card mt-lines">' + lines + '</div><div class="foot">Ratings shown are sh<span class="iq">I</span>Q before each match.</div>' : '<p class="mut">Not played yet.</p>') + '</section>';
+      '<div class="mt-title"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb +
+      '<span class="ms ms-l">' + (homeLeft ? subH : subA) + '</span><span class="ms ms-r">' + (homeLeft ? subA : subH) + '</span><span class="mdate">' + dateH + '</span></div></section>' +
+      '<section class="sec last">' + (lines ? '<div class="card mt-lines">' + lines + '</div><div class="foot">Ratings shown are sh<span class="iq">I</span>Q before each match.</div>' : '<p class="mut">Not played yet.</p>') + '</section>';
+    fitDate();
   }
+  // phones: the date drops to its own right-aligned line when it doesn't fit beside the second team's line
+  function fitDate() {
+    var t = document.querySelector('.mt-title'), d = t && t.querySelector('.mdate'), r = t && t.querySelector('.ms-r');
+    if (!d || !r) return;
+    t.classList.remove('dlow');
+    // the date's right edge lines up with the match card's right edge, not the window's
+    var card = document.querySelector('.mt-lines');
+    t.style.maxWidth = '';
+    var R = t.children[2], need = R ? Math.ceil(R.getBoundingClientRect().right - t.getBoundingClientRect().left + 24 + d.offsetWidth) : 0;
+    if (card) t.style.maxWidth = Math.max(card.offsetWidth, need) + 'px';  // never squeezes the team names
+    var rr = r.firstChild ? (function () { var g = document.createRange(); g.selectNodeContents(r); return g.getBoundingClientRect(); })() : r.getBoundingClientRect();
+    if (d.getBoundingClientRect().left < rr.right + 10 || d.getBoundingClientRect().right > t.getBoundingClientRect().right + 1) t.classList.add('dlow');
+  }
+  window.addEventListener('resize', function () { clearTimeout(fitDate._t); fitDate._t = setTimeout(fitDate, 60); });
 
   // =====================================================================
   // Seasons block (home + Leagues page)

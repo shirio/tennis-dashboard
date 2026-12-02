@@ -763,3 +763,33 @@ table.pinhead:not(.stuck) th::before { display: none !important; }
 .mcard:has(> .scroll-x:first-child > table.pm), .mcard:has(> .pin-s:first-child + .scroll-x > table.pm) { padding-top: 10px; }
 .mcard > .pin-s:first-child { margin-bottom: -12px; }  /* the sentinel adds no gap above the table */
 table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
+/* phone Matches columns have fixed widths, the same on every player's page (Shirin, 2026-12-02): Date and Score
+   narrow, Partner and Opponents split the rest evenly. A long name wraps its rating and change under the name
+   instead of widening its column. */
+@media (max-width: 760px) {
+  table.pm { table-layout: fixed; width: 100%; }
+  table.pm th { box-sizing: border-box; }
+  table.pm th.c-date { width: 36px; }
+  table.pm th.c-sc { width: 46px; }
+  table.pm th.c-pt, table.pm td.c-pt, table.pm td.c-op { width: auto; white-space: normal; }
+  table.pm td.c-pt .pn { white-space: normal; }
+  table.pm .pn .rp { white-space: nowrap; }
+  /* the line chip above the scores is as small as the level chip under the date */
+  table.pm .sc-ln { font-size: 10px; line-height: 1.2; padding: 1px 4px; border-radius: 4px; min-width: 0; }
+}
+/* match headline row 2 (Shirin, 2026-12-02): captain (or club at Sectionals/Nationals) under each team and the
+   date at the far right of the same row; no separate date line above the card, no venue */
+.mt-title { row-gap: 2px; grid-template-columns: minmax(0, max-content) auto minmax(0, max-content) minmax(0, 1fr); }
+.mt-title .ms, .mt-title .mdate { grid-row: 2; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.3; }
+.mt-title > span.ms-l { grid-column: 1; }
+.mt-title > span.ms-r { grid-column: 3; }
+.mt-title > span.mdate { grid-column: 4; justify-self: end; white-space: nowrap; }
+.mt-title .mdate a { color: var(--muted); text-decoration: underline; text-decoration-color: #D8D2C4; text-underline-offset: 2px; }
+.mt-title .mdate a:hover { color: var(--accent); }
+.mt-title > span.sm { grid-row: 1; grid-column: 4; }
+.mt-title.dlow > span.mdate { grid-row: 3; grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .mt-title { grid-template-columns: minmax(0, max-content) auto minmax(0, max-content) minmax(0, 1fr); }
+  .mt-title .ms, .mt-title .mdate { font-size: 12px; }
+  .mt-title > span.sm { grid-row: 4; grid-column: 1 / -1; }
+}
