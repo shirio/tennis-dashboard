@@ -38,6 +38,12 @@ button { font: inherit; color: inherit; }
 .tm-logo { display: flex; align-items: center; gap: 10px; color: #1F2E22; font-size: 17px; font-weight: 600; }
 .tm-logo:hover { color: #1F2E22; }
 .tm-nav { display: flex; gap: 18px; font-size: 14px; flex: 1 1 auto; flex-wrap: wrap; }
+/* the ball is its own control (site.js moves it out of the Home link): a Home link on wide screens, the menu on phones */
+.tm-bm { position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; margin-right: -10px; }
+.tm-bm > svg:first-child { display: block; }
+.tm-bm .tm-car { display: none; }
+.tm-bm .menu { font-weight: 400; }
+.tm-bm .menu .on, .tm-bm .menu .on:hover { color: var(--accent); }
 .tm-nav a { color: #3F5244; }
 .tm-nav a:hover, .tm-nav a.on { color: var(--accent); }
 /* the top bar search uses the in-page search box (white fill, edge), a size up for hint and icon (Shirin, 2026-12-02) */
@@ -277,7 +283,11 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 
 @media (max-width: 760px) {
   .tm-hdr { padding: 12px 16px 20px; gap: 12px; }
+  /* phones: Leagues / Players / FAQ fold into the ball's menu (Shirin, 2026-12-02); the row shows until site.js has built the menu */
+  .tm-hdr:has(.tm-bm) .tm-nav { display: none; }
   .tm-nav { order: 3; flex-basis: 100%; gap: 14px; }
+  .tm-bm { order: 0; margin-right: -4px; padding: 4px 2px 4px 0; }
+  .tm-bm .tm-car { display: block; }
   .tm-hdr { position: sticky; }
   .tm-search { display: none; }
   .tm-hdr.sopen .tm-search { display: flex; position: absolute; top: 9px; left: 16px; right: 16px; z-index: 60; min-width: 0; height: 36px; }
@@ -299,7 +309,6 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
   .wrap, .sec { padding-left: 16px; padding-right: 16px; }
   .hdr-pad { padding: 0 16px; }
   h1.t { font-size: 24px; }
-  .stages { flex-direction: column; }
   .arrow { display: none; }
   .card { padding: 16px; }
   .fc { max-width: none; flex-basis: 100%; }
@@ -794,6 +803,41 @@ table.pinhead:not(.stuck) th::before { display: none !important; }
 .mcard:has(> .scroll-x:first-child > table.pm), .mcard:has(> .pin-s:first-child + .scroll-x > table.pm) { padding-top: 10px; }
 .mcard > .pin-s:first-child { margin-bottom: -12px; }  /* the sentinel adds no gap above the table */
 table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
+/* less visual noise on the player page (Shirin, 2026-12-02): the summary card's sections are set apart by
+   space only, and the Teams | Partners divider is lighter and only as tall as the lists, not the titles */
+@media (max-width: 760px) {
+  .msep { display: none; }
+  .mcols { gap: 14px; }
+  .mtp:not(.allt):not(.allp):not(.stack) > .mdiv { margin: 24px 0 2px; background: #DCD5C6; }
+}
+/* phones: filter pills a size down so a row of them fits on one line (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .chips, .mfil { gap: 4px; }
+  .card:has(> nav.chips:first-child) { padding-left: 12px; padding-right: 12px; }
+  .chips .pill, .mfil .pill { font-size: 12.5px; padding: 5px 6px 5px 8px; gap: 3px; letter-spacing: -0.01em; }
+  .chips .pill > svg, .mfil .pill > svg { width: 8px; height: 8px; }
+  /* player Matches: Columns ends the pill row at the right when it fits, and only then wraps (Shirin, 2026-12-02) */
+  .mfil .colw { margin-left: auto; order: 10; }
+  .mfil .colbtn { font-size: 12.5px; padding: 2px 0 2px 4px; }
+}
+/* every Matches column title is the same muted grey; the Date title had picked up the darker date ink (Shirin, 2026-12-02) */
+table.pm th.c-date { color: var(--muted); }
+/* standings cards: the Matches / Lines titles sit right under the card title (Shirin, 2026-12-02) */
+.stcard { gap: 4px; }
+.sg .gh { margin-bottom: -6px; }
+/* a little more room between each W and L (Shirin, 2026-12-02) */
+.sg > .l { padding-left: 5px; }
+/* phones: a long team name (or its playoff tag) wraps inside its cell instead of pushing the numbers off screen */
+@media (max-width: 760px) {
+  .sg > .nw { white-space: normal; }
+  .sg > .nw .tag { display: inline-block; margin-top: 2px; }
+  .stage .sg > .nw { white-space: nowrap; }
+}
+/* player name: the star follows the last word, so a name that wraps keeps it close (Shirin, 2026-12-02) */
+.phd h1.t { display: block; }
+.phd h1.t .star { display: inline-flex; vertical-align: middle; margin-left: 4px; position: relative; top: -2px; }
+/* phones: playoff stage cards stack, one per row, so names never crush the numbers (Shirin, 2026-12-02) */
+@media (max-width: 760px) { .stages { flex-direction: column; } .stages .stage { flex: none; } .stages .arrow { display: none; } }
 /* phone Matches columns have fixed widths, the same on every player's page (Shirin, 2026-12-02): Date and Score
    narrow, Partner and Opponents split the rest evenly. A long name wraps its rating and change under the name
    instead of widening its column. */
@@ -826,7 +870,25 @@ table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
   .mt-wrap { width: auto; }
   .mt-when { font-size: 12px; }
 }
+/* match headline: score centered over the set scores, home name right-aligned to its left, away name to its
+   right, captains under each, games under the score (Shirin, 2026-12-02). JS sets the left column width. */
+.mt-title.mt-c { grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); justify-content: stretch; margin-bottom: 16px; }
+.mt-title.mt-c > span:first-child, .mt-title.mt-c > span.ms-l { text-align: right; justify-self: end; }
+.mt-title.mt-c > span.sm { grid-row: 3; grid-column: 2; justify-self: center; white-space: nowrap; font-size: 13px !important; }
+@media (max-width: 760px) {
+  .mt-title.mt-c { grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); }
+  .mt-title.mt-c > span.sm { grid-row: 3; grid-column: 2; font-size: 12px !important; }
+}
+.mt-wrap > .mt-title.mt-c { width: 0; min-width: 100%; box-sizing: border-box; }  /* the card, not the headline, sets the width */
 /* the copied titles stay static cells (Safari skips the background of a positioned cell); a section label
    sits in the flow, centered over its cells without widening them */
 table.pin-copy thead tr.gh th { padding-bottom: 12px !important; vertical-align: bottom; }
 table.pin-copy thead tr.gh th .gl { position: static !important; transform: none !important; display: flex; justify-content: center; width: 0; margin: 0 auto; }
+/* phones, Players: the filter box beside the title, Columns at the end of the Gender / Rating row (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  body .dir-top { flex-wrap: nowrap; align-items: center; }
+  .dir-top .count { white-space: nowrap; }
+  body .dir-top .qwrap { flex: 1 1 auto; min-width: 0; margin-left: 4px; order: 0; }
+  .dir-top .qwrap input { font-size: 16px; }
+  .controls .colwrap { margin-left: auto !important; }
+}
