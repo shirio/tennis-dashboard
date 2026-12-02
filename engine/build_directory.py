@@ -683,6 +683,11 @@ window.addEventListener('resize', centerCarets);
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
   COLS.forEach(function(k) {{ if (!(k in on)) on[k] = DEF[k]; }});  // columns added since the choice was saved
+  // a Home link that sorts by a column shows that column (?sort=b, q, or d<year>)
+  (function() {{ var us = new URLSearchParams(location.search).get('sort') || '', m = /^d(\\d{{4}})$/.exec(us);
+    if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.title || '').slice(-4) === m[1]; }});
+      us = th ? th.getAttribute('data-k') : ''; }}
+    if (us && COLS.indexOf(us) >= 0) on[us] = 1; }})();
   window.applyCols = function() {{
     COLS.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
     tbl.classList.toggle('show-s', !!on.s);
@@ -778,6 +783,16 @@ function saveView() {{
 (function() {{
   var v = null;
   try {{ v = JSON.parse(sessionStorage.getItem(VKEY)); }} catch (e) {{}}
+  // Links from Home: ?sort=d2027 (change into 2027), q (shIQ), b (EoY Bump); ?sex=F|M
+  var U = new URLSearchParams(location.search), us = U.get('sort');
+  if (us) {{
+    var m = /^d(\\d{{4}})$/.exec(us), k = us;
+    if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.title || '').slice(-4) === m[1]; }}); k = th ? th.getAttribute('data-k') : null; }}
+    if (k && document.querySelector('th[data-k="' + k + '"]')) {{
+      v = {{ k: k, d: (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
+      if (history.replaceState) history.replaceState(null, '', location.pathname);
+    }}
+  }}
   var th0 = v && document.querySelector('th[data-k="' + v.k + '"]');
   if (th0) {{
     sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex || '';
@@ -1737,7 +1752,77 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     return pages, pid_page
 
 
-def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq) -> None:
+def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
+    """Data for Home's seasonal ratings panel (Shirin, 2026-12-01):
+    bumped  = every NV player whose newest year-end level differs from the year before
+              ([old level+letter, new level, half-level steps, name, page, F/M]);
+    rising  = biggest shIQ gain over the 30 days ending at the newest match;
+    winning = best record (wins minus losses) since the current season began."""
+    from datetime import date, timedelta
+
+    def _d(s):
+        m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", s or "")
+        return date(int(m.group(3)), int(m.group(1)), int(m.group(2))) if m else None
+    bumped, ny = [], None
+    people = []
+    for pg, v in pages.items():
+        cpid = page_cpid.get(pg)
+        i = info_by_id.get(pg) or v.get("info") or {}
+        rec = info.get(cpid) or {}
+        if not cpid or not rec.get("usta"):
+            continue  # NV list players only
+        g = "M" if (i.get("gender") or "F") == "M" else "F"
+        yrs = {y: (float(l), (t or "").lower()) for y, l, t in (i.get("years") or []) if l is not None}
+        if yrs and rows is None:
+            y1 = max(yrs)
+            ny = max(ny or y1, y1)
+            if y1 - 1 in yrs:
+                (a, at), (b, _) = yrs[y1 - 1], yrs[y1]
+                k = round((b - a) * 2)
+                if k:
+                    bumped.append([f"{a:.1f}{at}", f"{b:.1f}", k, rec["name"], rec["page"], g, y1])
+        people.append((rec, g, v.get("hist") or []))
+    if rows is not None:
+        # Every NV list player whose level changed, same as the directory's change
+        # column; players without a page have no link (Shirin, 2026-12-01)
+        n_y = max((j for r in rows for j, l in enumerate(r[4]) if l is not None), default=0)
+        ny = DIR_YEARS[n_y]
+        for r in rows:
+            a, b = r[4][n_y - 1], r[4][n_y]
+            if a is None or b is None or not round((b - a) * 2):
+                continue
+            g = "M" if r[1] == "M" else "F"
+            bumped.append([f"{a:.1f}{(r[5][n_y - 1] or '').lower()}", f"{b:.1f}", round((b - a) * 2), r[0], r[3] or "", g, ny])
+    bumped = [b for b in bumped if b[6] == ny]
+    bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
+    end = max((d for _, _, h in people for r in h if not r.get("wko") and (d := _d(r.get("date")))), default=None)
+    rising, winning, season = [], [], ""
+    if end:
+        start30 = end - timedelta(days=30)
+        s0 = date(end.year, 1 if end.month <= 6 else 7, 1)
+        season = f'{"Spring" if end.month <= 6 else "Fall"} {end.year}'
+        for rec, g, h in people:
+            gain, w, l = 0.0, 0, 0
+            for r in h:
+                d = _d(r.get("date"))
+                if not d or r.get("wko"):
+                    continue
+                if d >= s0:
+                    w += 1 if r.get("won") else 0
+                    l += 0 if r.get("won") else 1
+                if d > start30 and r.get("sq"):
+                    gain += r["sq"][1] - r["sq"][0]
+            if gain > 0 and rec.get("shiq") is not None:
+                rising.append([rec["usta"], rec["name"], rec["page"], round(rec["shiq"], 2), round(gain, 2)])
+            if w:
+                winning.append([rec["usta"], rec["name"], rec["page"], w, l])
+        rising.sort(key=lambda x: (-x[4], x[1]))
+        winning.sort(key=lambda x: (-(x[3] - x[4]), -x[3], x[1]))
+    return {"y": ny, "bumped": [b[:6] for b in bumped], "season": season,
+            "rising": rising[:5], "winning": winning[:5]}
+
+
+def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
     from engine.build_site import build_site, _bump_brief, STATE_NAMES
     from engine.crawl_events import load_crawl, crawl_dir
@@ -1763,6 +1848,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         if b and b.get("call") == "up" and usta:
             watch.append([usta, b.get("levels") or 1, v["p"]["name"], rec["page"], b.get("margin") or 0])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
+    home = _home_panel(pages, page_cpid, info_by_id, info, rows)
     years = {}
     line_tl: dict = {}
     for y in (2024, 2025, 2026):
@@ -1776,8 +1862,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     codes = [c for c in codes if c in STATE_NAMES]
     if os.environ.get("SITE_ARGS_DUMP"):  # dev: rerun build_site alone from this dump
         import pickle
-        Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch[:10])))
-    stats = build_site(years, codes, info, line_tl, watch[:10])
+        Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch[:10], home)))
+    stats = build_site(years, codes, info, line_tl, watch[:10], home)
     print(f"  [site] sitedata/  {len(stats)} state-years: "
           + ", ".join(f"{s} {y} {n[0]} leagues {n[1]} teams" for (s, y), n in sorted(stats.items())))
     return info
@@ -1975,7 +2061,7 @@ def build_directory() -> dict:
 
     # sitedata/ first: player pages link to the team, league and match pages it defines
     from engine import player_page, build_site
-    player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq)
+    player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows)
     player_page.SITE["teams"] = build_site.TEAM_LINKS
     player_page.SITE["matches"] = build_site.MATCH_LINKS
     player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)

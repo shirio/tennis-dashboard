@@ -214,7 +214,17 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .fc .ln-t { font-weight: 600; color: #8A7C6A; justify-self: end; }
 .empty-fol { color: var(--muted); font-size: 14px; padding: 8px 2px; }
 .watch { flex: 0 1 380px; padding: 18px 22px; }
-.watch .g { display: grid; grid-template-columns: max-content max-content minmax(0,1fr); column-gap: 12px; row-gap: 8px; align-items: center; font-size: 14px; margin-top: 10px; }
+.hpanel .hsub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.hpanel .hsum { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 14px; margin-top: 12px; }
+.hseg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: #EEF0E9; margin-top: 12px; }
+.hseg button { font: inherit; font-size: 13px; padding: 3px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.hseg button.on { background: #FFFFFF; box-shadow: 0 1px 2px rgba(50,45,30,.1); color: var(--ink); }
+.watch .g .hr { padding-top: 4px; padding-bottom: 4px; align-items: center; }
+.hpanel .g3 { grid-template-columns: max-content minmax(0,1fr) max-content; }
+.hpanel .g .r { text-align: right; white-space: nowrap; }
+.hpanel .hdl { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; color: #1E7B3A; }
+.hpanel .hmore { display: inline-block; margin-top: 12px; font-size: 13px; color: #A84C1C; }
+.watch .g { display: grid; grid-template-columns: max-content max-content minmax(0,1fr); column-gap: 12px; row-gap: 0; align-items: center; font-size: 14px; margin-top: 10px; }
 .seasons { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; align-items: start; }
 .season h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
 /* one grid per card so every row's pills line up; name column sized to its content (Shirin, 2026-12-01) */
@@ -451,3 +461,6 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .mtp .hr { margin: 0 -5px; padding: 2px 5px; }
   .seeall { border: 0; background: none; padding: 0 0 0 6px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
 }
+/* nothing followed: the ratings panel sits centered under the search bar (Shirin, 2026-12-01) */
+.sec.row.solo { justify-content: center; }
+.hr.nolink, .hr.nolink:hover { cursor: default; background: none !important; }

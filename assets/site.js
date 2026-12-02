@@ -594,21 +594,110 @@
   }
   function filtersFromQuery() { var f = {}; ['season', 'tag', 'level', 'div'].forEach(function (k) { if (Q.get(k)) f[k] = Q.get(k); }); return f; }
 
+
+  // ---------- Home ratings panel: changes with the season (Shirin, 2026-12-01)
+  // Dec-Jan "Bumped" (newest year-end list vs the one before), Feb-Jun "shIQ watch",
+  // Jul-Nov "EoY Bump watch". ?panel=bumped|shiq|bump previews a mode.
+  var HP_UP2 = '#145A2A', HP_DN2 = '#7E2219';
+  function homeMode(IX) {
+    var H = IX.home || {}, q = TM._panel || Q.get('panel'), m = new Date().getMonth() + 1;
+    var mode = q === 'bumped' || q === 'shiq' || q === 'bump' ? q : (m === 12 || m === 1) ? 'bumped' : (m >= 2 && m <= 6) ? 'shiq' : 'bump';
+    if (mode === 'bumped' && !(H.bumped || []).length) mode = 'bump';
+    if (mode === 'shiq' && !(H.rising || []).length && !(H.winning || []).length) mode = 'bump';
+    return mode;
+  }
+  function hpSeg(name, items, on) {
+    return '<div class="hseg" role="tablist">' + items.map(function (t) {
+      return '<button type="button" role="tab" data-' + name + '="' + t[0] + '" aria-selected="' + (t[0] === on) + '"' + (t[0] === on ? ' class="on"' : '') + '>' + t[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function hpBumpedBody(IX, g) {
+    var H = IX.home, rows = H.bumped.filter(function (b) { return !g || b[5] === g; });
+    var n = { u2: 0, u: 0, d: 0, d2: 0 };
+    rows.forEach(function (b) { n[b[2] >= 2 ? 'u2' : b[2] > 0 ? 'u' : b[2] <= -2 ? 'd2' : 'd']++; });
+    var sum = [[n.u2, 'double up', HP_UP2], [n.u, 'up', '#1E7B3A'], [n.d, 'down', '#A33A2E'], [n.d2, 'double down', HP_DN2]]
+      .filter(function (x) { return x[0]; }).map(function (x) { return '<span style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</span>'; }).join('<span class="mut"> · </span>');
+    // ups only by name: calling out the downs is rude (Shirin, 2026-12-01); counts and "All N" still include them
+    var show = rows.filter(function (b) { return b[2] > 0; }).slice(0, 8);
+    var g2 = show.map(function (b) {
+      var up = b[2] > 0, k = Math.abs(b[2]), col = up ? (k > 1 ? HP_UP2 : '#1E7B3A') : (k > 1 ? HP_DN2 : '#A33A2E');
+      // no player page: plain text, no link, no row highlight
+      return '<div class="hr' + (b[4] ? '" data-href="' + esc(ROOT + b[4]) : ' nolink') + '"><span class="rt" style="font-size:14px">' + esc(b[0]) + '</span><span class="nw" style="color:' + col + '">' + caret(up, Math.min(k, 2)) + ' ' + esc(b[1]) + '</span>' +
+        (b[4] ? '<a href="' + esc(ROOT + b[4]) + '" class="nw">' + esc(b[3]) + '</a>' : '<span class="nw">' + esc(b[3]) + '</span>') + '</div>';
+    }).join('');
+    var all = ROOT + 'nv_directory.html?sort=d' + H.y + (g ? '&sex=' + g : '');
+    return '<div class="hsum">' + sum + '</div>' + hpSeg('hg', [['', 'All'], ['F', 'Women'], ['M', 'Men']], g) +
+      '<div class="g">' + g2 + '</div><a class="hmore" href="' + esc(all) + '">All ' + rows.length + '</a>';
+  }
+  function hpShiqBody(IX, tab) {
+    var H = IX.home, tri = '<svg width="7" height="6" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="#1E7B3A"/></svg>';
+    var rows = (tab === 'w' ? H.winning : H.rising).map(function (r) {
+      var right = tab === 'w' ? '<span class="r">' + r[3] + '–' + r[4] + '</span>'
+        : '<span class="r">' + r[3].toFixed(2) + ' <span class="hdl">' + tri + String(r[4].toFixed(2)).replace(/^0/, '') + '</span></span>';
+      return '<div class="hr" data-href="' + esc(ROOT + r[2]) + '"><span class="rt" style="font-size:14px">' + esc(r[0]) + '</span><a href="' + esc(ROOT + r[2]) + '" class="nw">' + esc(r[1]) + '</a>' + right + '</div>';
+    }).join('');
+    var all = ROOT + 'nv_directory.html' + (tab === 'w' ? '' : '?sort=q');
+    return hpSeg('ht', [['r', 'Rising'], ['w', 'Winning']], tab) + '<div class="g g3">' + rows + '</div><a class="hmore" href="' + esc(all) + '">See all</a>';
+  }
+  function homePanel(IX) {
+    var mode = homeMode(IX), H = IX.home || {};
+    if (mode === 'bumped')
+      return '<div class="card watch hpanel" data-mode="bumped"><div class="ct">Bumped</div><div class="hsub">' + H.y + ' year-end ratings vs ' + (H.y - 1) + '</div>' +
+        '<div class="hbody">' + hpBumpedBody(IX, '') + '</div></div>';
+    if (mode === 'shiq')
+      return '<div class="card watch hpanel" data-mode="shiq"><div class="ct">sh<span class="iq">I</span>Q watch</div><div class="hsub" data-r="' + esc(H.season) + ' · last 30 days" data-w="' + esc(H.season) + '">' + esc(H.season) + ' · last 30 days</div>' +
+        '<div class="hbody">' + hpShiqBody(IX, 'r') + '</div></div>';
+    var watch = (IX.bumpWatch || []).map(function (w) {
+      return '<div class="hr" data-href="' + esc(ROOT + w[3]) + '"><span class="rt" style="font-size:14px">' + esc(w[0]) + '</span><span class="bump bump-up nw">' + caret(true, w[1]) + ' ' + (parseFloat(w[0]) + 0.5 * w[1]).toFixed(1) + '</span><a href="' + esc(ROOT + w[3]) + '" class="nw">' + esc(w[2]) + '</a></div>';
+    }).join('');
+    return watch ? '<div class="card watch hpanel" data-mode="bump"><div class="ct">EoY Bump watch</div><div class="hsub">Likely year-end moves, updated weekly</div><div class="g">' + watch + '</div>' +
+      '<a class="hmore" href="' + esc(ROOT + 'nv_directory.html?sort=b') + '">See all</a></div>' : '';
+  }
+  // switch the panel mode in place (used by the staging preview, which can't pass ?panel=)
+  TM.setHomePanel = function (m) {
+    var c = document.querySelector('.hpanel');
+    if (!c || !TM._homeIX) return;
+    TM._panel = m;
+    var tmp = document.createElement('div'); tmp.innerHTML = homePanel(TM._homeIX);
+    if (tmp.firstChild) { c.replaceWith(tmp.firstChild); wireHomePanel(TM._homeIX); }
+  };
+  function wireHomePanel(IX) {
+    TM._homeIX = IX;
+    var card = document.querySelector('.hpanel');
+    if (!card) return;
+    card.addEventListener('click', function (e) {
+      var r = e.target.closest('.hr[data-href]');
+      if (r && !e.target.closest('a, button')) {  // whole row opens the player (links keep their own target)
+        if (window.getSelection && String(window.getSelection())) return;
+        var h = r.getAttribute('data-href');
+        if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
+        return;
+      }
+      var b = e.target.closest('.hseg button');
+      if (!b) return;
+      var body = card.querySelector('.hbody');
+      if (b.hasAttribute('data-hg')) body.innerHTML = hpBumpedBody(IX, b.getAttribute('data-hg'));
+      else {
+        var t = b.getAttribute('data-ht'), sub = card.querySelector('.hsub');
+        body.innerHTML = hpShiqBody(IX, t);
+        sub.textContent = sub.getAttribute(t === 'w' ? 'data-w' : 'data-r');
+      }
+    });
+  }
   // =====================================================================
   // Home
   // =====================================================================
   function renderHome(IX) {
     var ys = Object.keys(IX.years).sort().reverse(), y = Q.get('y') || ys[0], f = filtersFromQuery();
     var fol = follows();
-    var watch = (IX.bumpWatch || []).map(function (w) {
-      return '<span class="rt" style="font-size:14px">' + esc(w[0]) + '</span><span class="bump bump-up nw">' + caret(true, w[1]) + ' ' + (parseFloat(w[0]) + 0.5 * w[1]).toFixed(1) + '</span><a href="' + esc(ROOT + w[3]) + '" class="nw">' + esc(w[2]) + '</a>';
-    }).join('');
+    var watch = homePanel(IX);
     main().innerHTML = '<div class="hero"><div class="hero-s tm-search-box"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#C4622D" stroke-width="2.2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#C4622D" stroke-width="2.2"/></svg>' +
       '<input id="hero-q" placeholder="Search players, teams, leagues" autocomplete="off" aria-label="Search"><div class="tm-sugg" hidden></div></div></div>' +
-      '<section class="sec row" style="align-items:flex-start">' + (fol.length ? '<div class="fol" id="fol" style="flex:1 1 600px"><span class="loading">Loading…</span></div>' : '') +
-      (watch ? '<div class="card watch"><div class="ct">EoY Bump watch</div><div class="g">' + watch + '</div></div>' : '') + '</section>' +
+      '<section class="sec row' + (fol.length ? '' : ' solo') + '" style="align-items:flex-start">' + (fol.length ? '<div class="fol" id="fol" style="flex:1 1 600px"><span class="loading">Loading…</span></div>' : '') +
+      watch + '</section>' +
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'index.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
     wireSearch(document.querySelector('.hero-s'), IX);
+    wireHomePanel(IX);
     if (fol.length) renderFollowing(IX, fol);
   }
 

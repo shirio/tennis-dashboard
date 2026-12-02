@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=4dd6d18348">
+<link rel="stylesheet" href="assets/site.css?v=cfeb1f2db1">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -396,6 +396,11 @@ window.addEventListener('resize', centerCarets);
   try { on = JSON.parse(localStorage.getItem(KEY)); } catch (e) { on = null; }
   if (!on || typeof on !== 'object') on = Object.assign({}, DEF);
   COLS.forEach(function(k) { if (!(k in on)) on[k] = DEF[k]; });  // columns added since the choice was saved
+  // a Home link that sorts by a column shows that column (?sort=b, q, or d<year>)
+  (function() { var us = new URLSearchParams(location.search).get('sort') || '', m = /^d(\d{4})$/.exec(us);
+    if (m) { var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) { return (t.title || '').slice(-4) === m[1]; });
+      us = th ? th.getAttribute('data-k') : ''; }
+    if (us && COLS.indexOf(us) >= 0) on[us] = 1; })();
   window.applyCols = function() {
     COLS.forEach(function(k) { tbl.classList.toggle('h-' + k, !on[k]); });
     tbl.classList.toggle('show-s', !!on.s);
@@ -491,6 +496,16 @@ function saveView() {
 (function() {
   var v = null;
   try { v = JSON.parse(sessionStorage.getItem(VKEY)); } catch (e) {}
+  // Links from Home: ?sort=d2027 (change into 2027), q (shIQ), b (EoY Bump); ?sex=F|M
+  var U = new URLSearchParams(location.search), us = U.get('sort');
+  if (us) {
+    var m = /^d(\d{4})$/.exec(us), k = us;
+    if (m) { var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) { return (t.title || '').slice(-4) === m[1]; }); k = th ? th.getAttribute('data-k') : null; }
+    if (k && document.querySelector('th[data-k="' + k + '"]')) {
+      v = { k: k, d: (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 };
+      if (history.replaceState) history.replaceState(null, '', location.pathname);
+    }
+  }
   var th0 = v && document.querySelector('th[data-k="' + v.k + '"]');
   if (th0) {
     sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex || '';
@@ -537,5 +552,5 @@ function saveView() {
 })();
 </script>
 <script>window.TM_STATES=[["NV","Nevada"]];</script>
-<script src="assets/site.js?v=dfa310397f"></script>
+<script src="assets/site.js?v=c747c1b2a7"></script>
 </body></html>
