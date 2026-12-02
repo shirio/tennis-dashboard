@@ -400,13 +400,13 @@
       wrap.style.marginTop = '';
       if (!ghs.length || !sg.offsetParent) return;
       var g0 = ghs[0].getBoundingClientRect(), g1 = ghs[ghs.length - 1].getBoundingClientRect();
-      var obs = Array.prototype.filter.call(card.querySelectorAll('.ct, .tabs, .more'), function (e) {
+      var obs = Array.prototype.filter.call(card.querySelectorAll('.ct, .tabs, .more, .stage > .sm'), function (e) {
         return !wrap.contains(e) && e.offsetParent && (e.compareDocumentPosition(wrap) & Node.DOCUMENT_POSITION_FOLLOWING);
       });
       if (!obs.length) return;
       var t = inkBox(obs[0]), top = t.top + (t.height - g0.height) / 2;
       obs.forEach(function (e) {
-        var r = e.classList.contains('ct') ? inkBox(e) : e.getBoundingClientRect();
+        var r = e.classList.contains('ct') || e.classList.contains('sm') ? inkBox(e) : e.getBoundingClientRect();
         if (r.right + 12 > g0.left && r.left - 12 < g1.right) top = Math.max(top, r.bottom + 4);
       });
       var lift = g0.top - top;
@@ -595,8 +595,9 @@
       '<div class="card tcard"><div class="l">Lines</div><div class="v">' + wl(lw, ll) + '</div><div class="s">' + (lw + ll ? Math.round(100 * lw / (lw + ll)) + '% won' : '&nbsp;') + '</div></div>' +
       (avg != null ? '<div class="card tcard"><div class="l">Avg sh<span class="iq">I</span>Q</div><div class="v">' + avg.toFixed(2) + '</div><div class="s">' + people.length + (people.length === 1 ? ' player' : ' players') + '</div></div>' : '');
     // the sub-line links back to the league (Shirin, 2026-12-02); say the captain once
-    var lgLink = '<a class="lglink" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(leagueTitle(L) + ' · ' + L.tag + (f && f.name ? ' · ' + f.name : '')) + ' ›</a>';
-    var sub = [t.fac && esc(t.fac), t.n.indexOf('\u00b7') < 0 && t.cap && esc(t.cap), lgLink].filter(Boolean).join(' · ');
+    // league link sits above the title, same as the playoff pages' back link (Shirin, 2026-12-02)
+    var lgLink = '<a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>';
+    var sub = [t.fac && esc(t.fac), t.n.indexOf('\u00b7') < 0 && t.cap && esc(t.cap)].filter(Boolean).join(' · ');
     // Roster: sortable titles, whole row opens the player, USTA rating in its level's ink (Shirin, 2026-12-02)
     var div = L.div;
     function roHtml(key, desc) {
@@ -656,8 +657,8 @@
     });
     var item = { id: 't:' + ST + ':' + tid, type: 'team', st: ST, y: D.year, s: D.season, t: tid, n: t.n };
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L, f && f.name ? '<span class="crumb">›</span><a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '') +
-      '<div class="row" style="align-items:center;gap:28px"><div class="col" style="gap:4px"><h1 class="t" style="display:flex;align-items:center;gap:10px">' + esc(t.n) + ' ' + TM.starButton(item, 26) + '</h1>' +
-      '<div class="sub">' + sub + '</div></div><div class="tcards">' + cards + '</div></div></section>' +
+      '<div class="row" style="align-items:center;gap:28px"><div class="col" style="gap:4px">' + lgLink + '<h1 class="t" style="display:flex;align-items:center;gap:10px">' + esc(t.n) + ' ' + TM.starButton(item, 26) + '</h1>' +
+      (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div><div class="tcards">' + cards + '</div></div></section>' +
       // one tab per section, so nothing waits below the fold (Shirin, 2026-12-02); the tab is the title
       pageTabs([['ro', 'Roster']].concat(f ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
       '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro">' + rh + '</div></div></div></section>' +
