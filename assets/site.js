@@ -347,8 +347,13 @@
       var m = D.matches[mid];
       if (!m) return;
       if (m.d !== lastDay) { out += '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; }
-      var hn = opts.champ ? champSide(D, opts.champ, m.hk, opts.local) : esc(sideName(D, m, 'h'));
-      var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : esc(sideName(D, m, 'a'));
+      // phones show each team's short name (S. Trail, SoHi 1) so a name stays on one line (Shirin, 2026-12-02)
+      function both(side) {
+        var f = sideName(D, m, side), sh = sideName(D, m, side, true);
+        return sh && sh !== f ? '<span class="snf">' + esc(f) + '</span><span class="sns">' + esc(sh) + '</span>' : esc(f);
+      }
+      var hn = opts.champ ? champSide(D, opts.champ, m.hk, opts.local) : both('h');
+      var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
       var score = r ? (r[0] + '–' + r[1]) : '<span class="mut">–</span>';
       var tb = m.tb ? 'games ' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';

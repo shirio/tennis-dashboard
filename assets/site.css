@@ -667,7 +667,16 @@ td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
   .lg-lines .st { white-space: nowrap; display: inline-block; }
   .mx .side { white-space: normal; min-width: 0; }
   .mx { margin: 0 -4px; }
+  /* league Schedule on phones (Shirin, 2026-12-02): short team names on one line, score centered,
+     and the games note on its own line under the score instead of a fifth column */
+  .sch { grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); column-gap: 12px; }
+  .sch .mx .side { white-space: nowrap; }
+  .sch .mx .rd { grid-column: 2 / 5; justify-self: center; margin-top: -3px; }
+  .sch .mx .rd:empty { display: none; }
+  .sch .snf { display: none; }
 }
+.sch .sns { display: none; }
+@media (max-width: 760px) { .sch .sns { display: inline; } }
 /* phone summary card: USTA takes only what its rating needs; the record and shIQ sections share the rest
    (Shirin, 2026-12-02) */
 @media (max-width: 760px) {
@@ -914,3 +923,6 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .mp-s.nd, .mp-nd { fill: #8E978B; }
 .mp-nd { font-size: 11px; pointer-events: none; }
 .mp-t.mp-e { pointer-events: auto; cursor: default; }
+/* a flight card keeps its Standings width while Schedule shows: the hidden standings still set the
+   card's width, at no height (the schedule had shrunk the card to its title row) (Shirin, 2026-12-02) */
+.card [data-panel="st"][hidden] { display: block !important; height: 0; overflow: hidden; visibility: hidden; }
