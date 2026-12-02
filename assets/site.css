@@ -614,7 +614,7 @@ table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
 .pn .pd .dl svg, .mt-lines .p .pd .dl svg { width: 7px; height: 6px; }
 .mt-side .prt { display: inline-flex; align-items: baseline; }
 .mt-side.l .prt { justify-content: flex-end; }
-table.pm .pn.me .mel { color: #5F6B5E; }
+table.pm .pn.me .mel { color: var(--ink); }  /* same ink as partner and opponent names (Shirin, 2026-12-02) */
 table.pm .pn .pd .dl.up, .mt-lines .p .pd .dl.up { color: #2E7D32; }
 table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
 table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
