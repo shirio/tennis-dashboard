@@ -27,7 +27,7 @@
   function hits(r) {
     var out = {};
     ['pt', 'tm', 'op', 'ot'].forEach(function (k) {
-      var m = r._s[k].filter(function (s) { return s.toLowerCase().indexOf(Q) >= 0; });
+      var m = r._s[k].filter(function (s) { return TM.fold(s).indexOf(Q) >= 0; });
       if (m.length) out[k] = m;
     });
     return out;
@@ -100,12 +100,57 @@
     var c = document.getElementById('cnt');
     if (c) c.innerHTML = rec(vis) + phrase(vis);
     // playoff runs: one continuous wash with rounded outer corners
+    // search matches get an accent wash on the matched letters (names and teams)
+    rows.forEach(function (r) {
+      if (!Q && !r._hl) return;
+      r._hl = false;
+      r.querySelectorAll('.c-pt .pn .fn, .c-pt .pn .sn, .c-pt .tm, .c-op .pn .fn, .c-op .pn .sn, .c-op .tm').forEach(function (el) {
+        if (TM.hl(el, r.hidden ? '' : Q)) r._hl = true;
+      });
+    });
+    alignHeads();
     vis.forEach(function (r, i) {
       var p = r.classList.contains('post');
       r.classList.toggle('pf', p && !(vis[i - 1] && vis[i - 1].classList.contains('post')));
       r.classList.toggle('pl', p && !(vis[i + 1] && vis[i + 1].classList.contains('post')));
     });
   }
+
+  // Short headers sit centered over the ink of the cells below them (Date, Level, League, Line,
+  // Score), and shIQ over its change + value pair. Partner / Opponents stay left-aligned.
+  function inkX(cells) {
+    var lo = Infinity, hi = -Infinity, rg = document.createRange();
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      if (!c.offsetParent || !c.textContent.trim()) continue;
+      var kids = c.children.length ? c.children : [c];
+      for (var j = 0; j < kids.length; j++) {
+        rg.selectNodeContents(kids[j]);
+        var rs = rg.getClientRects();
+        for (var k = 0; k < rs.length; k++) { if (rs[k].width) { lo = Math.min(lo, rs[k].left); hi = Math.max(hi, rs[k].right); } }
+      }
+    }
+    return lo < hi ? [lo, hi] : null;
+  }
+  function alignHeads() {
+    var t = document.querySelector('table.pm');
+    if (!t || !t.offsetParent) return;
+    var vis = rows.filter(function (r) { return !r.hidden; }).slice(0, 150);
+    function cells(cls) { return vis.map(function (r) { return r.querySelector('td.' + cls); }).filter(Boolean); }
+    [['c-date'], ['c-lv'], ['c-lg'], ['c-line'], ['c-sc'], ['c-dl', 'c-sq']].forEach(function (g) {
+      var th = t.querySelector('th.' + g[0] + ' .hl');
+      if (g[0] === 'c-dl' && t.classList.contains('no-c-dl')) th = t.querySelector('th.c-sq .hl2');
+      if (!th || !th.offsetParent) return;
+      var cs = []; g.forEach(function (c) { cs = cs.concat(cells(c)); });
+      th.style.transform = '';
+      var ink = inkX(cs);
+      if (!ink) return;
+      var r = th.getBoundingClientRect();
+      th.style.transform = 'translateX(' + Math.round((ink[0] + ink[1]) / 2 - (r.left + r.width / 2)) + 'px)';
+    });
+  }
+  window.addEventListener('resize', function () { clearTimeout(alignHeads.t); alignHeads.t = setTimeout(alignHeads, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignHeads);
   // The record reads the filters back: "15–13 in Weekday 2026 at 3.0 with Margaret Bruno vs DTC2"
   function phrase(vis) {
     var p = [], when = [F.lg, F.y].filter(Boolean).join(' ');
@@ -133,7 +178,7 @@
   (function () {
     var q = document.getElementById('mq'), x = document.getElementById('mqx');
     if (!q) return;
-    q.addEventListener('input', function () { Q = q.value.trim().toLowerCase(); x.hidden = !q.value; render(); });
+    q.addEventListener('input', function () { Q = TM.fold(q.value.trim()); x.hidden = !q.value; render(); });
     x.addEventListener('click', function () { q.value = ''; Q = ''; x.hidden = true; render(); q.focus(); });
   })();
   nav.addEventListener('click', function (e) {
@@ -146,7 +191,7 @@
   render();
 
   // Columns menu
-  var COLS = [['c-lv', 'Level'], ['c-lg', 'League'], ['c-dl', 'shIQ change'], ['c-sq', 'shIQ after'], ['c-pt', 'Partner'], ['c-op', 'Opponents']];
+  var COLS = [['c-lv', 'Level'], ['c-lg', 'League'], ['c-line', 'Line'], ['c-dl', 'shIQ change'], ['c-sq', 'shIQ after'], ['c-pt', 'Partner'], ['c-op', 'Opponents']];
   var table = document.querySelector('table.pm');
   var hidden = {};
   try { hidden = JSON.parse(localStorage.getItem('tmCols1')) || {}; } catch (e) {}
@@ -165,6 +210,7 @@
     }).join('');
   }
   applyCols();
+  alignHeads();
   cb.addEventListener('click', function (e) { e.stopPropagation(); cm.hidden = !cm.hidden; if (!cm.hidden) TM.fitMenu(cm); });
   cm.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-col]');
@@ -173,6 +219,7 @@
     hidden[b.dataset.col] = !off(b.dataset.col);
     try { localStorage.setItem('tmCols1', JSON.stringify(hidden)); } catch (x) {}
     applyCols();
+    alignHeads();
   });
   document.addEventListener('click', function (e) { if (!e.target.closest('.colw')) cm.hidden = true; });
 
