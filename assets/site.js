@@ -624,12 +624,25 @@
     }).join('');
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
-    main().innerHTML = '<section class="sec col" style="gap:16px">' + (L ? leagueChips(D, IX, L, '') : '') +
-      '<div class="mt-title"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb +
-      '<span class="ms ms-l">' + (homeLeft ? subH : subA) + '</span><span class="ms ms-r">' + (homeLeft ? subA : subH) + '</span></div></section>' +
+    // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
+    main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + '</section>' : '') +
+      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb +
+      '<span class="ms ms-l">' + (homeLeft ? subH : subA) + '</span><span class="ms ms-r">' + (homeLeft ? subA : subH) + '</span></div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
-      '<section class="sec last"><div class="mt-wrap">' + (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
+      (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
+    alignMatchHead();
   }
+  function alignMatchHead() {
+    var t = document.querySelector('.mt-title.mt-c'); if (!t) return;
+    var mid = document.querySelector('.mt-lines .mt-mid'), sc = t.children[1];
+    t.style.gridTemplateColumns = '';
+    if (!mid || !sc) return;
+    var tr = t.getBoundingClientRect(), mr = mid.getBoundingClientRect(), sw = sc.getBoundingClientRect().width;
+    var gap = parseFloat(getComputedStyle(t).columnGap) || 0;
+    var a = Math.round(mr.left + mr.width / 2 - tr.left - sw / 2 - gap);
+    if (a > 40) t.style.gridTemplateColumns = a + 'px max-content minmax(0, 1fr)';
+  }
+  window.addEventListener('resize', function () { alignMatchHead(); });
   // =====================================================================
   // Seasons block (home + Leagues page)
   // =====================================================================
