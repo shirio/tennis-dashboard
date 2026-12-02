@@ -277,7 +277,12 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
   /* Section + State sit at the top right of the logo row (Shirin, 2026-12-02): compact pills */
   .tm-logo { order: 0; }
   .tm-gold { order: 1; margin-left: auto; gap: 6px; }
-  .tm-gold .gpill { font-size: 13px; height: 28px; padding: 0 10px; gap: 4px; box-sizing: border-box; }
+  .tm-gold .gpill { font-size: 12px; height: 28px; padding: 0 8px; gap: 4px; box-sizing: border-box; }
+  .tm-logo { font-size: 15px; }
+}
+/* narrow phones: the ball alone, so Section and State fit on the logo row (Shirin, 2026-12-02) */
+@media (max-width: 399px) {
+  .tm-wm { display: none; }
   .wrap, .sec { padding-left: 16px; padding-right: 16px; }
   .hdr-pad { padding: 0 16px; }
   h1.t { font-size: 24px; }

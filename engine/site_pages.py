@@ -44,7 +44,7 @@ def header_html(root: str = "", active: str = "", search: bool = True, states: l
         right = (f'<div class="tm-search">{SEARCH_ICON}<input aria-label="Search" placeholder="Search players, teams" autocomplete="off">'
                  f'<div class="tm-sugg" hidden></div></div>')
     right += gold
-    return (f'<header class="tm-hdr"><a class="tm-logo" href="{root}index.html">{BALL} Tennis Menace</a>'
+    return (f'<header class="tm-hdr"><a class="tm-logo" href="{root}index.html">{BALL} <span class="tm-wm">Tennis Menace</span></a>'
             f'<nav class="tm-nav">{nav}</nav>{right}</header>')
 
 
