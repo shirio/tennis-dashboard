@@ -951,7 +951,7 @@
       if (!s || !s.classList.contains('pin-s')) { s = document.createElement('div'); s.className = 'pin-s'; w.parentNode.insertBefore(s, w); }
       if (!('IntersectionObserver' in window)) return;
       var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { t.classList.toggle('stuck', !e.isIntersecting && e.boundingClientRect.top < stack); });
+        es.forEach(function () { pinJS(); });
       }, { rootMargin: (-stack) + 'px 0px 0px 0px', threshold: 0 });
       io.observe(s); pinIO.push(io);
     });
@@ -990,6 +990,11 @@
     return c;
   }
   function pinJS() {
+    document.querySelectorAll('table.pinhead:not(.pin-js)').forEach(function (t) {  // CSS sticky: mark stuck on every scroll
+      if (t._pinTop == null || !t.tHead) return;
+      var r = t.getBoundingClientRect();
+      t.classList.toggle('stuck', r.top < t._pinTop - 0.5 && r.bottom - t.tHead.offsetHeight * 2 > t._pinTop);
+    });
     document.querySelectorAll('table.pinhead.pin-js').forEach(function (t) {
       var th = t.tHead; if (!th) return;
       var r = t.getBoundingClientRect(), h = th.offsetHeight;
