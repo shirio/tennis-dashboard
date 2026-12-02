@@ -18,12 +18,27 @@
     }
   });
 
+  // search text per row: partner names, own team, opponent names, opponent team
+  function txt(r, sel) { return Array.prototype.map.call(r.querySelectorAll(sel), function (x) { return x.textContent.trim(); }); }
+  rows.forEach(function (r) {
+    r._s = { pt: txt(r, '.c-pt .pn .fn'), tm: txt(r, '.c-pt .tm'), op: txt(r, '.c-op .pn .fn'), ot: txt(r, '.c-op .tm') };
+  });
+  var Q = '';
+  function hits(r) {
+    var out = {};
+    ['pt', 'tm', 'op', 'ot'].forEach(function (k) {
+      var m = r._s[k].filter(function (s) { return s.toLowerCase().indexOf(Q) >= 0; });
+      if (m.length) out[k] = m;
+    });
+    return out;
+  }
   function lineMatch(r, v) {
     if (!v) return true;
     if (v === 'S' || v === 'D') return r.dataset.ln.charAt(0) === v;
     return r.dataset.ln === v;
   }
   function pass(r, skip) {
+    if (Q && skip !== 'q') { var h = hits(r); if (!Object.keys(h).length) return false; }
     for (var k in F) {
       if (k === skip || !F[k]) continue;
       if (k === 'ln') { if (!lineMatch(r, F.ln)) return false; }
@@ -83,7 +98,7 @@
     var vis = rows.filter(function (r) { return pass(r); });
     rows.forEach(function (r) { r.hidden = vis.indexOf(r) < 0; });
     var c = document.getElementById('cnt');
-    if (c) c.textContent = rec(vis);
+    if (c) c.innerHTML = rec(vis) + phrase(vis);
     // playoff runs: one continuous wash with rounded outer corners
     vis.forEach(function (r, i) {
       var p = r.classList.contains('post');
@@ -91,6 +106,36 @@
       r.classList.toggle('pl', p && !(vis[i + 1] && vis[i + 1].classList.contains('post')));
     });
   }
+  // The record reads the filters back: "15–13 in Weekday 2026 at 3.0 with Margaret Bruno vs DTC2"
+  function phrase(vis) {
+    var p = [], when = [F.lg, F.y].filter(Boolean).join(' ');
+    if (when) p.push('in ' + esc(when));
+    var at = [F.lv, F.ln && F.ln.length > 1 ? F.ln : ''].filter(Boolean).join(' ');
+    if (at) p.push('at ' + esc(at));
+    if (F.ln === 'S' || F.ln === 'D') p.push('in ' + (F.ln === 'S' ? 'singles' : 'doubles'));
+    if (F.pt) p.push(F.pt === 'S' ? 'in singles' : 'with <b>' + esc(ptName[F.pt] || F.pt) + '</b>');
+    if (Q && vis.length) {
+      // name the one partner / opponent / team every shown match has in common
+      var said = '';
+      [['pt', 'with'], ['op', 'vs'], ['tm', 'on'], ['ot', 'vs']].some(function (kv) {
+        var common = null;
+        vis.forEach(function (r) {
+          var m = hits(r)[kv[0]] || [];
+          common = common === null ? m.slice() : common.filter(function (x) { return m.indexOf(x) >= 0; });
+        });
+        if (common && common.length) { said = kv[1] + ' <b>' + esc(common[0]) + '</b>'; return true; }
+        return false;
+      });
+      p.push(said || 'matching “' + esc(Q) + '”');
+    }
+    return p.length ? ' ' + p.join(' ') : '';
+  }
+  (function () {
+    var q = document.getElementById('mq'), x = document.getElementById('mqx');
+    if (!q) return;
+    q.addEventListener('input', function () { Q = q.value.trim().toLowerCase(); x.hidden = !q.value; render(); });
+    x.addEventListener('click', function () { q.value = ''; Q = ''; x.hidden = true; render(); q.focus(); });
+  })();
   nav.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-k]');
     if (!b) return;

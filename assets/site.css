@@ -466,3 +466,18 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 /* nothing followed: the ratings panel sits centered under the search bar (Shirin, 2026-12-01) */
 .sec.row.solo { justify-content: center; }
 .hr.nolink, .hr.nolink:hover { cursor: default; background: none !important; }
+/* player page Matches: title + filter-aware record above the filters, Players-page style (Shirin, 2026-12-01) */
+.mtop .mtt { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.mtop .mtt h2 { font-size: 24px; font-weight: 600; margin: 0; }
+.mtop .mrec { font-size: 14px; color: var(--muted); }
+.mtop .mrec b { font-weight: 600; color: var(--ink2); }
+.mfil { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: relative; z-index: 30; }
+.mfil .chips { display: contents; }
+.mfil .colw { margin-left: 4px; }
+.mfil .qwrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 260px; min-width: 0; }
+.mfil .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
+.mfil .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.mfil .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
+.mfil .qx[hidden] { display: none; }
+@media (max-width: 760px) { .mfil .qwrap { flex: 1 1 220px; order: 9; } .mfil .colw { order: 10; } }
+
