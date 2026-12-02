@@ -174,6 +174,7 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .stages { display: flex; gap: 10px; align-items: stretch; }
 .stage { flex: 1 1 300px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .stage .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.stage .hd .more { align-self: flex-start; margin: -6px -4px 0 0; }  /* tucked into the card's top-right corner (Shirin, 2026-12-02) */
 .stage .hd a.t { font-size: 16px; font-weight: 600; }
 .arrow { align-self: center; color: #B3A796; font-size: 20px; }
 .more { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--accent); white-space: nowrap; }
@@ -650,7 +651,7 @@ table.pm td.c-sc .set { white-space: nowrap; }
    font (Shirin, 2026-12-02). */
 td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
 .ln, .lv, .lvt, .tg, .cnt, .pl, .pill, .ct .n, .tcard .s, .hd,
-.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy {
+.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy, .dt, .sch .dh {
   font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal;
 }
 /* Phones: match and playoff lines fit the screen. Each side is only as wide as its names, the lines sit
@@ -668,7 +669,16 @@ td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
   .lg-lines .st { white-space: nowrap; display: inline-block; }
   .mx .side { white-space: normal; min-width: 0; }
   .mx { margin: 0 -4px; }
+  /* league Schedule on phones (Shirin, 2026-12-02): short team names on one line, score centered,
+     and the games note on its own line under the score instead of a fifth column */
+  .sch { grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); column-gap: 12px; }
+  .sch .mx .side { white-space: nowrap; }
+  .sch .mx .rd { grid-column: 2 / 5; justify-self: center; margin-top: -3px; }
+  .sch .mx .rd:empty { display: none; }
+  .sch .snf, .sg .snf { display: none; }
 }
+.sch .sns, .sg .sns { display: none; }
+@media (max-width: 760px) { .sch .sns, .sg .sns { display: inline; } }
 /* phone summary card: USTA takes only what its rating needs; the record and shIQ sections share the rest
    (Shirin, 2026-12-02) */
 @media (max-width: 760px) {
@@ -832,8 +842,8 @@ table.pm th.c-date { color: var(--muted); }
 .sg > .l { padding-left: 5px; }
 /* phones: a long team name (or its playoff tag) wraps inside its cell instead of pushing the numbers off screen */
 @media (max-width: 760px) {
-  .sg > .nw { white-space: normal; }
-  .sg > .nw .tag { display: inline-block; margin-top: 2px; }
+  .sg > .nw, .sg > .hr > .nw { white-space: normal; }  /* team page rows too (Shirin, 2026-12-02) */
+  .sg > .nw .tag, .sg > .hr > .nw .tag { display: inline-block; margin-top: 2px; }
   .stage .sg > .nw { white-space: nowrap; }
 }
 /* player name: the star follows the last word, so a name that wraps keeps it close (Shirin, 2026-12-02) */
@@ -918,3 +928,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .mp-s.nd, .mp-nd { fill: #8E978B; }
 .mp-nd { font-size: 11px; pointer-events: none; }
 .mp-t.mp-e { pointer-events: auto; cursor: default; }
+/* a flight card keeps its Standings width while Schedule shows: the hidden standings still set the
+   card's width, at no height (the schedule had shrunk the card to its title row) (Shirin, 2026-12-02) */
+.card [data-panel="st"][hidden] { display: block !important; height: 0; overflow: hidden; visibility: hidden; }
+/* page tabs on team + league pages (Shirin, 2026-12-02): one pill above the cards; only the chosen section shows */
+.ptabs button { font-size: 14px; padding: 6px 14px; }
+[data-psec][hidden] { display: none !important; }
