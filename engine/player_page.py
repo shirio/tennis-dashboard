@@ -487,7 +487,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     wtn_sd = ""
     if w:
         _ws = [(lab, w[f]["ntrp"]) for f, lab in (("singles", "S"), ("doubles", "D")) if w.get(f) and w[f].get("ntrp") is not None]
-        wtn_sd = ("WTN " + " · ".join(f"{lab} {float(v):.2f}" for lab, v in _ws)) if _ws else ""
+        # both: "Singles 4.12 • Dbls 3.94", no "WTN" (Shirin, 2026-12-02)
+        wtn_sd = " • ".join(f"{'Singles' if lab == 'S' else 'Dbls'} {float(v):.2f}" for lab, v in _ws) if _ws else ""
         if len(_ws) == 1:  # one WTN: spell it out, there's room (Shirin, 2026-12-02)
             wtn_sd = f'WTN {"singles" if _ws[0][0] == "S" else "doubles"} {float(_ws[0][1]):.2f}'
     sd = ("Singles ∅" if has_d else "Doubles ∅") if only_one else " · ".join(x for x in ((f'S {_wl(s_tot)}' if (s_tot[0] or s_tot[1]) else ""), (f'D {_wl(d_tot)}' if (d_tot[0] or d_tot[1]) else "")) if x)
