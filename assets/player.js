@@ -296,7 +296,7 @@ document.addEventListener('click', function (e) {
   var mq = window.matchMedia('(max-width: 760px)');
   var inp = q.querySelector('input'), full = inp ? inp.placeholder : '';
   function place() {
-    if (mq.matches) { if (q.parentNode !== mtt) mtt.appendChild(q); } else if (q.parentNode !== fil) fil.appendChild(q);
+    if (mq.matches) { if (q.parentNode !== mtt) mtt.appendChild(q); } else if (q.parentNode !== fil) fil.insertBefore(q, fil.querySelector('.colw'));
     if (inp) inp.placeholder = mq.matches ? 'Search' : full;  // the long hint doesn't fit beside the title
   }
   place(); if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);

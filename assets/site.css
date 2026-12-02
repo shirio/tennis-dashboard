@@ -506,7 +506,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 .mfil .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 .mfil .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
 .mfil .qx[hidden] { display: none; }
-@media (max-width: 760px) { .mfil .qwrap { flex: 1 1 220px; order: 9; } .mfil .colw { order: 10; } }
+@media (max-width: 760px) { .mfil .qwrap { flex: 1 1 220px; order: 9; } }
 
 /* search placeholders: ghost grey at the sub-line size; typed text keeps its size and ink (Shirin, 2026-12-02) */
 .qwrap input::placeholder { color: #A7AFA3; font-size: 12px; opacity: 1; }
@@ -607,10 +607,9 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 /* Partner fits its names, like Opponents, so Score sits close to it (Shirin, 2026-12-02) */
 table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
 
-/* Matches toolbar (Shirin, 2026-12-02): Columns sits just above the card's top right, as on Players;
-   on phones the search fills the space beside the "Matches" title */
-.colrow { display: flex; justify-content: flex-end; margin: 0 0 6px; }
-.colrow .colw { margin-left: 0; }
+/* Matches toolbar (Shirin, 2026-12-02): Columns ends the last row of pills, right-aligned, and only wraps
+   to its own line when it can't fit; on phones the search fills the space beside the "Matches" title */
+.mfil .colw { margin-left: auto; order: 10; }
 @media (max-width: 760px) {
   .mtop .mtt { flex-wrap: nowrap; align-items: center; }
   .mtop .mtt .qwrap { flex: 1 1 auto; min-width: 0; margin-left: 4px; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; }
