@@ -13,12 +13,12 @@
 .dir-top .count { font-size: 14px; color: var(--muted); }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; position: relative; z-index: 30; }
 .dpill { position: relative; display: inline-flex; align-items: center; }
-.dpill select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: #3F4A40; cursor: pointer;
-  padding: 6px 30px 6px 12px; background: linear-gradient(180deg, #FFFFFF 0%, #EEF1E8 100%); box-shadow: 0 1px 2px rgba(50,45,30,.08), 0 4px 12px rgba(120,70,30,.06); }
+.dpill select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: var(--ink2); cursor: pointer;
+  padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }
 .dpill select.on { background: var(--pill-on); color: #FFFFFF; }
 .dpill svg { position: absolute; right: 12px; pointer-events: none; }
 .dpill select.on + svg path { stroke: #FFFFFF; }
-.dpill select:hover { filter: brightness(1.04); }
+.dpill select:hover { filter: brightness(1.05); }  /* same pill tokens as Home and player pages (Shirin, 2026-12-02) */
 .qwrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }
 .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
 .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
@@ -159,9 +159,9 @@ table.h-e .c-e { display: none; }
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
 
 <div class="controls">
-  <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
-  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="" hidden>Gender</option><option value="A">All</option><option value="M">Men</option><option value="F">Women</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
-  <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: 2027 when published, otherwise 2026"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
+  <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
+  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="" hidden>Gender</option><option value="A">All</option><option value="M">Men</option><option value="F">Women</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
+  <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: 2027 when published, otherwise 2026"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
   <div class="colmenu" id="colmenu" hidden><label><input type="checkbox" data-c="s"><span>Sex</span></label><label><input type="checkbox" data-c="y0"><span>2022</span></label><label><input type="checkbox" data-c="d1"><span>Δ 2022–23</span></label><label><input type="checkbox" data-c="y1"><span>2023</span></label><label><input type="checkbox" data-c="d2"><span>Δ 2023–24</span></label><label><input type="checkbox" data-c="y2"><span>2024</span></label><label><input type="checkbox" data-c="d3"><span>Δ 2024–25</span></label><label><input type="checkbox" data-c="y3"><span>2025</span></label><label><input type="checkbox" data-c="d4"><span>Δ 2025–26</span></label><label><input type="checkbox" data-c="y4"><span>2026</span></label><label><input type="checkbox" data-c="d5"><span>Δ 2026–27</span></label><label><input type="checkbox" data-c="y5"><span>2027</span></label><label><input type="checkbox" data-c="q"><span>sh<span class="iq">I</span>Q</span></label><label><input type="checkbox" data-c="ws"><span>WTN Singles</span></label><label><input type="checkbox" data-c="wd"><span>WTN Doubles</span></label><label><input type="checkbox" data-c="b"><span>Bump arrows</span></label><label><input type="checkbox" data-c="e"><span>EoY Bump</span></label><div class="reset" id="colreset">Reset</div></div></span>

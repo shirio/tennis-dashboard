@@ -277,7 +277,7 @@ _DH = ('<svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="curre
 _BH = _DH.replace('</svg>', '<circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg>')
 
 
-_CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg>'
+_CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg>'
 
 
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
@@ -351,12 +351,12 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .dir-top .count {{ font-size: 14px; color: var(--muted); }}
 .controls {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; position: relative; z-index: 30; }}
 .dpill {{ position: relative; display: inline-flex; align-items: center; }}
-.dpill select {{ appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: #3F4A40; cursor: pointer;
-  padding: 6px 30px 6px 12px; background: linear-gradient(180deg, #FFFFFF 0%, #EEF1E8 100%); box-shadow: 0 1px 2px rgba(50,45,30,.08), 0 4px 12px rgba(120,70,30,.06); }}
+.dpill select {{ appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: var(--ink2); cursor: pointer;
+  padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }}
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
 .dpill select.on + svg path {{ stroke: #FFFFFF; }}
-.dpill select:hover {{ filter: brightness(1.04); }}
+.dpill select:hover {{ filter: brightness(1.05); }}  /* same pill tokens as Home and player pages (Shirin, 2026-12-02) */
 .qwrap {{ position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }}
 .qwrap input {{ border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }}
 .qwrap input::-webkit-search-cancel-button {{ -webkit-appearance: none; display: none; }}
