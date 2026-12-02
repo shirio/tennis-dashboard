@@ -704,3 +704,9 @@ table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
    not the fixed-width number font (Shirin, 2026-12-02) */
 @media (max-width: 760px) { table.pm th.c-sc, table.pm td.c-sc { padding-left: 6px; } }
 table.pm td.c-date { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: proportional-nums; }
+/* phones: Level shows as a small muted line under the date; the Columns menu's Level toggle controls it */
+table.pm td.c-date .dlv { display: none; }
+@media (max-width: 760px) {
+  table.pm th.c-lv, table.pm td.c-lv { display: none; }
+  table.pm:not(.no-c-lv) td.c-date .dlv { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+}

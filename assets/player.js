@@ -210,7 +210,7 @@
   var cm = document.getElementById('colmenu'), cb = document.getElementById('colbtn');
   // Phones start with Level, League and the shIQ columns off; a choice made
   // in the menu wins on any screen, so the ticks always match what shows.
-  var PHONE_OFF = {'c-lv': 1, 'c-lg': 1};
+  var PHONE_OFF = {'c-lg': 1};  // Level is on by default everywhere; on phones it shows under the date
   function off(k) {
     if (k in hidden) return !!hidden[k];
     return !!PHONE_OFF[k] && window.matchMedia('(max-width: 760px)').matches;
@@ -322,7 +322,10 @@ document.addEventListener('click', function (e) {
   var yy = String(new Date().getFullYear() % 100).padStart(2, '0');
   document.querySelectorAll('table.pm td.c-date').forEach(function (td) {
     var m = /^(\d+\/\d+)\/(\d\d)$/.exec(td.textContent.trim());
-    if (m) td.innerHTML = m[2] === yy ? m[1] : '<span class="dt">' + m[1] + '<span class="yy">20' + m[2] + '</span></span>';  // older years: m/d over a centered yyyy
+    var lv = td.parentNode.querySelector('td.c-lv'), lt = lv ? lv.textContent.trim() : '';
+    // phones: the level sits under the date (and year) instead of in its own column (Shirin, 2026-12-02)
+    if (m) td.innerHTML = '<span class="dt">' + m[1] + (m[2] === yy ? '' : '<span class="yy">20' + m[2] + '</span>') +
+      (lt ? '<span class="dlv">' + lt.replace(/[<&]/g, '') + '</span>' : '') + '</span>';  // older years: m/d over a centered yyyy
   });
 })();
 
