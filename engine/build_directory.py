@@ -357,7 +357,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
             heads.append(f'<th data-k="{k}" class="c-{k} delta" '
                          f'aria-label="Change from {years[i-1]} to {years[i]}">{_DH}</th>')
         elif k[0] == "y":
-            heads.append(f'<th data-k="{k}" class="c-{k} num yr">{lbl}</th>')
+            # history years read 'yy on phones; the latest year-end column keeps its full year (Shirin, 2026-12-02)
+            yl = lbl if k == "y%d" % L else f'<span class="yfull">{lbl}</span><span class="yshort">’{lbl[-2:]}</span>'
+            heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
             # the one header tooltip here, same copy on Singles and Doubles (Shirin, 2026-12-02)
@@ -516,17 +518,36 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 .apc {{ color: #b26a00; }}
 .caret {{ vertical-align: middle; position: relative; }}
 .caret.down {{ transform: scaleY(-1); }}
-.up {{ color: #27500A; }} .down {{ color: #791F1F; }}
+.up {{ color: #27500A; }} .down {{ color: #791F1F; }} .caret.hold {{ color: #8E978B; }}
 .ech {{ margin-right: 4px; vertical-align: 1px; }}
 .more {{ margin: 12px 0 0; }}
 .note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
 @media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
-/* Phones: the Name column stays put while the table scrolls sideways. */
-@media (max-width: 500px) {{
-  #tbl td.c-n {{ position: static; background: none; }}
-  .tbl-wrap.xs #tbl .c-n {{ box-shadow: 1px 0 0 #eee; }}
-  #tbl th.c-n {{ z-index: 5; }}
+.yshort {{ display: none; }}
+/* Phones (Shirin, 2026-12-02): 'yy history years, a tight change column and section gaps so more
+   columns fit next to the name, and the Name column frozen while the table scrolls sideways. */
+@media (max-width: 760px) {{
+  .yfull {{ display: none; }} .yshort {{ display: inline; }}
+  #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] {{ padding-left: 0 !important; padding-right: 0 !important; width: 10px; min-width: 10px; max-width: 10px; }}
+  /* history-year carets get 2px on each side; the {years[L]} change column stays tight (Shirin, 2026-12-02) */
+  #tbl td.delta:not(.c-d{L}), #tbl th[data-k^="d"]:not([data-k="d{L}"]) {{ padding-left: 2px !important; padding-right: 2px !important; }}
+  /* the letter slot after each rating only needs room for one narrow letter */
+  td.num .lt {{ width: .75em; }}
+  /* ...unless it also holds an appeal arrow: room for the arrow; the cell's own 2px padding is the gap before the change caret */
+  #tbl td.num:not(.c-y{L}) .lt.la {{ width: auto; }}  /* history years only: the {years[L]} cell already fits its arrow */
+  #tbl th.gap, #tbl td.gap {{ width: 6px !important; min-width: 6px !important; padding: 0 !important; }}
+  #tbl th.pad, #tbl td.pad {{ width: 4px !important; min-width: 4px !important; padding: 0 !important; }}
+  #tbl th.c-n, #tbl td.c-n {{ position: sticky; left: 0; z-index: 3; background: #FFFFFF; }}
+  /* narrow bands: section titles wrap onto two lines instead of running into the next band */
+  #tbl thead tr.gh th .gl {{ left: 0; right: 0; transform: none; white-space: normal; line-height: 1.15; }}
+  #tbl thead th {{ z-index: 5; }} #tbl thead th.c-n {{ z-index: 6; }}  /* titles stay above the frozen names */
+  #tbl tbody tr:hover td.c-n {{ background: #F3EFE4; }}
+  .tbl-wrap.xs #tbl td.c-n {{ box-shadow: 1px 0 0 #E4DFD2; }}
+  /* the frozen Name title also covers the section-title row above it, so bands slide under it cleanly */
+  #tbl thead tr.ch th.c-n {{ background: #FFFFFF !important; box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF; }}
+  .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
+  #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
 </style></head><body data-page="static">{header_html("", "players")}<main class="dir">
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
@@ -568,14 +589,34 @@ function caret(up, n) {{
     + label + '"><title>' + label + '</title><g fill="none" stroke="currentColor" stroke-width="2.4" '
     + 'stroke-linecap="round" stroke-linejoin="round">' + shapes + '</g></svg>';
 }}
-// change from year i-1 to year i
-function delta(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return (a != null && b != null) ? Math.round((b - a) * 10) / 10 : 0; }}
+// The change carets show the COMPUTER's move (Shirin, 2026-12-02): the value shows where the
+// player ended up, the a↑/a↓ arrow how the player moved it. An appeal down means the computer
+// had them 0.5 higher, an appeal up 0.5 lower, so undo it to get the computer's level.
+function comp(r, i) {{
+  var v = r[4][i], ap = r[9] && r[9][i];
+  if (v == null) return null;
+  return ap && ap[0] === '↓' ? v + 0.5 : ap && ap[0] === '↑' ? v - 0.5 : v;
+}}
+// computer change into year i, measured from last year's SHOWN level: a past appeal counts as the
+// real rating from then on (Shirin, 2026-12-02)
+function delta(r, i) {{ var a = r[4][i - 1], b = comp(r, i); return (a != null && b != null) ? Math.round((b - a) * 10) / 10 : 0; }}
+// shown change from year i-1 to year i (the Δ sort still groups by this until Shirin's new rules)
+function sdelta(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return (a != null && b != null) ? Math.round((b - a) * 10) / 10 : 0; }}
+// the shown level changed (with no computer change, only an appeal moved it)
+function moved(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return a != null && b != null && Math.round((b - a) * 10) !== 0; }}
+// a computer hold that still changed the rating (the appeal moved it): neutral ring with a dot
+function holdMark() {{
+  var label = 'Computer hold; the appeal moved the rating';
+  return '<svg class="caret hold" viewBox="0 0 14 15" width="14" height="15" role="img" aria-label="' + label + '"><title>'
+    + label + '</title><circle cx="7" cy="7.5" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+    + '<circle cx="7" cy="7.5" r="1.5" fill="currentColor"/></svg>';
+}}
 function fmt(l) {{ return l == null ? '' : l.toFixed(1); }}
 function ntrp(l, t, cls, ap) {{
   if (l == null) return '';
   var tip = TYPES[t] || t;
   if (ap) tip += '. ' + ap[2];
-  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt">' + t
+  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt' + (ap ? ' la' : '') + '">' + t
     + (ap ? '<span class="ap' + (ap[1] ? ' apc' : '') + '">' + ap[0] + '</span>' : '') + '</span>'
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
@@ -694,7 +735,7 @@ function bgrp(d) {{
 var LETTER_RANK = {{ D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 }};
 function cmp(a, b) {{
   var x, y;
-  if (sortK[0] === 'd') {{ var i = +sortK.slice(1); x = a[4][i] == null ? null : delta(a, i); y = b[4][i] == null ? null : delta(b, i);
+  if (sortK[0] === 'd') {{ var i = +sortK.slice(1); x = a[4][i] == null ? null : sdelta(a, i); y = b[4][i] == null ? null : sdelta(b, i);
     // Shirin 2026-12-01: groups double up, up, down, double down, then everyone else (no move or
     // no new level). Within a group: new level high to low, then shIQ high to low. Tapping again
     // flips the group order only; everyone else stays last.
@@ -736,7 +777,7 @@ function render() {{
       if (k[0] === 'd') {{
         // one caret per 0.5 level moved
         var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
-        h += '<td class="c-d' + i + ' delta">' + (n ? caret(d > 0, n) : '') + '</td>';
+        h += '<td class="c-d' + i + ' delta">' + (n ? caret(d > 0, n) : moved(r, i) ? holdMark() : '') + '</td>';
       }} else if (k[0] === 'y') {{
         // only the latest rating is colored by its change, and only when its Δ column is showing
         var dd = i ? delta(r, i) : 0;
@@ -790,23 +831,42 @@ function inkRight(nw) {{
   }}
   return r;
 }}
-function centerCarets() {{
+function centerCarets(again) {{
   // Even gaps (Shirin): center each Δ column's carets between the visible old rating (number +
   // letter) and the new number, using the column's median so carets still line up row to row.
-  var moves = [], per = {{}};
+  var moves = [], per = {{}}, need = {{}};
+  // room added below for appeal arrows is worked out afresh for each view
+  var grow = document.getElementById('dgrow');
+  if (!grow) {{ grow = document.createElement('style'); grow.id = 'dgrow'; document.head.appendChild(grow); }}
+  if (again !== true) grow.textContent = '';
   document.querySelectorAll('#tb td.delta svg').forEach(function(svg) {{
     var td = svg.parentNode, a = td.previousElementSibling, b = td.nextElementSibling;
     var an = a && a.querySelector('.nw'), bn = b && b.querySelector('.nv');
-    if (!an || !bn || !td.offsetParent) return;
-    var ar = inkRight(an), br = bn.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-    if (!ar || !br.width) return;
-    var cur = parseFloat(svg.style.left) || 0, k = td.className.split(' ')[0];
+    if (!an || !td.offsetParent) return;
+    var ar = inkRight(an), sr = svg.getBoundingClientRect(), cur = parseFloat(svg.style.left) || 0;
+    if (!ar) return;
+    // nothing to center against (the newest year): only clear an appeal arrow, by 2px
+    if (!bn || !bn.getBoundingClientRect().width) {{
+      if (!an.querySelector('.ap')) return;
+      var p = Math.max(0, ar + 0.7 - (sr.left - cur)), k0 = td.className.split(' ')[0];
+      svg.style.left = p.toFixed(1) + 'px';
+      // and widen the column by the slide, so the caret still ends where the others do
+      if (p > 0.05) need[k0] = Math.max(need[k0] || 0, p);
+      return;
+    }}
+    var br = bn.getBoundingClientRect(), k = td.className.split(' ')[0];
     (per[k] = per[k] || []).push(cur + (ar + br.left) / 2 - (sr.left + sr.right) / 2);
-    moves.push([svg, k]);
+    moves.push([svg, k, ar - (sr.left - cur), br.left - (sr.left - cur), sr.width]);
   }});
   var med = {{}};
   Object.keys(per).forEach(function(k) {{ var v = per[k].sort(function(x, y) {{ return x - y; }}); med[k] = v[v.length >> 1]; }});
-  moves = moves.map(function(m) {{ return [m[0], med[m[1]]]; }});
+  // ...but never closer than 2px to an appeal arrow on its left: the caret's ink starts 1.3px
+  // into its box, so slide just that row's caret right (Shirin, 2026-12-02)
+  moves = moves.map(function(m) {{
+    var x = Math.max(med[m[1]], m[2] + 2 - 1.3), gap = m[3] - (x + m[4] - 1.3);
+    if (gap < 2) need[m[1]] = Math.max(need[m[1]] || 0, 2 - gap);  // and 2px before the next number
+    return [m[0], x];
+  }});
   // Center each year title over what its cells actually show (number + letter),
   // not over the cell, whose reserved letter slot is often empty
   document.querySelectorAll('#tbl th.yr').forEach(function(th) {{
@@ -833,6 +893,17 @@ function centerCarets() {{
     v.sort(function(a, b) {{ return a - b; }});
     th.style.setProperty('--dx', v[v.length >> 1].toFixed(1) + 'px');
   }});
+  // a slid caret that now crowds the next number widens its change column just enough, once
+  if (again !== true) {{
+    var css = '';
+    Object.keys(need).forEach(function(k) {{
+      var td = document.querySelector('#tb td.' + k);
+      if (!td || need[k] < 0.05) return;
+      var w = (td.getBoundingClientRect().width + need[k]).toFixed(1) + 'px';
+      css += '#tbl td.' + k + ', #tbl th[data-k="' + k.slice(2) + '"] {{ box-sizing: border-box !important; width: ' + w + ' !important; min-width: ' + w + ' !important; max-width: ' + w + ' !important; }}\\n';
+    }});
+    if (css) {{ grow.textContent = css; return centerCarets(true); }}
+  }}
   groupHead();
 }}
 // Section labels over their visible columns, and a 14px spacer before each section that
@@ -2060,9 +2131,18 @@ def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
         # column; players without a page have no link (Shirin, 2026-12-01)
         n_y = max((j for r in rows for j, l in enumerate(r[4]) if l is not None), default=0)
         ny = DIR_YEARS[n_y]
+        def _comp(r, j):
+            # the computer's level: an appeal down undoes to 0.5 higher, an appeal up to 0.5 lower
+            v, ap = r[4][j], (r[9][j] if len(r) > 9 and r[9] else None)
+            return None if v is None else v + 0.5 if ap and ap[0] == "\u2193" else v - 0.5 if ap and ap[0] == "\u2191" else v
         for r in rows:
             a, b = r[4][n_y - 1], r[4][n_y]
             if a is None or b is None or not round((b - a) * 2):
+                continue
+            # bumped = the computer moved them, the same way the shown level moved (Shirin, 2026-12-02):
+            # a change made only by an appeal is a computer hold
+            ca, cb = r[4][n_y - 1], _comp(r, n_y)  # last year's shown level is the base
+            if round((cb - ca) * 2) != round((b - a) * 2):
                 continue
             g = "M" if r[1] == "M" else "F"
             bumped.append([f"{a:.1f}{(r[5][n_y - 1] or '').lower()}", f"{b:.1f}", round((b - a) * 2), r[0], r[3] or "", g, ny])

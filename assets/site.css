@@ -400,6 +400,7 @@ table.pm .c-lv, table.pm .c-lg, table.pm .c-line, table.pm .c-sc { text-align: c
 table.pm td.c-lg { font-size: 13px; color: #3F4A40; line-height: 1.2; }
 table.pm td.c-lg a { color: #3F4A40; }
 table.pm td.c-lg a:hover { color: var(--accent); }
+table.pm .lgs { display: none; }
 table.pm .lg2 { display: block; font-size: 12px; color: var(--muted); }
 /* shIQ going in, then the match's change: "4.39 ▲.034", regular weight in ink (Shirin, 2026-12-02) */
 table.pm td.c-sq { text-align: right; font-weight: 400; color: var(--ink); padding-right: 4px; }
@@ -629,7 +630,7 @@ table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
 .pn .pd .dl svg, .mt-lines .p .pd .dl svg { width: 7px; height: 6px; }
 .mt-side .prt { display: inline-flex; align-items: baseline; }
 .mt-side.l .prt { justify-content: flex-end; }
-table.pm .pn.me .mel { color: var(--ink); }  /* same ink as partner and opponent names (Shirin, 2026-12-02) */
+table.pm .pn.me .mel { color: var(--ink); font-weight: 600; }  /* same ink as partner and opponent names; own name semibold (Shirin, 2026-12-02) */
 table.pm .pn .pd .dl.up, .mt-lines .p .pd .dl.up { color: #2E7D32; }
 table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
 table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
@@ -735,6 +736,7 @@ table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
 @media (max-width: 760px) {
   .card.mcard:has(table.pm) { padding-left: 4px; padding-right: 4px; --cardpad: 4px; }
   table.pm th, table.pm td { padding-left: 2px; padding-right: 2px; }
+  table.pm .lgf { display: none; } table.pm .lgs { display: inline; }  /* Wkday, Tri */
   table.pm th.c-date, table.pm td.c-date { padding-left: 3px; padding-right: 2px; }
   table.pm th.c-op, table.pm td.c-op { padding-right: 0; padding-left: 6px; }
   table.pm th.c-pt, table.pm td.c-pt { padding-left: 8px; }
@@ -824,7 +826,8 @@ table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
 table.pm th.c-date { color: var(--muted); }
 /* standings cards: the Matches / Lines titles sit right under the card title (Shirin, 2026-12-02) */
 .stcard { gap: 4px; }
-.sg .gh { margin-bottom: -6px; }
+.sg .gh { margin-bottom: -3px; }  /* a smidge of room above W / L (Shirin, 2026-12-02) */
+.sg:has(> .hr) > .gh { margin-bottom: 0; }  /* team page: its rows sit closer, so the titles were touching W / L */
 /* a little more room between each W and L (Shirin, 2026-12-02) */
 .sg > .l { padding-left: 5px; }
 /* phones: a long team name (or its playoff tag) wraps inside its cell instead of pushing the numbers off screen */
