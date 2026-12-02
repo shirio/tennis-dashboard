@@ -101,7 +101,7 @@ _TEAM_ABBREV = {
     "spanish trail":              "S. Trail",
     "spanish trail #1":           "S. Trail #1",
     "spanish trail #2":           "S. Trail #2",
-    "summerlin arbors":           "Summerlin",
+    "summerlin arbors":           "S. Arbors",
     "whitney mesa park":          "Whitney",
     "madeira canyon park":        "Madeira",
     "sun city anthem":            "SC Anthem",
@@ -109,7 +109,7 @@ _TEAM_ABBREV = {
     "las vegas cc":               "Las Vegas",
     # TennisLink typos seen in the 2026 crawl
     "dragonridge c":              "Dragonridge",
-    "summerin arbors":            "Summerlin",
+    "summerin arbors":            "S. Arbors",
 }
 
 
