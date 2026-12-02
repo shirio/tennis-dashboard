@@ -82,7 +82,7 @@
     var bg = 'linear-gradient(90deg,' + tint(G[lo][1], .65) + ' 0%,' + tint(G[mid][1], .45) + ' 50%,' + tint(G[hi][1], .42) + ' 100%)';
     var nums = esc(ls[0]) + '\u2013' + esc(ls[ls.length - 1]);  // range only, C2 (Shirin, 2026-12-01)
     var tag = href ? 'a href="' + esc(href) + '"' : 'span';
-    return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:' + (div === 'M' ? '#14284A' : '#4A1232') + '" title="Tri-Level ' + esc(ls.join(' / ')) + '">' + nums + '</' + (href ? 'a' : 'span') + '>';
+    return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:' + (div === 'M' ? '#14284A' : '#4A1232') + '">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
   TM.lvChip = lvChip;
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
@@ -104,7 +104,7 @@
       '<path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="' + (on ? 'url(#sf)' : 'none') + '" stroke="' + (on ? 'url(#ss)' : '#8E978B') + '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   }
   TM.starButton = function (item, size) {
-    return '<button class="star" type="button" data-follow="' + esc(JSON.stringify(item)) + '" data-tip="' + (isFollowed(item.id) ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage') + '">' + starSvg(isFollowed(item.id), size) + '</button>';
+    return '<button class="star" type="button" data-follow="' + esc(JSON.stringify(item)) + '" aria-label="' + (isFollowed(item.id) ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage') + '">' + starSvg(isFollowed(item.id), size) + '</button>';
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-follow]');
@@ -113,7 +113,7 @@
     var item = JSON.parse(b.getAttribute('data-follow'));
     var on = toggleFollow(item);
     b.innerHTML = starSvg(on, b.querySelector('svg') ? +b.querySelector('svg').getAttribute('width') : 22);
-    b.title = on ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage';
+    b.setAttribute('aria-label', on ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage');
     if (b.closest('.fc') && !on) b.closest('.fc').remove();
   });
 
@@ -186,7 +186,7 @@
     var t = D.teams[tid];
     if (!t) return '<span class="nw">' + esc(fallback || '') + '</span>';
     return '<a class="nw" href="' + esc(teamUrl(D.year, D.season, tid)) + '">' + esc(opts.short ? (t.sh || t.n) : t.n) + '</a>' +
-      (opts.cap && t.cap ? ' <span class="cap">' + esc(t.cap) + '</span>' : '');
+      (opts.cap && t.cap && t.n.indexOf('\u00b7') < 0 ? ' <span class="cap">' + esc(t.cap) + '</span>' : '');  // renamed "NV · Edge" already names the captain
   }
   function sideName(D, m, side, short) {
     var tid = m[side], fb = m[side + 'n'];
@@ -423,13 +423,37 @@
     var cards = '<div class="card tcard"><div class="l">Record</div><div class="v">' + wl(rec[0], rec[1]) + '</div><div class="s">' + (place ? ord(place) + ' of ' + f.teams.length : '') + (left ? ' · ' + left + (left === 1 ? ' match' : ' matches') + ' left' : '') + '</div></div>' +
       '<div class="card tcard"><div class="l">Lines</div><div class="v">' + wl(lw, ll) + '</div><div class="s">' + (lw + ll ? Math.round(100 * lw / (lw + ll)) + '% won' : '&nbsp;') + '</div></div>' +
       (avg != null ? '<div class="card tcard"><div class="l">Avg sh<span class="iq">I</span>Q</div><div class="v">' + avg.toFixed(2) + '</div><div class="s">roster of ' + people.length + '</div></div>' : '');
-    var sub = [t.fac, f && f.name, t.cap].filter(Boolean).map(esc).join(' · ');
-    var rh = '<span class="h">Player</span><span class="h">USTA</span><span class="h">sh<span class="iq">I</span>Q</span><span class="h">W–L</span><span class="h">Lines</span><span class="h">EoY Bump</span>';
-    people.forEach(function (p) {
-      var s = p.st, chips = '';
-      if (s) chips = Object.keys(s.lines).sort(function (a, b) { return s.lines[b] - s.lines[a]; }).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
-      rh += '<span class="nw">' + plink(D, p.ref) + '</span><span>' + esc(p.usta || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span><span>' + bumpHtml(p) + '</span>';
-    });
+    var sub = [t.fac, f && f.name, t.n.indexOf('\u00b7') < 0 && t.cap].filter(Boolean).map(esc).join(' · ');  // say the captain once
+    // Roster: sortable titles, whole row opens the player, USTA rating in its level's ink (Shirin, 2026-12-02)
+    var div = L.div;
+    function roHtml(key, desc) {
+      var ps = people.slice(), sv = {
+        n: function (p) { return p.n.toLowerCase(); },
+        u: function (p) { var x = parseFloat(p.usta); return isNaN(x) ? null : x; },
+        q: function (p) { return p.sq == null ? null : p.sq; },
+        w: function (p) { return p.st ? p.st.w - p.st.l + (p.st.w + p.st.l) / 1000 : null; },
+        l: function (p) { return p.st ? p.st.w + p.st.l : null; }
+      }[key];
+      if (sv) ps.sort(function (a, b) {
+        var x = sv(a), y = sv(b);
+        if (x == null && y == null) return a.n.localeCompare(b.n);
+        if (x == null) return 1; if (y == null) return -1;
+        var c = x < y ? -1 : x > y ? 1 : 0;
+        return (desc ? -c : c) || a.n.localeCompare(b.n);
+      });
+      var heads = [['n', 'Player'], ['u', 'USTA'], ['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['l', 'Lines']];
+      var h = heads.map(function (x) {
+        return '<span class="h rs' + (x[0] === key ? ' sorted' + (desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
+      }).join('');
+      ps.forEach(function (p) {
+        var s = p.st, chips = '';
+        if (s) chips = Object.keys(s.lines).sort(function (a, b) { return s.lines[b] - s.lines[a]; }).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
+        var ink = ratingInk(p.usta, div);
+        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p.usta || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
+      });
+      return h;
+    }
+    var roKey = 'q', roDesc = true, rh = roHtml(roKey, roDesc);
     var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true }), st: r.slice(1), me: r[0] === tid }; }) : [];
     var played = tm.mids.filter(function (x) { return D.matches[x].r; });
     var mlist = played.map(function (x) {
@@ -466,6 +490,35 @@
       (f ? '<div class="card col"><span class="ct">Standings <span class="n">' + esc(f.name || '') + '</span></span>' + standings(srows) + '</div>' : '') +
       '<div class="card col"><span class="ct">Matches</span><div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' +
       (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></div></section>';
+    var ro = main().querySelector('.ro');
+    function resort(e) {
+      var hd = e.target.closest('.h[data-k]');
+      if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      var k = hd.dataset.k;
+      if (k === roKey) roDesc = !roDesc; else { roKey = k; roDesc = k !== 'n'; }
+      ro.innerHTML = roHtml(roKey, roDesc);
+    }
+    ro.addEventListener('click', function (e) {
+      if (e.target.closest('.h[data-k]')) return resort(e);
+      var r = e.target.closest('.hr[data-href]');
+      if (!r || e.target.closest('a, button')) return;
+      if (window.getSelection && String(window.getSelection())) return;
+      var h = r.getAttribute('data-href');
+      if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
+    });
+    ro.addEventListener('auxclick', function (e) {
+      var r = e.target.closest('.hr[data-href]');
+      if (e.button === 1 && r && !e.target.closest('a')) window.open(r.getAttribute('data-href'), '_blank');
+    });
+    ro.addEventListener('keydown', resort);
+  }
+  // a rating's text color: its level chip color, 18% deeper (same as partner ratings on player pages)
+  function ratingInk(usta, div) {
+    var x = parseFloat(usta); if (isNaN(x)) return '';
+    var g = div === 'M' ? 'M' : 'W', c = GBG[g][Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2)][1];
+    var to = g === 'M' ? [14, 26, 46] : [42, 14, 30];
+    return '#' + [1, 3, 5].map(function (i, j) { var v = parseInt(c.substr(i, 2), 16); return ('0' + Math.round(v + (to[j] - v) * .18).toString(16)).slice(-2); }).join('');
   }
   function bumpHtml(p, inline) {
     var b = p.bump; if (!b) return '';
@@ -568,7 +621,7 @@
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
-          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '" data-tip="' + esc(t) + '">' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
+          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' data-tip="' + esc(t) + '"' : '') + '>' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
@@ -632,8 +685,11 @@
     var H = IX.home, rows = H.bumped.filter(function (b) { return !g || b[5] === g; });
     var n = { u2: 0, u: 0, d: 0, d2: 0 };
     rows.forEach(function (b) { n[b[2] >= 2 ? 'u2' : b[2] > 0 ? 'u' : b[2] <= -2 ? 'd2' : 'd']++; });
-    var sum = [[n.u2, 'double up', HP_UP2], [n.u, 'up', '#1E7B3A'], [n.d, 'down', '#A33A2E'], [n.d2, 'double down', HP_DN2]]
-      .filter(function (x) { return x[0]; }).map(function (x) { return '<span style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</span>'; }).join('<span class="mut"> · </span>');
+    // each count and "All N" open Players sorted by the change into this year, with the panel's gender
+    // (hash params: the staging viewer drops query strings; Players reads both) (Shirin, 2026-12-02)
+    function dirUrl(dir) { return ROOT + 'nv_directory.html#sort=d' + H.y + '&dir=' + dir + (g ? '&sex=' + g : ''); }
+    var sum = [[n.u2, 'double up', HP_UP2, 'desc'], [n.u, 'up', '#1E7B3A', 'desc'], [n.d, 'down', '#A33A2E', 'asc'], [n.d2, 'double down', HP_DN2, 'asc']]
+      .filter(function (x) { return x[0]; }).map(function (x) { return '<a class="hsl" href="' + esc(dirUrl(x[3])) + '" style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</a>'; }).join('<span class="mut"> · </span>');
     // ups only by name: calling out the downs is rude (Shirin, 2026-12-01); counts and "All N" still include them
     var show = rows.filter(function (b) { return b[2] > 0; }).slice(0, 8);
     var g2 = show.map(function (b) {
@@ -642,7 +698,7 @@
       return '<div class="hr' + (b[4] ? '" data-href="' + esc(ROOT + b[4]) : ' nolink') + '"><span class="rt" style="font-size:14px">' + esc(b[0]) + '</span><span class="nw" style="color:' + col + '">' + caret(up, Math.min(k, 2)) + ' ' + esc(b[1]) + '</span>' +
         (b[4] ? '<a href="' + esc(ROOT + b[4]) + '" class="nw">' + esc(b[3]) + '</a>' : '<span class="nw">' + esc(b[3]) + '</span>') + '</div>';
     }).join('');
-    var all = ROOT + 'nv_directory.html?sort=d' + H.y + (g ? '&sex=' + g : '');
+    var all = dirUrl('desc');
     return '<div class="hsum">' + sum + '</div>' + hpSeg('hg', [['', 'All'], ['F', 'Women'], ['M', 'Men']], g) +
       '<div class="g">' + g2 + '</div><a class="hmore" href="' + esc(all) + '">All ' + rows.length + '</a>';
   }
@@ -1072,6 +1128,12 @@
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), hits = [];
     while (w.nextNode()) { var n = w.currentNode; if (n.nodeValue.indexOf(SEP) >= 0 && !SKIP[n.parentNode.nodeName]) hits.push(n); }
     hits.forEach(function (n) {
+      // titles and bold names stay upright with plain spaces round the dot; only small sub-lines get the italic captain (Shirin, 2026-12-02)
+      var cs = getComputedStyle(n.parentNode);
+      if (parseFloat(cs.fontSize) >= 16 || parseInt(cs.fontWeight, 10) >= 600) {
+        if (parseFloat(cs.fontSize) >= 16) n.nodeValue = n.nodeValue.split(SEP).join(' \u00b7 ');
+        return;
+      }
       var t = n.nodeValue, k = t.indexOf(SEP), rest = t.slice(k + SEP.length), m = rest.match(/^[^,()·–]+/);
       if (!m || !m[0].trim()) return;
       var cap = m[0].replace(/\s+$/, ''), frag = document.createDocumentFragment(), i = document.createElement('i');
