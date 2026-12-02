@@ -337,7 +337,15 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
                 # if the titles are pinned (stuck), the bands carry on over the pinned surface
                 + "#tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
                 + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band)
-                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }")
+                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                # stuck titles paint their own backing (::before, for Safari) over the cell: it carries the band too,
+                # or a band shows only on its pads (Shirin 2026-12-02: Rating as the only shaded group)
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}::before" for k in band)
+                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                # the last visible title's backing reaches over the card's padding: the band stops at its own edge
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}.pin-l::before" for k in band)
+                + " { background: linear-gradient(90deg, transparent calc(100% - var(--cardpad, 12px)), var(--pinbg, #FFFFFF) 0), linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                + "#tbl.stuck thead tr.gh th.lb::before { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; border-radius: 10px 10px 0 0; }")
     heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
