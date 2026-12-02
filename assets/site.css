@@ -300,7 +300,8 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
   .arrow { display: none; }
   .card { padding: 16px; }
   .fc { max-width: none; flex-basis: 100%; }
-  .mt-lines { padding: 10px; column-gap: 6px; }
+  .mt-lines { padding: 10px; column-gap: 6px; grid-template-columns: minmax(0, max-content) max-content minmax(0, max-content); }
+  .mt-lines .p .nw { white-space: normal; overflow-wrap: anywhere; }
   .mt-side { gap: 8px; padding: 8px 10px; }
   .mt-title { font-size: 20px; gap: 10px; }
   .sch { column-gap: 8px; }
