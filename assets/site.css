@@ -736,6 +736,9 @@ table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
   .card:has(> nav.chips:first-child) { padding-left: 12px; padding-right: 12px; }
   .chips .pill, .mfil .pill { font-size: 12.5px; padding: 5px 6px 5px 8px; gap: 3px; letter-spacing: -0.01em; }
   .chips .pill > svg, .mfil .pill > svg { width: 8px; height: 8px; }
-  /* player Matches: Columns gets its own row under the pills, at the right, close below them */
-  .mfil .colw { flex: 0 0 100%; display: flex; justify-content: flex-end; margin: -2px 0 0; order: 10; }
+  /* player Matches: Columns ends the pill row at the right when it fits, and only then wraps (Shirin, 2026-12-02) */
+  .mfil .colw { margin-left: auto; order: 10; }
+  .mfil .colbtn { font-size: 12.5px; padding: 2px 0 2px 4px; }
 }
+/* every Matches column title is the same muted grey; the Date title had picked up the darker date ink (Shirin, 2026-12-02) */
+table.pm th.c-date { color: var(--muted); }
