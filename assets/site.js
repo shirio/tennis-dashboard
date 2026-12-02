@@ -104,7 +104,7 @@
       '<path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="' + (on ? 'url(#sf)' : 'none') + '" stroke="' + (on ? 'url(#ss)' : '#8E978B') + '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   }
   TM.starButton = function (item, size) {
-    return '<button class="star" type="button" data-follow="' + esc(JSON.stringify(item)) + '" title="' + (isFollowed(item.id) ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage') + '">' + starSvg(isFollowed(item.id), size) + '</button>';
+    return '<button class="star" type="button" data-follow="' + esc(JSON.stringify(item)) + '" data-tip="' + (isFollowed(item.id) ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage') + '">' + starSvg(isFollowed(item.id), size) + '</button>';
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-follow]');
@@ -223,7 +223,7 @@
   // champ team row label: our team (alias) / renamed name + captain
   function champLabel(D, row, local) {
     if (row.t && D.teams[row.t] && (local || !row.n)) return tlink(D, row.t, '', { cap: true });
-    var nm = esc(row.n || '') + (row.cap ? ' <span class="cap">' + esc(row.cap) + '</span>' : '');
+    var nm = esc(row.n || '') + (row.cap ? '<span class="cap">\u2009·\u2009' + esc(row.cap) + '</span>' : '');
     if (row.t && D.teams[row.t]) return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a> <span class="cap">· ' + esc(D.teams[row.t].n) + '</span>';
     return nm;
   }
@@ -231,7 +231,7 @@
     var row = C.teams[k];
     if (!row) return '';
     if (row.t && D.teams[row.t] && (local || !row.n)) return esc(D.teams[row.t].n);
-    return esc(row.n || '') + (row.cap ? ' <span class="cap">' + esc(row.cap) + '</span>' : '');
+    return esc(row.n || '') + (row.cap ? '<span class="cap">\u2009·\u2009' + esc(row.cap) + '</span>' : '');
   }
 
   // ---------- schedule (league flights + playoff pages)
@@ -568,7 +568,7 @@
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
-          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '" title="' + esc(t) + '">' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
+          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '" data-tip="' + esc(t) + '">' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
@@ -1060,4 +1060,33 @@
   });
   window.addEventListener('scroll', function () { if (pinned) place(); else if (cur) hide(); }, { passive: true, capture: true });
   window.addEventListener('resize', function () { if (cur) place(); });
+})();
+
+// "NV · Edge": a renamed playoff team is its state, a middle dot between thin spaces, then the
+// captain in italics (Shirin, 2026-12-02: no parentheses). The names carry the plain dot; this
+// sets the captain in <i> wherever such a name lands on the page, including later renders.
+(function () {
+  var SEP = ' · ', SKIP = { OPTION: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1, TITLE: 1, I: 1 };
+  function fix(root) {
+    if (!root || !root.ownerDocument && root !== document) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), hits = [];
+    while (w.nextNode()) { var n = w.currentNode; if (n.nodeValue.indexOf(SEP) >= 0 && !SKIP[n.parentNode.nodeName]) hits.push(n); }
+    hits.forEach(function (n) {
+      var t = n.nodeValue, k = t.indexOf(SEP), rest = t.slice(k + SEP.length), m = rest.match(/^[^,()·–]+/);
+      if (!m || !m[0].trim()) return;
+      var cap = m[0].replace(/\s+$/, ''), frag = document.createDocumentFragment(), i = document.createElement('i');
+      frag.appendChild(document.createTextNode(t.slice(0, k + SEP.length)));
+      i.className = 'capn'; i.textContent = cap; frag.appendChild(i);
+      var tail = rest.slice(cap.length);
+      if (tail) frag.appendChild(document.createTextNode(tail));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  function boot() {
+    fix(document.body);
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) fix(n); else if (n.nodeType === 3 && n.parentNode) fix(n.parentNode); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
