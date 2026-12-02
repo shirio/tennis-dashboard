@@ -611,6 +611,7 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 
 /* team roster: sortable titles (Players-table arrows), full-row hover like the player page lists (Shirin, 2026-12-02) */
 .ro .h.rs { cursor: pointer; user-select: none; }
+.ro .h .unow { text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
 .ro .h.rs:hover, .ro .h.sorted { color: var(--ink); }
 .ro .h .hl { position: relative; }
 .ro .h.sorted .hl::after { content: "\25B2"; font-size: 8px; position: absolute; left: 100%; margin-left: 3px; top: 50%; transform: translateY(-50%); color: var(--ink); }
