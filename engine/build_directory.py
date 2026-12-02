@@ -727,21 +727,28 @@ function val(r, k) {{
   }}
   return null;
 }}
-function bgrp(d) {{
-  if (d == null) return 4;
-  var n = Math.round(Math.abs(d) / 0.5);
-  return !n ? 4 : d > 0 ? (n >= 2 ? 0 : 1) : (n >= 2 ? 3 : 2);
+// Δ sort groups by the SYMBOL in the cell (Shirin, 2026-12-02): double up, up, ⊙ with an appeal
+// up, ⊙ with an appeal down, down, double down, then everyone else (no symbol: no change or no
+// new level), which always sorts last
+var BLAST = 6;
+function bgrp(r, i) {{
+  if (r[4][i] == null || r[4][i - 1] == null) return BLAST;
+  var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
+  if (n) return d > 0 ? (n >= 2 ? 0 : 1) : (n >= 2 ? 5 : 4);
+  if (!moved(r, i)) return BLAST;
+  var ap = r[9] && r[9][i];
+  return ap && ap[0] === '↓' ? 3 : 2;
 }}
 var LETTER_RANK = {{ D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 }};
 function cmp(a, b) {{
   var x, y;
-  if (sortK[0] === 'd') {{ var i = +sortK.slice(1); x = a[4][i] == null ? null : sdelta(a, i); y = b[4][i] == null ? null : sdelta(b, i);
-    // Shirin 2026-12-01: groups double up, up, down, double down, then everyone else (no move or
-    // no new level). Within a group: new level high to low, then shIQ high to low. Tapping again
-    // flips the group order only; everyone else stays last.
-    var gx = bgrp(x), gy = bgrp(y);
-    if (gx !== gy) {{ if (gx === 4 || gy === 4) return gx - gy; return sortDir < 0 ? gx - gy : gy - gx; }}
-    return ((b[4][i] || 0) - (a[4][i] || 0)) || ((b[2] || 0) - (a[2] || 0));
+  if (sortK[0] === 'd') {{ var i = +sortK.slice(1);
+    // Within a group: the new rating high to low by the rating column's own order (level, then letter:
+    // D > M > A↓ > C > A↑ > A > S), then shIQ high to low. Tapping again flips the group order only;
+    // everyone else stays last.
+    var gx = bgrp(a, i), gy = bgrp(b, i);
+    if (gx !== gy) {{ if (gx === BLAST || gy === BLAST) return gx - gy; return sortDir < 0 ? gx - gy : gy - gx; }}
+    return ((val(b, 'y' + i) || 0) - (val(a, 'y' + i) || 0)) || ((b[2] || 0) - (a[2] || 0));
   }} else {{ x = val(a, sortK); y = val(b, sortK); }}
   if (x == null && y == null) return 0;
   if (x == null) return 1;
@@ -2357,6 +2364,12 @@ def build_directory() -> dict:
     appeal_dyn = load_dynamics()
     overrides = {k: v for k, v in _load(DATA_DIR / "rating_overrides.json", {}).items() if not k.startswith("_")}
     bumps, crawl_bumps = _nv_bumps(players, links, usta) if not placeholder else ({}, {})
+    # USTA's year-end announcement (computer calls before appeals), by TennisLink id
+    computer_lists = {}
+    for cy in DIR_YEARS:
+        cl = _load(DATA_DIR / f"ntrp_nv_{cy}_computer.json", None)
+        if cl:
+            computer_lists[cy] = {_par1(c.get("history_url")): c.get("level") for c in cl}
 
     # WTN from the per-state pulls (keyed by TennisLink id) beats the older
     # players.json snapshot, and also covers people who only have a crawl page.
@@ -2456,7 +2469,10 @@ def build_directory() -> dict:
                 rec = appeal_dyn.get(r["name"].lower())
                 if not rec or rec.get("year", YEAR_FROM - 1) != py:
                     rec = None
-                a = appeal_call(by_year[y].get("level"), prior, rec, py, earlier=earlier)
+                comp = (computer_lists.get(py + 1) or {}).get(_par1(r.get("history_url")))
+                est = (bump or {}).get("estimate") if py == YEAR_FROM else None
+                a = appeal_call(by_year[y].get("level"), prior, rec, py, earlier=earlier,
+                                computer_level=comp, estimate=est)
             appeals.append(_appeal_cell(a))
         if href:  # History card on the player page: the same levels as the year columns
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
