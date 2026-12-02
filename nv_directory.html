@@ -34,8 +34,23 @@
 .colmenu { position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
   box-shadow: 0 10px 30px rgba(50,45,30,.18); }
 .colmenu[hidden] { display: none; }
-.colmenu label { display: flex; gap: 8px; align-items: center; padding: 2px 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
-.colmenu label:hover { background: #F1ECE0; }
+.colmenu label { display: flex; gap: 16px; justify-content: space-between; align-items: center; box-sizing: border-box; min-height: 30px; padding: 0 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+/* rows like the player page Columns menu: label left, ✓ right, plain UI font (Shirin, 2026-12-02) */
+@media (hover: hover) { .colmenu label:hover { background: #F3EFE4; } }
+.colmenu label:focus-within { background: #F3EFE4; }
+.colmenu .vh { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.colmenu .cl { font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; font-feature-settings: normal; font-size: 14px; color: var(--ink); }
+/* every row in body ink (grey would read as disabled); the orange check alone shows what's on; change rows indented (Shirin, 2026-12-02) */
+.colmenu label.sub { padding-left: 20px; }
+/* pinned titles: the card-edge fill of an end pad sits outside the band, never over it */
+#tbl.stuck thead tr th.pad.pin-l::before { left: 100%; }
+#tbl.stuck thead tr th.pad.pin-f::before { right: 100%; }
+/* the label row reaches the card's edges too, so the pinned bar is one full-width surface */
+#tbl.stuck thead tr.gh th:first-child::before, #tbl.stuck thead tr.gh th:last-child::after { content: ""; position: absolute; top: 0; bottom: 0; width: var(--cardpad, 12px); background: var(--pinbg, #FFFFFF); pointer-events: none; }
+#tbl.stuck thead tr.gh th:first-child::before { right: 100%; }
+#tbl.stuck thead tr.gh th:last-child::after { left: 100%; }
+.colmenu .ck { visibility: hidden; color: var(--accent); font-size: 13px; }
+.colmenu input:checked ~ .ck { visibility: visible; }
 .colmenu .reset { color: var(--accent); font-size: 13px; padding: 4px 8px; cursor: pointer; }
 .dir-card { display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07); }
@@ -46,10 +61,28 @@
 #tbl th { font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 16px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
   background: #FFFFFF; }
 #tbl th:hover { color: var(--ink); }
-#tbl th.c-ws, #tbl th.c-wd { padding-top: 20px; }
-#tbl thead th.c-ws { z-index: 5; }  /* its WTN label spills over the Doubles header */
-#tbl th .grp { position: absolute; bottom: 33px;  /* just above the Singles / Doubles titles, however tall the row */ left: 10px; box-sizing: border-box; margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; cursor: default; }
 .tq { text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* bands: a warm apricot tint, deeper at the label (sage stays only in the top bar, Shirin 2026-12-02) */
+#tbl { --band: rgba(214,150,96,.09); --band-top: rgba(214,150,96,.15); }
+#tbl th.gap, #tbl td.gap { width: 16px; min-width: 16px; padding: 0; cursor: default; }
+#tbl th.pad, #tbl td.pad { width: 10px; min-width: 10px; padding: 0; cursor: default; }
+#tb tr:last-child td.pa { border-bottom-left-radius: 10px; }
+#tb tr:last-child td.pb { border-bottom-right-radius: 10px; }
+#tbl td.c-p1a, #tbl td.c-y4, #tbl td.c-d4, #tbl td.c-y3, #tbl td.c-d3, #tbl td.c-y2, #tbl td.c-d2, #tbl td.c-y1, #tbl td.c-d1, #tbl td.c-y0, #tbl td.c-p1b, #tbl td.c-p2a, #tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd, #tbl td.c-p2b, #tbl td.c-p3a, #tbl td.c-b, #tbl td.c-e, #tbl td.c-p3b { background: var(--band); }
+#tbl tbody tr:hover td.c-p1a, #tbl tbody tr:hover td.c-y4, #tbl tbody tr:hover td.c-d4, #tbl tbody tr:hover td.c-y3, #tbl tbody tr:hover td.c-d3, #tbl tbody tr:hover td.c-y2, #tbl tbody tr:hover td.c-d2, #tbl tbody tr:hover td.c-y1, #tbl tbody tr:hover td.c-d1, #tbl tbody tr:hover td.c-y0, #tbl tbody tr:hover td.c-p1b, #tbl tbody tr:hover td.c-p2a, #tbl tbody tr:hover td.c-q, #tbl tbody tr:hover td.c-ws, #tbl tbody tr:hover td.c-wd, #tbl tbody tr:hover td.c-p2b, #tbl tbody tr:hover td.c-p3a, #tbl tbody tr:hover td.c-b, #tbl tbody tr:hover td.c-e, #tbl tbody tr:hover td.c-p3b { background: linear-gradient(var(--band), var(--band)), #F3EFE4; }
+#tbl thead tr.ch th.c-p1a, #tbl thead tr.ch th.c-y4, #tbl thead tr.ch th.c-d4, #tbl thead tr.ch th.c-y3, #tbl thead tr.ch th.c-d3, #tbl thead tr.ch th.c-y2, #tbl thead tr.ch th.c-d2, #tbl thead tr.ch th.c-y1, #tbl thead tr.ch th.c-d1, #tbl thead tr.ch th.c-y0, #tbl thead tr.ch th.c-p1b, #tbl thead tr.ch th.c-p2a, #tbl thead tr.ch th.c-q, #tbl thead tr.ch th.c-ws, #tbl thead tr.ch th.c-wd, #tbl thead tr.ch th.c-p2b, #tbl thead tr.ch th.c-p3a, #tbl thead tr.ch th.c-b, #tbl thead tr.ch th.c-e, #tbl thead tr.ch th.c-p3b { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }
+#tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; }
+#tbl.stuck thead tr.ch th.c-p1a, #tbl.stuck thead tr.ch th.c-y4, #tbl.stuck thead tr.ch th.c-d4, #tbl.stuck thead tr.ch th.c-y3, #tbl.stuck thead tr.ch th.c-d3, #tbl.stuck thead tr.ch th.c-y2, #tbl.stuck thead tr.ch th.c-d2, #tbl.stuck thead tr.ch th.c-y1, #tbl.stuck thead tr.ch th.c-d1, #tbl.stuck thead tr.ch th.c-y0, #tbl.stuck thead tr.ch th.c-p1b, #tbl.stuck thead tr.ch th.c-p2a, #tbl.stuck thead tr.ch th.c-q, #tbl.stuck thead tr.ch th.c-ws, #tbl.stuck thead tr.ch th.c-wd, #tbl.stuck thead tr.ch th.c-p2b, #tbl.stuck thead tr.ch th.c-p3a, #tbl.stuck thead tr.ch th.c-b, #tbl.stuck thead tr.ch th.c-e, #tbl.stuck thead tr.ch th.c-p3b { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
+#tbl thead tr.gh th { font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 41px; cursor: default; vertical-align: bottom; }  /* 14px from the band top to its label, 12px above the titles */
+/* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
+#tbl thead tr.gh th.lb { z-index: 4; background: linear-gradient(var(--band-top), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+#tbl.stuck thead tr.gh th { box-shadow: none; }
+#tbl thead tr.gh th .gl { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }
+#tbl thead tr.ch th { top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }
+#tbl.pin-js thead tr th { top: auto; }
+.colmenu .mh { font-size: 12px; color: var(--label); padding: 10px 8px 4px; }
+.colmenu .mh:first-child { padding-top: 4px; }
+#tbl.stuck thead th { box-shadow: 0 1px 0 #E4DFD2; }
 #tbl td.c-n a { color: var(--ink); }
 #tbl td.c-n a:hover { color: var(--accent); }
 #tbl td.c-n span.nolink { color: var(--muted); }
@@ -59,40 +92,58 @@
 /* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
 #tbl.fc-s tbody tr:hover td.c-s { border-radius: 8px 0 0 8px; }
 #tbl.fc-n tbody tr:hover td.c-n { border-radius: 8px 0 0 8px; }
-#tbl.fc-y0 tbody tr:hover td.c-y0 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d1 tbody tr:hover td.c-d1 { border-radius: 8px 0 0 8px; }
-#tbl.fc-y1 tbody tr:hover td.c-y1 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d2 tbody tr:hover td.c-d2 { border-radius: 8px 0 0 8px; }
-#tbl.fc-y2 tbody tr:hover td.c-y2 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d3 tbody tr:hover td.c-d3 { border-radius: 8px 0 0 8px; }
-#tbl.fc-y3 tbody tr:hover td.c-y3 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d4 tbody tr:hover td.c-d4 { border-radius: 8px 0 0 8px; }
-#tbl.fc-y4 tbody tr:hover td.c-y4 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d5 tbody tr:hover td.c-d5 { border-radius: 8px 0 0 8px; }
 #tbl.fc-y5 tbody tr:hover td.c-y5 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d5 tbody tr:hover td.c-d5 { border-radius: 8px 0 0 8px; }
+#tbl.fc-g1 tbody tr:hover td.c-g1 { border-radius: 8px 0 0 8px; }
+#tbl.fc-p1a tbody tr:hover td.c-p1a { border-radius: 8px 0 0 8px; }
+#tbl.fc-y4 tbody tr:hover td.c-y4 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d4 tbody tr:hover td.c-d4 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y3 tbody tr:hover td.c-y3 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d3 tbody tr:hover td.c-d3 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y2 tbody tr:hover td.c-y2 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d2 tbody tr:hover td.c-d2 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y1 tbody tr:hover td.c-y1 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d1 tbody tr:hover td.c-d1 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y0 tbody tr:hover td.c-y0 { border-radius: 8px 0 0 8px; }
+#tbl.fc-p1b tbody tr:hover td.c-p1b { border-radius: 8px 0 0 8px; }
+#tbl.fc-g2 tbody tr:hover td.c-g2 { border-radius: 8px 0 0 8px; }
+#tbl.fc-p2a tbody tr:hover td.c-p2a { border-radius: 8px 0 0 8px; }
 #tbl.fc-q tbody tr:hover td.c-q { border-radius: 8px 0 0 8px; }
 #tbl.fc-ws tbody tr:hover td.c-ws { border-radius: 8px 0 0 8px; }
 #tbl.fc-wd tbody tr:hover td.c-wd { border-radius: 8px 0 0 8px; }
+#tbl.fc-p2b tbody tr:hover td.c-p2b { border-radius: 8px 0 0 8px; }
+#tbl.fc-g3 tbody tr:hover td.c-g3 { border-radius: 8px 0 0 8px; }
+#tbl.fc-p3a tbody tr:hover td.c-p3a { border-radius: 8px 0 0 8px; }
 #tbl.fc-b tbody tr:hover td.c-b { border-radius: 8px 0 0 8px; }
 #tbl.fc-e tbody tr:hover td.c-e { border-radius: 8px 0 0 8px; }
+#tbl.fc-p3b tbody tr:hover td.c-p3b { border-radius: 8px 0 0 8px; }
 #tbl.lc-s tbody tr:hover td.c-s { border-radius: 0 8px 8px 0; }
 #tbl.lc-n tbody tr:hover td.c-n { border-radius: 0 8px 8px 0; }
-#tbl.lc-y0 tbody tr:hover td.c-y0 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d1 tbody tr:hover td.c-d1 { border-radius: 0 8px 8px 0; }
-#tbl.lc-y1 tbody tr:hover td.c-y1 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d2 tbody tr:hover td.c-d2 { border-radius: 0 8px 8px 0; }
-#tbl.lc-y2 tbody tr:hover td.c-y2 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d3 tbody tr:hover td.c-d3 { border-radius: 0 8px 8px 0; }
-#tbl.lc-y3 tbody tr:hover td.c-y3 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d4 tbody tr:hover td.c-d4 { border-radius: 0 8px 8px 0; }
-#tbl.lc-y4 tbody tr:hover td.c-y4 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d5 tbody tr:hover td.c-d5 { border-radius: 0 8px 8px 0; }
 #tbl.lc-y5 tbody tr:hover td.c-y5 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d5 tbody tr:hover td.c-d5 { border-radius: 0 8px 8px 0; }
+#tbl.lc-g1 tbody tr:hover td.c-g1 { border-radius: 0 8px 8px 0; }
+#tbl.lc-p1a tbody tr:hover td.c-p1a { border-radius: 0 8px 8px 0; }
+#tbl.lc-y4 tbody tr:hover td.c-y4 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d4 tbody tr:hover td.c-d4 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y3 tbody tr:hover td.c-y3 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d3 tbody tr:hover td.c-d3 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y2 tbody tr:hover td.c-y2 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d2 tbody tr:hover td.c-d2 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y1 tbody tr:hover td.c-y1 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d1 tbody tr:hover td.c-d1 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y0 tbody tr:hover td.c-y0 { border-radius: 0 8px 8px 0; }
+#tbl.lc-p1b tbody tr:hover td.c-p1b { border-radius: 0 8px 8px 0; }
+#tbl.lc-g2 tbody tr:hover td.c-g2 { border-radius: 0 8px 8px 0; }
+#tbl.lc-p2a tbody tr:hover td.c-p2a { border-radius: 0 8px 8px 0; }
 #tbl.lc-q tbody tr:hover td.c-q { border-radius: 0 8px 8px 0; }
 #tbl.lc-ws tbody tr:hover td.c-ws { border-radius: 0 8px 8px 0; }
 #tbl.lc-wd tbody tr:hover td.c-wd { border-radius: 0 8px 8px 0; }
+#tbl.lc-p2b tbody tr:hover td.c-p2b { border-radius: 0 8px 8px 0; }
+#tbl.lc-g3 tbody tr:hover td.c-g3 { border-radius: 0 8px 8px 0; }
+#tbl.lc-p3a tbody tr:hover td.c-p3a { border-radius: 0 8px 8px 0; }
 #tbl.lc-b tbody tr:hover td.c-b { border-radius: 0 8px 8px 0; }
 #tbl.lc-e tbody tr:hover td.c-e { border-radius: 0 8px 8px 0; }
+#tbl.lc-p3b tbody tr:hover td.c-p3b { border-radius: 0 8px 8px 0; }
 th .hl { position: relative; }
 th.sorted { z-index: 4; color: var(--ink) !important; }
 th.sorted .hl::after { content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px; top: 50%; transform: translateY(-50%); color: var(--ink); }
@@ -111,6 +162,11 @@ thead th.delta { z-index: 4; }
 td.num, th.num { text-align: right; }
 th.c-e .hl { display: inline-block; text-align: right; }
 td.ctr, th.ctr { text-align: center; }
+/* Win power numbers sit centered in their columns, digits all one width so decimals line up; the
+   #tbl prefix beats the table's own left alignment, which was winning (Shirin, 2026-12-02) */
+#tbl th.c-q, #tbl td.c-q, #tbl th.c-ws, #tbl td.c-ws, #tbl th.c-wd, #tbl td.c-wd { text-align: center; }
+#tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd { font-variant-numeric: tabular-nums; }
+th.c-q.sorted .hl { left: -5px; }
 th.ctr.sorted .hl { left: -5px; }
 .lt { color: inherit; text-transform: lowercase; cursor: help; }
 td.num .lt { display: inline-block; width: 1.4em; text-align: left; }
@@ -127,22 +183,31 @@ th.yr.sorted .hl { left: calc(var(--cx, 0px) - 5px); }
 .more { margin: 12px 0 0; }
 .note { background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }
 table.h-s .c-s { display: none; }
-table.h-y0 .c-y0 { display: none; }
-table.h-d1 .c-d1 { display: none; }
-table.h-y1 .c-y1 { display: none; }
-table.h-d2 .c-d2 { display: none; }
-table.h-y2 .c-y2 { display: none; }
-table.h-d3 .c-d3 { display: none; }
-table.h-y3 .c-y3 { display: none; }
-table.h-d4 .c-d4 { display: none; }
-table.h-y4 .c-y4 { display: none; }
-table.h-d5 .c-d5 { display: none; }
 table.h-y5 .c-y5 { display: none; }
+table.h-d5 .c-d5 { display: none; }
+table.h-g1 .c-g1 { display: none; }
+table.h-p1a .c-p1a { display: none; }
+table.h-y4 .c-y4 { display: none; }
+table.h-d4 .c-d4 { display: none; }
+table.h-y3 .c-y3 { display: none; }
+table.h-d3 .c-d3 { display: none; }
+table.h-y2 .c-y2 { display: none; }
+table.h-d2 .c-d2 { display: none; }
+table.h-y1 .c-y1 { display: none; }
+table.h-d1 .c-d1 { display: none; }
+table.h-y0 .c-y0 { display: none; }
+table.h-p1b .c-p1b { display: none; }
+table.h-g2 .c-g2 { display: none; }
+table.h-p2a .c-p2a { display: none; }
 table.h-q .c-q { display: none; }
 table.h-ws .c-ws { display: none; }
 table.h-wd .c-wd { display: none; }
+table.h-p2b .c-p2b { display: none; }
+table.h-g3 .c-g3 { display: none; }
+table.h-p3a .c-p3a { display: none; }
 table.h-b .c-b { display: none; }
 table.h-e .c-e { display: none; }
+table.h-p3b .c-p3b { display: none; }
 @media (max-width: 760px) { table:not(.show-s) .c-s { display: none; } table:not(.show-w) .c-ws, table:not(.show-w) .c-wd { display: none; } .dir { padding: 16px 16px 32px; } .qwrap { flex: 1 1 220px; order: 9; } .controls .colwrap { order: 10; margin-left: 6px; } .dir-card { display: flex; padding: 10px 4px 8px; } #tbl th, #tbl td { padding-left: 6px; padding-right: 6px; } }
 /* Phones: the Name column stays put while the table scrolls sideways. */
 @media (max-width: 500px) {
@@ -159,11 +224,11 @@ table.h-e .c-e { display: none; }
   <span class="dpill"><select id="fr" aria-label="Rating" data-tip="Filters on the current rating: 2027 when published, otherwise 2026"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
-  <div class="colmenu" id="colmenu" hidden><label><input type="checkbox" data-c="s"><span>Sex</span></label><label><input type="checkbox" data-c="y0"><span>2022</span></label><label><input type="checkbox" data-c="d1"><span>Δ 2022–23</span></label><label><input type="checkbox" data-c="y1"><span>2023</span></label><label><input type="checkbox" data-c="d2"><span>Δ 2023–24</span></label><label><input type="checkbox" data-c="y2"><span>2024</span></label><label><input type="checkbox" data-c="d3"><span>Δ 2024–25</span></label><label><input type="checkbox" data-c="y3"><span>2025</span></label><label><input type="checkbox" data-c="d4"><span>Δ 2025–26</span></label><label><input type="checkbox" data-c="y4"><span>2026</span></label><label><input type="checkbox" data-c="d5"><span>Δ 2026–27</span></label><label><input type="checkbox" data-c="y5"><span>2027</span></label><label><input type="checkbox" data-c="q"><span>sh<span class="iq">I</span>Q</span></label><label><input type="checkbox" data-c="ws"><span>WTN Singles</span></label><label><input type="checkbox" data-c="wd"><span>WTN Doubles</span></label><label><input type="checkbox" data-c="b"><span>Bump arrows</span></label><label><input type="checkbox" data-c="e"><span>EoY Bump</span></label><div class="reset" id="colreset">Reset</div></div></span>
+  <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" class="vh" data-c="s"><span class="cl">Sex</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Rating history</div><label><input type="checkbox" class="vh" data-c="y5"><span class="cl">2027</span><span class="ck" aria-hidden="true">✓</span></label><label class="sub"><input type="checkbox" class="vh" data-c="d5"><span class="cl">Δ 2026–27</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y4"><span class="cl">2026</span><span class="ck" aria-hidden="true">✓</span></label><label class="sub"><input type="checkbox" class="vh" data-c="d4"><span class="cl">Δ 2025–26</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y3"><span class="cl">2025</span><span class="ck" aria-hidden="true">✓</span></label><label class="sub"><input type="checkbox" class="vh" data-c="d3"><span class="cl">Δ 2024–25</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y2"><span class="cl">2024</span><span class="ck" aria-hidden="true">✓</span></label><label class="sub"><input type="checkbox" class="vh" data-c="d2"><span class="cl">Δ 2023–24</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y1"><span class="cl">2023</span><span class="ck" aria-hidden="true">✓</span></label><label class="sub"><input type="checkbox" class="vh" data-c="d1"><span class="cl">Δ 2022–23</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y0"><span class="cl">2022</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Win power</div><label><input type="checkbox" class="vh" data-c="q"><span class="cl">sh<span class="iq">I</span>Q</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="ws"><span class="cl">Singles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="wd"><span class="cl">Doubles</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Bump</div><label><input type="checkbox" class="vh" data-c="b"><span class="cl">Forecast</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="e"><span class="cl">EoY</span><span class="ck" aria-hidden="true">✓</span></label><div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl" class="pinhead">
-<thead><tr><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y0" class="c-y0 num yr">’22</th><th data-k="d1" class="c-d1 delta" data-tip="Change from 2022 to 2023" aria-label="Change from 2022 to 2023"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y1" class="c-y1 num yr">’23</th><th data-k="d2" class="c-d2 delta" data-tip="Change from 2023 to 2024" aria-label="Change from 2023 to 2024"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y2" class="c-y2 num yr">’24</th><th data-k="d3" class="c-d3 delta" data-tip="Change from 2024 to 2025" aria-label="Change from 2024 to 2025"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y3" class="c-y3 num yr">’25</th><th data-k="d4" class="c-d4 delta" data-tip="Change from 2025 to 2026" aria-label="Change from 2025 to 2026"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y4" class="c-y4 num yr">2026</th><th data-k="d5" class="c-d5 delta" data-tip="Change from 2026 to 2027" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y5" class="c-y5 num yr">2027</th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr" data-tip="USTA World Tennis Number (singles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tt" tabindex="0" role="button" aria-label="What is WTN?"><span class="tq">WTN</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Singles</th><th data-k="wd" class="c-wd num ctr" data-tip="USTA World Tennis Number (doubles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tt" tabindex="0" role="button" aria-label="What is WTN?"><span class="tq">WTN</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Doubles</th><th data-k="b" class="c-b bump" data-tip="Predicted USTA change" aria-label="Predicted USTA change"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/><circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg></th><th data-k="e" class="c-e num" data-tip="Year-end estimate from the Bump engine">EoY<br>Bump</th></tr></thead><tbody id="tb"></tbody></table></div>
+<thead><tr class="gh" id="gh"></tr><tr class="ch"><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y5" class="c-y5 num yr">2027</th><th data-k="d5" class="c-d5 delta" data-tip="Change from 2026 to 2027" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th class="c-g1 gap" aria-hidden="true"></th><th class="c-p1a pad pa" aria-hidden="true"></th><th data-k="y4" class="c-y4 num yr">2026</th><th data-k="d4" class="c-d4 delta" data-tip="Change from 2025 to 2026" aria-label="Change from 2025 to 2026"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y3" class="c-y3 num yr">2025</th><th data-k="d3" class="c-d3 delta" data-tip="Change from 2024 to 2025" aria-label="Change from 2024 to 2025"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y2" class="c-y2 num yr">2024</th><th data-k="d2" class="c-d2 delta" data-tip="Change from 2023 to 2024" aria-label="Change from 2023 to 2024"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y1" class="c-y1 num yr">2023</th><th data-k="d1" class="c-d1 delta" data-tip="Change from 2022 to 2023" aria-label="Change from 2022 to 2023"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y0" class="c-y0 num yr">2022</th><th class="c-p1b pad pb" aria-hidden="true"></th><th class="c-g2 gap" aria-hidden="true"></th><th class="c-p2a pad pa" aria-hidden="true"></th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr" data-tip="World Tennis Number (singles), mapped to the NTRP scale"><span class="tq">Singles</span></th><th data-k="wd" class="c-wd num ctr" data-tip="World Tennis Number (doubles), mapped to the NTRP scale"><span class="tq">Doubles</span></th><th class="c-p2b pad pb" aria-hidden="true"></th><th class="c-g3 gap" aria-hidden="true"></th><th class="c-p3a pad pa" aria-hidden="true"></th><th data-k="b" class="c-b bump" data-tip="Predicted USTA change">forecast</th><th data-k="e" class="c-e num" data-tip="Year-end estimate from the Bump engine">EoY</th><th class="c-p3b pad pb" aria-hidden="true"></th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -173,8 +238,11 @@ var ROWS = [["Elizabeth Abatangelo","F",2.5003,"players/nv/elizabeth-abatangelo.
 var YEARS = [2022, 2023, 2024, 2025, 2026, 2027];
 var IFROM = 4;
 var TYPES = {"S": "Self-rate or Medical Appeal", "A": "Appeal", "C": "Computer", "D": "Disqualification", "E": "Early Start League dynamic", "M": "Mixed Exclusive Year-end Rating", "T": "Tournament Exclusive Year End Rating"};
-var COLS = ["s", "y0", "d1", "y1", "d2", "y2", "d3", "y3", "d4", "y4", "d5", "y5", "q", "ws", "wd", "b", "e"];
-var DEF = {"y4": 1, "d5": 1, "y5": 1, "q": 1, "ws": 1, "wd": 1};
+var COLS = ["s", "y5", "d5", "y4", "d4", "y3", "d3", "y2", "d2", "y1", "d1", "y0", "q", "ws", "wd", "b", "e"];
+var ORDER = ["s", "y5", "d5", "g1", "p1a", "y4", "d4", "y3", "d3", "y2", "d2", "y1", "d1", "y0", "p1b", "g2", "p2a", "q", "ws", "wd", "p2b", "g3", "p3a", "b", "e", "p3b"];
+var SEC = {"s": "", "n": "", "y4": "h", "d4": "h", "y3": "h", "d3": "h", "y2": "h", "d2": "h", "y1": "h", "d1": "h", "y0": "h", "q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3", "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b", "y5": "", "d5": ""};
+var SECN = {"h": "Rating history", "w": "Win power", "b": "Bump"};
+var DEF = {"y5": 1, "d5": 1, "g1": 1, "p1a": 1, "y4": 1, "p1b": 1, "g2": 1, "p2a": 1, "q": 1, "ws": 1, "wd": 1, "p2b": 1, "g3": 1, "p3a": 1, "p3b": 1};
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
 var LAST = YEARS.length - 1;
@@ -343,25 +411,35 @@ function render() {
     var tip = sn !== full ? ' data-tip="' + full + '" aria-label="' + full + '"' : '';
     var nm = r[3] ? '<a href="' + r[3] + '"' + tip + '>' + sn + '</a>' : '<span class="nolink"' + tip + '>' + sn + '</span>';
     var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n">' + nm + '</td>';
-    for (var i = 0; i < YEARS.length; i++) {
-      var d = i ? delta(r, i) : 0;
-      if (i) {
-        // one arrow per 0.5 level moved
-        var n = Math.round(Math.abs(d) / 0.5);
+    ORDER.forEach(function(k) {
+      if (k === 's') return;
+      if (k[0] === 'g') { h += '<td class="c-' + k + ' gap"></td>'; return; }
+      if (k[0] === 'p') { h += '<td class="c-' + k + ' pad ' + (k.slice(-1) === 'a' ? 'pa' : 'pb') + '"></td>'; return; }
+      var i = +k.slice(1);
+      if (k[0] === 'd') {
+        // one caret per 0.5 level moved
+        var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
         h += '<td class="c-d' + i + ' delta">' + (n ? caret(d > 0, n) : '') + '</td>';
+      } else if (k[0] === 'y') {
+        // only the latest rating is colored by its change, and only when its Δ column is showing
+        var dd = i ? delta(r, i) : 0;
+        var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
+        h += '<td class="c-y' + i + ' num">' + ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]) + '</td>';
+      } else if (k === 'q') {
+        h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
+      } else if (k === 'ws') { h += wtnCell(r, 0, 'ws', 'singles');
+      } else if (k === 'wd') { h += wtnCell(r, 3, 'wd', 'doubles');
+      } else if (k === 'b') {
+        var b = r[6];
+        h += '<td class="c-b bump"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
+          + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
+      } else if (k === 'e') {
+        var e = r[8], b2 = r[6];
+        h += '<td class="c-e num"' + (b2 ? ' data-tip="' + esc(b2[3]) + '"' : '') + '>'
+          + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td>';
       }
-      // color a changed rating only when its Δ column is showing
-      var cls = (i && on['d' + i]) ? (d > 0 ? 'mv-up' : d < 0 ? 'mv-down' : '') : '';
-      h += '<td class="c-y' + i + ' num">' + ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]) + '</td>';
-    }
-    h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
-    h += wtnCell(r, 0, 'ws', 'singles') + wtnCell(r, 3, 'wd', 'doubles');
-    var b = r[6];
-    h += '<td class="c-b bump"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
-      + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
-    var e = r[8];
-    h += '<td class="c-e num"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
-      + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td></tr>';
+    });
+    h += '</tr>';
     out.push(h);
   });
   document.getElementById('tb').innerHTML = out.join('');
@@ -374,6 +452,7 @@ function render() {
       el.setAttribute('data-tip', el.textContent); el.setAttribute('aria-label', el.textContent);
     }
   });
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) { x.closest('tr').classList.add('rowlink'); });
   document.getElementById('count').textContent = view.length === ROWS.length
     ? ROWS.length.toLocaleString() + ' in Nevada'
     : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' in Nevada';
@@ -437,27 +516,45 @@ function centerCarets() {
     v.sort(function(a, b) { return a - b; });
     th.style.setProperty('--dx', v[v.length >> 1].toFixed(1) + 'px');
   });
-  wtnHead();
+  groupHead();
 }
-// One plain "WTN" label spanning whichever of Singles / Doubles is showing (Shirin, 2026-12-01)
-function wtnHead() {
-  var s = document.querySelector('#tbl th.c-ws'), d = document.querySelector('#tbl th.c-wd');
-  if (!s || !d) return;
-  var gs = s.querySelector('.grp'), gd = d.querySelector('.grp'), vs = !!s.offsetParent, vd = !!d.offsetParent;
-  gs.style.display = vs ? '' : 'none';
-  gd.style.display = vs || !vd ? 'none' : '';
-  // inset by the column padding on each side, so the line spans just the two titles
-  var pad = parseFloat(getComputedStyle(vs ? s : d).paddingLeft) || 0;
-  [gs, gd].forEach(function(g) { g.style.left = pad + 'px'; });
-  if (vs) gs.style.width = (s.offsetWidth + (vd ? d.offsetWidth : 0) - 2 * pad) + 'px';
-  if (!vs && vd) gd.style.width = (d.offsetWidth - 2 * pad) + 'px';
+// Section labels over their visible columns, and a 14px spacer before each section that
+// has a column showing (Shirin's option B, 2026-12-01). A label hides with all its columns.
+function groupHead() {
+  var tbl = document.getElementById('tbl'), gh = document.getElementById('gh');
+  function vis(k) { var th = tbl.querySelector('tr.ch th.c-' + k); return th && getComputedStyle(th).display !== 'none'; }
+  ['1', '2', '3'].forEach(function(n) {
+    var i = ORDER.indexOf('g' + n), any = false;
+    for (var j = i + 1; j < ORDER.length && ORDER[j][0] !== 'g'; j++) if (ORDER[j][0] !== 'p' && vis(ORDER[j])) any = true;
+    ['g', 'p', 'p'].forEach(function(x, m) { tbl.classList.toggle('h-' + x + n + (m ? 'ab'[m - 1] : ''), !any); });
+    tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(th) { th.style.minWidth = th.style.width = ''; });
+  });
+  var runs = [], prev = null;
+  ['s', 'n'].concat(ORDER.filter(function(k) { return k !== 's'; })).forEach(function(k) {
+    if (!vis(k)) return;
+    var s = SEC[k] || '';
+    if (prev && prev.s === s) prev.n++; else runs.push(prev = { s: s, n: 1 });
+  });
+  gh.innerHTML = runs.map(function(r) {
+    var lb = SECN[r.s];
+    return '<th colspan="' + r.n + '"' + (lb ? ' class="lb"><span class="gl">' + lb + '</span>' : '>') + '</th>';
+  }).join('');
+  // a band is never narrower than its label + 10px each side: widen its end pads evenly
+  gh.querySelectorAll('th.lb').forEach(function(th) {
+    var need = th.querySelector('.gl').getBoundingClientRect().width + 20 - th.getBoundingClientRect().width;
+    if (need <= 0) return;
+    var n = { 'Rating history': '1', 'Win power': '2', 'Bump': '3' }[th.textContent];
+    tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(p) {
+      var w = (10 + need / 2) + 'px'; p.style.minWidth = p.style.width = w; });
+  });
+  tbl.style.setProperty('--gh', gh.getBoundingClientRect().height + 'px');
 }
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {
   // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
   if (window.matchMedia('(min-width: 761px)').matches) DEF.s = 1;
-  var KEY = 'nvDirCols5', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  var KEY = 'nvDirCols6', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try { on = JSON.parse(localStorage.getItem(KEY)); } catch (e) { on = null; }
   if (!on || typeof on !== 'object') on = Object.assign({}, DEF);
@@ -471,18 +568,19 @@ window.addEventListener('resize', centerCarets);
     COLS.forEach(function(k) { tbl.classList.toggle('h-' + k, !on[k]); });
     tbl.classList.toggle('show-s', !!on.s);
     tbl.classList.toggle('show-w', on._w === 1);
-    wtnHead();
     menu.querySelectorAll('input').forEach(function(i) { i.checked = !!on[i.dataset.c]; });
     ends();
   };
   // first / last column actually showing (desktop shows them all), for the
   // rounded ends of washed rows
   function ends() {
-    var ALL = ['s', 'n'].concat(COLS.filter(function(k) { return k !== 's'; }));
+    // band pads count, so a band's rounded edge never notches the hover strip
+    var ALL = ['s', 'n'].concat(ORDER.filter(function(k) { return k !== 's' && k !== 'n'; }));
     ALL.forEach(function(k) { tbl.classList.remove('fc-' + k, 'lc-' + k); });
     var vis = ALL.filter(function(k) { var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; });
     if (vis.length) tbl.classList.add('fc-' + vis[0], 'lc-' + vis[vis.length - 1]);
+    groupHead();
   }
   window.addEventListener('resize', ends);
   function save() { try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) {} }
@@ -593,7 +691,7 @@ function shortName(r) {
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { NCTX = null; NCAP = null; NFIT = -1; ROWS.forEach(function(r) { r._fit = null; }); fitWidths(); });
 document.querySelectorAll('#tbl th[data-k]').forEach(function(th) { th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>';
-  var g = th.querySelector('.grp'); if (g) th.insertBefore(g, th.firstChild); });
+ });
 var nmcap = document.createElement('style'); nmcap.id = 'nmcap'; document.head.appendChild(nmcap);
 fitWidths();
 window.addEventListener('resize', fitWidths);
