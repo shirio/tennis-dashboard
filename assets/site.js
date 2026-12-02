@@ -870,7 +870,7 @@
   // =====================================================================
   function renderLeagues(IX) {
     var ys = Object.keys(IX.years).sort().reverse(), y = Q.get('y') || ys[0], f = filtersFromQuery();
-    main().innerHTML = '<section class="sec col"><h1 class="t">Leagues</h1><div class="sub">' + esc(IX.name) + ' · tap a level for its standings, schedule and playoffs; tap a league for each level’s winner</div></section>' +
+    main().innerHTML = '<section class="sec col"><h1 class="t">Leagues</h1></section>' +
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'leagues.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
   }
 
@@ -928,7 +928,7 @@
       row.classList.add('pinned'); row.style.top = barH + 'px';
       var th0 = tables[0].tHead ? tables[0].tHead.offsetHeight : 0;
       // phones: the pinned stack stays within about a quarter of the screen
-      if (barH + row.offsetHeight + th0 > window.innerHeight * 0.25 && window.innerWidth < 761) row.classList.remove('pinned');
+      if (barH + row.offsetHeight + th0 > window.innerHeight * 0.25 && window.innerWidth < 761) { row.classList.remove('pinned'); row.style.top = ''; }  // an unpinned row must not keep the offset: it pushed the filters down over the table
       else stack = barH + row.offsetHeight;
     }
     tables.forEach(function (t) {
