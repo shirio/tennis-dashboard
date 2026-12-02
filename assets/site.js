@@ -60,6 +60,7 @@
   var XBG = ['linear-gradient(90deg,#E9C9D7,#C9D7EA)', 'linear-gradient(90deg,#D27FA6,#7FA3D4)', 'linear-gradient(90deg,#B84A82,#3F73BA)', 'linear-gradient(90deg,#922C67,#255796)', 'linear-gradient(90deg,#6E1D50,#1A3F73)', 'linear-gradient(90deg,#4A1236,#10284F)'];
   function lvStyle(level, div) {
     var x = parseFloat(level), i;
+    if (isNaN(x)) return 'background:#ECE8DC;color:#3F4A40';  // unknown level ("?"): a plain chip, never a crash
     if (div === 'X' || x > 5) {
       i = Math.round((Math.min(9, Math.max(5, x)) - 5) * 5 / 4);
       if (div === 'X') return 'background:' + XBG[i] + ';color:' + (i < 2 ? '#3E2D58' : '#FFF');
