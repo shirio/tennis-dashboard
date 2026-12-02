@@ -745,3 +745,5 @@ table.pm th.c-date { color: var(--muted); }
 /* standings cards: the Matches / Lines titles sit right under the card title (Shirin, 2026-12-02) */
 .stcard { gap: 4px; }
 .sg .gh { margin-bottom: -6px; }
+/* a little more room between each W and L (Shirin, 2026-12-02) */
+.sg > .l { padding-left: 5px; }

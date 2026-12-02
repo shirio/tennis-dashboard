@@ -199,7 +199,7 @@
     var h = '';
     for (var i = 0; i < 6; i++) {
       var nd = Math.max(1, Math.max.apply(null, rows.map(function (r) { return String(r[i]).length; })));
-      h += '<span class="sh"' + (i % 2 === 0 ? ' style="padding-left:18px"' : '') + '><span style="display:inline-block;width:' + (nd * 0.62 * (i % 2 === 0 ? 14 : 13)).toFixed(1) + 'px;text-align:center">' + (i % 2 === 0 ? 'W' : 'L') + '</span></span>';
+      h += '<span class="sh"' + (i % 2 === 0 ? ' style="padding-left:18px"' : ' style="padding-left:5px"') + '><span style="display:inline-block;width:' + (nd * 0.62 * (i % 2 === 0 ? 14 : 13)).toFixed(1) + 'px;text-align:center">' + (i % 2 === 0 ? 'W' : 'L') + '</span></span>';
     }
     return h;
   }
