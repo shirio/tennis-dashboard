@@ -76,7 +76,19 @@
       if (d.length) pre.push({ v: 'D', label: 'Doubles', rec: rec(d) });
       items = pre.concat(pre.length && items.length ? [{ hr: 1 }] : [], items);
     }
-    if (key === 'pt') items.sort(function (a, b) { return (a.v === 'S') - (b.v === 'S'); });
+    if (key === 'pt') {
+      // same order as the Partners card: singles last, then most matches, most wins, name (Shirin, 2026-12-02)
+      var cnt = {};
+      base.forEach(function (r) {
+        if (r.dataset.w === '') return;  // defaults and DQ lines aren't in the record
+        var c = cnt[r.dataset.pt] = cnt[r.dataset.pt] || [0, 0, 0]; c[0]++; if (r.dataset.w === '1') c[1]++; c[2] += +(r.dataset.d || 0);
+      });
+      items.sort(function (a, b) {
+        var ca = cnt[a.v] || [0, 0, 0], cb = cnt[b.v] || [0, 0, 0];
+        return (a.v === 'S') - (b.v === 'S') || cb[0] - ca[0] || cb[1] - ca[1] || Math.round(cb[2] * 100) - Math.round(ca[2] * 100) ||
+          String(ptName[a.v] || a.v).localeCompare(String(ptName[b.v] || b.v));
+      });
+    }
     return { all: rec(base), items: items };
   }
   var LAB = { y: ['Year', 'All years'], lv: ['Level', 'All levels'], lg: ['League', 'All leagues'], ln: ['All lines', 'All lines'], pt: ['Partner', 'All partners'] };
@@ -287,4 +299,29 @@ document.addEventListener('click', function (e) {
   }
   fit(); window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+
+// phones: the line chip sits on top of the score, like the match page cards, under one "Line & Score" title;
+// desktop keeps separate Line and Score columns (Shirin, 2026-12-02)
+(function () {
+  var t = document.querySelector('table.pm');
+  if (!t) return;
+  var th = t.querySelector('th.c-sc');
+  if (th && !th.querySelector('.hl-m')) th.insertAdjacentHTML('beforeend', '<span class="hl hl-m">Line &amp;<br>Score</span>');
+  t.querySelectorAll('tbody tr').forEach(function (r) {
+    var ln = r.querySelector('td.c-line .ln'), sc = r.querySelector('td.c-sc');
+    if (!ln || !sc || sc.querySelector('.sc-ln')) return;
+    var c = ln.cloneNode(true); c.classList.add('sc-ln');
+    var host = sc.querySelector('.scl') || sc;
+    host.insertBefore(c, host.firstChild);
+  });
+})();
+
+// Date column: this calendar year shows m/d, older years m/d/yy (Shirin, 2026-12-02); rows sort on data, not this text
+(function () {
+  var yy = String(new Date().getFullYear() % 100).padStart(2, '0');
+  document.querySelectorAll('table.pm td.c-date').forEach(function (td) {
+    var m = /^(\d+\/\d+)\/(\d\d)$/.exec(td.textContent.trim());
+    if (m && m[2] === yy) td.textContent = m[1];
+  });
 })();

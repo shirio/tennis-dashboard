@@ -590,7 +590,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         md = _mdy(r["date"])
         body.append(
             f'<tr data-y="{_year(r["date"])}" data-lv="{_e(r["div"])}" data-lg="{_e(lg + (" " + r["league_sub"] if r.get("league_sub") else ""))}" '
-            f'data-ln="{_e(ls)}" data-pt="{_e(pids)}" data-w="{"" if wko or r.get("dq") else (1 if r["won"] else 0)}"'
+            f'data-ln="{_e(ls)}" data-pt="{_e(pids)}"' + (f' data-d="{sqv[1] - sqv[0]:.4f}"' if sqv and not wko else '') + f' data-w="{"" if wko or r.get("dq") else (1 if r["won"] else 0)}"'
             + (f' class="{cls}"' if cls else "") + (f' data-href="{mhref}"' if mhref else "") + '>'
             f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], g)}</td><td class="c-lg">{lgh}</td>'
             f'<td class="c-line"><span class="ln ln-{_e(ls)}">{_e(ls)}</span></td>'

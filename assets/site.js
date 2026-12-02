@@ -30,7 +30,11 @@
   // ---------- small helpers
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function dk(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
-  function mdy(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? (+m[1]) + '/' + (+m[2]) + '/' + String(+m[3] % 100).padStart(2, '0') : (d || ''); }
+  // dates this calendar year drop the year (11/14); older ones keep it (10/26/25). Decided in the browser,
+  // so it stays right after Jan 1 (Shirin, 2026-12-02)
+  var THIS_YY = new Date().getFullYear() % 100;
+  function mdy(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); if (!m) return d || ''; var yy = +m[3] % 100; return (+m[1]) + '/' + (+m[2]) + (yy === THIS_YY ? '' : '/' + String(yy).padStart(2, '0')); }
+  TM.mdy = mdy;
   function md(d) { var m = /(\d+)\/(\d+)\//.exec(d || ''); return m ? (+m[1]) + '/' + (+m[2]) : (d || ''); }
   function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function wl(a, b) { return a + '–' + b; }
@@ -556,8 +560,18 @@
     }
     var hn = C ? champSide(D, C, m.hk, C.stage === 'Districts') : esc(sideName(D, m, 'h'));
     var an = C ? champSide(D, C, m.ak, C.stage === 'Districts') : esc(sideName(D, m, 'a'));
-    var hl = C ? champSide(D, C, m.hk, C.stage === 'Districts', true) : m.h ? '<a href="' + esc(teamUrl(D.year, D.season, m.h)) + '">' + hn + '</a>' : hn;
-    var al = C ? champSide(D, C, m.ak, C.stage === 'Districts', true) : m.a ? '<a href="' + esc(teamUrl(D.year, D.season, m.a)) + '">' + an + '</a>' : an;
+    // headline sides (Shirin, 2026-12-02): state + captain at Sectionals/Nationals with the club as a small line
+    // under it; the captain is the first thing to wrap, never the score or the other team
+    function headSide(k) {
+      var row = C.teams[k];
+      if (!row) return '';
+      var local = C.stage === 'Districts';
+      var main = champSide(D, C, k, local, true);
+      var club = !local && row.club ? '<span class="tl-club">' + esc(row.club) + '</span>' : '';
+      return '<span class="tl"><span class="tl-main">' + main + '</span>' + club + '</span>';
+    }
+    var hl = C ? headSide(m.hk) : '<span class="tl">' + (m.h ? '<a href="' + esc(teamUrl(D.year, D.season, m.h)) + '">' + hn + '</a>' : hn) + '</span>';
+    var al = C ? headSide(m.ak) : '<span class="tl">' + (m.a ? '<a href="' + esc(teamUrl(D.year, D.season, m.a)) + '">' + an + '</a>' : an) + '</span>';
     var r = m.r || [0, 0, null], homeLeft = r[2] !== 'a';
     var Ls = homeLeft ? 'h' : 'a', Rs = homeLeft ? 'a' : 'h';
     var crumbs = '<span class="crumb">›</span>' + (C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '')) +

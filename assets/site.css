@@ -613,3 +613,34 @@ table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
   .tcard .s .sl { display: block; }
   .tcard .s .sdot { display: none; }
 }
+
+/* match headline: team · score · team always one row; inside a side the captain wraps first, under the state,
+   and the club sits below in small muted text (Shirin, 2026-12-02) */
+.mt-title { display: grid; justify-content: start; grid-template-columns: minmax(0, max-content) auto minmax(0, max-content) 1fr; align-items: baseline; column-gap: 18px; flex-wrap: nowrap; }
+.mt-title > span { min-width: 0; }
+.mt-title .tl { display: inline-flex; flex-direction: column; line-height: 1.15; }
+.mt-title .tl .capn { font-size: .72em; }
+.mt-title .tl-club { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+@media (max-width: 760px) {
+  .mt-title { font-size: 18px; column-gap: 10px; grid-template-columns: minmax(0, max-content) auto minmax(0, max-content); }
+  .mt-title > span:nth-child(n+4) { grid-column: 1 / -1; }
+  .mt-title .tl-club { font-size: 12px; }
+}
+
+/* phone Line & Score column (Shirin, 2026-12-02) */
+table.pm .sc-ln, table.pm th.c-sc .hl-m { display: none; }
+@media (max-width: 760px) {
+  table.pm th.c-line, table.pm td.c-line { display: none; }
+  table.pm th.c-sc .hl:not(.hl-m) { display: none; }
+  table.pm th.c-sc .hl-m { display: inline-block; line-height: 1.15; }
+  table.pm .sc-ln { display: inline-block; margin-bottom: 3px; }
+  table.pm td.c-sc > .sc-ln { display: table; margin: 0 auto 3px; }
+  table.pm.no-c-line .sc-ln { display: none; }
+}
+
+/* phone team page: nothing runs off the side (Shirin, 2026-12-02). Cards in a column may shrink below their
+   content (their own tables scroll inside), and a wide standings or schedule list scrolls inside its own card */
+.col > *, .row > .col { min-width: 0; }
+@media (max-width: 760px) {
+  .row > .col > .card:has(> .tm-list) { overflow-x: auto; }
+}
