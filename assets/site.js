@@ -563,6 +563,10 @@
     var crumbs = '<span class="crumb">›</span>' + (C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '')) +
       (C ? '' : '<span class="crumb">›</span>' + (m.a ? tlink(D, m.a) : esc(an))) + '<span class="crumb">› ' + esc(mdy(m.d)) + ' at ' + (C ? '' : esc(sideName(D, m, 'h'))) + '</span>';
     if (C) crumbs = '<span class="crumb">›</span><a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a><span class="crumb">› ' + esc(mdy(m.d)) + (m.rd ? ' · ' + esc(m.rd) : '') + '</span>';
+    // the trail sits right above the match card, not after the pills (Shirin, 2026-12-02); the title already links both teams
+    var SEP = ' <span class="crumb">·</span> ';
+    var trail = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '')
+      : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' + SEP : '') + esc(mdy(m.d)) + ' at ' + esc(sideName(D, m, 'h'));
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {}, dL = null, dR = null;
@@ -581,9 +585,9 @@
     }).join('');
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
-    main().innerHTML = '<section class="sec col" style="gap:16px">' + (L ? leagueChips(D, IX, L, crumbs) : '') +
+    main().innerHTML = '<section class="sec col" style="gap:16px">' + (L ? leagueChips(D, IX, L, '') : '') +
       '<div class="mt-title"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div></section>' +
-      '<section class="sec last">' + (lines ? '<div class="card mt-lines">' + lines + '</div><div class="foot">Ratings shown are sh<span class="iq">I</span>Q before each match.</div>' : '<p class="mut">Not played yet.</p>') + '</section>';
+      '<section class="sec last">' + '<div class="mt-trail">' + trail + '</div>' + (lines ? '<div class="card mt-lines">' + lines + '</div><div class="foot">Ratings shown are sh<span class="iq">I</span>Q before each match.</div>' : '<p class="mut">Not played yet.</p>') + '</section>';
   }
 
   // =====================================================================

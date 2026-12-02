@@ -635,3 +635,8 @@ table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
 
 /* scores never break inside a set (7-6 stayed as 7- / 6 on narrow phones) */
 table.pm td.c-sc .set { white-space: nowrap; }
+
+/* match page trail: one small muted line right above the match card (Shirin, 2026-12-02) */
+.mt-trail { font-size: 13px; color: var(--muted); margin: 0 0 6px 2px; }
+.mt-trail a { color: var(--muted); text-decoration: underline; text-decoration-color: #D8D2C4; text-underline-offset: 2px; }
+.mt-trail a:hover { color: var(--accent); }
