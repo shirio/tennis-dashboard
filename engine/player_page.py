@@ -544,20 +544,22 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             href = _league_href(r.get("my_tid"), root)
             lgh = f'<a href="{href}">{_e(lg)}</a>' if href else _e(lg)
 
-        def names(ns, ids, rts):
+        def names(ns, ids, rts, ds=None):
             out = []
             for i, n in enumerate(ns or []):
                 key = (ids or [None] * 9)[i]
                 h = (link_for(key) if key else None) or link_for(n)
                 rt = (rts or [None] * 9)[i]
+                d = (ds or [None] * 9)[i] if rt else None
                 parts = n.split()
                 short = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else n
                 lab = f'<span class="fn">{_e(n)}</span><span class="sn">{_e(short)}</span>'
                 out.append(f'<span class="pn">' + (f'<a href="{_e(h)}">{lab}</a>' if h else lab)
-                           + (f' <span class="rt">{_e(rt)}</span>' if rt else "") + '</span>')
+                           + (f' <span class="rt">{_e(rt)}</span>' if rt else "")
+                           + (f'<span class="pd">{_delta(d)}</span>' if d is not None and not wko else "") + '</span>')
             return "".join(out)
-        partner = names(r.get("partners"), r.get("partner_ids"), r.get("partner_r")) or '<span class="mut">—</span>'
-        opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r")) or ""  # "default" shows once, in Score (Shirin, 2026-12-02)
+        partner = names(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d")) or '<span class="mut">—</span>'
+        opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d")) or ""  # "default" shows once, in Score (Shirin, 2026-12-02)
         myt = abbrev_team(r.get("my_team", ""))
         opt = abbrev_team(r.get("opp_team", ""))
         mth = _team_href(r.get("my_tid"), root)

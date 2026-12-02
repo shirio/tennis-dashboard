@@ -399,7 +399,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm td, table.pm th { padding-left: 5px; padding-right: 5px; }
   table.pm .fn { display: none; }
   table.pm .sn { display: inline; }
-  table.pm .pn .rt { display: none; }
+  table.pm .pn .rt, table.pm .pn .pd { display: none; }
   table.pm td.c-date { font-size: 12px; }
   .mcard { padding: 14px 8px; }
   table.pm .scl { padding: 3px 4px; }
@@ -583,3 +583,9 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 i.capn { font-size: 0.9em; color: var(--label); font-weight: 400; }
 /* Partner fits its names, like Opponents, so Score sits close to it (Shirin, 2026-12-02) */
 table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
+
+/* each person's own shIQ change, after their going-in rating (Shirin, 2026-12-02) */
+.pn .pd, .mt-lines .p .pd { margin-left: 3px; font-size: 11px; }
+.pn .pd .dl svg, .mt-lines .p .pd .dl svg { width: 7px; height: 6px; }
+.mt-side .prt { display: inline-flex; align-items: baseline; }
+.mt-side.l .prt { justify-content: flex-end; }
