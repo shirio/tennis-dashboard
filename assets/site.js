@@ -226,7 +226,10 @@
   function champLabel(D, row, local) {
     if (row.t && D.teams[row.t] && (local || !row.n)) return tlink(D, row.t, '', { cap: true });
     var nm = esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
-    if (row.t && D.teams[row.t]) return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a> <span class="cap">· ' + esc(D.teams[row.t].n) + '</span>';
+    if (row.t && D.teams[row.t]) {
+      var tn = D.teams[row.t].n, same = tn.replace(/[\s\u2009·]+/g, ' ').trim() === ((row.n || '') + ' ' + (row.cap || '')).trim();
+      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same ? '' : ' <span class="cap">· ' + esc(tn) + '</span>');
+    }
     return nm;
   }
   function champSide(D, C, k, local, link) {
@@ -344,7 +347,7 @@
         return { place: j + 1, label: tlink(D, r[0], '', { cap: true }), tag: tagHtml(t && t.far), st: r.slice(1) };
       });
       return '<div class="card col" style="flex:0 1 auto;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
-        '<span class="ct">' + esc(f.name || 'Standings') + ' <span class="n">' + f.teams.length + ' teams</span></span>' +
+        '<span class="ct">' + esc(f.name || 'Standings') + '</span>' +
         '<span class="tabs"><button data-tab="st" class="on">Standings</button><button data-tab="sc">Schedule</button></span></div>' +
         '<div data-panel="st">' + standings(rows) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
     }).join('');
@@ -374,7 +377,6 @@
   // =====================================================================
   // Playoff stage page (Districts / Sectionals / Nationals)
   // =====================================================================
-  var NEXT = { Districts: 'winner goes to Sectionals', Sectionals: 'winner goes to Nationals', Nationals: 'pool play, then semifinals and a final. Places after 4th are by record' };
   function renderPlayoff(D, IX) {
     var C = D.champs[Q.get('c')];
     if (!C) return notFound('That playoff isn’t in our data.');
@@ -383,9 +385,9 @@
     var hasRounds = C.mids.some(function (x) { return D.matches[x] && D.matches[x].rd; });
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L) +
       '<div class="col" style="gap:4px"><a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>' +
-      '<h1 class="t">' + C.stage + ' <span style="font-size:18px;font-weight:400;color:#66706A">' + esc(leagueTitle(L)) + (L.tag !== '18+' ? ' · ' + esc(L.tag) : '') + '</span></h1>' +
-      '<div class="sub">' + D.year + ' · ' + esc(C.where) + ' · ' + esc(md(C.from)) + (C.to !== C.from ? '–' + esc(md(C.to)) : '') + ' · ' + NEXT[C.stage] + '</div></div></section>' +
-      '<section class="sec row last"><div class="card col" style="flex:0 1 auto;gap:12px"><span class="ct">Standings <span class="n">' + rows.length + ' teams</span></span>' + standings(rows, { dot: true }) + '</div>' +
+      '<h1 class="t">' + C.stage + '</h1>' +  // the pills and the link above already name the league (Shirin, 2026-12-02)
+      '<div class="sub">' + D.year + ' · ' + esc(C.where) + ' · ' + esc(md(C.from)) + (C.to !== C.from ? '–' + esc(md(C.to)) : '') + '</div></div></section>' +
+      '<section class="sec row last"><div class="card col stcard" style="flex:0 1 auto"><span class="ct">Standings</span>' + standings(rows, { dot: true }) + '</div>' +
       '<div class="card col" style="flex:0 1 620px;gap:12px"><span class="ct">Matches <span class="n">tap one for its lines</span></span>' + schedule(D, C.mids, { champ: C, local: local, rounds: hasRounds }) + '</div></section>';
   }
 

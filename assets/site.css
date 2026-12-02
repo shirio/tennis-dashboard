@@ -742,3 +742,6 @@ table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
 }
 /* every Matches column title is the same muted grey; the Date title had picked up the darker date ink (Shirin, 2026-12-02) */
 table.pm th.c-date { color: var(--muted); }
+/* standings cards: the Matches / Lines titles sit right under the card title (Shirin, 2026-12-02) */
+.stcard { gap: 4px; }
+.sg .gh { margin-bottom: -6px; }
