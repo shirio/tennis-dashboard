@@ -801,6 +801,13 @@
   }
   function alignMatchHead() {
     var t = document.querySelector('.mt-title.mt-c'); if (!t) return;
+    // the left team's sub-line (its club) starts where the team name starts (Shirin, 2026-12-02)
+    var ml = t.querySelector('.ms-l');
+    if (ml) {
+      ml.style.width = '';
+      var nr = document.createRange(); nr.selectNodeContents(t.children[0]);
+      ml.style.width = Math.ceil(Math.max(nr.getBoundingClientRect().width, ml.getBoundingClientRect().width)) + 'px';
+    }
     var mid = document.querySelector('.mt-lines .mt-mid'), sc = t.children[1];
     t.style.gridTemplateColumns = '';
     if (!mid || !sc) return;
