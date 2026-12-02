@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=cfeb1f2db1">
+<link rel="stylesheet" href="assets/site.css?v=282fb81cce">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -45,15 +45,21 @@
 #tbl th { font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 6px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
   position: sticky; top: 0; background: #FFFFFF; z-index: 3; }
 #tbl th:hover { color: var(--ink); }
-#tbl th.c-ws, #tbl th.c-wd { padding-top: 20px; }
-#tbl thead th.c-ws { z-index: 5; }  /* its WTN label spills over the Doubles header */
-#tbl th .grp { position: absolute; bottom: 23px;  /* just above the Singles / Doubles titles, however tall the row */ left: 10px; box-sizing: border-box; margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; cursor: default; }
-.tipw { position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: help; outline: none; }
 .tq { text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-/* tooltip opens leftward: the table's scroll box clips anything past its right edge */
-.tipb { display: none; position: absolute; top: calc(100% + 6px); right: -8px; width: 220px; padding: 8px 10px; border-radius: 10px; background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 12px; line-height: 1.4; color: #3F4A40; text-align: left; white-space: normal; z-index: 20; }
-.tipw:hover .tipb, .tipw:focus .tipb { display: block; }  /* one WTN label over Singles + Doubles, sized by wtnHead() */
+#tbl { --band: rgba(120,110,80,.06); }
+#tbl th.gap, #tbl td.gap { width: 16px; min-width: 16px; padding: 0; cursor: default; }
+#tbl th.pad, #tbl td.pad { width: 10px; min-width: 10px; padding: 0; cursor: default; }
+#tb tr:last-child td.pa { border-bottom-left-radius: 10px; }
+#tb tr:last-child td.pb { border-bottom-right-radius: 10px; }
+#tbl td.c-p1a, #tbl td.c-y4, #tbl td.c-d4, #tbl td.c-y3, #tbl td.c-d3, #tbl td.c-y2, #tbl td.c-d2, #tbl td.c-y1, #tbl td.c-d1, #tbl td.c-y0, #tbl td.c-p1b, #tbl td.c-p2a, #tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd, #tbl td.c-p2b, #tbl td.c-p3a, #tbl td.c-b, #tbl td.c-e, #tbl td.c-p3b { background: var(--band); }
+#tbl thead tr.ch th.c-p1a, #tbl thead tr.ch th.c-y4, #tbl thead tr.ch th.c-d4, #tbl thead tr.ch th.c-y3, #tbl thead tr.ch th.c-d3, #tbl thead tr.ch th.c-y2, #tbl thead tr.ch th.c-d2, #tbl thead tr.ch th.c-y1, #tbl thead tr.ch th.c-d1, #tbl thead tr.ch th.c-y0, #tbl thead tr.ch th.c-p1b, #tbl thead tr.ch th.c-p2a, #tbl thead tr.ch th.c-q, #tbl thead tr.ch th.c-ws, #tbl thead tr.ch th.c-wd, #tbl thead tr.ch th.c-p2b, #tbl thead tr.ch th.c-p3a, #tbl thead tr.ch th.c-b, #tbl thead tr.ch th.c-e, #tbl thead tr.ch th.c-p3b { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }
+#tbl thead tr.gh th { font-size: 12px; color: #9A9F95; text-align: center; padding: 4px 0 0; height: 18px; cursor: default; vertical-align: bottom; }
+/* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
+#tbl thead tr.gh th.lb { z-index: 4; background: linear-gradient(var(--band), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; }
+#tbl.stuck thead tr.gh th { box-shadow: none; }
+#tbl thead tr.gh th .gl { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); white-space: nowrap; }
+#tbl thead tr.ch th { top: var(--gh, 0px); }
+.colmenu .mh { font-size: 12px; color: #9A9F95; padding: 6px 8px 2px; }
 #tbl.stuck thead th { box-shadow: 0 1px 0 #E4DFD2; }
 #tbl td.c-n a { color: var(--ink); }
 #tbl td.c-n a:hover { color: var(--accent); }
@@ -63,17 +69,17 @@
 /* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
 #tbl.fc-s tbody tr:hover td.c-s { border-radius: 8px 0 0 8px; }
 #tbl.fc-n tbody tr:hover td.c-n { border-radius: 8px 0 0 8px; }
-#tbl.fc-y0 tbody tr:hover td.c-y0 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d1 tbody tr:hover td.c-d1 { border-radius: 8px 0 0 8px; }
-#tbl.fc-y1 tbody tr:hover td.c-y1 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d2 tbody tr:hover td.c-d2 { border-radius: 8px 0 0 8px; }
-#tbl.fc-y2 tbody tr:hover td.c-y2 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d3 tbody tr:hover td.c-d3 { border-radius: 8px 0 0 8px; }
-#tbl.fc-y3 tbody tr:hover td.c-y3 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d4 tbody tr:hover td.c-d4 { border-radius: 8px 0 0 8px; }
-#tbl.fc-y4 tbody tr:hover td.c-y4 { border-radius: 8px 0 0 8px; }
-#tbl.fc-d5 tbody tr:hover td.c-d5 { border-radius: 8px 0 0 8px; }
 #tbl.fc-y5 tbody tr:hover td.c-y5 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d5 tbody tr:hover td.c-d5 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y4 tbody tr:hover td.c-y4 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d4 tbody tr:hover td.c-d4 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y3 tbody tr:hover td.c-y3 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d3 tbody tr:hover td.c-d3 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y2 tbody tr:hover td.c-y2 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d2 tbody tr:hover td.c-d2 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y1 tbody tr:hover td.c-y1 { border-radius: 8px 0 0 8px; }
+#tbl.fc-d1 tbody tr:hover td.c-d1 { border-radius: 8px 0 0 8px; }
+#tbl.fc-y0 tbody tr:hover td.c-y0 { border-radius: 8px 0 0 8px; }
 #tbl.fc-q tbody tr:hover td.c-q { border-radius: 8px 0 0 8px; }
 #tbl.fc-ws tbody tr:hover td.c-ws { border-radius: 8px 0 0 8px; }
 #tbl.fc-wd tbody tr:hover td.c-wd { border-radius: 8px 0 0 8px; }
@@ -81,17 +87,17 @@
 #tbl.fc-e tbody tr:hover td.c-e { border-radius: 8px 0 0 8px; }
 #tbl.lc-s tbody tr:hover td.c-s { border-radius: 0 8px 8px 0; }
 #tbl.lc-n tbody tr:hover td.c-n { border-radius: 0 8px 8px 0; }
-#tbl.lc-y0 tbody tr:hover td.c-y0 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d1 tbody tr:hover td.c-d1 { border-radius: 0 8px 8px 0; }
-#tbl.lc-y1 tbody tr:hover td.c-y1 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d2 tbody tr:hover td.c-d2 { border-radius: 0 8px 8px 0; }
-#tbl.lc-y2 tbody tr:hover td.c-y2 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d3 tbody tr:hover td.c-d3 { border-radius: 0 8px 8px 0; }
-#tbl.lc-y3 tbody tr:hover td.c-y3 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d4 tbody tr:hover td.c-d4 { border-radius: 0 8px 8px 0; }
-#tbl.lc-y4 tbody tr:hover td.c-y4 { border-radius: 0 8px 8px 0; }
-#tbl.lc-d5 tbody tr:hover td.c-d5 { border-radius: 0 8px 8px 0; }
 #tbl.lc-y5 tbody tr:hover td.c-y5 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d5 tbody tr:hover td.c-d5 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y4 tbody tr:hover td.c-y4 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d4 tbody tr:hover td.c-d4 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y3 tbody tr:hover td.c-y3 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d3 tbody tr:hover td.c-d3 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y2 tbody tr:hover td.c-y2 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d2 tbody tr:hover td.c-d2 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y1 tbody tr:hover td.c-y1 { border-radius: 0 8px 8px 0; }
+#tbl.lc-d1 tbody tr:hover td.c-d1 { border-radius: 0 8px 8px 0; }
+#tbl.lc-y0 tbody tr:hover td.c-y0 { border-radius: 0 8px 8px 0; }
 #tbl.lc-q tbody tr:hover td.c-q { border-radius: 0 8px 8px 0; }
 #tbl.lc-ws tbody tr:hover td.c-ws { border-radius: 0 8px 8px 0; }
 #tbl.lc-wd tbody tr:hover td.c-wd { border-radius: 0 8px 8px 0; }
@@ -131,22 +137,31 @@ th.yr.sorted .hl { left: calc(var(--cx, 0px) - 5px); }
 .more { margin: 12px 0 0; }
 .note { background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }
 table.h-s .c-s { display: none; }
-table.h-y0 .c-y0 { display: none; }
-table.h-d1 .c-d1 { display: none; }
-table.h-y1 .c-y1 { display: none; }
-table.h-d2 .c-d2 { display: none; }
-table.h-y2 .c-y2 { display: none; }
-table.h-d3 .c-d3 { display: none; }
-table.h-y3 .c-y3 { display: none; }
-table.h-d4 .c-d4 { display: none; }
-table.h-y4 .c-y4 { display: none; }
-table.h-d5 .c-d5 { display: none; }
 table.h-y5 .c-y5 { display: none; }
+table.h-d5 .c-d5 { display: none; }
+table.h-g1 .c-g1 { display: none; }
+table.h-p1a .c-p1a { display: none; }
+table.h-y4 .c-y4 { display: none; }
+table.h-d4 .c-d4 { display: none; }
+table.h-y3 .c-y3 { display: none; }
+table.h-d3 .c-d3 { display: none; }
+table.h-y2 .c-y2 { display: none; }
+table.h-d2 .c-d2 { display: none; }
+table.h-y1 .c-y1 { display: none; }
+table.h-d1 .c-d1 { display: none; }
+table.h-y0 .c-y0 { display: none; }
+table.h-p1b .c-p1b { display: none; }
+table.h-g2 .c-g2 { display: none; }
+table.h-p2a .c-p2a { display: none; }
 table.h-q .c-q { display: none; }
 table.h-ws .c-ws { display: none; }
 table.h-wd .c-wd { display: none; }
+table.h-p2b .c-p2b { display: none; }
+table.h-g3 .c-g3 { display: none; }
+table.h-p3a .c-p3a { display: none; }
 table.h-b .c-b { display: none; }
 table.h-e .c-e { display: none; }
+table.h-p3b .c-p3b { display: none; }
 @media (max-width: 760px) { table:not(.show-s) .c-s { display: none; } table:not(.show-w) .c-ws, table:not(.show-w) .c-wd { display: none; } .dir { padding: 16px 16px 32px; } .qwrap { flex: 1 1 220px; order: 9; } .controls .colwrap { order: 10; margin-left: 6px; } .dir-card { display: flex; padding: 10px 4px 8px; } #tbl th, #tbl td { padding-left: 6px; padding-right: 6px; } }
 /* Phones: the Name column stays put while the table scrolls sideways. */
 @media (max-width: 500px) {
@@ -163,11 +178,11 @@ table.h-e .c-e { display: none; }
   <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: 2027 when published, otherwise 2026"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
-  <div class="colmenu" id="colmenu" hidden><label><input type="checkbox" data-c="s"><span>Sex</span></label><label><input type="checkbox" data-c="y0"><span>2022</span></label><label><input type="checkbox" data-c="d1"><span>Δ 2022–23</span></label><label><input type="checkbox" data-c="y1"><span>2023</span></label><label><input type="checkbox" data-c="d2"><span>Δ 2023–24</span></label><label><input type="checkbox" data-c="y2"><span>2024</span></label><label><input type="checkbox" data-c="d3"><span>Δ 2024–25</span></label><label><input type="checkbox" data-c="y3"><span>2025</span></label><label><input type="checkbox" data-c="d4"><span>Δ 2025–26</span></label><label><input type="checkbox" data-c="y4"><span>2026</span></label><label><input type="checkbox" data-c="d5"><span>Δ 2026–27</span></label><label><input type="checkbox" data-c="y5"><span>2027</span></label><label><input type="checkbox" data-c="q"><span>sh<span class="iq">I</span>Q</span></label><label><input type="checkbox" data-c="ws"><span>WTN Singles</span></label><label><input type="checkbox" data-c="wd"><span>WTN Doubles</span></label><label><input type="checkbox" data-c="b"><span>Bump arrows</span></label><label><input type="checkbox" data-c="e"><span>EoY Bump</span></label><div class="reset" id="colreset">Reset</div></div></span>
+  <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" data-c="s"><span>Sex</span></label><div class="mh">Rating history</div><label><input type="checkbox" data-c="y5"><span>2027</span></label><label><input type="checkbox" data-c="d5"><span>Δ 2026–27</span></label><label><input type="checkbox" data-c="y4"><span>2026</span></label><label><input type="checkbox" data-c="d4"><span>Δ 2025–26</span></label><label><input type="checkbox" data-c="y3"><span>2025</span></label><label><input type="checkbox" data-c="d3"><span>Δ 2024–25</span></label><label><input type="checkbox" data-c="y2"><span>2024</span></label><label><input type="checkbox" data-c="d2"><span>Δ 2023–24</span></label><label><input type="checkbox" data-c="y1"><span>2023</span></label><label><input type="checkbox" data-c="d1"><span>Δ 2022–23</span></label><label><input type="checkbox" data-c="y0"><span>2022</span></label><div class="mh">Win power</div><label><input type="checkbox" data-c="q"><span>sh<span class="iq">I</span>Q</span></label><label><input type="checkbox" data-c="ws"><span>Singles</span></label><label><input type="checkbox" data-c="wd"><span>Doubles</span></label><div class="mh">Bump</div><label><input type="checkbox" data-c="b"><span>Forecast</span></label><label><input type="checkbox" data-c="e"><span>EoY</span></label><div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl">
-<thead><tr><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y0" class="c-y0 num yr" title="2022">’22</th><th data-k="d1" class="c-d1 delta" title="Change from 2022 to 2023" aria-label="Change from 2022 to 2023"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y1" class="c-y1 num yr" title="2023">’23</th><th data-k="d2" class="c-d2 delta" title="Change from 2023 to 2024" aria-label="Change from 2023 to 2024"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y2" class="c-y2 num yr" title="2024">’24</th><th data-k="d3" class="c-d3 delta" title="Change from 2024 to 2025" aria-label="Change from 2024 to 2025"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y3" class="c-y3 num yr" title="2025">’25</th><th data-k="d4" class="c-d4 delta" title="Change from 2025 to 2026" aria-label="Change from 2025 to 2026"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y4" class="c-y4 num yr" title="2026">2026</th><th data-k="d5" class="c-d5 delta" title="Change from 2026 to 2027" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y5" class="c-y5 num yr" title="2027">2027</th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr" title="USTA World Tennis Number (singles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Singles</th><th data-k="wd" class="c-wd num ctr" title="USTA World Tennis Number (doubles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Doubles</th><th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/><circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg></th><th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY<br>Bump</th></tr></thead><tbody id="tb"></tbody></table></div>
+<thead><tr class="gh" id="gh"></tr><tr class="ch"><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y5" class="c-y5 num yr" title="2027">2027</th><th data-k="d5" class="c-d5 delta" title="Change from 2026 to 2027" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th class="c-g1 gap" aria-hidden="true"></th><th class="c-p1a pad pa" aria-hidden="true"></th><th data-k="y4" class="c-y4 num yr" title="2026">2026</th><th data-k="d4" class="c-d4 delta" title="Change from 2025 to 2026" aria-label="Change from 2025 to 2026"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y3" class="c-y3 num yr" title="2025">2025</th><th data-k="d3" class="c-d3 delta" title="Change from 2024 to 2025" aria-label="Change from 2024 to 2025"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y2" class="c-y2 num yr" title="2024">2024</th><th data-k="d2" class="c-d2 delta" title="Change from 2023 to 2024" aria-label="Change from 2023 to 2024"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y1" class="c-y1 num yr" title="2023">2023</th><th data-k="d1" class="c-d1 delta" title="Change from 2022 to 2023" aria-label="Change from 2022 to 2023"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y0" class="c-y0 num yr" title="2022">2022</th><th class="c-p1b pad pb" aria-hidden="true"></th><th class="c-g2 gap" aria-hidden="true"></th><th class="c-p2a pad pa" aria-hidden="true"></th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr" title="World Tennis Number (singles), mapped to the NTRP scale"><span class="tq">Singles</span></th><th data-k="wd" class="c-wd num ctr" title="World Tennis Number (doubles), mapped to the NTRP scale"><span class="tq">Doubles</span></th><th class="c-p2b pad pb" aria-hidden="true"></th><th class="c-g3 gap" aria-hidden="true"></th><th class="c-p3a pad pa" aria-hidden="true"></th><th data-k="b" class="c-b bump" title="Predicted USTA change">forecast</th><th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY</th><th class="c-p3b pad pb" aria-hidden="true"></th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -177,8 +192,11 @@ var ROWS = [["Elizabeth Abatangelo","F",2.5003,"players/nv/elizabeth-abatangelo.
 var YEARS = [2022, 2023, 2024, 2025, 2026, 2027];
 var IFROM = 4;
 var TYPES = {"S": "Self-rate or Medical Appeal", "A": "Appeal", "C": "Computer", "D": "Disqualification", "E": "Early Start League dynamic", "M": "Mixed Exclusive Year-end Rating", "T": "Tournament Exclusive Year End Rating"};
-var COLS = ["s", "y0", "d1", "y1", "d2", "y2", "d3", "y3", "d4", "y4", "d5", "y5", "q", "ws", "wd", "b", "e"];
-var DEF = {"y4": 1, "d5": 1, "y5": 1, "q": 1, "ws": 1, "wd": 1};
+var COLS = ["s", "y5", "d5", "y4", "d4", "y3", "d3", "y2", "d2", "y1", "d1", "y0", "q", "ws", "wd", "b", "e"];
+var ORDER = ["s", "y5", "d5", "g1", "p1a", "y4", "d4", "y3", "d3", "y2", "d2", "y1", "d1", "y0", "p1b", "g2", "p2a", "q", "ws", "wd", "p2b", "g3", "p3a", "b", "e", "p3b"];
+var SEC = {"s": "", "n": "", "y4": "h", "d4": "h", "y3": "h", "d3": "h", "y2": "h", "d2": "h", "y1": "h", "d1": "h", "y0": "h", "q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3", "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b", "y5": "", "d5": ""};
+var SECN = {"h": "Rating history", "w": "Win power", "b": "Bump"};
+var DEF = {"y5": 1, "d5": 1, "g1": 1, "p1a": 1, "y4": 1, "p1b": 1, "g2": 1, "p2a": 1, "q": 1, "ws": 1, "wd": 1, "p2b": 1, "g3": 1, "p3a": 1, "p3b": 1};
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
 var LAST = YEARS.length - 1;
@@ -286,25 +304,35 @@ function render() {
   view.slice(0, shown).forEach(function(r) {
     var nm = r[3] ? '<a href="' + r[3] + '">' + esc(r[0]) + '</a>' : '<span class="nolink">' + esc(r[0]) + '</span>';
     var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td>';
-    for (var i = 0; i < YEARS.length; i++) {
-      var d = i ? delta(r, i) : 0;
-      if (i) {
-        // one arrow per 0.5 level moved
-        var n = Math.round(Math.abs(d) / 0.5);
+    ORDER.forEach(function(k) {
+      if (k === 's') return;
+      if (k[0] === 'g') { h += '<td class="c-' + k + ' gap"></td>'; return; }
+      if (k[0] === 'p') { h += '<td class="c-' + k + ' pad ' + (k.slice(-1) === 'a' ? 'pa' : 'pb') + '"></td>'; return; }
+      var i = +k.slice(1);
+      if (k[0] === 'd') {
+        // one caret per 0.5 level moved
+        var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
         h += '<td class="c-d' + i + ' delta">' + (n ? caret(d > 0, n) : '') + '</td>';
+      } else if (k[0] === 'y') {
+        // only the latest rating is colored by its change, and only when its Δ column is showing
+        var dd = i ? delta(r, i) : 0;
+        var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
+        h += '<td class="c-y' + i + ' num">' + ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]) + '</td>';
+      } else if (k === 'q') {
+        h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
+      } else if (k === 'ws') { h += wtnCell(r, 0, 'ws', 'singles');
+      } else if (k === 'wd') { h += wtnCell(r, 3, 'wd', 'doubles');
+      } else if (k === 'b') {
+        var b = r[6];
+        h += '<td class="c-b bump"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
+          + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
+      } else if (k === 'e') {
+        var e = r[8], b2 = r[6];
+        h += '<td class="c-e num"' + (b2 ? ' title="' + esc(b2[3]) + '"' : '') + '>'
+          + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td>';
       }
-      // color a changed rating only when its Δ column is showing
-      var cls = (i && on['d' + i]) ? (d > 0 ? 'mv-up' : d < 0 ? 'mv-down' : '') : '';
-      h += '<td class="c-y' + i + ' num">' + ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]) + '</td>';
-    }
-    h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
-    h += wtnCell(r, 0, 'ws', 'singles') + wtnCell(r, 3, 'wd', 'doubles');
-    var b = r[6];
-    h += '<td class="c-b bump"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
-      + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
-    var e = r[8];
-    h += '<td class="c-e num"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
-      + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td></tr>';
+    });
+    h += '</tr>';
     out.push(h);
   });
   document.getElementById('tb').innerHTML = out.join('');
@@ -371,27 +399,45 @@ function centerCarets() {
     v.sort(function(a, b) { return a - b; });
     th.style.setProperty('--dx', v[v.length >> 1].toFixed(1) + 'px');
   });
-  wtnHead();
+  groupHead();
 }
-// One plain "WTN" label spanning whichever of Singles / Doubles is showing (Shirin, 2026-12-01)
-function wtnHead() {
-  var s = document.querySelector('#tbl th.c-ws'), d = document.querySelector('#tbl th.c-wd');
-  if (!s || !d) return;
-  var gs = s.querySelector('.grp'), gd = d.querySelector('.grp'), vs = !!s.offsetParent, vd = !!d.offsetParent;
-  gs.style.display = vs ? '' : 'none';
-  gd.style.display = vs || !vd ? 'none' : '';
-  // inset by the column padding on each side, so the line spans just the two titles
-  var pad = parseFloat(getComputedStyle(vs ? s : d).paddingLeft) || 0;
-  [gs, gd].forEach(function(g) { g.style.left = pad + 'px'; });
-  if (vs) gs.style.width = (s.offsetWidth + (vd ? d.offsetWidth : 0) - 2 * pad) + 'px';
-  if (!vs && vd) gd.style.width = (d.offsetWidth - 2 * pad) + 'px';
+// Section labels over their visible columns, and a 14px spacer before each section that
+// has a column showing (Shirin's option B, 2026-12-01). A label hides with all its columns.
+function groupHead() {
+  var tbl = document.getElementById('tbl'), gh = document.getElementById('gh');
+  function vis(k) { var th = tbl.querySelector('tr.ch th.c-' + k); return th && getComputedStyle(th).display !== 'none'; }
+  ['1', '2', '3'].forEach(function(n) {
+    var i = ORDER.indexOf('g' + n), any = false;
+    for (var j = i + 1; j < ORDER.length && ORDER[j][0] !== 'g'; j++) if (ORDER[j][0] !== 'p' && vis(ORDER[j])) any = true;
+    ['g', 'p', 'p'].forEach(function(x, m) { tbl.classList.toggle('h-' + x + n + (m ? 'ab'[m - 1] : ''), !any); });
+    tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(th) { th.style.minWidth = th.style.width = ''; });
+  });
+  var runs = [], prev = null;
+  ['s', 'n'].concat(ORDER.filter(function(k) { return k !== 's'; })).forEach(function(k) {
+    if (!vis(k)) return;
+    var s = SEC[k] || '';
+    if (prev && prev.s === s) prev.n++; else runs.push(prev = { s: s, n: 1 });
+  });
+  gh.innerHTML = runs.map(function(r) {
+    var lb = SECN[r.s];
+    return '<th colspan="' + r.n + '"' + (lb ? ' class="lb"><span class="gl">' + lb + '</span>' : '>') + '</th>';
+  }).join('');
+  // a band is never narrower than its label + 10px each side: widen its end pads evenly
+  gh.querySelectorAll('th.lb').forEach(function(th) {
+    var need = th.querySelector('.gl').getBoundingClientRect().width + 20 - th.getBoundingClientRect().width;
+    if (need <= 0) return;
+    var n = { 'Rating history': '1', 'Win power': '2', 'Bump': '3' }[th.textContent];
+    tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(p) {
+      var w = (10 + need / 2) + 'px'; p.style.minWidth = p.style.width = w; });
+  });
+  tbl.style.setProperty('--gh', gh.getBoundingClientRect().height + 'px');
 }
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {
   // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
   if (window.matchMedia('(min-width: 761px)').matches) DEF.s = 1;
-  var KEY = 'nvDirCols5', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  var KEY = 'nvDirCols6', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try { on = JSON.parse(localStorage.getItem(KEY)); } catch (e) { on = null; }
   if (!on || typeof on !== 'object') on = Object.assign({}, DEF);
@@ -405,7 +451,6 @@ window.addEventListener('resize', centerCarets);
     COLS.forEach(function(k) { tbl.classList.toggle('h-' + k, !on[k]); });
     tbl.classList.toggle('show-s', !!on.s);
     tbl.classList.toggle('show-w', on._w === 1);
-    wtnHead();
     menu.querySelectorAll('input').forEach(function(i) { i.checked = !!on[i.dataset.c]; });
     ends();
   };
@@ -417,6 +462,7 @@ window.addEventListener('resize', centerCarets);
     var vis = ALL.filter(function(k) { var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; });
     if (vis.length) tbl.classList.add('fc-' + vis[0], 'lc-' + vis[vis.length - 1]);
+    groupHead();
   }
   window.addEventListener('resize', ends);
   function save() { try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) {} }
@@ -481,7 +527,7 @@ function fitWidths() {
     ? '#tbl td.c-n { max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }' : '';  centerCarets();
 }
 document.querySelectorAll('#tbl th[data-k]').forEach(function(th) { th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>';
-  var g = th.querySelector('.grp'); if (g) th.insertBefore(g, th.firstChild); });
+ });
 var nmcap = document.createElement('style'); nmcap.id = 'nmcap'; document.head.appendChild(nmcap);
 fitWidths();
 window.addEventListener('resize', fitWidths);
@@ -552,5 +598,5 @@ function saveView() {
 })();
 </script>
 <script>window.TM_STATES=[["NV","Nevada"]];</script>
-<script src="assets/site.js?v=c747c1b2a7"></script>
+<script src="assets/site.js?v=e459493533"></script>
 </body></html>
