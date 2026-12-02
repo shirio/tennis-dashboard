@@ -543,6 +543,9 @@ table.pinhead th { position: sticky; top: var(--pin-top, 0px); z-index: 3; }
 table.pin-js th { position: relative; top: auto; }
 table.pinhead.stuck th { background: var(--pinbg) !important; }
 /* the first and last visible titles reach out over the card's side padding (fitPins marks them) */
+/* every stuck title paints its own background from inside the cell: Safari paints a moved (transformed)
+   table cell's own background where the cell started, so the rows showed through (Shirin, 2026-12-02) */
+table.pinhead.stuck th::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: -1; background: var(--pinbg); pointer-events: none; }
 table.pinhead.stuck th.pin-f::before, table.pinhead.stuck th.pin-l::before { content: ""; position: absolute; top: 0; bottom: 0; z-index: -1; background: var(--pinbg); pointer-events: none; }
 table.pinhead.stuck th.pin-f::before { left: calc(-1 * var(--cardpad, 12px)); right: 0; }
 table.pinhead.stuck th.pin-l::before { right: calc(-1 * var(--cardpad, 12px)); left: 0; }
@@ -629,3 +632,6 @@ table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
   .mtop .mtt.qwr .mrec, .mtop .mtt.qopen .mrec { white-space: normal; flex: 1 1 0; }
   .mtop .mtt.qopen.qone .mrec { white-space: nowrap; flex: 0 1 auto; }
 }
+
+/* scores never break inside a set (7-6 stayed as 7- / 6 on narrow phones) */
+table.pm td.c-sc .set { white-space: nowrap; }
