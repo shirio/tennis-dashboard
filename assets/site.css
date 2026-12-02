@@ -482,8 +482,11 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 @media (max-width: 760px) { .mfil .qwrap { flex: 1 1 220px; order: 9; } .mfil .colw { order: 10; } }
 
 /* search placeholders: ghost grey at the sub-line size; typed text keeps its size and ink (Shirin, 2026-12-02) */
-.tm-search input::placeholder, .qwrap input::placeholder { color: #A7AFA3; font-size: 12px; opacity: 1; }
-.tm-search svg circle, .tm-search svg path, .qwrap svg circle, .qwrap svg path { stroke: #A7AFA3; }
+/* light ghost hint only on the cream in-page search fields; the top bar sits on sage, so its hint stays darker and full size */
+.qwrap input::placeholder { color: #A7AFA3; font-size: 12px; opacity: 1; }
+.qwrap svg circle, .qwrap svg path { stroke: #A7AFA3; }
+.tm-search input::placeholder { color: #56645A; font-size: 14px; opacity: 1; }
+.tm-search svg circle, .tm-search svg path { stroke: #56645A; }
 /* search matches: accent wash on the matched letters */
 mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; padding: 0 1px; margin: 0 -1px; }
 /* label that opens a tooltip: dotted underline, hover/focus on desktop, tap on phone */
