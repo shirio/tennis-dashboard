@@ -84,7 +84,10 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .pill { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px;
         background: var(--pill-off); color: var(--ink2); box-shadow: 0 1px 2px rgba(50,45,30,.08); cursor: pointer; font-size: 14px; }
 .pill.on { background: var(--pill-on); color: #FFFFFF; }
-.pill:hover { filter: brightness(1.05); }
+@media (hover: hover) { .pill:hover { filter: brightness(1.05); } }
+/* an open pill's menu sits above every control: a stuck :hover filter (phones) made the pill its own
+   layer, so the search box after it painted over the menu (Shirin, 2026-12-02) */
+.pill:has(> .menu:not([hidden])) { z-index: 45; filter: none; }
 .pill svg { flex: none; }
 .menu { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; width: max-content; max-width: calc(100vw - 32px); background: #FFFDF8; border-radius: 12px;
         box-shadow: 0 10px 30px rgba(50,45,30,.18); padding: 6px; display: flex; flex-direction: column; color: var(--ink); }
@@ -475,9 +478,9 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   /* Teams | Partners: natural widths, 1px divider centered in the spare space (v231/v233) */
   .mtp { padding: 10px; display: grid; grid-template-columns: max-content 1px max-content; justify-content: space-between; column-gap: 6px; row-gap: 8px;
     font-size: 13px; line-height: 1.3; white-space: nowrap; }
-  .mtp.one, .mtp.allt, .mtp.allp { grid-template-columns: minmax(0, 1fr); }
+  .mtp.one, .mtp.allt, .mtp.allp, .mtp.stack { grid-template-columns: minmax(0, 1fr); }
   .mdiv { background: #ECE7DB; width: 1px; }
-  .mtp.allt .mdiv, .mtp.allp .mdiv { width: auto; height: 1px; }
+  .mtp.allt .mdiv, .mtp.allp .mdiv, .mtp.stack .mdiv { width: auto; height: 1px; }
   .mtp .hd { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
   .mtg { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 6px; row-gap: 4px; align-content: start; align-items: baseline; }
   .mtg .tl { text-align: right; color: #8E978B; }
@@ -518,7 +521,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 .mfil .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 .mfil .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
 .mfil .qx[hidden] { display: none; }
-@media (max-width: 760px) { .mfil .qwrap { flex: 1 1 220px; order: 9; } .mfil .colw { order: 10; } }
+@media (max-width: 760px) { .mfil .qwrap { flex: 1 1 220px; order: 9; } }
 
 /* search placeholders: ghost grey at the sub-line size; typed text keeps its size and ink (Shirin, 2026-12-02) */
 .qwrap input::placeholder { color: #A7AFA3; font-size: 12px; opacity: 1; }
@@ -555,6 +558,9 @@ table.pinhead th { position: sticky; top: var(--pin-top, 0px); z-index: 3; }
 table.pin-js th { position: relative; top: auto; }
 table.pinhead.stuck th { background: var(--pinbg) !important; }
 /* the first and last visible titles reach out over the card's side padding (fitPins marks them) */
+/* every stuck title paints its own background from inside the cell: Safari paints a moved (transformed)
+   table cell's own background where the cell started, so the rows showed through (Shirin, 2026-12-02) */
+table.pinhead.stuck th::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: -1; background: var(--pinbg); pointer-events: none; }
 table.pinhead.stuck th.pin-f::before, table.pinhead.stuck th.pin-l::before { content: ""; position: absolute; top: 0; bottom: 0; z-index: -1; background: var(--pinbg); pointer-events: none; }
 table.pinhead.stuck th.pin-f::before { left: calc(-1 * var(--cardpad, 12px)); right: 0; }
 table.pinhead.stuck th.pin-l::before { right: calc(-1 * var(--cardpad, 12px)); left: 0; }
@@ -639,3 +645,81 @@ table.pm .pn .rp { white-space: nowrap; }
 
 /* scores never break inside a set (7-6 stayed as 7- / 6 on narrow phones) */
 table.pm td.c-sc .set { white-space: nowrap; }
+/* Fixed-width number font (TMNum, tabular) only for math numbers: ratings, deltas, records, scores.
+   Dates and labels (line chips, levels, team and league names, ranks, counts, pills) use the regular
+   font (Shirin, 2026-12-02). */
+td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
+.ln, .lv, .lvt, .tg, .cnt, .pl, .pill, .ct .n, .tcard .s, .hd,
+.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy {
+  font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal;
+}
+/* Phones: match and playoff lines fit the screen. Each side is only as wide as its names, the lines sit
+   centered in the card, long names wrap at spaces, and playoff line scores stack one set per line
+   (Shirin, 2026-12-02). */
+@media (max-width: 760px) {
+  .mt-lines { width: auto; grid-template-columns: auto max-content auto; justify-content: center; padding: 10px 6px; column-gap: 6px; }
+  .mt-side { padding: 8px; gap: 0; }
+  .mt-side .p a { font-size: 14px; }
+  .mt-lines .p .nw, .mt-lines .p a { white-space: normal; }
+  .lg-lines { grid-template-columns: max-content minmax(0, 1fr) min-content minmax(0, 1fr); column-gap: 6px; }
+  .lg-lines .side { min-width: 0; white-space: normal; }
+  .lg-lines .side a { white-space: nowrap; }
+  .lg-lines .sc { white-space: normal; width: min-content; text-align: center; line-height: 1.25; }
+  .lg-lines .st { white-space: nowrap; display: inline-block; }
+  .mx .side { white-space: normal; min-width: 0; }
+  .mx { margin: 0 -4px; }
+}
+/* phone summary card: USTA takes only what its rating needs; the record and shIQ sections share the rest
+   (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .mcols { gap: 6px; }
+  .mc { flex: 1 1 auto; }
+  .mc:first-child { flex: 0 0 auto; padding: 0 4px; }
+}
+
+/* Matches toolbar (Shirin, 2026-12-02): Columns ends the last row of pills, right-aligned, and only wraps
+   to its own line when it can't fit; on phones the search fills the space beside the "Matches" title */
+.mfil .colw { margin-left: auto; order: 10; }
+@media (max-width: 760px) {
+  .mtop .mtt { flex-wrap: nowrap; align-items: center; }
+  .mtop .mtt .qwrap { flex: 1 1 auto; min-width: 0; margin-left: 4px; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; }
+  .mtop .mtt .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--ink); min-width: 0; width: 100%; }
+  .mtop .mtt .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  .mtop .mtt .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
+  .mtop .mtt .qx[hidden] { display: none; }
+  .mtop .mtt h2 { flex: none; }
+  .mtop .mtt .mrec { flex: 0 1 auto; min-width: 0; white-space: nowrap; line-height: 1.25; }
+  .mtop .mtt h2 { white-space: nowrap; }
+  /* search beside the title (Shirin, 2026-12-02): at rest it takes what's left, down to a round magnifier;
+     focused or holding text it grows back and the record wraps to two lines */
+  .mtop .mtt .qwrap { flex: none; position: relative; box-sizing: border-box; height: 36px; transition: width .2s ease, padding .2s ease; }
+  .mtop .mtt .qwrap.qmin { padding: 0; justify-content: center; }
+  .mtop .mtt .qwrap.qmin input { position: absolute; inset: 0; width: 100%; opacity: 0; }
+  .mtop .mtt .qwrap.qmin .qx { display: none; }
+  .mtop .mtt.qwr .mrec, .mtop .mtt.qopen .mrec { white-space: normal; flex: 1 1 0; }
+  .mtop .mtt.qopen.qone .mrec { white-space: nowrap; flex: 0 1 auto; }
+}
+
+/* match page trail: one small muted line right above the match card (Shirin, 2026-12-02) */
+.mt-trail { font-size: 13px; color: var(--muted); margin: 0 0 6px 2px; }
+.mt-trail a { color: var(--muted); text-decoration: underline; text-decoration-color: #D8D2C4; text-underline-offset: 2px; }
+.mt-trail a:hover { color: var(--accent); }
+
+/* copy of a sideways-scrolling table's titles, laid over the page while the table is under the bar */
+.pin-clone { position: fixed; z-index: 40; background: #FEFCF7; overflow: visible; }
+.pin-clone[hidden] { display: none; }
+.pin-clone .pin-in { overflow: hidden; }
+.pin-clone table { margin: 0; }
+.pin-clone th { position: static !important; transform: none !important; background: none !important; }
+.pin-clone th::before, .pin-clone th::after { display: none !important; }
+.pin-clone::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; pointer-events: none;
+  background: linear-gradient(#FEFCF7, rgba(254, 252, 247, 0)); }
+
+/* At rest the titles sit on the card itself: no band, no fade. The background and soft edge appear only
+   once stuck with rows passing under; stuck is set on every scroll, so it never lags (Shirin, 2026-12-02) */
+table.pinhead:not(.stuck) th { background: transparent !important; }
+table.pinhead:not(.stuck) th::before { display: none !important; }
+/* the Matches card: the titles sit near the card's top edge */
+.mcard:has(> .scroll-x:first-child > table.pm), .mcard:has(> .pin-s:first-child + .scroll-x > table.pm) { padding-top: 10px; }
+.mcard > .pin-s:first-child { margin-bottom: -12px; }  /* the sentinel adds no gap above the table */
+table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }

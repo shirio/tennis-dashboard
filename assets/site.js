@@ -56,6 +56,7 @@
   var XBG = ['linear-gradient(90deg,#E9C9D7,#C9D7EA)', 'linear-gradient(90deg,#D27FA6,#7FA3D4)', 'linear-gradient(90deg,#B84A82,#3F73BA)', 'linear-gradient(90deg,#922C67,#255796)', 'linear-gradient(90deg,#6E1D50,#1A3F73)', 'linear-gradient(90deg,#4A1236,#10284F)'];
   function lvStyle(level, div) {
     var x = parseFloat(level), i;
+    if (isNaN(x)) return 'background:#ECE8DC;color:#3F4A40';  // unknown level ("?"): a plain chip, never a crash
     if (div === 'X' || x > 5) {
       i = Math.round((Math.min(9, Math.max(5, x)) - 5) * 5 / 4);
       if (div === 'X') return 'background:' + XBG[i] + ';color:' + (i < 2 ? '#3E2D58' : '#FFF');
@@ -253,7 +254,7 @@
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
         return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>' +
-          '<span class="sc" style="color:#3F4A40">' + esc(sc || '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>';
+          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join(' ') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>';
       }).join('');
       out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' +
         '<span class="d">' + esc(m.rd || '') + '</span>' +
@@ -265,9 +266,10 @@
   }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
-    var r = e.target.closest && e.target.closest('.mx-row');
-    if (!r || e.target.closest('a')) return;
-    var mx = r.parentNode, ln = mx.querySelector('.mx-lines');
+    // anywhere on the match's top row toggles its lines, gaps included (Shirin, 2026-12-02)
+    var mx = e.target.closest && e.target.closest('.mx');
+    if (!mx || e.target.closest('a') || e.target.closest('.mx-lines')) return;
+    var ln = mx.querySelector('.mx-lines');
     if (!ln) return;
     ln.hidden = !ln.hidden; mx.classList.toggle('open', !ln.hidden);
   });
@@ -563,6 +565,10 @@
     var crumbs = '<span class="crumb">›</span>' + (C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '')) +
       (C ? '' : '<span class="crumb">›</span>' + (m.a ? tlink(D, m.a) : esc(an))) + '<span class="crumb">› ' + esc(mdy(m.d)) + ' at ' + (C ? '' : esc(sideName(D, m, 'h'))) + '</span>';
     if (C) crumbs = '<span class="crumb">›</span><a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a><span class="crumb">› ' + esc(mdy(m.d)) + (m.rd ? ' · ' + esc(m.rd) : '') + '</span>';
+    // the trail sits right above the match card, not after the pills (Shirin, 2026-12-02); the title already links both teams
+    var SEP = ' <span class="crumb">·</span> ';
+    var trail = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '')
+      : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' + SEP : '') + esc(mdy(m.d)) + ' at ' + esc(sideName(D, m, 'h'));
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
@@ -581,9 +587,9 @@
     }).join('');
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
-    main().innerHTML = '<section class="sec col" style="gap:16px">' + (L ? leagueChips(D, IX, L, crumbs) : '') +
+    main().innerHTML = '<section class="sec col" style="gap:16px">' + (L ? leagueChips(D, IX, L, '') : '') +
       '<div class="mt-title"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div></section>' +
-      '<section class="sec last">' + (lines ? '<div class="card mt-lines">' + lines + '</div><div class="foot">Ratings shown are sh<span class="iq">I</span>Q before each match.</div>' : '<p class="mut">Not played yet.</p>') + '</section>';
+      '<section class="sec last">' + '<div class="mt-trail">' + trail + '</div>' + (lines ? '<div class="card mt-lines">' + lines + '</div><div class="foot">Ratings shown are sh<span class="iq">I</span>Q before each match.</div>' : '<p class="mut">Not played yet.</p>') + '</section>';
   }
 
   // =====================================================================
@@ -947,7 +953,7 @@
       if (!s || !s.classList.contains('pin-s')) { s = document.createElement('div'); s.className = 'pin-s'; w.parentNode.insertBefore(s, w); }
       if (!('IntersectionObserver' in window)) return;
       var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { t.classList.toggle('stuck', !e.isIntersecting && e.boundingClientRect.top < stack); });
+        es.forEach(function () { pinJS(); });
       }, { rootMargin: (-stack) + 'px 0px 0px 0px', threshold: 0 });
       io.observe(s); pinIO.push(io);
     });
@@ -955,13 +961,55 @@
   }
   // fallback for tables that scroll sideways: CSS sticky can't follow the page from inside
   // a scroll box, so the titles slide down as the page scrolls
+  // Safari doesn't paint a moved table cell's background, so rows showed through the titles. Instead of
+  // moving the cells, a copy of the title row is laid over the page while the table is under the bar
+  // (Shirin, 2026-12-02). It follows the box's sideways scroll and hands clicks to the real titles.
+  function pinClone(t) {
+    var w = t.parentNode, card = w.closest('.card') || w, th = t.tHead;
+    var c = t._clone;
+    if (!c) {
+      c = t._clone = document.createElement('div'); c.className = 'pin-clone'; c.hidden = true;
+      c.innerHTML = '<div class="pin-in"></div>';
+      document.body.appendChild(c);
+      c.addEventListener('click', function (e) {
+        var cell = e.target.closest('th'); if (!cell) return;
+        var ri = cell.parentNode.rowIndex, ci = cell.cellIndex, real = th.rows[ri] && th.rows[ri].cells[ci];
+        if (real) { (real.querySelector('button, a') || real).click(); setTimeout(function () { t._cloneKey = ''; pinJS(); }, 0); }
+      });
+      w.addEventListener('scroll', function () { pinJS(); }, { passive: true });
+    }
+    var key = t.className.replace(/\bstuck\b/g, '') + '|' + t.offsetWidth + '|' + th.innerHTML.length;
+    if (t._cloneKey !== key) {  // columns, width or titles changed: copy again
+      t._cloneKey = key;
+      var tb = document.createElement('table');
+      tb.className = t.className.replace(/\b(pin-js|stuck)\b/g, '') + ' pin-copy';
+      tb.style.width = t.offsetWidth + 'px'; tb.style.tableLayout = 'fixed';
+      tb.appendChild(th.cloneNode(true));
+      var src = th.querySelectorAll('th'), dst = tb.querySelectorAll('th');
+      for (var i = 0; i < src.length; i++) { dst[i].style.width = src[i].getBoundingClientRect().width + 'px'; dst[i].style.transform = ''; }
+      var inr = c.firstChild; inr.innerHTML = ''; inr.appendChild(tb);
+    }
+    return c;
+  }
   function pinJS() {
+    document.querySelectorAll('table.pinhead:not(.pin-js)').forEach(function (t) {  // CSS sticky: mark stuck on every scroll
+      if (t._pinTop == null || !t.tHead) return;
+      var r = t.getBoundingClientRect();
+      t.classList.toggle('stuck', r.top < t._pinTop - 0.5 && r.bottom - t.tHead.offsetHeight * 2 > t._pinTop);
+    });
     document.querySelectorAll('table.pinhead.pin-js').forEach(function (t) {
       var th = t.tHead; if (!th) return;
       var r = t.getBoundingClientRect(), h = th.offsetHeight;
-      var off = Math.max(0, Math.min(t._pinTop - r.top, r.height - h * 2));
-      t.classList.toggle('stuck', off > 0);
-      th.querySelectorAll('th').forEach(function (c) { c.style.transform = off ? 'translateY(' + off + 'px)' : ''; });
+      var on = t._pinTop - r.top > 0 && r.height - h * 2 > t._pinTop - r.top;
+      t.classList.toggle('stuck', on);
+      th.querySelectorAll('th').forEach(function (c) { c.style.transform = ''; });
+      if (!on) { if (t._clone) t._clone.hidden = true; return; }
+      var c = pinClone(t), w = t.parentNode, card = w.closest('.card') || w;
+      var cr = card.getBoundingClientRect(), wr = w.getBoundingClientRect();
+      c.hidden = false;
+      c.style.top = t._pinTop + 'px'; c.style.left = cr.left + 'px'; c.style.width = cr.width + 'px';
+      c.firstChild.style.marginLeft = (wr.left - cr.left) + 'px'; c.firstChild.style.width = wr.width + 'px';
+      c.firstChild.firstChild.style.transform = 'translateX(' + (-w.scrollLeft) + 'px)';
     });
   }
   window.addEventListener('scroll', pinJS, { passive: true });
