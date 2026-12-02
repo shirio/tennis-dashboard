@@ -443,7 +443,7 @@ class SeasonBuilder:
                 area, cap = renamed_parts(raw)
                 if area in ("Intermountain",) or area == self.section:
                     area = self.area_of(tid) or area
-                disp = sh = " ".join(x for x in (area, (cap or "").title()) if x)
+                disp = sh = "\u2009·\u2009".join(x for x in (area, (cap or "").title()) if x)  # "Idaho · Wendel"
         e = {"t": _slug(lid + "-" + disp), "lid": lid, "n": disp,
              "sh": sh, "raw": raw, "f": flight, "ro": roster}
         if t.get("captain"):
