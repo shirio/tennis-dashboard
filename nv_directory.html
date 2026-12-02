@@ -502,23 +502,42 @@ function inkRight(nw) {
   }
   return r;
 }
-function centerCarets() {
+function centerCarets(again) {
   // Even gaps (Shirin): center each Δ column's carets between the visible old rating (number +
   // letter) and the new number, using the column's median so carets still line up row to row.
-  var moves = [], per = {};
+  var moves = [], per = {}, need = {};
+  // room added below for appeal arrows is worked out afresh for each view
+  var grow = document.getElementById('dgrow');
+  if (!grow) { grow = document.createElement('style'); grow.id = 'dgrow'; document.head.appendChild(grow); }
+  if (again !== true) grow.textContent = '';
   document.querySelectorAll('#tb td.delta svg').forEach(function(svg) {
     var td = svg.parentNode, a = td.previousElementSibling, b = td.nextElementSibling;
     var an = a && a.querySelector('.nw'), bn = b && b.querySelector('.nv');
-    if (!an || !bn || !td.offsetParent) return;
-    var ar = inkRight(an), br = bn.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-    if (!ar || !br.width) return;
-    var cur = parseFloat(svg.style.left) || 0, k = td.className.split(' ')[0];
+    if (!an || !td.offsetParent) return;
+    var ar = inkRight(an), sr = svg.getBoundingClientRect(), cur = parseFloat(svg.style.left) || 0;
+    if (!ar) return;
+    // nothing to center against (the newest year): only clear an appeal arrow, by 2px
+    if (!bn || !bn.getBoundingClientRect().width) {
+      if (!an.querySelector('.ap')) return;
+      var p = Math.max(0, ar + 0.7 - (sr.left - cur)), k0 = td.className.split(' ')[0];
+      svg.style.left = p.toFixed(1) + 'px';
+      // and widen the column by the slide, so the caret still ends where the others do
+      if (p > 0.05) need[k0] = Math.max(need[k0] || 0, p);
+      return;
+    }
+    var br = bn.getBoundingClientRect(), k = td.className.split(' ')[0];
     (per[k] = per[k] || []).push(cur + (ar + br.left) / 2 - (sr.left + sr.right) / 2);
-    moves.push([svg, k]);
+    moves.push([svg, k, ar - (sr.left - cur), br.left - (sr.left - cur), sr.width]);
   });
   var med = {};
   Object.keys(per).forEach(function(k) { var v = per[k].sort(function(x, y) { return x - y; }); med[k] = v[v.length >> 1]; });
-  moves = moves.map(function(m) { return [m[0], med[m[1]]]; });
+  // ...but never closer than 2px to an appeal arrow on its left: the caret's ink starts 1.3px
+  // into its box, so slide just that row's caret right (Shirin, 2026-12-02)
+  moves = moves.map(function(m) {
+    var x = Math.max(med[m[1]], m[2] + 2 - 1.3), gap = m[3] - (x + m[4] - 1.3);
+    if (gap < 2) need[m[1]] = Math.max(need[m[1]] || 0, 2 - gap);  // and 2px before the next number
+    return [m[0], x];
+  });
   // Center each year title over what its cells actually show (number + letter),
   // not over the cell, whose reserved letter slot is often empty
   document.querySelectorAll('#tbl th.yr').forEach(function(th) {
@@ -545,6 +564,17 @@ function centerCarets() {
     v.sort(function(a, b) { return a - b; });
     th.style.setProperty('--dx', v[v.length >> 1].toFixed(1) + 'px');
   });
+  // a slid caret that now crowds the next number widens its change column just enough, once
+  if (again !== true) {
+    var css = '';
+    Object.keys(need).forEach(function(k) {
+      var td = document.querySelector('#tb td.' + k);
+      if (!td || need[k] < 0.05) return;
+      var w = (td.getBoundingClientRect().width + need[k]).toFixed(1) + 'px';
+      css += '#tbl td.' + k + ', #tbl th[data-k="' + k.slice(2) + '"] { box-sizing: border-box !important; width: ' + w + ' !important; min-width: ' + w + ' !important; max-width: ' + w + ' !important; }\n';
+    });
+    if (css) { grow.textContent = css; return centerCarets(true); }
+  }
   groupHead();
 }
 // Section labels over their visible columns, and a 14px spacer before each section that
