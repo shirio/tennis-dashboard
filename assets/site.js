@@ -569,19 +569,19 @@
       : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' + SEP : '') + esc(mdy(m.d)) + ' at ' + esc(sideName(D, m, 'h'));
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
-      var q = l.q || {}, dL = null, dR = null;
-      function avgd(side) { var ds = l[side].filter(function (p) { return q[p]; }).map(function (p) { return q[p][1] - q[p][0]; }); return ds.length ? ds.reduce(function (a, b) { return a + b; }, 0) / ds.length : null; }
-      dL = avgd(Ls); dR = avgd(Rs);
-      if (dL == null && dR != null) dL = -dR; if (dR == null && dL != null) dR = -dL;
+      var q = l.q || {};
       function ps(side, right) {
         return '<div class="ps">' + l[side].map(function (p) {
           var pre = q[p] ? q[p][0] : null;
-          return '<div class="p">' + plink(D, p) + (pre != null ? '<span class="rt">' + pre.toFixed(2) + '</span>' : '') + '</div>';
+          // each player's own change: the display scale moves each person differently (Shirin, 2026-12-02)
+          var dqt = l.dq && l.dq.indexOf && l.dq.indexOf(p) >= 0 ? ' <span class="dqt">(DQ)</span>' : '';
+          return '<div class="p">' + plink(D, p) + dqt + (pre != null ? '<span class="prt"><span class="rt">' + pre.toFixed(2) + '</span><span class="pd">' + DELTA(q[p][1] - q[p][0]) + '</span></span>' : '') + '</div>';
         }).join('') + '</div>';
       }
-      return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + '"><span>' + DELTA(dL) + '</span>' + ps(Ls) + '</div>' +
-        '<div class="mt-mid">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set">' + esc(s) + '</span>'; }).join('') + (l.dq ? '<span class="xs mut">invalid</span>' : '') + '</div>' +
-        '<div class="mt-side r' + (l.w === Rs ? ' won' : '') + '">' + ps(Rs) + '<span>' + DELTA(dR) + '</span></div>';
+      var dq = l.dq ? ' dq' : '';  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
+      return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
+        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set">' + esc(s) + '</span>'; }).join('') + '</div>' +
+        '<div class="mt-side r' + (l.w === Rs ? ' won' : '') + dq + '">' + ps(Rs) + '<span></span></div>';
     }).join('');
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';

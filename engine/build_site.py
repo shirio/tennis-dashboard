@@ -466,6 +466,7 @@ class SeasonBuilder:
         sides = []
         q = {}
         ref = f"{m['_id']}|{lab}"
+        dqn, dqr = set(ln.get("dq") or []), []
         for side, key in ((0, "players_home"), (1, "players_away")):
             refs = []
             for n in ln.get(key) or []:
@@ -478,13 +479,15 @@ class SeasonBuilder:
                     refs.append(pid)
                 else:
                     refs.append("~" + n)
+                if n in dqn:
+                    dqr.append(refs[-1])
             sides.append(refs)
         w = {"home": "h", "away": "a"}.get(ln.get("winner"), "")
         o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
         if q:
             o["q"] = q
         if ln.get("dq"):
-            o["dq"] = 1
+            o["dq"] = dqr or 1  # who was disqualified, by the same refs as h/a
         return o
 
     def match_out(self, mid, people, home_t=None, away_t=None, hn=None, an=None, ctx=None):
@@ -787,7 +790,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 ix = {p: i for i, p in enumerate(plist)}
                 rf = lambda x: ix.get(x, x if str(x).startswith("~") else "~" + str(x))  # noqa: E731
                 ma = {k: dict(v, lines=[dict(ln, h=[rf(x) for x in ln["h"]], a=[rf(x) for x in ln["a"]],
-                                             **({"q": {ix[p]: q for p, q in ln["q"].items() if p in ix}} if ln.get("q") else {}))
+                                             **({"q": {ix[p]: q for p, q in ln["q"].items() if p in ix}} if ln.get("q") else {}),
+                                             **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
                                         for ln in v["lines"]]) for k, v in ma.items()}
                 tm = {k: dict(v, ro=[[ix[p] if p in ix else p, n] for p, n in v["ro"]]) for k, v in tm.items()}
                 data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
