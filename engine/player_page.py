@@ -333,7 +333,9 @@ def _team_labels(st, t, season, g="W", href=None):
         return "Tri", "Tri", chip
     chip = lv_chip(lv, g, href)
     if lg == "Weekday":
-        return "Wkday", "Weekday", chip
+        # full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
+        lab = f"{season.title()} Wkday" if season else "Wkday"
+        return lab, lab, chip
     if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+"):
         return lg, lg, chip
     return season.title(), season.title(), chip
@@ -510,8 +512,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     m_trows = ""
     for i, x in enumerate(trows):
         hid = "xt" if i >= TOPN else ""
-        short = "" if all_cur else x["s"]  # the heading already says "Fall teams"
-        lab_h = f'<span class="lc">{_e(short)}</span><span class="le">{_e(x["l"])}</span>'
+        # the heading already says "Fall teams", so collapsed rows keep only what it doesn't (Wkday)
+        short = ("Wkday" if x["s"].endswith("Wkday") else "") if all_cur else x["s"]
+        lab_h = f'<span class="lc">{_e(short)}</span><span class="le">{_e(x["s"])}</span>'
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
         m_trows += _hr(f'<span class="tl">{lab_h}</span><span class="tc">{x["chip"]}</span><span>{nm_h}</span>'
                        f'<span class="tr">{_wl(x["rec"]) if x["rec"] else ""}</span>', x["th"], hid)
