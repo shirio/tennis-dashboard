@@ -42,8 +42,11 @@ def header_html(root: str = "", active: str = "", search: bool = True, states: l
     right = ""
     if search:
         right = (f'<div class="tm-search">{SEARCH_ICON}<input aria-label="Search" placeholder="Search players, teams" autocomplete="off">'
+                 f'<button type="button" class="tm-sx" aria-label="Close search">×</button>'
                  f'<div class="tm-sugg" hidden></div></div>')
     right += gold
+    if search:  # phones: a magnifier at the end of the logo row opens the search over it (Shirin, 2026-12-02)
+        right += f'<button type="button" class="tm-sbtn" aria-label="Search">{SEARCH_ICON}</button>'
     return (f'<header class="tm-hdr"><a class="tm-logo" href="{root}index.html">{BALL} <span class="tm-wm">Tennis Menace</span></a>'
             f'<nav class="tm-nav">{nav}</nav>{right}</header>')
 

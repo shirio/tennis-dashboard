@@ -975,6 +975,16 @@
   function boot() {
     try { if (Q.get('st')) localStorage.setItem('tmState', ST); } catch (e) {}
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
+    (function () {  // phone: magnifier opens the top bar search over the logo row (Shirin, 2026-12-02)
+      var hdr = document.querySelector('.tm-hdr'), btn = hdr && hdr.querySelector('.tm-sbtn'), box = hdr && hdr.querySelector('.tm-search');
+      if (!btn || !box) return;
+      var inp = box.querySelector('input'), x = box.querySelector('.tm-sx');
+      function close() { hdr.classList.remove('sopen'); var sg = box.querySelector('.tm-sugg'); if (sg) sg.hidden = true; }
+      btn.addEventListener('click', function (e) { e.stopPropagation(); hdr.classList.add('sopen'); inp.focus(); });
+      if (x) x.addEventListener('click', function (e) { e.stopPropagation(); inp.value = ''; close(); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); inp.blur(); } });
+      document.addEventListener('click', function (e) { if (hdr.classList.contains('sopen') && !box.contains(e.target)) close(); });
+    })();
     fitPins();
     var page = document.body.getAttribute('data-page');
     if (!page || page === 'player' || page === 'static') return;

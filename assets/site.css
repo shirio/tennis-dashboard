@@ -45,6 +45,8 @@ button { font: inherit; color: inherit; }
 .tm-search input, .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
 .tm-search svg, .qwrap svg { width: 14px; height: 14px; flex: none; }
 .tm-search { min-width: 240px; }
+.tm-sbtn, .tm-sx { display: none; }
+.tm-sx { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--label); cursor: pointer; padding: 0 2px; align-items: center; }
 /* the top bar box reads a size up: full-size hint, 16px magnifier (Shirin, 2026-12-02) */
 .tm-search svg { width: 16px; height: 16px; }
 .tm-sugg { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; background: #FFFDF8; border-radius: 12px;
@@ -273,7 +275,13 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 @media (max-width: 760px) {
   .tm-hdr { padding: 12px 16px 20px; gap: 12px; }
   .tm-nav { order: 3; flex-basis: 100%; gap: 14px; }
-  .tm-search { order: 2; flex: 1 1 100%; min-width: 0; }
+  .tm-hdr { position: sticky; }
+  .tm-search { display: none; }
+  .tm-hdr.sopen .tm-search { display: flex; position: absolute; top: 9px; left: 16px; right: 16px; z-index: 60; min-width: 0; height: 36px; }
+  .tm-hdr.sopen .tm-sx { display: inline-flex; }
+  .tm-sbtn { order: 2; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -2px -6px -2px -2px;
+             border: 0; background: none; border-radius: 999px; cursor: pointer; padding: 0; }
+  .tm-sbtn svg { width: 18px; height: 18px; }
   /* Section + State sit at the top right of the logo row (Shirin, 2026-12-02): compact pills */
   .tm-logo { order: 0; }
   .tm-gold { order: 1; margin-left: auto; gap: 6px; }
