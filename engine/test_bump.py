@@ -300,3 +300,15 @@ def test_just_above_floor_holds_with_down_chance():
     assert "down_chance" not in c
     c = year_end_call(3.05, 10, 3.5, "C", bumped_up=True)
     assert c["call"] == "lean_down" and c["direction"] == "down"
+
+
+def test_wtn_pulls_score_toward_doubles_wtn_near_up_line():
+    base = bump.year_end_call(2.98, 12, 3.0, "C", signals={})
+    strong = bump.year_end_call(2.98, 12, 3.0, "C", signals={}, wtn_ntrp=3.6)
+    weak = bump.year_end_call(2.98, 12, 3.0, "C", signals={}, wtn_ntrp=2.6)
+    assert weak["estimate"] < base["estimate"] < strong["estimate"]
+    assert strong["wtn_ntrp"] == 3.6
+    # Near the floor the fade keeps WTN out, so down calls never move.
+    lo = bump.year_end_call(2.52, 12, 3.0, "C", signals={})
+    lo_w = bump.year_end_call(2.52, 12, 3.0, "C", signals={}, wtn_ntrp=3.6)
+    assert lo["estimate"] == lo_w["estimate"]
