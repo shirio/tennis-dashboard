@@ -635,6 +635,37 @@ table.pm .pn .rp { white-space: nowrap; }
 
 /* scores never break inside a set (7-6 stayed as 7- / 6 on narrow phones) */
 table.pm td.c-sc .set { white-space: nowrap; }
+/* Fixed-width number font (TMNum, tabular) only for math numbers: ratings, deltas, records, scores.
+   Dates and labels (line chips, levels, team and league names, ranks, counts, pills) use the regular
+   font (Shirin, 2026-12-02). */
+td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
+.ln, .lv, .lvt, .tg, .cnt, .pl, .pill, .ct .n, .tcard .s, .hd,
+.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy {
+  font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal;
+}
+/* Phones: match and playoff lines fit the screen. Each side is only as wide as its names, the lines sit
+   centered in the card, long names wrap at spaces, and playoff line scores stack one set per line
+   (Shirin, 2026-12-02). */
+@media (max-width: 760px) {
+  .mt-lines { width: auto; grid-template-columns: auto max-content auto; justify-content: center; padding: 10px 6px; column-gap: 6px; }
+  .mt-side { padding: 8px; gap: 0; }
+  .mt-side .p a { font-size: 14px; }
+  .mt-lines .p .nw, .mt-lines .p a { white-space: normal; }
+  .lg-lines { grid-template-columns: max-content minmax(0, 1fr) min-content minmax(0, 1fr); column-gap: 6px; }
+  .lg-lines .side { min-width: 0; white-space: normal; }
+  .lg-lines .side a { white-space: nowrap; }
+  .lg-lines .sc { white-space: normal; width: min-content; text-align: center; line-height: 1.25; }
+  .lg-lines .st { white-space: nowrap; display: inline-block; }
+  .mx .side { white-space: normal; min-width: 0; }
+  .mx { margin: 0 -4px; }
+}
+/* phone summary card: USTA takes only what its rating needs; the record and shIQ sections share the rest
+   (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .mcols { gap: 6px; }
+  .mc { flex: 1 1 auto; }
+  .mc:first-child { flex: 0 0 auto; padding: 0 4px; }
+}
 
 /* phone team cards: Record, Lines and Avg shIQ side by side on one row (Shirin, 2026-12-02) */
 @media (max-width: 760px) {
