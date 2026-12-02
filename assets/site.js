@@ -467,6 +467,33 @@
   // =====================================================================
   // League page
   // =====================================================================
+  // ---------- page tabs (team + league pages): one pill above the cards, the chosen tab kept in the URL hash
+  function pageTabs(tabs) {
+    return '<section class="sec ptabs-row"><span class="tabs ptabs" role="tablist">' + tabs.map(function (x) {
+      return '<button role="tab" data-ptab="' + x[0] + '">' + x[1] + '</button>';
+    }).join('') + '</span></section>';
+  }
+  function wireTabs(dflt) {
+    var bar = main().querySelector('.ptabs');
+    if (!bar) return;
+    function show(k) {
+      if (!bar.querySelector('[data-ptab="' + k + '"]')) k = dflt;
+      bar.querySelectorAll('button').forEach(function (b) { var on = b.dataset.ptab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      main().querySelectorAll('[data-psec]').forEach(function (s) { s.hidden = s.dataset.psec !== k; });
+      main().querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== k; });
+      if (window.TM && TM.fitPins) TM.fitPins();
+      liftHeads();
+    }
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-ptab]');
+      if (!b) return;
+      show(b.dataset.ptab);
+      try { history.replaceState(null, '', '#' + b.dataset.ptab); } catch (err) { location.hash = b.dataset.ptab; }
+    });
+    window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+    show(location.hash.slice(1) || dflt);
+  }
+
   function renderLeague(D, IX) {
     var L = D.leagues[Q.get('l')];
     if (!L) return notFound('That league isn’t in our data.');
@@ -481,12 +508,12 @@
         var t = D.teams[r[0]];
         return { place: j + 1, label: tlink(D, r[0], '', { cap: true }), tag: tagHtml(t && t.far), st: r.slice(1) };
       });
-      return '<div class="card col" style="flex:0 1 auto;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
-        '<span class="ct">' + esc(f.name || 'Standings') + '</span>' +
-        '<span class="tabs"><button data-tab="st" class="on">Standings</button><button data-tab="sc">Schedule</button></span></div>' +
+      // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
+      return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
         '<div data-panel="st">' + standings(rows) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
     }).join('');
-    main().innerHTML = head + '<section class="sec row">' + fl + '</section>' + playoffs(D, L) + '<div style="height:40px"></div>';
+    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule']]) + '<section class="sec row">' + fl + '</section>' + playoffs(D, L) + '<div style="height:40px"></div>';
+    wireTabs('st');
   }
 
   function playoffs(D, L) {
@@ -565,7 +592,9 @@
     var cards = '<div class="card tcard"><div class="l">Record</div><div class="v">' + wl(rec[0], rec[1]) + '</div><div class="s">' + (place ? '<span class="sl">' + ord(place) + ' of ' + f.teams.length + '</span>' : '') + (left ? (place ? '<span class="sdot"> · </span>' : '') + '<span class="sl">' + left + (left === 1 ? ' match' : ' matches') + ' left</span>' : '') + '</div></div>' +
       '<div class="card tcard"><div class="l">Lines</div><div class="v">' + wl(lw, ll) + '</div><div class="s">' + (lw + ll ? Math.round(100 * lw / (lw + ll)) + '% won' : '&nbsp;') + '</div></div>' +
       (avg != null ? '<div class="card tcard"><div class="l">Avg sh<span class="iq">I</span>Q</div><div class="v">' + avg.toFixed(2) + '</div><div class="s">' + people.length + (people.length === 1 ? ' player' : ' players') + '</div></div>' : '');
-    var sub = [t.fac, f && f.name, t.n.indexOf('\u00b7') < 0 && t.cap].filter(Boolean).map(esc).join(' · ');  // say the captain once
+    // the sub-line links back to the league (Shirin, 2026-12-02); say the captain once
+    var lgLink = '<a class="lglink" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(leagueTitle(L) + ' · ' + L.tag + (f && f.name ? ' · ' + f.name : '')) + ' ›</a>';
+    var sub = [t.fac && esc(t.fac), t.n.indexOf('\u00b7') < 0 && t.cap && esc(t.cap), lgLink].filter(Boolean).join(' · ');
     // Roster: sortable titles, whole row opens the player, USTA rating in its level's ink (Shirin, 2026-12-02)
     var div = L.div;
     function roHtml(key, desc) {
@@ -627,11 +656,13 @@
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L, f && f.name ? '<span class="crumb">›</span><a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '') +
       '<div class="row" style="align-items:center;gap:28px"><div class="col" style="gap:4px"><h1 class="t" style="display:flex;align-items:center;gap:10px">' + esc(t.n) + ' ' + TM.starButton(item, 26) + '</h1>' +
       '<div class="sub">' + sub + '</div></div><div class="tcards">' + cards + '</div></div></section>' +
-      '<section class="sec row last"><div class="card col" style="flex:0 1 auto"><span class="ct">Roster</span><div class="scroll-x"><div class="ro">' + rh + '</div></div></div>' +
-      '<div class="col" style="flex:0 1 auto;gap:20px">' +
-      (f ? '<div class="card col"><span class="ct">Standings <span class="n">' + esc(f.name || '') + '</span></span>' + standings(srows, { rows: true }) + '</div>' : '') +
-      '<div class="card col"><span class="ct">Matches</span><div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' +
-      (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></div></section>';
+      // one tab per section, so nothing waits below the fold (Shirin, 2026-12-02); the tab is the title
+      pageTabs([['ro', 'Roster']].concat(f ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
+      '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro">' + rh + '</div></div></div></section>' +
+      (f ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + standings(srows, { rows: true }) + '</div></section>' : '') +
+      '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto"><div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' +
+      (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></section>';
+    wireTabs('ro');
     var ro = main().querySelector('.ro');
     function resort(e) {
       var hd = e.target.closest('.h[data-k]');

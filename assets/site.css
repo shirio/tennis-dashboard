@@ -927,3 +927,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 /* a flight card keeps its Standings width while Schedule shows: the hidden standings still set the
    card's width, at no height (the schedule had shrunk the card to its title row) (Shirin, 2026-12-02) */
 .card [data-panel="st"][hidden] { display: block !important; height: 0; overflow: hidden; visibility: hidden; }
+/* page tabs on team + league pages (Shirin, 2026-12-02): one pill above the cards; only the chosen section shows */
+.ptabs button { font-size: 14px; padding: 6px 14px; }
+[data-psec][hidden] { display: none !important; }
+.lglink { color: inherit; } .lglink:hover { color: var(--accent); }
