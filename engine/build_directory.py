@@ -739,6 +739,7 @@ function render() {{
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) {{ x.closest('tr').classList.add('rowlink'); }});
   // names cut by the cell's ellipsis get the full-name tooltip too
   Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n'), function(td) {{
     var el = td.firstChild;
