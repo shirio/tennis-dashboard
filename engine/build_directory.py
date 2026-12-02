@@ -317,20 +317,20 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
             pass
         elif k[0] == "d":
             i = int(k[1:])
-            heads.append(f'<th data-k="{k}" class="c-{k} delta" title="Change from {years[i-1]} to {years[i]}" '
+            heads.append(f'<th data-k="{k}" class="c-{k} delta" data-tip="Change from {years[i-1]} to {years[i]}" '
                          f'aria-label="Change from {years[i-1]} to {years[i]}">{_DH}</th>')
         elif k[0] == "y":
             # Seasons before the current one read 'yy to keep the columns narrow (Shirin)
             yl = f"’{lbl[-2:]}" if int(lbl) < YEAR_FROM else lbl
-            heads.append(f'<th data-k="{k}" class="c-{k} num yr" title="{lbl}">{yl}</th>')
+            heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
-            heads.append(f'<th data-k="{k}" class="c-{k} num ctr" title="USTA World Tennis Number ({fmt_name}) '
-                         f'converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>{fmt_name.title()}</th>')
+            heads.append(f'<th data-k="{k}" class="c-{k} num ctr" data-tip="USTA World Tennis Number ({fmt_name}) '
+                         f'converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tt" tabindex="0" role="button" aria-label="What is WTN?"><span class="tq">WTN</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>{fmt_name.title()}</th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
-                         '<th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY<br>Bump</th>' if k == "e" else
-                         f'<th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
+                         '<th data-k="e" class="c-e num" data-tip="Year-end estimate from the Bump engine">EoY<br>Bump</th>' if k == "e" else
+                         f'<th data-k="b" class="c-b bump" data-tip="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
     # label text in its own span, so the serif-I span in shIQ isn't a separate flex item
     menu = "".join(f'<label><input type="checkbox" data-c="{k}"><span>'
                    + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>' for k, lbl in cols)
@@ -357,6 +357,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
 .dpill select.on + svg path {{ stroke: #FFFFFF; }}
 .dpill select:hover {{ filter: brightness(1.04); }}
+.dmenu button:focus-visible {{ background: #F1ECE0; outline: none; }}
 .qwrap {{ position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }}
 .qwrap input {{ border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }}
 .qwrap input::-webkit-search-cancel-button {{ -webkit-appearance: none; display: none; }}
@@ -380,19 +381,13 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl {{ border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.35; }}
 #tbl th, #tbl td {{ padding: 0 10px; text-align: left; white-space: nowrap; }}
 #tbl td {{ height: 30px; vertical-align: middle; }}
-#tbl th {{ font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 6px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
-  position: sticky; top: 0; background: #FFFFFF; z-index: 3; }}
+#tbl th {{ font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 16px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
+  background: #FFFFFF; }}
 #tbl th:hover {{ color: var(--ink); }}
 #tbl th.c-ws, #tbl th.c-wd {{ padding-top: 20px; }}
 #tbl thead th.c-ws {{ z-index: 5; }}  /* its WTN label spills over the Doubles header */
-#tbl th .grp {{ position: absolute; bottom: 23px;  /* just above the Singles / Doubles titles, however tall the row */ left: 10px; box-sizing: border-box; margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; cursor: default; }}
-.tipw {{ position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: help; outline: none; }}
+#tbl th .grp {{ position: absolute; bottom: 33px;  /* just above the Singles / Doubles titles, however tall the row */ left: 10px; box-sizing: border-box; margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; cursor: default; }}
 .tq {{ text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }}
-/* tooltip opens leftward: the table's scroll box clips anything past its right edge */
-.tipb {{ display: none; position: absolute; top: calc(100% + 6px); right: -8px; width: 220px; padding: 8px 10px; border-radius: 10px; background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 12px; line-height: 1.4; color: #3F4A40; text-align: left; white-space: normal; z-index: 20; }}
-.tipw:hover .tipb, .tipw:focus .tipb {{ display: block; }}  /* one WTN label over Singles + Doubles, sized by wtnHead() */
-#tbl.stuck thead th {{ box-shadow: 0 1px 0 #E4DFD2; }}
 #tbl td.c-n a {{ color: var(--ink); }}
 #tbl td.c-n a:hover {{ color: var(--accent); }}
 #tbl td.c-n span.nolink {{ color: var(--muted); }}
@@ -445,16 +440,16 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 </style></head><body data-page="static">{header_html("", "players")}<main class="dir">
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
 {note}
-<div class="controls">
+<div class="controls pinrow">
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
-  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="" hidden>Gender</option><option value="A">All</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
-  <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
-  <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
+  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
+  <span class="dpill"><select id="fr" aria-label="Rating" data-tip="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
+  <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
   <div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
-<div class="tbl-wrap"><table id="tbl">
+<div class="tbl-wrap"><table id="tbl" class="pinhead">
 <thead><tr>{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
@@ -487,7 +482,7 @@ function ntrp(l, t, cls, ap) {{
   if (l == null) return '';
   var tip = TYPES[t] || t;
   if (ap) tip += '. ' + ap[2];
-  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt" title="' + esc(tip) + '">' + t
+  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt" data-tip="' + esc(tip) + '">' + t
     + (ap ? '<span class="ap' + (ap[1] ? ' apc' : '') + '">' + ap[0] + '</span>' : '') + '</span>'
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
@@ -496,7 +491,7 @@ function ntrp(l, t, cls, ap) {{
 function wtnCell(r, o, k, f) {{
   var w = r[7];
   if (!w || w[o] == null) return '<td class="c-' + k + ' num ctr"></td>';
-  return '<td class="c-' + k + ' num ctr" title="WTN ' + f + ' ' + w[o + 1].toFixed(2) + ' (confidence ' + w[o + 2]
+  return '<td class="c-' + k + ' num ctr" data-tip="WTN ' + f + ' ' + w[o + 1].toFixed(2) + ' (confidence ' + w[o + 2]
     + '%) = NTRP ' + w[o].toFixed(2) + '">' + w[o].toFixed(2) + '</td>';
 }}
 function ECH(c) {{
@@ -513,15 +508,59 @@ function uniq(f) {{ var s = {{}}; ROWS.forEach(function(r) {{ var v = f(r); if (
 // no level (stored as 0) is not a choice; those players show under All
 fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), function(v) {{ return v; }});
 // The empty choice reads "All" in the open list, and the pill's name when closed
-// Gender lists All / Men / Women itself; its pill keeps the width of its widest label ("Gender")
-(function() {{ var g = document.getElementById('fgs'); g.style.minWidth = g.getBoundingClientRect().width + 'px'; }})();
-['fr'].forEach(function(id) {{
+// Gender works exactly like Rating: unfilled "Gender" until a choice is made, "All" resets it (Shirin, 2026-12-01)
+(window.matchMedia('(pointer: fine)').matches ? [] : ['fgs', 'fr']).forEach(function(id) {{
   var el = document.getElementById(id), o = el.options[0], name = o.textContent;
   // hold the pill's width while the label reads All, so the row doesn't shift
   function open() {{ if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }}
   function shut() {{ o.textContent = name; el.style.width = ''; }}
   el.addEventListener('mousedown', open); el.addEventListener('focus', open);
   el.addEventListener('change', function() {{ shut(); el.blur(); }}); el.addEventListener('blur', shut);
+  // a picker dismissed with nothing picked leaves the select focused on some phones: let go of it
+  document.addEventListener('touchstart', function(e) {{ if (document.activeElement === el && e.target !== el) {{ el.blur(); shut(); }} }}, {{ passive: true }});
+}});
+// Mouse and trackpad: the pills open the site's own menu right under the pill instead of the
+// browser's native list, which covers the pill on a Mac (Shirin, 2026-12-01). Phones keep
+// their native picker.
+if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dpill select').forEach(function(el) {{
+  var wrap = el.parentNode, menu = document.createElement('span');
+  menu.className = 'menu dmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
+  wrap.appendChild(menu);
+  // after a pick or a dismissal the pill reads its value (or its name when All) with no ring left;
+  // only keyboard use hands focus back to the pill
+  function close(focus) {{ menu.hidden = true; if (focus) el.focus(); else el.blur(); }}
+  function open() {{
+    document.querySelectorAll('.menu').forEach(function(m) {{ if (m !== menu) m.hidden = true; }});
+    menu.innerHTML = Array.prototype.map.call(el.options, function(o, i) {{
+      if (o.hidden) return '';
+      var lab = o.value === '' && el.options.length > 1 ? 'All' : o.textContent;
+      var on = el.selectedIndex === i;
+      return '<button type="button" role="option" data-i="' + i + '"' + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + esc(lab) + '</span></button>';
+    }}).join('');
+    menu.hidden = false;
+    if (window.TM && TM.fitMenu) TM.fitMenu(menu);
+    (menu.querySelector('button.on') || menu.querySelector('button')).focus();
+  }}
+  el.addEventListener('mousedown', function(e) {{ e.preventDefault(); }});
+  el.addEventListener('click', function(e) {{ e.stopPropagation(); if (menu.hidden) open(); else close(); }});
+  el.addEventListener('keydown', function(e) {{
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {{ e.preventDefault(); open(); }}
+  }});
+  menu.addEventListener('click', function(e) {{
+    e.stopPropagation();
+    var b = e.target.closest('button[data-i]'); if (!b) return;
+    if (el.selectedIndex !== +b.dataset.i) {{ el.selectedIndex = +b.dataset.i; el.dispatchEvent(new Event('change', {{ bubbles: true }})); }}
+    close(e.detail === 0);  // Enter/Space on an item is a click with detail 0
+  }});
+  menu.addEventListener('keydown', function(e) {{
+    var bs = Array.prototype.slice.call(menu.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {{ e.preventDefault(); bs[Math.min(bs.length - 1, i + 1)].focus(); }}
+    else if (e.key === 'ArrowUp') {{ e.preventDefault(); bs[Math.max(0, i - 1)].focus(); }}
+    else if (e.key === 'Escape') {{ e.preventDefault(); close(true); }}
+    else if (e.key === 'Tab') close();
+  }});
+  document.addEventListener('click', function(e) {{ if (!menu.hidden && !wrap.contains(e.target)) close(); }});
+  document.addEventListener('keydown', function(e) {{ if (e.key === 'Escape' && !menu.hidden) close(true); }});
 }});
 // Clicking anywhere on a row opens that player's page (Shirin, 2026-12-02). Cmd/Ctrl-click and
 // middle-click open a new tab; selecting text doesn't navigate; rows without a page do nothing.
@@ -586,8 +625,11 @@ function apply() {{
 function render() {{
   var out = [];
   view.slice(0, shown).forEach(function(r) {{
-    var nm = r[3] ? '<a href="' + r[3] + '">' + esc(r[0]) + '</a>' : '<span class="nolink">' + esc(r[0]) + '</span>';
-    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td>';
+    var full = esc(r[0]), sn = esc(shortName(r));
+    // full name in our tooltip only when it's shortened (Shirin, 2026-12-02)
+    var tip = sn !== full ? ' data-tip="' + full + '" aria-label="' + full + '"' : '';
+    var nm = r[3] ? '<a href="' + r[3] + '"' + tip + '>' + sn + '</a>' : '<span class="nolink"' + tip + '>' + sn + '</span>';
+    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n">' + nm + '</td>';
     for (var i = 0; i < YEARS.length; i++) {{
       var d = i ? delta(r, i) : 0;
       if (i) {{
@@ -602,15 +644,23 @@ function render() {{
     h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
     h += wtnCell(r, 0, 'ws', 'singles') + wtnCell(r, 3, 'wd', 'doubles');
     var b = r[6];
-    h += '<td class="c-b bump"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
+    h += '<td class="c-b bump"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
       + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
     var e = r[8];
-    h += '<td class="c-e num"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
+    h += '<td class="c-e num"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
       + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td></tr>';
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
   Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) {{ x.closest('tr').classList.add('rowlink'); }});
+  // names cut by the cell's ellipsis get the full-name tooltip too
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n'), function(td) {{
+    var el = td.firstChild;
+    if (!el) return;
+    if (!el.hasAttribute('data-tip') && td.scrollWidth > td.clientWidth + 1) {{
+      el.setAttribute('data-tip', el.textContent); el.setAttribute('aria-label', el.textContent);
+    }}
+  }});
   document.getElementById('count').textContent = view.length === ROWS.length
     ? ROWS.length.toLocaleString() + ' in Nevada'
     : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' in Nevada';
@@ -777,12 +827,58 @@ function fitWidths() {{
     if (th.dataset.k !== 'n') {{ th.style.minWidth = lockW[th.dataset.k] + 'px'; if (th.offsetParent) others += lockW[th.dataset.k]; }}
   }});
   var room = tbl.parentNode.clientWidth - others;
-  var nw = Math.max(110, Math.min(lockW.n, room));
-  var thn = tbl.querySelector('th[data-k="n"]');
+  var thn = tbl.querySelector('th[data-k="n"]'), cs = getComputedStyle(thn);
+  var pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  // Name column fits the 98th-percentile name, not the longest (Shirin, 2026-12-01);
+  // longer names are shortened by shortName() to fit
+  var nw = Math.max(110, Math.min(ncap() + pad, lockW.n, room));
   thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px';
-  document.getElementById('nmcap').textContent = nw < lockW.n
-    ? '#tbl td.c-n {{ max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }}' : '';  centerCarets();
+  document.getElementById('nmcap').textContent =
+    '#tbl td.c-n {{ max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }}';
+  var fit = Math.floor(nw - pad);
+  if (fit !== NFIT) {{ NFIT = fit; render(); }}
+  centerCarets();
+  if (window.TM && TM.fitPins) TM.fitPins();
 }}
+// Name widths, measured in the table's own font
+var NCTX = null, NFIT = 1e9, NCAP = null;
+function nameW(s) {{
+  if (!NCTX) {{
+    NCTX = document.createElement('canvas').getContext('2d');
+    var td = document.querySelector('#tb td.c-n') || document.getElementById('tbl'), cs = getComputedStyle(td);
+    NCTX.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  }}
+  return NCTX.measureText(s).width;
+}}
+function ncap() {{
+  if (NCAP == null) {{
+    var w = ROWS.map(function(r) {{ return nameW(r[0]); }}).sort(function(a, b) {{ return a - b; }});
+    NCAP = Math.ceil(w[Math.floor(w.length * 0.98)] || 0);
+  }}
+  return NCAP;
+}}
+// Names wider than the column: initial the middle names, then the first name too;
+// past that the cell's ellipsis takes over. Never wraps; a shortened name shows the full one in our tooltip.
+function shortName(r) {{
+  var s = r[0];
+  if (r._fit === NFIT) return r._sn;
+  r._fit = NFIT; r._sn = s;
+  if (nameW(s) <= NFIT) return s;
+  var p = s.split(/\\s+/);
+  if (p.length < 2) return s;
+  // surname = last word plus any lowercase particles before it ("van der Enden")
+  var k = p.length - 1;
+  while (k > 1 && /^(van|von|der|den|de|del|della|di|da|dos|du|la|le|st\\.?)$/i.test(p[k - 1])) k--;
+  var last = p.slice(k).join(' '), mid = p.slice(1, k);
+  if (mid.length) {{
+    var m = [p[0]].concat(mid.map(function(x) {{ return x[0] + '.'; }}), [last]).join(' ');
+    if (nameW(m) <= NFIT) return (r._sn = m);
+    m = p[0] + ' ' + last;
+    if (nameW(m) <= NFIT) return (r._sn = m);
+  }}
+  return (r._sn = p[0][0] + '. ' + last);
+}}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() {{ NCTX = null; NCAP = null; NFIT = -1; ROWS.forEach(function(r) {{ r._fit = null; }}); fitWidths(); }});
 document.querySelectorAll('#tbl th[data-k]').forEach(function(th) {{ th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>';
   var g = th.querySelector('.grp'); if (g) th.insertBefore(g, th.firstChild); }});
 var nmcap = document.createElement('style'); nmcap.id = 'nmcap'; document.head.appendChild(nmcap);
@@ -811,7 +907,7 @@ function saveView() {{
   }}
   var th0 = v && document.querySelector('th[data-k="' + v.k + '"]');
   if (th0) {{
-    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex || '';
+    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
     document.getElementById('fgs').value = sex; pillOn();
@@ -838,7 +934,7 @@ function saveView() {{
 // Sticky column titles: the table sits in a sideways-scroll box, which stops CSS sticky
 // from following the page, so slide the header cells down as the page scrolls.
 (function() {{
-  var t = document.querySelector('table#tbl, table.hist'); if (!t) return;
+  var t = document.querySelector('table.hist'); if (!t) return;
   function stick() {{
     var th = t.tHead; if (!th) return;
     // Titles stick just under the sticky site top bar (its height changes on phone).
@@ -1963,10 +2059,16 @@ def build_directory() -> dict:
     overrides = {k: v for k, v in _load(DATA_DIR / "rating_overrides.json", {}).items() if not k.startswith("_")}
     bumps, crawl_bumps = _nv_bumps(players, links, usta) if not placeholder else ({}, {})
 
+    # WTN from the per-state pulls (keyed by TennisLink id) beats the older
+    # players.json snapshot, and also covers people who only have a crawl page.
+    from engine import wtn as _W
+    wtn_tl = _W.by_tl_id()
+
     info_by_id: dict[str, dict] = {}
     rows = []
     for i, r in enumerate(usta):
         p = links.get(i)
+        w_tl = wtn_tl.get(_par1(r.get("history_url")) or "")
         bump = (bumps.get(p["id"]) or p.get("bump")) if p else None
         href = None
         dyn = None
@@ -1984,6 +2086,11 @@ def build_directory() -> dict:
             if p and p.get("global_rating") is not None:
                 dyn = round(float(p["global_rating"]), 4)
         r27 = year_links.get(i) or {}
+        if w_tl:
+            if p:
+                p["wtn"] = w_tl
+            if page_id in pages:
+                pages[page_id]["p"]["wtn"] = w_tl
         if href:
             info = dict(r)
             if r27.get("level") is not None:
@@ -2059,7 +2166,8 @@ def build_directory() -> dict:
         rows.append([r["name"], r.get("gender"), dyn, href,
                      [by_year[y].get("level") for y in DIR_YEARS],
                      [by_year[y].get("rating_type") for y in DIR_YEARS],
-                     _bump_cell_data(bump), _wtn_cell_data(p), _bump_est_data(bump), appeals])
+                     _bump_cell_data(bump), _wtn_cell_data({"wtn": w_tl} if w_tl else p),
+                     _bump_est_data(bump), appeals])
 
     # Player pages
     PLAYER_DIR.mkdir(parents=True, exist_ok=True)

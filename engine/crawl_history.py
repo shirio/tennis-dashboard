@@ -100,13 +100,18 @@ def league_sub(m: dict, crawl: dict) -> str:
     return ""
 
 
+# State · Captain separator: thin space, middle dot, thin space
+CAP_SEP = "\u2009·\u2009"
+
+
 def champ_team_label(name: str) -> str:
-    """'Nevada/Cunningham/18&Over3.0W' -> 'Nevada (Cunningham)'; 'NV/EDGE/...' -> 'NV (Edge)'."""
+    """'Nevada/Cunningham/18&Over3.0W' -> 'Nevada · Cunningham'; 'NV/EDGE/...' -> 'NV · Edge'.
+    Thin spaces around the dot; the site sets the captain in italics (Shirin, 2026-12-02: no parens)."""
     parts = [x.strip() for x in name.split("/")]
     if len(parts) >= 3:
         def fix(s):  # keep TennisLink's own casing (NorCal, MOValley) unless it's all caps
             return s.title() if s.isupper() and len(s) > 3 else s
-        return f"{fix(parts[0])} ({fix(parts[1])})"
+        return f"{fix(parts[0])}{CAP_SEP}{fix(parts[1])}"
     return name
 
 
