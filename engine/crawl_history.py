@@ -303,6 +303,14 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
             v = (timelines.get(pid) or {}).get(date)
         return f"{float(v[0]):.2f}" if v else None
 
+    def chg(pid, date, ref=None):
+        """This person's own shIQ change on this line (display scale): each player
+        moves by a different amount, so each gets their own (Shirin, 2026-12-02)."""
+        v = line_sq(pid, ref) if ref else None
+        if v is None:
+            v = (timelines.get(pid) or {}).get(date)
+        return round(float(v[1]) - float(v[0]), 4) if v and len(v) > 1 else None
+
     origins = renamed_team_origins(crawl)
     by_name = dict(KNOWN_ORIGINS)
     for tid, o in origins.items():
@@ -404,7 +412,9 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
                 "won": line.get("winner") == side, "wko": wko,
                 "dq": line.get("dq") or [],
                 "partners": partners, "partner_ids": p_ids, "partner_r": [pre(x, date, f"{mid}|{lbl}") for x in p_ids],
+                "partner_d": [chg(x, date, f"{mid}|{lbl}") for x in p_ids],
                 "opps": theirs, "opp_ids": o_ids, "opp_r": [pre(x, date, f"{mid}|{lbl}") for x in o_ids],
+                "opp_d": [chg(x, date, f"{mid}|{lbl}") for x in o_ids],
                 "sq": line_sq(pid, f"{mid}|{lbl}"),
                 "year_end": (m.get("year_end") or {}).get("counts"),
             })

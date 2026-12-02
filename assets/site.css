@@ -406,7 +406,7 @@ table.pm tr.post.pf td:first-child { border-top-left-radius: 8px; }
 table.pm tr.post.pf td:last-child { border-top-right-radius: 8px; }
 table.pm tr.post.pl td:first-child { border-bottom-left-radius: 8px; }
 table.pm tr.post.pl td:last-child { border-bottom-right-radius: 8px; }
-table.pm tr.wko td, table.pm tr.dq td { opacity: .7; }
+table.pm tr.wko td { opacity: .7; }
 table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-sq, table.no-c-pt .c-pt, table.no-c-op .c-op { display: none; }
 @media (max-width: 760px) {
   .phd { padding: 20px 16px 16px; gap: 16px; }
@@ -418,7 +418,12 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm td, table.pm th { padding-left: 5px; padding-right: 5px; }
   table.pm .fn { display: none; }
   table.pm .sn { display: inline; }
-  table.pm .pn .rt { display: none; }
+  /* phones show the same ratings as desktop (Shirin, 2026-12-02) */
+  /* rating + change stay together; they drop under the name only when the pair doesn't fit beside it */
+  table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
+  table.pm .pn > a, table.pm .pn .rp { white-space: nowrap; }
+  table.pm .pn .rt { font-size: 11px; }
+  table.pm td.c-pt { width: auto; }
   table.pm td.c-date { font-size: 12px; }
   .mcard { padding: 14px 8px; }
   table.pm .scl { padding: 3px 4px; }
@@ -603,3 +608,24 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 .capn { font-size: 0.93em; color: var(--label); font-weight: 400; font-style: normal; white-space: nowrap; }
 /* Partner fits its names, like Opponents, so Score sits close to it (Shirin, 2026-12-02) */
 table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
+
+/* each person's own shIQ change, after their going-in rating (Shirin, 2026-12-02) */
+.pn .pd, .mt-lines .p .pd { margin-left: 3px; font-size: 11px; }
+.pn .pd .dl svg, .mt-lines .p .pd .dl svg { width: 7px; height: 6px; }
+.mt-side .prt { display: inline-flex; align-items: baseline; }
+.mt-side.l .prt { justify-content: flex-end; }
+table.pm .pn.me .mel { color: var(--ink); }  /* same ink as partner and opponent names (Shirin, 2026-12-02) */
+table.pm .pn .pd .dl.up, .mt-lines .p .pd .dl.up { color: #2E7D32; }
+table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
+table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
+
+/* disqualified lines, as on the original dashboard (Shirin, 2026-12-02): the whole line italic and dimmed,
+   "(DQ)" in red right after the disqualified player's name only */
+.dqt { font-size: 10px; font-weight: 700; color: #b02a2a; font-style: normal; letter-spacing: .02em; white-space: nowrap; }
+table.pm tr.dq td { opacity: .5; font-style: italic; }
+.mt-lines .dq { opacity: .85; font-style: italic; }
+
+table.pm .pn .rp { white-space: nowrap; }
+
+/* scores never break inside a set (7-6 stayed as 7- / 6 on narrow phones) */
+table.pm td.c-sc .set { white-space: nowrap; }
