@@ -728,7 +728,7 @@ table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
 @media (max-width: 760px) {
   .msep { display: none; }
   .mcols { gap: 14px; }
-  .mtp:not(.allt):not(.allp):not(.stack) > .mdiv { margin: 24px 0 2px; opacity: .5; }
+  .mtp:not(.allt):not(.allp):not(.stack) > .mdiv { margin: 24px 0 2px; background: #DCD5C6; }
 }
 /* phones: filter pills a size down so a row of them fits on one line (Shirin, 2026-12-02) */
 @media (max-width: 760px) {
@@ -752,3 +752,6 @@ table.pm th.c-date { color: var(--muted); }
   .sg > .nw { white-space: normal; }
   .sg > .nw .tag { display: inline-block; margin-top: 2px; }
 }
+/* player name: the star follows the last word, so a name that wraps keeps it close (Shirin, 2026-12-02) */
+.phd h1.t { display: block; }
+.phd h1.t .star { display: inline-flex; vertical-align: middle; margin-left: 4px; position: relative; top: -2px; }
