@@ -782,8 +782,40 @@
     var all = ROOT + 'nv_directory.html' + (tab === 'w' ? '' : '?sort=q');
     return hpSeg('ht', [['r', 'Rising'], ['w', 'Winning']], tab) + '<div class="g g3">' + rows + '</div><a class="hmore" href="' + esc(all) + '">See all</a>';
   }
-  function homePanel(IX) {
+  // Home with nothing followed, Dec-Jan (Shirin, 2026-12-01 E1): one wide Bumped card at the search's width,
+  // three columns - double bumps + everyone's counts | Women | Men. Ups only by name; downs only counted.
+  function hpEmptyBumped(IX) {
+    var H = IX.home, B = H.bumped, dir = IX.state === 'NV';
+    function dirUrl(g, d) { return ROOT + 'nv_directory.html#sort=d' + H.y + '&dir=' + (d || 'desc') + (g ? '&sex=' + g : ''); }
+    function counts(rows, g) {
+      var n = { u2: 0, u: 0, d: 0 };
+      rows.forEach(function (b) { n[b[2] >= 2 ? 'u2' : b[2] > 0 ? 'u' : 'd']++; });
+      return '<div class="hsum">' + [[n.u2, 'double up', HP_UP2, 'desc'], [n.u, 'up', '#1E7B3A', 'desc'], [n.d, 'down', '#A33A2E', 'asc']]
+        .filter(function (x) { return x[0]; }).map(function (x) {
+          return dir ? '<a class="hsl" href="' + esc(dirUrl(g, x[3])) + '" style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</a>'
+            : '<span class="hsl" style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</span>'; }).join('<span class="mut"> · </span>') + '</div>';
+    }
+    function rowsHtml(rows) {
+      return '<div class="g">' + rows.map(function (b) {
+        var k = Math.min(b[2], 2), col = k > 1 ? HP_UP2 : '#1E7B3A';
+        return '<div class="hr' + (b[4] ? '" data-href="' + esc(ROOT + b[4]) : ' nolink') + '"><span class="rt" style="font-size:14px">' + esc(b[0]) + '</span><span class="nw" style="color:' + col + '">' + caret(true, k) + ' ' + esc(b[1]) + '</span>' +
+          (b[4] ? '<a href="' + esc(ROOT + b[4]) + '" class="nw">' + esc(b[3]) + '</a>' : '<span class="nw">' + esc(b[3]) + '</span>') + '</div>';
+      }).join('') + '</div>';
+    }
+    function all(n, g) { return dir ? '<a class="hmore" href="' + esc(dirUrl(g)) + '">All ' + n + '</a>' : ''; }
+    var dbl = B.filter(function (b) { return b[2] >= 2; });
+    var c1 = '<div class="e1c"><div class="e1h">Double bumps</div>' + (dbl.length ? rowsHtml(dbl) : '<div class="mut" style="font-size:14px;margin-top:10px">None this year</div>') +
+      '<div class="e1h" style="margin-top:18px">Everyone</div>' + counts(B, '') + all(B.length, '') + '</div>';
+    function gcol(g, label) {
+      var rows = B.filter(function (b) { return b[5] === g; });
+      return '<div class="e1c"><div class="e1h">' + label + '</div>' + counts(rows, g) + rowsHtml(rows.filter(function (b) { return b[2] === 1; }).slice(0, 7)) + all(rows.length, g) + '</div>';
+    }
+    return '<div class="card watch hpanel e1" data-mode="bumped"><div class="ct">Bumped</div><div class="hsub">' + H.y + ' year-end ratings vs ' + (H.y - 1) + '</div>' +
+      '<div class="e1g">' + c1 + gcol('F', 'Women') + gcol('M', 'Men') + '</div></div>';
+  }
+  function homePanel(IX, empty) {
     var mode = homeMode(IX), H = IX.home || {};
+    if (mode === 'bumped' && empty) return hpEmptyBumped(IX);
     if (mode === 'bumped')
       return '<div class="card watch hpanel" data-mode="bumped"><div class="ct">Bumped</div><div class="hsub">' + H.y + ' year-end ratings vs ' + (H.y - 1) + '</div>' +
         '<div class="hbody">' + hpBumpedBody(IX, '') + '</div></div>';
@@ -833,7 +865,7 @@
   function renderHome(IX) {
     var ys = Object.keys(IX.years).sort().reverse(), y = Q.get('y') || ys[0], f = filtersFromQuery();
     var fol = follows();
-    var watch = homePanel(IX);
+    var watch = homePanel(IX, !fol.length);
     main().innerHTML = '<div class="hero"><div class="hero-s tm-search-box"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#C4622D" stroke-width="2.2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#C4622D" stroke-width="2.2"/></svg>' +
       '<input id="hero-q" placeholder="Search players, teams, leagues" autocomplete="off" aria-label="Search"><div class="tm-sugg" hidden></div></div></div>' +
       '<section class="sec row' + (fol.length ? '' : ' solo') + '" style="align-items:flex-start">' + (fol.length ? '<div class="fol" id="fol" style="flex:1 1 600px"><span class="loading">Loading…</span></div>' : '') +

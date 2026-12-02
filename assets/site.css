@@ -892,3 +892,14 @@ table.pin-copy thead tr.gh th .gl { position: static !important; transform: none
   .dir-top .qwrap input { font-size: 16px; }
   .controls .colwrap { margin-left: auto !important; }
 }
+/* Home, nothing followed, Dec-Jan: one wide Bumped card at the search's width, three columns (Shirin, 2026-12-01 E1) */
+.watch.e1 { flex: 0 1 780px; width: min(780px, 100%); box-sizing: border-box; }
+.e1 .e1g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; margin-top: 16px; }
+.e1 .e1c { min-width: 0; display: flex; flex-direction: column; }
+.e1 .e1h { font-size: 13px; color: var(--muted); }
+.e1 .hsum { margin-top: 8px; font-size: 13px; }
+.e1 .g { margin-top: 8px; }
+.e1 .g .nw { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .e1 .e1g { grid-template-columns: 1fr; row-gap: 22px; }
+}
