@@ -466,3 +466,50 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 /* nothing followed: the ratings panel sits centered under the search bar (Shirin, 2026-12-01) */
 .sec.row.solo { justify-content: center; }
 .hr.nolink, .hr.nolink:hover { cursor: default; background: none !important; }
+/* no browser focus ring on click; keyboard focus keeps a ring in the site's accent (Shirin, 2026-12-01) */
+.pill:focus, .gpill:focus, select:focus, button:focus { outline: none; }
+.pill:focus-visible, .gpill:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }
+/* pinned filter row + table titles (Shirin, 2026-12-01). Once stuck, the titles keep the card's own
+   surface, run the card's full width, and get a soft shadow that fades in. */
+.pinrow.pinned { position: sticky; z-index: 30; background: var(--page); padding-top: 8px; padding-bottom: 12px; margin-bottom: 4px !important; }
+.pin-ok { overflow: visible !important; }
+.pin-s { height: 0; }
+table.pinhead { --pinbg: #FEFCF7; }
+table.pinhead th { position: sticky; top: var(--pin-top, 0px); z-index: 3; }
+table.pin-js th { position: relative; top: auto; }
+table.pinhead.stuck th { background: var(--pinbg) !important; }
+/* the first and last visible titles reach out over the card's side padding (fitPins marks them) */
+table.pinhead.stuck th.pin-f::before, table.pinhead.stuck th.pin-l::before { content: ""; position: absolute; top: 0; bottom: 0; z-index: -1; background: var(--pinbg); pointer-events: none; }
+table.pinhead.stuck th.pin-f::before { left: calc(-1 * var(--cardpad, 12px)); right: 0; }
+table.pinhead.stuck th.pin-l::before { right: calc(-1 * var(--cardpad, 12px)); left: 0; }
+table.pinhead.stuck th.pin-f.pin-l::before { left: calc(-1 * var(--cardpad, 12px)); }
+/* one continuous soft shadow under the titles (per-cell box-shadows show seams) */
+table.pinhead thead tr:last-child th::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; pointer-events: none; opacity: 0; transition: opacity .15s;
+  background: linear-gradient(rgba(20,33,61,.09), rgba(20,33,61,0)); box-shadow: inset 0 1px 0 rgba(0,0,0,.04); }
+table.pinhead thead tr:last-child th.pin-f::after { left: calc(-1 * var(--cardpad, 12px)); }
+table.pinhead thead tr:last-child th.pin-l::after { right: calc(-1 * var(--cardpad, 12px)); }
+table.pinhead.stuck thead tr:last-child th::after { opacity: 1; }
+.dir-card { --cardpad: 12px; }
+.mcard { --cardpad: 20px; }
+table.pm.pinhead th { padding-top: 6px; padding-bottom: 16px; vertical-align: bottom; }
+@media (max-width: 760px) { .dir-card { --cardpad: 4px; } .mcard { --cardpad: 8px; } }
+/* postseason runs: the hover keeps the run's block shape (only its outer corners round) and
+   deepens the lavender instead of the neutral wash (Shirin, 2026-12-01) */
+table.pm tr.post[data-href]:hover td, table.pm tr.post[data-href]:focus-within td { background: linear-gradient(180deg, #E9E2F2 0%, #E3DBEE 100%); }
+table.pm tr.post[data-href]:hover td.c-date, table.pm tr.post[data-href]:focus-within td.c-date,
+table.pm:not(.no-c-op) tr.post[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr.post[data-href]:hover td.c-sc, table.pm.no-c-op tr.post[data-href]:focus-within td.c-sc { border-radius: 0; }
+table.pm tr.post.pf[data-href]:hover td.c-date, table.pm tr.post.pf[data-href]:focus-within td.c-date { border-top-left-radius: 8px; }
+table.pm tr.post.pl[data-href]:hover td.c-date, table.pm tr.post.pl[data-href]:focus-within td.c-date { border-bottom-left-radius: 8px; }
+table.pm:not(.no-c-op) tr.post.pf[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pf[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr.post.pf[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pf[data-href]:focus-within td.c-sc { border-top-right-radius: 8px; }
+table.pm:not(.no-c-op) tr.post.pl[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pl[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr.post.pl[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pl[data-href]:focus-within td.c-sc { border-bottom-right-radius: 8px; }
+/* every pill menu, including the Players selects, uses the player page's menu rows */
+.menu button { width: 100%; font: inherit; font-size: 14px; align-items: center; }
+/* every menu row highlights on hover and keyboard focus, in the tables' row-highlight color (Shirin, 2026-12-01);
+   touch screens get no sticky hover */
+.menu a:hover, .menu button:hover, #pf .menu button:hover { background: none; }
+@media (hover: hover) { .menu a:hover, .menu button:hover, #pf .menu button:hover { background: #F3EFE4; color: var(--ink); } }
+.menu a:focus-visible, .menu button:focus-visible, #pf .menu button:focus-visible { background: #F3EFE4; outline: none; }
+.menu .on, #pf .menu button.on { background: #F1ECE0; }

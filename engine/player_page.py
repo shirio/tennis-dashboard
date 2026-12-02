@@ -594,7 +594,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 <section class="sec"><nav class="chips" id="pf"></nav></section>
 <section class="sec last"><div class="card mcard"><div class="mhd"><span class="ct">Matches <span class="n" id="cnt"></span></span>
 <span class="colw"><button class="more colbtn" id="colbtn" type="button">Columns ▾</button><span class="menu colmenu" id="colmenu" hidden style="right:0;left:auto"></span></span></div>
-<div class="scroll-x"><table class="pm"><thead><tr><th class="c-date">Date</th><th class="c-lv">Level</th><th class="c-lg">League</th><th class="c-line">Line</th>
+<div class="scroll-x"><table class="pm pinhead"><thead><tr><th class="c-date">Date</th><th class="c-lv">Level</th><th class="c-lg">League</th><th class="c-line">Line</th>
 <th class="c-dl">sh<span class="iq">I</span>Q <a class="info" href="{root}faq.html#faq-2" title="Change from this match, then shIQ after it">ⓘ</a></th><th class="c-sq"></th>
 <th class="c-pt">Partner</th><th class="c-sc">Score</th><th class="c-op">Opponents</th></tr></thead>
 <tbody>{"".join(body)}</tbody></table></div></div></section>
