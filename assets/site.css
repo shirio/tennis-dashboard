@@ -309,7 +309,6 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
   .wrap, .sec { padding-left: 16px; padding-right: 16px; }
   .hdr-pad { padding: 0 16px; }
   h1.t { font-size: 24px; }
-  .stages { flex-direction: column; }
   .arrow { display: none; }
   .card { padding: 16px; }
   .fc { max-width: none; flex-basis: 100%; }
@@ -751,7 +750,10 @@ table.pm th.c-date { color: var(--muted); }
 @media (max-width: 760px) {
   .sg > .nw { white-space: normal; }
   .sg > .nw .tag { display: inline-block; margin-top: 2px; }
+  .stage .sg > .nw { white-space: nowrap; }
 }
 /* player name: the star follows the last word, so a name that wraps keeps it close (Shirin, 2026-12-02) */
 .phd h1.t { display: block; }
 .phd h1.t .star { display: inline-flex; vertical-align: middle; margin-left: 4px; position: relative; top: -2px; }
+/* phones: playoff stage cards stack, one per row, so names never crush the numbers (Shirin, 2026-12-02) */
+@media (max-width: 760px) { .stages { flex-direction: column; } .stages .stage { flex: none; } .stages .arrow { display: none; } }

@@ -211,7 +211,7 @@
     opts = opts || {};
     // the playoff tag sits right after the team name, not in a column of its own (Shirin, 2026-12-02)
     var hasTag = false;
-    var cols = 'max-content ' + (opts.wrap ? 'minmax(0, 1fr)' : 'minmax(0, max-content)') + (hasTag ? ' max-content' : '') + ' repeat(6, max-content)';
+    var cols = 'max-content ' + (opts.wrap ? 'minmax(0, 1fr)' : 'minmax(min-content, max-content)') + (hasTag ? ' max-content' : '') + ' repeat(6, max-content)';
     var E = '<span></span><span></span>' + (hasTag ? '<span></span>' : '');
     var h = E + '<span class="gh"><span>Matches</span></span><span class="gh"><span>Lines</span></span><span class="gh"><span>Sets</span></span>' + E + stHeads(rows.map(function (r) { return r.st; }));
     rows.forEach(function (r, i) {
