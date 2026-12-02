@@ -723,3 +723,18 @@ table.pinhead:not(.stuck) th::before { display: none !important; }
 .mcard:has(> .scroll-x:first-child > table.pm), .mcard:has(> .pin-s:first-child + .scroll-x > table.pm) { padding-top: 10px; }
 .mcard > .pin-s:first-child { margin-bottom: -12px; }  /* the sentinel adds no gap above the table */
 table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
+/* less visual noise on the player page (Shirin, 2026-12-02): the summary card's sections are set apart by
+   space only, and the Teams | Partners divider is lighter and only as tall as the lists, not the titles */
+@media (max-width: 760px) {
+  .msep { display: none; }
+  .mcols { gap: 14px; }
+  .mtp:not(.allt):not(.allp):not(.stack) > .mdiv { margin: 24px 0 2px; opacity: .5; }
+}
+/* phones: filter pills a size down so a row of them fits on one line (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .chips, .mfil { gap: 5px; }
+  .chips .pill, .mfil .pill { font-size: 13px; padding: 5px 6px 5px 8px; gap: 3px; letter-spacing: -0.01em; }
+  .chips .pill > svg, .mfil .pill > svg { width: 8px; height: 8px; }
+  /* player Matches: Columns gets its own row under the pills, at the right, close below them */
+  .mfil .colw { flex: 0 0 100%; display: flex; justify-content: flex-end; margin: -2px 0 0; order: 10; }
+}

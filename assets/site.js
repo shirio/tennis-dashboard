@@ -1054,6 +1054,24 @@
       bm.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bm.click(); } });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var m = bm.querySelector('.menu'); if (!m.hidden) { m.hidden = true; bm.focus(); } } });
     })();
+    (function () {  // phones: a Tri-Level pill reads "3.0–4.0" instead of "3.0/3.5/4.0" when the pill row would wrap (Shirin, 2026-12-02)
+      var mq = window.matchMedia && window.matchMedia('(max-width: 760px)'), busy = false;
+      function wraps(row) { var ps = row.querySelectorAll(':scope > .pill'); return ps.length > 1 && ps[ps.length - 1].offsetTop > ps[0].offsetTop + 4; }
+      function fit() {
+        busy = false;
+        document.querySelectorAll('.chips').forEach(function (row) {
+          row.querySelectorAll(':scope > .pill').forEach(function (p) {
+            var t = p.firstChild; if (!t || t.nodeType !== 3) return;
+            if (p.dataset.full) t.nodeValue = p.dataset.full;
+            var m = /^(\d\.\d)(?:\/\d\.\d)*\/(\d\.\d)(\s*)$/.exec(t.nodeValue);
+            if (m) { p.dataset.full = t.nodeValue; if (mq && mq.matches && wraps(row)) t.nodeValue = m[1] + '\u2013' + m[2] + m[3]; }
+          });
+        });
+      }
+      var mn = document.getElementById('main');
+      if (mn && window.MutationObserver) new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(fit); } }).observe(mn, { childList: true, subtree: true });
+      window.addEventListener('resize', function () { if (!busy) { busy = true; requestAnimationFrame(fit); } });
+    })();
     fitPins();
     var page = document.body.getAttribute('data-page');
     if (!page || page === 'player' || page === 'static') return;
