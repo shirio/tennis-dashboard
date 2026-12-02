@@ -344,11 +344,12 @@
   // ---------- schedule (league flights + playoff pages)
   function schedule(D, mids, opts) {
     opts = opts || {};
-    var out = '', lastDay = '';
+    var out = '', lastDay = '', lastRd = '';
     mids.forEach(function (mid) {
       var m = D.matches[mid];
       if (!m) return;
-      if (m.d !== lastDay) { out += '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; }
+      if (m.d !== lastDay) { out += '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
+      if (m.rd && m.rd !== lastRd) { out += '<div class="dh rdh">' + esc(m.rd) + '</div>'; lastRd = m.rd; }
       // phones show each team's short name (S. Trail, SoHi 1) so a name stays on one line (Shirin, 2026-12-02)
       function both(side) {
         var f = sideName(D, m, side), sh = sideName(D, m, side, true);
@@ -358,14 +359,14 @@
       var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
       var score = r ? (r[0] + '–' + r[1]) : '<span class="mut">–</span>';
-      var tb = m.tb ? 'games ' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
+      // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
+      var tb = m.tb ? '<span class="tbw">games</span>' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
         return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>' +
           '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join(' ') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>';
       }).join('');
       out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' +
-        '<span class="d">' + esc(m.rd || '') + '</span>' +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
         '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + (tb ? '<span class="tb">' + tb + '</span>' : '') + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';

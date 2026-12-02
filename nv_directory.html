@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=5f7c775a8c">
+<link rel="stylesheet" href="assets/site.css?v=305b2f8952">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -17,6 +17,14 @@
   padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }
 .dpill select.on { background: var(--pill-on); color: #FFFFFF; }
 .dpill svg { position: absolute; right: 12px; pointer-events: none; }
+.dmenu .mgh { display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }
+/* Special: compact rows so the whole list fits on one screen, a check on the chosen one */
+.dmenu.dsp { padding: 4px; }
+.dmenu.dsp .mgh { padding: 5px 8px 1px; font-size: 11px; }
+.dmenu.dsp button { min-height: 23px; padding: 1px 8px; line-height: 1.3; gap: 14px; justify-content: flex-start; }
+.dmenu.dsp button svg { display: block; position: static; }  /* not the pill chevron rule */
+.dmenu.dsp button::after { content: ''; width: 8px; height: 4px; margin: 0 2px -1px auto; flex: none; }
+.dmenu.dsp button.on::after { border-left: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: translateY(-2px) rotate(-45deg); }
 .dpill select.on + svg path { stroke: #FFFFFF; }
 .dpill select:hover { filter: brightness(1.04); }
 .dmenu button:focus-visible { background: #F1ECE0; outline: none; }
@@ -187,6 +195,7 @@ th.yr.sorted .hl { left: calc(var(--cx, 0px) - 5px); }
 .up { color: #27500A; } .down { color: #791F1F; } .caret.hold { color: #8E978B; }
 .ech { margin-right: 4px; vertical-align: 1px; }
 .more { margin: 12px 0 0; }
+#more[hidden] { display: none; }  /* the site's .more style was beating [hidden]: no Show more once every row is listed */
 .note { background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }
 table.h-s .c-s { display: none; }
 table.h-y5 .c-y5 { display: none; }
@@ -246,6 +255,7 @@ table.h-p3b .c-p3b { display: none; }
 <div class="controls pinrow">
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="dpill"><select id="fr" aria-label="Rating"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
+  <span class="dpill"><select id="fsp" aria-label="Special"><option value="">Special</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Filter players" aria-label="Filter players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
   <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" class="vh" data-c="s"><span class="cl">Sex</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Rating history</div><label><input type="checkbox" class="vh" data-c="y5"><span class="cl">2027</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d5"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2026–27</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y4"><span class="cl">2026</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d4"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2025–26</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y3"><span class="cl">2025</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d3"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2024–25</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y2"><span class="cl">2024</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d2"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2023–24</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y1"><span class="cl">2023</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d1"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2022–23</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y0"><span class="cl">2022</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Win power</div><label><input type="checkbox" class="vh" data-c="q"><span class="cl">sh<span class="iq">I</span>Q</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="ws"><span class="cl">Singles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="wd"><span class="cl">Doubles</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Bump</div><label><input type="checkbox" class="vh" data-c="b"><span class="cl">Forecast</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="e"><span class="cl">EoY</span><span class="ck" aria-hidden="true">✓</span></label><div class="reset" id="colreset">Reset</div></div></span>
@@ -331,13 +341,70 @@ function fillSelect(id, vals, label) {
 function uniq(f) { var s = {}; ROWS.forEach(function(r) { var v = f(r); if (v != null && v !== '') s[v] = 1; }); return Object.keys(s).sort(); }
 // no level (stored as 0) is not a choice; those players show under All
 fillSelect('fr', uniq(function(r) { return !cur(r) ? null : fmt(cur(r)); }), function(v) { return v; });
+// Special cases (Shirin, 2026-12-02): the current year-end column's rating letter, or its change
+// caret (the computer's move, with ⊙ for a hold the appeal still moved). One list, two groups.
+function spLetter(r, i) {
+  var t = r[5][i];
+  if (r[4][i] == null || !t) return null;
+  return t;  // one A for every appeal (Shirin, 2026-12-02)
+}
+function spBump(r, i) {
+  if (!i || r[4][i] == null || r[4][i - 1] == null) return null;
+  var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
+  return n ? String(d > 0 ? Math.min(n, 2) : -Math.min(n, 2)) : moved(r, i) ? '0' : null;
+}
+// a choice matches when ANY year column in view shows it: letters in the rating columns, marks in
+// the change columns; turning a year on or off in Columns re-filters (Shirin, 2026-12-02)
+var spYs = [], spDs = [];
+function spVis() {
+  spYs = []; spDs = [];
+  YEARS.forEach(function(y, i) {
+    var ty = document.querySelector('#tbl th.c-y' + i), td = document.querySelector('#tbl th.c-d' + i);
+    if (ty && getComputedStyle(ty).display !== 'none') spYs.push(i);
+    if (td && getComputedStyle(td).display !== 'none') spDs.push(i);
+  });
+}
+function spOf(r, v) {
+  var x = v.slice(2);
+  return v[0] === 'L' ? spYs.some(function(i) { return spLetter(r, i) === x; })
+                      : spDs.some(function(i) { return spBump(r, i) === x; });
+}
+(function() {
+  var el = document.getElementById('fsp'), have = {};
+  ROWS.forEach(function(r) { YEARS.forEach(function(y, i) { var l = spLetter(r, i), b = spBump(r, i); if (l) have['L:' + l] = 1; if (b != null) have['B:' + b] = 1; }); });
+  // NTRP letters in a fixed order, all listed even when none have one this year (D is given during
+  // the season, so a year-end list rarely has one); E and any others only when they appear
+  var lord = ['D', 'M', 'A', 'C', 'S', 'T'];
+  var extra = Object.keys(have).filter(function(k) { return k[0] === 'L' && lord.indexOf(k.slice(2)) < 0; }).map(function(k) { return k.slice(2); }).sort();
+  // Bump marks as the table's own symbols; words only for screen readers. A native picker can't
+  // draw the carets, so its text uses the nearest characters
+  var BL = [['2', '︽', 'Double up'], ['1', '︿', 'Up'], ['0', '⊙', 'Hold'], ['-1', '﹀', 'Down'], ['-2', '︾', 'Double down']];
+  function grp(name, items) {
+    if (!items.length) return;
+    var g = document.createElement('optgroup'); g.label = name;
+    items.forEach(function(x) { var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; if (x[2]) o.setAttribute('aria-label', x[2]); g.appendChild(o); });
+    el.appendChild(g);
+  }
+  grp('NTRP', lord.concat(extra).filter(function(l) { return lord.indexOf(l) >= 0 || have['L:' + l]; }).map(function(l) { return ['L:' + l, l]; }));
+  grp('Bump', BL.filter(function(b) { return have['B:' + b[0]]; }).map(function(b) { return ['B:' + b[0], b[1], b[2]]; }));
+  // a select is as wide as its longest option; size this pill to what it shows instead
+  el.fit = function() {
+    var cs = getComputedStyle(el), c = el.fitc || (el.fitc = document.createElement('canvas').getContext('2d'));
+    c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var o = el.options[el.selectedIndex] || el.options[0];
+    el.style.width = Math.ceil(c.measureText(o.textContent).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2) + 'px';
+  };
+  el.fit();
+  el.addEventListener('change', function() { el.fit(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { el.fit(); });
+})();
 // The empty choice reads "All" in the open list, and the pill's name when closed
 // Gender works exactly like Rating: unfilled "Gender" until a choice is made, "All" resets it (Shirin, 2026-12-01)
 (window.matchMedia('(pointer: fine)').matches ? [] : ['fgs', 'fr']).forEach(function(id) {
   var el = document.getElementById(id), o = el.options[0], name = o.textContent;
   // hold the pill's width while the label reads All, so the row doesn't shift
   function open() { if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }
-  function shut() { o.textContent = name; el.style.width = ''; }
+  function shut() { o.textContent = name; el.style.width = ''; if (el.fit) el.fit(); }
   el.addEventListener('mousedown', open); el.addEventListener('focus', open);
   el.addEventListener('change', function() { shut(); el.blur(); }); el.addEventListener('blur', shut);
   // a picker dismissed with nothing picked leaves the select focused on some phones: let go of it
@@ -346,9 +413,17 @@ fillSelect('fr', uniq(function(r) { return !cur(r) ? null : fmt(cur(r)); }), fun
 // Mouse and trackpad: the pills open the site's own menu right under the pill instead of the
 // browser's native list, which covers the pill on a Mac (Shirin, 2026-12-01). Phones keep
 // their native picker.
-if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dpill select').forEach(function(el) {
+// Special uses this menu on phones too: the native picker's rows are far too tall (Shirin, 2026-12-02)
+Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function(el) {
+  return el.id === 'fsp' || window.matchMedia('(pointer: fine)').matches;
+}).forEach(function(el) {
   var wrap = el.parentNode, menu = document.createElement('span');
-  menu.className = 'menu dmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
+  menu.className = 'menu dmenu' + (el.id === 'fsp' ? ' dsp' : ''); menu.hidden = true; menu.setAttribute('role', 'listbox');
+  // touch: keep the native picker from opening; a tap on the pill opens this menu instead
+  if (!window.matchMedia('(pointer: fine)').matches) {
+    el.style.pointerEvents = 'none';
+    wrap.addEventListener('click', function(e) { if (menu.contains(e.target)) return; e.stopPropagation(); if (menu.hidden) open(); else close(); });
+  }
   wrap.appendChild(menu);
   // after a pick or a dismissal the pill reads its value (or its name when All) with no ring left;
   // only keyboard use hands focus back to the pill
@@ -358,8 +433,11 @@ if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dp
     menu.innerHTML = Array.prototype.map.call(el.options, function(o, i) {
       if (o.hidden) return '';
       var lab = o.value === '' && el.options.length > 1 ? 'All' : o.textContent;
-      var on = el.selectedIndex === i;
-      return '<button type="button" role="option" data-i="' + i + '"' + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + esc(lab) + '</span></button>';
+      var on = el.selectedIndex === i, g = o.parentNode;
+      var hd = g.tagName === 'OPTGROUP' && g.firstElementChild === o ? '<span class="mgh">' + esc(g.label) + '</span>' : '';
+      var bv = /^B:(-?\d)$/.exec(o.value), ic = bv ? (bv[1] === '0' ? holdMark() : caret(+bv[1] > 0, Math.abs(+bv[1]))) : '';
+      var al = o.getAttribute('aria-label');
+      return hd + '<button type="button" role="option" data-i="' + i + '"' + (al ? ' aria-label="' + esc(al) + '"' : '') + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (ic || esc(lab)) + '</span></button>';
     }).join('');
     menu.hidden = false;
     if (window.TM && TM.fitMenu) TM.fitMenu(menu);
@@ -449,11 +527,13 @@ function cmp(a, b) {
 }
 function apply() {
   var q = document.getElementById('q').value.trim().toLowerCase();
-  var lv = document.getElementById('fr').value;
+  var lv = document.getElementById('fr').value, sp = document.getElementById('fsp').value;
+  if (sp) spVis();
   view = ROWS.filter(function(r) {
     if (q && r[0].toLowerCase().indexOf(q) === -1) return false;
     if (sex && sex !== 'A' && r[1] !== sex) return false;
     if (lv && fmt(cur(r)) !== lv) return false;
+    if (sp && !spOf(r, sp)) return false;
     return true;
   });
   view.sort(cmp);
@@ -673,8 +753,8 @@ window.addEventListener('resize', centerCarets);
   function setOpen(v) { menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && window.TM && TM.fitMenu) TM.fitMenu(menu); }
   btn.onclick = function(e) { e.stopPropagation(); setOpen(menu.hidden); };
   menu.addEventListener('change', function(e) { var c = e.target.dataset.c; if (!c) return;
-    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); render(); if (lockW) fitWidths(); });
-  document.getElementById('colreset').onclick = function() { on = Object.assign({}, DEF); applyCols(); render(); if (lockW) fitWidths();
+    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); });
+  document.getElementById('colreset').onclick = function() { on = Object.assign({}, DEF); applyCols(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths();
     try { localStorage.removeItem(KEY); } catch (e) {} };
   document.addEventListener('click', function(e) { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); });
   applyCols();
@@ -689,10 +769,12 @@ document.getElementById('q').addEventListener('input', apply);
   window.syncQx = sync;
 })();
 document.getElementById('fr').addEventListener('change', apply);
-function pillOn() { ['fgs', 'fr'].forEach(function(id) { var el = document.getElementById(id); el.classList.toggle('on', !!el.value); }); }
+document.getElementById('fsp').addEventListener('change', apply);
+function pillOn() { ['fgs', 'fr', 'fsp'].forEach(function(id) { var el = document.getElementById(id); el.classList.toggle('on', !!el.value); }); }
 // Gender only filters the rows; the Sex column is its own Columns toggle, hidden by default (Shirin, 2026-12-01)
 document.getElementById('fgs').addEventListener('change', function() { sex = this.value; this.blur(); pillOn(); apply(); if (window.saveView) saveView(); });
 document.getElementById('fr').addEventListener('change', pillOn);
+document.getElementById('fsp').addEventListener('change', pillOn);
 document.querySelectorAll('th[data-k]').forEach(function(th) {
   th.onclick = function() {
     var k = th.dataset.k;
@@ -786,7 +868,7 @@ window.addEventListener('resize', fitWidths);
 var VKEY = 'nvDirView';
 function saveView() {
   try { sessionStorage.setItem(VKEY, JSON.stringify({ k: sortK, d: sortDir, sex: sex,
-    q: document.getElementById('q').value, fr: document.getElementById('fr').value,
+    q: document.getElementById('q').value, fr: document.getElementById('fr').value, sp: document.getElementById('fsp').value,
     shown: shown, y: window.scrollY })); } catch (e) {}
 }
 (function() {
@@ -809,6 +891,7 @@ function saveView() {
     sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
+    document.getElementById('fsp').value = v.sp || ''; document.getElementById('fsp').fit();
     document.getElementById('fgs').value = sex; pillOn();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
@@ -823,7 +906,7 @@ function saveView() {
   document.getElementById('tb').addEventListener('click', function(e) { if (e.target.closest('a')) saveView(); });
   var st = null;
   window.addEventListener('scroll', function() { clearTimeout(st); st = setTimeout(saveView, 200); }, { passive: true });
-  ['q', 'fr'].forEach(function(id) { document.getElementById(id).addEventListener('input', saveView); });
+  ['q', 'fr', 'fsp'].forEach(function(id) { document.getElementById(id).addEventListener('input', saveView); });
 })();
 // Phones: show the Name column's edge line only once the table has scrolled sideways.
 (function() {
@@ -850,5 +933,5 @@ function saveView() {
 })();
 </script>
 <script>window.TM_STATES=[["NV","Nevada"]];</script>
-<script src="assets/site.js?v=8307c0304c"></script>
+<script src="assets/site.js?v=2bea06b2c1"></script>
 </body></html>
