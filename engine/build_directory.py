@@ -321,17 +321,21 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
                   if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s"))}
     # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
     ckeys = [k for k, _ in cols if k not in gaps]
-    _ks = ["s", "n"] + [k for k in ckeys if k != "s"]
+    _ks = ["s", "n"] + [k for k, _ in cols if k not in ("s", "n")]  # pads count: the hover strip's ends are the row's ends
     ends_css = ("\n".join(f"#tbl.fc-{k} tbody tr:hover td.c-{k} {{ border-radius: 8px 0 0 8px; }}" for k in _ks) + "\n"
                 + "\n".join(f"#tbl.lc-{k} tbody tr:hover td.c-{k} {{ border-radius: 0 8px 8px 0; }}" for k in _ks))
     hide_css = "\n".join(f"table.h-{k} .c-{k} {{ display: none; }}" for k, _ in cols)
     # Every data section is one shaded band through the titles and all rows (Shirin, 2026-12-01)
     band = [k for k, _ in cols if sec.get(k) in ("h", "w", "b")]
     band_css = (", ".join(f"#tbl td.c-{k}" for k in band) + " { background: var(--band); }\n"
+                # hover: one continuous strip, the hover color mixed under the band tint
+                + ", ".join(f"#tbl tbody tr:hover td.c-{k}" for k in band)
+                + " { background: linear-gradient(var(--band), var(--band)), #F3EFE4; }\n"
                 + ", ".join(f"#tbl thead tr.ch th.c-{k}" for k in band)
                 + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }\n"
                 # if the titles are pinned (stuck), the bands carry on over the pinned surface
-                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band) + ", #tbl.stuck thead tr.gh th.lb"
+                + "#tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band)
                 + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }")
     heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
@@ -367,8 +371,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
         if s != last and s in MSECS:
             menu.append(f'<div class="mh">{MSECS[s]}</div>')
         last = s
-        menu.append(f'<label><input type="checkbox" data-c="{k}"><span>'
-                    + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>')
+        menu.append(f'<label><input type="checkbox" class="vh" data-c="{k}"><span class="cl">'
+                    + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span><span class="ck" aria-hidden="true">✓</span></label>')
     menu = "".join(menu)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
             "list is loaded.</p>" if placeholder else "")
@@ -407,8 +411,14 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .colmenu {{ position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
   box-shadow: 0 10px 30px rgba(50,45,30,.18); }}
 .colmenu[hidden] {{ display: none; }}
-.colmenu label {{ display: flex; gap: 8px; align-items: center; padding: 2px 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
-.colmenu label:hover {{ background: #F1ECE0; }}
+.colmenu label {{ display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 4px 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
+/* rows like the player page Columns menu: label left, ✓ right, plain UI font (Shirin, 2026-12-02) */
+@media (hover: hover) {{ .colmenu label:hover {{ background: #F3EFE4; }} }}
+.colmenu label:focus-within {{ background: #F3EFE4; }}
+.colmenu .vh {{ position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }}
+.colmenu .cl {{ font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; color: var(--ink); }}
+.colmenu .ck {{ visibility: hidden; color: var(--ink); font-size: 13px; }}
+.colmenu input:checked ~ .ck {{ visibility: visible; }}
 .colmenu .reset {{ color: var(--accent); font-size: 13px; padding: 4px 8px; cursor: pointer; }}
 .dir-card {{ display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07); }}
@@ -420,15 +430,16 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
   position: sticky; top: 0; background: #FFFFFF; z-index: 3; }}
 #tbl th:hover {{ color: var(--ink); }}
 .tq {{ text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }}
-#tbl {{ --band: rgba(120,110,80,.06); }}
+/* bands: a soft sage tint from the header gradient (Shirin, 2026-12-02) */
+#tbl {{ --band: rgba(122,150,118,.10); --band-top: rgba(122,150,118,.14); }}
 #tbl th.gap, #tbl td.gap {{ width: 16px; min-width: 16px; padding: 0; cursor: default; }}
 #tbl th.pad, #tbl td.pad {{ width: 10px; min-width: 10px; padding: 0; cursor: default; }}
 #tb tr:last-child td.pa {{ border-bottom-left-radius: 10px; }}
 #tb tr:last-child td.pb {{ border-bottom-right-radius: 10px; }}
 {band_css}
-#tbl thead tr.gh th {{ font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 32px; cursor: default; vertical-align: bottom; }}  /* label sits in the band's top, 12px above the titles */
+#tbl thead tr.gh th {{ font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 41px; cursor: default; vertical-align: bottom; }}  /* 14px from the band top to its label, 12px above the titles */
 /* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
-#tbl thead tr.gh th.lb {{ z-index: 4; background: linear-gradient(var(--band), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; }}
+#tbl thead tr.gh th.lb {{ z-index: 4; background: linear-gradient(var(--band-top), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }}
 #tbl.stuck thead tr.gh th {{ box-shadow: none; }}
 #tbl thead tr.gh th .gl {{ position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }}
 #tbl thead tr.ch th {{ top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }}
@@ -771,7 +782,8 @@ window.addEventListener('resize', centerCarets);
   // first / last column actually showing (desktop shows them all), for the
   // rounded ends of washed rows
   function ends() {{
-    var ALL = ['s', 'n'].concat(COLS.filter(function(k) {{ return k !== 's'; }}));
+    // band pads count, so a band's rounded edge never notches the hover strip
+    var ALL = ['s', 'n'].concat(ORDER.filter(function(k) {{ return k !== 's' && k !== 'n'; }}));
     ALL.forEach(function(k) {{ tbl.classList.remove('fc-' + k, 'lc-' + k); }});
     var vis = ALL.filter(function(k) {{ var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; }});

@@ -33,8 +33,14 @@
 .colmenu { position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
   box-shadow: 0 10px 30px rgba(50,45,30,.18); }
 .colmenu[hidden] { display: none; }
-.colmenu label { display: flex; gap: 8px; align-items: center; padding: 2px 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
-.colmenu label:hover { background: #F1ECE0; }
+.colmenu label { display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 4px 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+/* rows like the player page Columns menu: label left, ✓ right, plain UI font (Shirin, 2026-12-02) */
+@media (hover: hover) { .colmenu label:hover { background: #F3EFE4; } }
+.colmenu label:focus-within { background: #F3EFE4; }
+.colmenu .vh { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.colmenu .cl { font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; color: var(--ink); }
+.colmenu .ck { visibility: hidden; color: var(--ink); font-size: 13px; }
+.colmenu input:checked ~ .ck { visibility: visible; }
 .colmenu .reset { color: var(--accent); font-size: 13px; padding: 4px 8px; cursor: pointer; }
 .dir-card { display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07); }
@@ -46,17 +52,20 @@
   position: sticky; top: 0; background: #FFFFFF; z-index: 3; }
 #tbl th:hover { color: var(--ink); }
 .tq { text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-#tbl { --band: rgba(120,110,80,.06); }
+/* bands: a soft sage tint from the header gradient (Shirin, 2026-12-02) */
+#tbl { --band: rgba(122,150,118,.10); --band-top: rgba(122,150,118,.14); }
 #tbl th.gap, #tbl td.gap { width: 16px; min-width: 16px; padding: 0; cursor: default; }
 #tbl th.pad, #tbl td.pad { width: 10px; min-width: 10px; padding: 0; cursor: default; }
 #tb tr:last-child td.pa { border-bottom-left-radius: 10px; }
 #tb tr:last-child td.pb { border-bottom-right-radius: 10px; }
 #tbl td.c-p1a, #tbl td.c-y4, #tbl td.c-d4, #tbl td.c-y3, #tbl td.c-d3, #tbl td.c-y2, #tbl td.c-d2, #tbl td.c-y1, #tbl td.c-d1, #tbl td.c-y0, #tbl td.c-p1b, #tbl td.c-p2a, #tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd, #tbl td.c-p2b, #tbl td.c-p3a, #tbl td.c-b, #tbl td.c-e, #tbl td.c-p3b { background: var(--band); }
+#tbl tbody tr:hover td.c-p1a, #tbl tbody tr:hover td.c-y4, #tbl tbody tr:hover td.c-d4, #tbl tbody tr:hover td.c-y3, #tbl tbody tr:hover td.c-d3, #tbl tbody tr:hover td.c-y2, #tbl tbody tr:hover td.c-d2, #tbl tbody tr:hover td.c-y1, #tbl tbody tr:hover td.c-d1, #tbl tbody tr:hover td.c-y0, #tbl tbody tr:hover td.c-p1b, #tbl tbody tr:hover td.c-p2a, #tbl tbody tr:hover td.c-q, #tbl tbody tr:hover td.c-ws, #tbl tbody tr:hover td.c-wd, #tbl tbody tr:hover td.c-p2b, #tbl tbody tr:hover td.c-p3a, #tbl tbody tr:hover td.c-b, #tbl tbody tr:hover td.c-e, #tbl tbody tr:hover td.c-p3b { background: linear-gradient(var(--band), var(--band)), #F3EFE4; }
 #tbl thead tr.ch th.c-p1a, #tbl thead tr.ch th.c-y4, #tbl thead tr.ch th.c-d4, #tbl thead tr.ch th.c-y3, #tbl thead tr.ch th.c-d3, #tbl thead tr.ch th.c-y2, #tbl thead tr.ch th.c-d2, #tbl thead tr.ch th.c-y1, #tbl thead tr.ch th.c-d1, #tbl thead tr.ch th.c-y0, #tbl thead tr.ch th.c-p1b, #tbl thead tr.ch th.c-p2a, #tbl thead tr.ch th.c-q, #tbl thead tr.ch th.c-ws, #tbl thead tr.ch th.c-wd, #tbl thead tr.ch th.c-p2b, #tbl thead tr.ch th.c-p3a, #tbl thead tr.ch th.c-b, #tbl thead tr.ch th.c-e, #tbl thead tr.ch th.c-p3b { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }
-#tbl.stuck thead tr.ch th.c-p1a, #tbl.stuck thead tr.ch th.c-y4, #tbl.stuck thead tr.ch th.c-d4, #tbl.stuck thead tr.ch th.c-y3, #tbl.stuck thead tr.ch th.c-d3, #tbl.stuck thead tr.ch th.c-y2, #tbl.stuck thead tr.ch th.c-d2, #tbl.stuck thead tr.ch th.c-y1, #tbl.stuck thead tr.ch th.c-d1, #tbl.stuck thead tr.ch th.c-y0, #tbl.stuck thead tr.ch th.c-p1b, #tbl.stuck thead tr.ch th.c-p2a, #tbl.stuck thead tr.ch th.c-q, #tbl.stuck thead tr.ch th.c-ws, #tbl.stuck thead tr.ch th.c-wd, #tbl.stuck thead tr.ch th.c-p2b, #tbl.stuck thead tr.ch th.c-p3a, #tbl.stuck thead tr.ch th.c-b, #tbl.stuck thead tr.ch th.c-e, #tbl.stuck thead tr.ch th.c-p3b, #tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
-#tbl thead tr.gh th { font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 32px; cursor: default; vertical-align: bottom; }  /* label sits in the band's top, 12px above the titles */
+#tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; }
+#tbl.stuck thead tr.ch th.c-p1a, #tbl.stuck thead tr.ch th.c-y4, #tbl.stuck thead tr.ch th.c-d4, #tbl.stuck thead tr.ch th.c-y3, #tbl.stuck thead tr.ch th.c-d3, #tbl.stuck thead tr.ch th.c-y2, #tbl.stuck thead tr.ch th.c-d2, #tbl.stuck thead tr.ch th.c-y1, #tbl.stuck thead tr.ch th.c-d1, #tbl.stuck thead tr.ch th.c-y0, #tbl.stuck thead tr.ch th.c-p1b, #tbl.stuck thead tr.ch th.c-p2a, #tbl.stuck thead tr.ch th.c-q, #tbl.stuck thead tr.ch th.c-ws, #tbl.stuck thead tr.ch th.c-wd, #tbl.stuck thead tr.ch th.c-p2b, #tbl.stuck thead tr.ch th.c-p3a, #tbl.stuck thead tr.ch th.c-b, #tbl.stuck thead tr.ch th.c-e, #tbl.stuck thead tr.ch th.c-p3b { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
+#tbl thead tr.gh th { font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 41px; cursor: default; vertical-align: bottom; }  /* 14px from the band top to its label, 12px above the titles */
 /* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
-#tbl thead tr.gh th.lb { z-index: 4; background: linear-gradient(var(--band), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; }
+#tbl thead tr.gh th.lb { z-index: 4; background: linear-gradient(var(--band-top), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
 #tbl.stuck thead tr.gh th { box-shadow: none; }
 #tbl thead tr.gh th .gl { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }
 #tbl thead tr.ch th { top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }
@@ -73,6 +82,8 @@
 #tbl.fc-n tbody tr:hover td.c-n { border-radius: 8px 0 0 8px; }
 #tbl.fc-y5 tbody tr:hover td.c-y5 { border-radius: 8px 0 0 8px; }
 #tbl.fc-d5 tbody tr:hover td.c-d5 { border-radius: 8px 0 0 8px; }
+#tbl.fc-g1 tbody tr:hover td.c-g1 { border-radius: 8px 0 0 8px; }
+#tbl.fc-p1a tbody tr:hover td.c-p1a { border-radius: 8px 0 0 8px; }
 #tbl.fc-y4 tbody tr:hover td.c-y4 { border-radius: 8px 0 0 8px; }
 #tbl.fc-d4 tbody tr:hover td.c-d4 { border-radius: 8px 0 0 8px; }
 #tbl.fc-y3 tbody tr:hover td.c-y3 { border-radius: 8px 0 0 8px; }
@@ -82,15 +93,24 @@
 #tbl.fc-y1 tbody tr:hover td.c-y1 { border-radius: 8px 0 0 8px; }
 #tbl.fc-d1 tbody tr:hover td.c-d1 { border-radius: 8px 0 0 8px; }
 #tbl.fc-y0 tbody tr:hover td.c-y0 { border-radius: 8px 0 0 8px; }
+#tbl.fc-p1b tbody tr:hover td.c-p1b { border-radius: 8px 0 0 8px; }
+#tbl.fc-g2 tbody tr:hover td.c-g2 { border-radius: 8px 0 0 8px; }
+#tbl.fc-p2a tbody tr:hover td.c-p2a { border-radius: 8px 0 0 8px; }
 #tbl.fc-q tbody tr:hover td.c-q { border-radius: 8px 0 0 8px; }
 #tbl.fc-ws tbody tr:hover td.c-ws { border-radius: 8px 0 0 8px; }
 #tbl.fc-wd tbody tr:hover td.c-wd { border-radius: 8px 0 0 8px; }
+#tbl.fc-p2b tbody tr:hover td.c-p2b { border-radius: 8px 0 0 8px; }
+#tbl.fc-g3 tbody tr:hover td.c-g3 { border-radius: 8px 0 0 8px; }
+#tbl.fc-p3a tbody tr:hover td.c-p3a { border-radius: 8px 0 0 8px; }
 #tbl.fc-b tbody tr:hover td.c-b { border-radius: 8px 0 0 8px; }
 #tbl.fc-e tbody tr:hover td.c-e { border-radius: 8px 0 0 8px; }
+#tbl.fc-p3b tbody tr:hover td.c-p3b { border-radius: 8px 0 0 8px; }
 #tbl.lc-s tbody tr:hover td.c-s { border-radius: 0 8px 8px 0; }
 #tbl.lc-n tbody tr:hover td.c-n { border-radius: 0 8px 8px 0; }
 #tbl.lc-y5 tbody tr:hover td.c-y5 { border-radius: 0 8px 8px 0; }
 #tbl.lc-d5 tbody tr:hover td.c-d5 { border-radius: 0 8px 8px 0; }
+#tbl.lc-g1 tbody tr:hover td.c-g1 { border-radius: 0 8px 8px 0; }
+#tbl.lc-p1a tbody tr:hover td.c-p1a { border-radius: 0 8px 8px 0; }
 #tbl.lc-y4 tbody tr:hover td.c-y4 { border-radius: 0 8px 8px 0; }
 #tbl.lc-d4 tbody tr:hover td.c-d4 { border-radius: 0 8px 8px 0; }
 #tbl.lc-y3 tbody tr:hover td.c-y3 { border-radius: 0 8px 8px 0; }
@@ -100,11 +120,18 @@
 #tbl.lc-y1 tbody tr:hover td.c-y1 { border-radius: 0 8px 8px 0; }
 #tbl.lc-d1 tbody tr:hover td.c-d1 { border-radius: 0 8px 8px 0; }
 #tbl.lc-y0 tbody tr:hover td.c-y0 { border-radius: 0 8px 8px 0; }
+#tbl.lc-p1b tbody tr:hover td.c-p1b { border-radius: 0 8px 8px 0; }
+#tbl.lc-g2 tbody tr:hover td.c-g2 { border-radius: 0 8px 8px 0; }
+#tbl.lc-p2a tbody tr:hover td.c-p2a { border-radius: 0 8px 8px 0; }
 #tbl.lc-q tbody tr:hover td.c-q { border-radius: 0 8px 8px 0; }
 #tbl.lc-ws tbody tr:hover td.c-ws { border-radius: 0 8px 8px 0; }
 #tbl.lc-wd tbody tr:hover td.c-wd { border-radius: 0 8px 8px 0; }
+#tbl.lc-p2b tbody tr:hover td.c-p2b { border-radius: 0 8px 8px 0; }
+#tbl.lc-g3 tbody tr:hover td.c-g3 { border-radius: 0 8px 8px 0; }
+#tbl.lc-p3a tbody tr:hover td.c-p3a { border-radius: 0 8px 8px 0; }
 #tbl.lc-b tbody tr:hover td.c-b { border-radius: 0 8px 8px 0; }
 #tbl.lc-e tbody tr:hover td.c-e { border-radius: 0 8px 8px 0; }
+#tbl.lc-p3b tbody tr:hover td.c-p3b { border-radius: 0 8px 8px 0; }
 th .hl { position: relative; }
 th.sorted { z-index: 4; color: var(--ink) !important; }
 th.sorted .hl::after { content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px; top: 50%; transform: translateY(-50%); color: var(--ink); }
@@ -180,7 +207,7 @@ table.h-p3b .c-p3b { display: none; }
   <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: 2027 when published, otherwise 2026"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
-  <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" data-c="s"><span>Sex</span></label><div class="mh">Rating history</div><label><input type="checkbox" data-c="y5"><span>2027</span></label><label><input type="checkbox" data-c="d5"><span>Δ 2026–27</span></label><label><input type="checkbox" data-c="y4"><span>2026</span></label><label><input type="checkbox" data-c="d4"><span>Δ 2025–26</span></label><label><input type="checkbox" data-c="y3"><span>2025</span></label><label><input type="checkbox" data-c="d3"><span>Δ 2024–25</span></label><label><input type="checkbox" data-c="y2"><span>2024</span></label><label><input type="checkbox" data-c="d2"><span>Δ 2023–24</span></label><label><input type="checkbox" data-c="y1"><span>2023</span></label><label><input type="checkbox" data-c="d1"><span>Δ 2022–23</span></label><label><input type="checkbox" data-c="y0"><span>2022</span></label><div class="mh">Win power</div><label><input type="checkbox" data-c="q"><span>sh<span class="iq">I</span>Q</span></label><label><input type="checkbox" data-c="ws"><span>Singles</span></label><label><input type="checkbox" data-c="wd"><span>Doubles</span></label><div class="mh">Bump</div><label><input type="checkbox" data-c="b"><span>Forecast</span></label><label><input type="checkbox" data-c="e"><span>EoY</span></label><div class="reset" id="colreset">Reset</div></div></span>
+  <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" class="vh" data-c="s"><span class="cl">Sex</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Rating history</div><label><input type="checkbox" class="vh" data-c="y5"><span class="cl">2027</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d5"><span class="cl">Δ 2026–27</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y4"><span class="cl">2026</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d4"><span class="cl">Δ 2025–26</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y3"><span class="cl">2025</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d3"><span class="cl">Δ 2024–25</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y2"><span class="cl">2024</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d2"><span class="cl">Δ 2023–24</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y1"><span class="cl">2023</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d1"><span class="cl">Δ 2022–23</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y0"><span class="cl">2022</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Win power</div><label><input type="checkbox" class="vh" data-c="q"><span class="cl">sh<span class="iq">I</span>Q</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="ws"><span class="cl">Singles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="wd"><span class="cl">Doubles</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Bump</div><label><input type="checkbox" class="vh" data-c="b"><span class="cl">Forecast</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="e"><span class="cl">EoY</span><span class="ck" aria-hidden="true">✓</span></label><div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl">
@@ -459,7 +486,8 @@ window.addEventListener('resize', centerCarets);
   // first / last column actually showing (desktop shows them all), for the
   // rounded ends of washed rows
   function ends() {
-    var ALL = ['s', 'n'].concat(COLS.filter(function(k) { return k !== 's'; }));
+    // band pads count, so a band's rounded edge never notches the hover strip
+    var ALL = ['s', 'n'].concat(ORDER.filter(function(k) { return k !== 's' && k !== 'n'; }));
     ALL.forEach(function(k) { tbl.classList.remove('fc-' + k, 'lc-' + k); });
     var vis = ALL.filter(function(k) { var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; });
