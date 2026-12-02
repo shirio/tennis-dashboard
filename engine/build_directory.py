@@ -2277,6 +2277,12 @@ def build_directory() -> dict:
     appeal_dyn = load_dynamics()
     overrides = {k: v for k, v in _load(DATA_DIR / "rating_overrides.json", {}).items() if not k.startswith("_")}
     bumps, crawl_bumps = _nv_bumps(players, links, usta) if not placeholder else ({}, {})
+    # USTA's year-end announcement (computer calls before appeals), by TennisLink id
+    computer_lists = {}
+    for cy in DIR_YEARS:
+        cl = _load(DATA_DIR / f"ntrp_nv_{cy}_computer.json", None)
+        if cl:
+            computer_lists[cy] = {_par1(c.get("history_url")): c.get("level") for c in cl}
 
     # WTN from the per-state pulls (keyed by TennisLink id) beats the older
     # players.json snapshot, and also covers people who only have a crawl page.
@@ -2376,7 +2382,10 @@ def build_directory() -> dict:
                 rec = appeal_dyn.get(r["name"].lower())
                 if not rec or rec.get("year", YEAR_FROM - 1) != py:
                     rec = None
-                a = appeal_call(by_year[y].get("level"), prior, rec, py, earlier=earlier)
+                comp = (computer_lists.get(py + 1) or {}).get(_par1(r.get("history_url")))
+                est = (bump or {}).get("estimate") if py == YEAR_FROM else None
+                a = appeal_call(by_year[y].get("level"), prior, rec, py, earlier=earlier,
+                                computer_level=comp, estimate=est)
             appeals.append(_appeal_cell(a))
         if href:  # History card on the player page: the same levels as the year columns
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
