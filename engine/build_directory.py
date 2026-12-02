@@ -849,7 +849,7 @@ function apply() {{
   shown = PAGE; render();
 }}
 function render() {{
-  var out = [];
+  var out = [], spv = (document.getElementById('fsp') || {{}}).value || '', spL = spv[0] === 'L' ? spv.slice(2) : '';
   view.slice(0, shown).forEach(function(r) {{
     var full = esc(r[0]), sn = esc(shortName(r));
     // full name in our tooltip only when it's shortened (Shirin, 2026-12-02)
@@ -869,7 +869,10 @@ function render() {{
         // only the latest rating is colored by its change, and only when its Δ column is showing
         var dd = i ? delta(r, i) : 0;
         var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
-        h += '<td class="c-y' + i + ' num">' + ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]) + '</td>';
+        // an NTRP letter picked in Special marks every rating with that letter, like the player page's search hits (Shirin, 2026-12-02)
+        var cell = ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]);
+        if (spL && spLetter(r, i) === spL) cell = '<mark class="hit">' + cell + '</mark>';
+        h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       }} else if (k === 'q') {{
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
       }} else if (k === 'ws') {{ h += wtnCell(r, 0, 'ws', 'singles');
