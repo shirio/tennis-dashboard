@@ -839,8 +839,8 @@ table.pm th.c-date { color: var(--muted); }
 .sg > .l { padding-left: 5px; }
 /* phones: a long team name (or its playoff tag) wraps inside its cell instead of pushing the numbers off screen */
 @media (max-width: 760px) {
-  .sg > .nw { white-space: normal; }
-  .sg > .nw .tag { display: inline-block; margin-top: 2px; }
+  .sg > .nw, .sg > .hr > .nw { white-space: normal; }  /* team page rows too (Shirin, 2026-12-02) */
+  .sg > .nw .tag, .sg > .hr > .nw .tag { display: inline-block; margin-top: 2px; }
   .stage .sg > .nw { white-space: nowrap; }
 }
 /* player name: the star follows the last word, so a name that wraps keeps it close (Shirin, 2026-12-02) */
