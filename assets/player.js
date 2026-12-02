@@ -317,11 +317,22 @@ document.addEventListener('click', function (e) {
   });
 })();
 
-// Date column: this calendar year shows m/d, older years m/d/yy (Shirin, 2026-12-02); rows sort on data, not this text
+// Date column: this calendar year shows m/d, older years m/d over yyyy (Shirin, 2026-12-02); rows sort on data, not this text
 (function () {
   var yy = String(new Date().getFullYear() % 100).padStart(2, '0');
   document.querySelectorAll('table.pm td.c-date').forEach(function (td) {
     var m = /^(\d+\/\d+)\/(\d\d)$/.exec(td.textContent.trim());
-    if (m && m[2] === yy) td.textContent = m[1];
+    if (m) td.innerHTML = m[2] === yy ? m[1] : m[1] + '<span class="yy">20' + m[2] + '</span>';  // older years: m/d over yyyy
+  });
+})();
+
+// partner and opponent cells: names from the top, the team line pinned to the bottom so both sides' team
+// lines share one line (Shirin, 2026-12-02)
+(function () {
+  document.querySelectorAll('table.pm td.c-pt, table.pm td.c-op').forEach(function (td) {
+    if (td.firstElementChild && td.firstElementChild.classList.contains('cw')) return;
+    var w = document.createElement('div'); w.className = 'cw';
+    while (td.firstChild) w.appendChild(td.firstChild);
+    td.appendChild(w);
   });
 })();
