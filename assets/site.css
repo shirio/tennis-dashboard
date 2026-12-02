@@ -603,3 +603,13 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 .capn { font-size: 0.93em; color: var(--label); font-weight: 400; font-style: normal; white-space: nowrap; }
 /* Partner fits its names, like Opponents, so Score sits close to it (Shirin, 2026-12-02) */
 table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
+
+/* phone team cards: Record, Lines and Avg shIQ side by side on one row (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .tcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex-wrap: nowrap; }
+  .tcard { padding: 10px 6px; min-width: 0; }
+  .tcard .v { font-size: 21px; white-space: nowrap; }
+  .tcard .s { font-size: 12px; line-height: 1.3; }
+  .tcard .s .sl { display: block; }
+  .tcard .s .sdot { display: none; }
+}

@@ -423,9 +423,9 @@
     var sqs = people.filter(function (p) { return p.sq != null; }).map(function (p) { return p.sq; });
     var avg = sqs.length ? sqs.reduce(function (a, b) { return a + b; }, 0) / sqs.length : null;
     var lw = rec[2], ll = rec[3];
-    var cards = '<div class="card tcard"><div class="l">Record</div><div class="v">' + wl(rec[0], rec[1]) + '</div><div class="s">' + (place ? ord(place) + ' of ' + f.teams.length : '') + (left ? ' · ' + left + (left === 1 ? ' match' : ' matches') + ' left' : '') + '</div></div>' +
+    var cards = '<div class="card tcard"><div class="l">Record</div><div class="v">' + wl(rec[0], rec[1]) + '</div><div class="s">' + (place ? '<span class="sl">' + ord(place) + ' of ' + f.teams.length + '</span>' : '') + (left ? (place ? '<span class="sdot"> · </span>' : '') + '<span class="sl">' + left + (left === 1 ? ' match' : ' matches') + ' left</span>' : '') + '</div></div>' +
       '<div class="card tcard"><div class="l">Lines</div><div class="v">' + wl(lw, ll) + '</div><div class="s">' + (lw + ll ? Math.round(100 * lw / (lw + ll)) + '% won' : '&nbsp;') + '</div></div>' +
-      (avg != null ? '<div class="card tcard"><div class="l">Avg sh<span class="iq">I</span>Q</div><div class="v">' + avg.toFixed(2) + '</div><div class="s">roster of ' + people.length + '</div></div>' : '');
+      (avg != null ? '<div class="card tcard"><div class="l">Avg sh<span class="iq">I</span>Q</div><div class="v">' + avg.toFixed(2) + '</div><div class="s">' + people.length + (people.length === 1 ? ' player' : ' players') + '</div></div>' : '');
     var sub = [t.fac, f && f.name, t.n.indexOf('\u00b7') < 0 && t.cap].filter(Boolean).map(esc).join(' · ');  // say the captain once
     // Roster: sortable titles, whole row opens the player, USTA rating in its level's ink (Shirin, 2026-12-02)
     var div = L.div;
