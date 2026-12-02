@@ -808,19 +808,21 @@ table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
   /* the line chip above the scores is as small as the level chip under the date */
   table.pm .sc-ln { font-size: 10px; line-height: 1.2; padding: 1px 4px; border-radius: 4px; min-width: 0; }
 }
-/* match headline row 2 (Shirin, 2026-12-02): captain (or club at Sectionals/Nationals) under each team and the
-   date at the far right of the same row; no separate date line above the card, no venue */
-.mt-title { row-gap: 2px; grid-template-columns: minmax(0, max-content) auto minmax(0, max-content) minmax(0, 1fr); }
-.mt-title .ms, .mt-title .mdate { grid-row: 2; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.3; }
+/* match headline row 2 (Shirin, 2026-12-02): captain (or club at Sectionals/Nationals) under each team; the
+   stage and date sit under the match card at the right, in the text font */
+.mt-title { row-gap: 2px; }
+.mt-title .ms { grid-row: 2; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.3; }
 .mt-title > span.ms-l { grid-column: 1; }
 .mt-title > span.ms-r { grid-column: 3; }
-.mt-title > span.mdate { grid-column: 4; justify-self: end; white-space: nowrap; }
-.mt-title .mdate a { color: var(--muted); text-decoration: underline; text-decoration-color: #D8D2C4; text-underline-offset: 2px; }
-.mt-title .mdate a:hover { color: var(--accent); }
 .mt-title > span.sm { grid-row: 1; grid-column: 4; }
-.mt-title.dlow > span.mdate { grid-row: 3; grid-column: 1 / -1; }
+.mt-wrap { width: fit-content; max-width: 100%; }
+.mt-when { text-align: right; margin-top: 8px; font-size: 13px; color: var(--muted);
+  font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; }
+.mt-when a { color: var(--muted); text-decoration: underline; text-decoration-color: #D8D2C4; text-underline-offset: 2px; }
+.mt-when a:hover { color: var(--accent); }
 @media (max-width: 760px) {
-  .mt-title { grid-template-columns: minmax(0, max-content) auto minmax(0, max-content) minmax(0, 1fr); }
-  .mt-title .ms, .mt-title .mdate { font-size: 12px; }
-  .mt-title > span.sm { grid-row: 4; grid-column: 1 / -1; }
+  .mt-title .ms { font-size: 12px; }
+  .mt-title > span.sm { grid-row: 3; grid-column: 1 / -1; }
+  .mt-wrap { width: auto; }
+  .mt-when { font-size: 12px; }
 }

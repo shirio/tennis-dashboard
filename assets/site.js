@@ -577,7 +577,12 @@
       if (C) {
         var row = C.teams[k];
         if (!row) return '';
-        if (C.stage !== 'Districts') return row.club ? esc(row.club) : '';
+        if (C.stage !== 'Districts') {
+          if (row.club) return esc(row.club);
+          // renamed in place (no separate club team): its home club, without "Tennis Club" and the like
+          var ft = row.t && D.teams[row.t], fac = ft && ft.fac ? ft.fac.replace(/\s+(Tennis|Racquet|Country|Athletic|Swim|Sports)(\s*(&|and)\s*\w+)?\s+(Club|Center|Centre|Complex)$/i, '').replace(/\s+(Club|Center|Centre)$/i, '') : '';
+          return fac ? esc(fac) : '';
+        }
         var tt = row.t && D.teams[row.t];
         return tt && tt.cap ? esc(tt.cap) : '';
       }
@@ -617,25 +622,10 @@
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
     main().innerHTML = '<section class="sec col" style="gap:16px">' + (L ? leagueChips(D, IX, L, '') : '') +
       '<div class="mt-title"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb +
-      '<span class="ms ms-l">' + (homeLeft ? subH : subA) + '</span><span class="ms ms-r">' + (homeLeft ? subA : subH) + '</span><span class="mdate">' + dateH + '</span></div></section>' +
-      '<section class="sec last">' + (lines ? '<div class="card mt-lines">' + lines + '</div><div class="foot">Ratings shown are sh<span class="iq">I</span>Q before each match.</div>' : '<p class="mut">Not played yet.</p>') + '</section>';
-    fitDate();
+      '<span class="ms ms-l">' + (homeLeft ? subH : subA) + '</span><span class="ms ms-r">' + (homeLeft ? subA : subH) + '</span></div></section>' +
+      // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
+      '<section class="sec last"><div class="mt-wrap">' + (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
   }
-  // phones: the date drops to its own right-aligned line when it doesn't fit beside the second team's line
-  function fitDate() {
-    var t = document.querySelector('.mt-title'), d = t && t.querySelector('.mdate'), r = t && t.querySelector('.ms-r');
-    if (!d || !r) return;
-    t.classList.remove('dlow');
-    // the date's right edge lines up with the match card's right edge, not the window's
-    var card = document.querySelector('.mt-lines');
-    t.style.maxWidth = '';
-    var R = t.children[2], need = R ? Math.ceil(R.getBoundingClientRect().right - t.getBoundingClientRect().left + 24 + d.offsetWidth) : 0;
-    if (card) t.style.maxWidth = Math.max(card.offsetWidth, need) + 'px';  // never squeezes the team names
-    var rr = r.firstChild ? (function () { var g = document.createRange(); g.selectNodeContents(r); return g.getBoundingClientRect(); })() : r.getBoundingClientRect();
-    if (d.getBoundingClientRect().left < rr.right + 10 || d.getBoundingClientRect().right > t.getBoundingClientRect().right + 1) t.classList.add('dlow');
-  }
-  window.addEventListener('resize', function () { clearTimeout(fitDate._t); fitDate._t = setTimeout(fitDate, 60); });
-
   // =====================================================================
   // Seasons block (home + Leagues page)
   // =====================================================================
