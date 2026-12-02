@@ -76,7 +76,19 @@
       if (d.length) pre.push({ v: 'D', label: 'Doubles', rec: rec(d) });
       items = pre.concat(pre.length && items.length ? [{ hr: 1 }] : [], items);
     }
-    if (key === 'pt') items.sort(function (a, b) { return (a.v === 'S') - (b.v === 'S'); });
+    if (key === 'pt') {
+      // same order as the Partners card: singles last, then most matches, most wins, name (Shirin, 2026-12-02)
+      var cnt = {};
+      base.forEach(function (r) {
+        if (r.dataset.w === '') return;  // defaults and DQ lines aren't in the record
+        var c = cnt[r.dataset.pt] = cnt[r.dataset.pt] || [0, 0, 0]; c[0]++; if (r.dataset.w === '1') c[1]++; c[2] += +(r.dataset.d || 0);
+      });
+      items.sort(function (a, b) {
+        var ca = cnt[a.v] || [0, 0, 0], cb = cnt[b.v] || [0, 0, 0];
+        return (a.v === 'S') - (b.v === 'S') || cb[0] - ca[0] || cb[1] - ca[1] || Math.round(cb[2] * 100) - Math.round(ca[2] * 100) ||
+          String(ptName[a.v] || a.v).localeCompare(String(ptName[b.v] || b.v));
+      });
+    }
     return { all: rec(base), items: items };
   }
   var LAB = { y: ['Year', 'All years'], lv: ['Level', 'All levels'], lg: ['League', 'All leagues'], ln: ['Line', 'All lines'], pt: ['Partner', 'All partners'] };
@@ -185,7 +197,7 @@
   var cm = document.getElementById('colmenu'), cb = document.getElementById('colbtn');
   // Phones start with Level, League and the shIQ columns off; a choice made
   // in the menu wins on any screen, so the ticks always match what shows.
-  var PHONE_OFF = {'c-lv': 1, 'c-lg': 1};
+  var PHONE_OFF = {'c-lg': 1};  // Level is on by default everywhere; on phones it shows under the date
   function off(k) {
     if (k in hidden) return !!hidden[k];
     return !!PHONE_OFF[k] && window.matchMedia('(max-width: 760px)').matches;
@@ -277,6 +289,68 @@ document.addEventListener('click', function (e) {
   }
   fit(); window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+
+// phones: the line chip sits on top of the score, like the match page cards, under one "Line & Score" title;
+// desktop keeps separate Line and Score columns (Shirin, 2026-12-02)
+(function () {
+  var t = document.querySelector('table.pm');
+  if (!t) return;
+  var th = t.querySelector('th.c-sc');
+  if (th && !th.querySelector('.hl-m')) th.insertAdjacentHTML('beforeend', '<span class="hl hl-m">Score</span>');
+  t.querySelectorAll('tbody tr').forEach(function (r) {
+    var ln = r.querySelector('td.c-line .ln'), sc = r.querySelector('td.c-sc');
+    if (!ln || !sc || sc.querySelector('.sc-ln')) return;
+    var c = ln.cloneNode(true); c.classList.add('sc-ln');
+    var host = sc.querySelector('.scl') || sc;
+    host.insertBefore(c, host.firstChild);
+  });
+})();
+
+// Date column: this calendar year shows m/d, older years m/d over yyyy (Shirin, 2026-12-02); rows sort on data, not this text
+(function () {
+  var yy = String(new Date().getFullYear() % 100).padStart(2, '0');
+  document.querySelectorAll('table.pm td.c-date').forEach(function (td) {
+    var m = /^(\d+\/\d+)\/(\d\d)$/.exec(td.textContent.trim());
+    var lv = td.parentNode.querySelector('td.c-lv .lv'), lt = lv ? lv.outerHTML.replace(/class="lv/, 'class="lv lvx') : '';
+    // phones: the level sits under the date (and year) instead of in its own column (Shirin, 2026-12-02)
+    if (m) td.innerHTML = '<span class="dt">' + m[1] + (m[2] === yy ? '' : '<span class="yy">20' + m[2] + '</span>') +
+      (lt ? '<span class="dlv">' + lt + '</span>' : '') + '</span>';  // older years: m/d over a centered yyyy
+  });
+})();
+
+// partner and opponent cells: names from the top, the team line pinned to the bottom so both sides' team
+// lines share one line (Shirin, 2026-12-02)
+(function () {
+  document.querySelectorAll('table.pm td.c-pt, table.pm td.c-op').forEach(function (td) {
+    if (td.firstElementChild && td.firstElementChild.classList.contains('cw')) return;
+    var w = document.createElement('div'); w.className = 'cw';
+    while (td.firstChild) w.appendChild(td.firstChild);
+    td.appendChild(w);
+  });
+  // Each side is a tight stack (names, then team) centered in the row. The shorter side gets padded on top
+  // to the taller side's height so both team lines share a line; a stack is never stretched open.
+  var busy = false;
+  function even() {
+    busy = false;
+    document.querySelectorAll('table.pm tbody tr').forEach(function (tr) {
+      if (!tr.offsetParent) return;
+      var cs = tr.querySelectorAll('td.c-pt > .cw, td.c-op > .cw');
+      if (cs.length < 2) return;
+      var h = 0;
+      cs.forEach(function (c) { c.style.minHeight = ''; h = Math.max(h, c.offsetHeight); });
+      cs.forEach(function (c) { c.style.minHeight = h + 'px'; });
+    });
+  }
+  function later() { if (!busy) { busy = true; requestAnimationFrame(even); } }
+  even();
+  window.addEventListener('resize', later);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  if (window.ResizeObserver) document.querySelectorAll('table.pm').forEach(function (t) {
+    var w0 = 0, h0 = 0;
+    new ResizeObserver(function (es) { var r = es[0].contentRect;
+      if (Math.abs(r.width - w0) > 1 || Math.abs(r.height - h0) > 40) { w0 = r.width; h0 = r.height; later(); } }).observe(t);
+  });
 })();
 
 // phone: the Matches search moves beside the title; desktop keeps it after the pills (Shirin, 2026-12-02)

@@ -30,7 +30,11 @@
   // ---------- small helpers
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function dk(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
-  function mdy(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? (+m[1]) + '/' + (+m[2]) + '/' + String(+m[3] % 100).padStart(2, '0') : (d || ''); }
+  // dates this calendar year drop the year (11/14); older ones keep it (10/26/25). Decided in the browser,
+  // so it stays right after Jan 1 (Shirin, 2026-12-02)
+  var THIS_YY = new Date().getFullYear() % 100;
+  function mdy(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); if (!m) return d || ''; var yy = +m[3] % 100; return (+m[1]) + '/' + (+m[2]) + (yy === THIS_YY ? '' : '/' + String(yy).padStart(2, '0')); }
+  TM.mdy = mdy;
   function md(d) { var m = /(\d+)\/(\d+)\//.exec(d || ''); return m ? (+m[1]) + '/' + (+m[2]) : (d || ''); }
   function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function wl(a, b) { return a + '–' + b; }
@@ -429,9 +433,9 @@
     var sqs = people.filter(function (p) { return p.sq != null; }).map(function (p) { return p.sq; });
     var avg = sqs.length ? sqs.reduce(function (a, b) { return a + b; }, 0) / sqs.length : null;
     var lw = rec[2], ll = rec[3];
-    var cards = '<div class="card tcard"><div class="l">Record</div><div class="v">' + wl(rec[0], rec[1]) + '</div><div class="s">' + (place ? ord(place) + ' of ' + f.teams.length : '') + (left ? ' · ' + left + (left === 1 ? ' match' : ' matches') + ' left' : '') + '</div></div>' +
+    var cards = '<div class="card tcard"><div class="l">Record</div><div class="v">' + wl(rec[0], rec[1]) + '</div><div class="s">' + (place ? '<span class="sl">' + ord(place) + ' of ' + f.teams.length + '</span>' : '') + (left ? (place ? '<span class="sdot"> · </span>' : '') + '<span class="sl">' + left + (left === 1 ? ' match' : ' matches') + ' left</span>' : '') + '</div></div>' +
       '<div class="card tcard"><div class="l">Lines</div><div class="v">' + wl(lw, ll) + '</div><div class="s">' + (lw + ll ? Math.round(100 * lw / (lw + ll)) + '% won' : '&nbsp;') + '</div></div>' +
-      (avg != null ? '<div class="card tcard"><div class="l">Avg sh<span class="iq">I</span>Q</div><div class="v">' + avg.toFixed(2) + '</div><div class="s">roster of ' + people.length + '</div></div>' : '');
+      (avg != null ? '<div class="card tcard"><div class="l">Avg sh<span class="iq">I</span>Q</div><div class="v">' + avg.toFixed(2) + '</div><div class="s">' + people.length + (people.length === 1 ? ' player' : ' players') + '</div></div>' : '');
     var sub = [t.fac, f && f.name, t.n.indexOf('\u00b7') < 0 && t.cap].filter(Boolean).map(esc).join(' · ');  // say the captain once
     // Roster: sortable titles, whole row opens the player, USTA rating in its level's ink (Shirin, 2026-12-02)
     var div = L.div;
@@ -562,8 +566,35 @@
     }
     var hn = C ? champSide(D, C, m.hk, C.stage === 'Districts') : esc(sideName(D, m, 'h'));
     var an = C ? champSide(D, C, m.ak, C.stage === 'Districts') : esc(sideName(D, m, 'a'));
-    var hl = C ? champSide(D, C, m.hk, C.stage === 'Districts', true) : m.h ? '<a href="' + esc(teamUrl(D.year, D.season, m.h)) + '">' + hn + '</a>' : hn;
-    var al = C ? champSide(D, C, m.ak, C.stage === 'Districts', true) : m.a ? '<a href="' + esc(teamUrl(D.year, D.season, m.a)) + '">' + an + '</a>' : an;
+    // headline sides (Shirin, 2026-12-02): state + captain at Sectionals/Nationals with the club as a small line
+    // under it; the captain is the first thing to wrap, never the score or the other team
+    function headSide(k) {
+      var row = C.teams[k];
+      if (!row) return '';
+      var local = C.stage === 'Districts';
+      var main = champSide(D, C, k, local, true);
+      return '<span class="tl"><span class="tl-main">' + main + '</span></span>';
+    }
+    // second headline row (Shirin, 2026-12-02): under each team its captain (initial + last name), or at
+    // Sectionals/Nationals the club under the state team; the date sits at the far right of the same row
+    function subOf(k, tid) {
+      if (C) {
+        var row = C.teams[k];
+        if (!row) return '';
+        if (C.stage !== 'Districts') {
+          if (row.club) return esc(row.club);
+          // renamed in place (no separate club team): its home club, without "Tennis Club" and the like
+          var ft = row.t && D.teams[row.t], fac = ft && ft.fac ? ft.fac.replace(/\s+(Tennis|Racquet|Country|Athletic|Swim|Sports)(\s*(&|and)\s*\w+)?\s+(Club|Center|Centre|Complex)$/i, '').replace(/\s+(Club|Center|Centre)$/i, '') : '';
+          return fac ? esc(fac) : '';
+        }
+        var tt = row.t && D.teams[row.t];
+        return tt && tt.cap ? esc(tt.cap) : '';
+      }
+      var t = tid && D.teams[tid];
+      return t && t.cap && t.n.indexOf('\u00b7') < 0 ? esc(t.cap) : '';
+    }
+    var hl = C ? headSide(m.hk) : '<span class="tl">' + (m.h ? '<a href="' + esc(teamUrl(D.year, D.season, m.h)) + '">' + hn + '</a>' : hn) + '</span>';
+    var al = C ? headSide(m.ak) : '<span class="tl">' + (m.a ? '<a href="' + esc(teamUrl(D.year, D.season, m.a)) + '">' + an + '</a>' : an) + '</span>';
     var r = m.r || [0, 0, null], homeLeft = r[2] !== 'a';
     var Ls = homeLeft ? 'h' : 'a', Rs = homeLeft ? 'a' : 'h';
     var crumbs = '<span class="crumb">›</span>' + (C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '')) +
@@ -573,6 +604,8 @@
     var SEP = ' <span class="crumb">·</span> ';
     var trail = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '')
       : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' + SEP : '') + esc(mdy(m.d)) + ' at ' + esc(sideName(D, m, 'h'));
+    var dateH = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '') : esc(mdy(m.d));
+    var subH = C ? subOf(m.hk) : subOf(null, m.h), subA = C ? subOf(m.ak) : subOf(null, m.a);
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
@@ -592,10 +625,11 @@
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
     main().innerHTML = '<section class="sec col" style="gap:16px">' + (L ? leagueChips(D, IX, L, '') : '') +
-      '<div class="mt-title"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div></section>' +
-      '<section class="sec last">' + '<div class="mt-trail">' + trail + '</div>' + (lines ? '<div class="card mt-lines">' + lines + '</div><div class="foot">Ratings shown are sh<span class="iq">I</span>Q before each match.</div>' : '<p class="mut">Not played yet.</p>') + '</section>';
+      '<div class="mt-title"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb +
+      '<span class="ms ms-l">' + (homeLeft ? subH : subA) + '</span><span class="ms ms-r">' + (homeLeft ? subA : subH) + '</span></div></section>' +
+      // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
+      '<section class="sec last"><div class="mt-wrap">' + (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
   }
-
   // =====================================================================
   // Seasons block (home + Leagues page)
   // =====================================================================
