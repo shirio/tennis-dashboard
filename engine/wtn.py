@@ -62,6 +62,28 @@ def load_snapshot(path: Optional[Path] = None) -> dict[str, dict]:
     return out
 
 
+def by_tl_id() -> dict[str, dict]:
+    """TennisLink player id (par1) -> {"singles", "doubles", "date"} as in
+    apply_wtn, from the per-state pulls data/wtn/<YYYY-MM>/<state>.json
+    (newest month wins per state). These pulls key players by their
+    TennisLink id, not by players.json id like the older snapshots."""
+    newest: dict[str, Path] = {}
+    for f in sorted((ROOT / "data" / "wtn").glob("*/*.json")):
+        newest[f.stem] = f
+    out: dict[str, dict] = {}
+    for f in newest.values():
+        d = json.loads(f.read_text())
+        for p in d.get("players", []):
+            c = p.get("candidates") or []
+            if p.get("status") != "ok" or not c or not p.get("id"):
+                continue
+            e = {"singles": c[0].get("wtn_singles"), "doubles": c[0].get("wtn_doubles")}
+            s, dd = implied(e, "singles"), implied(e, "doubles")
+            if s or dd:
+                out[p["id"]] = {"singles": s, "doubles": dd, "date": d.get("snapshot_date")}
+    return out
+
+
 def usable(w: Optional[dict]) -> bool:
     return bool(w and w.get("tennisNumber") is not None
                 and w.get("source") == "MATCHUPS"

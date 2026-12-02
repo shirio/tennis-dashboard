@@ -1947,10 +1947,16 @@ def build_directory() -> dict:
     overrides = {k: v for k, v in _load(DATA_DIR / "rating_overrides.json", {}).items() if not k.startswith("_")}
     bumps, crawl_bumps = _nv_bumps(players, links, usta) if not placeholder else ({}, {})
 
+    # WTN from the per-state pulls (keyed by TennisLink id) beats the older
+    # players.json snapshot, and also covers people who only have a crawl page.
+    from engine import wtn as _W
+    wtn_tl = _W.by_tl_id()
+
     info_by_id: dict[str, dict] = {}
     rows = []
     for i, r in enumerate(usta):
         p = links.get(i)
+        w_tl = wtn_tl.get(_par1(r.get("history_url")) or "")
         bump = (bumps.get(p["id"]) or p.get("bump")) if p else None
         href = None
         dyn = None
@@ -1968,6 +1974,11 @@ def build_directory() -> dict:
             if p and p.get("global_rating") is not None:
                 dyn = round(float(p["global_rating"]), 4)
         r27 = year_links.get(i) or {}
+        if w_tl:
+            if p:
+                p["wtn"] = w_tl
+            if page_id in pages:
+                pages[page_id]["p"]["wtn"] = w_tl
         if href:
             info = dict(r)
             if r27.get("level") is not None:
@@ -2043,7 +2054,8 @@ def build_directory() -> dict:
         rows.append([r["name"], r.get("gender"), dyn, href,
                      [by_year[y].get("level") for y in DIR_YEARS],
                      [by_year[y].get("rating_type") for y in DIR_YEARS],
-                     _bump_cell_data(bump), _wtn_cell_data(p), _bump_est_data(bump), appeals])
+                     _bump_cell_data(bump), _wtn_cell_data({"wtn": w_tl} if w_tl else p),
+                     _bump_est_data(bump), appeals])
 
     # Player pages
     PLAYER_DIR.mkdir(parents=True, exist_ok=True)
