@@ -465,35 +465,40 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
         return _hr(f'<span class="tl">{_e(lab)}</span><span class="tc">{x["chip"]}</span>'
                    f'<span>{nm_h}</span><span class="tr">{_wl(x["rec"]) if x["rec"] else ""}</span>', x["th"])
-    team_rows = "".join(_trow(x, x["l"]) for x in trows)
-    teams_card = (f'<div class="card pc-list"><div class="ct">Teams</div><div class="tg">{team_rows}</div></div>') if team_rows else ""
-    # ---- partners card (latest year)
-    pr = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None})
-    for r in cur:
-        if r.get("league") is None:
+    TOPN = 3
+    cy, cur_season = _current_season()
+    n_cur = sum(1 for x in trows if str(ly) == cy and x["season"] == cur_season)
+    all_cur = n_cur > 0
+    # Partners: best partners of all time (most wins over losses together, so 8-1 beats 2-0; then most
+    # matches), at least 3,
+    # or as many as this season's teams (Shirin, 2026-12-02)
+    pa = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None})
+    for r in played:
+        if r.get("league") is None or not r.get("partners"):
             continue
-        key = ("~S",) if not r.get("partners") else tuple(r.get("partner_ids") or [None]) if any(r.get("partner_ids") or []) else tuple(r["partners"])
-        e = pr[key]
+        key = tuple(r.get("partner_ids") or [None]) if any(r.get("partner_ids") or []) else tuple(r["partners"])
+        e = pa[key]
         e["w" if r["won"] else "l"] += 1
         if r.get("sq"):
             e["d"] += r["sq"][1] - r["sq"][0]
-        if r.get("partners"):
-            e["n"] = r["partners"][0]
-            e["id"] = (r.get("partner_ids") or [None])[0]
+        e["n"] = r["partners"][0]
+        e["id"] = (r.get("partner_ids") or [None])[0]
+    p_top = max(TOPN, n_cur)
+    _pa_sorted = sorted(pa.items(), key=lambda kv: (-(kv[1]["w"] - kv[1]["l"]), -(kv[1]["w"] + kv[1]["l"]),
+                                                   -round(kv[1]["d"], 2), kv[1]["n"]))
+    # desktop cards follow the same rules: this season's teams only, best partners of all time (Shirin, 2026-12-02)
+    team_rows = "".join(_trow(x, x["l"]) for x in trows[:n_cur])
+    teams_card = (f'<div class="card pc-list"><div class="ct">{_e(cur_season.title())} teams</div><div class="tg">{team_rows}</div></div>') if team_rows else ""
     prow = ""
-    for key, e in sorted(pr.items(), key=lambda kv: (kv[0] == ("~S",), -(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], -round(kv[1]["d"], 2), kv[1]["n"])):
-        href = None
-        if key == ("~S",):
-            label = '<span class="pn"><em>Singles</em></span>'
-        else:
-            href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
-            pi = SITE["people"].get(e["id"] or "") or {}
-            pu, psq = pi.get("usta") or "", (f'{pi["shiq"]:.2f}' if pi.get("shiq") is not None else "")
-            ink = rating_ink(pu, g)
-            meta = ((f'<span class="ru" style="color:{ink}">{_e(pu)}</span>' if ink else _e(pu)) if pu else "") + (
-                f'{" · " if pu else ""}{psq}' if psq else "")
-            label = (f'<span class="pn">' + (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"]))
-                     + (f' <span class="rt">{meta}</span>' if meta else "") + '</span>')
+    for key, e in _pa_sorted[:p_top]:
+        href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
+        pi = SITE["people"].get(e["id"] or "") or {}
+        pu, psq = pi.get("usta") or "", (f'{pi["shiq"]:.2f}' if pi.get("shiq") is not None else "")
+        ink = rating_ink(pu, g)
+        meta = ((f'<span class="ru" style="color:{ink}">{_e(pu)}</span>' if ink else _e(pu)) if pu else "") + (
+            f'{" · " if pu else ""}{psq}' if psq else "")
+        label = (f'<span class="pn">' + (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"]))
+                 + (f' <span class="rt">{meta}</span>' if meta else "") + '</span>')
         prow += _hr(f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span class="pd">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>', href)
     partners_card = f'<div class="card pc-list"><div class="ct">Partners</div><div class="pg">{prow}</div></div>' if prow else ""
     # ---- phone header (one summary card + one Teams/Partners card; desktop cards hidden on phone)
@@ -517,10 +522,6 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     # Collapsed teams: only this season's teams ("Fall teams"); no team this season, no Teams list and
     # Partners takes the card. Expanding either list shows everything and reflows the card to one column.
     # (Shirin, 2026-12-02)
-    TOPN = 3
-    cy, cur_season = _current_season()
-    n_cur = sum(1 for x in trows if str(ly) == cy and x["season"] == cur_season)
-    all_cur = n_cur > 0
     m_trows = ""
     for i, x in enumerate(trows):
         hid = "xt" if i >= n_cur else ""
@@ -536,24 +537,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     t_title = (f'<span class="hd"><span class="lc">{_e(cur_season.title())} teams</span><span class="le">Teams</span>'
                + f'{_tog("t", n_t, n_cur)}</span>')
     m_teams = f'<div class="mtg">{t_title}{m_trows}</div>' if all_cur else ""
-    # Partners: best partners of all time (most wins over losses together, so 8-1 beats 2-0; then most
-    # matches), at least 3,
-    # or as many as this season's teams (Shirin, 2026-12-02)
-    pa = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None})
-    for r in played:
-        if r.get("league") is None or not r.get("partners"):
-            continue
-        key = tuple(r.get("partner_ids") or [None]) if any(r.get("partner_ids") or []) else tuple(r["partners"])
-        e = pa[key]
-        e["w" if r["won"] else "l"] += 1
-        if r.get("sq"):
-            e["d"] += r["sq"][1] - r["sq"][0]
-        e["n"] = r["partners"][0]
-        e["id"] = (r.get("partner_ids") or [None])[0]
-    p_top = max(TOPN, n_cur)
     m_prow, n_p = "", 0
-    for key, e in sorted(pa.items(), key=lambda kv: (-(kv[1]["w"] - kv[1]["l"]), -(kv[1]["w"] + kv[1]["l"]),
-                                                     -round(kv[1]["d"], 2), kv[1]["n"])):
+    for key, e in _pa_sorted:
         n_p += 1
         href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
         pu = (SITE["people"].get(e["id"] or "") or {}).get("usta") or ""
