@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=0a2e788f54">
+<link rel="stylesheet" href="assets/site.css?v=09569f126c">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -13,8 +13,8 @@
 .dir-top .count { font-size: 14px; color: var(--muted); }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; position: relative; z-index: 30; }
 .dpill { position: relative; display: inline-flex; align-items: center; }
-.dpill select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: #3F4A40; cursor: pointer;
-  padding: 6px 30px 6px 12px; background: linear-gradient(180deg, #FFFFFF 0%, #EEF1E8 100%); box-shadow: 0 1px 2px rgba(50,45,30,.08), 0 4px 12px rgba(120,70,30,.06); }
+.dpill select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: var(--ink2); cursor: pointer;
+  padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }
 .dpill select.on { background: var(--pill-on); color: #FFFFFF; }
 .dpill svg { position: absolute; right: 12px; pointer-events: none; }
 .dpill select.on + svg path { stroke: #FFFFFF; }
@@ -55,6 +55,7 @@
 #tbl td.c-n span.nolink { color: var(--muted); }
 #tbl tbody tr td { transition: background .1s; }
 #tbl tbody tr:hover td { background: #F3EFE4; }
+#tb tr.rowlink { cursor: pointer; }  /* the whole row opens the player's page */
 /* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
 #tbl.fc-s tbody tr:hover td.c-s { border-radius: 8px 0 0 8px; }
 #tbl.fc-n tbody tr:hover td.c-n { border-radius: 8px 0 0 8px; }
@@ -153,9 +154,9 @@ table.h-e .c-e { display: none; }
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
 
 <div class="controls pinrow">
-  <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
-  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
-  <span class="dpill"><select id="fr" aria-label="Rating" data-tip="Filters on the current rating: 2027 when published, otherwise 2026"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg></span>
+  <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
+  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
+  <span class="dpill"><select id="fr" aria-label="Rating" data-tip="Filters on the current rating: 2027 when published, otherwise 2026"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
   <div class="colmenu" id="colmenu" hidden><label><input type="checkbox" data-c="s"><span>Sex</span></label><label><input type="checkbox" data-c="y0"><span>2022</span></label><label><input type="checkbox" data-c="d1"><span>Δ 2022–23</span></label><label><input type="checkbox" data-c="y1"><span>2023</span></label><label><input type="checkbox" data-c="d2"><span>Δ 2023–24</span></label><label><input type="checkbox" data-c="y2"><span>2024</span></label><label><input type="checkbox" data-c="d3"><span>Δ 2024–25</span></label><label><input type="checkbox" data-c="y3"><span>2025</span></label><label><input type="checkbox" data-c="d4"><span>Δ 2025–26</span></label><label><input type="checkbox" data-c="y4"><span>2026</span></label><label><input type="checkbox" data-c="d5"><span>Δ 2026–27</span></label><label><input type="checkbox" data-c="y5"><span>2027</span></label><label><input type="checkbox" data-c="q"><span>sh<span class="iq">I</span>Q</span></label><label><input type="checkbox" data-c="ws"><span>WTN Singles</span></label><label><input type="checkbox" data-c="wd"><span>WTN Doubles</span></label><label><input type="checkbox" data-c="b"><span>Bump arrows</span></label><label><input type="checkbox" data-c="e"><span>EoY Bump</span></label><div class="reset" id="colreset">Reset</div></div></span>
@@ -274,6 +275,20 @@ if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dp
   document.addEventListener('click', function(e) { if (!menu.hidden && !wrap.contains(e.target)) close(); });
   document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !menu.hidden) close(true); });
 });
+// Clicking anywhere on a row opens that player's page (Shirin, 2026-12-02). Cmd/Ctrl-click and
+// middle-click open a new tab; selecting text doesn't navigate; rows without a page do nothing.
+(function() {
+  var tb = document.getElementById('tb');
+  function go(e, tab) {
+    if (e.target.closest('a, button, input, select, label')) return;
+    if (window.getSelection && String(window.getSelection())) return;
+    var tr = e.target.closest('tr'), a = tr && tr.querySelector('td.c-n a');
+    if (!a) return;
+    if (tab) window.open(a.href, '_blank', 'noopener'); else location.href = a.href;
+  }
+  tb.addEventListener('click', function(e) { if (e.button === 0) go(e, e.metaKey || e.ctrlKey); });
+  tb.addEventListener('auxclick', function(e) { if (e.button === 1) go(e, true); });
+})();
 function val(r, k) {
   if (k === 'n') return r[0];
   if (k === 's') return r[1];
@@ -350,6 +365,7 @@ function render() {
     out.push(h);
   });
   document.getElementById('tb').innerHTML = out.join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) { x.closest('tr').classList.add('rowlink'); });
   // names cut by the cell's ellipsis get the full-name tooltip too
   Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n'), function(td) {
     var el = td.firstChild;

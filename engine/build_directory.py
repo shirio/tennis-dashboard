@@ -277,7 +277,7 @@ _DH = ('<svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="curre
 _BH = _DH.replace('</svg>', '<circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg>')
 
 
-_CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#66706A" stroke-width="1.5" fill="none"/></svg>'
+_CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg>'
 
 
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
@@ -350,8 +350,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .dir-top .count {{ font-size: 14px; color: var(--muted); }}
 .controls {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; position: relative; z-index: 30; }}
 .dpill {{ position: relative; display: inline-flex; align-items: center; }}
-.dpill select {{ appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: #3F4A40; cursor: pointer;
-  padding: 6px 30px 6px 12px; background: linear-gradient(180deg, #FFFFFF 0%, #EEF1E8 100%); box-shadow: 0 1px 2px rgba(50,45,30,.08), 0 4px 12px rgba(120,70,30,.06); }}
+.dpill select {{ appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: var(--ink2); cursor: pointer;
+  padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }}
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
 .dpill select.on + svg path {{ stroke: #FFFFFF; }}
@@ -392,6 +392,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl td.c-n span.nolink {{ color: var(--muted); }}
 #tbl tbody tr td {{ transition: background .1s; }}
 #tbl tbody tr:hover td {{ background: #F3EFE4; }}
+#tb tr.rowlink {{ cursor: pointer; }}  /* the whole row opens the player's page */
 /* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
 {ends_css}
 th .hl {{ position: relative; }}
@@ -559,6 +560,20 @@ if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dp
   document.addEventListener('click', function(e) {{ if (!menu.hidden && !wrap.contains(e.target)) close(); }});
   document.addEventListener('keydown', function(e) {{ if (e.key === 'Escape' && !menu.hidden) close(true); }});
 }});
+// Clicking anywhere on a row opens that player's page (Shirin, 2026-12-02). Cmd/Ctrl-click and
+// middle-click open a new tab; selecting text doesn't navigate; rows without a page do nothing.
+(function() {{
+  var tb = document.getElementById('tb');
+  function go(e, tab) {{
+    if (e.target.closest('a, button, input, select, label')) return;
+    if (window.getSelection && String(window.getSelection())) return;
+    var tr = e.target.closest('tr'), a = tr && tr.querySelector('td.c-n a');
+    if (!a) return;
+    if (tab) window.open(a.href, '_blank', 'noopener'); else location.href = a.href;
+  }}
+  tb.addEventListener('click', function(e) {{ if (e.button === 0) go(e, e.metaKey || e.ctrlKey); }});
+  tb.addEventListener('auxclick', function(e) {{ if (e.button === 1) go(e, true); }});
+}})();
 function val(r, k) {{
   if (k === 'n') return r[0];
   if (k === 's') return r[1];
@@ -635,6 +650,7 @@ function render() {{
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) {{ x.closest('tr').classList.add('rowlink'); }});
   // names cut by the cell's ellipsis get the full-name tooltip too
   Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n'), function(td) {{
     var el = td.firstChild;

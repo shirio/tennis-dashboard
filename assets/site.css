@@ -293,7 +293,7 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .stage .sg { row-gap: 6px; align-items: baseline; }
 
 /* ---------- player page */
-.phd { padding: 28px 24px 20px; background: linear-gradient(180deg, #B3C5AF 0%, #C9D6C4 45%, var(--page) 100%); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.phd { padding: 28px 24px 20px; background: linear-gradient(180deg, #FBF8F1 0%, var(--page) 100%);  /* sage only in the top bar (Shirin, 2026-12-02) */ display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
 .phd .who { display: flex; flex-direction: column; gap: 4px; }
 .phd h1.t { display: flex; align-items: center; gap: 8px; font-size: 30px; }
 .phd .sub { font-size: 14px; color: var(--muted); }
