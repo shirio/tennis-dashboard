@@ -513,18 +513,3 @@ table.pm.no-c-op tr.post.pl[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.p
 @media (hover: hover) { .menu a:hover, .menu button:hover, #pf .menu button:hover { background: #F3EFE4; color: var(--ink); } }
 .menu a:focus-visible, .menu button:focus-visible, #pf .menu button:focus-visible { background: #F3EFE4; outline: none; }
 .menu .on, #pf .menu button.on { background: #F1ECE0; }
-/* search placeholders: ghost grey at the sub-line size; typed text keeps its size and ink (Shirin, 2026-12-02) */
-.tm-search input::placeholder, .qwrap input::placeholder { color: #A7AFA3; font-size: 12px; opacity: 1; }
-.tm-search svg circle, .tm-search svg path, .qwrap svg circle, .qwrap svg path { stroke: #A7AFA3; }
-/* search matches: accent wash on the matched letters */
-mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; padding: 0 1px; margin: 0 -1px; }
-/* label that opens a tooltip: dotted underline, hover/focus on desktop, tap on phone */
-.tq { text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.tt { cursor: help; outline: none; border-radius: 3px; }
-.tt:focus-visible { outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }
-.tm-tt { position: fixed; z-index: 80; width: 260px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 13px; line-height: 1.45; color: var(--ink2); text-align: left;
-  white-space: normal; font-weight: 400; display: flex; flex-direction: column; gap: 6px; }
-.tm-tt b { font-weight: 600; color: var(--ink); font-size: 14px; }
-.tm-tt a { color: var(--accent); font-size: 13px; }
-.tm-tt.sm { width: auto; max-width: min(320px, calc(100vw - 32px)); padding: 4px 8px; border-radius: 8px; font-size: 12px; line-height: 1.35; color: var(--ink); white-space: nowrap; display: block; }
