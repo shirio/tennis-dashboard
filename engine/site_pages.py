@@ -69,8 +69,6 @@ def shell(page: str, title: str, states: list, body_extra: str = "", home: bool 
     # Home has its own big search, so no top bar search there (Shirin, 2026-12-02)
     hdr = header_html("", page if page in ("leagues", "faq") else "", search=not home, states=states)
     main = body_extra or '<div class="loading">Loading…</div>'
-    if home:
-        main += '</main><footer class="sec last xs mut">Older pages: <a class="go" href="dashboards.html">state dashboards and Sectionals scouting</a></footer><main hidden>'
     return (head_html(title) + f'\n<body data-page="{page}">{hdr}<main id="main">{main}</main>\n'
             f'<script>{states_js}</script>\n<script src="assets/site.js?v={asset_v("site.js")}"></script>\n</body></html>\n')
 
