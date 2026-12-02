@@ -552,8 +552,11 @@
       '<div class="col" style="gap:4px"><a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>' +
       '<h1 class="t">' + C.stage + '</h1>' +  // the pills and the link above already name the league (Shirin, 2026-12-02)
       '<div class="sub">' + D.year + ' · ' + esc(C.where) + ' · ' + esc(md(C.from)) + (C.to !== C.from ? '–' + esc(md(C.to)) : '') + '</div></div></section>' +
-      '<section class="sec row last"><div class="card col stcard" style="flex:0 1 auto"><span class="ct">Standings</span>' + standings(rows, { dot: true }) + '</div>' +
-      '<div class="card col" style="flex:0 1 620px;gap:12px"><span class="ct">Matches <span class="n">tap one for its lines</span></span>' + schedule(D, C.mids, { champ: C, local: local, rounds: hasRounds }) + '</div></section>';
+      // same layout as the league page: Standings / Matches tabs at the top, one card, no title repeating the tab (Shirin, 2026-12-02)
+      pageTabs([['st', 'Standings'], ['sc', 'Matches']]) +
+      '<section class="sec row last"><div class="card col" style="flex:0 1 auto;gap:14px"><div data-panel="st">' + standings(rows, { dot: true }) + '</div>' +
+      '<div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, C.mids, { champ: C, local: local, rounds: hasRounds }) + '</div></div></section>';
+    wireTabs('st');
   }
 
   // =====================================================================

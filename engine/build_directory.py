@@ -657,6 +657,12 @@ function spLetter(r, i) {{
   if (r[4][i] == null || !t) return null;
   return t;  // one A for every appeal (Shirin, 2026-12-02)
 }}
+// A↑ / A↓ pick appeals by direction; plain A is any appeal (Shirin, 2026-12-02)
+function spMatch(r, i, x) {{
+  var l = spLetter(r, i);
+  if (x.length === 2 && x[0] === 'A') {{ var ap = r[9] && r[9][i]; return l === 'A' && !!ap && ap[0] === x[1]; }}
+  return l === x;
+}}
 function spBump(r, i) {{
   if (!i || r[4][i] == null || r[4][i - 1] == null) return null;
   var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
@@ -675,7 +681,7 @@ function spVis() {{
 }}
 function spOf(r, v) {{
   var x = v.slice(2);
-  return v[0] === 'L' ? spYs.some(function(i) {{ return spLetter(r, i) === x; }})
+  return v[0] === 'L' ? spYs.some(function(i) {{ return spMatch(r, i, x); }})
                       : spDs.some(function(i) {{ return spBump(r, i) === x; }});
 }}
 (function() {{
@@ -683,7 +689,7 @@ function spOf(r, v) {{
   ROWS.forEach(function(r) {{ YEARS.forEach(function(y, i) {{ var l = spLetter(r, i), b = spBump(r, i); if (l) have['L:' + l] = 1; if (b != null) have['B:' + b] = 1; }}); }});
   // NTRP letters in a fixed order, all listed even when none have one this year (D is given during
   // the season, so a year-end list rarely has one); E and any others only when they appear
-  var lord = ['D', 'M', 'A', 'C', 'S', 'T'];
+  var lord = ['D', 'M', 'A', 'A\u2191', 'A\u2193', 'C', 'S', 'T'];
   var extra = Object.keys(have).filter(function(k) {{ return k[0] === 'L' && lord.indexOf(k.slice(2)) < 0; }}).map(function(k) {{ return k.slice(2); }}).sort();
   // Bump marks as the table's own symbols; words only for screen readers. A native picker can't
   // draw the carets, so its text uses the nearest characters
@@ -849,7 +855,7 @@ function apply() {{
   shown = PAGE; render();
 }}
 function render() {{
-  var out = [];
+  var out = [], spv = (document.getElementById('fsp') || {{}}).value || '', spL = spv[0] === 'L' ? spv.slice(2) : '';
   view.slice(0, shown).forEach(function(r) {{
     var full = esc(r[0]), sn = esc(shortName(r));
     // full name in our tooltip only when it's shortened (Shirin, 2026-12-02)
@@ -869,7 +875,10 @@ function render() {{
         // only the latest rating is colored by its change, and only when its Δ column is showing
         var dd = i ? delta(r, i) : 0;
         var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
-        h += '<td class="c-y' + i + ' num">' + ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]) + '</td>';
+        // an NTRP letter picked in Special marks every rating with that letter, like the player page's search hits (Shirin, 2026-12-02)
+        var cell = ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]);
+        if (spL && spMatch(r, i, spL)) cell = '<mark class="hit">' + cell + '</mark>';
+        h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       }} else if (k === 'q') {{
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
       }} else if (k === 'ws') {{ h += wtnCell(r, 0, 'ws', 'singles');
