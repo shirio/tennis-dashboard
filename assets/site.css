@@ -784,7 +784,7 @@ table.pm td.c-date .dlv { display: none; }
 .pin-clone th { position: static !important; transform: none !important; background: none !important; }
 .pin-clone th::before, .pin-clone th::after { display: none !important; }
 .pin-clone::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; pointer-events: none;
-  background: linear-gradient(#FEFCF7, rgba(254, 252, 247, 0)); }
+  background: linear-gradient(rgba(20,33,61,.09), rgba(20,33,61,0)); box-shadow: inset 0 1px 0 rgba(0,0,0,.04); }  /* the same soft line as stuck titles elsewhere (Shirin, 2026-12-02) */
 
 /* At rest the titles sit on the card itself: no band, no fade. The background and soft edge appear only
    once stuck with rows passing under; stuck is set on every scroll, so it never lags (Shirin, 2026-12-02) */
@@ -826,3 +826,7 @@ table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
   .mt-wrap { width: auto; }
   .mt-when { font-size: 12px; }
 }
+/* the copied titles stay static cells (Safari skips the background of a positioned cell); a section label
+   sits in the flow, centered over its cells without widening them */
+table.pin-copy thead tr.gh th { padding-bottom: 12px !important; vertical-align: bottom; }
+table.pin-copy thead tr.gh th .gl { position: static !important; transform: none !important; display: flex; justify-content: center; width: 0; margin: 0 auto; }
