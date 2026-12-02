@@ -1083,6 +1083,17 @@
   function boot() {
     try { if (Q.get('st')) localStorage.setItem('tmState', ST); } catch (e) {}
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
+    (function () {  // phone: the Players filter box sits beside the title, as on a player's Matches (Shirin, 2026-12-02)
+      var top = document.querySelector('.dir-top'), ctl = document.querySelector('.controls'), q = ctl && ctl.querySelector('.qwrap');
+      if (!top || !q || !window.matchMedia) return;
+      var mq = window.matchMedia('(max-width: 760px)'), inp = q.querySelector('input');
+      function place() {
+        if (mq.matches) { if (q.parentNode !== top) top.appendChild(q); }
+        else if (q.parentNode !== ctl) ctl.insertBefore(q, ctl.querySelector('.colwrap'));
+        if (inp) inp.placeholder = mq.matches ? 'Filter' : 'Filter players';
+      }
+      place(); if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place);
+    })();
     (function () {  // phone: magnifier opens the top bar search over the logo row (Shirin, 2026-12-02)
       var hdr = document.querySelector('.tm-hdr'), btn = hdr && hdr.querySelector('.tm-sbtn'), box = hdr && hdr.querySelector('.tm-search');
       if (!btn || !box) return;

@@ -884,3 +884,11 @@ table.pm th.c-date { color: var(--muted); }
    sits in the flow, centered over its cells without widening them */
 table.pin-copy thead tr.gh th { padding-bottom: 12px !important; vertical-align: bottom; }
 table.pin-copy thead tr.gh th .gl { position: static !important; transform: none !important; display: flex; justify-content: center; width: 0; margin: 0 auto; }
+/* phones, Players: the filter box beside the title, Columns at the end of the Gender / Rating row (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  body .dir-top { flex-wrap: nowrap; align-items: center; }
+  .dir-top .count { white-space: nowrap; }
+  body .dir-top .qwrap { flex: 1 1 auto; min-width: 0; margin-left: 4px; order: 0; }
+  .dir-top .qwrap input { font-size: 16px; }
+  .controls .colwrap { margin-left: auto !important; }
+}
