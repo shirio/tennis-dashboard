@@ -469,8 +469,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     cy, cur_season = _current_season()
     n_cur = sum(1 for x in trows if str(ly) == cy and x["season"] == cur_season)
     all_cur = n_cur > 0
-    # Partners: best partners of all time (most wins over losses together, so 8-1 beats 2-0; then most
-    # matches), at least 3,
+    # Partners: partners of all time, most matches together first, then most wins, then name; at least 3,
     # or as many as this season's teams (Shirin, 2026-12-02)
     pa = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None})
     for r in played:
@@ -484,8 +483,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         e["n"] = r["partners"][0]
         e["id"] = (r.get("partner_ids") or [None])[0]
     p_top = max(TOPN, n_cur)
-    _pa_sorted = sorted(pa.items(), key=lambda kv: (-(kv[1]["w"] - kv[1]["l"]), -(kv[1]["w"] + kv[1]["l"]),
-                                                   -round(kv[1]["d"], 2), kv[1]["n"]))
+    _pa_sorted = sorted(pa.items(), key=lambda kv: (-(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], kv[1]["n"]))
     # desktop cards follow the same rules: this season's teams only, best partners of all time (Shirin, 2026-12-02)
     team_rows = "".join(_trow(x, x["l"]) for x in trows[:n_cur])
     teams_card = (f'<div class="card pc-list"><div class="ct">{_e(cur_season.title())} teams</div><div class="tg">{team_rows}</div></div>') if team_rows else ""
