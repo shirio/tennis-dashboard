@@ -356,7 +356,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
 .dpill select.on + svg path {{ stroke: #FFFFFF; }}
-.dpill select:hover {{ filter: brightness(1.05); }}  /* same pill tokens as Home and player pages (Shirin, 2026-12-02) */
+.dpill select:hover {{ filter: brightness(1.04); }}
 .qwrap {{ position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }}
 .qwrap input {{ border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }}
 .qwrap input::-webkit-search-cancel-button {{ -webkit-appearance: none; display: none; }}
