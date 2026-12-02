@@ -56,6 +56,7 @@
   var XBG = ['linear-gradient(90deg,#E9C9D7,#C9D7EA)', 'linear-gradient(90deg,#D27FA6,#7FA3D4)', 'linear-gradient(90deg,#B84A82,#3F73BA)', 'linear-gradient(90deg,#922C67,#255796)', 'linear-gradient(90deg,#6E1D50,#1A3F73)', 'linear-gradient(90deg,#4A1236,#10284F)'];
   function lvStyle(level, div) {
     var x = parseFloat(level), i;
+    if (isNaN(x)) return 'background:#ECE8DC;color:#3F4A40';  // unknown level ("?"): a plain chip, never a crash
     if (div === 'X' || x > 5) {
       i = Math.round((Math.min(9, Math.max(5, x)) - 5) * 5 / 4);
       if (div === 'X') return 'background:' + XBG[i] + ';color:' + (i < 2 ? '#3E2D58' : '#FFF');
@@ -253,7 +254,7 @@
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
         return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>' +
-          '<span class="sc" style="color:#3F4A40">' + esc(sc || '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>';
+          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join(' ') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>';
       }).join('');
       out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' +
         '<span class="d">' + esc(m.rd || '') + '</span>' +
@@ -265,9 +266,10 @@
   }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
-    var r = e.target.closest && e.target.closest('.mx-row');
-    if (!r || e.target.closest('a')) return;
-    var mx = r.parentNode, ln = mx.querySelector('.mx-lines');
+    // anywhere on the match's top row toggles its lines, gaps included (Shirin, 2026-12-02)
+    var mx = e.target.closest && e.target.closest('.mx');
+    if (!mx || e.target.closest('a') || e.target.closest('.mx-lines')) return;
+    var ln = mx.querySelector('.mx-lines');
     if (!ln) return;
     ln.hidden = !ln.hidden; mx.classList.toggle('open', !ln.hidden);
   });

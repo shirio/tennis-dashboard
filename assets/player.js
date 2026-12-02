@@ -240,9 +240,12 @@
   var card = document.querySelector('.mtp');
   if (!card) return;
   function fit() {
-    card.classList.remove('short', 'nort');
+    card.classList.remove('short', 'nort', 'stack');
     if (!card.offsetParent) return;
     var over = function () { return card.scrollWidth > card.clientWidth + 1; };
+    if (over()) card.classList.add('short');
+    // still too wide side by side (long team names): Teams on top, Partners below, full names again
+    if (over()) { card.classList.remove('short'); card.classList.add('stack'); }
     if (over()) card.classList.add('short');
     if (over()) card.classList.add('nort');
   }

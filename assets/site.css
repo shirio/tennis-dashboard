@@ -465,9 +465,9 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   /* Teams | Partners: natural widths, 1px divider centered in the spare space (v231/v233) */
   .mtp { padding: 10px; display: grid; grid-template-columns: max-content 1px max-content; justify-content: space-between; column-gap: 6px; row-gap: 8px;
     font-size: 13px; line-height: 1.3; white-space: nowrap; }
-  .mtp.one, .mtp.allt, .mtp.allp { grid-template-columns: minmax(0, 1fr); }
+  .mtp.one, .mtp.allt, .mtp.allp, .mtp.stack { grid-template-columns: minmax(0, 1fr); }
   .mdiv { background: #ECE7DB; width: 1px; }
-  .mtp.allt .mdiv, .mtp.allp .mdiv { width: auto; height: 1px; }
+  .mtp.allt .mdiv, .mtp.allp .mdiv, .mtp.stack .mdiv { width: auto; height: 1px; }
   .mtp .hd { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
   .mtg { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 6px; row-gap: 4px; align-content: start; align-items: baseline; }
   .mtg .tl { text-align: right; color: #8E978B; }
@@ -629,3 +629,34 @@ table.pm .pn .rp { white-space: nowrap; }
 
 /* scores never break inside a set (7-6 stayed as 7- / 6 on narrow phones) */
 table.pm td.c-sc .set { white-space: nowrap; }
+/* Fixed-width number font (TMNum, tabular) only for math numbers: ratings, deltas, records, scores.
+   Dates and labels (line chips, levels, team and league names, ranks, counts, pills) use the regular
+   font (Shirin, 2026-12-02). */
+td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
+.ln, .lv, .lvt, .tg, .cnt, .pl, .pill, .ct .n, .tcard .s, .hd,
+.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy {
+  font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal;
+}
+/* Phones: match and playoff lines fit the screen. Each side is only as wide as its names, the lines sit
+   centered in the card, long names wrap at spaces, and playoff line scores stack one set per line
+   (Shirin, 2026-12-02). */
+@media (max-width: 760px) {
+  .mt-lines { width: auto; grid-template-columns: auto max-content auto; justify-content: center; padding: 10px 6px; column-gap: 6px; }
+  .mt-side { padding: 8px; gap: 0; }
+  .mt-side .p a { font-size: 14px; }
+  .mt-lines .p .nw, .mt-lines .p a { white-space: normal; }
+  .lg-lines { grid-template-columns: max-content minmax(0, 1fr) min-content minmax(0, 1fr); column-gap: 6px; }
+  .lg-lines .side { min-width: 0; white-space: normal; }
+  .lg-lines .side a { white-space: nowrap; }
+  .lg-lines .sc { white-space: normal; width: min-content; text-align: center; line-height: 1.25; }
+  .lg-lines .st { white-space: nowrap; display: inline-block; }
+  .mx .side { white-space: normal; min-width: 0; }
+  .mx { margin: 0 -4px; }
+}
+/* phone summary card: USTA takes only what its rating needs; the record and shIQ sections share the rest
+   (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .mcols { gap: 6px; }
+  .mc { flex: 1 1 auto; }
+  .mc:first-child { flex: 0 0 auto; padding: 0 4px; }
+}
