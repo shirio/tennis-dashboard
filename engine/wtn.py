@@ -62,6 +62,25 @@ def load_snapshot(path: Optional[Path] = None) -> dict[str, dict]:
     return out
 
 
+def load_state_pulls(fmt: str = "doubles") -> dict[str, float]:
+    """TennisLink player id (par1) -> WTN for one format, from the per-state
+    pulls data/wtn/<YYYY-MM>/<state>.json (newest month wins per state).
+    Only confidently matched players (status ok) with a usable WTN."""
+    newest: dict[str, Path] = {}
+    for f in sorted((ROOT / "data" / "wtn").glob("*/*.json")):
+        newest[f.stem] = f          # later months sort later
+    out: dict[str, float] = {}
+    for f in newest.values():
+        for p in json.loads(f.read_text()).get("players", []):
+            c = p.get("candidates") or []
+            if p.get("status") != "ok" or not c or not p.get("id"):
+                continue
+            w = c[0].get(f"wtn_{fmt}")
+            if usable(w):
+                out[p["id"]] = w["tennisNumber"]
+    return out
+
+
 def usable(w: Optional[dict]) -> bool:
     return bool(w and w.get("tennisNumber") is not None
                 and w.get("source") == "MATCHUPS"
