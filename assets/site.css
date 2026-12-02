@@ -463,3 +463,6 @@ table.pinhead.stuck thead tr:last-child th::after { content: ""; position: absol
   background: linear-gradient(rgba(50,45,30,.10), rgba(50,45,30,0)); }
 table.pm.pinhead th { padding-top: 6px; padding-bottom: 16px; vertical-align: bottom; }
 
+/* no browser focus ring on click; keyboard focus keeps a ring in the site's accent (Shirin, 2026-12-01) */
+.pill:focus, .gpill:focus, select:focus, button:focus { outline: none; }
+.pill:focus-visible, .gpill:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }

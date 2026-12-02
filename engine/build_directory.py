@@ -384,6 +384,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
 .dpill select.on + svg path {{ stroke: #FFFFFF; }}
 .dpill select:hover {{ filter: brightness(1.04); }}
+.dpill select:focus {{ outline: none; }}
+.dpill select:focus-visible {{ outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }}  /* keyboard only, no browser ring on click */
 .qwrap {{ position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }}
 .qwrap input {{ border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }}
 .qwrap input::-webkit-search-cancel-button {{ -webkit-appearance: none; display: none; }}
@@ -472,7 +474,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 {note}
 <div class="controls pinrow">
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
-  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="" hidden>Gender</option><option value="A">All</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
+  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
@@ -541,9 +543,8 @@ function uniq(f) {{ var s = {{}}; ROWS.forEach(function(r) {{ var v = f(r); if (
 // no level (stored as 0) is not a choice; those players show under All
 fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), function(v) {{ return v; }});
 // The empty choice reads "All" in the open list, and the pill's name when closed
-// Gender lists All / Men / Women itself; its pill keeps the width of its widest label ("Gender")
-(function() {{ var g = document.getElementById('fgs'); g.style.minWidth = g.getBoundingClientRect().width + 'px'; }})();
-['fr'].forEach(function(id) {{
+// Gender works exactly like Rating: unfilled "Gender" until a choice is made, "All" resets it (Shirin, 2026-12-01)
+['fgs', 'fr'].forEach(function(id) {{
   var el = document.getElementById(id), o = el.options[0], name = o.textContent;
   // hold the pill's width while the label reads All, so the row doesn't shift
   function open() {{ if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }}
@@ -874,7 +875,7 @@ function saveView() {{
   try {{ v = JSON.parse(sessionStorage.getItem(VKEY)); }} catch (e) {{}}
   var th0 = v && document.querySelector('th[data-k="' + v.k + '"]');
   if (th0) {{
-    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex || '';
+    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
     document.getElementById('fgs').value = sex; pillOn();
