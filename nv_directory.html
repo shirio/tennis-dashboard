@@ -54,11 +54,11 @@
 #tbl td.c-p1a, #tbl td.c-y4, #tbl td.c-d4, #tbl td.c-y3, #tbl td.c-d3, #tbl td.c-y2, #tbl td.c-d2, #tbl td.c-y1, #tbl td.c-d1, #tbl td.c-y0, #tbl td.c-p1b, #tbl td.c-p2a, #tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd, #tbl td.c-p2b, #tbl td.c-p3a, #tbl td.c-b, #tbl td.c-e, #tbl td.c-p3b { background: var(--band); }
 #tbl thead tr.ch th.c-p1a, #tbl thead tr.ch th.c-y4, #tbl thead tr.ch th.c-d4, #tbl thead tr.ch th.c-y3, #tbl thead tr.ch th.c-d3, #tbl thead tr.ch th.c-y2, #tbl thead tr.ch th.c-d2, #tbl thead tr.ch th.c-y1, #tbl thead tr.ch th.c-d1, #tbl thead tr.ch th.c-y0, #tbl thead tr.ch th.c-p1b, #tbl thead tr.ch th.c-p2a, #tbl thead tr.ch th.c-q, #tbl thead tr.ch th.c-ws, #tbl thead tr.ch th.c-wd, #tbl thead tr.ch th.c-p2b, #tbl thead tr.ch th.c-p3a, #tbl thead tr.ch th.c-b, #tbl thead tr.ch th.c-e, #tbl thead tr.ch th.c-p3b { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }
 #tbl.stuck thead tr.ch th.c-p1a, #tbl.stuck thead tr.ch th.c-y4, #tbl.stuck thead tr.ch th.c-d4, #tbl.stuck thead tr.ch th.c-y3, #tbl.stuck thead tr.ch th.c-d3, #tbl.stuck thead tr.ch th.c-y2, #tbl.stuck thead tr.ch th.c-d2, #tbl.stuck thead tr.ch th.c-y1, #tbl.stuck thead tr.ch th.c-d1, #tbl.stuck thead tr.ch th.c-y0, #tbl.stuck thead tr.ch th.c-p1b, #tbl.stuck thead tr.ch th.c-p2a, #tbl.stuck thead tr.ch th.c-q, #tbl.stuck thead tr.ch th.c-ws, #tbl.stuck thead tr.ch th.c-wd, #tbl.stuck thead tr.ch th.c-p2b, #tbl.stuck thead tr.ch th.c-p3a, #tbl.stuck thead tr.ch th.c-b, #tbl.stuck thead tr.ch th.c-e, #tbl.stuck thead tr.ch th.c-p3b, #tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
-#tbl thead tr.gh th { font-size: 12px; color: #9A9F95; text-align: center; padding: 4px 0 0; height: 18px; cursor: default; vertical-align: bottom; }
+#tbl thead tr.gh th { font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 32px; cursor: default; vertical-align: bottom; }  /* label sits in the band's top, 12px above the titles */
 /* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
 #tbl thead tr.gh th.lb { z-index: 4; background: linear-gradient(var(--band), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; }
 #tbl.stuck thead tr.gh th { box-shadow: none; }
-#tbl thead tr.gh th .gl { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); white-space: nowrap; }
+#tbl thead tr.gh th .gl { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }
 #tbl thead tr.ch th { top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }
 #tbl.pin-js thead tr th { top: auto; }
 .colmenu .mh { font-size: 12px; color: #9A9F95; padding: 6px 8px 2px; }

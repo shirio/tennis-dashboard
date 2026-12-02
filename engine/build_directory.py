@@ -426,11 +426,11 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tb tr:last-child td.pa {{ border-bottom-left-radius: 10px; }}
 #tb tr:last-child td.pb {{ border-bottom-right-radius: 10px; }}
 {band_css}
-#tbl thead tr.gh th {{ font-size: 12px; color: #9A9F95; text-align: center; padding: 4px 0 0; height: 18px; cursor: default; vertical-align: bottom; }}
+#tbl thead tr.gh th {{ font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 32px; cursor: default; vertical-align: bottom; }}  /* label sits in the band's top, 12px above the titles */
 /* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
 #tbl thead tr.gh th.lb {{ z-index: 4; background: linear-gradient(var(--band), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; }}
 #tbl.stuck thead tr.gh th {{ box-shadow: none; }}
-#tbl thead tr.gh th .gl {{ position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); white-space: nowrap; }}
+#tbl thead tr.gh th .gl {{ position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }}
 #tbl thead tr.ch th {{ top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }}
 #tbl.pin-js thead tr th {{ top: auto; }}
 .colmenu .mh {{ font-size: 12px; color: #9A9F95; padding: 6px 8px 2px; }}
