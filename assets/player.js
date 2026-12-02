@@ -270,3 +270,21 @@ document.addEventListener('click', function (e) {
   if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
 });
 
+
+// phone rating history: show the longest year graph that fits beside the name (Shirin, 2026-12-02)
+(function () {
+  var box = document.querySelector('.mhist'); if (!box) return;
+  var vs = [].slice.call(box.querySelectorAll('.mhv')); if (vs.length < 2) return;
+  function fit() {
+    if (getComputedStyle(box).display === 'none') return;
+    var hd = box.parentNode, who = hd.querySelector('.who'), h1 = who && who.querySelector('h1');
+    var need = 0;
+    if (who) [].forEach.call(who.children, function (c) { var r = document.createRange(); r.selectNodeContents(c); need = Math.max(need, Math.min(r.getBoundingClientRect().width, hd.clientWidth * 0.55)); });
+    var cs = getComputedStyle(hd), avail = hd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - need - 14;
+    var pick = 0;
+    vs.forEach(function (v, i) { var s = v.querySelector('svg'); if (s && +s.getAttribute('width') <= avail) pick = i; });
+    vs.forEach(function (v, i) { v.hidden = i !== pick; });
+  }
+  fit(); window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();

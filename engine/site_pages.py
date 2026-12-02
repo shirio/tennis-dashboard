@@ -34,15 +34,20 @@ def asset_v(name: str) -> str:
 def header_html(root: str = "", active: str = "", search: bool = True, states: list | None = None,
                 section: str = "Intermountain", state_name: str = "Nevada") -> str:
     nav = "".join(f'<a href="{root}{href}"{" class=\"on\"" if key == active else ""}>{lab}</a>' for lab, href, key in NAV)
+    # Section and State live in the top right of the top bar on every page (Shirin, 2026-12-02)
+    states = states or [("NV", "Nevada")]
+    items = "".join(f'<a href="{root}index.html?st={c.lower()}"><span>{n}</span></a>' for c, n in states)
+    gold = (f'<span class="tm-gold"><span class="gpill">{section} {CHEV}</span>'
+            f'<span class="gpill" data-menu="1" data-statename="1">{state_name} {CHEV}<span class="menu" hidden style="right:0;left:auto">{items}</span></span></span>')
     right = ""
-    if states is not None:
-        items = "".join(f'<a href="{root}index.html?st={c.lower()}"><span>{n}</span></a>' for c, n in states)
-        right = (f'<span class="tm-gold"><span class="gpill">{section} {CHEV}</span>'
-                 f'<span class="gpill" data-menu="1" data-statename="1">{state_name} {CHEV}<span class="menu" hidden style="right:0;left:auto">{items}</span></span></span>')
-    elif search:
+    if search:
         right = (f'<div class="tm-search">{SEARCH_ICON}<input aria-label="Search" placeholder="Search players, teams" autocomplete="off">'
+                 f'<button type="button" class="tm-sx" aria-label="Close search">×</button>'
                  f'<div class="tm-sugg" hidden></div></div>')
-    return (f'<header class="tm-hdr"><a class="tm-logo" href="{root}index.html">{BALL} Tennis Menace</a>'
+    right += gold
+    if search:  # phones: a magnifier at the end of the logo row opens the search over it (Shirin, 2026-12-02)
+        right += f'<button type="button" class="tm-sbtn" aria-label="Search">{SEARCH_ICON}</button>'
+    return (f'<header class="tm-hdr"><a class="tm-logo" href="{root}index.html">{BALL} <span class="tm-wm">Tennis Menace</span></a>'
             f'<nav class="tm-nav">{nav}</nav>{right}</header>')
 
 
@@ -61,7 +66,8 @@ def head_html(title: str, root: str = "", extra: str = "") -> str:
 
 def shell(page: str, title: str, states: list, body_extra: str = "", home: bool = False) -> str:
     states_js = "window.TM_STATES=" + __import__("json").dumps([[c, n] for c, n in states]) + ";"
-    hdr = header_html("", page if page in ("leagues", "faq") else "", states=states if home else None)
+    # Home has its own big search, so no top bar search there (Shirin, 2026-12-02)
+    hdr = header_html("", page if page in ("leagues", "faq") else "", search=not home, states=states)
     main = body_extra or '<div class="loading">Loading…</div>'
     if home:
         main += '</main><footer class="sec last xs mut">Older pages: <a class="go" href="dashboards.html">state dashboards and Sectionals scouting</a></footer><main hidden>'

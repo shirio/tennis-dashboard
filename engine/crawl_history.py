@@ -105,6 +105,32 @@ def league_sub(m: dict, crawl: dict) -> str:
 CAP_SEP = "\u2009·\u2009"
 
 
+_CAPS: dict = {}
+
+
+def cap_initial(last: str) -> str:
+    """'Edge' -> 'J. Edge' when the crawls name exactly one captain with that last name
+    (Shirin, 2026-12-02: first initial when we know it, last name alone otherwise)."""
+    if not last or " " in last.strip():
+        return last
+    if not _CAPS:
+        from engine.crawl_events import load_crawl
+        idx: dict = {}
+        for y in (2024, 2025, 2026):
+            try:
+                c = load_crawl(y) or {}
+            except Exception:
+                continue
+            for t in (c.get("teams") or {}).values():
+                for full in (t.get("captain"), t.get("co_captain")):
+                    w = (full or "").split()
+                    if len(w) >= 2:
+                        idx.setdefault(w[-1].lower(), set()).add(w[0][0].upper())
+        _CAPS.update(idx or {"": set()})
+    ini = _CAPS.get(last.lower()) or set()
+    return f"{next(iter(ini))}. {last}" if len(ini) == 1 else last
+
+
 def champ_team_label(name: str) -> str:
     """'Nevada/Cunningham/18&Over3.0W' -> 'Nevada · Cunningham'; 'NV/EDGE/...' -> 'NV · Edge'.
     Thin spaces around the dot; the site sets the captain in italics (Shirin, 2026-12-02: no parens)."""
@@ -112,7 +138,7 @@ def champ_team_label(name: str) -> str:
     if len(parts) >= 3:
         def fix(s):  # keep TennisLink's own casing (NorCal, MOValley) unless it's all caps
             return s.title() if s.isupper() and len(s) > 3 else s
-        return f"{fix(parts[0])}{CAP_SEP}{fix(parts[1])}"
+        return f"{fix(parts[0])}{CAP_SEP}{cap_initial(fix(parts[1]))}"
     return name
 
 

@@ -356,7 +356,14 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     hist_svg = _history_svg(info, bump, lvl, letter, g)
     _cy = info.get("cur_year")
     _yrs = [t for t in (info.get("years") or []) if t[1] is not None and (not _cy or t[0] <= _cy)]
-    m_hist = _history_svg(dict(info, years=[t for t in _yrs if t[0] >= _yrs[-1][0] - (1 if bval else 2)]), bump, lvl, letter, g) if _yrs else hist_svg
+    # phone: as many years as fit beside the name (Shirin, 2026-12-02). One graph per length,
+    # shortest first; player.js shows the longest that fits.
+    if _yrs:
+        _base = min(len(_yrs), 2 if bval else 3)
+        _vars = [_history_svg(dict(info, years=_yrs[-k:]), bump, lvl, letter, g) for k in range(_base, len(_yrs) + 1)]
+        m_hist = "".join(f'<span class="mhv"{"" if i == 0 else " hidden"}>{v}</span>' for i, v in enumerate(_vars) if v)
+    else:
+        m_hist = hist_svg
     usta_card = (f'<div class="card pc pc-usta">'
                  f'<div class="pc-2"><div><div class="l">USTA</div><div class="v">{_e(usta)}</div><div class="s">{_e(rdate) or "&nbsp;"}</div></div>'
                  + (f'<div><div class="l">EoY Bump</div><div class="v">{bval}</div><div class="s">{_e(bconf)}</div></div>' if bval else "")
@@ -378,8 +385,14 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     d_tot, d_by = split("d")
     lvls = sorted(set(s_by) | set(d_by), key=lambda x: (len(x), x))
     rec_rows = ""
+    has_s, has_d = bool(s_tot[0] or s_tot[1]), bool(d_tot[0] or d_tot[1])
+    only_one = has_s != has_d
     for lab, t, by in (("Singles", s_tot, s_by), ("Doubles", d_tot, d_by)):
         if not (t[0] or t[1]):
+            if only_one:  # say what's missing instead of repeating the record (Shirin, 2026-12-02)
+                rec_rows += f'<span class="l2">{lab}</span><span class="rv b mut">∅</span>' + "<span></span>" * (2 * len(lvls) if len(lvls) > 1 else 0)
+            continue
+        if only_one and len(lvls) <= 1:
             continue
         cells = "".join(f'<span class="rl">{_e(lv)}</span><span class="rv">{_wl(by[lv]) if lv in by else ""}</span>' for lv in lvls) if len(lvls) > 1 else ""
         row = f'<span class="l2">{lab}</span><span class="rv b">{_wl(t)}</span>{cells}'
@@ -475,7 +488,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     if w:
         _ws = [(lab, w[f]["ntrp"]) for f, lab in (("singles", "S"), ("doubles", "D")) if w.get(f) and w[f].get("ntrp") is not None]
         wtn_sd = ("WTN " + " · ".join(f"{lab} {float(v):.2f}" for lab, v in _ws)) if _ws else ""
-    sd = " · ".join(x for x in ((f'S {_wl(s_tot)}' if (s_tot[0] or s_tot[1]) else ""), (f'D {_wl(d_tot)}' if (d_tot[0] or d_tot[1]) else "")) if x)
+        if len(_ws) == 1:  # one WTN: spell it out, there's room (Shirin, 2026-12-02)
+            wtn_sd = f'WTN {"singles" if _ws[0][0] == "S" else "doubles"} {float(_ws[0][1]):.2f}'
+    sd = ("Singles ∅" if has_d else "Doubles ∅") if only_one else " · ".join(x for x in ((f'S {_wl(s_tot)}' if (s_tot[0] or s_tot[1]) else ""), (f'D {_wl(d_tot)}' if (d_tot[0] or d_tot[1]) else "")) if x)
     m_cols = (f'<div class="mc"><span class="l">USTA</span><span class="v">{_e(usta)}</span>'
               f'<span class="s">{(bval + " " + _e(bconf)) if bval else "&nbsp;"}</span></div>')
     if cur:
