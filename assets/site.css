@@ -877,6 +877,7 @@ table.pm th.c-date { color: var(--muted); }
    right, captains under each, games under the score (Shirin, 2026-12-02). JS sets the left column width. */
 .mt-title.mt-c { grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); justify-content: stretch; margin-bottom: 16px; }
 .mt-title.mt-c > span:first-child, .mt-title.mt-c > span.ms-l { text-align: right; justify-self: end; }
+.mt-title.mt-c > span.ms-l { text-align: left; max-width: 100%; }
 .mt-title.mt-c > span.sm { grid-row: 3; grid-column: 2; justify-self: center; white-space: nowrap; font-size: 13px !important; }
 @media (max-width: 760px) {
   .mt-title.mt-c { grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); }
