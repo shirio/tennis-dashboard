@@ -685,3 +685,12 @@ table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
   table.pm td.c-pt .pn { white-space: nowrap; }
   table.pm td.c-op { width: 99%; }
 }
+/* Phone Matches table: partner only as wide as its widest "name rating change", opponents get the rest so each fits on one line at 390 (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .card.mcard:has(table.pm) { padding-left: 4px; padding-right: 4px; --cardpad: 4px; }
+  table.pm th, table.pm td { padding-left: 2px; padding-right: 2px; }
+  table.pm th.c-date, table.pm td.c-date { padding-left: 0; padding-right: 2px; }
+  table.pm th.c-op, table.pm td.c-op { padding-right: 0; }
+  table.pm .pn a, table.pm .pn .mel { font-size: 12px; }
+  table.pm .pn .pd { margin-left: 2px; }
+}
