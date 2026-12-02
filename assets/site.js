@@ -209,13 +209,14 @@
   // rows: [{place, label (html), tag (html), st:[6], me}]
   function standings(rows, opts) {
     opts = opts || {};
-    var hasTag = rows.some(function (r) { return r.tag; });
-    var cols = 'max-content ' + (opts.wrap ? 'minmax(0, 1fr)' : 'max-content') + (hasTag ? ' max-content' : '') + ' repeat(6, max-content)';
+    // the playoff tag sits right after the team name, not in a column of its own (Shirin, 2026-12-02)
+    var hasTag = false;
+    var cols = 'max-content ' + (opts.wrap ? 'minmax(0, 1fr)' : 'minmax(0, max-content)') + (hasTag ? ' max-content' : '') + ' repeat(6, max-content)';
     var E = '<span></span><span></span>' + (hasTag ? '<span></span>' : '');
     var h = E + '<span class="gh"><span>Matches</span></span><span class="gh"><span>Lines</span></span><span class="gh"><span>Sets</span></span>' + E + stHeads(rows.map(function (r) { return r.st; }));
     rows.forEach(function (r, i) {
       if (opts.sepAfter != null && i === opts.sepAfter) h += '<span class="sep"></span>';
-      var cells = '<span class="pl">' + r.place + (opts.dot ? '.' : '') + '</span><span class="' + (r.me ? 'me ' : '') + (opts.wrap ? 'wrapn' : 'nw') + '">' + r.label + '</span>' + (hasTag ? (r.tag || '<span></span>') : '') + stCells(r.st);
+      var cells = '<span class="pl">' + r.place + (opts.dot ? '.' : '') + '</span><span class="' + (r.me ? 'me ' : '') + (opts.wrap ? 'wrapn' : 'nw') + '">' + r.label + (r.tag ? ' ' + r.tag : '') + '</span>' + (hasTag ? (r.tag || '<span></span>') : '') + stCells(r.st);
       h += opts.rows ? '<div class="hr' + (r.href ? '" data-href="' + esc(r.href) : ' nolink') + '">' + cells + '</div>' : cells;
     });
     return (opts.wrap ? '<div>' : '<div class="scroll-x">') + '<div class="sg" style="grid-template-columns:' + cols + '">' + h + '</div></div>';
@@ -339,7 +340,8 @@
     var nfl = L.flights.length;
     var head = '<section class="sec col">' + leagueChips(D, IX, L) +
       '<div class="col" style="gap:4px"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' +
-      '<div class="sub">' + esc(seasonLine(D, L)) + ' · ' + esc(D.stateName) + ' · ' + L.n + ' teams' + (nfl > 1 ? ' in ' + nfl + ' flights' : '') +
+      // the pills already say year, season, league and state: only what they don't (Shirin, 2026-12-02)
+      '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts ? '' : ' · No Districts') +
       ' · <span class="st-pill st-' + L.status + '">' + (L.status === 'complete' ? 'Complete' : 'In progress') + '</span></div></div></section>';
     var fl = L.flights.map(function (f, i) {
       var rows = f.st.map(function (r, j) {
