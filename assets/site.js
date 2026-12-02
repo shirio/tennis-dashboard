@@ -380,7 +380,38 @@
     var card = b.closest('.card');
     card.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
     card.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== b.getAttribute('data-tab'); });
+    liftHeads();
   });
+
+  // Standings cards: the Matches / Lines / Sets titles move up into the card's title row when
+  // nothing there is in their way, else just under whatever is (the tabs), so the table starts
+  // higher (Shirin, 2026-12-02)
+  function inkBox(e) { var r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }
+  function liftHeads() {
+    document.querySelectorAll('.card .sg').forEach(function (sg) {
+      var wrap = sg.parentNode, card = sg.closest('.card'), ghs = sg.querySelectorAll('.gh');
+      wrap.style.marginTop = '';
+      if (!ghs.length || !sg.offsetParent) return;
+      var g0 = ghs[0].getBoundingClientRect(), g1 = ghs[ghs.length - 1].getBoundingClientRect();
+      var obs = Array.prototype.filter.call(card.querySelectorAll('.ct, .tabs, .more'), function (e) {
+        return !wrap.contains(e) && e.offsetParent && (e.compareDocumentPosition(wrap) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      if (!obs.length) return;
+      var t = inkBox(obs[0]), top = t.top + (t.height - g0.height) / 2;
+      obs.forEach(function (e) {
+        var r = e.classList.contains('ct') ? inkBox(e) : e.getBoundingClientRect();
+        if (r.right + 12 > g0.left && r.left - 12 < g1.right) top = Math.max(top, r.bottom + 4);
+      });
+      var lift = g0.top - top;
+      if (lift > 1) wrap.style.marginTop = (-lift).toFixed(1) + 'px';
+    });
+  }
+  (function () {
+    var m = document.getElementById('main');
+    if (m && window.MutationObserver) new MutationObserver(function () { requestAnimationFrame(liftHeads); }).observe(m, { childList: true });
+    window.addEventListener('resize', function () { requestAnimationFrame(liftHeads); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(liftHeads);
+  })();
 
   // ---------- filter chips for a league context
   function leagueChips(D, IX, L, extra) {
@@ -1071,7 +1102,7 @@
   function fitPins() {
     var bar = document.querySelector('.tm-hdr'), barH = bar ? bar.offsetHeight : 0;
     var row = document.querySelector('.pinrow'), stack = barH;
-    var tables = document.querySelectorAll('table.pinhead');
+    var tables = document.querySelectorAll('table.pinhead:not(.pin-copy)');  // never the pinned copy itself
     if (!tables.length) return;
     pinIO.forEach(function (o) { o.disconnect(); }); pinIO = [];
     if (row) {
@@ -1149,12 +1180,12 @@
     return c;
   }
   function pinJS() {
-    document.querySelectorAll('table.pinhead:not(.pin-js)').forEach(function (t) {  // CSS sticky: mark stuck on every scroll
+    document.querySelectorAll('table.pinhead:not(.pin-js):not(.pin-copy)').forEach(function (t) {  // CSS sticky: mark stuck on every scroll
       if (t._pinTop == null || !t.tHead) return;
       var r = t.getBoundingClientRect();
       t.classList.toggle('stuck', r.top < t._pinTop - 0.5 && r.bottom - t.tHead.offsetHeight * 2 > t._pinTop);
     });
-    document.querySelectorAll('table.pinhead.pin-js').forEach(function (t) {
+    document.querySelectorAll('table.pinhead.pin-js:not(.pin-copy)').forEach(function (t) {
       var th = t.tHead; if (!th) return;
       var r = t.getBoundingClientRect(), h = th.offsetHeight;
       var on = t._pinTop - r.top > 0 && r.height - h * 2 > t._pinTop - r.top;
@@ -1167,6 +1198,16 @@
       c.style.top = t._pinTop + 'px'; c.style.left = cr.left + 'px'; c.style.width = cr.width + 'px';
       c.firstChild.style.marginLeft = (wr.left - cr.left) + 'px'; c.firstChild.style.width = wr.width + 'px';
       c.firstChild.firstChild.style.transform = 'translateX(' + (-w.scrollLeft) + 'px)';
+      // a frozen (position: sticky) Name column stays put in the copy too: undo the sideways slide for it
+      var sl = w.scrollLeft;
+      c.classList.toggle('xs', sl > 0);
+      c.querySelectorAll('thead tr.ch th.c-n').forEach(function (x) {
+        var td = t.querySelector('tbody td.c-n'), fr = !!td && getComputedStyle(td).position === 'sticky';  // body names frozen (phones)
+        var put = function (k, v) { if (fr && v) x.style.setProperty(k, v, 'important'); else x.style.removeProperty(k); };
+        put('transform', sl ? 'translateX(' + sl + 'px)' : '');
+        put('position', 'relative'); put('z-index', '6'); put('background', '#FEFCF7');
+        put('box-shadow', '0 -20px 0 #FEFCF7, 0 -41px 0 #FEFCF7' + (sl ? ', 1px 0 0 #E4DFD2' : ''));
+      });
     });
   }
   window.addEventListener('scroll', pinJS, { passive: true });

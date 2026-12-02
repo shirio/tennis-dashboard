@@ -312,3 +312,11 @@ def test_wtn_pulls_score_toward_doubles_wtn_near_up_line():
     lo = bump.year_end_call(2.52, 12, 3.0, "C", signals={})
     lo_w = bump.year_end_call(2.52, 12, 3.0, "C", signals={}, wtn_ntrp=3.6)
     assert lo["estimate"] == lo_w["estimate"]
+
+
+def test_unrated_leagues_skip_year_end():
+    d = "6/1/2026"
+    assert bump.counts_toward_year_end(d, "USTA FLEX LEAGUE -- SEASON II") is True
+    assert bump.counts_toward_year_end(d, "USTA FLEX LEAGUE -- SEASON II -- DOES NOT AFFECT NTRP") is False
+    assert bump.counts_toward_year_end(d, "2026 NWW Winter Singles Flex (Social)") is False
+    assert bump.counts_toward_year_end(d, "Coed Social League") is False
