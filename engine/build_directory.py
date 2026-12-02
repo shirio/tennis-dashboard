@@ -2105,6 +2105,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
 def _site_team_name(name: str) -> str:
     """Team names as the league/team pages show them (DTC3, S. Trail 1)."""
     from engine.build_site import short_team
+    if "\u2009·\u2009" in (name or ""):  # "NV · J. Edge": keep the thin-space dot so the captain style applies
+        return name
     return short_team(name, STATE) if name else ""
 
 
