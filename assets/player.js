@@ -322,7 +322,7 @@ document.addEventListener('click', function (e) {
   var yy = String(new Date().getFullYear() % 100).padStart(2, '0');
   document.querySelectorAll('table.pm td.c-date').forEach(function (td) {
     var m = /^(\d+\/\d+)\/(\d\d)$/.exec(td.textContent.trim());
-    if (m) td.innerHTML = m[2] === yy ? m[1] : m[1] + '<span class="yy">20' + m[2] + '</span>';  // older years: m/d over yyyy
+    if (m) td.innerHTML = m[2] === yy ? m[1] : '<span class="dt">' + m[1] + '<span class="yy">20' + m[2] + '</span></span>';  // older years: m/d over a centered yyyy
   });
 })();
 
@@ -334,5 +334,28 @@ document.addEventListener('click', function (e) {
     var w = document.createElement('div'); w.className = 'cw';
     while (td.firstChild) w.appendChild(td.firstChild);
     td.appendChild(w);
+  });
+  // Each side is a tight stack (names, then team) centered in the row. The shorter side gets padded on top
+  // to the taller side's height so both team lines share a line; a stack is never stretched open.
+  var busy = false;
+  function even() {
+    busy = false;
+    document.querySelectorAll('table.pm tbody tr').forEach(function (tr) {
+      if (!tr.offsetParent) return;
+      var cs = tr.querySelectorAll('td.c-pt > .cw, td.c-op > .cw');
+      if (cs.length < 2) return;
+      var h = 0;
+      cs.forEach(function (c) { c.style.minHeight = ''; h = Math.max(h, c.offsetHeight); });
+      cs.forEach(function (c) { c.style.minHeight = h + 'px'; });
+    });
+  }
+  function later() { if (!busy) { busy = true; requestAnimationFrame(even); } }
+  even();
+  window.addEventListener('resize', later);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  if (window.ResizeObserver) document.querySelectorAll('table.pm').forEach(function (t) {
+    var w0 = 0, h0 = 0;
+    new ResizeObserver(function (es) { var r = es[0].contentRect;
+      if (Math.abs(r.width - w0) > 1 || Math.abs(r.height - h0) > 40) { w0 = r.width; h0 = r.height; later(); } }).observe(t);
   });
 })();
