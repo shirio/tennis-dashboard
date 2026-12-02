@@ -533,7 +533,7 @@
       var srows = show.map(function (j) { var r = rows[j]; return { place: j + 1, label: champLabel(D, r, local), st: r.st }; });
       return (i ? '<span class="arrow">›</span>' : '') + '<div class="card stage"><span class="hd"><a class="t" href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a>' +
         '<a class="more" href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">Standings &amp; matches <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 1.5L5.5 5 2 8.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a></span>' +
-        '<span class="sm mut">' + esc(C.where) + ' · ' + esc(md(C.from)) + (C.to !== C.from ? '–' + esc(md(C.to)) : '') + '</span>' + standings(srows, { dot: true, sepAfter: sep, wrap: true }) + '</div>';
+        '<span class="sm mut dt">' + esc(C.where) + ' · ' + esc(md(C.from)) + (C.to !== C.from ? '–' + esc(md(C.to)) : '') + '</span>' + standings(srows, { dot: true, sepAfter: sep, wrap: true }) + '</div>';
     }).join('');
     return '<section class="sec col"><div class="h2" style="margin-top:8px">Playoffs</div><div class="stages">' + cards + '</div></section>';
   }
@@ -633,12 +633,12 @@
     var mlist = played.map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h, r = m.r;
       var mine = home ? r[0] : r[1], theirs = home ? r[1] : r[0], won = r[2] === (home ? 'h' : 'a');
-      return '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tb">' + (m.tb ? 'games ' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '') + '</span></div>';
+      return '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tb">' + (m.tb ? 'games ' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '') + '</span></div>';
     }).join('');
     var todo = tm.mids.filter(function (x) { return !D.matches[x].r; }).map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h;
       var orow = f.st.findIndex(function (r) { return r[0] === opp; });
-      return '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + (orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '') + '</span><span></span></div>';
+      return '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + (orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '') + '</span><span></span></div>';
     }).join('');
     // postseason groups
     var post = '';
@@ -651,7 +651,7 @@
       C.mids.forEach(function (x) {
         var m = D.matches[x]; if (!m || (m.hk !== k && m.ak !== k) || !m.r) return;
         var home = m.hk === k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a');
-        rows += '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, s === 'Districts', true) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a><span class="mut xs">' + esc(m.rd || '') + '</span></div>';
+        rows += '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, s === 'Districts', true) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a><span class="mut xs">' + esc(m.rd || '') + '</span></div>';
       });
       post += '<div class="grp"><a href="' + esc(playoffUrl(D.year, D.season, cid)) + '">' + s + '</a> <span class="n">' + wl(r[0], r[1]) + ' · ' + ord(k + 1) + '</span></div><div class="tm-list">' + rows + '</div>';
     });
@@ -1035,11 +1035,11 @@
     var last = played[played.length - 1];
     if (last) {
       var m = D.matches[last], home = m.h === f.t, opp = home ? m.a : m.h, won = m.r[2] === (home ? 'h' : 'a');
-      rows += '<span class="mut">' + md(m.d) + '</span><span class="' + (won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span><span class="lab">vs</span><span>' + tlink(D, opp, home ? m.an : m.hn, { short: true }) + '<br><span class="cap">' + oppInfo(opp) + '</span></span><span></span>';
+      rows += '<span class="mut dt">' + md(m.d) + '</span><span class="' + (won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span><span class="lab">vs</span><span>' + tlink(D, opp, home ? m.an : m.hn, { short: true }) + '<br><span class="cap">' + oppInfo(opp) + '</span></span><span></span>';
     }
     if (next[0]) {
       var n = D.matches[next[0]], h2 = n.h === f.t, o2 = h2 ? n.a : n.h;
-      rows += '<span class="mut">' + md(n.d) + '</span><span class="mut">Next</span><span class="lab">vs</span><span>' + tlink(D, o2, h2 ? n.an : n.hn, { short: true }) + '<br><span class="cap">' + oppInfo(o2) + '</span></span><span></span>';
+      rows += '<span class="mut dt">' + md(n.d) + '</span><span class="mut">Next</span><span class="lab">vs</span><span>' + tlink(D, o2, h2 ? n.an : n.hn, { short: true }) + '<br><span class="cap">' + oppInfo(o2) + '</span></span><span></span>';
     }
     return '<div class="card fc"' + cardLink(teamUrl(f.y, f.s, f.t)) + '>' + TM.starButton(f, 20) + '<a class="nm" href="' + esc(teamUrl(f.y, f.s, f.t)) + '">' + esc(t.n) + '</a>' +
       '<span class="mut">' + esc(DIVN[L.div] + ' ' + L.level + ' · ' + cap(L.season) + (L.tag !== '18+' ? ' ' + L.tag : '')) + '</span>' +
@@ -1075,7 +1075,7 @@
         return '<span class="' + (won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
       }).join('<br>');
       var partner = mine.filter(function (x) { return x !== r.me; });
-      return '<span class="mut">' + md(r.m.d) + '</span><span>' + sets + '</span><span class="who">' +
+      return '<span class="mut dt">' + md(r.m.d) + '</span><span>' + sets + '</span><span class="who">' +
         (partner.length ? '<span class="lab">w/</span><span>' + partner.map(function (x) { return plink(r.D, x, true); }).join('<br>') + '</span>' : '') +
         '<span class="lab">vs</span><span>' + opp.map(function (x) { return plink(r.D, x, true); }).join('<br>') + '</span></span><span class="ln-t">' + ln.l + '</span>';
     }).join('');

@@ -651,7 +651,7 @@ table.pm td.c-sc .set { white-space: nowrap; }
    font (Shirin, 2026-12-02). */
 td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
 .ln, .lv, .lvt, .tg, .cnt, .pl, .pill, .ct .n, .tcard .s, .hd,
-.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy {
+.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy, .dt, .sch .dh {
   font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal;
 }
 /* Phones: match and playoff lines fit the screen. Each side is only as wide as its names, the lines sit
