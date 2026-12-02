@@ -451,3 +451,6 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .mtp .hr { margin: 0 -5px; padding: 2px 5px; }
   .seeall { border: 0; background: none; padding: 0 0 0 6px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
 }
+/* no browser focus ring on click; keyboard focus keeps a ring in the site's accent (Shirin, 2026-12-01) */
+.pill:focus, .gpill:focus, select:focus, button:focus { outline: none; }
+.pill:focus-visible, .gpill:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }
