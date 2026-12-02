@@ -399,7 +399,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm td, table.pm th { padding-left: 5px; padding-right: 5px; }
   table.pm .fn { display: none; }
   table.pm .sn { display: inline; }
-  table.pm .pn .rt, table.pm .pn .pd { display: none; }
+  table.pm .pn .rt, table.pm .pn .pd, table.pm .pn.me { display: none; }
   table.pm td.c-date { font-size: 12px; }
   .mcard { padding: 14px 8px; }
   table.pm .scl { padding: 3px 4px; }
@@ -589,3 +589,7 @@ table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
 .pn .pd .dl svg, .mt-lines .p .pd .dl svg { width: 7px; height: 6px; }
 .mt-side .prt { display: inline-flex; align-items: baseline; }
 .mt-side.l .prt { justify-content: flex-end; }
+table.pm .pn.me .mel { color: #5F6B5E; }
+table.pm .pn .pd .dl.up, .mt-lines .p .pd .dl.up { color: #2E7D32; }
+table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
+table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }

@@ -558,7 +558,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                            + (f' <span class="rt">{_e(rt)}</span>' if rt else "")
                            + (f'<span class="pd">{_delta(d)}</span>' if d is not None and not wko else "") + '</span>')
             return "".join(out)
-        partner = names(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d")) or '<span class="mut">—</span>'
+        # "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner;
+        # in singles it replaces the dash. The label is one span so it can be swapped easily.
+        me = (f'<span class="pn me"><span class="mel">Me</span> <span class="rt">{before}</span><span class="pd">{dlt}</span></span>'
+              if before else "")
+        partner = me + (names(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d"))
+                        or ("" if me else '<span class="mut">—</span>'))
         opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d")) or ""  # "default" shows once, in Score (Shirin, 2026-12-02)
         myt = abbrev_team(r.get("my_team", ""))
         opt = abbrev_team(r.get("opp_team", ""))
@@ -581,7 +586,6 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             + (f' class="{cls}"' if cls else "") + (f' data-href="{mhref}"' if mhref else "") + '>'
             f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], g)}</td><td class="c-lg">{lgh}</td>'
             f'<td class="c-line"><span class="ln ln-{_e(ls)}">{_e(ls)}</span></td>'
-            f'<td class="c-sq">{before}</td><td class="c-dl">{dlt}</td>'
             f'<td class="c-pt">{partner}{myt_h}</td><td class="c-sc">{score}</td><td class="c-op">{opps}{opt_h}</td></tr>')
     city_state = ", ".join(x for x in [info.get("city"), info.get("state")] if x) or p.get("state", "")
     gword = {"F": "Woman", "M": "Man"}.get(gender, "")
@@ -591,7 +595,6 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
             '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="#8E978B" stroke-width="1.4" stroke-linejoin="round"/></svg></button>')
     head = head_html("Tennis Menace", root)  # every tab reads Tennis Menace (Shirin, 2026-12-01)
-    sq_th = _sq_tip(root, "In this table: shIQ going into each match, then the change from it.")
     return f"""{head}
 <body data-page="player" data-g="{g}">{header_html(root)}
 <main id="main">
@@ -606,7 +609,6 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 <span class="colw"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true">Columns ▾</button><span class="menu colmenu" id="colmenu" hidden style="right:0;left:auto"></span></span></div></section>
 <section class="sec last"><div class="card mcard">
 <div class="scroll-x"><table class="pm pinhead"><thead><tr><th class="c-date"><span class="hl">Date</span></th><th class="c-lv"><span class="hl">Level</span></th><th class="c-lg"><span class="hl">League</span></th><th class="c-line"><span class="hl">Line</span></th>
-<th class="c-sq"><span class="hl">{sq_th}</span></th><th class="c-dl"><span class="hl hl2">{sq_th}</span></th>
 <th class="c-pt">Partner</th><th class="c-sc"><span class="hl">Score</span></th><th class="c-op">Opponents</th></tr></thead>
 <tbody>{"".join(body)}</tbody></table></div></div></section>
 </main>
