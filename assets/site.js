@@ -356,7 +356,8 @@
       var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
       var score = r ? (r[0] + '–' + r[1]) : '<span class="mut">–</span>';
-      var tb = m.tb ? 'games ' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
+      // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
+      var tb = m.tb ? '<span class="tbw">games</span>' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
         return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>' +

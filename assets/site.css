@@ -148,7 +148,7 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .tabs button.on { background: #1E2A22; color: #FFFFFF; }
 
 /* schedule */
-.sch { display: grid; grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr) max-content; column-gap: 14px;
+.sch { display: grid; grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); column-gap: 14px;
        row-gap: 2px; align-items: center; font-size: 14px; }
 .sch .dh { grid-column: 1 / -1; font-size: 12px; color: var(--muted); padding: 8px 0 2px; }
 .mx { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 4px; margin: 0 -8px;
@@ -157,12 +157,16 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .mx.open { background: #F1ECE0; }
 .mx-row { display: contents; cursor: pointer; }
 .mx .d { color: var(--muted); font-size: 13px; }
-.side { white-space: nowrap; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.side { white-space: nowrap; color: var(--muted); min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .side.r { justify-self: end; text-align: right; }
 .side.l { justify-self: start; }
 .side.won { color: var(--ink); background: #E2F1E6; padding: 1px 7px; margin: 0 -7px; border-radius: 6px; }
 .sc { justify-self: center; white-space: nowrap; color: var(--ink); }
 .mx .rd { color: var(--muted); font-size: 12px; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.sch .mx .rd { grid-column: 3; justify-self: center; margin-top: -3px; }
+.sch .mx .rd:empty { display: none; }
+.sch .tb { position: relative; }
+.sch .tbw { position: absolute; right: 100%; margin-right: 4px; }
 .mx-lines { grid-column: 1 / -1; padding: 6px 0 4px; border-top: 1px solid var(--rule); font-size: 13px; }
 .mx-lines[hidden] { display: none; }
 .lg-lines { display: grid; grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
@@ -671,8 +675,6 @@ td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
      and the games note on its own line under the score instead of a fifth column */
   .sch { grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); column-gap: 12px; }
   .sch .mx .side { white-space: nowrap; }
-  .sch .mx .rd { grid-column: 2 / 5; justify-self: center; margin-top: -3px; }
-  .sch .mx .rd:empty { display: none; }
   .sch .snf { display: none; }
 }
 .sch .sns { display: none; }
