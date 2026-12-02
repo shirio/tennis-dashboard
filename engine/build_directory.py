@@ -372,8 +372,12 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
         if s != last and s in MSECS:
             menu.append(f'<div class="mh">{MSECS[s]}</div>')
         last = s
-        menu.append(f'<label{" class=\"sub\"" if k[0] == "d" else ""}><input type="checkbox" class="vh" data-c="{k}"><span class="cl">'
-                    + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span><span class="ck" aria-hidden="true">✓</span></label>')
+        # Δ rows use the site's small triangle, in muted ink (Shirin, 2026-12-02)
+        _lab = ('sh<span class="iq">I</span>Q' if k == "q" else
+                ('<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> '
+                 + _esc(lbl[2:]) if lbl.startswith("Δ ") else _esc(lbl)))
+        menu.append(f'<label><input type="checkbox" class="vh" data-c="{k}"><span class="cl">'
+                    + _lab + '</span><span class="ck" aria-hidden="true">✓</span></label>')
     menu = "".join(menu)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
             "list is loaded.</p>" if placeholder else "")
@@ -420,7 +424,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .colmenu .vh {{ position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }}
 .colmenu .cl {{ font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; font-feature-settings: normal; font-size: 14px; color: var(--ink); }}
 /* every row in body ink (grey would read as disabled); the orange check alone shows what's on; change rows indented (Shirin, 2026-12-02) */
-.colmenu label.sub {{ padding-left: 20px; }}
+.colmenu label {{ padding-left: 18px; }}  /* every item sits a little in under its group heading (Shirin, 2026-12-02) */
+.colmenu .dtri {{ color: var(--label); display: inline-flex; vertical-align: 1px; }}
 /* pinned titles: the card-edge fill of an end pad sits outside the band, never over it */
 #tbl.stuck thead tr th.pad.pin-l::before {{ left: 100%; }}
 #tbl.stuck thead tr th.pad.pin-f::before {{ right: 100%; }}
@@ -470,6 +475,8 @@ th .hl {{ position: relative; }}
 th.sorted {{ z-index: 4; color: var(--ink) !important; }}
 th.sorted .hl::after {{ content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px; top: 50%; transform: translateY(-50%); color: var(--ink); }}
 th.sorted.desc .hl::after {{ content: "▼"; }}
+/* Δ headers are narrow: room on both sides so the sort arrow never covers the next year (Shirin, 2026-12-02) */
+#tbl th[data-k^="d"] {{ padding-left: 11px !important; padding-right: 11px !important; }}
 th.num.sorted .hl {{ left: -9px; }}
 th.sex.sorted .hl, th.bump.sorted .hl {{ left: -5px; }}
 th.delta.sorted .hl {{ left: calc(var(--dx, 0px) - 5px); }}
@@ -516,7 +523,6 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
 {note}
 <div class="controls pinrow">
-  <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fr" aria-label="Rating"><option value="">Rating</option></select>{_CHEV}</span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>

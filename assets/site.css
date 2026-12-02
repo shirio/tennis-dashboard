@@ -273,7 +273,11 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 @media (max-width: 760px) {
   .tm-hdr { padding: 12px 16px 20px; gap: 12px; }
   .tm-nav { order: 3; flex-basis: 100%; gap: 14px; }
-  .tm-search { flex: 1 1 auto; min-width: 0; }
+  .tm-search { order: 2; flex: 1 1 100%; min-width: 0; }
+  /* Section + State sit at the top right of the logo row (Shirin, 2026-12-02): compact pills */
+  .tm-logo { order: 0; }
+  .tm-gold { order: 1; margin-left: auto; gap: 6px; }
+  .tm-gold .gpill { font-size: 13px; height: 28px; padding: 0 10px; gap: 4px; box-sizing: border-box; }
   .wrap, .sec { padding-left: 16px; padding-right: 16px; }
   .hdr-pad { padding: 0 16px; }
   h1.t { font-size: 24px; }
@@ -423,7 +427,8 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .phd { flex-wrap: nowrap; align-items: center; gap: 10px; }
   .phd .who { flex: 1 1 auto; min-width: 0; }
   .mhist { display: block; flex: 0 0 auto; }
-  .mhist .hist-svg { width: 130px; height: auto; margin: 0; }
+  .mhist .hist-svg { margin: 0; }
+  .mhv[hidden] { display: none; }
   .phd { padding-bottom: 8px; }
   .pmob { display: flex; flex-direction: column; gap: 10px; padding-top: 0; padding-bottom: 6px; }
   .msum { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
@@ -443,7 +448,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .mtp.one, .mtp.allt, .mtp.allp { grid-template-columns: minmax(0, 1fr); }
   .mdiv { background: #ECE7DB; width: 1px; }
   .mtp.allt .mdiv, .mtp.allp .mdiv { width: auto; height: 1px; }
-  .mtp .hd { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+  .mtp .hd { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
   .mtg { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 6px; row-gap: 4px; align-content: start; align-items: baseline; }
   .mtg .tl { text-align: right; color: #8E978B; }
   .mtg .tr { text-align: right; }
@@ -580,6 +585,6 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 .tm-list:has(> .hr), .sg:has(> .hr) { row-gap: 2px; }
 .tm-list > .hr, .sg > .hr { align-items: center; padding-top: 3px; padding-bottom: 3px; }
 /* captain after a state: small, italic, muted, no dot ("Idaho Kunz"); titles and bold names keep an upright "NV · Edge" */
-i.capn { font-size: 0.9em; color: var(--label); font-weight: 400; }
+.capn { font-size: 0.93em; color: var(--label); font-weight: 400; font-style: normal; white-space: nowrap; }
 /* Partner fits its names, like Opponents, so Score sits close to it (Shirin, 2026-12-02) */
 table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }

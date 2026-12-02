@@ -151,7 +151,8 @@ def renamed_parts(name: str):
     parts = [x.strip() for x in (name or "").split("/")]
     cap = parts[1] if len(parts) > 1 else ""
     cap = cap.title() if cap.isupper() else cap
-    return _area_label(parts[0]), cap
+    from engine.crawl_history import cap_initial
+    return _area_label(parts[0]), cap_initial(cap)
 
 
 # ---------------------------------------------------------------------------
@@ -443,7 +444,7 @@ class SeasonBuilder:
                 area, cap = renamed_parts(raw)
                 if area in ("Intermountain",) or area == self.section:
                     area = self.area_of(tid) or area
-                disp = sh = "\u2009·\u2009".join(x for x in (area, (cap or "").title()) if x)  # "Idaho · Wendel"
+                disp = sh = "\u2009·\u2009".join(x for x in (area, cap or "") if x)  # "Idaho · Wendel"
         e = {"t": _slug(lid + "-" + disp), "lid": lid, "n": disp,
              "sh": sh, "raw": raw, "f": flight, "ro": roster}
         if t.get("captain"):
