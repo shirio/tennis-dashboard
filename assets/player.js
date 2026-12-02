@@ -91,7 +91,7 @@
     }
     return { all: rec(base), items: items };
   }
-  var LAB = { y: ['Year', 'All years'], lv: ['Level', 'All levels'], lg: ['League', 'All leagues'], ln: ['All lines', 'All lines'], pt: ['Partner', 'All partners'] };
+  var LAB = { y: ['Year', 'All years'], lv: ['Level', 'All levels'], lg: ['League', 'All leagues'], ln: ['Line', 'All lines'], pt: ['Partner', 'All partners'] };
   var nav = document.getElementById('pf');
   function render() {
     var html = '';
@@ -171,20 +171,7 @@
     if (at) p.push('at ' + esc(at));
     if (F.ln === 'S' || F.ln === 'D') p.push('in ' + (F.ln === 'S' ? 'singles' : 'doubles'));
     if (F.pt) p.push(F.pt === 'S' ? 'in singles' : 'with <b>' + esc(ptName[F.pt] || F.pt) + '</b>');
-    if (Q && vis.length) {
-      // name the one partner / opponent / team every shown match has in common
-      var said = '';
-      [['pt', 'with'], ['op', 'vs'], ['tm', 'on'], ['ot', 'vs']].some(function (kv) {
-        var common = null;
-        vis.forEach(function (r) {
-          var m = hits(r)[kv[0]] || [];
-          common = common === null ? m.slice() : common.filter(function (x) { return m.indexOf(x) >= 0; });
-        });
-        if (common && common.length) { said = kv[1] + ' <b>' + esc(common[0]) + '</b>'; return true; }
-        return false;
-      });
-      p.push(said || 'matching “' + esc(Q) + '”');
-    }
+    // the search never adds words to the record line (Shirin, 2026-12-02)
     return p.length ? ' ' + p.join(' ') : '';
   }
   (function () {
@@ -364,4 +351,53 @@ document.addEventListener('click', function (e) {
     new ResizeObserver(function (es) { var r = es[0].contentRect;
       if (Math.abs(r.width - w0) > 1 || Math.abs(r.height - h0) > 40) { w0 = r.width; h0 = r.height; later(); } }).observe(t);
   });
+})();
+
+// phone: the Matches search moves beside the title; desktop keeps it after the pills (Shirin, 2026-12-02)
+(function () {
+  var q = document.querySelector('.mfil .qwrap'), mtt = document.querySelector('.mtop .mtt'), fil = document.querySelector('.mfil');
+  if (!q || !mtt || !fil || !window.matchMedia) return;
+  var mq = window.matchMedia('(max-width: 760px)');
+  var inp = q.querySelector('input'), full = inp ? inp.placeholder : '';
+  function place() {
+    if (mq.matches) { if (q.parentNode !== mtt) mtt.appendChild(q); } else if (q.parentNode !== fil) fil.insertBefore(q, fil.querySelector('.colw'));
+    if (inp) inp.placeholder = mq.matches ? 'Search' : full;  // the long hint doesn't fit beside the title
+  }
+  place(); if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+
+  // phone sizing: at rest the box takes the room left after the title and record, shrinking to a round
+  // magnifier when "Search" won't fit; on focus (or with text) it grows to half the row (min 170px) and
+  // the record wraps to two lines. The title never wraps (Shirin, 2026-12-02).
+  var h2 = mtt.querySelector('h2'), rec = document.getElementById('cnt');
+  function size() {
+    if (!mq.matches) { q.style.width = ''; q.classList.remove('qmin'); mtt.classList.remove('qopen', 'qwr', 'qone'); return; }
+    var open = document.activeElement === inp || (inp && inp.value);
+    mtt.classList.toggle('qopen', !!open);
+    var gap = parseFloat(getComputedStyle(mtt).columnGap) || 12, row = mtt.clientWidth;
+    if (open) {
+      q.classList.remove('qmin');
+      var avail = row - h2.offsetWidth - 2 * gap, target = Math.max(170, row * 0.5);
+      mtt.classList.remove('qopen');  // measure the record on one line first
+      var one = avail - (rec ? rec.scrollWidth : 0);
+      mtt.classList.add('qopen');
+      if (one >= 170 || !rec || (one >= 96 && !/\s/.test(rec.textContent.trim()))) { mtt.classList.add('qone'); q.style.width = Math.min(one, target) + 'px'; return; }
+      mtt.classList.remove('qone');
+      // the record wraps, but never past two lines: give back width until it fits
+      var w = Math.min(target, avail - 60), lh = parseFloat(getComputedStyle(rec).lineHeight) || 18;
+      q.style.transition = 'none';
+      for (q.style.width = w + 'px'; w > 96 && rec.offsetHeight > lh * 2 + 2; w -= 6) q.style.width = (w - 6) + 'px';
+      void q.offsetWidth; q.style.transition = '';
+      return;
+    }
+    mtt.classList.remove('qwr');
+    var free = row - h2.offsetWidth - (rec ? rec.scrollWidth + gap : 0) - gap - 4;
+    if (free < 36) mtt.classList.add('qwr');
+    var w = Math.max(36, free);
+    q.classList.toggle('qmin', w < 104);
+    q.style.width = (w < 104 ? 36 : w) + 'px';
+  }
+  if (inp) { inp.addEventListener('focus', size); inp.addEventListener('blur', function () { setTimeout(size, 0); }); inp.addEventListener('input', size); }
+  if (rec && window.MutationObserver) new MutationObserver(size).observe(rec, { childList: true, characterData: true, subtree: true });
+  window.addEventListener('resize', size);
+  size();
 })();
