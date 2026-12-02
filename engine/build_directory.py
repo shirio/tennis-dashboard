@@ -2056,6 +2056,53 @@ def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
             "rising": rising[:5], "winning": winning[:5]}
 
 
+def _par1(url: str) -> str:
+    from urllib.parse import parse_qs, unquote, urlparse
+    q = parse_qs(urlparse(url or "").query).get("par1")
+    return unquote(q[0]) if q else ""
+
+
+def _state_bumped(code: str, pid_page: dict) -> dict | None:
+    """Home's "Bumped" panel for a state other than Nevada (Shirin, 2026-12-02): every player on the
+    state's newest year-end list whose level differs from the list the year before, same rows as Nevada's.
+    A player links to a page only when one was built for them."""
+    lists = {}
+    for f in DATA_DIR.glob(f"ntrp_{code.lower()}_*.json"):
+        m = re.match(r"ntrp_[a-z]{2}_(\d{4})\.json$", f.name)
+        if m:
+            lists[int(m.group(1))] = f
+    ny = max(lists, default=None)
+    if ny is None or ny - 1 not in lists:
+        return None
+    def rows(f):
+        out = {}
+        for r in _load(f, []):
+            k = _par1(r.get("history_url"))
+            if k and r.get("level"):
+                out[k] = r
+        return out
+    new, old = rows(lists[ny]), rows(lists[ny - 1])
+    page_of = {}
+    for cpid, person in (_CRAWL.get("people") or {}).items():
+        pg = pid_page.get(cpid)
+        if pg:
+            page_of.setdefault(person.get("tl_pid") or _par1(person.get("history_url")) or cpid, pg)
+    bumped = []
+    for k, r in new.items():
+        o = old.get(k)
+        if not o:
+            continue
+        a, b = float(o["level"]), float(r["level"])
+        n = round((b - a) * 2)
+        if not n:
+            continue
+        pg = page_of.get(k)
+        bumped.append([f"{a:.1f}{(o.get('rating_type') or '').lower()}", f"{b:.1f}", n, r.get("name") or "",
+                       f"{PLAYER_DIR.as_posix()}/{pg}.html" if pg else "", "M" if r.get("gender") == "M" else "F"])
+    bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
+    return {"y": ny, "bumped": bumped, "season": "", "rising": [], "winning": []}
+
+
 def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
     from engine.build_site import build_site, _bump_brief, STATE_NAMES
@@ -2080,9 +2127,12 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         rec.update(name=v["p"]["name"], page=f"{PLAYER_DIR.as_posix()}/{pg}.html", usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b))
         if b and b.get("call") == "up" and usta:
-            watch.append([usta, b.get("levels") or 1, v["p"]["name"], rec["page"], b.get("margin") or 0])
+            # each state's Home lists its own players (Shirin, 2026-12-02)
+            area = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("area") or "NEVADA"
+            code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "")
+            watch.append([usta, b.get("levels") or 1, v["p"]["name"], rec["page"], b.get("margin") or 0, code])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
-    home = _home_panel(pages, page_cpid, info_by_id, info, rows)
+    home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
     years = {}
     line_tl: dict = {}
     for y in (2024, 2025, 2026):
@@ -2094,10 +2144,16 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             line_tl.setdefault(pid, {}).update(d)
     codes = sorted(f.stem.upper() for f in crawl_dir(YEAR_FROM).glob("*.json")) if ALL_STATES else [STATE]
     codes = [c for c in codes if c in STATE_NAMES]
+    for c in codes:
+        if c not in home:
+            hp = _state_bumped(c, pid_page)
+            if hp:
+                home[c] = hp
+    watch_by = {c: [w[:5] for w in watch if w[5] == c][:10] for c in codes}
     if os.environ.get("SITE_ARGS_DUMP"):  # dev: rerun build_site alone from this dump
         import pickle
-        Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch[:10], home)))
-    stats = build_site(years, codes, info, line_tl, watch[:10], home)
+        Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch_by, home)))
+    stats = build_site(years, codes, info, line_tl, watch_by, home)
     print(f"  [site] sitedata/  {len(stats)} state-years: "
           + ", ".join(f"{s} {y} {n[0]} leagues {n[1]} teams" for (s, y), n in sorted(stats.items())))
     return info

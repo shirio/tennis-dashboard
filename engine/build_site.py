@@ -829,9 +829,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                                          lg[t["lid"]]["level"], lg[t["lid"]]["tag"], t.get("cap")])
             stats[(st, year)] = (len(res["leagues"]), len(res["teams"]), len(res["matches"]))
         index["teams"] = search_teams
-        index["bumpWatch"] = bump_watch or []
-        if home_panel and st == "NV":
-            index["home"] = home_panel
+        # Home is per state: its own Bump watch and Bumped lists (Shirin, 2026-12-02)
+        index["bumpWatch"] = (bump_watch.get(st.upper(), []) if isinstance(bump_watch, dict) else bump_watch) or []
+        hp = (home_panel or {}).get(st.upper()) if isinstance(home_panel, dict) and "bumped" not in home_panel else (home_panel if st == "NV" else None)
+        if hp:
+            index["home"] = hp
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
         plist = sorted({(v.get("name"), v.get("page"), v.get("usta") or "") for v in people_info.values()

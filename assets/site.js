@@ -754,8 +754,12 @@
     // each count and "All N" open Players sorted by the change into this year, with the panel's gender
     // (hash params: the staging viewer drops query strings; Players reads both) (Shirin, 2026-12-02)
     function dirUrl(dir) { return ROOT + 'nv_directory.html#sort=d' + H.y + '&dir=' + dir + (g ? '&sex=' + g : ''); }
+    // only Nevada has a Players directory: elsewhere the counts are plain text, never a dead-end link
+    var dir = IX.state === 'NV';
     var sum = [[n.u2, 'double up', HP_UP2, 'desc'], [n.u, 'up', '#1E7B3A', 'desc'], [n.d, 'down', '#A33A2E', 'asc'], [n.d2, 'double down', HP_DN2, 'asc']]
-      .filter(function (x) { return x[0]; }).map(function (x) { return '<a class="hsl" href="' + esc(dirUrl(x[3])) + '" style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</a>'; }).join('<span class="mut"> · </span>');
+      .filter(function (x) { return x[0]; }).map(function (x) {
+        return dir ? '<a class="hsl" href="' + esc(dirUrl(x[3])) + '" style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</a>'
+          : '<span class="hsl" style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</span>'; }).join('<span class="mut"> · </span>');
     // ups only by name: calling out the downs is rude (Shirin, 2026-12-01); counts and "All N" still include them
     var show = rows.filter(function (b) { return b[2] > 0; }).slice(0, 8);
     var g2 = show.map(function (b) {
@@ -766,7 +770,7 @@
     }).join('');
     var all = dirUrl('desc');
     return '<div class="hsum">' + sum + '</div>' + hpSeg('hg', [['', 'All'], ['F', 'Women'], ['M', 'Men']], g) +
-      '<div class="g">' + g2 + '</div><a class="hmore" href="' + esc(all) + '">All ' + rows.length + '</a>';
+      '<div class="g">' + g2 + '</div>' + (dir ? '<a class="hmore" href="' + esc(all) + '">All ' + rows.length + '</a>' : '');
   }
   function hpShiqBody(IX, tab) {
     var H = IX.home, tri = '<svg width="7" height="6" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="#1E7B3A"/></svg>';
@@ -790,7 +794,7 @@
       return '<div class="hr" data-href="' + esc(ROOT + w[3]) + '"><span class="rt" style="font-size:14px">' + esc(w[0]) + '</span><span class="bump bump-up nw">' + caret(true, w[1]) + ' ' + (parseFloat(w[0]) + 0.5 * w[1]).toFixed(1) + '</span><a href="' + esc(ROOT + w[3]) + '" class="nw">' + esc(w[2]) + '</a></div>';
     }).join('');
     return watch ? '<div class="card watch hpanel" data-mode="bump"><div class="ct">EoY Bump watch</div><div class="hsub">Likely year-end moves, updated weekly</div><div class="g">' + watch + '</div>' +
-      '<a class="hmore" href="' + esc(ROOT + 'nv_directory.html?sort=b') + '">See all</a></div>' : '';
+      (IX.state === 'NV' ? '<a class="hmore" href="' + esc(ROOT + 'nv_directory.html?sort=b') + '">See all</a>' : '') + '</div>' : '';
   }
   // switch the panel mode in place (used by the staging preview, which can't pass ?panel=)
   TM.setHomePanel = function (m) {
@@ -1081,7 +1085,14 @@
   // boot
   // =====================================================================
   function boot() {
-    try { if (Q.get('st')) localStorage.setItem('tmState', ST); } catch (e) {}
+    // only an explicit pick in the State pill changes the saved state; visiting another state's page
+    // (e.g. a Sectionals opponent) shows that state there but Home keeps the saved pick (Shirin, 2026-12-02)
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-statename] .menu a[href*="st="]');
+      if (!a) return;
+      var m = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href'));
+      try { if (m) localStorage.setItem('tmState', m[1].toLowerCase()); } catch (err) {}
+    }, true);
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
     (function () {  // phone: the Players filter box sits beside the title, as on a player's Matches (Shirin, 2026-12-02)
       var top = document.querySelector('.dir-top'), ctl = document.querySelector('.controls'), q = ctl && ctl.querySelector('.qwrap');
