@@ -1,0 +1,7066 @@
+{
+ "snapshot_date": "2026-12-01",
+ "players": [
+  {
+   "name": "Kate Allison",
+   "city_hint": "Lafayette",
+   "candidates": [
+    {
+     "uaid": "921831603",
+     "search_city": "Lafayette",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Kate Allison",
+     "city": "Lafayette",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ALL2086309",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.79,
+      "confidence": 40,
+      "gameZoneLower": 29.77,
+      "gameZoneUpper": 23.91,
+      "lastPlayed": "2026-07-18",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.17,
+      "confidence": 90,
+      "gameZoneLower": 25.15,
+      "gameZoneUpper": 19.37,
+      "lastPlayed": "2026-10-03",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kate Allison",
+   "seconds": 2.2,
+   "id": "+F3sDng1X8fqMjsGnOvHGQ==",
+   "snapshot_at": "2026-12-01T23:18:20"
+  },
+  {
+   "name": "Palmer Trujillo",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "922497757",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Palmer Trujillo",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "TRU7827874",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2026-08-16T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 27.77,
+      "confidence": 10,
+      "gameZoneLower": 31.26,
+      "gameZoneUpper": 24.41,
+      "lastPlayed": "2024-11-23",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Palmer Trujillo",
+   "seconds": 1.95,
+   "id": "+ljlamuPR+SNnZXCsodt1A==",
+   "snapshot_at": "2026-12-01T23:26:58"
+  },
+  {
+   "name": "Ginger Phillips",
+   "city_hint": "Erie",
+   "candidates": [
+    {
+     "uaid": "1004223",
+     "search_city": "Erie",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ginger Phillips",
+     "city": "Erie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "PHI1125057",
+     "ntrp": {
+      "ntrpRating": 5.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 22.12,
+      "confidence": 100,
+      "gameZoneLower": 24.75,
+      "gameZoneUpper": 19.64,
+      "lastPlayed": "2026-10-19",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.23,
+      "confidence": 90,
+      "gameZoneLower": 25.22,
+      "gameZoneUpper": 19.41,
+      "lastPlayed": "2026-11-15",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ginger Phillips",
+   "seconds": 2.03,
+   "id": "//qwqncVyCA=",
+   "snapshot_at": "2026-12-01T23:25:25"
+  },
+  {
+   "name": "Jennifer Mei",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2018905426",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jennifer Mei",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MEI6085032",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.28,
+      "confidence": 30,
+      "gameZoneLower": 32.33,
+      "gameZoneUpper": 26.29,
+      "lastPlayed": "2026-07-26",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.1,
+      "confidence": 60,
+      "gameZoneLower": 27.26,
+      "gameZoneUpper": 21.11,
+      "lastPlayed": "2026-07-23",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jennifer Mei",
+   "seconds": 1.96,
+   "id": "/JcRF4TCqJeGgLE6XMZvIA==",
+   "snapshot_at": "2026-12-01T23:24:03"
+  },
+  {
+   "name": "Anne Moore",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2005473721",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Anne Moore",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MOO2253995",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 27.6,
+      "confidence": 10,
+      "gameZoneLower": 30.69,
+      "gameZoneUpper": 24.6,
+      "lastPlayed": "2023-09-09",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.99,
+      "confidence": 80,
+      "gameZoneLower": 28.13,
+      "gameZoneUpper": 22.0,
+      "lastPlayed": "2026-08-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Anne Moore",
+   "seconds": 2.01,
+   "id": "/Jje3kyDhsExKFHCdmFeoA==",
+   "snapshot_at": "2026-12-01T23:24:28"
+  },
+  {
+   "name": "Wil Buchanan",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2010136534",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Wil Buchanan",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "BUC7527251",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.99,
+      "confidence": 10,
+      "gameZoneLower": 30.07,
+      "gameZoneUpper": 24.02,
+      "lastPlayed": "2023-04-29",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.24,
+      "confidence": 100,
+      "gameZoneLower": 26.27,
+      "gameZoneUpper": 20.38,
+      "lastPlayed": "2026-11-28",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Wil Buchanan",
+   "seconds": 2.03,
+   "id": "/Xb116Db1BkXHkCuewM+KQ==",
+   "snapshot_at": "2026-12-01T23:19:17"
+  },
+  {
+   "name": "Elin Farnell",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2002094536",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Elin Farnell",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "FAR3417668",
+     "ntrp": {
+      "ntrpRating": 5.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.54,
+      "confidence": 10,
+      "gameZoneLower": 32.68,
+      "gameZoneUpper": 26.48,
+      "lastPlayed": "2018-08-06",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.28,
+      "confidence": 90,
+      "gameZoneLower": 27.38,
+      "gameZoneUpper": 21.33,
+      "lastPlayed": "2026-11-29",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Elin Farnell",
+   "seconds": 2.02,
+   "id": "/Zf2Pe+KLVyeBAtIXKRjxQ==",
+   "snapshot_at": "2026-12-01T23:20:36"
+  },
+  {
+   "name": "Justine Barone",
+   "city_hint": "THORNTON",
+   "candidates": [
+    {
+     "uaid": "2010460986",
+     "search_city": "THORNTON",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Justine Barone",
+     "city": "THORNTON",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BAR2300475",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.87,
+      "confidence": 10,
+      "gameZoneLower": 31.99,
+      "gameZoneUpper": 25.82,
+      "lastPlayed": "2023-06-20",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.6,
+      "confidence": 100,
+      "gameZoneLower": 25.58,
+      "gameZoneUpper": 19.79,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Justine Barone",
+   "seconds": 1.96,
+   "id": "0TwNqxoUE+kvUc94MCugAQ==",
+   "snapshot_at": "2026-12-01T23:18:38"
+  },
+  {
+   "name": "Terri Ruthruff",
+   "city_hint": "Florence",
+   "candidates": [
+    {
+     "uaid": "2010806512",
+     "search_city": "Florence",
+     "search_state": "MT",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Terri Ruthruff",
+     "city": "Florence",
+     "gender": "FEMALE",
+     "itf_tennis_id": "RUT3605649",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.58,
+      "confidence": 10,
+      "gameZoneLower": 33.72,
+      "gameZoneUpper": 27.48,
+      "lastPlayed": null,
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.72,
+      "confidence": 100,
+      "gameZoneLower": 28.84,
+      "gameZoneUpper": 22.72,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Terri Ruthruff",
+   "seconds": 2.2,
+   "id": "0Ulrq/zVkSPQzxTVhbhUKw==",
+   "snapshot_at": "2026-12-01T23:26:08"
+  },
+  {
+   "name": "Heather Carleton",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2019521755",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Heather Carleton",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "CAR7647164",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 27.39,
+      "confidence": 70,
+      "gameZoneLower": 30.65,
+      "gameZoneUpper": 24.24,
+      "lastPlayed": "2026-07-23",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Heather Carleton",
+   "seconds": 2.19,
+   "id": "0cPAM+D95/VU/EakOCf9og==",
+   "snapshot_at": "2026-12-01T23:19:34"
+  },
+  {
+   "name": "Sarah Kilmain",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "922082272",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sarah Kilmain",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KIL9088247",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "S",
+      "ratingDate": "2026-06-23T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 29.22,
+      "confidence": 60,
+      "gameZoneLower": 32.55,
+      "gameZoneUpper": 25.96,
+      "lastPlayed": "2026-07-31",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Sarah Kilmain",
+   "seconds": 1.99,
+   "id": "1DXRjYi6S/uukysXYy8SdA==",
+   "snapshot_at": "2026-12-01T23:22:43"
+  },
+  {
+   "name": "Melinda Day",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2019223140",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Melinda Day",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "DAY6919724",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 30.19,
+      "confidence": 70,
+      "gameZoneLower": 33.48,
+      "gameZoneUpper": 26.96,
+      "lastPlayed": "2026-07-26",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Melinda Day",
+   "seconds": 2.16,
+   "id": "1zqr+GYf7SoBI9q4E/7Gng==",
+   "snapshot_at": "2026-12-01T23:20:03"
+  },
+  {
+   "name": "Jackie Broderick",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "2005023722",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jackie Broderick",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BRO3313764",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2023-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.33,
+      "confidence": 10,
+      "gameZoneLower": 35.48,
+      "gameZoneUpper": 29.2,
+      "lastPlayed": "2025-04-26",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.09,
+      "confidence": 50,
+      "gameZoneLower": 31.42,
+      "gameZoneUpper": 24.86,
+      "lastPlayed": "2025-10-17",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jackie Broderick",
+   "seconds": 2.11,
+   "id": "2EgqHjm/Dlm9UV8RQbasWQ==",
+   "snapshot_at": "2026-12-01T23:19:10"
+  },
+  {
+   "name": "Rick Lowder",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "922796051",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Rick Lowder",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "LOW9127233",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.45,
+      "confidence": 90,
+      "gameZoneLower": 27.55,
+      "gameZoneUpper": 21.5,
+      "lastPlayed": "2026-09-03",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Rick Lowder",
+   "seconds": 1.99,
+   "id": "2IxGrz3/0K/ObQ/SWs+kdw==",
+   "snapshot_at": "2026-12-01T23:23:15"
+  },
+  {
+   "name": "Brandon DeJongh",
+   "city_hint": "Mills",
+   "candidates": [
+    {
+     "uaid": "2010564064",
+     "search_city": "Mills",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brandon DeJongh",
+     "city": "Mills",
+     "gender": "MALE",
+     "itf_tennis_id": "DEJ9603724",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "T",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 26.27,
+      "confidence": 70,
+      "gameZoneLower": 29.48,
+      "gameZoneUpper": 23.19,
+      "lastPlayed": "2026-08-02",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Brandon DeJongh",
+   "seconds": 2.21,
+   "id": "2p+lf6aGEaECmhEFkvN8aw==",
+   "snapshot_at": "2026-12-01T23:20:13"
+  },
+  {
+   "name": "Mimi Freymann",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2018904460",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Mimi Freymann",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "FRE9786454",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 23.83,
+      "confidence": 70,
+      "gameZoneLower": 26.97,
+      "gameZoneUpper": 20.86,
+      "lastPlayed": "2026-07-25",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Mimi Freymann",
+   "seconds": 2.02,
+   "id": "2x7ICNPyJrTKgeRHN185iQ==",
+   "snapshot_at": "2026-12-01T23:21:01"
+  },
+  {
+   "name": "Tina Spicer",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2018563624",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Tina Spicer",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "SPI3746850",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.55,
+      "confidence": 50,
+      "gameZoneLower": 35.58,
+      "gameZoneUpper": 29.54,
+      "lastPlayed": "2026-09-11",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.11,
+      "confidence": 90,
+      "gameZoneLower": 29.27,
+      "gameZoneUpper": 23.08,
+      "lastPlayed": "2026-09-11",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Tina Spicer",
+   "seconds": 2.03,
+   "id": "3RNn/qtD66MGGuKwpkYPhQ==",
+   "snapshot_at": "2026-12-01T23:26:36"
+  },
+  {
+   "name": "Priscilla Gill",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2004392774",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Priscilla Gill",
+     "city": "Cheyenne",
+     "gender": "FEMALE",
+     "itf_tennis_id": "GIL9158921",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 26.97,
+      "confidence": 100,
+      "gameZoneLower": 30.14,
+      "gameZoneUpper": 23.92,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Priscilla Gill",
+   "seconds": 3.15,
+   "id": "4D1NiI8SEk6RfPVDyomiOA==",
+   "snapshot_at": "2026-12-01T23:21:05"
+  },
+  {
+   "name": "Janice Mossberg",
+   "city_hint": "TIMNATH",
+   "candidates": [
+    {
+     "uaid": "2010554397",
+     "search_city": "TIMNATH",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Janice Mossberg",
+     "city": "TIMNATH",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MOS2000032",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.8,
+      "confidence": 10,
+      "gameZoneLower": 33.95,
+      "gameZoneUpper": 27.7,
+      "lastPlayed": "2019-06-20",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.87,
+      "confidence": 90,
+      "gameZoneLower": 30.07,
+      "gameZoneUpper": 23.8,
+      "lastPlayed": "2026-07-19",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Janice Mossberg",
+   "seconds": 1.93,
+   "id": "4EJOGfNnOCuXNV7lze1zWQ==",
+   "snapshot_at": "2026-12-01T23:24:38"
+  },
+  {
+   "name": "Annie Kepler",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "2019209442",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Annie Kepler",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KEP9936890",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.53,
+      "confidence": 60,
+      "gameZoneLower": 31.83,
+      "gameZoneUpper": 25.33,
+      "lastPlayed": "2026-06-28",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Annie Kepler",
+   "seconds": 2.16,
+   "id": "4VVmmXvPGYPGYbXO2aXPrA==",
+   "snapshot_at": "2026-12-01T23:22:36"
+  },
+  {
+   "name": "Rob Pettigrew",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "2000414471",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Rob Pettigrew",
+     "city": "Casper",
+     "gender": "MALE",
+     "itf_tennis_id": "PET5723018",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.9,
+      "confidence": 50,
+      "gameZoneLower": 28.14,
+      "gameZoneUpper": 21.81,
+      "lastPlayed": "2025-07-13",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Rob Pettigrew",
+   "seconds": 2.2,
+   "id": "5TUol3PNpRQ9Hd+UnpuRMg==",
+   "snapshot_at": "2026-12-01T23:25:21"
+  },
+  {
+   "name": "Rene Williams",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2002466650",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Rene Williams",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "WIL8158253",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.48,
+      "confidence": 10,
+      "gameZoneLower": 35.62,
+      "gameZoneUpper": 29.34,
+      "lastPlayed": "2021-09-10",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 30.28,
+      "confidence": 40,
+      "gameZoneLower": 33.68,
+      "gameZoneUpper": 26.93,
+      "lastPlayed": "2026-07-06",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Rene Williams",
+   "seconds": 2.28,
+   "id": "6cz4gcF/Wonp7JqN71R71A==",
+   "snapshot_at": "2026-12-01T23:27:29"
+  },
+  {
+   "name": "Jennifer Lloyd",
+   "city_hint": "Ammon",
+   "candidates": [
+    {
+     "uaid": "11601104",
+     "search_city": "Ammon",
+     "search_state": "ID",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jennifer Lloyd",
+     "city": "Ammon",
+     "gender": "FEMALE",
+     "itf_tennis_id": "LLO9874014",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 22.36,
+      "confidence": 100,
+      "gameZoneLower": 25.34,
+      "gameZoneUpper": 19.56,
+      "lastPlayed": "2026-10-03",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jennifer Lloyd",
+   "seconds": 1.96,
+   "id": "6eGDiq1p2GGeFTsEowmppA==",
+   "snapshot_at": "2026-12-01T23:23:12"
+  },
+  {
+   "name": "Charles Oneill",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2006102317",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Charles Oneill",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "ONE3435743",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "S",
+      "ratingDate": "2026-07-02T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.35,
+      "confidence": 10,
+      "gameZoneLower": 31.46,
+      "gameZoneUpper": 25.32,
+      "lastPlayed": "2017-06-17",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.95,
+      "confidence": 60,
+      "gameZoneLower": 30.22,
+      "gameZoneUpper": 23.8,
+      "lastPlayed": "2026-07-19",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Charles Oneill",
+   "seconds": 2.04,
+   "id": "8EEf5z0YJJseIzGYjAlcWQ==",
+   "snapshot_at": "2026-12-01T23:25:00"
+  },
+  {
+   "name": "Debra Olson",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2004379253",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Debra Olson",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "OLS2944967",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 31.14,
+      "confidence": 80,
+      "gameZoneLower": 34.41,
+      "gameZoneUpper": 27.92,
+      "lastPlayed": "2026-08-14",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Debra Olson",
+   "seconds": 2.07,
+   "id": "8WisIN0gRCKprPxtX5RigQ==",
+   "snapshot_at": "2026-12-01T23:24:56"
+  },
+  {
+   "name": "Lenore Jonasson",
+   "city_hint": "Wilson",
+   "candidates": [
+    {
+     "uaid": "10454166",
+     "search_city": "Wilson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lenore Jonasson",
+     "city": "Wilson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "JON4709190",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.07,
+      "confidence": 80,
+      "gameZoneLower": 31.32,
+      "gameZoneUpper": 24.92,
+      "lastPlayed": "2026-10-11",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lenore Jonasson",
+   "seconds": 1.96,
+   "id": "96sE8m6DdZXLaXLqkbVd3A==",
+   "snapshot_at": "2026-12-01T23:22:17"
+  },
+  {
+   "name": "Megan Hayes",
+   "city_hint": "Boulder",
+   "candidates": [
+    {
+     "uaid": "2002156798",
+     "search_city": "Boulder",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Megan Hayes",
+     "city": "Boulder",
+     "gender": "FEMALE",
+     "itf_tennis_id": "HAY5439256",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.9,
+      "confidence": 30,
+      "gameZoneLower": 34.98,
+      "gameZoneUpper": 28.84,
+      "lastPlayed": "2026-06-25",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.58,
+      "confidence": 90,
+      "gameZoneLower": 29.76,
+      "gameZoneUpper": 23.52,
+      "lastPlayed": "2026-08-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2018564768",
+     "search_city": "Carbondale",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Megan Hayes",
+     "city": "Carbondale",
+     "gender": "FEMALE",
+     "itf_tennis_id": "HAY8094225",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.76,
+      "confidence": 70,
+      "gameZoneLower": 29.64,
+      "gameZoneUpper": 23.97,
+      "lastPlayed": "2026-09-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.6,
+      "confidence": 80,
+      "gameZoneLower": 26.7,
+      "gameZoneUpper": 20.67,
+      "lastPlayed": "2026-08-14",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Megan Hayes",
+   "picked_by": "city",
+   "seconds": 3.72,
+   "id": "9QoHS96OK1ukqdmZCmDDUw==",
+   "snapshot_at": "2026-12-01T23:21:34"
+  },
+  {
+   "name": "Joy Bowles",
+   "city_hint": "SUN LAKES",
+   "candidates": [
+    {
+     "uaid": "919345645",
+     "search_city": "SUN LAKES",
+     "search_state": "AZ",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Joy Bowles",
+     "city": "SUN LAKES",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BOW2372598",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.87,
+      "confidence": 10,
+      "gameZoneLower": 35.02,
+      "gameZoneUpper": 28.75,
+      "lastPlayed": "2023-03-14",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.8,
+      "confidence": 100,
+      "gameZoneLower": 27.9,
+      "gameZoneUpper": 21.84,
+      "lastPlayed": "2026-11-20",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Joy Bowles",
+   "seconds": 1.98,
+   "id": "9VqizKUSUbuxs/w/pi7eUw==",
+   "snapshot_at": "2026-12-01T23:18:56"
+  },
+  {
+   "name": "Lindsay Brandenburg",
+   "city_hint": "Wilson",
+   "candidates": [
+    {
+     "uaid": "2019873213",
+     "search_city": "Wilson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lindsay Brandenburg",
+     "city": "Wilson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BRA5189581",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 31.92,
+      "confidence": 50,
+      "gameZoneLower": 35.29,
+      "gameZoneUpper": 28.58,
+      "lastPlayed": "2026-07-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lindsay Brandenburg",
+   "seconds": 2.1,
+   "id": "9g58qlOHXQTVKfbzcQ3v2A==",
+   "snapshot_at": "2026-12-01T23:19:00"
+  },
+  {
+   "name": "Amy Berkner",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "920184160",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Amy Berkner",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BER3493185",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.0,
+      "confidence": 10,
+      "gameZoneLower": 34.15,
+      "gameZoneUpper": 27.9,
+      "lastPlayed": "2022-07-18",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.52,
+      "confidence": 90,
+      "gameZoneLower": 25.53,
+      "gameZoneUpper": 19.69,
+      "lastPlayed": "2026-08-16",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Amy Berkner",
+   "seconds": 2.08,
+   "id": "AGTdJ8Klc6F7PLntkYwXtQ==",
+   "snapshot_at": "2026-12-01T23:18:49"
+  },
+  {
+   "name": "Ian Hay-Arthur",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2018242386",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ian Hay-Arthur",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "HAY5134567",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 20.84,
+      "confidence": 90,
+      "gameZoneLower": 23.41,
+      "gameZoneUpper": 18.44,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.24,
+      "confidence": 90,
+      "gameZoneLower": 24.16,
+      "gameZoneUpper": 18.51,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2017148504",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ian Hay-Arthur",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "HAY7006259",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 25.64,
+      "confidence": 10,
+      "gameZoneLower": 29.06,
+      "gameZoneUpper": 22.38,
+      "lastPlayed": "2018-11-25",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "SEED",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ian Hay-Arthur",
+   "picked_by": "ntrp",
+   "seconds": 3.59,
+   "id": "ApqTMXt0XP0d84twBTt4gA==",
+   "snapshot_at": "2026-12-01T23:21:28"
+  },
+  {
+   "name": "Emily McRady",
+   "city_hint": "Great Falls",
+   "candidates": [
+    {
+     "uaid": "2010689518",
+     "search_city": "Great Falls",
+     "search_state": "MT",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Emily McRady",
+     "city": "Great Falls",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MCR8300197",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 36.58,
+      "confidence": 10,
+      "gameZoneLower": 39.67,
+      "gameZoneUpper": 33.44,
+      "lastPlayed": "2018-06-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.68,
+      "confidence": 100,
+      "gameZoneLower": 28.81,
+      "gameZoneUpper": 22.69,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Emily McRady",
+   "seconds": 2.26,
+   "id": "BQm1yIF47v1QFcnH9JHt0g==",
+   "snapshot_at": "2026-12-01T23:24:00"
+  },
+  {
+   "name": "Barbara Rea",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "919311920",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Barbara Rea",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "REA2183963",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.14,
+      "confidence": 60,
+      "gameZoneLower": 31.45,
+      "gameZoneUpper": 24.94,
+      "lastPlayed": "2026-08-29",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Barbara Rea",
+   "seconds": 2.15,
+   "id": "CmyPXmufxiT1ZNoKUqXl7Q==",
+   "snapshot_at": "2026-12-01T23:25:47"
+  },
+  {
+   "name": "Thomas Dockstader",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2018648666",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Thomas Dockstader",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "DOC3179900",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 25.67,
+      "confidence": 80,
+      "gameZoneLower": 28.85,
+      "gameZoneUpper": 22.63,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2018647492",
+     "search_city": null,
+     "search_state": null,
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Thomas Dockstader",
+     "city": null,
+     "gender": "MALE",
+     "itf_tennis_id": "DOC4409833",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Thomas Dockstader",
+   "picked_by": "city",
+   "seconds": 3.49,
+   "id": "CyT7DPaO9rAvsryYXtoffw==",
+   "snapshot_at": "2026-12-01T23:20:18"
+  },
+  {
+   "name": "Jacob Pierce",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "2010607656",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jacob Pierce",
+     "city": "Casper",
+     "gender": "MALE",
+     "itf_tennis_id": "PIE8544785",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "M",
+      "ratingDate": "2024-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.92,
+      "confidence": 50,
+      "gameZoneLower": 28.14,
+      "gameZoneUpper": 21.85,
+      "lastPlayed": "2026-07-18",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jacob Pierce",
+   "seconds": 2.16,
+   "id": "DZ/8f3xtiP/zTM+srE5bJA==",
+   "snapshot_at": "2026-12-01T23:25:29"
+  },
+  {
+   "name": "Christine Pelletier",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "919484039",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christine Pelletier",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "PEL5517174",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.45,
+      "confidence": 10,
+      "gameZoneLower": 34.6,
+      "gameZoneUpper": 28.33,
+      "lastPlayed": "2019-05-02",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.69,
+      "confidence": 100,
+      "gameZoneLower": 25.7,
+      "gameZoneUpper": 19.86,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Christine Pelletier",
+   "seconds": 2.05,
+   "id": "DfgH033idf06L9lsGqqKvw==",
+   "snapshot_at": "2026-12-01T23:25:10"
+  },
+  {
+   "name": "Loyd Smith",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "10758846",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Loyd Smith",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "SMI7405206",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 27.25,
+      "confidence": 70,
+      "gameZoneLower": 30.49,
+      "gameZoneUpper": 24.12,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Loyd Smith",
+   "seconds": 1.95,
+   "id": "DkL9J0EvUaq+EcFu20vdnA==",
+   "snapshot_at": "2026-12-01T23:26:26"
+  },
+  {
+   "name": "Katherine Plowman",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2009079585",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Katherine Plowman",
+     "city": "Cheyenne",
+     "gender": "FEMALE",
+     "itf_tennis_id": "PLO2590606",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 37.56,
+      "confidence": 10,
+      "gameZoneLower": 40.0,
+      "gameZoneUpper": 34.43,
+      "lastPlayed": "2018-07-07",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.19,
+      "confidence": 100,
+      "gameZoneLower": 30.36,
+      "gameZoneUpper": 24.13,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Katherine Plowman",
+   "seconds": 1.93,
+   "id": "Ee665YA/rMpDitxXenGLfg==",
+   "snapshot_at": "2026-12-01T23:25:36"
+  },
+  {
+   "name": "Brent McCall",
+   "city_hint": "WINDSOR",
+   "candidates": [
+    {
+     "uaid": "2010858515",
+     "search_city": "WINDSOR",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brent McCall",
+     "city": "WINDSOR",
+     "gender": "MALE",
+     "itf_tennis_id": "MCC6992552",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 25.86,
+      "confidence": 80,
+      "gameZoneLower": 28.7,
+      "gameZoneUpper": 23.14,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.36,
+      "confidence": 80,
+      "gameZoneLower": 28.53,
+      "gameZoneUpper": 22.34,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Brent McCall",
+   "seconds": 2.03,
+   "id": "FN8sTJU0t35TQfr1RWzMiA==",
+   "snapshot_at": "2026-12-01T23:23:33"
+  },
+  {
+   "name": "Brittany Wardle",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2010686701",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brittany Wardle",
+     "city": "Cheyenne",
+     "gender": "FEMALE",
+     "itf_tennis_id": "WAR5532213",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.89,
+      "confidence": 100,
+      "gameZoneLower": 27.99,
+      "gameZoneUpper": 21.94,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Brittany Wardle",
+   "seconds": 1.97,
+   "id": "FZpQhjTAnIAbIXpHwHT0iA==",
+   "snapshot_at": "2026-12-01T23:27:15"
+  },
+  {
+   "name": "Tom Ellbogen",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "2019937047",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Tom Ellbogen",
+     "city": "Casper",
+     "gender": "MALE",
+     "itf_tennis_id": "ELL4764412",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "T",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 25.9,
+      "confidence": 70,
+      "gameZoneLower": 29.12,
+      "gameZoneUpper": 22.82,
+      "lastPlayed": "2026-08-02",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Tom Ellbogen",
+   "seconds": 2.13,
+   "id": "Fi0zxQ/PjOXQJFtfMejZyg==",
+   "snapshot_at": "2026-12-01T23:20:29"
+  },
+  {
+   "name": "Shirley Moore",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2010258726",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Shirley Moore",
+     "city": "Cheyenne",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MOO4105316",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 35.27,
+      "confidence": 10,
+      "gameZoneLower": 38.39,
+      "gameZoneUpper": 32.12,
+      "lastPlayed": "2018-08-25",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.37,
+      "confidence": 100,
+      "gameZoneLower": 31.57,
+      "gameZoneUpper": 25.25,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Shirley Moore",
+   "seconds": 1.98,
+   "id": "GBseIUePwBmc0S1YHE6uLg==",
+   "snapshot_at": "2026-12-01T23:24:31"
+  },
+  {
+   "name": "Kerry Sondgeroth",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2019426628",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kerry Sondgeroth",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "SON3439779",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.48,
+      "confidence": 50,
+      "gameZoneLower": 35.49,
+      "gameZoneUpper": 29.5,
+      "lastPlayed": "2026-07-13",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.64,
+      "confidence": 100,
+      "gameZoneLower": 29.81,
+      "gameZoneUpper": 23.59,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kerry Sondgeroth",
+   "seconds": 1.94,
+   "id": "GxAWDQHWkAGbWOZB38afiA==",
+   "snapshot_at": "2026-12-01T23:26:33"
+  },
+  {
+   "name": "Tiffany Croci",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2018631463",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Tiffany Croci",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "CRO8547375",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.4,
+      "confidence": 80,
+      "gameZoneLower": 35.34,
+      "gameZoneUpper": 29.49,
+      "lastPlayed": "2026-09-04",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.54,
+      "confidence": 100,
+      "gameZoneLower": 30.73,
+      "gameZoneUpper": 24.45,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Tiffany Croci",
+   "seconds": 1.94,
+   "id": "HE5AyqoYF99l7NLJePsilQ==",
+   "snapshot_at": "2026-12-01T23:19:59"
+  },
+  {
+   "name": "TimAnn Day",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "11264422",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "TimAnn Day",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "DAY7797050",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.16,
+      "confidence": 80,
+      "gameZoneLower": 27.28,
+      "gameZoneUpper": 21.2,
+      "lastPlayed": "2026-08-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "TimAnn Day",
+   "seconds": 1.95,
+   "id": "HXt9Qs704fSpYVfyZaD+7g==",
+   "snapshot_at": "2026-12-01T23:20:06"
+  },
+  {
+   "name": "Cheryl Johnson",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2000575196",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Cheryl Johnson",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "JOH2988228",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.49,
+      "confidence": 10,
+      "gameZoneLower": 35.63,
+      "gameZoneUpper": 29.35,
+      "lastPlayed": "2024-11-01",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.86,
+      "confidence": 100,
+      "gameZoneLower": 30.03,
+      "gameZoneUpper": 23.8,
+      "lastPlayed": "2026-11-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Cheryl Johnson",
+   "seconds": 2.18,
+   "id": "HnfJOKuLZZ9Brp1OHZOnkw==",
+   "snapshot_at": "2026-12-01T23:22:06"
+  },
+  {
+   "name": "Ana Chapman",
+   "city_hint": "JACKSON",
+   "candidates": [
+    {
+     "uaid": "2017046099",
+     "search_city": "JACKSON",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ana Chapman",
+     "city": "JACKSON",
+     "gender": "FEMALE",
+     "itf_tennis_id": "CHA5993304",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.27,
+      "confidence": 10,
+      "gameZoneLower": 34.42,
+      "gameZoneUpper": 28.16,
+      "lastPlayed": "2018-02-11",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 30.68,
+      "confidence": 50,
+      "gameZoneLower": 34.04,
+      "gameZoneUpper": 27.37,
+      "lastPlayed": "2026-07-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ana Chapman",
+   "seconds": 2.12,
+   "id": "IBNAO3sUkj8rDPd7B+8Kyw==",
+   "snapshot_at": "2026-12-01T23:19:41"
+  },
+  {
+   "name": "Reeves Anderson",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "11294293",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Reeves Anderson",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "AND5606925",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 20.28,
+      "confidence": 100,
+      "gameZoneLower": 23.13,
+      "gameZoneUpper": 17.63,
+      "lastPlayed": "2026-11-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Reeves Anderson",
+   "seconds": 2.09,
+   "id": "IahLMVgQXNI0EaAJ1KNsZg==",
+   "snapshot_at": "2026-12-01T23:18:24"
+  },
+  {
+   "name": "Lee Zderski",
+   "city_hint": "Victor",
+   "candidates": [
+    {
+     "uaid": "2010893350",
+     "search_city": "Victor",
+     "search_state": "ID",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lee Zderski",
+     "city": "Victor",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ZDE4315717",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2026-05-04T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.68,
+      "confidence": 10,
+      "gameZoneLower": 33.83,
+      "gameZoneUpper": 27.59,
+      "lastPlayed": "2021-06-25",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.57,
+      "confidence": 50,
+      "gameZoneLower": 29.88,
+      "gameZoneUpper": 23.4,
+      "lastPlayed": "2026-07-31",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lee Zderski",
+   "seconds": 2.0,
+   "id": "Itn0cwbeXYQBVJPSifuHsg==",
+   "snapshot_at": "2026-12-01T23:27:43"
+  },
+  {
+   "name": "Mary Ridgeway",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "10321598",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Mary Ridgeway",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "RID3683060",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 25.74,
+      "confidence": 100,
+      "gameZoneLower": 28.88,
+      "gameZoneUpper": 22.74,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Mary Ridgeway",
+   "seconds": 1.95,
+   "id": "J4JaCImpH8Lc6FDNq+AAmA==",
+   "snapshot_at": "2026-12-01T23:25:53"
+  },
+  {
+   "name": "Lisa Kutz",
+   "city_hint": "Sheridan",
+   "candidates": [
+    {
+     "uaid": "2010673641",
+     "search_city": "Sheridan",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lisa Kutz",
+     "city": "Sheridan",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KUT9486485",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 27.39,
+      "confidence": 50,
+      "gameZoneLower": 30.72,
+      "gameZoneUpper": 24.17,
+      "lastPlayed": "2026-06-28",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lisa Kutz",
+   "seconds": 2.0,
+   "id": "JyiPkMY6SPtOD1e953aSug==",
+   "snapshot_at": "2026-12-01T23:22:57"
+  },
+  {
+   "name": "Sharon Buccino",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2017229390",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sharon Buccino",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BUC3051975",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.7,
+      "confidence": 10,
+      "gameZoneLower": 35.85,
+      "gameZoneUpper": 29.56,
+      "lastPlayed": "2022-06-25",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.18,
+      "confidence": 100,
+      "gameZoneLower": 28.3,
+      "gameZoneUpper": 22.21,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Sharon Buccino",
+   "seconds": 2.09,
+   "id": "K+5Hkp6IABUGCJhlea3qAA==",
+   "snapshot_at": "2026-12-01T23:19:14"
+  },
+  {
+   "name": "Treasure McPherson",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2019037827",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Treasure McPherson",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MCP5331166",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.04,
+      "confidence": 30,
+      "gameZoneLower": 36.11,
+      "gameZoneUpper": 29.97,
+      "lastPlayed": "2025-07-09",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.34,
+      "confidence": 90,
+      "gameZoneLower": 30.53,
+      "gameZoneUpper": 24.25,
+      "lastPlayed": "2026-09-12",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Treasure McPherson",
+   "seconds": 2.13,
+   "id": "K9u0hS9VHeYNrLrZYYnJBg==",
+   "snapshot_at": "2026-12-01T23:23:56"
+  },
+  {
+   "name": "Kristina Peterson",
+   "city_hint": "LOS ANGELES",
+   "candidates": [
+    {
+     "uaid": "1180244902",
+     "search_city": "LOS ANGELES",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kristina Peterson",
+     "city": "LOS ANGELES",
+     "gender": "FEMALE",
+     "itf_tennis_id": "PET3839085",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 23.59,
+      "confidence": 90,
+      "gameZoneLower": 26.65,
+      "gameZoneUpper": 20.69,
+      "lastPlayed": "2026-11-08",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kristina Peterson",
+   "seconds": 1.95,
+   "id": "L46G4x0Rb8Lff2KskqLF4w==",
+   "snapshot_at": "2026-12-01T23:25:18"
+  },
+  {
+   "name": "Lon Huston",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "922735812",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lon Huston",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "HUS9339124",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2024-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 26.9,
+      "confidence": 40,
+      "gameZoneLower": 30.23,
+      "gameZoneUpper": 23.69,
+      "lastPlayed": "2025-11-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lon Huston",
+   "seconds": 2.17,
+   "id": "L67Vxwrnc1S1qmg+XxJqyg==",
+   "snapshot_at": "2026-12-01T23:21:52"
+  },
+  {
+   "name": "John McNally",
+   "city_hint": "FORT COLLINS",
+   "candidates": [
+    {
+     "uaid": "2005022974",
+     "search_city": "FORT COLLINS",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "John McNally",
+     "city": "FORT COLLINS",
+     "gender": "MALE",
+     "itf_tennis_id": "MCN7490929",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 24.84,
+      "confidence": 60,
+      "gameZoneLower": 27.67,
+      "gameZoneUpper": 22.14,
+      "lastPlayed": "2026-08-08",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.84,
+      "confidence": 100,
+      "gameZoneLower": 23.73,
+      "gameZoneUpper": 18.15,
+      "lastPlayed": "2026-11-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "John McNally",
+   "seconds": 2.29,
+   "id": "MOGIjhDxvNyYQpI/IxPQXg==",
+   "snapshot_at": "2026-12-01T23:23:52"
+  },
+  {
+   "name": "Christine Mottl",
+   "city_hint": "LARAMIE",
+   "candidates": [
+    {
+     "uaid": "2001345677",
+     "search_city": "LARAMIE",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christine Mottl",
+     "city": "LARAMIE",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MOT6894503",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 34.33,
+      "confidence": 30,
+      "gameZoneLower": 37.76,
+      "gameZoneUpper": 30.87,
+      "lastPlayed": "2025-07-13",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Christine Mottl",
+   "seconds": 2.15,
+   "id": "McSNbThleh1zj0WYm4XFvQ==",
+   "snapshot_at": "2026-12-01T23:24:42"
+  },
+  {
+   "name": "Kay Modi",
+   "city_hint": "JACKSON",
+   "candidates": [
+    {
+     "uaid": "11895484",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kay Modi",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MOD3067673",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.74,
+      "confidence": 60,
+      "gameZoneLower": 32.07,
+      "gameZoneUpper": 25.51,
+      "lastPlayed": "2026-08-29",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kay Modi",
+   "seconds": 2.1,
+   "id": "MlLKRKTp1o8uf1Jabz+BLA==",
+   "snapshot_at": "2026-12-01T23:24:24"
+  },
+  {
+   "name": "Angelika Bridgmon",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2010467589",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Angelika Bridgmon",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BRI8211439",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 34.79,
+      "confidence": 30,
+      "gameZoneLower": 37.85,
+      "gameZoneUpper": 31.71,
+      "lastPlayed": "2026-06-20",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 30.28,
+      "confidence": 70,
+      "gameZoneLower": 33.58,
+      "gameZoneUpper": 27.05,
+      "lastPlayed": "2026-07-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Angelika Bridgmon",
+   "seconds": 2.14,
+   "id": "Mzdl/GsecGfvnuxMo/ylYQ==",
+   "snapshot_at": "2026-12-01T23:19:07"
+  },
+  {
+   "name": "Ann Ruble",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "11691053",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ann Ruble",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "RUB6607604",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.2,
+      "confidence": 80,
+      "gameZoneLower": 27.31,
+      "gameZoneUpper": 21.24,
+      "lastPlayed": "2026-08-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ann Ruble",
+   "seconds": 1.96,
+   "id": "N2vaDKqoTthBvB2ZxiBz4w==",
+   "snapshot_at": "2026-12-01T23:26:04"
+  },
+  {
+   "name": "Aileen VanMeveren",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2010306655",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Aileen VanMeveren",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "VAN2590010",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.53,
+      "confidence": 70,
+      "gameZoneLower": 33.48,
+      "gameZoneUpper": 27.62,
+      "lastPlayed": "2026-08-31",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.84,
+      "confidence": 90,
+      "gameZoneLower": 29.0,
+      "gameZoneUpper": 22.81,
+      "lastPlayed": "2026-07-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Aileen VanMeveren",
+   "seconds": 1.93,
+   "id": "NiAKM9y/01JiVUCW1kOe2w==",
+   "snapshot_at": "2026-12-01T23:27:01"
+  },
+  {
+   "name": "Scott Bolton",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "10883164",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Scott Bolton",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "BOL6961740",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 24.73,
+      "confidence": 50,
+      "gameZoneLower": 27.59,
+      "gameZoneUpper": 22.0,
+      "lastPlayed": "2026-09-03",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.55,
+      "confidence": 90,
+      "gameZoneLower": 23.45,
+      "gameZoneUpper": 17.87,
+      "lastPlayed": "2026-09-10",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Scott Bolton",
+   "seconds": 2.15,
+   "id": "ORXouwD9a3IhV1MhfN8N9w==",
+   "snapshot_at": "2026-12-01T23:18:52"
+  },
+  {
+   "name": "Anne Moran",
+   "city_hint": "Unionville",
+   "candidates": [
+    {
+     "uaid": "919994156",
+     "search_city": "Unionville",
+     "search_state": "PA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Anne Moran",
+     "city": "Unionville",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MOR2947343",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 23.12,
+      "confidence": 50,
+      "gameZoneLower": 26.28,
+      "gameZoneUpper": 20.15,
+      "lastPlayed": "2026-07-11",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Anne Moran",
+   "seconds": 2.15,
+   "id": "OpjqayXne0OD2oSHJvq1Vw==",
+   "snapshot_at": "2026-12-01T23:24:35"
+  },
+  {
+   "name": "Alexa Carroll",
+   "city_hint": "Sheridan",
+   "candidates": [
+    {
+     "uaid": "2019480458",
+     "search_city": "Sheridan",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Alexa Carroll",
+     "city": "Sheridan",
+     "gender": "FEMALE",
+     "itf_tennis_id": "CAR5875717",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 27.2,
+      "confidence": 60,
+      "gameZoneLower": 30.47,
+      "gameZoneUpper": 24.04,
+      "lastPlayed": "2026-06-28",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Alexa Carroll",
+   "seconds": 1.98,
+   "id": "PKoFMME8UhOWbthusBsUdQ==",
+   "snapshot_at": "2026-12-01T23:19:38"
+  },
+  {
+   "name": "Lynn Smith",
+   "city_hint": "Sheridan",
+   "candidates": [
+    {
+     "uaid": "2020393949",
+     "search_city": "Sheridan",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lynn Smith",
+     "city": "Sheridan",
+     "gender": "FEMALE",
+     "itf_tennis_id": "SMI7076985",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2026-04-15T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lynn Smith",
+   "seconds": 2.17,
+   "id": "Pw7yRVfiMUZxKpJAKRXrkQ==",
+   "snapshot_at": "2026-12-01T23:26:29"
+  },
+  {
+   "name": "Brenden McKinney",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "11056611",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brenden McKinney",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "MCK7332175",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.1,
+      "confidence": 80,
+      "gameZoneLower": 31.34,
+      "gameZoneUpper": 24.95,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Brenden McKinney",
+   "seconds": 2.25,
+   "id": "Q+zEis7MEtvkqIctPJ+wtA==",
+   "snapshot_at": "2026-12-01T23:23:48"
+  },
+  {
+   "name": "Andrew Meister",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2018649197",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Andrew Meister",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "MEI5057822",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 22.24,
+      "confidence": 80,
+      "gameZoneLower": 24.9,
+      "gameZoneUpper": 19.72,
+      "lastPlayed": "2026-11-19",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.07,
+      "confidence": 100,
+      "gameZoneLower": 22.9,
+      "gameZoneUpper": 17.44,
+      "lastPlayed": "2026-11-28",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Andrew Meister",
+   "seconds": 1.99,
+   "id": "QbpXMhXJtWoNTshjrms73g==",
+   "snapshot_at": "2026-12-01T23:24:06"
+  },
+  {
+   "name": "Brent Mullock",
+   "city_hint": "Torrington",
+   "candidates": [
+    {
+     "uaid": "922150183",
+     "search_city": "Torrington",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brent Mullock",
+     "city": "Torrington",
+     "gender": "MALE",
+     "itf_tennis_id": "MUL5429160",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2026-07-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.35,
+      "confidence": 10,
+      "gameZoneLower": 29.41,
+      "gameZoneUpper": 23.41,
+      "lastPlayed": "2023-08-06",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.26,
+      "confidence": 60,
+      "gameZoneLower": 31.55,
+      "gameZoneUpper": 25.06,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Brent Mullock",
+   "seconds": 1.95,
+   "id": "Qh7wwFFVmXJiflBzZ9WvWA==",
+   "snapshot_at": "2026-12-01T23:24:49"
+  },
+  {
+   "name": "Lisa Porter",
+   "city_hint": "Sheridan",
+   "candidates": [
+    {
+     "uaid": "2008472780",
+     "search_city": "Sheridan",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lisa Porter",
+     "city": "Sheridan",
+     "gender": "FEMALE",
+     "itf_tennis_id": "POR2888803",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 32.21,
+      "confidence": 40,
+      "gameZoneLower": 35.63,
+      "gameZoneUpper": 28.82,
+      "lastPlayed": "2026-06-28",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lisa Porter",
+   "seconds": 2.1,
+   "id": "Qr1OJi+KCRLrPlz7OhLVfQ==",
+   "snapshot_at": "2026-12-01T23:25:39"
+  },
+  {
+   "name": "Tori Holmquist",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2020407617",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Tori Holmquist",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "HOL3067134",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.84,
+      "confidence": 20,
+      "gameZoneLower": 36.95,
+      "gameZoneUpper": 30.72,
+      "lastPlayed": "2026-06-13",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 31.95,
+      "confidence": 40,
+      "gameZoneLower": 35.36,
+      "gameZoneUpper": 28.57,
+      "lastPlayed": "2026-06-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Tori Holmquist",
+   "seconds": 2.11,
+   "id": "QsN4ORZSUlz/Qgt01XqraA==",
+   "snapshot_at": "2026-12-01T23:21:41"
+  },
+  {
+   "name": "Ellen Laubhan",
+   "city_hint": "Canyon Lake",
+   "candidates": [
+    {
+     "uaid": "919305855",
+     "search_city": "Spring Branch",
+     "search_state": "TX",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ellen Laubhan",
+     "city": "Spring Branch",
+     "gender": "FEMALE",
+     "itf_tennis_id": "LAU9836813",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.75,
+      "confidence": 40,
+      "gameZoneLower": 32.78,
+      "gameZoneUpper": 26.79,
+      "lastPlayed": "2026-09-24",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.21,
+      "confidence": 100,
+      "gameZoneLower": 28.32,
+      "gameZoneUpper": 22.25,
+      "lastPlayed": "2026-11-11",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ellen Laubhan",
+   "seconds": 2.06,
+   "id": "R47yzcSst961eQ+bhDc18w==",
+   "snapshot_at": "2026-12-01T23:23:04"
+  },
+  {
+   "name": "Jenny May",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "11348309",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jenny May",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MAY4809319",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.52,
+      "confidence": 10,
+      "gameZoneLower": 33.67,
+      "gameZoneUpper": 27.43,
+      "lastPlayed": "2026-05-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.65,
+      "confidence": 80,
+      "gameZoneLower": 25.69,
+      "gameZoneUpper": 19.78,
+      "lastPlayed": "2026-07-20",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jenny May",
+   "seconds": 2.14,
+   "id": "RMW9KnOZ0OvqNXD+zvKviw==",
+   "snapshot_at": "2026-12-01T23:23:30"
+  },
+  {
+   "name": "Troy Ibarra",
+   "city_hint": "Green Valley",
+   "candidates": [
+    {
+     "uaid": "2002408191",
+     "search_city": "Green Valley",
+     "search_state": "AZ",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Troy Ibarra",
+     "city": "Green Valley",
+     "gender": "FEMALE",
+     "itf_tennis_id": "IBA5295030",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.24,
+      "confidence": 10,
+      "gameZoneLower": 35.39,
+      "gameZoneUpper": 29.11,
+      "lastPlayed": "2021-08-13",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.51,
+      "confidence": 90,
+      "gameZoneLower": 28.65,
+      "gameZoneUpper": 22.51,
+      "lastPlayed": "2026-11-23",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Troy Ibarra",
+   "seconds": 2.07,
+   "id": "RTpBvioXx6/yUxgoczCppg==",
+   "snapshot_at": "2026-12-01T23:21:55"
+  },
+  {
+   "name": "Patricia Hansen",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2002408127",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Patricia Hansen",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "HAN8701268",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 37.67,
+      "confidence": 10,
+      "gameZoneLower": 40.0,
+      "gameZoneUpper": 34.54,
+      "lastPlayed": "2025-05-09",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.95,
+      "confidence": 70,
+      "gameZoneLower": 31.22,
+      "gameZoneUpper": 24.79,
+      "lastPlayed": "2026-07-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Patricia Hansen",
+   "seconds": 1.98,
+   "id": "RTpBvioXx68FjO4PzPkASw==",
+   "snapshot_at": "2026-12-01T23:21:23"
+  },
+  {
+   "name": "Carol McGuire",
+   "city_hint": "Dayton",
+   "candidates": [
+    {
+     "uaid": "2017054245",
+     "search_city": "Dayton",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Carol McGuire",
+     "city": "Dayton",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MCG9432657",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.81,
+      "confidence": 10,
+      "gameZoneLower": 35.96,
+      "gameZoneUpper": 29.67,
+      "lastPlayed": "2022-09-04",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 30.23,
+      "confidence": 50,
+      "gameZoneLower": 33.59,
+      "gameZoneUpper": 26.92,
+      "lastPlayed": "2026-06-28",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Carol McGuire",
+   "seconds": 2.18,
+   "id": "RfwfLS5DQb63inG5k0jfAQ==",
+   "snapshot_at": "2026-12-01T23:23:45"
+  },
+  {
+   "name": "Mitzi Johnson",
+   "city_hint": "Windsor",
+   "candidates": [
+    {
+     "uaid": "919504193",
+     "search_city": "Windsor",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Mitzi Johnson",
+     "city": "Windsor",
+     "gender": "FEMALE",
+     "itf_tennis_id": "JOH5167542",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.2,
+      "confidence": 60,
+      "gameZoneLower": 32.17,
+      "gameZoneUpper": 26.3,
+      "lastPlayed": "2026-08-19",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.14,
+      "confidence": 100,
+      "gameZoneLower": 25.1,
+      "gameZoneUpper": 19.36,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Mitzi Johnson",
+   "seconds": 2.03,
+   "id": "T6Qa/eiLhs3Zwd519tfhtw==",
+   "snapshot_at": "2026-12-01T23:22:10"
+  },
+  {
+   "name": "Catherine Graham-Bicoy",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2019449931",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Catherine Graham-Bicoy",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "GRA4205842",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 31.93,
+      "confidence": 60,
+      "gameZoneLower": 35.28,
+      "gameZoneUpper": 28.62,
+      "lastPlayed": "2026-06-20",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Catherine Graham-Bicoy",
+   "seconds": 2.03,
+   "id": "T7AHdJ1YMcVSoyRe1ikMgg==",
+   "snapshot_at": "2026-12-01T23:21:09"
+  },
+  {
+   "name": "Diane McGee",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2018275679",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Diane McGee",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MCG8029765",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 27.22,
+      "confidence": 90,
+      "gameZoneLower": 30.42,
+      "gameZoneUpper": 24.13,
+      "lastPlayed": "2026-07-31",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Diane McGee",
+   "seconds": 1.98,
+   "id": "TGyjLE5JSy+YNm10qYmuBQ==",
+   "snapshot_at": "2026-12-01T23:23:41"
+  },
+  {
+   "name": "Josh Cossitt",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "919637156",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Josh Cossitt",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "COS2710146",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "S",
+      "ratingDate": "2024-11-12T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.1,
+      "confidence": 10,
+      "gameZoneLower": 31.21,
+      "gameZoneUpper": 25.08,
+      "lastPlayed": "2023-11-11",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.79,
+      "confidence": 80,
+      "gameZoneLower": 25.82,
+      "gameZoneUpper": 19.93,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Josh Cossitt",
+   "seconds": 2.3,
+   "id": "TZ3nLeC5Yf5Xa5cbRoIPbQ==",
+   "snapshot_at": "2026-12-01T23:19:52"
+  },
+  {
+   "name": "Linda Merigliano",
+   "city_hint": "Driggs",
+   "candidates": [
+    {
+     "uaid": "919275243",
+     "search_city": "Driggs",
+     "search_state": "ID",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Linda Merigliano",
+     "city": "Driggs",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MER7194244",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.14,
+      "confidence": 10,
+      "gameZoneLower": 32.26,
+      "gameZoneUpper": 26.08,
+      "lastPlayed": "2025-04-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.19,
+      "confidence": 100,
+      "gameZoneLower": 29.34,
+      "gameZoneUpper": 23.17,
+      "lastPlayed": "2026-10-11",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Linda Merigliano",
+   "seconds": 1.96,
+   "id": "TfggFx2ZflL3vNl0ITrK1A==",
+   "snapshot_at": "2026-12-01T23:24:13"
+  },
+  {
+   "name": "Ryan McCormick",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "2017289040",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ryan McCormick",
+     "city": "Casper",
+     "gender": "MALE",
+     "itf_tennis_id": "MCC9535162",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 25.12,
+      "confidence": 60,
+      "gameZoneLower": 27.98,
+      "gameZoneUpper": 22.39,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.63,
+      "confidence": 80,
+      "gameZoneLower": 27.75,
+      "gameZoneUpper": 21.66,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ryan McCormick",
+   "seconds": 2.38,
+   "id": "UcD4UZ+3oEJafAA+2wXGdw==",
+   "snapshot_at": "2026-12-01T23:23:37"
+  },
+  {
+   "name": "Ginger Paige",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2007308164",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ginger Paige",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "PAI4134863",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 36.67,
+      "confidence": 10,
+      "gameZoneLower": 39.76,
+      "gameZoneUpper": 33.53,
+      "lastPlayed": "2025-04-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.22,
+      "confidence": 90,
+      "gameZoneLower": 28.36,
+      "gameZoneUpper": 22.23,
+      "lastPlayed": "2026-08-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ginger Paige",
+   "seconds": 1.99,
+   "id": "VpLcFvQY03YReP/3F/TJ9A==",
+   "snapshot_at": "2026-12-01T23:25:03"
+  },
+  {
+   "name": "Stephanie Roche",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2019499028",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Stephanie Roche",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ROC6063767",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 29.48,
+      "confidence": 70,
+      "gameZoneLower": 32.76,
+      "gameZoneUpper": 26.27,
+      "lastPlayed": "2026-07-26",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Stephanie Roche",
+   "seconds": 2.09,
+   "id": "WCrfdrRX0jW/QPqaN3A5Sg==",
+   "snapshot_at": "2026-12-01T23:26:01"
+  },
+  {
+   "name": "Stephanie Brennan",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2018823070",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Stephanie Brennan",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BRE5817758",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 33.44,
+      "confidence": 60,
+      "gameZoneLower": 36.77,
+      "gameZoneUpper": 30.1,
+      "lastPlayed": "2026-08-29",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Stephanie Brennan",
+   "seconds": 1.98,
+   "id": "XeeLqaQsEFpxrN6wsO9pNQ==",
+   "snapshot_at": "2026-12-01T23:19:03"
+  },
+  {
+   "name": "Stacia Vigneri",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "2010263025",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Stacia Vigneri",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "VIG8443639",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.52,
+      "confidence": 80,
+      "gameZoneLower": 27.64,
+      "gameZoneUpper": 21.56,
+      "lastPlayed": "2026-08-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Stacia Vigneri",
+   "seconds": 1.94,
+   "id": "Y1Q68mmNDt1dHmx7gb0RNA==",
+   "snapshot_at": "2026-12-01T23:27:08"
+  },
+  {
+   "name": "Jesse Chavez",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2001000710",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jesse Chavez",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "CHA2948511",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 25.78,
+      "confidence": 10,
+      "gameZoneLower": 28.83,
+      "gameZoneUpper": 22.87,
+      "lastPlayed": "2026-07-06",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.26,
+      "confidence": 90,
+      "gameZoneLower": 24.19,
+      "gameZoneUpper": 18.52,
+      "lastPlayed": "2026-08-16",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jesse Chavez",
+   "seconds": 2.06,
+   "id": "YN7saMHyC22yk6K27x18Ow==",
+   "snapshot_at": "2026-12-01T23:19:45"
+  },
+  {
+   "name": "Priscilla Dressen",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "11715788",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Priscilla Dressen",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "DRE8637702",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.31,
+      "confidence": 10,
+      "gameZoneLower": 32.45,
+      "gameZoneUpper": 26.26,
+      "lastPlayed": "2022-09-07",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.74,
+      "confidence": 90,
+      "gameZoneLower": 28.89,
+      "gameZoneUpper": 22.72,
+      "lastPlayed": "2026-07-26",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Priscilla Dressen",
+   "seconds": 2.02,
+   "id": "YjKZykczcYJrKEGGcm0VVQ==",
+   "snapshot_at": "2026-12-01T23:20:22"
+  },
+  {
+   "name": "John Masters",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "920460362",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "John Masters",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "MAS4636062",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 25.54,
+      "confidence": 80,
+      "gameZoneLower": 28.72,
+      "gameZoneUpper": 22.51,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "John Masters",
+   "seconds": 2.24,
+   "id": "Z21G1agj3MAWaDGnNXT2Xw==",
+   "snapshot_at": "2026-12-01T23:23:23"
+  },
+  {
+   "name": "Scott Schaffer",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "919448022",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Scott Schaffer",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "SCH3377085",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.83,
+      "confidence": 10,
+      "gameZoneLower": 34.98,
+      "gameZoneUpper": 28.71,
+      "lastPlayed": "2017-05-11",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.74,
+      "confidence": 90,
+      "gameZoneLower": 23.64,
+      "gameZoneUpper": 18.04,
+      "lastPlayed": "2026-11-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Scott Schaffer",
+   "seconds": 2.04,
+   "id": "Z4AomJcB4/2l+njdYNDDpw==",
+   "snapshot_at": "2026-12-01T23:26:11"
+  },
+  {
+   "name": "Emily Kirk",
+   "city_hint": "WILSON",
+   "candidates": [
+    {
+     "uaid": "2019858036",
+     "search_city": "WILSON",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Emily Kirk",
+     "city": "WILSON",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KIR6789211",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 22.87,
+      "confidence": 80,
+      "gameZoneLower": 25.92,
+      "gameZoneUpper": 20.0,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Emily Kirk",
+   "seconds": 2.07,
+   "id": "ZgdeB+ZvdGsbfld2ECOVzA==",
+   "snapshot_at": "2026-12-01T23:22:47"
+  },
+  {
+   "name": "Robert Litke",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "919311960",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Robert Litke",
+     "city": "Casper",
+     "gender": "MALE",
+     "itf_tennis_id": "LIT5879312",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 27.85,
+      "confidence": 10,
+      "gameZoneLower": 30.96,
+      "gameZoneUpper": 24.85,
+      "lastPlayed": "2025-04-26",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.54,
+      "confidence": 50,
+      "gameZoneLower": 28.8,
+      "gameZoneUpper": 22.42,
+      "lastPlayed": "2026-07-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Robert Litke",
+   "seconds": 2.22,
+   "id": "Zj4G6PKnVr2LOjvTb54CrQ==",
+   "snapshot_at": "2026-12-01T23:23:08"
+  },
+  {
+   "name": "Lynette Krause",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "922082266",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lynette Krause",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KRA2091809",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 29.14,
+      "confidence": 60,
+      "gameZoneLower": 32.47,
+      "gameZoneUpper": 25.9,
+      "lastPlayed": "2026-07-20",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lynette Krause",
+   "seconds": 2.09,
+   "id": "aHQphjJrYmK9UXog+zJeyQ==",
+   "snapshot_at": "2026-12-01T23:22:54"
+  },
+  {
+   "name": "Cheri Witz",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "919703970",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Cheri Witz",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "WIT2350924",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 26.29,
+      "confidence": 90,
+      "gameZoneLower": 29.46,
+      "gameZoneUpper": 23.26,
+      "lastPlayed": "2026-10-11",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Cheri Witz",
+   "seconds": 1.99,
+   "id": "and+0nsGVQ8SbjYV5C0vFw==",
+   "snapshot_at": "2026-12-01T23:27:33"
+  },
+  {
+   "name": "Ian Powers",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "919503677",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ian Powers",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "POW2239326",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 24.05,
+      "confidence": 30,
+      "gameZoneLower": 26.98,
+      "gameZoneUpper": 21.28,
+      "lastPlayed": "2026-08-20",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 19.11,
+      "confidence": 90,
+      "gameZoneLower": 21.89,
+      "gameZoneUpper": 16.55,
+      "lastPlayed": "2026-09-03",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ian Powers",
+   "seconds": 1.97,
+   "id": "b57uDSUuH2E8c/civBz9Kw==",
+   "snapshot_at": "2026-12-01T23:25:43"
+  },
+  {
+   "name": "Zachary Bekkedahl",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2010693980",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Zachary Bekkedahl",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "BEK4300232",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 22.22,
+      "confidence": 70,
+      "gameZoneLower": 24.92,
+      "gameZoneUpper": 19.68,
+      "lastPlayed": "2026-09-10",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.41,
+      "confidence": 100,
+      "gameZoneLower": 23.26,
+      "gameZoneUpper": 17.76,
+      "lastPlayed": "2026-11-29",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Zachary Bekkedahl",
+   "seconds": 1.99,
+   "id": "b8FdMWFmbobeBZVuiQktWQ==",
+   "snapshot_at": "2026-12-01T23:18:42"
+  },
+  {
+   "name": "Jamie Crivello",
+   "city_hint": "BUFFALO",
+   "candidates": [
+    {
+     "uaid": "2000287256",
+     "search_city": "BUFFALO",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jamie Crivello",
+     "city": "BUFFALO",
+     "gender": "FEMALE",
+     "itf_tennis_id": "CRI5716455",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 22.83,
+      "confidence": 10,
+      "gameZoneLower": 25.03,
+      "gameZoneUpper": 20.62,
+      "lastPlayed": null,
+      "ratingDate": "2025-10-29",
+      "updatedAt": "2025-10-29T07:06:10",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 31.72,
+      "confidence": 50,
+      "gameZoneLower": 35.08,
+      "gameZoneUpper": 28.38,
+      "lastPlayed": "2026-06-28",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jamie Crivello",
+   "seconds": 1.97,
+   "id": "bftX1Ah0ZR1ZV4RsbQxgJQ==",
+   "snapshot_at": "2026-12-01T23:19:55"
+  },
+  {
+   "name": "Greg Stampfli",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "921591519",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Greg Stampfli",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "STA8026093",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 22.62,
+      "confidence": 60,
+      "gameZoneLower": 25.36,
+      "gameZoneUpper": 20.03,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.68,
+      "confidence": 80,
+      "gameZoneLower": 26.77,
+      "gameZoneUpper": 20.76,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Greg Stampfli",
+   "seconds": 1.96,
+   "id": "blLMUjREMQGo2ZNa07Oymg==",
+   "snapshot_at": "2026-12-01T23:26:40"
+  },
+  {
+   "name": "Caroline Baker",
+   "city_hint": "Wilson",
+   "candidates": [
+    {
+     "uaid": "919861730",
+     "search_city": "Wilson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Caroline Baker",
+     "city": "Wilson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BAK7243265",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 29.33,
+      "confidence": 50,
+      "gameZoneLower": 32.69,
+      "gameZoneUpper": 26.04,
+      "lastPlayed": "2026-07-23",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Caroline Baker",
+   "seconds": 2.09,
+   "id": "c+2I3bzY1MFAxA01ApJKmQ==",
+   "snapshot_at": "2026-12-01T23:18:31"
+  },
+  {
+   "name": "Anne Schuler",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2007819486",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Anne Schuler",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "SCH9814919",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 34.38,
+      "confidence": 50,
+      "gameZoneLower": 37.72,
+      "gameZoneUpper": 31.02,
+      "lastPlayed": "2026-07-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Anne Schuler",
+   "seconds": 2.25,
+   "id": "cGJHy/i6B6wB/rvjne60Mg==",
+   "snapshot_at": "2026-12-01T23:26:19"
+  },
+  {
+   "name": "Jill Baldauf",
+   "city_hint": "Wilson",
+   "candidates": [
+    {
+     "uaid": "922840089",
+     "search_city": "Wilson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jill Baldauf",
+     "city": "Wilson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BAL7603650",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 29.66,
+      "confidence": 70,
+      "gameZoneLower": 32.97,
+      "gameZoneUpper": 26.42,
+      "lastPlayed": "2026-07-31",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jill Baldauf",
+   "seconds": 2.11,
+   "id": "cKUWJsSVRC6VVqXBy44oNA==",
+   "snapshot_at": "2026-12-01T23:18:35"
+  },
+  {
+   "name": "Bryce Melcher",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "922740865",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Bryce Melcher",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "MEL2349445",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 25.29,
+      "confidence": 10,
+      "gameZoneLower": 28.32,
+      "gameZoneUpper": 22.41,
+      "lastPlayed": "2026-07-06",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.85,
+      "confidence": 100,
+      "gameZoneLower": 24.8,
+      "gameZoneUpper": 19.08,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Bryce Melcher",
+   "seconds": 1.93,
+   "id": "cWI9xXL0LtotxO8SeVgOAA==",
+   "snapshot_at": "2026-12-01T23:24:10"
+  },
+  {
+   "name": "Kristy Hammond",
+   "city_hint": "DUBOIS",
+   "candidates": [
+    {
+     "uaid": "919465026",
+     "search_city": "DUBOIS",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kristy Hammond",
+     "city": "DUBOIS",
+     "gender": "FEMALE",
+     "itf_tennis_id": "HAM3900609",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.68,
+      "confidence": 60,
+      "gameZoneLower": 31.98,
+      "gameZoneUpper": 25.47,
+      "lastPlayed": "2026-07-19",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kristy Hammond",
+   "seconds": 2.22,
+   "id": "d/M0lY8pG2cvt9Anqpp+Ig==",
+   "snapshot_at": "2026-12-01T23:21:16"
+  },
+  {
+   "name": "Jennifer Wiley",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "11845278",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jennifer Wiley",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "WIL3872905",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.26,
+      "confidence": 60,
+      "gameZoneLower": 29.15,
+      "gameZoneUpper": 23.48,
+      "lastPlayed": "2026-06-23",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.82,
+      "confidence": 80,
+      "gameZoneLower": 27.96,
+      "gameZoneUpper": 21.82,
+      "lastPlayed": "2026-06-29",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jennifer Wiley",
+   "seconds": 1.95,
+   "id": "d2dIIxuTap/p6kXfY6Jxzw==",
+   "snapshot_at": "2026-12-01T23:27:25"
+  },
+  {
+   "name": "Jodi Foss",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "919313289",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jodi Foss",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "FOS7373623",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 25.89,
+      "confidence": 60,
+      "gameZoneLower": 29.12,
+      "gameZoneUpper": 22.8,
+      "lastPlayed": "2026-08-30",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jodi Foss",
+   "seconds": 2.0,
+   "id": "dDKHbzt3rWmVgps9S5vfgg==",
+   "snapshot_at": "2026-12-01T23:20:47"
+  },
+  {
+   "name": "Christopher Fox",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "921392199",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christopher Fox",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "FOX9188992",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.43,
+      "confidence": 10,
+      "gameZoneLower": 29.49,
+      "gameZoneUpper": 23.49,
+      "lastPlayed": "2025-07-01",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.41,
+      "confidence": 100,
+      "gameZoneLower": 24.34,
+      "gameZoneUpper": 18.67,
+      "lastPlayed": "2026-11-28",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Christopher Fox",
+   "seconds": 2.01,
+   "id": "dQwckZIeg3gfR0v8UJGFVw==",
+   "snapshot_at": "2026-12-01T23:20:54"
+  },
+  {
+   "name": "Adelle Byra",
+   "city_hint": "LARAMIE",
+   "candidates": [],
+   "status": "no_nv_match",
+   "non_nv_candidates": {
+    "Adelle Byra": [
+     {
+      "uaid": "2005115862",
+      "city": "Windsor",
+      "state": "CO"
+     }
+    ]
+   },
+   "seconds": 0.67,
+   "id": "dWNMf838uinb9HPiiy5gPw==",
+   "snapshot_at": "2026-12-01T23:19:23"
+  },
+  {
+   "name": "Shelby Johnson-sapp",
+   "city_hint": "Wilson",
+   "candidates": [
+    {
+     "uaid": "2020184853",
+     "search_city": "Wilson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Shelby Johnson-sapp",
+     "city": "Wilson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "JOH3213445",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 21.72,
+      "confidence": 80,
+      "gameZoneLower": 24.71,
+      "gameZoneUpper": 18.93,
+      "lastPlayed": "2026-11-08",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Shelby Johnson-sapp",
+   "seconds": 2.08,
+   "id": "dg6VaQwRVEy4wfYKTR2lgw==",
+   "snapshot_at": "2026-12-01T23:22:13"
+  },
+  {
+   "name": "Suzanne Watts",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2008745278",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Suzanne Watts",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "WAT7882436",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 31.69,
+      "confidence": 70,
+      "gameZoneLower": 35.01,
+      "gameZoneUpper": 28.4,
+      "lastPlayed": "2026-07-31",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Suzanne Watts",
+   "seconds": 1.97,
+   "id": "dzvmtwE4iRFmzF/neqvq/w==",
+   "snapshot_at": "2026-12-01T23:27:18"
+  },
+  {
+   "name": "Leon Patchett",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2018701835",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Leon Patchett",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "PAT8164779",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 25.6,
+      "confidence": 40,
+      "gameZoneLower": 28.53,
+      "gameZoneUpper": 22.79,
+      "lastPlayed": "2026-06-11",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.04,
+      "confidence": 90,
+      "gameZoneLower": 23.96,
+      "gameZoneUpper": 18.32,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Leon Patchett",
+   "seconds": 1.97,
+   "id": "e17ZnncEINPtKzgYRx76AA==",
+   "snapshot_at": "2026-12-01T23:25:07"
+  },
+  {
+   "name": "Robin Keeler",
+   "city_hint": "JACKSON",
+   "candidates": [
+    {
+     "uaid": "2008934788",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Robin Keeler",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KEE7686596",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.84,
+      "confidence": 80,
+      "gameZoneLower": 32.08,
+      "gameZoneUpper": 25.67,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Robin Keeler",
+   "seconds": 1.94,
+   "id": "eRu0UxOCsC5Dq4TEoyVksg==",
+   "snapshot_at": "2026-12-01T23:22:27"
+  },
+  {
+   "name": "Miranda Hoover",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2010853583",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Miranda Hoover",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "HOO4600284",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.03,
+      "confidence": 10,
+      "gameZoneLower": 34.17,
+      "gameZoneUpper": 27.92,
+      "lastPlayed": "2025-04-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.16,
+      "confidence": 100,
+      "gameZoneLower": 26.18,
+      "gameZoneUpper": 20.31,
+      "lastPlayed": "2026-11-08",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Miranda Hoover",
+   "seconds": 2.09,
+   "id": "egX1U9wVMy/pWlIrNWnb5w==",
+   "snapshot_at": "2026-12-01T23:21:44"
+  },
+  {
+   "name": "Tami DeGrosky",
+   "city_hint": "Missoula",
+   "candidates": [
+    {
+     "uaid": "2010458243",
+     "search_city": "Missoula",
+     "search_state": "MT",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Tami DeGrosky",
+     "city": "Missoula",
+     "gender": "FEMALE",
+     "itf_tennis_id": "DEG4618120",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.46,
+      "confidence": 10,
+      "gameZoneLower": 35.61,
+      "gameZoneUpper": 29.33,
+      "lastPlayed": "2025-04-26",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.31,
+      "confidence": 80,
+      "gameZoneLower": 29.49,
+      "gameZoneUpper": 23.25,
+      "lastPlayed": "2026-10-24",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Tami DeGrosky",
+   "seconds": 2.14,
+   "id": "etSBQTWFeNI01lXP6jNicQ==",
+   "snapshot_at": "2026-12-01T23:20:10"
+  },
+  {
+   "name": "Laura Egerter",
+   "city_hint": "Winnetka",
+   "candidates": [
+    {
+     "uaid": "2019505543",
+     "search_city": "Winnetka",
+     "search_state": "IL",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Laura Egerter",
+     "city": "Winnetka",
+     "gender": "FEMALE",
+     "itf_tennis_id": "EGE6491946",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 26.88,
+      "confidence": 70,
+      "gameZoneLower": 30.12,
+      "gameZoneUpper": 23.75,
+      "lastPlayed": "2026-07-20",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Laura Egerter",
+   "seconds": 1.95,
+   "id": "ezjeXFJwGFSp0vX2HI5kEg==",
+   "snapshot_at": "2026-12-01T23:20:25"
+  },
+  {
+   "name": "Suzanne Thomas",
+   "city_hint": "Eagle",
+   "candidates": [
+    {
+     "uaid": "2018665290",
+     "search_city": "Eagle",
+     "search_state": "ID",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Suzanne Thomas",
+     "city": "Eagle",
+     "gender": "FEMALE",
+     "itf_tennis_id": "THO9898884",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.96,
+      "confidence": 40,
+      "gameZoneLower": 35.99,
+      "gameZoneUpper": 29.94,
+      "lastPlayed": "2026-04-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.3,
+      "confidence": 100,
+      "gameZoneLower": 29.44,
+      "gameZoneUpper": 23.28,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Suzanne Thomas",
+   "seconds": 2.1,
+   "id": "fBcuA7BtzRFVXfxH6Vc7ow==",
+   "snapshot_at": "2026-12-01T23:26:54"
+  },
+  {
+   "name": "Brian Joelson",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2010731981",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brian Joelson",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "JOE8814948",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.83,
+      "confidence": 40,
+      "gameZoneLower": 29.79,
+      "gameZoneUpper": 23.97,
+      "lastPlayed": "2026-08-01",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 28.55,
+      "confidence": 60,
+      "gameZoneLower": 31.88,
+      "gameZoneUpper": 25.32,
+      "lastPlayed": "2026-08-01",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Brian Joelson",
+   "seconds": 2.06,
+   "id": "fMeierMm6LrlyxsxTcKWhw==",
+   "snapshot_at": "2026-12-01T23:22:02"
+  },
+  {
+   "name": "Deborah Theriault",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "921373270",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Deborah Theriault",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "THE5158243",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.56,
+      "confidence": 80,
+      "gameZoneLower": 27.69,
+      "gameZoneUpper": 21.57,
+      "lastPlayed": "2026-08-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Deborah Theriault",
+   "seconds": 2.1,
+   "id": "frx9+puVn1lNQs6oJan7Ng==",
+   "snapshot_at": "2026-12-01T23:26:50"
+  },
+  {
+   "name": "Sallie Felton",
+   "city_hint": "Wilson",
+   "candidates": [
+    {
+     "uaid": "2018760151",
+     "search_city": "Wilson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sallie Felton",
+     "city": "Wilson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "FEL9374944",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.84,
+      "confidence": 70,
+      "gameZoneLower": 32.14,
+      "gameZoneUpper": 25.63,
+      "lastPlayed": "2026-07-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Sallie Felton",
+   "seconds": 2.0,
+   "id": "gF3o/25ympLTJWfy4p+WEA==",
+   "snapshot_at": "2026-12-01T23:20:43"
+  },
+  {
+   "name": "John Yost",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "922174707",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "John Yost",
+     "city": "Casper",
+     "gender": "MALE",
+     "itf_tennis_id": "YOS3463132",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "M",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.39,
+      "confidence": 10,
+      "gameZoneLower": 32.52,
+      "gameZoneUpper": 26.33,
+      "lastPlayed": "2025-05-31",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.42,
+      "confidence": 60,
+      "gameZoneLower": 26.56,
+      "gameZoneUpper": 20.47,
+      "lastPlayed": "2026-07-19",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "John Yost",
+   "seconds": 2.02,
+   "id": "gFxspXA0p/MoCGZ7mkZxaQ==",
+   "snapshot_at": "2026-12-01T23:27:40"
+  },
+  {
+   "name": "Jill Chomer",
+   "city_hint": "Newport Beach",
+   "candidates": [
+    {
+     "uaid": "2017326546",
+     "search_city": "Newport Beach",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jill Chomer",
+     "city": "Newport Beach",
+     "gender": "FEMALE",
+     "itf_tennis_id": "CHO9317077",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 35.63,
+      "confidence": 10,
+      "gameZoneLower": 38.74,
+      "gameZoneUpper": 32.49,
+      "lastPlayed": "2025-06-13",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.04,
+      "confidence": 90,
+      "gameZoneLower": 28.16,
+      "gameZoneUpper": 22.06,
+      "lastPlayed": "2026-11-14",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jill Chomer",
+   "seconds": 1.93,
+   "id": "gxjkN0ulnd+uT8GrXbz9+g==",
+   "snapshot_at": "2026-12-01T23:19:48"
+  },
+  {
+   "name": "Annette Suloff",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2019735120",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Annette Suloff",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "SUL5548504",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.34,
+      "confidence": 20,
+      "gameZoneLower": 35.46,
+      "gameZoneUpper": 29.23,
+      "lastPlayed": "2026-06-13",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 32.33,
+      "confidence": 60,
+      "gameZoneLower": 35.67,
+      "gameZoneUpper": 29.01,
+      "lastPlayed": "2026-09-12",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Annette Suloff",
+   "seconds": 2.02,
+   "id": "hEsAOBpNe22aXg1nT+p1Qg==",
+   "snapshot_at": "2026-12-01T23:26:47"
+  },
+  {
+   "name": "Sheri Foster",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2006945575",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sheri Foster",
+     "city": "Cheyenne",
+     "gender": "FEMALE",
+     "itf_tennis_id": "FOS2271801",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 25.74,
+      "confidence": 100,
+      "gameZoneLower": 28.88,
+      "gameZoneUpper": 22.74,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Sheri Foster",
+   "seconds": 2.0,
+   "id": "jZYLYKFeOXogPvkgoN4cjA==",
+   "snapshot_at": "2026-12-01T23:20:50"
+  },
+  {
+   "name": "Wil Hotz",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2019483577",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Wil Hotz",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "HOT2813980",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 20.69,
+      "confidence": 90,
+      "gameZoneLower": 23.25,
+      "gameZoneUpper": 18.3,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 19.76,
+      "confidence": 100,
+      "gameZoneLower": 22.58,
+      "gameZoneUpper": 17.15,
+      "lastPlayed": "2026-11-28",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Wil Hotz",
+   "seconds": 2.15,
+   "id": "jl9xt1iImmLA97dRMcfnsA==",
+   "snapshot_at": "2026-12-01T23:21:48"
+  },
+  {
+   "name": "Suzanne Matthews",
+   "city_hint": "Teton Village",
+   "candidates": [
+    {
+     "uaid": "2019565520",
+     "search_city": "Teton Village",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Suzanne Matthews",
+     "city": "Teton Village",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MAT3157006",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 30.46,
+      "confidence": 80,
+      "gameZoneLower": 33.75,
+      "gameZoneUpper": 27.23,
+      "lastPlayed": "2026-07-31",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Suzanne Matthews",
+   "seconds": 2.14,
+   "id": "klYlWUECoodZ6gyS3+udIQ==",
+   "snapshot_at": "2026-12-01T23:23:26"
+  },
+  {
+   "name": "David Peterson",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2002495027",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "David Peterson",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "PET9495007",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2024-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 32.75,
+      "confidence": 10,
+      "gameZoneLower": 36.27,
+      "gameZoneUpper": 29.24,
+      "lastPlayed": "2024-10-19",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "David Peterson",
+   "seconds": 2.31,
+   "id": "ldOw5eduinsRviz0VOiMBQ==",
+   "snapshot_at": "2026-12-01T23:25:14"
+  },
+  {
+   "name": "Pennie Weir",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2010322845",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Pennie Weir",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "WEI6315247",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 34.1,
+      "confidence": 10,
+      "gameZoneLower": 37.23,
+      "gameZoneUpper": 30.95,
+      "lastPlayed": "2025-07-05",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 31.7,
+      "confidence": 50,
+      "gameZoneLower": 35.06,
+      "gameZoneUpper": 28.37,
+      "lastPlayed": "2026-06-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Pennie Weir",
+   "seconds": 2.14,
+   "id": "m5E1FB7nvjNR4mTxHog9jQ==",
+   "snapshot_at": "2026-12-01T23:27:22"
+  },
+  {
+   "name": "Colby Mueller",
+   "city_hint": "Timnath",
+   "candidates": [
+    {
+     "uaid": "2005739876",
+     "search_city": "Timnath",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Colby Mueller",
+     "city": "Timnath",
+     "gender": "MALE",
+     "itf_tennis_id": "MUE6641493",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 22.48,
+      "confidence": 50,
+      "gameZoneLower": 25.25,
+      "gameZoneUpper": 19.87,
+      "lastPlayed": "2026-08-08",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.42,
+      "confidence": 100,
+      "gameZoneLower": 23.28,
+      "gameZoneUpper": 17.76,
+      "lastPlayed": "2026-11-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Colby Mueller",
+   "seconds": 2.13,
+   "id": "mCZ8InEZ6jzHQ8LhTkih3Q==",
+   "snapshot_at": "2026-12-01T23:24:46"
+  },
+  {
+   "name": "Kelly Milligan",
+   "city_hint": "Driggs",
+   "candidates": [
+    {
+     "uaid": "2010277921",
+     "search_city": "Driggs",
+     "search_state": "ID",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kelly Milligan",
+     "city": "Driggs",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MIL3130811",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.09,
+      "confidence": 20,
+      "gameZoneLower": 36.2,
+      "gameZoneUpper": 29.99,
+      "lastPlayed": "2025-08-03",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.83,
+      "confidence": 90,
+      "gameZoneLower": 28.98,
+      "gameZoneUpper": 22.82,
+      "lastPlayed": "2026-11-08",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kelly Milligan",
+   "seconds": 2.1,
+   "id": "mQ1EuOsol61q/CH0or91WQ==",
+   "snapshot_at": "2026-12-01T23:24:21"
+  },
+  {
+   "name": "Dodi Campbell",
+   "city_hint": "Jelm",
+   "candidates": [
+    {
+     "uaid": "2002464028",
+     "search_city": "Jelm",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Dodi Campbell",
+     "city": "Jelm",
+     "gender": "FEMALE",
+     "itf_tennis_id": "CAM2885299",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.19,
+      "confidence": 10,
+      "gameZoneLower": 35.34,
+      "gameZoneUpper": 29.06,
+      "lastPlayed": "2022-09-09",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.21,
+      "confidence": 90,
+      "gameZoneLower": 28.34,
+      "gameZoneUpper": 22.22,
+      "lastPlayed": "2026-08-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Dodi Campbell",
+   "seconds": 2.05,
+   "id": "mYVOr9hv+SmD0WhnEiXXzQ==",
+   "snapshot_at": "2026-12-01T23:19:30"
+  },
+  {
+   "name": "Daniel Plowman",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2005002869",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Daniel Plowman",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "PLO3432267",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.97,
+      "confidence": 10,
+      "gameZoneLower": 32.09,
+      "gameZoneUpper": 25.92,
+      "lastPlayed": "2018-11-17",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.59,
+      "confidence": 90,
+      "gameZoneLower": 27.69,
+      "gameZoneUpper": 21.64,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Daniel Plowman",
+   "seconds": 2.17,
+   "id": "n/qiI0RbCH1sPbfoUvZjAw==",
+   "snapshot_at": "2026-12-01T23:25:32"
+  },
+  {
+   "name": "Laurie Hill",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2010140646",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Laurie Hill",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "HIL8198099",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.9,
+      "confidence": 10,
+      "gameZoneLower": 36.04,
+      "gameZoneUpper": 29.76,
+      "lastPlayed": "2024-06-18",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 31.68,
+      "confidence": 50,
+      "gameZoneLower": 35.04,
+      "gameZoneUpper": 28.35,
+      "lastPlayed": "2026-06-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Laurie Hill",
+   "seconds": 2.12,
+   "id": "nCEn8XT6A3rfPGsBy5onbQ==",
+   "snapshot_at": "2026-12-01T23:21:37"
+  },
+  {
+   "name": "Cathleen French",
+   "city_hint": "Wilson",
+   "candidates": [
+    {
+     "uaid": "2018922260",
+     "search_city": "Wilson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Cathleen French",
+     "city": "Wilson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "FRE2113212",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 31.72,
+      "confidence": 50,
+      "gameZoneLower": 35.12,
+      "gameZoneUpper": 28.36,
+      "lastPlayed": "2026-07-20",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Cathleen French",
+   "seconds": 2.1,
+   "id": "nDfIPwmJO2D9j5l0Gg13iw==",
+   "snapshot_at": "2026-12-01T23:20:57"
+  },
+  {
+   "name": "Shawn Farnell",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2005440073",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Shawn Farnell",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "FAR5888841",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 23.66,
+      "confidence": 10,
+      "gameZoneLower": 26.62,
+      "gameZoneUpper": 20.87,
+      "lastPlayed": "2024-08-02",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "DECAY",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 20.62,
+      "confidence": 100,
+      "gameZoneLower": 23.5,
+      "gameZoneUpper": 17.94,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Shawn Farnell",
+   "seconds": 2.02,
+   "id": "nvL2wWY11bTpQ997UsYibA==",
+   "snapshot_at": "2026-12-01T23:20:40"
+  },
+  {
+   "name": "Lee Anne Kempton",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2018812386",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lee Anne Kempton",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KEM3395719",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.25,
+      "confidence": 90,
+      "gameZoneLower": 33.15,
+      "gameZoneUpper": 27.4,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.97,
+      "confidence": 100,
+      "gameZoneLower": 30.15,
+      "gameZoneUpper": 23.91,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lee Anne Kempton",
+   "seconds": 3.5,
+   "id": "oGZayidZvvffG/AS2C55Mw==",
+   "snapshot_at": "2026-12-01T23:22:32"
+  },
+  {
+   "name": "Nan Mettam",
+   "city_hint": "Daniel Island",
+   "candidates": [
+    {
+     "uaid": "921982066",
+     "search_city": "Daniel Island",
+     "search_state": "SC",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Nan Mettam",
+     "city": "Daniel Island",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MET6263908",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 34.02,
+      "confidence": 10,
+      "gameZoneLower": 37.15,
+      "gameZoneUpper": 30.87,
+      "lastPlayed": "2020-02-07",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.14,
+      "confidence": 60,
+      "gameZoneLower": 28.35,
+      "gameZoneUpper": 22.07,
+      "lastPlayed": "2026-08-29",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Nan Mettam",
+   "seconds": 2.21,
+   "id": "oVrgVPD0KGYuXpa6SNorjg==",
+   "snapshot_at": "2026-12-01T23:24:17"
+  },
+  {
+   "name": "Kristiana Hansen",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "2019044217",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kristiana Hansen",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "HAN7790904",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 35.4,
+      "confidence": 10,
+      "gameZoneLower": 38.51,
+      "gameZoneUpper": 32.25,
+      "lastPlayed": "2024-09-06",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 29.52,
+      "confidence": 80,
+      "gameZoneLower": 32.78,
+      "gameZoneUpper": 26.33,
+      "lastPlayed": "2026-09-12",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kristiana Hansen",
+   "seconds": 2.0,
+   "id": "rhRP/47kTybq6PaQJka7ww==",
+   "snapshot_at": "2026-12-01T23:21:20"
+  },
+  {
+   "name": "Judith Kaelber",
+   "city_hint": "Teton Village",
+   "candidates": [
+    {
+     "uaid": "1180318954",
+     "search_city": "Teton Village",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Judith Kaelber",
+     "city": "Teton Village",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KAE4906695",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 22.46,
+      "confidence": 80,
+      "gameZoneLower": 25.48,
+      "gameZoneUpper": 19.62,
+      "lastPlayed": "2026-10-11",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Judith Kaelber",
+   "seconds": 2.01,
+   "id": "rkldG4VXU54tQsLA2Ql7Rw==",
+   "snapshot_at": "2026-12-01T23:22:20"
+  },
+  {
+   "name": "Lucy Emhardt",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2019489215",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Lucy Emhardt",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "EMH4070196",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2024-07-19T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 35.19,
+      "confidence": 30,
+      "gameZoneLower": 38.6,
+      "gameZoneUpper": 31.74,
+      "lastPlayed": "2026-07-23",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Lucy Emhardt",
+   "seconds": 2.0,
+   "id": "ry/1TK84NQBVOlqPFXLcSw==",
+   "snapshot_at": "2026-12-01T23:20:33"
+  },
+  {
+   "name": "Ken Kawakami",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2007699587",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ken Kawakami",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "KAW9560743",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 23.79,
+      "confidence": 90,
+      "gameZoneLower": 26.86,
+      "gameZoneUpper": 20.88,
+      "lastPlayed": "2026-11-29",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Ken Kawakami",
+   "seconds": 2.06,
+   "id": "sS76ixlu3gn1aPE1OUH++Q==",
+   "snapshot_at": "2026-12-01T23:22:24"
+  },
+  {
+   "name": "Andrea Wallace",
+   "city_hint": "Windsor",
+   "candidates": [
+    {
+     "uaid": "921378609",
+     "search_city": "Windsor",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Andrea Wallace",
+     "city": "Windsor",
+     "gender": "FEMALE",
+     "itf_tennis_id": "WAL1091864",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.6,
+      "confidence": 10,
+      "gameZoneLower": 29.67,
+      "gameZoneUpper": 23.65,
+      "lastPlayed": "2019-07-23",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.34,
+      "confidence": 90,
+      "gameZoneLower": 26.38,
+      "gameZoneUpper": 20.47,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Andrea Wallace",
+   "seconds": 2.05,
+   "id": "sjmuDYUY8IoK5uujVWatcQ==",
+   "snapshot_at": "2026-12-01T23:27:11"
+  },
+  {
+   "name": "Vicky Kmetz",
+   "city_hint": "TIMNATH",
+   "candidates": [
+    {
+     "uaid": "921492170",
+     "search_city": "Timnath",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Vicky Kmetz",
+     "city": "Timnath",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KME9281351",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 35.21,
+      "confidence": 10,
+      "gameZoneLower": 38.32,
+      "gameZoneUpper": 32.05,
+      "lastPlayed": "2017-09-15",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.52,
+      "confidence": 100,
+      "gameZoneLower": 28.64,
+      "gameZoneUpper": 22.53,
+      "lastPlayed": "2026-11-15",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Vicky Kmetz",
+   "seconds": 2.13,
+   "id": "t2SOjKEGtizm4k+jWUd+sQ==",
+   "snapshot_at": "2026-12-01T23:22:50"
+  },
+  {
+   "name": "Heather Silverman",
+   "city_hint": "Idaho Falls",
+   "candidates": [
+    {
+     "uaid": "11514973",
+     "search_city": "Idaho Falls",
+     "search_state": "ID",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Heather Silverman",
+     "city": "Idaho Falls",
+     "gender": "FEMALE",
+     "itf_tennis_id": "SIL4379286",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 27.29,
+      "confidence": 10,
+      "gameZoneLower": 30.38,
+      "gameZoneUpper": 24.31,
+      "lastPlayed": "2025-08-09",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.23,
+      "confidence": 90,
+      "gameZoneLower": 25.22,
+      "gameZoneUpper": 19.43,
+      "lastPlayed": "2026-08-18",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Heather Silverman",
+   "seconds": 1.95,
+   "id": "tEzBfx+0C0zPVGDyYDEKJg==",
+   "snapshot_at": "2026-12-01T23:26:22"
+  },
+  {
+   "name": "Christian Muna",
+   "city_hint": "Milliken",
+   "candidates": [
+    {
+     "uaid": "10658693",
+     "search_city": "Milliken",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christian Muna",
+     "city": "Milliken",
+     "gender": "MALE",
+     "itf_tennis_id": "MUN1219450",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 27.57,
+      "confidence": 10,
+      "gameZoneLower": 30.66,
+      "gameZoneUpper": 24.57,
+      "lastPlayed": "2023-08-17",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 23.53,
+      "confidence": 80,
+      "gameZoneLower": 26.62,
+      "gameZoneUpper": 20.6,
+      "lastPlayed": "2026-07-02",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Christian Muna",
+   "seconds": 2.06,
+   "id": "toT67stQ4oC9QOurUau/dw==",
+   "snapshot_at": "2026-12-01T23:24:53"
+  },
+  {
+   "name": "Sherry Varner",
+   "city_hint": "Victor",
+   "candidates": [
+    {
+     "uaid": "2010934357",
+     "search_city": "Victor",
+     "search_state": "MT",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sherry Varner",
+     "city": "Victor",
+     "gender": "FEMALE",
+     "itf_tennis_id": "VAR5470784",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.84,
+      "confidence": 10,
+      "gameZoneLower": 36.98,
+      "gameZoneUpper": 30.7,
+      "lastPlayed": null,
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.49,
+      "confidence": 100,
+      "gameZoneLower": 28.61,
+      "gameZoneUpper": 22.51,
+      "lastPlayed": "2026-10-25",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Sherry Varner",
+   "seconds": 1.91,
+   "id": "u53fNUcf1xXXLjZel3M9sA==",
+   "snapshot_at": "2026-12-01T23:27:04"
+  },
+  {
+   "name": "Brian Kuznia",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2019937655",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brian Kuznia",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "KUZ9297346",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "T",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 28.7,
+      "confidence": 30,
+      "gameZoneLower": 32.11,
+      "gameZoneUpper": 25.38,
+      "lastPlayed": "2025-11-23",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Brian Kuznia",
+   "seconds": 2.03,
+   "id": "ukdwkboHRu13ffrd9F4tjQ==",
+   "snapshot_at": "2026-12-01T23:23:01"
+  },
+  {
+   "name": "Vickki Schlappi",
+   "city_hint": "PALM SPRINGS",
+   "candidates": [
+    {
+     "uaid": "2007991533",
+     "search_city": "PALM SPRINGS",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Vickki Schlappi",
+     "city": "PALM SPRINGS",
+     "gender": "FEMALE",
+     "itf_tennis_id": "SCH9331249",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.34,
+      "confidence": 10,
+      "gameZoneLower": 32.47,
+      "gameZoneUpper": 26.28,
+      "lastPlayed": "2023-10-24",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.8,
+      "confidence": 80,
+      "gameZoneLower": 28.98,
+      "gameZoneUpper": 22.76,
+      "lastPlayed": "2026-09-08",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Vickki Schlappi",
+   "seconds": 2.09,
+   "id": "vIeXUPlK1HiKk8bxSet29Q==",
+   "snapshot_at": "2026-12-01T23:26:15"
+  },
+  {
+   "name": "Austin Stege",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2003393252",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Austin Stege",
+     "city": "Cheyenne",
+     "gender": "MALE",
+     "itf_tennis_id": "STE7712786",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 23.2,
+      "confidence": 90,
+      "gameZoneLower": 26.24,
+      "gameZoneUpper": 20.33,
+      "lastPlayed": "2026-08-23",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Austin Stege",
+   "seconds": 2.06,
+   "id": "veCA2MqjcnkFXGbcq18/cw==",
+   "snapshot_at": "2026-12-01T23:26:43"
+  },
+  {
+   "name": "Pamela Massaro",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2019203087",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Pamela Massaro",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MAS3662225",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 31.39,
+      "confidence": 80,
+      "gameZoneLower": 34.31,
+      "gameZoneUpper": 28.49,
+      "lastPlayed": "2026-10-17",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 27.77,
+      "confidence": 100,
+      "gameZoneLower": 30.96,
+      "gameZoneUpper": 24.68,
+      "lastPlayed": "2026-11-29",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Pamela Massaro",
+   "seconds": 2.19,
+   "id": "vfTiWpra8YPbPvIelc695Q==",
+   "snapshot_at": "2026-12-01T23:23:19"
+  },
+  {
+   "name": "Rachel Robertson",
+   "city_hint": "Wellington",
+   "candidates": [
+    {
+     "uaid": "2002077693",
+     "search_city": "Wellington",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Rachel Robertson",
+     "city": "Wellington",
+     "gender": "FEMALE",
+     "itf_tennis_id": "ROB6801058",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.33,
+      "confidence": 70,
+      "gameZoneLower": 31.24,
+      "gameZoneUpper": 25.5,
+      "lastPlayed": "2026-07-13",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.84,
+      "confidence": 100,
+      "gameZoneLower": 27.93,
+      "gameZoneUpper": 21.89,
+      "lastPlayed": "2026-11-21",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Rachel Robertson",
+   "seconds": 2.04,
+   "id": "w51X5htwDmFCvWyWeb7uYg==",
+   "snapshot_at": "2026-12-01T23:25:57"
+  },
+  {
+   "name": "Laurie Babin",
+   "city_hint": "Laramie",
+   "candidates": [
+    {
+     "uaid": "922057094",
+     "search_city": "Laramie",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Laurie Babin",
+     "city": "Laramie",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BAB8038206",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 36.12,
+      "confidence": 20,
+      "gameZoneLower": 39.19,
+      "gameZoneUpper": 33.01,
+      "lastPlayed": "2026-06-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 31.96,
+      "confidence": 60,
+      "gameZoneLower": 35.31,
+      "gameZoneUpper": 28.63,
+      "lastPlayed": "2026-06-27",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Laurie Babin",
+   "seconds": 2.29,
+   "id": "w5glWbueR1Ran9ohGp7lcQ==",
+   "snapshot_at": "2026-12-01T23:18:27"
+  },
+  {
+   "name": "Amanda Repert",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2010547036",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Amanda Repert",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "REP6554520",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 25.2,
+      "confidence": 20,
+      "gameZoneLower": 28.18,
+      "gameZoneUpper": 22.36,
+      "lastPlayed": "2024-07-28",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.35,
+      "confidence": 90,
+      "gameZoneLower": 27.45,
+      "gameZoneUpper": 21.4,
+      "lastPlayed": "2026-08-02",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Amanda Repert",
+   "seconds": 1.96,
+   "id": "w9hqiBZYu77JGTz1WnBG3Q==",
+   "snapshot_at": "2026-12-01T23:25:50"
+  },
+  {
+   "name": "Michelle Bush",
+   "city_hint": "Cheyenne",
+   "candidates": [
+    {
+     "uaid": "2010866697",
+     "search_city": "Cheyenne",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Michelle Bush",
+     "city": "Cheyenne",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BUS5134830",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.9,
+      "confidence": 100,
+      "gameZoneLower": 28.0,
+      "gameZoneUpper": 21.95,
+      "lastPlayed": "2026-11-22",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Michelle Bush",
+   "seconds": 2.09,
+   "id": "wPk8LVk50I7/wlENU1Z+Lg==",
+   "snapshot_at": "2026-12-01T23:19:21"
+  },
+  {
+   "name": "Alexa Halaby",
+   "city_hint": "Jackson",
+   "candidates": [
+    {
+     "uaid": "2010652977",
+     "search_city": "Jackson",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Alexa Halaby",
+     "city": "Jackson",
+     "gender": "FEMALE",
+     "itf_tennis_id": "HAL6521564",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 27.6,
+      "confidence": 80,
+      "gameZoneLower": 30.82,
+      "gameZoneUpper": 24.48,
+      "lastPlayed": "2026-08-29",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Alexa Halaby",
+   "seconds": 1.99,
+   "id": "wqJxI3IoMtaatRtC+XTe4Q==",
+   "snapshot_at": "2026-12-01T23:21:13"
+  },
+  {
+   "name": "Kim Byrd",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "919310924",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kim Byrd",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "BYR3049969",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 30.23,
+      "confidence": 60,
+      "gameZoneLower": 33.57,
+      "gameZoneUpper": 26.95,
+      "lastPlayed": "2026-07-19",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Kim Byrd",
+   "seconds": 2.08,
+   "id": "x5XLs7KhNCMLfvKOpfZ8eQ==",
+   "snapshot_at": "2026-12-01T23:19:27"
+  },
+  {
+   "name": "Sam Bell",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2010524423",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sam Bell",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "BEL6913098",
+     "ntrp": {
+      "ntrpRating": 5.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 19.04,
+      "confidence": 90,
+      "gameZoneLower": 21.48,
+      "gameZoneUpper": 16.77,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 19.67,
+      "confidence": 80,
+      "gameZoneLower": 22.52,
+      "gameZoneUpper": 17.03,
+      "lastPlayed": "2026-09-25",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Sam Bell",
+   "seconds": 2.16,
+   "id": "xEx3ZK014zKj8ZQrGS/+vA==",
+   "snapshot_at": "2026-12-01T23:18:45"
+  },
+  {
+   "name": "Nancy Kepner",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2010921045",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Nancy Kepner",
+     "city": "Fort Collins",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KEP9064668",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "A",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 29.46,
+      "confidence": 60,
+      "gameZoneLower": 32.42,
+      "gameZoneUpper": 26.57,
+      "lastPlayed": "2026-07-02",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.9,
+      "confidence": 100,
+      "gameZoneLower": 29.05,
+      "gameZoneUpper": 22.89,
+      "lastPlayed": "2026-11-07",
+      "ratingDate": "2026-11-25",
+      "updatedAt": "2026-11-25T06:54:26",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Nancy Kepner",
+   "seconds": 2.03,
+   "id": "y5VQcs2vy8n0jlh5e9Lifg==",
+   "snapshot_at": "2026-12-01T23:22:40"
+  },
+  {
+   "name": "Daniel Jackson",
+   "city_hint": "Fort Collins",
+   "candidates": [
+    {
+     "uaid": "2010543286",
+     "search_city": "Fort Collins",
+     "search_state": "CO",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Daniel Jackson",
+     "city": "Fort Collins",
+     "gender": "MALE",
+     "itf_tennis_id": "JAC6113792",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 19.62,
+      "confidence": 100,
+      "gameZoneLower": 22.43,
+      "gameZoneUpper": 17.03,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Daniel Jackson",
+   "seconds": 2.05,
+   "id": "y96uzv24U0r87Ir7bFvGbQ==",
+   "snapshot_at": "2026-12-01T23:21:59"
+  },
+  {
+   "name": "Christina Wykert",
+   "city_hint": "Casper",
+   "candidates": [
+    {
+     "uaid": "919708204",
+     "search_city": "Casper",
+     "search_state": "WY",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christina Wykert",
+     "city": "Casper",
+     "gender": "FEMALE",
+     "itf_tennis_id": "WYK6160484",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.66,
+      "confidence": 10,
+      "gameZoneLower": 36.8,
+      "gameZoneUpper": 30.52,
+      "lastPlayed": "2018-08-25",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:34:23",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.05,
+      "confidence": 80,
+      "gameZoneLower": 27.16,
+      "gameZoneUpper": 21.11,
+      "lastPlayed": "2026-08-30",
+      "ratingDate": "2026-12-02",
+      "updatedAt": "2026-12-02T06:51:25",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Christina Wykert",
+   "seconds": 2.06,
+   "id": "z9I2UJwou4qLnlUeeBOMHw==",
+   "snapshot_at": "2026-12-01T23:27:36"
+  }
+ ]
+}
