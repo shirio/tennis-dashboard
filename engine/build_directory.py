@@ -535,7 +535,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   /* the letter slot after each rating only needs room for one narrow letter */
   td.num .lt {{ width: .75em; }}
   /* ...unless it also holds an appeal arrow: room for the arrow; the cell's own 2px padding is the gap before the change caret */
-  td.num .lt.la {{ width: auto; }}
+  #tbl td.num:not(.c-y{L}) .lt.la {{ width: auto; }}  /* history years only: the {years[L]} cell already fits its arrow */
   #tbl th.gap, #tbl td.gap {{ width: 6px !important; min-width: 6px !important; padding: 0 !important; }}
   #tbl th.pad, #tbl td.pad {{ width: 4px !important; min-width: 4px !important; padding: 0 !important; }}
   #tbl th.c-n, #tbl td.c-n {{ position: sticky; left: 0; z-index: 3; background: #FFFFFF; }}
