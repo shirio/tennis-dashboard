@@ -398,6 +398,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl td.c-n span.nolink {{ color: var(--muted); }}
 #tbl tbody tr td {{ transition: background .1s; }}
 #tbl tbody tr:hover td {{ background: #F3EFE4; }}
+#tb tr.go {{ cursor: pointer; }}  /* the whole row opens the player's page */
 /* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
 {ends_css}
 th .hl {{ position: relative; }}
@@ -522,6 +523,20 @@ fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), f
   el.addEventListener('mousedown', open); el.addEventListener('focus', open);
   el.addEventListener('change', function() {{ shut(); el.blur(); }}); el.addEventListener('blur', shut);
 }});
+// Clicking anywhere on a row opens that player's page (Shirin, 2026-12-02). Cmd/Ctrl-click and
+// middle-click open a new tab; selecting text doesn't navigate; rows without a page do nothing.
+(function() {{
+  var tb = document.getElementById('tb');
+  function go(e, tab) {{
+    if (e.target.closest('a, button, input, select, label')) return;
+    if (window.getSelection && String(window.getSelection())) return;
+    var tr = e.target.closest('tr'), a = tr && tr.querySelector('td.c-n a');
+    if (!a) return;
+    if (tab) window.open(a.href, '_blank', 'noopener'); else location.href = a.href;
+  }}
+  tb.addEventListener('click', function(e) {{ if (e.button === 0) go(e, e.metaKey || e.ctrlKey); }});
+  tb.addEventListener('auxclick', function(e) {{ if (e.button === 1) go(e, true); }});
+}})();
 function val(r, k) {{
   if (k === 'n') return r[0];
   if (k === 's') return r[1];
@@ -595,6 +610,7 @@ function render() {{
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) {{ x.closest('tr').classList.add('go'); }});
   document.getElementById('count').textContent = view.length === ROWS.length
     ? ROWS.length.toLocaleString() + ' in Nevada'
     : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' in Nevada';
