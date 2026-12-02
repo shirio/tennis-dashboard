@@ -673,10 +673,10 @@ td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
   .sch .mx .side { white-space: nowrap; }
   .sch .mx .rd { grid-column: 2 / 5; justify-self: center; margin-top: -3px; }
   .sch .mx .rd:empty { display: none; }
-  .sch .snf { display: none; }
+  .sch .snf, .sg .snf { display: none; }
 }
-.sch .sns { display: none; }
-@media (max-width: 760px) { .sch .sns { display: inline; } }
+.sch .sns, .sg .sns { display: none; }
+@media (max-width: 760px) { .sch .sns, .sg .sns { display: inline; } }
 /* phone summary card: USTA takes only what its rating needs; the record and shIQ sections share the rest
    (Shirin, 2026-12-02) */
 @media (max-width: 760px) {

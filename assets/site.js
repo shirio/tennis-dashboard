@@ -283,7 +283,9 @@
     opts = opts || {};
     var t = D.teams[tid];
     if (!t) return '<span class="nw">' + esc(fallback || '') + '</span>';
-    return '<a class="nw" href="' + esc(teamUrl(D.year, D.season, tid)) + '">' + esc(opts.short ? (t.sh || t.n) : t.n) + '</a>' +
+    // opts.both: full name on desktop, the short one (Summerlin 2, SoHi 1) on phones (Shirin, 2026-12-02)
+    var nm = opts.both && t.sh && t.sh !== t.n ? '<span class="snf">' + esc(t.n) + '</span><span class="sns">' + esc(t.sh) + '</span>' : esc(opts.short ? (t.sh || t.n) : t.n);
+    return '<a class="nw" href="' + esc(teamUrl(D.year, D.season, tid)) + '">' + nm + '</a>' +
       (opts.cap && t.cap && t.n.indexOf('\u00b7') < 0 ? ' <span class="cap">' + esc(t.cap) + '</span>' : '');  // renamed "NV · Edge" already names the captain
   }
   function sideName(D, m, side, short) {
@@ -506,7 +508,7 @@
     var fl = L.flights.map(function (f, i) {
       var rows = f.st.map(function (r, j) {
         var t = D.teams[r[0]];
-        return { place: j + 1, label: tlink(D, r[0], '', { cap: true }), tag: tagHtml(t && t.far), st: r.slice(1) };
+        return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }), tag: tagHtml(t && t.far), st: r.slice(1) };
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
@@ -625,7 +627,7 @@
       return h;
     }
     var roKey = 'q', roDesc = true, rh = roHtml(roKey, roDesc);
-    var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true }), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
+    var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
     var played = tm.mids.filter(function (x) { return D.matches[x].r; });
     var mlist = played.map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h, r = m.r;
