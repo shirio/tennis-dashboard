@@ -46,6 +46,12 @@ def level_of(m: dict, line: dict) -> str:
     if not lv:  # championship labels like 'USTA ADULT 18 & OVER- W3.0', 'League National Adult 40 3.5F'
         x = re.search(r"(\d\.\d)", m.get("league") or "")
         lv = x.group(1) if x else ""
+    if not lv:  # men's flights: '4.0M', '4.5M Saturday' (no word break between the level and the M)
+        x = re.search(r"(?<![\d.])(\d\.\d)(?![\d.])", m.get("flight") or "")
+        lv = x.group(1) if x else ""
+    if not lv:  # local playoffs ('Flight D'): the level is in the flight path, '... 18 & Over - 2.5W AM'
+        x = re.search(r"(\d\.\d)\s*[WMF]?\b[^\d]*$", m.get("level") or "")
+        lv = x.group(1) if x else ""
     return lv
 
 

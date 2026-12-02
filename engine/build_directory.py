@@ -337,7 +337,15 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
                 # if the titles are pinned (stuck), the bands carry on over the pinned surface
                 + "#tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
                 + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band)
-                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }")
+                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                # stuck titles paint their own backing (::before, for Safari) over the cell: it carries the band too,
+                # or a band shows only on its pads (Shirin 2026-12-02: Rating as the only shaded group)
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}::before" for k in band)
+                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                # the last visible title's backing reaches over the card's padding: the band stops at its own edge
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}.pin-l::before" for k in band)
+                + " { background: linear-gradient(90deg, transparent calc(100% - var(--cardpad, 12px)), var(--pinbg, #FFFFFF) 0), linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                + "#tbl.stuck thead tr.gh th.lb::before { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; border-radius: 10px 10px 0 0; }")
     heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
@@ -1958,6 +1966,10 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         elif histories.get(_nkey(p["name"])):
             pages[p["id"]] = {"p": p, "hist": histories[_nkey(p["name"])], "pit": pit}
     shiq = display_crawl_people(_load(DATA_DIR / "shiq_crawl_people.json", {}))
+    # Out-of-state players.json players (Utah, Idaho, Colorado) get a name-slug page here, so their
+    # shIQ comes from players.json, not the crawl-only file (Shirin, 2026-12-02: Jen Solomon had none)
+    core_by_cpid = person_player_keys(players, _CRAWL) if _CRAWL else {}
+    newest = _newest_lists()
     # Every crawled person gets a page (all supported states, plus the
     # out-of-state teams they met). The site is served from Cloudflare R2, which
     # has no size or file-count cap. Without ALL_STATES only Nevada's crawl
@@ -1973,6 +1985,9 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         while pg in pages:
             pg, k = f"{base}-{k}", k + 1
         sq = shiq.get(cpid) or {}
+        if sq.get("shiq") is None and cpid in core_by_cpid:
+            cp = core_by_cpid[cpid]
+            sq = {"shiq": cp.get("global_rating"), "shiq_singles": cp.get("shiq_singles") if cp.get("shiq_singles_matches") else None}
         p = {"name": person["name"], "id": pg, "global_rating": sq.get("shiq"),
              "shiq_singles": sq.get("shiq_singles"), "ntrp_rating": person.get("level")}
         info = {"city": (person.get("city") or "").title() or None,
@@ -1981,9 +1996,33 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         lv = re.match(r"(\d\.\d)\s*([A-Z])?", person.get("level") or "")
         if lv:
             info.update(level=lv.group(1), rating_type=lv.group(2))
+        # the newest year-end list of the player's state wins over the level the crawl saw
+        # (Shirin, 2026-12-02: Jen Solomon showed 2.5 C, her 2027 list level is 3.0 C)
+        nl = newest.get(person.get("tl_pid") or cpid)
+        if nl:
+            info.update(level=nl["level"], rating_type=nl.get("rating_type"), rating_date=nl.get("rating_date"))
         pages[pg] = {"p": p, "hist": c_hist[cpid], "pit": TimelinePit(c_tl.get(cpid)), "info": info}
         pid_page[cpid] = pg
     return pages, pid_page
+
+
+def _newest_lists() -> dict:
+    """{TennisLink player id: newest year-end list row} across every state's ntrp_<st>_<year>.json."""
+    from urllib.parse import parse_qs, unquote, urlparse
+    best: dict = {}
+    for f in sorted(DATA_DIR.glob("ntrp_*_*.json")):
+        m = re.match(r"ntrp_([a-z]{2})_(\d{4})\.json$", f.name)
+        if not m:
+            continue
+        year = int(m.group(2))
+        for r in _load(f, []):
+            q = parse_qs(urlparse(r.get("history_url") or "").query).get("par1")
+            if not q or not r.get("level"):
+                continue
+            key = unquote(q[0])
+            if key not in best or best[key][0] <= year:
+                best[key] = (year, r)
+    return {k: v[1] for k, v in best.items()}
 
 
 def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
@@ -2056,6 +2095,53 @@ def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
             "rising": rising[:5], "winning": winning[:5]}
 
 
+def _par1(url: str) -> str:
+    from urllib.parse import parse_qs, unquote, urlparse
+    q = parse_qs(urlparse(url or "").query).get("par1")
+    return unquote(q[0]) if q else ""
+
+
+def _state_bumped(code: str, pid_page: dict) -> dict | None:
+    """Home's "Bumped" panel for a state other than Nevada (Shirin, 2026-12-02): every player on the
+    state's newest year-end list whose level differs from the list the year before, same rows as Nevada's.
+    A player links to a page only when one was built for them."""
+    lists = {}
+    for f in DATA_DIR.glob(f"ntrp_{code.lower()}_*.json"):
+        m = re.match(r"ntrp_[a-z]{2}_(\d{4})\.json$", f.name)
+        if m:
+            lists[int(m.group(1))] = f
+    ny = max(lists, default=None)
+    if ny is None or ny - 1 not in lists:
+        return None
+    def rows(f):
+        out = {}
+        for r in _load(f, []):
+            k = _par1(r.get("history_url"))
+            if k and r.get("level"):
+                out[k] = r
+        return out
+    new, old = rows(lists[ny]), rows(lists[ny - 1])
+    page_of = {}
+    for cpid, person in (_CRAWL.get("people") or {}).items():
+        pg = pid_page.get(cpid)
+        if pg:
+            page_of.setdefault(person.get("tl_pid") or _par1(person.get("history_url")) or cpid, pg)
+    bumped = []
+    for k, r in new.items():
+        o = old.get(k)
+        if not o:
+            continue
+        a, b = float(o["level"]), float(r["level"])
+        n = round((b - a) * 2)
+        if not n:
+            continue
+        pg = page_of.get(k)
+        bumped.append([f"{a:.1f}{(o.get('rating_type') or '').lower()}", f"{b:.1f}", n, r.get("name") or "",
+                       f"{PLAYER_DIR.as_posix()}/{pg}.html" if pg else "", "M" if r.get("gender") == "M" else "F"])
+    bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
+    return {"y": ny, "bumped": bumped, "season": "", "rising": [], "winning": []}
+
+
 def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
     from engine.build_site import build_site, _bump_brief, STATE_NAMES
@@ -2080,9 +2166,12 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         rec.update(name=v["p"]["name"], page=f"{PLAYER_DIR.as_posix()}/{pg}.html", usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b))
         if b and b.get("call") == "up" and usta:
-            watch.append([usta, b.get("levels") or 1, v["p"]["name"], rec["page"], b.get("margin") or 0])
+            # each state's Home lists its own players (Shirin, 2026-12-02)
+            area = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("area") or "NEVADA"
+            code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "")
+            watch.append([usta, b.get("levels") or 1, v["p"]["name"], rec["page"], b.get("margin") or 0, code])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
-    home = _home_panel(pages, page_cpid, info_by_id, info, rows)
+    home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
     years = {}
     line_tl: dict = {}
     for y in (2024, 2025, 2026):
@@ -2094,10 +2183,16 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             line_tl.setdefault(pid, {}).update(d)
     codes = sorted(f.stem.upper() for f in crawl_dir(YEAR_FROM).glob("*.json")) if ALL_STATES else [STATE]
     codes = [c for c in codes if c in STATE_NAMES]
+    for c in codes:
+        if c not in home:
+            hp = _state_bumped(c, pid_page)
+            if hp:
+                home[c] = hp
+    watch_by = {c: [w[:5] for w in watch if w[5] == c][:10] for c in codes}
     if os.environ.get("SITE_ARGS_DUMP"):  # dev: rerun build_site alone from this dump
         import pickle
-        Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch[:10], home)))
-    stats = build_site(years, codes, info, line_tl, watch[:10], home)
+        Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch_by, home)))
+    stats = build_site(years, codes, info, line_tl, watch_by, home)
     print(f"  [site] sitedata/  {len(stats)} state-years: "
           + ", ".join(f"{s} {y} {n[0]} leagues {n[1]} teams" for (s, y), n in sorted(stats.items())))
     return info
