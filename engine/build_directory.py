@@ -317,20 +317,20 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
             pass
         elif k[0] == "d":
             i = int(k[1:])
-            heads.append(f'<th data-k="{k}" class="c-{k} delta" title="Change from {years[i-1]} to {years[i]}" '
+            heads.append(f'<th data-k="{k}" class="c-{k} delta" data-tip="Change from {years[i-1]} to {years[i]}" '
                          f'aria-label="Change from {years[i-1]} to {years[i]}">{_DH}</th>')
         elif k[0] == "y":
             # Seasons before the current one read 'yy to keep the columns narrow (Shirin)
             yl = f"’{lbl[-2:]}" if int(lbl) < YEAR_FROM else lbl
-            heads.append(f'<th data-k="{k}" class="c-{k} num yr" title="{lbl}">{yl}</th>')
+            heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
-            heads.append(f'<th data-k="{k}" class="c-{k} num ctr" title="USTA World Tennis Number ({fmt_name}) '
-                         f'converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tipw" tabindex="0"><span class="tq">WTN</span><span class="tipb">World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>{fmt_name.title()}</th>')
+            heads.append(f'<th data-k="{k}" class="c-{k} num ctr" data-tip="USTA World Tennis Number ({fmt_name}) '
+                         f'converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tt" tabindex="0" role="button" aria-label="What is WTN?"><span class="tq">WTN</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>{fmt_name.title()}</th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
-                         '<th data-k="e" class="c-e num" title="Year-end estimate from the Bump engine">EoY<br>Bump</th>' if k == "e" else
-                         f'<th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
+                         '<th data-k="e" class="c-e num" data-tip="Year-end estimate from the Bump engine">EoY<br>Bump</th>' if k == "e" else
+                         f'<th data-k="b" class="c-b bump" data-tip="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
     # label text in its own span, so the serif-I span in shIQ isn't a separate flex item
     menu = "".join(f'<label><input type="checkbox" data-c="{k}"><span>'
                    + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span></label>' for k, lbl in cols)
@@ -387,12 +387,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl th.c-ws, #tbl th.c-wd {{ padding-top: 20px; }}
 #tbl thead th.c-ws {{ z-index: 5; }}  /* its WTN label spills over the Doubles header */
 #tbl th .grp {{ position: absolute; bottom: 33px;  /* just above the Singles / Doubles titles, however tall the row */ left: 10px; box-sizing: border-box; margin: 0; font-size: 13px; font-weight: 400; color: var(--muted); text-align: center; white-space: nowrap; cursor: default; }}
-.tipw {{ position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: help; outline: none; }}
 .tq {{ text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }}
-/* tooltip opens leftward: the table's scroll box clips anything past its right edge */
-.tipb {{ display: none; position: absolute; top: calc(100% + 6px); right: -8px; width: 220px; padding: 8px 10px; border-radius: 10px; background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 12px; line-height: 1.4; color: #3F4A40; text-align: left; white-space: normal; z-index: 20; }}
-.tipw:hover .tipb, .tipw:focus .tipb {{ display: block; }}  /* one WTN label over Singles + Doubles, sized by wtnHead() */
 #tbl td.c-n a {{ color: var(--ink); }}
 #tbl td.c-n a:hover {{ color: var(--accent); }}
 #tbl td.c-n span.nolink {{ color: var(--muted); }}
@@ -447,8 +442,8 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 <div class="controls pinrow">
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
-  <span class="dpill"><select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
-  <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
+  <span class="dpill"><select id="fr" aria-label="Rating" data-tip="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
+  <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
   <div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span>
 </div>
@@ -486,7 +481,7 @@ function ntrp(l, t, cls, ap) {{
   if (l == null) return '';
   var tip = TYPES[t] || t;
   if (ap) tip += '. ' + ap[2];
-  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt" title="' + esc(tip) + '">' + t
+  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt" data-tip="' + esc(tip) + '">' + t
     + (ap ? '<span class="ap' + (ap[1] ? ' apc' : '') + '">' + ap[0] + '</span>' : '') + '</span>'
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
@@ -495,7 +490,7 @@ function ntrp(l, t, cls, ap) {{
 function wtnCell(r, o, k, f) {{
   var w = r[7];
   if (!w || w[o] == null) return '<td class="c-' + k + ' num ctr"></td>';
-  return '<td class="c-' + k + ' num ctr" title="WTN ' + f + ' ' + w[o + 1].toFixed(2) + ' (confidence ' + w[o + 2]
+  return '<td class="c-' + k + ' num ctr" data-tip="WTN ' + f + ' ' + w[o + 1].toFixed(2) + ' (confidence ' + w[o + 2]
     + '%) = NTRP ' + w[o].toFixed(2) + '">' + w[o].toFixed(2) + '</td>';
 }}
 function ECH(c) {{
@@ -597,10 +592,10 @@ function cmp(a, b) {{
   return sortDir * (x - y);
 }}
 function apply() {{
-  var q = document.getElementById('q').value.trim().toLowerCase();
+  var q = fold(document.getElementById('q').value.trim());
   var lv = document.getElementById('fr').value;
   view = ROWS.filter(function(r) {{
-    if (q && r[0].toLowerCase().indexOf(q) === -1) return false;
+    if (q && (r._f || (r._f = fold(r[0]))).indexOf(q) === -1) return false;
     if (sex && sex !== 'A' && r[1] !== sex) return false;
     if (lv && fmt(cur(r)) !== lv) return false;
     return true;
@@ -608,12 +603,16 @@ function apply() {{
   view.sort(cmp);
   shown = PAGE; render();
 }}
+// search ignores case and accents (José matches jose)
+function fold(s) {{ return String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase(); }}
 function render() {{
   var out = [];
   view.slice(0, shown).forEach(function(r) {{
     var full = esc(r[0]), sn = esc(shortName(r));
-    var nm = r[3] ? '<a href="' + r[3] + '">' + sn + '</a>' : '<span class="nolink">' + sn + '</span>';
-    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n" title="' + full + '">' + nm + '</td>';
+    // full name in our tooltip only when it's shortened (Shirin, 2026-12-02)
+    var tip = sn !== full ? ' data-tip="' + full + '" aria-label="' + full + '"' : '';
+    var nm = r[3] ? '<a href="' + r[3] + '"' + tip + '>' + sn + '</a>' : '<span class="nolink"' + tip + '>' + sn + '</span>';
+    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n">' + nm + '</td>';
     for (var i = 0; i < YEARS.length; i++) {{
       var d = i ? delta(r, i) : 0;
       if (i) {{
@@ -628,14 +627,24 @@ function render() {{
     h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
     h += wtnCell(r, 0, 'ws', 'singles') + wtnCell(r, 3, 'wd', 'doubles');
     var b = r[6];
-    h += '<td class="c-b bump"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
+    h += '<td class="c-b bump"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
       + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
     var e = r[8];
-    h += '<td class="c-e num"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
+    h += '<td class="c-e num"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
       + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td></tr>';
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
+  // names cut by the cell's ellipsis get the full-name tooltip too; search matches get the accent wash
+  var qv = document.getElementById('q').value.trim();
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n'), function(td) {{
+    var el = td.firstChild;
+    if (!el) return;
+    if (qv && window.TM && TM.hl) TM.hl(el, qv);
+    if (!el.hasAttribute('data-tip') && td.scrollWidth > td.clientWidth + 1) {{
+      el.setAttribute('data-tip', el.textContent); el.setAttribute('aria-label', el.textContent);
+    }}
+  }});
   document.getElementById('count').textContent = view.length === ROWS.length
     ? ROWS.length.toLocaleString() + ' in Nevada'
     : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' in Nevada';
@@ -833,7 +842,7 @@ function ncap() {{
   return NCAP;
 }}
 // Names wider than the column: initial the middle names, then the first name too;
-// past that the cell's ellipsis takes over. Never wraps; the full name is in title=.
+// past that the cell's ellipsis takes over. Never wraps; a shortened name shows the full one in our tooltip.
 function shortName(r) {{
   var s = r[0];
   if (r._fit === NFIT) return r._sn;

@@ -104,7 +104,7 @@
       '<path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="' + (on ? 'url(#sf)' : 'none') + '" stroke="' + (on ? 'url(#ss)' : '#8E978B') + '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   }
   TM.starButton = function (item, size) {
-    return '<button class="star" type="button" data-follow="' + esc(JSON.stringify(item)) + '" title="' + (isFollowed(item.id) ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage') + '">' + starSvg(isFollowed(item.id), size) + '</button>';
+    return '<button class="star" type="button" data-follow="' + esc(JSON.stringify(item)) + '" data-tip="' + (isFollowed(item.id) ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage') + '">' + starSvg(isFollowed(item.id), size) + '</button>';
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-follow]');
@@ -568,7 +568,7 @@
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
-          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '" title="' + esc(t) + '">' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
+          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '" data-tip="' + esc(t) + '">' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
@@ -928,4 +928,136 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+// Search highlight: wraps matched letters in <mark class="hit">, ignoring case and accents.
+// TM.hl(el, q) marks inside el's text; TM.hl(el, '') clears. TM.fold(s) is the comparable form.
+(function () {
+  var TM = window.TM = window.TM || {};
+  function fold(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  TM.fold = fold;
+  function clear(el) {
+    var ms = el.querySelectorAll('mark.hit');
+    for (var i = 0; i < ms.length; i++) { var m = ms[i], p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
+  }
+  TM.hl = function (el, q) {
+    if (!el) return false;
+    clear(el);
+    q = fold(q || '').trim();
+    if (!q) return false;
+    var found = false, walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(function (n) {
+      var t = n.nodeValue, map = [], f = '';
+      for (var i = 0; i < t.length; i++) { var c = fold(t[i]); for (var j = 0; j < c.length; j++) map.push(i); f += c; }
+      var parts = [], last = 0, k = f.indexOf(q);
+      while (k >= 0) {
+        var a = map[k], b = map[k + q.length - 1] + 1;
+        if (a >= last) { parts.push([a, b]); last = b; }
+        k = f.indexOf(q, k + q.length);
+      }
+      if (!parts.length) return;
+      found = true;
+      var frag = document.createDocumentFragment(), at = 0;
+      parts.forEach(function (ab) {
+        if (ab[0] > at) frag.appendChild(document.createTextNode(t.slice(at, ab[0])));
+        var m = document.createElement('mark'); m.className = 'hit'; m.textContent = t.slice(ab[0], ab[1]); frag.appendChild(m);
+        at = ab[1];
+      });
+      if (at < t.length) frag.appendChild(document.createTextNode(t.slice(at)));
+      n.parentNode.replaceChild(frag, n);
+    });
+    return found;
+  };
+})();
+
+// Tooltips, one shared component (Shirin, 2026-12-02: our own card, instant, never the slow native title).
+//  - .tt label + hidden .ttb child: a rich card centered under the label (shIQ, WTN).
+//  - [data-tip="text"]: a small one-line card left-aligned just under the element (full names).
+// Hover or keyboard focus shows it on desktop. On phones a tap pins it open, except a plain
+// [data-tip] inside a link, where the link wins. A second tap, an outside tap or Esc closes it.
+// The card lives on <body> so table scroll boxes never clip it, and it stays inside the screen.
+(function () {
+  var TM = window.TM = window.TM || {};
+  var pop = null, cur = null, pinned = false, hideT = 0;
+  var hover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+  function trig(el) { return el && el.closest ? el.closest('.tt, [data-tip]') : null; }
+  function place() {
+    if (!pop || !cur) return;
+    var r = cur.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+    var rich = !pop.classList.contains('sm');
+    var x = rich ? r.left + r.width / 2 - w / 2 : r.left;
+    x = Math.max(16, Math.min(x, vw - 16 - w));
+    var gap = rich ? 8 : 4, y = r.bottom + gap;
+    if (y + h > window.innerHeight - 8 && r.top - gap - h > 8) y = r.top - gap - h;
+    pop.style.left = Math.round(x) + 'px'; pop.style.top = Math.round(y) + 'px';
+  }
+  function show(t, pin) {
+    clearTimeout(hideT);
+    if (cur !== t) {
+      hide();
+      var b = t.querySelector('.ttb'), txt = t.getAttribute('data-tip');
+      if (!b && !txt) return;
+      pop = document.createElement('div');
+      pop.className = b ? 'tm-tt' : 'tm-tt sm';
+      pop.setAttribute('role', 'tooltip');
+      if (b) pop.innerHTML = b.innerHTML; else pop.textContent = txt;
+      pop.addEventListener('mouseenter', function () { clearTimeout(hideT); });
+      pop.addEventListener('mouseleave', function () { if (!pinned) later(); });
+      document.body.appendChild(pop);
+      cur = t;
+      if (b) t.setAttribute('aria-expanded', 'true');
+    }
+    if (pin) pinned = true;
+    place();
+  }
+  function hide() {
+    clearTimeout(hideT);
+    if (pop) pop.remove();
+    if (cur && cur.hasAttribute('aria-expanded')) cur.setAttribute('aria-expanded', 'false');
+    pop = null; cur = null; pinned = false;
+  }
+  TM.hideTip = hide;
+  function later() { clearTimeout(hideT); hideT = setTimeout(hide, 120); }
+  document.addEventListener('mouseover', function (e) {
+    if (!hover) return;
+    var t = trig(e.target);
+    if (t) show(t, false);
+  });
+  document.addEventListener('mouseout', function (e) {
+    if (!hover || pinned || !cur) return;
+    if (trig(e.target) !== cur) return;
+    var to = e.relatedTarget;
+    if (to && (cur.contains(to) || (pop && pop.contains(to)))) return;
+    if (pop && pop.classList.contains('sm')) hide(); else later();
+  });
+  document.addEventListener('focusin', function (e) {
+    var t = trig(e.target);
+    if (t && t.matches(':focus-visible')) show(t, false);
+  });
+  document.addEventListener('focusout', function (e) {
+    if (!cur || pinned) return;
+    if (trig(e.target) === cur && !(e.relatedTarget && pop && pop.contains(e.relatedTarget))) later();
+  });
+  document.addEventListener('click', function (e) {
+    var t = trig(e.target);
+    if (t && t.classList.contains('tt')) {
+      e.preventDefault(); e.stopPropagation();
+      if (cur === t && pinned) hide(); else show(t, true);
+      return;
+    }
+    if (t && !hover && !e.target.closest('a')) {
+      if (cur === t && pinned) hide(); else show(t, true);
+      return;
+    }
+    if (pop && !pop.contains(e.target)) hide();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && cur) { var c = cur; hide(); if (c.focus) c.focus(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tt')) {
+      e.preventDefault(); if (cur === e.target && pinned) hide(); else show(e.target, true);
+    }
+  });
+  window.addEventListener('scroll', function () { if (pinned) place(); else if (cur) hide(); }, { passive: true, capture: true });
+  window.addEventListener('resize', function () { if (cur) place(); });
 })();
