@@ -544,6 +544,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             href = _league_href(r.get("my_tid"), root)
             lgh = f'<a href="{href}">{_e(lg)}</a>' if href else _e(lg)
 
+        dqs = set(r.get("dq") or [])  # disqualified players: a DQ tag after the name (Shirin, 2026-12-02)
+
         def names(ns, ids, rts, ds=None):
             out = []
             for i, n in enumerate(ns or []):
@@ -555,13 +557,17 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                 short = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else n
                 lab = f'<span class="fn">{_e(n)}</span><span class="sn">{_e(short)}</span>'
                 out.append(f'<span class="pn">' + (f'<a href="{_e(h)}">{lab}</a>' if h else lab)
-                           + (f' <span class="rt">{_e(rt)}</span>' if rt else "")
-                           + (f'<span class="pd">{_delta(d)}</span>' if d is not None and not wko else "") + '</span>')
+                           + (' <span class="dqt">(DQ)</span>' if n in dqs else "")
+                           + ((' <span class="rp"><span class="rt">' + _e(rt) + '</span>'
+                               + (f'<span class="pd">{_delta(d)}</span>' if d is not None and not wko else "") + '</span>') if rt else "")
+                           + '</span>')
             return "".join(out)
         # "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner;
         # in singles it replaces the dash. The label is one span so it can be swapped easily.
-        me = (f'<span class="pn me"><span class="mel">Me</span> <span class="rt">{before}</span><span class="pd">{dlt}</span></span>'
-              if before else "")
+        me_dq = ' <span class="dqt">(DQ)</span>' if name in dqs else ""
+        me_lab = _e((name or "").split()[0]) if (name or "").split() else "Me"  # her first name, not "Me" (Shirin, 2026-12-02)
+        me = (f'<span class="pn me"><span class="mel">{me_lab}</span>{me_dq} <span class="rp"><span class="rt">{before}</span><span class="pd">{dlt}</span></span></span>'
+              if before else (f'<span class="pn me"><span class="mel">{me_lab}</span>{me_dq}</span>' if me_dq else ""))
         partner = me + (names(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d"))
                         or ("" if me else '<span class="mut">—</span>'))
         opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d")) or ""  # "default" shows once, in Score (Shirin, 2026-12-02)

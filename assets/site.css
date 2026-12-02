@@ -387,7 +387,7 @@ table.pm tr.post.pf td:first-child { border-top-left-radius: 8px; }
 table.pm tr.post.pf td:last-child { border-top-right-radius: 8px; }
 table.pm tr.post.pl td:first-child { border-bottom-left-radius: 8px; }
 table.pm tr.post.pl td:last-child { border-bottom-right-radius: 8px; }
-table.pm tr.wko td, table.pm tr.dq td { opacity: .7; }
+table.pm tr.wko td { opacity: .7; }
 table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-sq, table.no-c-pt .c-pt, table.no-c-op .c-op { display: none; }
 @media (max-width: 760px) {
   .phd { padding: 20px 16px 16px; gap: 16px; }
@@ -399,10 +399,12 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm td, table.pm th { padding-left: 5px; padding-right: 5px; }
   table.pm .fn { display: none; }
   table.pm .sn { display: inline; }
-  /* phones show the same ratings as desktop, stacked: name, then rating + change in small text (Shirin, 2026-12-02) */
-  table.pm .pn:not(.me) .rt::before { content: "\A"; white-space: pre; }
+  /* phones show the same ratings as desktop (Shirin, 2026-12-02) */
+  /* rating + change stay together; they drop under the name only when the pair doesn't fit beside it */
+  table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
+  table.pm .pn > a, table.pm .pn .rp { white-space: nowrap; }
   table.pm .pn .rt { font-size: 11px; }
-  table.pm .pn:not(.me) { margin-bottom: 3px; line-height: 1.25; }
+  table.pm td.c-pt { width: auto; }
   table.pm td.c-date { font-size: 12px; }
   .mcard { padding: 14px 8px; }
   table.pm .scl { padding: 3px 4px; }
@@ -596,3 +598,11 @@ table.pm .pn.me .mel { color: #5F6B5E; }
 table.pm .pn .pd .dl.up, .mt-lines .p .pd .dl.up { color: #2E7D32; }
 table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
 table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
+
+/* disqualified lines, as on the original dashboard (Shirin, 2026-12-02): the whole line italic and dimmed,
+   "(DQ)" in red right after the disqualified player's name only */
+.dqt { font-size: 10px; font-weight: 700; color: #b02a2a; font-style: normal; letter-spacing: .02em; white-space: nowrap; }
+table.pm tr.dq td { opacity: .5; font-style: italic; }
+.mt-lines .dq { opacity: .85; font-style: italic; }
+
+table.pm .pn .rp { white-space: nowrap; }

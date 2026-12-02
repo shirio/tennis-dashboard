@@ -465,6 +465,7 @@ class SeasonBuilder:
         sides = []
         q = {}
         ref = f"{m['_id']}|{lab}"
+        dqn, dqr = set(ln.get("dq") or []), []
         for side, key in ((0, "players_home"), (1, "players_away")):
             refs = []
             for n in ln.get(key) or []:
@@ -477,13 +478,15 @@ class SeasonBuilder:
                     refs.append(pid)
                 else:
                     refs.append("~" + n)
+                if n in dqn:
+                    dqr.append(refs[-1])
             sides.append(refs)
         w = {"home": "h", "away": "a"}.get(ln.get("winner"), "")
         o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
         if q:
             o["q"] = q
         if ln.get("dq"):
-            o["dq"] = 1
+            o["dq"] = dqr or 1  # who was disqualified, by the same refs as h/a
         return o
 
     def match_out(self, mid, people, home_t=None, away_t=None, hn=None, an=None, ctx=None):
