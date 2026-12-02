@@ -1016,11 +1016,20 @@
     if (t._cloneKey !== key) {  // columns, width or titles changed: copy again
       t._cloneKey = key;
       var tb = document.createElement('table');
-      tb.className = t.className.replace(/\b(pin-js|stuck)\b/g, '') + ' pin-copy';
-      tb.style.width = t.offsetWidth + 'px'; tb.style.tableLayout = 'fixed';
+      // same id and classes as the real table, so its id-scoped styles (weights, bands, the line under the titles) apply (Shirin, 2026-12-02)
+      if (t.id) tb.id = t.id;
+      tb.className = t.className + ' stuck pin-copy';
+      tb.style.width = t.offsetWidth + 'px';
       tb.appendChild(th.cloneNode(true));
+      // each column copies its real width from the bottom title row; spanning cells above follow (a fixed layout
+      // would size columns from the spanning top row and split them evenly, so titles drifted and overlapped)
       var src = th.querySelectorAll('th'), dst = tb.querySelectorAll('th');
-      for (var i = 0; i < src.length; i++) { dst[i].style.width = src[i].getBoundingClientRect().width + 'px'; dst[i].style.transform = ''; }
+      for (var i = 0; i < src.length; i++) {
+        dst[i].style.transform = '';
+        if (src[i].colSpan > 1) continue;
+        var cw = src[i].getBoundingClientRect().width + 'px';
+        dst[i].style.boxSizing = 'border-box'; dst[i].style.width = cw; dst[i].style.minWidth = cw; dst[i].style.maxWidth = cw;
+      }
       var inr = c.firstChild; inr.innerHTML = ''; inr.appendChild(tb);
     }
     return c;

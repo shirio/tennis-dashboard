@@ -332,7 +332,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
                 + ", ".join(f"#tbl tbody tr:hover td.c-{k}" for k in band)
                 + " { background: linear-gradient(var(--band), var(--band)), #F3EFE4; }\n"
                 + ", ".join(f"#tbl thead tr.ch th.c-{k}" for k in band)
-                + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }\n"
+                # !important: the shared pinned-header rule clears header backgrounds until the titles stick (Shirin 2026-12-02: the band runs up around the titles)
+                + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF !important; }\n"
                 # if the titles are pinned (stuck), the bands carry on over the pinned surface
                 + "#tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
                 + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band)
@@ -455,7 +456,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 {band_css}
 #tbl thead tr.gh th {{ font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 41px; cursor: default; vertical-align: bottom; }}  /* 14px from the band top to its label, 12px above the titles */
 /* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
-#tbl thead tr.gh th.lb {{ z-index: 4; background: linear-gradient(var(--band-top), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }}
+#tbl thead tr.gh th.lb {{ z-index: 4; background: linear-gradient(var(--band-top), var(--band)), #FFFFFF !important; border-radius: 10px 10px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }}
 #tbl.stuck thead tr.gh th {{ box-shadow: none; }}
 #tbl thead tr.gh th .gl {{ position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }}
 #tbl thead tr.ch th {{ top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }}
