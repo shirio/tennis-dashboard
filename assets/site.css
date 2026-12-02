@@ -892,3 +892,25 @@ table.pin-copy thead tr.gh th .gl { position: static !important; transform: none
   .dir-top .qwrap input { font-size: 16px; }
   .controls .colwrap { margin-left: auto !important; }
 }
+/* Section / State map pickers (Shirin, board MapPickers) */
+.mp-pop { position: absolute; z-index: 60; width: min(560px, calc(100vw - 16px)); box-sizing: border-box; padding: 14px 16px 12px; border-radius: 16px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 2px 6px rgba(50,45,30,.10), 0 18px 44px rgba(50,45,30,.16); }
+.mp-hd { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); min-height: 22px; flex-wrap: wrap; }
+.mp-hov { font-weight: 400; font-size: 12px; color: var(--muted); flex: 1 1 100%; min-height: 16px; }
+.mp-back { border: 0; background: none; font-size: 20px; line-height: 1; padding: 0 4px 2px 0; color: var(--accent); cursor: pointer; }
+.mp-svg { display: block; width: 100%; height: auto; margin-top: 6px; font-family: Inter, system-ui, sans-serif; }
+.mp-st { max-width: 420px; margin: 6px auto 0; }
+.mp-a { fill: #D6E0CF; stroke: #FFFFFF; stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; transition: fill .1s; }
+.mp-st .mp-a { stroke-width: 2; }
+.mp-a.nd { fill: #E8ECE4; cursor: default; }
+.mp-a.hov { fill: #F3D3B8; }
+.mp-a.nd.hov { fill: #DCE3D6; }
+.mp-a.on, .mp-a.on.hov { fill: url(#mpon); }
+g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: #DCE3D6; } g.mp-a .mp-t { stroke: none; }
+.mp-t { font-size: 12px; font-weight: 500; fill: var(--ink); pointer-events: none; }
+.mp-t.on { fill: #FFFFFF; font-weight: 600; }
+.mp-s { font-size: 16px; font-weight: 600; fill: var(--ink); pointer-events: none; }
+.mp-s.on { fill: #FFFFFF; }
+.mp-s.nd, .mp-nd { fill: #8E978B; }
+.mp-nd { font-size: 11px; pointer-events: none; }
+.mp-t.mp-e { pointer-events: auto; cursor: default; }
