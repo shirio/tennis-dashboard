@@ -532,6 +532,8 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] {{ padding-left: 0 !important; padding-right: 0 !important; width: 10px; min-width: 10px; max-width: 10px; }}
   /* the letter slot after each rating only needs room for one narrow letter */
   td.num .lt {{ width: .75em; }}
+  /* ...unless it also holds an appeal arrow: room for the arrow; the cell's own 2px padding is the gap before the change caret */
+  td.num .lt.la {{ width: auto; }}
   #tbl th.gap, #tbl td.gap {{ width: 6px !important; min-width: 6px !important; padding: 0 !important; }}
   #tbl th.pad, #tbl td.pad {{ width: 4px !important; min-width: 4px !important; padding: 0 !important; }}
   #tbl th.c-n, #tbl td.c-n {{ position: sticky; left: 0; z-index: 3; background: #FFFFFF; }}
@@ -592,7 +594,7 @@ function ntrp(l, t, cls, ap) {{
   if (l == null) return '';
   var tip = TYPES[t] || t;
   if (ap) tip += '. ' + ap[2];
-  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt">' + t
+  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt' + (ap ? ' la' : '') + '">' + t
     + (ap ? '<span class="ap' + (ap[1] ? ' apc' : '') + '">' + ap[0] + '</span>' : '') + '</span>'
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
