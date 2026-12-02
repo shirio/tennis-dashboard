@@ -278,6 +278,8 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
   .tm-hdr { position: sticky; }
   .tm-search { display: none; }
   .tm-hdr.sopen .tm-search { display: flex; position: absolute; top: 9px; left: 16px; right: 16px; z-index: 60; min-width: 0; height: 36px; }
+  .tm-search input, .tm-search input::placeholder { font-size: 16px; }  /* 16px stops iOS Safari zooming in on focus (Shirin, 2026-12-02) */
+  .tm-hdr.sopen .tm-search { box-sizing: border-box; max-width: calc(100vw - 32px); }
   .tm-hdr.sopen .tm-sx { display: inline-flex; }
   .tm-sbtn { order: 2; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -2px -6px -2px -2px;
              border: 0; background: none; border-radius: 999px; cursor: pointer; padding: 0; }
