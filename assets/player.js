@@ -130,12 +130,13 @@
 
   // Short headers sit centered over the ink of the cells below them (Date, Level, League, Line,
   // Score), and shIQ over its change + value pair. Partner / Opponents stay left-aligned.
-  function inkX(cells) {
+  function inkX(cells, whole) {
     var lo = Infinity, hi = -Infinity, rg = document.createRange();
     for (var i = 0; i < cells.length; i++) {
       var c = cells[i];
       if (!c.offsetParent || !c.textContent.trim()) continue;
-      var kids = c.children.length ? c.children : [c];
+      // whole: measure the cell's text too, not just its child elements (League: "Sectionals" is a bare text node)
+      var kids = c.children.length && !whole ? c.children : [c];
       for (var j = 0; j < kids.length; j++) {
         rg.selectNodeContents(kids[j]);
         var rs = rg.getClientRects();
@@ -154,8 +155,11 @@
     if (lgh) {
       lgh.style.width = '';
       if (window.matchMedia('(max-width: 760px)').matches && lgh.offsetParent) {
-        var li = inkX(cells('c-lg'));
-        if (li) lgh.style.width = Math.ceil(li[1] - li[0] + 5) + 'px';
+        // every visible row, not just the first 150, and the cell's own padding, so a long word
+        // (Sectionals) never spills past its column (Shirin, 2026-12-02)
+        var all = rows.filter(function (r) { return !r.hidden; }).map(function (r) { return r.querySelector('td.c-lg'); }).filter(Boolean);
+        var li = inkX(all, true), pcs = getComputedStyle(lgh);
+        if (li) lgh.style.width = Math.ceil(li[1] - li[0] + parseFloat(pcs.paddingLeft) + parseFloat(pcs.paddingRight) + 5) + 'px';
       }
     }
     [['c-date'], ['c-lv'], ['c-lg'], ['c-line'], ['c-sc']].forEach(function (g) {
