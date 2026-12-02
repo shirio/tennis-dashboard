@@ -224,7 +224,7 @@
   // champ team row label: our team (alias) / renamed name + captain
   function champLabel(D, row, local) {
     if (row.t && D.teams[row.t] && (local || !row.n)) return tlink(D, row.t, '', { cap: true });
-    var nm = esc(row.n || '') + (row.cap ? '<span class="cap">\u2009·\u2009' + esc(row.cap) + '</span>' : '');
+    var nm = esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     if (row.t && D.teams[row.t]) return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a> <span class="cap">· ' + esc(D.teams[row.t].n) + '</span>';
     return nm;
   }
@@ -232,7 +232,7 @@
     var row = C.teams[k];
     if (!row) return '';
     var nm = (row.t && D.teams[row.t] && (local || !row.n)) ? esc(D.teams[row.t].n)
-      : esc(row.n || '') + (row.cap ? '<span class="cap">\u2009·\u2009' + esc(row.cap) + '</span>' : '');
+      : esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     // team names link to their team page wherever we have one (Shirin, 2026-12-02)
     return link && row.t && D.teams[row.t] ? '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' : nm;
   }
@@ -309,7 +309,7 @@
                 Object.keys(here).find(function (k) { var x = here[k]; return x.div === dv && x.tag === L.tag; });
       return hit ? { label: DIVN[dv], href: leagueUrl(D.year, D.season, hit), on: dv === L.div } : null;
     }).filter(Boolean);
-    return '<nav class="chips" aria-label="Filters">' + pill(String(D.year), true, yItems) + pill(D.stateName, true, stateItems(IX)) +
+    return '<nav class="chips" aria-label="Filters">' + pill(String(D.year), true, yItems) +
       pill(cap(D.season), true, sItems) + pill(DIVN[L.div], true, dItems) + (tags.length > 1 || L.tag !== '18+' ? pill(L.tag, true, tItems) : '') +
       pill(L.level, true, lvls) + (extra || '') + '</nav>';
   }
@@ -975,6 +975,16 @@
   function boot() {
     try { if (Q.get('st')) localStorage.setItem('tmState', ST); } catch (e) {}
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
+    (function () {  // phone: magnifier opens the top bar search over the logo row (Shirin, 2026-12-02)
+      var hdr = document.querySelector('.tm-hdr'), btn = hdr && hdr.querySelector('.tm-sbtn'), box = hdr && hdr.querySelector('.tm-search');
+      if (!btn || !box) return;
+      var inp = box.querySelector('input'), x = box.querySelector('.tm-sx');
+      function close() { hdr.classList.remove('sopen'); var sg = box.querySelector('.tm-sugg'); if (sg) sg.hidden = true; }
+      btn.addEventListener('click', function (e) { e.stopPropagation(); hdr.classList.add('sopen'); inp.focus(); });
+      if (x) x.addEventListener('click', function (e) { e.stopPropagation(); inp.value = ''; close(); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); inp.blur(); } });
+      document.addEventListener('click', function (e) { if (hdr.classList.contains('sopen') && !box.contains(e.target)) close(); });
+    })();
     fitPins();
     var page = document.body.getAttribute('data-page');
     if (!page || page === 'player' || page === 'static') return;
@@ -1127,26 +1137,20 @@
   window.addEventListener('resize', function () { if (cur) place(); });
 })();
 
-// "NV · Edge": a renamed playoff team is its state, a middle dot between thin spaces, then the
-// captain in italics (Shirin, 2026-12-02: no parentheses). The names carry the plain dot; this
-// sets the captain in <i> wherever such a name lands on the page, including later renders.
+// "Nevada · J. Edge": a renamed playoff team is its state, then the captain. One style everywhere,
+// titles included: the state in the surrounding text, the captain smaller, grey, upright and
+// never bold, with no dot (Shirin, 2026-12-02). The names carry the plain dot; this sets the
+// captain in <span class="capn"> wherever such a name lands on the page, including later renders.
 (function () {
-  var SEP = ' · ', SKIP = { OPTION: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1, TITLE: 1, I: 1 };
+  var SEP = '\u2009·\u2009', SKIP = { OPTION: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1, TITLE: 1 };
   function fix(root) {
     if (!root || !root.ownerDocument && root !== document) return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), hits = [];
-    while (w.nextNode()) { var n = w.currentNode; if (n.nodeValue.indexOf(SEP) >= 0 && !SKIP[n.parentNode.nodeName]) hits.push(n); }
+    while (w.nextNode()) { var n = w.currentNode; if (n.nodeValue.indexOf(SEP) >= 0 && !SKIP[n.parentNode.nodeName] && !(n.parentNode.classList && n.parentNode.classList.contains('capn'))) hits.push(n); }
     hits.forEach(function (n) {
-      // titles and bold names stay upright with plain spaces round the dot; only small sub-lines get the italic captain (Shirin, 2026-12-02)
-      var cs = getComputedStyle(n.parentNode);
-      if (parseFloat(cs.fontSize) >= 16 || parseInt(cs.fontWeight, 10) >= 600) {
-        if (parseFloat(cs.fontSize) >= 16) n.nodeValue = n.nodeValue.split(SEP).join(' \u00b7 ');
-        return;
-      }
-      // small, italic and muted, the captain needs no dot: "Idaho Kunz" (Shirin, 2026-12-02)
       var t = n.nodeValue, k = t.indexOf(SEP), rest = t.slice(k + SEP.length), m = rest.match(/^[^,()·–]+/);
       if (!m || !m[0].trim()) return;
-      var cap = m[0].replace(/\s+$/, ''), frag = document.createDocumentFragment(), i = document.createElement('i');
+      var cap = m[0].replace(/\s+$/, ''), frag = document.createDocumentFragment(), i = document.createElement('span');
       frag.appendChild(document.createTextNode(t.slice(0, k) + ' '));
       i.className = 'capn'; i.textContent = cap; frag.appendChild(i);
       var tail = rest.slice(cap.length);
