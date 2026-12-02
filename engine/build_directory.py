@@ -520,6 +520,8 @@ fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), f
   function shut() {{ o.textContent = name; el.style.width = ''; }}
   el.addEventListener('mousedown', open); el.addEventListener('focus', open);
   el.addEventListener('change', function() {{ shut(); el.blur(); }}); el.addEventListener('blur', shut);
+  // a picker dismissed with nothing picked leaves the select focused on some phones: let go of it
+  document.addEventListener('touchstart', function(e) {{ if (document.activeElement === el && e.target !== el) {{ el.blur(); shut(); }} }}, {{ passive: true }});
 }});
 // Mouse and trackpad: the pills open the site's own menu right under the pill instead of the
 // browser's native list, which covers the pill on a Mac (Shirin, 2026-12-01). Phones keep
@@ -528,7 +530,9 @@ if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dp
   var wrap = el.parentNode, menu = document.createElement('span');
   menu.className = 'menu dmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
   wrap.appendChild(menu);
-  function close(focus) {{ menu.hidden = true; if (focus) el.focus(); }}
+  // after a pick or a dismissal the pill reads its value (or its name when All) with no ring left;
+  // only keyboard use hands focus back to the pill
+  function close(focus) {{ menu.hidden = true; if (focus) el.focus(); else el.blur(); }}
   function open() {{
     document.querySelectorAll('.menu').forEach(function(m) {{ if (m !== menu) m.hidden = true; }});
     menu.innerHTML = Array.prototype.map.call(el.options, function(o, i) {{
@@ -550,7 +554,7 @@ if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dp
     e.stopPropagation();
     var b = e.target.closest('button[data-i]'); if (!b) return;
     if (el.selectedIndex !== +b.dataset.i) {{ el.selectedIndex = +b.dataset.i; el.dispatchEvent(new Event('change', {{ bubbles: true }})); }}
-    close(true);
+    close(e.detail === 0);  // Enter/Space on an item is a click with detail 0
   }});
   menu.addEventListener('keydown', function(e) {{
     var bs = Array.prototype.slice.call(menu.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
