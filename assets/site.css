@@ -466,6 +466,42 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 /* nothing followed: the ratings panel sits centered under the search bar (Shirin, 2026-12-01) */
 .sec.row.solo { justify-content: center; }
 .hr.nolink, .hr.nolink:hover { cursor: default; background: none !important; }
+/* player page Matches: title + filter-aware record above the filters, Players-page style (Shirin, 2026-12-01) */
+.mtop .mtt { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.mtop .mtt h2 { font-size: 24px; font-weight: 600; margin: 0; }
+.mtop .mrec { font-size: 14px; color: var(--muted); }
+.mtop .mrec b { font-weight: 600; color: var(--ink2); }
+.mfil { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: relative; z-index: 30; }
+.mfil .chips { display: contents; }
+.mfil .colw { margin-left: 4px; }
+.mfil .qwrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 260px; min-width: 0; }
+.mfil .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
+.mfil .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.mfil .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
+.mfil .qx[hidden] { display: none; }
+@media (max-width: 760px) { .mfil .qwrap { flex: 1 1 220px; order: 9; } .mfil .colw { order: 10; } }
+
+/* search placeholders: ghost grey at the sub-line size; typed text keeps its size and ink (Shirin, 2026-12-02) */
+.tm-search input::placeholder, .qwrap input::placeholder { color: #A7AFA3; font-size: 12px; opacity: 1; }
+.tm-search svg circle, .tm-search svg path, .qwrap svg circle, .qwrap svg path { stroke: #A7AFA3; }
+/* search matches: accent wash on the matched letters */
+mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; padding: 0 1px; margin: 0 -1px; }
+/* label that opens a tooltip: dotted underline, hover/focus on desktop, tap on phone */
+.tq { text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.tt { cursor: help; outline: none; border-radius: 3px; }
+.tt:focus-visible { outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }
+.tm-tt { position: fixed; z-index: 80; width: 260px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 13px; line-height: 1.45; color: var(--ink2); text-align: left;
+  white-space: normal; font-weight: 400; display: flex; flex-direction: column; gap: 6px; }
+.tm-tt b { font-weight: 600; color: var(--ink); font-size: 14px; }
+.tm-tt a { color: var(--accent); font-size: 13px; }
+.tm-tt.sm { width: auto; max-width: min(320px, calc(100vw - 32px)); padding: 4px 8px; border-radius: 8px; font-size: 12px; line-height: 1.35; color: var(--ink); white-space: nowrap; display: block; }
+/* match table: short headers centered over their cells' ink (moved by player.js); shIQ sits over change + value */
+table.pm th .hl { display: inline-block; white-space: nowrap; }
+table.pm th .hl2 { display: none; }
+table.pm.no-c-dl th .hl2 { display: inline-block; }
+table.pm th.c-dl, table.pm th.c-sq { text-align: left; padding-left: 0; padding-right: 0; overflow: visible; }
+table.no-c-line .c-line { display: none; }
 /* no browser focus ring on click; keyboard focus keeps a ring in the site's accent (Shirin, 2026-12-01) */
 .pill:focus, .gpill:focus, select:focus, button:focus { outline: none; }
 .pill:focus-visible, .gpill:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }
