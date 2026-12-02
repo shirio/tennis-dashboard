@@ -78,7 +78,10 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .pill { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px;
         background: var(--pill-off); color: var(--ink2); box-shadow: 0 1px 2px rgba(50,45,30,.08); cursor: pointer; font-size: 14px; }
 .pill.on { background: var(--pill-on); color: #FFFFFF; }
-.pill:hover { filter: brightness(1.05); }
+@media (hover: hover) { .pill:hover { filter: brightness(1.05); } }
+/* an open pill's menu sits above every control: a stuck :hover filter (phones) made the pill its own
+   layer, so the search box after it painted over the menu (Shirin, 2026-12-02) */
+.pill:has(> .menu:not([hidden])) { z-index: 45; filter: none; }
 .pill svg { flex: none; }
 .menu { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; width: max-content; max-width: calc(100vw - 32px); background: #FFFDF8; border-radius: 12px;
         box-shadow: 0 10px 30px rgba(50,45,30,.18); padding: 6px; display: flex; flex-direction: column; color: var(--ink); }

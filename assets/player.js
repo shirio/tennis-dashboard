@@ -79,7 +79,7 @@
     if (key === 'pt') items.sort(function (a, b) { return (a.v === 'S') - (b.v === 'S'); });
     return { all: rec(base), items: items };
   }
-  var LAB = { y: ['Year', 'All years'], lv: ['Level', 'All levels'], lg: ['League', 'All leagues'], ln: ['All lines', 'All lines'], pt: ['Partner', 'All partners'] };
+  var LAB = { y: ['Year', 'All years'], lv: ['Level', 'All levels'], lg: ['League', 'All leagues'], ln: ['Line', 'All lines'], pt: ['Partner', 'All partners'] };
   var nav = document.getElementById('pf');
   function render() {
     var html = '';
