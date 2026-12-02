@@ -480,6 +480,11 @@ def counts_toward_year_end(date: str, league: str = "",
     lg = (league or "").upper()
     if "SUMMER" in lg or "MIXED" in lg:   # mixed never counts toward NTRP (Shirin)
         return False
+    # Leagues TennisLink marks as not rated (Shirin, 2026-12-02): Colorado's
+    # Flex seasons ("-- DOES NOT AFFECT NTRP") and "(Social)" / Social leagues.
+    # Unmarked Flex (Idaho, Nevada) still counts. shIQ keeps every match.
+    if "DOES NOT AFFECT NTRP" in lg or "SOCIAL" in lg:
+        return False
     lo, hi = RATING_YEAR_WINDOWS[year]
     k = R._date_str_sort_key
     return k(lo) <= k(date) <= k(hi)
