@@ -371,7 +371,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
         if s != last and s in MSECS:
             menu.append(f'<div class="mh">{MSECS[s]}</div>')
         last = s
-        menu.append(f'<label><input type="checkbox" class="vh" data-c="{k}"><span class="cl">'
+        menu.append(f'<label{" class=\"sub\"" if k[0] == "d" else ""}><input type="checkbox" class="vh" data-c="{k}"><span class="cl">'
                     + ('sh<span class="iq">I</span>Q' if k == "q" else _esc(lbl)) + '</span><span class="ck" aria-hidden="true">✓</span></label>')
     menu = "".join(menu)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
@@ -411,12 +411,16 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .colmenu {{ position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
   box-shadow: 0 10px 30px rgba(50,45,30,.18); }}
 .colmenu[hidden] {{ display: none; }}
-.colmenu label {{ display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 4px 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
+.colmenu label {{ display: flex; gap: 16px; justify-content: space-between; align-items: center; box-sizing: border-box; min-height: 30px; padding: 0 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
 /* rows like the player page Columns menu: label left, ✓ right, plain UI font (Shirin, 2026-12-02) */
 @media (hover: hover) {{ .colmenu label:hover {{ background: #F3EFE4; }} }}
 .colmenu label:focus-within {{ background: #F3EFE4; }}
 .colmenu .vh {{ position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }}
-.colmenu .cl {{ font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; font-feature-settings: normal; color: var(--ink); }}
+.colmenu .cl {{ font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; font-feature-settings: normal; font-size: 14px; color: var(--muted); }}
+/* shown columns read in ink, hidden ones muted; the change rows are secondary: indented and muted (Shirin, 2026-12-02) */
+.colmenu input:checked ~ .cl {{ color: var(--ink); }}
+.colmenu label.sub {{ padding-left: 20px; }}
+.colmenu label.sub input:checked ~ .cl {{ color: var(--muted); }}
 /* pinned titles: the card-edge fill of an end pad sits outside the band, never over it */
 #tbl.stuck thead tr th.pad.pin-l::before {{ left: 100%; }}
 #tbl.stuck thead tr th.pad.pin-f::before {{ right: 100%; }}
@@ -424,7 +428,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl.stuck thead tr.gh th:first-child::before, #tbl.stuck thead tr.gh th:last-child::after {{ content: ""; position: absolute; top: 0; bottom: 0; width: var(--cardpad, 12px); background: var(--pinbg, #FFFFFF); pointer-events: none; }}
 #tbl.stuck thead tr.gh th:first-child::before {{ right: 100%; }}
 #tbl.stuck thead tr.gh th:last-child::after {{ left: 100%; }}
-.colmenu .ck {{ visibility: hidden; color: var(--ink); font-size: 13px; }}
+.colmenu .ck {{ visibility: hidden; color: var(--accent); font-size: 13px; }}
 .colmenu input:checked ~ .ck {{ visibility: visible; }}
 .colmenu .reset {{ color: var(--accent); font-size: 13px; padding: 4px 8px; cursor: pointer; }}
 .dir-card {{ display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
@@ -451,7 +455,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl thead tr.gh th .gl {{ position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }}
 #tbl thead tr.ch th {{ top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }}
 #tbl.pin-js thead tr th {{ top: auto; }}
-.colmenu .mh {{ font-size: 12px; color: #9A9F95; padding: 6px 8px 2px; }}
+.colmenu .mh {{ font-size: 12px; color: var(--label); padding: 10px 8px 4px; }}
+.colmenu .mh:first-child {{ padding-top: 4px; }}
 #tbl.stuck thead th {{ box-shadow: 0 1px 0 #E4DFD2; }}
 #tbl td.c-n a {{ color: var(--ink); }}
 #tbl td.c-n a:hover {{ color: var(--accent); }}
@@ -478,6 +483,11 @@ thead th.delta {{ z-index: 4; }}
 td.num, th.num {{ text-align: right; }}
 th.c-e .hl {{ display: inline-block; text-align: right; }}
 td.ctr, th.ctr {{ text-align: center; }}
+/* Win power numbers sit centered in their columns, digits all one width so decimals line up; the
+   #tbl prefix beats the table's own left alignment, which was winning (Shirin, 2026-12-02) */
+#tbl th.c-q, #tbl td.c-q, #tbl th.c-ws, #tbl td.c-ws, #tbl th.c-wd, #tbl td.c-wd {{ text-align: center; }}
+#tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd {{ font-variant-numeric: tabular-nums; }}
+th.c-q.sorted .hl {{ left: -5px; }}
 th.ctr.sorted .hl {{ left: -5px; }}
 .lt {{ color: inherit; text-transform: lowercase; cursor: help; }}
 td.num .lt {{ display: inline-block; width: 1.4em; text-align: left; }}
