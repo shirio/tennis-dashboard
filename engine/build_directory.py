@@ -416,11 +416,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 @media (hover: hover) {{ .colmenu label:hover {{ background: #F3EFE4; }} }}
 .colmenu label:focus-within {{ background: #F3EFE4; }}
 .colmenu .vh {{ position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }}
-.colmenu .cl {{ font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; font-feature-settings: normal; font-size: 14px; color: var(--muted); }}
-/* shown columns read in ink, hidden ones muted; the change rows are secondary: indented and muted (Shirin, 2026-12-02) */
-.colmenu input:checked ~ .cl {{ color: var(--ink); }}
+.colmenu .cl {{ font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; font-feature-settings: normal; font-size: 14px; color: var(--ink); }}
+/* every row in body ink (grey would read as disabled); the orange check alone shows what's on; change rows indented (Shirin, 2026-12-02) */
 .colmenu label.sub {{ padding-left: 20px; }}
-.colmenu label.sub input:checked ~ .cl {{ color: var(--muted); }}
 /* pinned titles: the card-edge fill of an end pad sits outside the band, never over it */
 #tbl.stuck thead tr th.pad.pin-l::before {{ left: 100%; }}
 #tbl.stuck thead tr th.pad.pin-f::before {{ right: 100%; }}
