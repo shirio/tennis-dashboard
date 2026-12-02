@@ -101,7 +101,7 @@ def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: 
           f"{_mix(G[_lv_ix(c)][1], None, .42)} 100%)")
     tag = f'a href="{_e(href)}"' if href else "span"
     return (f'<{tag} class="lv lvt" style="background:{bg};color:{"#14284A" if g == "M" else "#4A1232"}" '
-            f'title="Tri-Level {_e(lo)}–{_e(hi)}">{_e(lo)}–{_e(hi)}</{"a" if href else "span"}>')
+            f'>{_e(lo)}–{_e(hi)}</{"a" if href else "span"}>')
 
 
 def _line_short(line: str) -> str:
@@ -147,6 +147,16 @@ def _score(score: str, won: bool) -> str:
         cls = " sw" if won and mine > theirs else (" sl" if not won and mine < theirs else "")
         out.append(f'<span class="set{cls}">{mine}-{theirs}</span>')
     return "".join(out)
+
+
+def _sq_tip(root: str, extra: str = "") -> str:
+    """shIQ label that opens a tooltip on hover/focus (desktop) or tap (phone); never a link (Shirin, 2026-12-02)."""
+    more = f'<span>{extra}</span>' if extra else ""
+    return ('<span class="tt" tabindex="0" role="button" aria-label="What is shIQ?"><span class="tq">sh<span class="iq">I</span>Q</span>'
+            '<span class="ttb" hidden><b>sh<span class="iq">I</span>Q: who wins</b>'
+            '<span>Our rating of how strong a player is right now, built to predict who wins a line. It moves after every line won or lost.</span>'
+            f'{more}<span>It isn’t trying to guess USTA bumps. That’s EoY Bump.</span>'
+            f'<a href="{root}faq.html#faq-2">More in the FAQ</a></span></span>')
 
 
 def _wl(p) -> str:
@@ -341,15 +351,14 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         lvl, letter = parse_ntrp(p.get("ntrp_rating"))
     bump = info.get("bump") or {}
     usta = (f'{float(lvl):.1f}{(letter or "").lower()}' if lvl is not None else "—")
-    usta_tip = RATING_TYPES.get(letter, "") if letter else ""
     rdate = _mdy(info.get("cur_date", info.get("rating_date")) or "")
     bval, bconf = _bump_html(bump, lvl)
     hist_svg = _history_svg(info, bump, lvl, letter, g)
     _cy = info.get("cur_year")
     _yrs = [t for t in (info.get("years") or []) if t[1] is not None and (not _cy or t[0] <= _cy)]
     m_hist = _history_svg(dict(info, years=[t for t in _yrs if t[0] >= _yrs[-1][0] - (1 if bval else 2)]), bump, lvl, letter, g) if _yrs else hist_svg
-    usta_card = (f'<div class="card pc pc-usta" tabindex="0" title="Year-end USTA levels; EoY Bump is our estimate of the next one">'
-                 f'<div class="pc-2"><div><div class="l">USTA</div><div class="v" title="{_e(usta_tip)}">{_e(usta)}</div><div class="s">{_e(rdate) or "&nbsp;"}</div></div>'
+    usta_card = (f'<div class="card pc pc-usta">'
+                 f'<div class="pc-2"><div><div class="l">USTA</div><div class="v">{_e(usta)}</div><div class="s">{_e(rdate) or "&nbsp;"}</div></div>'
                  + (f'<div><div class="l">EoY Bump</div><div class="v">{bval}</div><div class="s">{_e(bconf)}</div></div>' if bval else "")
                  + '</div></div>')
     # ---- records (latest year with matches)
@@ -391,14 +400,13 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         for f, lab in (("singles", "WTN singles"), ("doubles", "WTN doubles")):
             x = w.get(f)
             if x and x.get("ntrp") is not None:
-                sq_rows += f'<span class="l2" title="World Tennis Number {x.get("wtn")} on the NTRP scale">{lab}</span><span class="rv">{float(x["ntrp"]):.2f}</span>'
+                sq_rows += f'<span class="l2">{lab}</span><span class="rv">{float(x["ntrp"]):.2f}</span>'
     elif p.get("shiq_singles") not in (None, "", "None"):
         try:
             sq_rows += f'<span class="l2">Singles</span><span class="rv">{float(p["shiq_singles"]):.2f}</span>'
         except ValueError:
             pass
-    sq_card = (f'<div class="card pc pc-sq"><div class="pc-top"><span class="l">sh<span class="iq">I</span>Q '
-               f'<a class="info" href="{root}faq.html#faq-2" title="What is shIQ?">ⓘ</a></span><span class="big">{sq:.2f}</span></div>'
+    sq_card = (f'<div class="card pc pc-sq"><div class="pc-top"><span class="l">{_sq_tip(root)}</span><span class="big">{sq:.2f}</span></div>'
                f'<div class="pc-grid" style="grid-template-columns:max-content max-content">{sq_rows}</div></div>') if sq is not None else ""
     # ---- teams (latest year): season + level label, team, record (Shirin v221-v235)
     teams = {}
@@ -468,13 +476,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         _ws = [(lab, w[f]["ntrp"]) for f, lab in (("singles", "S"), ("doubles", "D")) if w.get(f) and w[f].get("ntrp") is not None]
         wtn_sd = ("WTN " + " · ".join(f"{lab} {float(v):.2f}" for lab, v in _ws)) if _ws else ""
     sd = " · ".join(x for x in ((f'S {_wl(s_tot)}' if (s_tot[0] or s_tot[1]) else ""), (f'D {_wl(d_tot)}' if (d_tot[0] or d_tot[1]) else "")) if x)
-    m_cols = (f'<div class="mc"><span class="l">USTA</span><span class="v" title="{_e(usta_tip)}">{_e(usta)}</span>'
+    m_cols = (f'<div class="mc"><span class="l">USTA</span><span class="v">{_e(usta)}</span>'
               f'<span class="s">{(bval + " " + _e(bconf)) if bval else "&nbsp;"}</span></div>')
     if cur:
         m_cols += f'<span class="msep"></span><div class="mc"><span class="l">{_e(ly)}</span><span class="v">{_wl(tot)}</span><span class="s">{sd or "&nbsp;"}</span></div>'
     if sq is not None:
-        m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">sh<span class="iq">I</span>Q <a class="info" href="{root}faq.html#faq-2" '
-                   f'title="What is shIQ?">ⓘ</a></span><span class="v">{sq:.2f}</span>'
+        m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_sq_tip(root)}</span><span class="v">{sq:.2f}</span>'
                    f'<span class="s">{_e(wtn_sd) or "&nbsp;"}</span></div>')
     m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div></div>'
     # Teams | Partners card: side by side, natural widths, 1px divider in the spare space (v231/v233).
@@ -527,7 +534,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         ls = _line_short(r["line"])
         sqv = r.get("sq")
         dlt = _delta(sqv[1] - sqv[0]) if sqv and not wko else ""
-        after = f'{sqv[1]:.2f}' if sqv and not wko else ""
+        before = f'{sqv[0]:.2f}' if sqv and not wko else ""  # going in, like partners and opponents (Shirin, 2026-12-02)
         post = r.get("league") in POSTSEASON
         lg = r.get("league", "")
         if post:
@@ -550,7 +557,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                            + (f' <span class="rt">{_e(rt)}</span>' if rt else "") + '</span>')
             return "".join(out)
         partner = names(r.get("partners"), r.get("partner_ids"), r.get("partner_r")) or '<span class="mut">—</span>'
-        opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r")) or '<em class="mut">default</em>'
+        opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r")) or ""  # "default" shows once, in Score (Shirin, 2026-12-02)
         myt = abbrev_team(r.get("my_team", ""))
         opt = abbrev_team(r.get("opp_team", ""))
         mth = _team_href(r.get("my_tid"), root)
@@ -562,7 +569,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         mt = _site_team(r.get("my_tid")) or (SITE.get("matches") or {}).get(mid)  # playoff rows: by the match itself
         mhref = f'{root}match.html?st={mt[0]}&y={mt[1]}&s={mt[2]}&m={_e(mid)}' if mt and mid and mid in (SITE.get("matches") or {mid: 1}) else None
         if mhref:
-            score = f'<a class="scl" href="{mhref}" title="Match page">{score}</a>'
+            score = f'<a class="scl" href="{mhref}">{score}</a>'
         pids = "|".join(x for x in (r.get("partner_ids") or []) if x) or ("S" if not r.get("partners") else "|".join(r.get("partners") or []))
         cls = " ".join(c for c, on in (("post", post), ("dq", r.get("dq")), ("wko", wko)) if on)
         md = _mdy(r["date"])
@@ -572,16 +579,17 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             + (f' class="{cls}"' if cls else "") + (f' data-href="{mhref}"' if mhref else "") + '>'
             f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], g)}</td><td class="c-lg">{lgh}</td>'
             f'<td class="c-line"><span class="ln ln-{_e(ls)}">{_e(ls)}</span></td>'
-            f'<td class="c-dl">{dlt}</td><td class="c-sq">{after}</td>'
+            f'<td class="c-sq">{before}</td><td class="c-dl">{dlt}</td>'
             f'<td class="c-pt">{partner}{myt_h}</td><td class="c-sc">{score}</td><td class="c-op">{opps}{opt_h}</td></tr>')
     city_state = ", ".join(x for x in [info.get("city"), info.get("state")] if x) or p.get("state", "")
     gword = {"F": "Woman", "M": "Man"}.get(gender, "")
     sub = " · ".join(x for x in (city_state, gword) if x)
     follow = json.dumps({"id": "p:" + p.get("id", ""), "type": "player", "page": f'players/nv/{p.get("id", "")}.html',
                          "n": name, "pid": info.get("cpid")})
-    star = (f'<button class="star" type="button" data-follow="{_e(follow)}" title="Follow: show on your homepage">'
+    star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
             '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="#8E978B" stroke-width="1.4" stroke-linejoin="round"/></svg></button>')
     head = head_html("Tennis Menace", root)  # every tab reads Tennis Menace (Shirin, 2026-12-01)
+    sq_th = _sq_tip(root, "In this table: shIQ going into each match, then the change from it.")
     return f"""{head}
 <body data-page="player" data-g="{g}">{header_html(root)}
 <main id="main">
@@ -591,12 +599,13 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 </section>
 <section class="sec row pdesk" style="gap:16px">{teams_card}{partners_card}</section>
 {mob}
-<section class="sec"><nav class="chips" id="pf"></nav></section>
-<section class="sec last"><div class="card mcard"><div class="mhd"><span class="ct">Matches <span class="n" id="cnt"></span></span>
-<span class="colw"><button class="more colbtn" id="colbtn" type="button">Columns ▾</button><span class="menu colmenu" id="colmenu" hidden style="right:0;left:auto"></span></span></div>
-<div class="scroll-x"><table class="pm"><thead><tr><th class="c-date">Date</th><th class="c-lv">Level</th><th class="c-lg">League</th><th class="c-line">Line</th>
-<th class="c-dl">sh<span class="iq">I</span>Q <a class="info" href="{root}faq.html#faq-2" title="Change from this match, then shIQ after it">ⓘ</a></th><th class="c-sq"></th>
-<th class="c-pt">Partner</th><th class="c-sc">Score</th><th class="c-op">Opponents</th></tr></thead>
+<section class="sec mtop"><div class="mtt"><h2>Matches</h2><span class="mrec" id="cnt"></span></div>
+<div class="mfil"><nav class="chips" id="pf"></nav><span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="mq" placeholder="Search partner, opponent, team" aria-label="Search partner, opponent, team" autocomplete="off"><button type="button" id="mqx" class="qx" aria-label="Clear search" hidden>×</button></span>
+<span class="colw"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true">Columns ▾</button><span class="menu colmenu" id="colmenu" hidden style="right:0;left:auto"></span></span></div></section>
+<section class="sec last"><div class="card mcard">
+<div class="scroll-x"><table class="pm pinhead"><thead><tr><th class="c-date"><span class="hl">Date</span></th><th class="c-lv"><span class="hl">Level</span></th><th class="c-lg"><span class="hl">League</span></th><th class="c-line"><span class="hl">Line</span></th>
+<th class="c-sq"><span class="hl">{sq_th}</span></th><th class="c-dl"><span class="hl hl2">{sq_th}</span></th>
+<th class="c-pt">Partner</th><th class="c-sc"><span class="hl">Score</span></th><th class="c-op">Opponents</th></tr></thead>
 <tbody>{"".join(body)}</tbody></table></div></div></section>
 </main>
 <script>window.TM_STATES=[["NV","Nevada"]];</script>

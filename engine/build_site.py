@@ -443,7 +443,7 @@ class SeasonBuilder:
                 area, cap = renamed_parts(raw)
                 if area in ("Intermountain",) or area == self.section:
                     area = self.area_of(tid) or area
-                disp = sh = " ".join(x for x in (area, (cap or "").title()) if x)
+                disp = sh = "\u2009·\u2009".join(x for x in (area, (cap or "").title()) if x)  # "Idaho · Wendel"
         e = {"t": _slug(lid + "-" + disp), "lid": lid, "n": disp,
              "sh": sh, "raw": raw, "f": flight, "ro": roster}
         if t.get("captain"):
@@ -586,7 +586,7 @@ class SeasonBuilder:
                 best.append(k)
         return best
 
-    def champ_team_label(self, name, local: bool, group_tids, tid_short, champ_tid=None):
+    def champ_team_label(self, name, local: bool, group_tids, tid_short, champ_tid=None, stage=None):
         """(display, captain, local alias tid)."""
         if not is_renamed(name):
             for tid in group_tids:
@@ -606,7 +606,7 @@ class SeasonBuilder:
         if not alias and champ_tid in self.origins:  # club team most of its players came from
             club = self.origins[champ_tid].upper()
             alias = next((tid_short[t] for t in group_tids if (self.teams[t].get("name") or "").upper() == club), None)
-        if area in ("Intermountain",) or area == self.section:
+        if (area in ("Intermountain",) or area == self.section) and stage != "Nationals":  # the section's name only at Nationals
             area = self.area_of(champ_tid) or area
         if local and alias:
             return None, None, alias
@@ -665,7 +665,7 @@ class SeasonBuilder:
                     ct = (m.get("teams") or [None, None])[i]
                     nm = m.get(side, "")
                     if nm not in names:
-                        names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct))
+                        names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
             ms = [dict(self.matches[x], _id=x) for x in mids]
             key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
             st = tally(ms, key)
