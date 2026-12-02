@@ -833,7 +833,8 @@ table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
 table.pm th.c-date { color: var(--muted); }
 /* standings cards: the Matches / Lines titles sit right under the card title (Shirin, 2026-12-02) */
 .stcard { gap: 4px; }
-.sg .gh { margin-bottom: -6px; }
+.sg .gh { margin-bottom: -3px; }  /* a smidge of room above W / L (Shirin, 2026-12-02) */
+.sg:has(> .hr) > .gh { margin-bottom: 0; }  /* team page: its rows sit closer, so the titles were touching W / L */
 /* a little more room between each W and L (Shirin, 2026-12-02) */
 .sg > .l { padding-left: 5px; }
 /* phones: a long team name (or its playoff tag) wraps inside its cell instead of pushing the numbers off screen */

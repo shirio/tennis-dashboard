@@ -385,7 +385,38 @@
     var card = b.closest('.card');
     card.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
     card.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== b.getAttribute('data-tab'); });
+    liftHeads();
   });
+
+  // Standings cards: the Matches / Lines / Sets titles move up into the card's title row when
+  // nothing there is in their way, else just under whatever is (the tabs), so the table starts
+  // higher (Shirin, 2026-12-02)
+  function inkBox(e) { var r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }
+  function liftHeads() {
+    document.querySelectorAll('.card .sg').forEach(function (sg) {
+      var wrap = sg.parentNode, card = sg.closest('.card'), ghs = sg.querySelectorAll('.gh');
+      wrap.style.marginTop = '';
+      if (!ghs.length || !sg.offsetParent) return;
+      var g0 = ghs[0].getBoundingClientRect(), g1 = ghs[ghs.length - 1].getBoundingClientRect();
+      var obs = Array.prototype.filter.call(card.querySelectorAll('.ct, .tabs, .more'), function (e) {
+        return !wrap.contains(e) && e.offsetParent && (e.compareDocumentPosition(wrap) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      if (!obs.length) return;
+      var t = inkBox(obs[0]), top = t.top + (t.height - g0.height) / 2;
+      obs.forEach(function (e) {
+        var r = e.classList.contains('ct') ? inkBox(e) : e.getBoundingClientRect();
+        if (r.right + 12 > g0.left && r.left - 12 < g1.right) top = Math.max(top, r.bottom + 4);
+      });
+      var lift = g0.top - top;
+      if (lift > 1) wrap.style.marginTop = (-lift).toFixed(1) + 'px';
+    });
+  }
+  (function () {
+    var m = document.getElementById('main');
+    if (m && window.MutationObserver) new MutationObserver(function () { requestAnimationFrame(liftHeads); }).observe(m, { childList: true });
+    window.addEventListener('resize', function () { requestAnimationFrame(liftHeads); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(liftHeads);
+  })();
 
   // ---------- filter chips for a league context
   function leagueChips(D, IX, L, extra) {
