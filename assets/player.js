@@ -288,3 +288,16 @@ document.addEventListener('click', function (e) {
   fit(); window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
+
+// phone: the Matches search moves beside the title; desktop keeps it after the pills (Shirin, 2026-12-02)
+(function () {
+  var q = document.querySelector('.mfil .qwrap'), mtt = document.querySelector('.mtop .mtt'), fil = document.querySelector('.mfil');
+  if (!q || !mtt || !fil || !window.matchMedia) return;
+  var mq = window.matchMedia('(max-width: 760px)');
+  var inp = q.querySelector('input'), full = inp ? inp.placeholder : '';
+  function place() {
+    if (mq.matches) { if (q.parentNode !== mtt) mtt.appendChild(q); } else if (q.parentNode !== fil) fil.appendChild(q);
+    if (inp) inp.placeholder = mq.matches ? 'Search' : full;  // the long hint doesn't fit beside the title
+  }
+  place(); if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+})();

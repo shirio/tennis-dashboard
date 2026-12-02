@@ -8,7 +8,7 @@ Player page in the redesigned layout (design board "Landing C", v209, 2026-11-30
            shIQ (with WTN singles / doubles when USTA has them)
   cards    Teams (level, team, record, season) and Partners (record together,
            net shIQ change)
-  filters  Year, Level, League, All lines, Partner (each with its record)
+  filters  Year, Level, League, Line, Partner (each with its record)
   table    Matches: date, level, league, line, shIQ change, shIQ after,
            partner, score, opponents; playoff runs on a lavender wash
 
@@ -616,8 +616,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 {mob}
 <section class="sec mtop"><div class="mtt"><h2>Matches</h2><span class="mrec" id="cnt"></span></div>
 <div class="mfil"><nav class="chips" id="pf"></nav><span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="mq" placeholder="Search partner, opponent, team" aria-label="Search partner, opponent, team" autocomplete="off"><button type="button" id="mqx" class="qx" aria-label="Clear search" hidden>×</button></span>
-<span class="colw"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true">Columns ▾</button><span class="menu colmenu" id="colmenu" hidden style="right:0;left:auto"></span></span></div></section>
-<section class="sec last"><div class="card mcard">
+</div></section>
+<section class="sec last"><div class="colrow"><span class="colw"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true">Columns ▾</button><span class="menu colmenu" id="colmenu" hidden style="right:0;left:auto"></span></span></div><div class="card mcard">
 <div class="scroll-x"><table class="pm pinhead"><thead><tr><th class="c-date"><span class="hl">Date</span></th><th class="c-lv"><span class="hl">Level</span></th><th class="c-lg"><span class="hl">League</span></th><th class="c-line"><span class="hl">Line</span></th>
 <th class="c-sq"><span class="hl">{sq_th}</span></th><th class="c-dl"><span class="hl hl2">{sq_th}</span></th>
 <th class="c-pt">Partner</th><th class="c-sc"><span class="hl">Score</span></th><th class="c-op">Opponents</th></tr></thead>
