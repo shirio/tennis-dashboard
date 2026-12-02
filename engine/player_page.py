@@ -569,7 +569,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             lgh = (f'<a href="{href}">{_e(lg)}</a>' if href and False else _e(lg)) + (f'<span class="lg2">{_e(r["league_sub"])}</span>' if r.get("league_sub") else "")
         else:
             href = _league_href(r.get("my_tid"), root)
-            lgh = f'<a href="{href}">{_e(lg)}</a>' if href else _e(lg)
+            # phones show the short league word (Shirin, 2026-12-02)
+            sh = {"Weekday": "Wkday", "Tri-Level": "Tri"}.get(lg)
+            lgt = f'<span class="lgf">{_e(lg)}</span><span class="lgs">{_e(sh)}</span>' if sh else _e(lg)
+            lgh = f'<a href="{href}">{lgt}</a>' if href else lgt
 
         dqs = set(r.get("dq") or [])  # disqualified players: a DQ tag after the name (Shirin, 2026-12-02)
 
