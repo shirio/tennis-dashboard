@@ -159,20 +159,7 @@
     if (at) p.push('at ' + esc(at));
     if (F.ln === 'S' || F.ln === 'D') p.push('in ' + (F.ln === 'S' ? 'singles' : 'doubles'));
     if (F.pt) p.push(F.pt === 'S' ? 'in singles' : 'with <b>' + esc(ptName[F.pt] || F.pt) + '</b>');
-    if (Q && vis.length) {
-      // name the one partner / opponent / team every shown match has in common
-      var said = '';
-      [['pt', 'with'], ['op', 'vs'], ['tm', 'on'], ['ot', 'vs']].some(function (kv) {
-        var common = null;
-        vis.forEach(function (r) {
-          var m = hits(r)[kv[0]] || [];
-          common = common === null ? m.slice() : common.filter(function (x) { return m.indexOf(x) >= 0; });
-        });
-        if (common && common.length) { said = kv[1] + ' <b>' + esc(common[0]) + '</b>'; return true; }
-        return false;
-      });
-      p.push(said || 'matching “' + esc(Q) + '”');
-    }
+    // the search never adds words to the record line (Shirin, 2026-12-02)
     return p.length ? ' ' + p.join(' ') : '';
   }
   (function () {
