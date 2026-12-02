@@ -122,6 +122,26 @@ SECTION_NAMES = {"Intermountain", "NorCal", "SoCal", "Midwest", "Southern", "Sou
                  "New England", "Pacific NW", "PNW", "Texas", "Florida"}
 
 
+_AREAS: dict = {}
+
+
+def _areas_by_name() -> dict:
+    """name -> set of home states seen for it in every season's crawl (section-only areas left out)."""
+    if not _AREAS:
+        from engine.crawl_events import load_crawl
+        for y in (2024, 2025, 2026):
+            try:
+                c = load_crawl(y) or {}
+            except Exception:
+                continue
+            for p in (c.get("people") or {}).values():
+                a = p.get("area")
+                if a and (a.title() if a.isupper() else a) not in SECTION_NAMES:
+                    _AREAS.setdefault(norm_name(p.get("name") or ""), set()).add(a)
+        _AREAS.setdefault("", set())
+    return {k: set(v) for k, v in _AREAS.items()}
+
+
 def is_renamed(name: str) -> bool:
     """District/section winners are renamed STATE/CAPTAIN/DIVISION (e.g. NV/Song/40&Over3.5W)."""
     return (name or "").count("/") >= 2
@@ -264,6 +284,12 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
 
     people = crawl.get("people", {})
 
+    area_by_name = _areas_by_name()
+    for _p in people.values():
+        _a = _p.get("area")
+        if _a and (_a.title() if _a.isupper() else _a) not in SECTION_NAMES:
+            area_by_name.setdefault(norm_name(_p.get("name") or ""), set()).add(_a)
+
     def side_area(m, side):
         """Most common home area of the players on one side of a match ('Idaho')."""
         cnt = Counter()
@@ -271,6 +297,11 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
         for ln in m.get("lines") or []:
             for n in ln.get("players_home" if side == 0 else "players_away") or []:
                 a = (people.get(pid_of(n, tid)) or {}).get("area")
+                if a and (a.title() if a.isupper() else a) in SECTION_NAMES:
+                    a = None  # the crawl only knew this player's section
+                if not a:  # use the name's state from any season's crawl when it's unambiguous
+                    s_ = area_by_name.get(norm_name(n)) or set()
+                    a = next(iter(s_)) if len(s_) == 1 else None
                 if a:
                     cnt[a] += 1
         if not cnt:

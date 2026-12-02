@@ -580,3 +580,5 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 .tm-list > .hr, .sg > .hr { align-items: center; padding-top: 3px; padding-bottom: 3px; }
 /* captain after a state: small, italic, muted, no dot ("Idaho Kunz"); titles and bold names keep an upright "NV · Edge" */
 i.capn { font-size: 0.9em; color: var(--label); font-weight: 400; }
+/* Partner fits its names, like Opponents, so Score sits close to it (Shirin, 2026-12-02) */
+table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }

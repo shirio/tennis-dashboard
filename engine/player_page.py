@@ -557,7 +557,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                            + (f' <span class="rt">{_e(rt)}</span>' if rt else "") + '</span>')
             return "".join(out)
         partner = names(r.get("partners"), r.get("partner_ids"), r.get("partner_r")) or '<span class="mut">—</span>'
-        opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r")) or '<em class="mut">default</em>'
+        opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r")) or ""  # "default" shows once, in Score (Shirin, 2026-12-02)
         myt = abbrev_team(r.get("my_team", ""))
         opt = abbrev_team(r.get("opp_team", ""))
         mth = _team_href(r.get("my_tid"), root)
