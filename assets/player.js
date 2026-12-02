@@ -310,7 +310,7 @@ document.addEventListener('click', function (e) {
   var t = document.querySelector('table.pm');
   if (!t) return;
   var th = t.querySelector('th.c-sc');
-  if (th && !th.querySelector('.hl-m')) th.insertAdjacentHTML('beforeend', '<span class="hl hl-m">Line &amp;<br>Score</span>');
+  if (th && !th.querySelector('.hl-m')) th.insertAdjacentHTML('beforeend', '<span class="hl hl-m">Score</span>');
   t.querySelectorAll('tbody tr').forEach(function (r) {
     var ln = r.querySelector('td.c-line .ln'), sc = r.querySelector('td.c-sc');
     if (!ln || !sc || sc.querySelector('.sc-ln')) return;
