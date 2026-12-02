@@ -743,11 +743,12 @@ var LETTER_RANK = {{ D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 }};
 function cmp(a, b) {{
   var x, y;
   if (sortK[0] === 'd') {{ var i = +sortK.slice(1);
-    // Within a group: new level high to low, then shIQ high to low. Tapping again flips the group
-    // order only; everyone else stays last.
+    // Within a group: the new rating high to low by the rating column's own order (level, then letter:
+    // D > M > A↓ > C > A↑ > A > S), then shIQ high to low. Tapping again flips the group order only;
+    // everyone else stays last.
     var gx = bgrp(a, i), gy = bgrp(b, i);
     if (gx !== gy) {{ if (gx === BLAST || gy === BLAST) return gx - gy; return sortDir < 0 ? gx - gy : gy - gx; }}
-    return ((b[4][i] || 0) - (a[4][i] || 0)) || ((b[2] || 0) - (a[2] || 0));
+    return ((val(b, 'y' + i) || 0) - (val(a, 'y' + i) || 0)) || ((b[2] || 0) - (a[2] || 0));
   }} else {{ x = val(a, sortK); y = val(b, sortK); }}
   if (x == null && y == null) return 0;
   if (x == null) return 1;
