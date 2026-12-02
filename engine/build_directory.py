@@ -357,7 +357,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
             heads.append(f'<th data-k="{k}" class="c-{k} delta" '
                          f'aria-label="Change from {years[i-1]} to {years[i]}">{_DH}</th>')
         elif k[0] == "y":
-            heads.append(f'<th data-k="{k}" class="c-{k} num yr">{lbl}</th>')
+            # history years read 'yy on phones; the latest year-end column keeps its full year (Shirin, 2026-12-02)
+            yl = lbl if k == "y%d" % L else f'<span class="yfull">{lbl}</span><span class="yshort">’{lbl[-2:]}</span>'
+            heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
             # the one header tooltip here, same copy on Singles and Doubles (Shirin, 2026-12-02)
@@ -522,11 +524,30 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 .note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
 @media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
-/* Phones: the Name column stays put while the table scrolls sideways. */
-@media (max-width: 500px) {{
-  #tbl td.c-n {{ position: static; background: none; }}
-  .tbl-wrap.xs #tbl .c-n {{ box-shadow: 1px 0 0 #eee; }}
-  #tbl th.c-n {{ z-index: 5; }}
+.yshort {{ display: none; }}
+/* Phones (Shirin, 2026-12-02): 'yy history years, a tight change column and section gaps so more
+   columns fit next to the name, and the Name column frozen while the table scrolls sideways. */
+@media (max-width: 760px) {{
+  .yfull {{ display: none; }} .yshort {{ display: inline; }}
+  #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] {{ padding-left: 0 !important; padding-right: 0 !important; width: 10px; min-width: 10px; max-width: 10px; }}
+  /* history-year carets get 2px on each side; the {years[L]} change column stays tight (Shirin, 2026-12-02) */
+  #tbl td.delta:not(.c-d{L}), #tbl th[data-k^="d"]:not([data-k="d{L}"]) {{ padding-left: 2px !important; padding-right: 2px !important; }}
+  /* the letter slot after each rating only needs room for one narrow letter */
+  td.num .lt {{ width: .75em; }}
+  /* ...unless it also holds an appeal arrow: room for the arrow; the cell's own 2px padding is the gap before the change caret */
+  #tbl td.num:not(.c-y{L}) .lt.la {{ width: auto; }}  /* history years only: the {years[L]} cell already fits its arrow */
+  #tbl th.gap, #tbl td.gap {{ width: 6px !important; min-width: 6px !important; padding: 0 !important; }}
+  #tbl th.pad, #tbl td.pad {{ width: 4px !important; min-width: 4px !important; padding: 0 !important; }}
+  #tbl th.c-n, #tbl td.c-n {{ position: sticky; left: 0; z-index: 3; background: #FFFFFF; }}
+  /* narrow bands: section titles wrap onto two lines instead of running into the next band */
+  #tbl thead tr.gh th .gl {{ left: 0; right: 0; transform: none; white-space: normal; line-height: 1.15; }}
+  #tbl thead th {{ z-index: 5; }} #tbl thead th.c-n {{ z-index: 6; }}  /* titles stay above the frozen names */
+  #tbl tbody tr:hover td.c-n {{ background: #F3EFE4; }}
+  .tbl-wrap.xs #tbl td.c-n {{ box-shadow: 1px 0 0 #E4DFD2; }}
+  /* the frozen Name title also covers the section-title row above it, so bands slide under it cleanly */
+  #tbl thead tr.ch th.c-n {{ background: #FFFFFF !important; box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF; }}
+  .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
+  #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
 </style></head><body data-page="static">{header_html("", "players")}<main class="dir">
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
@@ -595,7 +616,7 @@ function ntrp(l, t, cls, ap) {{
   if (l == null) return '';
   var tip = TYPES[t] || t;
   if (ap) tip += '. ' + ap[2];
-  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt">' + t
+  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt' + (ap ? ' la' : '') + '">' + t
     + (ap ? '<span class="ap' + (ap[1] ? ' apc' : '') + '">' + ap[0] + '</span>' : '') + '</span>'
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
@@ -810,23 +831,42 @@ function inkRight(nw) {{
   }}
   return r;
 }}
-function centerCarets() {{
+function centerCarets(again) {{
   // Even gaps (Shirin): center each Δ column's carets between the visible old rating (number +
   // letter) and the new number, using the column's median so carets still line up row to row.
-  var moves = [], per = {{}};
+  var moves = [], per = {{}}, need = {{}};
+  // room added below for appeal arrows is worked out afresh for each view
+  var grow = document.getElementById('dgrow');
+  if (!grow) {{ grow = document.createElement('style'); grow.id = 'dgrow'; document.head.appendChild(grow); }}
+  if (again !== true) grow.textContent = '';
   document.querySelectorAll('#tb td.delta svg').forEach(function(svg) {{
     var td = svg.parentNode, a = td.previousElementSibling, b = td.nextElementSibling;
     var an = a && a.querySelector('.nw'), bn = b && b.querySelector('.nv');
-    if (!an || !bn || !td.offsetParent) return;
-    var ar = inkRight(an), br = bn.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-    if (!ar || !br.width) return;
-    var cur = parseFloat(svg.style.left) || 0, k = td.className.split(' ')[0];
+    if (!an || !td.offsetParent) return;
+    var ar = inkRight(an), sr = svg.getBoundingClientRect(), cur = parseFloat(svg.style.left) || 0;
+    if (!ar) return;
+    // nothing to center against (the newest year): only clear an appeal arrow, by 2px
+    if (!bn || !bn.getBoundingClientRect().width) {{
+      if (!an.querySelector('.ap')) return;
+      var p = Math.max(0, ar + 0.7 - (sr.left - cur)), k0 = td.className.split(' ')[0];
+      svg.style.left = p.toFixed(1) + 'px';
+      // and widen the column by the slide, so the caret still ends where the others do
+      if (p > 0.05) need[k0] = Math.max(need[k0] || 0, p);
+      return;
+    }}
+    var br = bn.getBoundingClientRect(), k = td.className.split(' ')[0];
     (per[k] = per[k] || []).push(cur + (ar + br.left) / 2 - (sr.left + sr.right) / 2);
-    moves.push([svg, k]);
+    moves.push([svg, k, ar - (sr.left - cur), br.left - (sr.left - cur), sr.width]);
   }});
   var med = {{}};
   Object.keys(per).forEach(function(k) {{ var v = per[k].sort(function(x, y) {{ return x - y; }}); med[k] = v[v.length >> 1]; }});
-  moves = moves.map(function(m) {{ return [m[0], med[m[1]]]; }});
+  // ...but never closer than 2px to an appeal arrow on its left: the caret's ink starts 1.3px
+  // into its box, so slide just that row's caret right (Shirin, 2026-12-02)
+  moves = moves.map(function(m) {{
+    var x = Math.max(med[m[1]], m[2] + 2 - 1.3), gap = m[3] - (x + m[4] - 1.3);
+    if (gap < 2) need[m[1]] = Math.max(need[m[1]] || 0, 2 - gap);  // and 2px before the next number
+    return [m[0], x];
+  }});
   // Center each year title over what its cells actually show (number + letter),
   // not over the cell, whose reserved letter slot is often empty
   document.querySelectorAll('#tbl th.yr').forEach(function(th) {{
@@ -853,6 +893,17 @@ function centerCarets() {{
     v.sort(function(a, b) {{ return a - b; }});
     th.style.setProperty('--dx', v[v.length >> 1].toFixed(1) + 'px');
   }});
+  // a slid caret that now crowds the next number widens its change column just enough, once
+  if (again !== true) {{
+    var css = '';
+    Object.keys(need).forEach(function(k) {{
+      var td = document.querySelector('#tb td.' + k);
+      if (!td || need[k] < 0.05) return;
+      var w = (td.getBoundingClientRect().width + need[k]).toFixed(1) + 'px';
+      css += '#tbl td.' + k + ', #tbl th[data-k="' + k.slice(2) + '"] {{ box-sizing: border-box !important; width: ' + w + ' !important; min-width: ' + w + ' !important; max-width: ' + w + ' !important; }}\\n';
+    }});
+    if (css) {{ grow.textContent = css; return centerCarets(true); }}
+  }}
   groupHead();
 }}
 // Section labels over their visible columns, and a 14px spacer before each section that
