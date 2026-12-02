@@ -416,7 +416,14 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 @media (hover: hover) {{ .colmenu label:hover {{ background: #F3EFE4; }} }}
 .colmenu label:focus-within {{ background: #F3EFE4; }}
 .colmenu .vh {{ position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }}
-.colmenu .cl {{ font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; color: var(--ink); }}
+.colmenu .cl {{ font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; font-feature-settings: normal; color: var(--ink); }}
+/* pinned titles: the card-edge fill of an end pad sits outside the band, never over it */
+#tbl.stuck thead tr th.pad.pin-l::before {{ left: 100%; }}
+#tbl.stuck thead tr th.pad.pin-f::before {{ right: 100%; }}
+/* the label row reaches the card's edges too, so the pinned bar is one full-width surface */
+#tbl.stuck thead tr.gh th:first-child::before, #tbl.stuck thead tr.gh th:last-child::after {{ content: ""; position: absolute; top: 0; bottom: 0; width: var(--cardpad, 12px); background: var(--pinbg, #FFFFFF); pointer-events: none; }}
+#tbl.stuck thead tr.gh th:first-child::before {{ right: 100%; }}
+#tbl.stuck thead tr.gh th:last-child::after {{ left: 100%; }}
 .colmenu .ck {{ visibility: hidden; color: var(--ink); font-size: 13px; }}
 .colmenu input:checked ~ .ck {{ visibility: visible; }}
 .colmenu .reset {{ color: var(--accent); font-size: 13px; padding: 4px 8px; cursor: pointer; }}
