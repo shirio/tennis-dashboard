@@ -421,8 +421,38 @@ class SeasonBuilder:
                                      "leagues": set(), "teams": [], "flights": defaultdict(list)})
             g["leagues"].add(league)
             g["teams"].append(tid)
-            g["flights"][(league, _subflight(flight) or flight.split(" / ")[0])].append(tid)
+            key = (league, _subflight(flight) or flight.split(" / ")[0])
+            g["flights"][key].append(tid)
+            if not _subflight(flight):
+                g.setdefault("nosub", set()).add(key)
         return out
+
+    def fold_strays(self, g) -> None:
+        """A team TennisLink left without a flight (its flight is just the league title) joins the flight
+        whose teams it played most, or the main flight if it played none of them; never a one-team card
+        of its own (Shirin, 2026-12-02)."""
+        fl = g["flights"]
+        subs = [k for k in fl if k not in g.get("nosub", ())]
+        if not subs:
+            return
+        where = {tid: k for k, v in fl.items() for tid in v}
+        for k in [k for k in fl if k in g.get("nosub", ())]:
+            for tid in list(fl[k]):
+                cnt = defaultdict(int)
+                for mid in self.team_mids(tid):
+                    for o in self.matches[mid].get("teams") or []:
+                        if o and o != tid and o in where:
+                            cnt[where[o]] += 1
+                best = max(cnt, key=lambda x: (cnt[x], x in subs), default=None)
+                if best == k:
+                    continue
+                if best is None:
+                    best = max(subs, key=lambda x: len(fl[x]))
+                fl[k].remove(tid)
+                fl[best].append(tid)
+                where[tid] = best
+            if not fl[k]:
+                del fl[k]
 
     def flight_label(self, keys, key):
         if len(keys) == 1:
@@ -534,6 +564,7 @@ class SeasonBuilder:
         leagues, teams, matches, champs = {}, {}, {}, {}
         tid_short = self.tid_short = {}
         for lid, g in sorted(groups.items()):
+            self.fold_strays(g)
             fkeys = sorted(g["flights"], key=lambda k: (k[1], k[0]))
             flights = []
             all_mids = set()
