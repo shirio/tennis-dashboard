@@ -399,7 +399,10 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm td, table.pm th { padding-left: 5px; padding-right: 5px; }
   table.pm .fn { display: none; }
   table.pm .sn { display: inline; }
-  table.pm .pn .rt, table.pm .pn .pd, table.pm .pn.me { display: none; }
+  /* phones show the same ratings as desktop, stacked: name, then rating + change in small text (Shirin, 2026-12-02) */
+  table.pm .pn:not(.me) .rt::before { content: "\A"; white-space: pre; }
+  table.pm .pn .rt { font-size: 11px; }
+  table.pm .pn:not(.me) { margin-bottom: 3px; line-height: 1.25; }
   table.pm td.c-date { font-size: 12px; }
   .mcard { padding: 14px 8px; }
   table.pm .scl { padding: 3px 4px; }
