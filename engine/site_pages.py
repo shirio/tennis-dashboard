@@ -63,7 +63,8 @@ def head_html(title: str, root: str = "", extra: str = "") -> str:
 
 def shell(page: str, title: str, states: list, body_extra: str = "", home: bool = False) -> str:
     states_js = "window.TM_STATES=" + __import__("json").dumps([[c, n] for c, n in states]) + ";"
-    hdr = header_html("", page if page in ("leagues", "faq") else "", states=states)
+    # Home has its own big search, so no top bar search there (Shirin, 2026-12-02)
+    hdr = header_html("", page if page in ("leagues", "faq") else "", search=not home, states=states)
     main = body_extra or '<div class="loading">Loading…</div>'
     if home:
         main += '</main><footer class="sec last xs mut">Older pages: <a class="go" href="dashboards.html">state dashboards and Sectionals scouting</a></footer><main hidden>'
