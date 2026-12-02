@@ -333,11 +333,9 @@ def _team_labels(st, t, season, g="W", href=None):
         return "Tri", "Tri", chip
     chip = lv_chip(lv, g, href)
     if lg == "Weekday":
-        # phones get the short form, desktop the full one (Shirin 2026-12-02)
-        sn = {"spring": ("Sp.", "Spring"), "fall": ("F.", "Fall")}.get(season or "")
-        if sn:
-            return f"{sn[0]} Wkday", f"{sn[1]} Wkday", chip
-        return "Wkday", "Wkday", chip
+        # full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
+        lab = f"{season.title()} Wkday" if season else "Wkday"
+        return lab, lab, chip
     if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+"):
         return lg, lg, chip
     return season.title(), season.title(), chip
