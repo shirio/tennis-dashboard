@@ -121,6 +121,12 @@ def short_team(raw: str, state: str = "") -> str:
     return clean_team(v.upper() if v.isupper() else v, state) if "#" in v else v
 
 
+def club_from_facility(fac: str) -> str:
+    """'Spanish Oaks Tennis Club' -> 'Spanish Oaks'."""
+    x = re.sub(r"\s+(Tennis|Racquet|Country|Athletic|Swim|Sports)(\s*(&|and)\s*\w+)?\s+(Club|Center|Centre|Complex)$", "", fac.strip(), flags=re.I)
+    return re.sub(r"\s+(Club|Center|Centre)$", "", x, flags=re.I)
+
+
 def captain_short(name: str) -> str:
     """'Thomas Cunningham' -> 'T. Cunningham' (local levels)."""
     w = [x for x in re.split(r"\s+", (name or "").strip()) if x]
@@ -440,6 +446,10 @@ class SeasonBuilder:
             origin = self.origins.get(tid)
             if origin:
                 disp, sh = clean_team(origin, self.state), short_team(origin, self.state)
+            elif t.get("facility"):
+                # renamed in place, so no club team to borrow from: locally it goes by its home club,
+                # e.g. "Spanish Oaks" for NV/EDGE/TRILEVEL (Shirin, 2026-12-02)
+                disp = sh = club_from_facility(t["facility"])
             else:
                 area, cap = renamed_parts(raw)
                 if area in ("Intermountain",) or area == self.section:

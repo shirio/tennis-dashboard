@@ -337,7 +337,15 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
                 # if the titles are pinned (stuck), the bands carry on over the pinned surface
                 + "#tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
                 + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band)
-                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }")
+                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                # stuck titles paint their own backing (::before, for Safari) over the cell: it carries the band too,
+                # or a band shows only on its pads (Shirin 2026-12-02: Rating as the only shaded group)
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}::before" for k in band)
+                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                # the last visible title's backing reaches over the card's padding: the band stops at its own edge
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}.pin-l::before" for k in band)
+                + " { background: linear-gradient(90deg, transparent calc(100% - var(--cardpad, 12px)), var(--pinbg, #FFFFFF) 0), linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                + "#tbl.stuck thead tr.gh th.lb::before { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; border-radius: 10px 10px 0 0; }")
     heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
@@ -1958,6 +1966,10 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         elif histories.get(_nkey(p["name"])):
             pages[p["id"]] = {"p": p, "hist": histories[_nkey(p["name"])], "pit": pit}
     shiq = display_crawl_people(_load(DATA_DIR / "shiq_crawl_people.json", {}))
+    # Out-of-state players.json players (Utah, Idaho, Colorado) get a name-slug page here, so their
+    # shIQ comes from players.json, not the crawl-only file (Shirin, 2026-12-02: Jen Solomon had none)
+    core_by_cpid = person_player_keys(players, _CRAWL) if _CRAWL else {}
+    newest = _newest_lists()
     # Every crawled person gets a page (all supported states, plus the
     # out-of-state teams they met). The site is served from Cloudflare R2, which
     # has no size or file-count cap. Without ALL_STATES only Nevada's crawl
@@ -1973,6 +1985,9 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         while pg in pages:
             pg, k = f"{base}-{k}", k + 1
         sq = shiq.get(cpid) or {}
+        if sq.get("shiq") is None and cpid in core_by_cpid:
+            cp = core_by_cpid[cpid]
+            sq = {"shiq": cp.get("global_rating"), "shiq_singles": cp.get("shiq_singles") if cp.get("shiq_singles_matches") else None}
         p = {"name": person["name"], "id": pg, "global_rating": sq.get("shiq"),
              "shiq_singles": sq.get("shiq_singles"), "ntrp_rating": person.get("level")}
         info = {"city": (person.get("city") or "").title() or None,
@@ -1981,9 +1996,33 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         lv = re.match(r"(\d\.\d)\s*([A-Z])?", person.get("level") or "")
         if lv:
             info.update(level=lv.group(1), rating_type=lv.group(2))
+        # the newest year-end list of the player's state wins over the level the crawl saw
+        # (Shirin, 2026-12-02: Jen Solomon showed 2.5 C, her 2027 list level is 3.0 C)
+        nl = newest.get(person.get("tl_pid") or cpid)
+        if nl:
+            info.update(level=nl["level"], rating_type=nl.get("rating_type"), rating_date=nl.get("rating_date"))
         pages[pg] = {"p": p, "hist": c_hist[cpid], "pit": TimelinePit(c_tl.get(cpid)), "info": info}
         pid_page[cpid] = pg
     return pages, pid_page
+
+
+def _newest_lists() -> dict:
+    """{TennisLink player id: newest year-end list row} across every state's ntrp_<st>_<year>.json."""
+    from urllib.parse import parse_qs, unquote, urlparse
+    best: dict = {}
+    for f in sorted(DATA_DIR.glob("ntrp_*_*.json")):
+        m = re.match(r"ntrp_([a-z]{2})_(\d{4})\.json$", f.name)
+        if not m:
+            continue
+        year = int(m.group(2))
+        for r in _load(f, []):
+            q = parse_qs(urlparse(r.get("history_url") or "").query).get("par1")
+            if not q or not r.get("level"):
+                continue
+            key = unquote(q[0])
+            if key not in best or best[key][0] <= year:
+                best[key] = (year, r)
+    return {k: v[1] for k, v in best.items()}
 
 
 def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
