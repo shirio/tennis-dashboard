@@ -101,6 +101,14 @@ SIGN_STEP = 0.05
 SCORE_OFFSET = -0.06
 SCORE_FADE_FROM = 0.30
 SCORE_FADE_WIDTH = 0.20
+# Doubles WTN (Shirin, 2026-12-01): near the up line the score also moves
+# WTN_BLEND of the way toward the player's doubles WTN on the NTRP scale
+# (engine/wtn.py), with the same fade-in, so down calls never move.
+# Scored vs the NV 2027 computer calls (PDF), 1,426 C players, Dec 1 pull:
+# calls right 1,289 -> 1,294, ups caught 93 -> 98 of 130, up calls right
+# 70% -> 72%. Blend 0.1 / 0.3 / 0.4 gave 1,288 / 1,292 / 1,284. Current rating
+# year only (no WTN history yet). Confirm on UT and CO when their pulls land.
+WTN_BLEND = 0.20
                          # Near the line, players who mostly play up went up far more often
                          # (2025 backtest: ups caught 68 -> 70 of 95, calls still 82% right).
 
@@ -346,7 +354,8 @@ def recenter_levels(year_end: dict[str, float], counts: dict[str, int],
 def year_end_call(estimate: Optional[float], matches: int, level: Optional[float],
                   letter: str = "", strikes: Optional[int] = None,
                   play_up: float = 0.0, bumped_up: bool = False,
-                  signals: Optional[dict] = None) -> dict:
+                  signals: Optional[dict] = None,
+                  wtn_ntrp: Optional[float] = None) -> dict:
     """Summarise one player's bump outlook.
 
     Returns {estimate, margin, call, label, matches, strikes}. ``call`` is one
@@ -357,7 +366,8 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
     given, ``estimate`` in the result is the Bump score: the raw estimate plus
     SIGN_STEP per sign (below 4.0) and SCORE_OFFSET, faded in near the up line
     (``raw_estimate`` keeps the raw number). Calls come from the score. At 4.0
-    and up nobody under the line leans up.
+    and up nobody under the line leans up. ``wtn_ntrp`` (doubles WTN on the
+    NTRP scale) pulls the score WTN_BLEND toward it, with the same fade-in.
     ``direction`` (up / hold / down) is the backtested prediction: up when the
     score is past the top (or, without signals, the play-up tiebreak applies),
     down when at or under the floor.
@@ -376,6 +386,8 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
         adj = SCORE_OFFSET + (0.0 if high else SIGN_STEP * n_sig)
         weight = min(1.0, max(0.0, (raw - (top - SCORE_FADE_FROM)) / SCORE_FADE_WIDTH))
         est = raw + weight * adj
+        if wtn_ntrp is not None:
+            est += weight * WTN_BLEND * (wtn_ntrp - est)
     if est > top:
         margin = est - top
         call = "up" if margin >= UP_CLEAR_MARGIN else "lean_up"
@@ -438,6 +450,8 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
                 break
     if signals is not None:
         out["signals"] = "".join(x for x in "WUPS" if signals.get(x))
+        if wtn_ntrp is not None:
+            out["wtn_ntrp"] = round(wtn_ntrp, 2)
     # Past the top of the NEXT level too: a two-level move (e.g. 3.5 -> 4.5).
     if call == "up" and est > top + LEVEL_WIDTH + CLEAR_MARGIN:
         out["levels"] = 2
@@ -475,6 +489,7 @@ TR_STARTS: set[str] = set()   # filled by year_end_inputs
 
 
 PRIOR_LEVELS: dict[str, float] = {}   # last year's level, from last year's crawl rosters
+WTN_NTRP: dict[str, float] = {}   # player key -> doubles WTN on the NTRP scale, filled by year_end_inputs
 TL_AREA: dict[str, str] = {}   # crawl-only ("tl::") key -> TennisLink area, filled by year_end_inputs
 
 
@@ -544,6 +559,14 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
                 person = prev["people"][pid]
                 levels[k] = parse_level(person.get("level"))
                 starts[k] = start_rating(C.baseline_for(person, pm), *levels[k])
+    if year == CURRENT_RATING_YEAR:
+        # WTN is a current snapshot, so only the current year's calls use it.
+        from engine import wtn as W
+        dbl = W.load_state_pulls("doubles")
+        for src, km in ((crawl, keys if crawl else {}), (prev, remap if prev else {})):
+            for pid, k in km.items():
+                if pid in dbl:
+                    WTN_NTRP.setdefault(k, W.to_ntrp(dbl[pid], "doubles"))
     events = [e for e in events if counts_toward_year_end(e.date, "", year)]
     events.sort(key=R._date_sort_key)
     letters = {k: lv[1] for k, lv in levels.items()}
@@ -666,6 +689,7 @@ def compute_bumps(players: list[dict], events: Optional[list] = None,
                                strikes=st.strikes if st else None,
                                play_up=play_up.get(k, 0.0),
                                signals=signals.get(k, {}),
+                               wtn_ntrp=WTN_NTRP.get(k),
                                bumped_up=(levels[k][0] is not None and k in PRIOR_LEVELS
                                           and PRIOR_LEVELS[k] < levels[k][0]))
     return out
