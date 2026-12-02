@@ -325,10 +325,10 @@ document.addEventListener('click', function (e) {
   var yy = String(new Date().getFullYear() % 100).padStart(2, '0');
   document.querySelectorAll('table.pm td.c-date').forEach(function (td) {
     var m = /^(\d+\/\d+)\/(\d\d)$/.exec(td.textContent.trim());
-    var lv = td.parentNode.querySelector('td.c-lv'), lt = lv ? lv.textContent.trim() : '';
+    var lv = td.parentNode.querySelector('td.c-lv .lv'), lt = lv ? lv.outerHTML.replace(/class="lv/, 'class="lv lvx') : '';
     // phones: the level sits under the date (and year) instead of in its own column (Shirin, 2026-12-02)
     if (m) td.innerHTML = '<span class="dt">' + m[1] + (m[2] === yy ? '' : '<span class="yy">20' + m[2] + '</span>') +
-      (lt ? '<span class="dlv">' + lt.replace(/[<&]/g, '') + '</span>' : '') + '</span>';  // older years: m/d over a centered yyyy
+      (lt ? '<span class="dlv">' + lt + '</span>' : '') + '</span>';  // older years: m/d over a centered yyyy
   });
 })();
 

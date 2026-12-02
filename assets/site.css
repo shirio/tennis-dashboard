@@ -708,5 +708,6 @@ table.pm td.c-date { font-family: Inter, system-ui, -apple-system, sans-serif; f
 table.pm td.c-date .dlv { display: none; }
 @media (max-width: 760px) {
   table.pm th.c-lv, table.pm td.c-lv { display: none; }
-  table.pm:not(.no-c-lv) td.c-date .dlv { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+  table.pm:not(.no-c-lv) td.c-date .dlv { display: block; margin-top: 2px; line-height: 1; }
+  table.pm td.c-date .lvx { display: inline-block; font-size: 10px; line-height: 1.2; padding: 1px 4px; border-radius: 4px; min-width: 0; font-weight: 600; }
 }
