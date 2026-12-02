@@ -137,9 +137,9 @@
     if (!t || !t.offsetParent) return;
     var vis = rows.filter(function (r) { return !r.hidden; }).slice(0, 150);
     function cells(cls) { return vis.map(function (r) { return r.querySelector('td.' + cls); }).filter(Boolean); }
-    [['c-date'], ['c-lv'], ['c-lg'], ['c-line'], ['c-sc'], ['c-dl', 'c-sq']].forEach(function (g) {
+    [['c-date'], ['c-lv'], ['c-lg'], ['c-line'], ['c-sc'], ['c-sq', 'c-dl']].forEach(function (g) {
       var th = t.querySelector('th.' + g[0] + ' .hl');
-      if (g[0] === 'c-dl' && t.classList.contains('no-c-dl')) th = t.querySelector('th.c-sq .hl2');
+      if (g[0] === 'c-sq' && t.classList.contains('no-c-sq')) th = t.querySelector('th.c-dl .hl2');
       if (!th || !th.offsetParent) return;
       var cs = []; g.forEach(function (c) { cs = cs.concat(cells(c)); });
       th.style.transform = '';
@@ -191,7 +191,7 @@
   render();
 
   // Columns menu
-  var COLS = [['c-lv', 'Level'], ['c-lg', 'League'], ['c-line', 'Line'], ['c-dl', 'shIQ change'], ['c-sq', 'shIQ after'], ['c-pt', 'Partner'], ['c-op', 'Opponents']];
+  var COLS = [['c-lv', 'Level'], ['c-lg', 'League'], ['c-line', 'Line'], ['c-sq', 'shIQ before'], ['c-dl', 'shIQ change'], ['c-pt', 'Partner'], ['c-op', 'Opponents']];
   var table = document.querySelector('table.pm');
   var hidden = {};
   try { hidden = JSON.parse(localStorage.getItem('tmCols1')) || {}; } catch (e) {}

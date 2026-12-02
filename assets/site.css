@@ -174,7 +174,7 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .tcard .l { font-size: 13px; color: var(--muted); }
 .tcard .v { font-size: 26px; font-weight: 600; line-height: 1.25; }
 .tcard .s { font-size: 13px; color: var(--muted); }
-.ro { display: grid; grid-template-columns: max-content max-content max-content max-content max-content max-content; column-gap: 22px;
+.ro { display: grid; grid-template-columns: max-content max-content max-content max-content max-content; column-gap: 22px;
       row-gap: 9px; align-items: center; font-size: 14px; }
 .ro .h { font-size: 13px; color: var(--muted); }
 .chipsrow { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -340,7 +340,7 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .pg .pd { text-align: right; font-size: 13px; }
 /* list-card rows (Teams, Partners): whole-line wash + click target; inner links keep their own hover */
 .tg, .pg, .mtg, .mpl { row-gap: 0 !important; }
-.hr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; margin: 0 -8px; padding: 2px 8px; border-radius: 8px; transition: background-color 100ms; }
+.hr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; margin: 0 -12px; padding: 2px 12px; border-radius: 8px; transition: background-color 100ms; }
 .hr[data-href] { cursor: pointer; }
 .hr[data-href]:hover, .hr[data-href]:focus-within { background: #F3EFE4; }
 table.pm tr[data-href] { cursor: pointer; }
@@ -370,8 +370,9 @@ table.pm td.c-lg { font-size: 13px; color: #3F4A40; line-height: 1.2; }
 table.pm td.c-lg a { color: #3F4A40; }
 table.pm td.c-lg a:hover { color: var(--accent); }
 table.pm .lg2 { display: block; font-size: 12px; color: var(--muted); }
-table.pm td.c-dl { text-align: right; font-size: 12px; padding-right: 2px; }
-table.pm td.c-sq { font-weight: 600; padding-left: 4px; }
+/* shIQ going in, then the match's change: "4.39 ▲.034", regular weight in ink (Shirin, 2026-12-02) */
+table.pm td.c-sq { text-align: right; font-weight: 400; color: var(--ink); padding-right: 4px; }
+table.pm td.c-dl { text-align: left; font-size: 12px; padding-left: 0; }
 table.pm td.c-pt, table.pm td.c-op { line-height: 1.3; }
 table.pm .pn { display: block; white-space: nowrap; }
 table.pm .tm { display: block; font-size: 12px; color: var(--muted); }
@@ -503,7 +504,7 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 /* match table: short headers centered over their cells' ink (moved by player.js); shIQ sits over change + value */
 table.pm th .hl { display: inline-block; white-space: nowrap; }
 table.pm th .hl2 { display: none; }
-table.pm.no-c-dl th .hl2 { display: inline-block; }
+table.pm.no-c-sq th .hl2 { display: inline-block; }
 table.pm th.c-dl, table.pm th.c-sq { text-align: left; padding-left: 0; padding-right: 0; overflow: visible; }
 table.no-c-line .c-line { display: none; }
 /* no browser focus ring on click; keyboard focus keeps a ring in the site's accent (Shirin, 2026-12-01) */
@@ -565,3 +566,20 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 .tm-tt b { font-weight: 600; color: var(--ink); font-size: 14px; }
 .tm-tt a { color: var(--accent); font-size: 13px; }
 .tm-tt.sm { width: auto; max-width: min(320px, calc(100vw - 32px)); padding: 4px 8px; border-radius: 8px; font-size: 12px; line-height: 1.35; color: var(--ink); white-space: nowrap; display: block; }
+
+/* team roster: sortable titles (Players-table arrows), full-row hover like the player page lists (Shirin, 2026-12-02) */
+.ro .h.rs { cursor: pointer; user-select: none; }
+.ro .h.rs:hover, .ro .h.sorted { color: var(--ink); }
+.ro .h .hl { position: relative; }
+.ro .h.sorted .hl::after { content: "\25B2"; font-size: 8px; position: absolute; left: 100%; margin-left: 3px; top: 50%; transform: translateY(-50%); color: var(--ink); }
+.ro .h.sorted.desc .hl::after { content: "\25BC"; }
+.ro .hr { align-items: center; padding-top: 3px; padding-bottom: 3px; }
+.ro { row-gap: 3px; }
+.hsum a.hsl:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* team page rows: one hover strip per row (Roster, Standings, Matches, postseason); the strips carry the row spacing */
+.tm-list:has(> .hr), .sg:has(> .hr) { row-gap: 2px; }
+.tm-list > .hr, .sg > .hr { align-items: center; padding-top: 3px; padding-bottom: 3px; }
+/* captain after a state: small, italic, muted, no dot ("Idaho Kunz"); titles and bold names keep an upright "NV · Edge" */
+i.capn { font-size: 0.9em; color: var(--label); font-weight: 400; }
+/* Partner fits its names, like Opponents, so Score sits close to it (Shirin, 2026-12-02) */
+table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }

@@ -14,6 +14,7 @@ for core players, data/shiq_crawl_people.json for everyone else.
 """
 from __future__ import annotations
 
+from collections import Counter
 import json
 import re
 import unicodedata
@@ -113,6 +114,32 @@ def champ_team_label(name: str) -> str:
             return s.title() if s.isupper() and len(s) > 3 else s
         return f"{fix(parts[0])}{CAP_SEP}{fix(parts[1])}"
     return name
+
+
+# USTA sections: a team renamed after its section ('Intermountain/Kunz/...') is that section's winner
+SECTION_NAMES = {"Intermountain", "NorCal", "SoCal", "Midwest", "Southern", "Southwest", "Eastern", "Northern",
+                 "Caribbean", "Hawaii", "Middle States", "Mid-Atlantic", "MOValley", "Missouri Valley",
+                 "New England", "Pacific NW", "PNW", "Texas", "Florida"}
+
+
+_AREAS: dict = {}
+
+
+def _areas_by_name() -> dict:
+    """name -> set of home states seen for it in every season's crawl (section-only areas left out)."""
+    if not _AREAS:
+        from engine.crawl_events import load_crawl
+        for y in (2024, 2025, 2026):
+            try:
+                c = load_crawl(y) or {}
+            except Exception:
+                continue
+            for p in (c.get("people") or {}).values():
+                a = p.get("area")
+                if a and (a.title() if a.isupper() else a) not in SECTION_NAMES:
+                    _AREAS.setdefault(norm_name(p.get("name") or ""), set()).add(a)
+        _AREAS.setdefault("", set())
+    return {k: set(v) for k, v in _AREAS.items()}
 
 
 def is_renamed(name: str) -> bool:
@@ -255,8 +282,47 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
     for tid, o in origins.items():
         by_name.setdefault((teams[tid].get("name") or "").upper().replace(" ", ""), o)
 
-    def team_name(team_id, raw):
-        """Display name; renamed district/section winners show their club team's name."""
+    people = crawl.get("people", {})
+
+    area_by_name = _areas_by_name()
+    for _p in people.values():
+        _a = _p.get("area")
+        if _a and (_a.title() if _a.isupper() else _a) not in SECTION_NAMES:
+            area_by_name.setdefault(norm_name(_p.get("name") or ""), set()).add(_a)
+
+    def side_area(m, side):
+        """Most common home area of the players on one side of a match ('Idaho')."""
+        cnt = Counter()
+        tid = (m.get("teams") or ["", ""])[side]
+        for ln in m.get("lines") or []:
+            for n in ln.get("players_home" if side == 0 else "players_away") or []:
+                a = (people.get(pid_of(n, tid)) or {}).get("area")
+                if a and (a.title() if a.isupper() else a) in SECTION_NAMES:
+                    a = None  # the crawl only knew this player's section
+                if not a:  # use the name's state from any season's crawl when it's unambiguous
+                    s_ = area_by_name.get(norm_name(n)) or set()
+                    a = next(iter(s_)) if len(s_) == 1 else None
+                if a:
+                    cnt[a] += 1
+        if not cnt:
+            return None
+        a = cnt.most_common(1)[0][0]
+        return a.title() if a.isupper() else a
+
+    def team_name(team_id, raw, m=None, side=None):
+        """Display name; renamed district/section winners show their club team's name.
+        A section-wide name ('Intermountain/Kunz/...') reads as its state except at Nationals
+        (Shirin, 2026-12-02: 'Idaho Kunz' at Sectionals)."""
+        lbl = _team_name(team_id, raw)
+        if m is not None and CAP_SEP in lbl and league_tag(m) != "Nationals":
+            area, rest = lbl.split(CAP_SEP, 1)
+            if area in SECTION_NAMES:
+                st = side_area(m, side)
+                if st:
+                    lbl = st + CAP_SEP + rest
+        return lbl
+
+    def _team_name(team_id, raw):
         t = teams.get(team_id) or {}
         if t.get("kind") == "champ":
             src = (champs.get(t.get("champ", "")) or {}).get("from_team")
@@ -303,8 +369,8 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
                 "date": date, "mid": mid, "div": level_of(m, line) or "?", "league": league_tag(m),
                 "league_sub": league_sub(m, crawl) if league_tag(m) in POSTSEASON else "",
                 "league_full": m.get("league", ""), "flight": m.get("flight", ""),
-                "my_team": team_name(my_tid, m.get("home" if side == "home" else "away", "")),
-                "opp_team": team_name(op_tid, m.get("away" if side == "home" else "home", "")),
+                "my_team": team_name(my_tid, m.get("home" if side == "home" else "away", ""), m, hi),
+                "opp_team": team_name(op_tid, m.get("away" if side == "home" else "home", ""), m, 1 - hi),
                 "my_team_full": m.get("home" if side == "home" else "away", ""),
                 "opp_team_full": m.get("away" if side == "home" else "home", ""),
                 "my_tid": my_tid, "opp_tid": op_tid,

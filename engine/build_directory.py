@@ -345,18 +345,19 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
             heads.append(f'<th class="c-{k} {"gap" if k[0] == "g" else "pad pa" if k[-1] == "a" else "pad pb"}" aria-hidden="true"></th>')
         elif k[0] == "d":
             i = int(k[1:])
-            heads.append(f'<th data-k="{k}" class="c-{k} delta" data-tip="Change from {years[i-1]} to {years[i]}" '
+            heads.append(f'<th data-k="{k}" class="c-{k} delta" '
                          f'aria-label="Change from {years[i-1]} to {years[i]}">{_DH}</th>')
         elif k[0] == "y":
             heads.append(f'<th data-k="{k}" class="c-{k} num yr">{lbl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
-            heads.append(f'<th data-k="{k}" class="c-{k} num ctr" data-tip="World Tennis Number ({fmt_name}), '
-                         f'mapped to the NTRP scale"><span class="tq">{lbl}</span></th>')
+            # the one header tooltip here, same copy on Singles and Doubles (Shirin, 2026-12-02)
+            heads.append(f'<th data-k="{k}" class="c-{k} num ctr"><span class="tt" tabindex="0" role="button">'
+                         f'<span class="tq">{lbl}</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
-                         '<th data-k="e" class="c-e num" data-tip="Year-end estimate from the Bump engine">EoY</th>' if k == "e" else
-                         '<th data-k="b" class="c-b bump" data-tip="Predicted USTA change">forecast</th>')
+                         '<th data-k="e" class="c-e num">EoY</th>' if k == "e" else
+                         '<th data-k="b" class="c-b bump">forecast</th>')
     # Columns menu grouped by section: USTA (Sex), Rating history (every year and change,
     # newest first, though the latest year sits by Name in the table), Win power, Bump
     msec = dict(sec, s="u", **{"y%d" % L: "h", f"d{L}": "h"})
@@ -517,7 +518,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 <div class="controls pinrow">
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select>{_CHEV}</span>
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
-  <span class="dpill"><select id="fr" aria-label="Rating" data-tip="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating</option></select>{_CHEV}</span>
+  <span class="dpill"><select id="fr" aria-label="Rating"><option value="">Rating</option></select>{_CHEV}</span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
   <div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span>
@@ -559,7 +560,7 @@ function ntrp(l, t, cls, ap) {{
   if (l == null) return '';
   var tip = TYPES[t] || t;
   if (ap) tip += '. ' + ap[2];
-  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt" data-tip="' + esc(tip) + '">' + t
+  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt">' + t
     + (ap ? '<span class="ap' + (ap[1] ? ' apc' : '') + '">' + ap[0] + '</span>' : '') + '</span>'
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
@@ -568,8 +569,7 @@ function ntrp(l, t, cls, ap) {{
 function wtnCell(r, o, k, f) {{
   var w = r[7];
   if (!w || w[o] == null) return '<td class="c-' + k + ' num ctr"></td>';
-  return '<td class="c-' + k + ' num ctr" data-tip="WTN ' + f + ' ' + w[o + 1].toFixed(2) + ' (confidence ' + w[o + 2]
-    + '%) = NTRP ' + w[o].toFixed(2) + '">' + w[o].toFixed(2) + '</td>';
+  return '<td class="c-' + k + ' num ctr">' + w[o].toFixed(2) + '</td>';
 }}
 function ECH(c) {{
   var up = c === 'bu' || c === 'blu', dn = c === 'bd' || c === 'bld';
@@ -733,11 +733,11 @@ function render() {{
       }} else if (k === 'wd') {{ h += wtnCell(r, 3, 'wd', 'doubles');
       }} else if (k === 'b') {{
         var b = r[6];
-        h += '<td class="c-b bump"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
+        h += '<td class="c-b bump">'
           + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
       }} else if (k === 'e') {{
         var e = r[8], b2 = r[6];
-        h += '<td class="c-e num"' + (b2 ? ' data-tip="' + esc(b2[3]) + '"' : '') + '>'
+        h += '<td class="c-e num">'
           + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td>';
       }}
     }});
@@ -862,8 +862,8 @@ window.addEventListener('resize', centerCarets);
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
   COLS.forEach(function(k) {{ if (!(k in on)) on[k] = DEF[k]; }});  // columns added since the choice was saved
   // a Home link that sorts by a column shows that column (?sort=b, q, or d<year>)
-  (function() {{ var us = new URLSearchParams(location.search).get('sort') || '', m = /^d(\\d{{4}})$/.exec(us);
-    if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.title || '').slice(-4) === m[1]; }});
+  (function() {{ var us = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1)).get('sort') || '', m = /^d(\\d{{4}})$/.exec(us);
+    if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }});
       us = th ? th.getAttribute('data-k') : ''; }}
     if (us && COLS.indexOf(us) >= 0) on[us] = 1; }})();
   window.applyCols = function() {{
@@ -1008,13 +1008,15 @@ function saveView() {{
 (function() {{
   var v = null;
   try {{ v = JSON.parse(sessionStorage.getItem(VKEY)); }} catch (e) {{}}
-  // Links from Home: ?sort=d2027 (change into 2027), q (shIQ), b (EoY Bump); ?sex=F|M
-  var U = new URLSearchParams(location.search), us = U.get('sort');
+  // Links from Home: sort=d2027 (change into 2027), q (shIQ), b (EoY Bump); dir=asc|desc; sex=F|M.
+  // Read from the hash too (#sort=...), since the staging viewer drops query strings.
+  var U = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1)), us = U.get('sort');
   if (us) {{
     var m = /^d(\\d{{4}})$/.exec(us), k = us;
-    if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.title || '').slice(-4) === m[1]; }}); k = th ? th.getAttribute('data-k') : null; }}
+    if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }}); k = th ? th.getAttribute('data-k') : null; }}
     if (k && document.querySelector('th[data-k="' + k + '"]')) {{
-      v = {{ k: k, d: (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
+      var dd = U.get('dir');
+      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
       if (history.replaceState) history.replaceState(null, '', location.pathname);
     }}
   }}
