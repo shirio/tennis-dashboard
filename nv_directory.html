@@ -221,6 +221,8 @@ table.h-p3b .c-p3b { display: none; }
 @media (max-width: 760px) {
   .yfull { display: none; } .yshort { display: inline; }
   #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] { padding-left: 0 !important; padding-right: 0 !important; width: 10px; min-width: 10px; max-width: 10px; }
+  /* history-year carets get 2px on each side; the 2027 change column stays tight (Shirin, 2026-12-02) */
+  #tbl td.delta:not(.c-d5), #tbl th[data-k^="d"]:not([data-k="d5"]) { padding-left: 2px !important; padding-right: 2px !important; }
   /* the letter slot after each rating only needs room for one narrow letter */
   td.num .lt { width: .75em; }
   /* ...unless it also holds an appeal arrow: room for the arrow; the cell's own 2px padding is the gap before the change caret */
