@@ -692,12 +692,12 @@ table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
   table.pm th, table.pm td { padding-left: 2px; padding-right: 2px; }
   table.pm th.c-date, table.pm td.c-date { padding-left: 0; padding-right: 2px; }
   table.pm th.c-op, table.pm td.c-op { padding-right: 0; padding-left: 6px; }
-  table.pm th.c-pt, table.pm td.c-pt { padding-left: 6px; }
+  table.pm th.c-pt, table.pm td.c-pt { padding-left: 8px; }
   table.pm .pn a, table.pm .pn .mel { font-size: 12px; }
   table.pm .pn .pd { margin-left: 2px; }
 }
 /* phone date reads the same size as the names: proportional digits, name ink (Shirin, 2026-12-02) */
 @media (max-width: 760px) {
-  table.pm td.c-date { font-size: 11.5px; font-variant-numeric: proportional-nums; letter-spacing: -0.01em; color: var(--ink); }
-  table.pm td.c-date .yy { font-size: 10.5px; color: var(--muted); }
+  table.pm td.c-date { font-size: 11px; font-variant-numeric: proportional-nums; letter-spacing: -0.01em; color: var(--muted); }
+  table.pm td.c-date .yy { font-size: 10px; color: var(--muted); }
 }
