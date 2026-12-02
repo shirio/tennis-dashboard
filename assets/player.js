@@ -358,10 +358,10 @@ document.addEventListener('click', function (e) {
   var q = document.querySelector('.mfil .qwrap'), mtt = document.querySelector('.mtop .mtt'), fil = document.querySelector('.mfil');
   if (!q || !mtt || !fil || !window.matchMedia) return;
   var mq = window.matchMedia('(max-width: 760px)');
-  var inp = q.querySelector('input'), full = inp ? inp.placeholder : '';
+  var inp = q.querySelector('input'), full = 'Filter partner, opponent, team';  // in-page boxes filter; the top bar searches the site (Shirin, 2026-12-02)
   function place() {
     if (mq.matches) { if (q.parentNode !== mtt) mtt.appendChild(q); } else if (q.parentNode !== fil) fil.insertBefore(q, fil.querySelector('.colw'));
-    if (inp) inp.placeholder = mq.matches ? 'Search' : full;  // the long hint doesn't fit beside the title
+    if (inp) inp.placeholder = mq.matches ? 'Filter' : full; inp.setAttribute('aria-label', full);  // the long hint doesn't fit beside the title
   }
   place(); if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
 
