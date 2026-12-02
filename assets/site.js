@@ -1261,6 +1261,8 @@
     need().then(function (r) {
       var D = r[0], IX = r[1];
       if (!D || !IX) return notFound('That season isn’t in our data.');
+      // the State pill names the state this page is about (e.g. an Idaho team), not the saved pick
+      if (IX.name) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = IX.name + ' '; });
       ({ league: renderLeague, playoff: renderPlayoff, team: renderTeam, match: renderMatch })[page](D, IX);
     });
   }
