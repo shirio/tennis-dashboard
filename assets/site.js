@@ -1071,7 +1071,7 @@
   function fitPins() {
     var bar = document.querySelector('.tm-hdr'), barH = bar ? bar.offsetHeight : 0;
     var row = document.querySelector('.pinrow'), stack = barH;
-    var tables = document.querySelectorAll('table.pinhead');
+    var tables = document.querySelectorAll('table.pinhead:not(.pin-copy)');  // never the pinned copy itself
     if (!tables.length) return;
     pinIO.forEach(function (o) { o.disconnect(); }); pinIO = [];
     if (row) {
@@ -1149,12 +1149,12 @@
     return c;
   }
   function pinJS() {
-    document.querySelectorAll('table.pinhead:not(.pin-js)').forEach(function (t) {  // CSS sticky: mark stuck on every scroll
+    document.querySelectorAll('table.pinhead:not(.pin-js):not(.pin-copy)').forEach(function (t) {  // CSS sticky: mark stuck on every scroll
       if (t._pinTop == null || !t.tHead) return;
       var r = t.getBoundingClientRect();
       t.classList.toggle('stuck', r.top < t._pinTop - 0.5 && r.bottom - t.tHead.offsetHeight * 2 > t._pinTop);
     });
-    document.querySelectorAll('table.pinhead.pin-js').forEach(function (t) {
+    document.querySelectorAll('table.pinhead.pin-js:not(.pin-copy)').forEach(function (t) {
       var th = t.tHead; if (!th) return;
       var r = t.getBoundingClientRect(), h = th.offsetHeight;
       var on = t._pinTop - r.top > 0 && r.height - h * 2 > t._pinTop - r.top;
@@ -1167,6 +1167,16 @@
       c.style.top = t._pinTop + 'px'; c.style.left = cr.left + 'px'; c.style.width = cr.width + 'px';
       c.firstChild.style.marginLeft = (wr.left - cr.left) + 'px'; c.firstChild.style.width = wr.width + 'px';
       c.firstChild.firstChild.style.transform = 'translateX(' + (-w.scrollLeft) + 'px)';
+      // a frozen (position: sticky) Name column stays put in the copy too: undo the sideways slide for it
+      var sl = w.scrollLeft;
+      c.classList.toggle('xs', sl > 0);
+      c.querySelectorAll('thead tr.ch th.c-n').forEach(function (x) {
+        var td = t.querySelector('tbody td.c-n'), fr = !!td && getComputedStyle(td).position === 'sticky';  // body names frozen (phones)
+        var put = function (k, v) { if (fr && v) x.style.setProperty(k, v, 'important'); else x.style.removeProperty(k); };
+        put('transform', sl ? 'translateX(' + sl + 'px)' : '');
+        put('position', 'relative'); put('z-index', '6'); put('background', '#FEFCF7');
+        put('box-shadow', '0 -30px 0 #FEFCF7, 0 -60px 0 #FEFCF7' + (sl ? ', 1px 0 0 #E4DFD2' : ''));
+      });
     });
   }
   window.addEventListener('scroll', pinJS, { passive: true });

@@ -357,7 +357,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
             heads.append(f'<th data-k="{k}" class="c-{k} delta" '
                          f'aria-label="Change from {years[i-1]} to {years[i]}">{_DH}</th>')
         elif k[0] == "y":
-            heads.append(f'<th data-k="{k}" class="c-{k} num yr">{lbl}</th>')
+            # history years read 'yy on phones; the latest year-end column keeps its full year (Shirin, 2026-12-02)
+            yl = lbl if k == "y%d" % L else f'<span class="yfull">{lbl}</span><span class="yshort">’{lbl[-2:]}</span>'
+            heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
             # the one header tooltip here, same copy on Singles and Doubles (Shirin, 2026-12-02)
@@ -522,11 +524,24 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 .note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
 @media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
-/* Phones: the Name column stays put while the table scrolls sideways. */
-@media (max-width: 500px) {{
-  #tbl td.c-n {{ position: static; background: none; }}
-  .tbl-wrap.xs #tbl .c-n {{ box-shadow: 1px 0 0 #eee; }}
-  #tbl th.c-n {{ z-index: 5; }}
+.yshort {{ display: none; }}
+/* Phones (Shirin, 2026-12-02): 'yy history years, a tight change column and section gaps so more
+   columns fit next to the name, and the Name column frozen while the table scrolls sideways. */
+@media (max-width: 760px) {{
+  .yfull {{ display: none; }} .yshort {{ display: inline; }}
+  #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] {{ padding-left: 1px !important; padding-right: 1px !important; }}
+  #tbl th.gap, #tbl td.gap {{ width: 6px !important; min-width: 6px !important; padding: 0 !important; }}
+  #tbl th.pad, #tbl td.pad {{ width: 4px !important; min-width: 4px !important; padding: 0 !important; }}
+  #tbl th.c-n, #tbl td.c-n {{ position: sticky; left: 0; z-index: 3; background: #FFFFFF; }}
+  /* narrow bands: section titles wrap onto two lines instead of running into the next band */
+  #tbl thead tr.gh th .gl {{ left: 0; right: 0; transform: none; white-space: normal; line-height: 1.15; }}
+  #tbl thead th {{ z-index: 5; }} #tbl thead th.c-n {{ z-index: 6; }}  /* titles stay above the frozen names */
+  #tbl tbody tr:hover td.c-n {{ background: #F3EFE4; }}
+  .tbl-wrap.xs #tbl td.c-n {{ box-shadow: 1px 0 0 #E4DFD2; }}
+  /* the frozen Name title also covers the section-title row above it, so bands slide under it cleanly */
+  #tbl thead tr.ch th.c-n {{ background: #FFFFFF !important; box-shadow: 0 -30px 0 #FFFFFF, 0 -60px 0 #FFFFFF; }}
+  .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -30px 0 #FFFFFF, 0 -60px 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
+  #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -30px 0 var(--pinbg), 0 -60px 0 var(--pinbg); }}
 }}
 </style></head><body data-page="static">{header_html("", "players")}<main class="dir">
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
