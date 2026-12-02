@@ -346,7 +346,9 @@ def _team_labels(st, t, season, g="W", href=None):
         return "Tri", "Tri", chip
     chip = lv_chip(lv, g, href)
     if lg == "Weekday":
-        return "Wkday", "Weekday", chip
+        # full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
+        lab = f"{season.title()} Wkday" if season else "Wkday"
+        return lab, lab, chip
     if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+"):
         return lg, lg, chip
     return season.title(), season.title(), chip
@@ -507,7 +509,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         wtn_sd = " • ".join(f"{'Singles' if lab == 'S' else 'Dbls'} {float(v):.2f}" for lab, v in _ws) if _ws else ""
         if len(_ws) == 1:  # one WTN: spell it out, there's room (Shirin, 2026-12-02)
             wtn_sd = f'WTN {"singles" if _ws[0][0] == "S" else "doubles"} {float(_ws[0][1]):.2f}'
-    sd = ("Singles ∅" if has_d else "Doubles ∅") if only_one else " · ".join(x for x in ((f'S {_wl(s_tot)}' if (s_tot[0] or s_tot[1]) else ""), (f'D {_wl(d_tot)}' if (d_tot[0] or d_tot[1]) else "")) if x)
+    sd = ("No singles" if has_d else "No doubles") if only_one else " · ".join(x for x in ((f'S {_wl(s_tot)}' if (s_tot[0] or s_tot[1]) else ""), (f'D {_wl(d_tot)}' if (d_tot[0] or d_tot[1]) else "")) if x)
     m_cols = (f'<div class="mc"><span class="l">USTA</span><span class="v">{_e(usta)}</span>'
               f'<span class="s">{(bval + " " + _e(bconf)) if bval else "&nbsp;"}</span></div>')
     if cur:
@@ -523,8 +525,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     m_trows = ""
     for i, x in enumerate(trows):
         hid = "xt" if i >= n_cur else ""
-        short = ""  # the heading already says "Fall teams"
-        lab_h = f'<span class="lc">{_e(short)}</span><span class="le">{_e(x["l"])}</span>'
+        # the heading already says "Fall teams", so collapsed rows keep only what it doesn't (Wkday)
+        short = x["s"] if hid else ("Wkday" if x["s"].endswith("Wkday") else "")  # older rows say their season
+        lab_h = f'<span class="lc">{_e(short)}</span><span class="le">{_e(x["s"])}</span>'
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
         m_trows += _hr(f'<span class="tl">{lab_h}</span><span class="tc">{x["chip"]}</span><span>{nm_h}</span>'
                        f'<span class="tr">{_wl(x["rec"]) if x["rec"] else ""}</span>', x["th"], hid)
