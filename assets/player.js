@@ -287,4 +287,40 @@ document.addEventListener('click', function (e) {
     if (inp) inp.placeholder = mq.matches ? 'Search' : full;  // the long hint doesn't fit beside the title
   }
   place(); if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+
+  // phone sizing: at rest the box takes the room left after the title and record, shrinking to a round
+  // magnifier when "Search" won't fit; on focus (or with text) it grows to half the row (min 170px) and
+  // the record wraps to two lines. The title never wraps (Shirin, 2026-12-02).
+  var h2 = mtt.querySelector('h2'), rec = document.getElementById('cnt');
+  function size() {
+    if (!mq.matches) { q.style.width = ''; q.classList.remove('qmin'); mtt.classList.remove('qopen', 'qwr', 'qone'); return; }
+    var open = document.activeElement === inp || (inp && inp.value);
+    mtt.classList.toggle('qopen', !!open);
+    var gap = parseFloat(getComputedStyle(mtt).columnGap) || 12, row = mtt.clientWidth;
+    if (open) {
+      q.classList.remove('qmin');
+      var avail = row - h2.offsetWidth - 2 * gap, target = Math.max(170, row * 0.5);
+      mtt.classList.remove('qopen');  // measure the record on one line first
+      var one = avail - (rec ? rec.scrollWidth : 0);
+      mtt.classList.add('qopen');
+      if (one >= 170 || !rec || (one >= 96 && !/\s/.test(rec.textContent.trim()))) { mtt.classList.add('qone'); q.style.width = Math.min(one, target) + 'px'; return; }
+      mtt.classList.remove('qone');
+      // the record wraps, but never past two lines: give back width until it fits
+      var w = Math.min(target, avail - 60), lh = parseFloat(getComputedStyle(rec).lineHeight) || 18;
+      q.style.transition = 'none';
+      for (q.style.width = w + 'px'; w > 96 && rec.offsetHeight > lh * 2 + 2; w -= 6) q.style.width = (w - 6) + 'px';
+      void q.offsetWidth; q.style.transition = '';
+      return;
+    }
+    mtt.classList.remove('qwr');
+    var free = row - h2.offsetWidth - (rec ? rec.scrollWidth + gap : 0) - gap - 4;
+    if (free < 36) mtt.classList.add('qwr');
+    var w = Math.max(36, free);
+    q.classList.toggle('qmin', w < 104);
+    q.style.width = (w < 104 ? 36 : w) + 'px';
+  }
+  if (inp) { inp.addEventListener('focus', size); inp.addEventListener('blur', function () { setTimeout(size, 0); }); inp.addEventListener('input', size); }
+  if (rec && window.MutationObserver) new MutationObserver(size).observe(rec, { childList: true, characterData: true, subtree: true });
+  window.addEventListener('resize', size);
+  size();
 })();

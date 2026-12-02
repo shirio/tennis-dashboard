@@ -618,5 +618,14 @@ table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
   .mtop .mtt .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
   .mtop .mtt .qx[hidden] { display: none; }
   .mtop .mtt h2 { flex: none; }
-  .mtop .mtt .mrec { flex: none; }
+  .mtop .mtt .mrec { flex: 0 1 auto; min-width: 0; white-space: nowrap; line-height: 1.25; }
+  .mtop .mtt h2 { white-space: nowrap; }
+  /* search beside the title (Shirin, 2026-12-02): at rest it takes what's left, down to a round magnifier;
+     focused or holding text it grows back and the record wraps to two lines */
+  .mtop .mtt .qwrap { flex: none; position: relative; box-sizing: border-box; height: 36px; transition: width .2s ease, padding .2s ease; }
+  .mtop .mtt .qwrap.qmin { padding: 0; justify-content: center; }
+  .mtop .mtt .qwrap.qmin input { position: absolute; inset: 0; width: 100%; opacity: 0; }
+  .mtop .mtt .qwrap.qmin .qx { display: none; }
+  .mtop .mtt.qwr .mrec, .mtop .mtt.qopen .mrec { white-space: normal; flex: 1 1 0; }
+  .mtop .mtt.qopen.qone .mrec { white-space: nowrap; flex: 0 1 auto; }
 }
