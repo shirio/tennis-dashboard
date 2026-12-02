@@ -300,8 +300,7 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
   .arrow { display: none; }
   .card { padding: 16px; }
   .fc { max-width: none; flex-basis: 100%; }
-  .mt-lines { padding: 10px; column-gap: 6px; grid-template-columns: minmax(0, max-content) max-content minmax(0, max-content); }
-  .mt-lines .p .nw { white-space: normal; overflow-wrap: anywhere; }
+  .mt-lines { padding: 10px; column-gap: 6px; }
   .mt-side { gap: 8px; padding: 8px 10px; }
   .mt-title { font-size: 20px; gap: 10px; }
   .sch { column-gap: 8px; }
@@ -701,3 +700,7 @@ table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
   table.pm td.c-date { font-size: 11px; font-variant-numeric: proportional-nums; letter-spacing: -0.01em; color: var(--muted); }
   table.pm td.c-date .yy { font-size: 10px; color: var(--muted); }
 }
+/* Line & Score sits centered between the longest partner line and the opponents; dates use the regular font,
+   not the fixed-width number font (Shirin, 2026-12-02) */
+@media (max-width: 760px) { table.pm th.c-sc, table.pm td.c-sc { padding-left: 6px; } }
+table.pm td.c-date { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: proportional-nums; }
