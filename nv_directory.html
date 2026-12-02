@@ -17,6 +17,7 @@
   padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }
 .dpill select.on { background: var(--pill-on); color: #FFFFFF; }
 .dpill svg { position: absolute; right: 12px; pointer-events: none; }
+.dmenu .mgh { display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }
 .dpill select.on + svg path { stroke: #FFFFFF; }
 .dpill select:hover { filter: brightness(1.04); }
 .dmenu button:focus-visible { background: #F1ECE0; outline: none; }
@@ -227,6 +228,7 @@ table.h-p3b .c-p3b { display: none; }
 <div class="controls pinrow">
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="dpill"><select id="fr" aria-label="Rating"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
+  <span class="dpill"><select id="fsp" aria-label="Special"><option value="">Special</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Filter players" aria-label="Filter players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
   <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" class="vh" data-c="s"><span class="cl">Sex</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Rating history</div><label><input type="checkbox" class="vh" data-c="y5"><span class="cl">2027</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d5"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2026–27</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y4"><span class="cl">2026</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d4"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2025–26</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y3"><span class="cl">2025</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d3"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2024–25</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y2"><span class="cl">2024</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d2"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2023–24</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y1"><span class="cl">2023</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d1"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2022–23</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y0"><span class="cl">2022</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Win power</div><label><input type="checkbox" class="vh" data-c="q"><span class="cl">sh<span class="iq">I</span>Q</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="ws"><span class="cl">Singles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="wd"><span class="cl">Doubles</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Bump</div><label><input type="checkbox" class="vh" data-c="b"><span class="cl">Forecast</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="e"><span class="cl">EoY</span><span class="ck" aria-hidden="true">✓</span></label><div class="reset" id="colreset">Reset</div></div></span>
@@ -312,13 +314,52 @@ function fillSelect(id, vals, label) {
 function uniq(f) { var s = {}; ROWS.forEach(function(r) { var v = f(r); if (v != null && v !== '') s[v] = 1; }); return Object.keys(s).sort(); }
 // no level (stored as 0) is not a choice; those players show under All
 fillSelect('fr', uniq(function(r) { return !cur(r) ? null : fmt(cur(r)); }), function(v) { return v; });
+// Special cases (Shirin, 2026-12-02): the current year-end column's rating letter, or its change
+// caret (the computer's move, with ⊙ for a hold the appeal still moved). One list, two groups.
+function spLetter(r) {
+  var i = r[4][LAST] != null ? LAST : IFROM, t = r[5][i], ap = r[9] && r[9][i];
+  if (r[4][i] == null || !t) return null;
+  return t === 'A' && ap && ap[0] !== '?' ? 'A' + ap[0] : t;
+}
+function spBump(r) {
+  if (r[4][LAST] == null || r[4][LAST - 1] == null) return null;
+  var d = delta(r, LAST), n = Math.round(Math.abs(d) / 0.5);
+  return n ? String(d > 0 ? Math.min(n, 2) : -Math.min(n, 2)) : moved(r, LAST) ? '0' : null;
+}
+function spOf(r, v) { return v[0] === 'L' ? spLetter(r) === v.slice(2) : spBump(r) === v.slice(2); }
+(function() {
+  var el = document.getElementById('fsp'), have = {};
+  ROWS.forEach(function(r) { var l = spLetter(r), b = spBump(r); if (l) have['L:' + l] = 1; if (b != null) have['B:' + b] = 1; });
+  var lord = ['D', 'M', 'A↑', 'A↓', 'A', 'C', 'S'];
+  var extra = Object.keys(have).filter(function(k) { return k[0] === 'L' && lord.indexOf(k.slice(2)) < 0; }).map(function(k) { return k.slice(2); }).sort();
+  var LBL = { 'A↑': 'A↑ appeal up', 'A↓': 'A↓ appeal down' };
+  var BL = [['2', 'Double up'], ['1', 'Up'], ['0', '⊙ Hold'], ['-1', 'Down'], ['-2', 'Double down']];
+  function grp(name, items) {
+    if (!items.length) return;
+    var g = document.createElement('optgroup'); g.label = name;
+    items.forEach(function(x) { var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; g.appendChild(o); });
+    el.appendChild(g);
+  }
+  grp('Letters', lord.concat(extra).filter(function(l) { return have['L:' + l]; }).map(function(l) { return ['L:' + l, LBL[l] || l]; }));
+  grp('Bump', BL.filter(function(b) { return have['B:' + b[0]]; }).map(function(b) { return ['B:' + b[0], b[1]]; }));
+  // a select is as wide as its longest option; size this pill to what it shows instead
+  el.fit = function() {
+    var cs = getComputedStyle(el), c = el.fitc || (el.fitc = document.createElement('canvas').getContext('2d'));
+    c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var o = el.options[el.selectedIndex] || el.options[0];
+    el.style.width = Math.ceil(c.measureText(o.textContent).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2) + 'px';
+  };
+  el.fit();
+  el.addEventListener('change', function() { el.fit(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { el.fit(); });
+})();
 // The empty choice reads "All" in the open list, and the pill's name when closed
 // Gender works exactly like Rating: unfilled "Gender" until a choice is made, "All" resets it (Shirin, 2026-12-01)
-(window.matchMedia('(pointer: fine)').matches ? [] : ['fgs', 'fr']).forEach(function(id) {
+(window.matchMedia('(pointer: fine)').matches ? [] : ['fgs', 'fr', 'fsp']).forEach(function(id) {
   var el = document.getElementById(id), o = el.options[0], name = o.textContent;
   // hold the pill's width while the label reads All, so the row doesn't shift
   function open() { if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }
-  function shut() { o.textContent = name; el.style.width = ''; }
+  function shut() { o.textContent = name; el.style.width = ''; if (el.fit) el.fit(); }
   el.addEventListener('mousedown', open); el.addEventListener('focus', open);
   el.addEventListener('change', function() { shut(); el.blur(); }); el.addEventListener('blur', shut);
   // a picker dismissed with nothing picked leaves the select focused on some phones: let go of it
@@ -339,8 +380,9 @@ if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dp
     menu.innerHTML = Array.prototype.map.call(el.options, function(o, i) {
       if (o.hidden) return '';
       var lab = o.value === '' && el.options.length > 1 ? 'All' : o.textContent;
-      var on = el.selectedIndex === i;
-      return '<button type="button" role="option" data-i="' + i + '"' + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + esc(lab) + '</span></button>';
+      var on = el.selectedIndex === i, g = o.parentNode;
+      var hd = g.tagName === 'OPTGROUP' && g.firstElementChild === o ? '<span class="mgh">' + esc(g.label) + '</span>' : '';
+      return hd + '<button type="button" role="option" data-i="' + i + '"' + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + esc(lab) + '</span></button>';
     }).join('');
     menu.hidden = false;
     if (window.TM && TM.fitMenu) TM.fitMenu(menu);
@@ -423,11 +465,12 @@ function cmp(a, b) {
 }
 function apply() {
   var q = document.getElementById('q').value.trim().toLowerCase();
-  var lv = document.getElementById('fr').value;
+  var lv = document.getElementById('fr').value, sp = document.getElementById('fsp').value;
   view = ROWS.filter(function(r) {
     if (q && r[0].toLowerCase().indexOf(q) === -1) return false;
     if (sex && sex !== 'A' && r[1] !== sex) return false;
     if (lv && fmt(cur(r)) !== lv) return false;
+    if (sp && !spOf(r, sp)) return false;
     return true;
   });
   view.sort(cmp);
@@ -633,10 +676,12 @@ document.getElementById('q').addEventListener('input', apply);
   window.syncQx = sync;
 })();
 document.getElementById('fr').addEventListener('change', apply);
-function pillOn() { ['fgs', 'fr'].forEach(function(id) { var el = document.getElementById(id); el.classList.toggle('on', !!el.value); }); }
+document.getElementById('fsp').addEventListener('change', apply);
+function pillOn() { ['fgs', 'fr', 'fsp'].forEach(function(id) { var el = document.getElementById(id); el.classList.toggle('on', !!el.value); }); }
 // Gender only filters the rows; the Sex column is its own Columns toggle, hidden by default (Shirin, 2026-12-01)
 document.getElementById('fgs').addEventListener('change', function() { sex = this.value; this.blur(); pillOn(); apply(); if (window.saveView) saveView(); });
 document.getElementById('fr').addEventListener('change', pillOn);
+document.getElementById('fsp').addEventListener('change', pillOn);
 document.querySelectorAll('th[data-k]').forEach(function(th) {
   th.onclick = function() {
     var k = th.dataset.k;
@@ -730,7 +775,7 @@ window.addEventListener('resize', fitWidths);
 var VKEY = 'nvDirView';
 function saveView() {
   try { sessionStorage.setItem(VKEY, JSON.stringify({ k: sortK, d: sortDir, sex: sex,
-    q: document.getElementById('q').value, fr: document.getElementById('fr').value,
+    q: document.getElementById('q').value, fr: document.getElementById('fr').value, sp: document.getElementById('fsp').value,
     shown: shown, y: window.scrollY })); } catch (e) {}
 }
 (function() {
@@ -753,6 +798,7 @@ function saveView() {
     sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
+    document.getElementById('fsp').value = v.sp || ''; document.getElementById('fsp').fit();
     document.getElementById('fgs').value = sex; pillOn();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
@@ -767,7 +813,7 @@ function saveView() {
   document.getElementById('tb').addEventListener('click', function(e) { if (e.target.closest('a')) saveView(); });
   var st = null;
   window.addEventListener('scroll', function() { clearTimeout(st); st = setTimeout(saveView, 200); }, { passive: true });
-  ['q', 'fr'].forEach(function(id) { document.getElementById(id).addEventListener('input', saveView); });
+  ['q', 'fr', 'fsp'].forEach(function(id) { document.getElementById(id).addEventListener('input', saveView); });
 })();
 // Phones: show the Name column's edge line only once the table has scrolled sideways.
 (function() {
