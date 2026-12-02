@@ -596,10 +596,10 @@ function cmp(a, b) {{
   return sortDir * (x - y);
 }}
 function apply() {{
-  var q = fold(document.getElementById('q').value.trim());
+  var q = document.getElementById('q').value.trim().toLowerCase();
   var lv = document.getElementById('fr').value;
   view = ROWS.filter(function(r) {{
-    if (q && (r._f || (r._f = fold(r[0]))).indexOf(q) === -1) return false;
+    if (q && r[0].toLowerCase().indexOf(q) === -1) return false;
     if (sex && sex !== 'A' && r[1] !== sex) return false;
     if (lv && fmt(cur(r)) !== lv) return false;
     return true;
@@ -607,8 +607,6 @@ function apply() {{
   view.sort(cmp);
   shown = PAGE; render();
 }}
-// search ignores case and accents (José matches jose)
-function fold(s) {{ return String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase(); }}
 function render() {{
   var out = [];
   view.slice(0, shown).forEach(function(r) {{
@@ -639,12 +637,10 @@ function render() {{
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
-  // names cut by the cell's ellipsis get the full-name tooltip too; search matches get the accent wash
-  var qv = document.getElementById('q').value.trim();
+  // names cut by the cell's ellipsis get the full-name tooltip too
   Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n'), function(td) {{
     var el = td.firstChild;
     if (!el) return;
-    if (qv && window.TM && TM.hl) TM.hl(el, qv);
     if (!el.hasAttribute('data-tip') && td.scrollWidth > td.clientWidth + 1) {{
       el.setAttribute('data-tip', el.textContent); el.setAttribute('aria-label', el.textContent);
     }}
