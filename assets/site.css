@@ -667,6 +667,87 @@ td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
   .mc:first-child { flex: 0 0 auto; padding: 0 4px; }
 }
 
+/* phone team cards: Record, Lines and Avg shIQ side by side on one row (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .tcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex-wrap: nowrap; }
+  .tcard { padding: 10px 6px; min-width: 0; }
+  .tcard .v { font-size: 21px; white-space: nowrap; }
+  .tcard .s { font-size: 12px; line-height: 1.3; }
+  .tcard .s .sl { display: block; }
+  .tcard .s .sdot { display: none; }
+}
+
+/* match headline: team · score · team always one row; inside a side the captain wraps first, under the state,
+   and the club sits below in small muted text (Shirin, 2026-12-02) */
+.mt-title { display: grid; justify-content: start; grid-template-columns: minmax(0, max-content) auto minmax(0, max-content) 1fr; align-items: baseline; column-gap: 18px; flex-wrap: nowrap; }
+.mt-title > span { min-width: 0; }
+.mt-title .tl { display: inline-flex; flex-direction: column; line-height: 1.15; }
+.mt-title .tl .capn { font-size: .72em; }
+.mt-title .tl-club { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+@media (max-width: 760px) {
+  .mt-title { font-size: 18px; column-gap: 10px; grid-template-columns: minmax(0, max-content) auto minmax(0, max-content); }
+  .mt-title > span:nth-child(n+4) { grid-column: 1 / -1; }
+  .mt-title .tl-club { font-size: 12px; }
+}
+
+/* phone Line & Score column (Shirin, 2026-12-02) */
+table.pm .sc-ln, table.pm th.c-sc .hl-m { display: none; }
+@media (max-width: 760px) {
+  table.pm th.c-line, table.pm td.c-line { display: none; }
+  table.pm th.c-sc .hl:not(.hl-m) { display: none; }
+  table.pm th.c-sc .hl-m { display: inline-block; line-height: 1.15; }
+  table.pm .sc-ln { display: inline-block; margin-bottom: 3px; }
+  table.pm td.c-sc > .sc-ln { display: table; margin: 0 auto 3px; }
+  table.pm.no-c-line .sc-ln { display: none; }
+}
+
+/* phone team page: nothing runs off the side (Shirin, 2026-12-02). Cards in a column may shrink below their
+   content (their own tables scroll inside), and a wide standings or schedule list scrolls inside its own card */
+.col > *, .row > .col { min-width: 0; }
+@media (max-width: 760px) {
+  .row > .col > .card:has(> .tm-list) { overflow-x: auto; }
+}
+
+/* match history rows (Shirin, 2026-12-02): names stack from the top and the two team lines sit on one
+   line at the bottom of the row */
+table.pm td.c-pt, table.pm td.c-op { vertical-align: middle; }
+table.pm td .cw { display: flex; flex-direction: column; justify-content: flex-end; }
+table.pm td .cw > .tm { padding-top: 2px; }
+table.pm td.c-date .dt { display: inline-block; text-align: center; }
+table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
+@media (max-width: 760px) {
+  /* use the full width: the date hugs the left edge, the partner keeps each name with its rating on one
+     line, and the opponents take what's left */
+  table.pm th.c-date, table.pm td.c-date { padding-left: 2px; padding-right: 4px; text-align: left; }
+  table.pm td.c-pt .pn { white-space: nowrap; }
+  table.pm td.c-op { width: 99%; }
+}
+/* Phone Matches table: partner only as wide as its widest "name rating change", opponents get the rest so each fits on one line at 390 (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .card.mcard:has(table.pm) { padding-left: 4px; padding-right: 4px; --cardpad: 4px; }
+  table.pm th, table.pm td { padding-left: 2px; padding-right: 2px; }
+  table.pm th.c-date, table.pm td.c-date { padding-left: 3px; padding-right: 2px; }
+  table.pm th.c-op, table.pm td.c-op { padding-right: 0; padding-left: 6px; }
+  table.pm th.c-pt, table.pm td.c-pt { padding-left: 8px; }
+  table.pm .pn a, table.pm .pn .mel { font-size: 12px; }
+  table.pm .pn .pd { margin-left: 2px; }
+}
+/* phone date reads the same size as the names: proportional digits, name ink (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  table.pm td.c-date { font-size: 11px; font-variant-numeric: proportional-nums; letter-spacing: -0.01em; color: var(--muted); }
+  table.pm td.c-date .yy { font-size: 10px; color: var(--muted); }
+}
+/* Line & Score sits centered between the longest partner line and the opponents; dates use the regular font,
+   not the fixed-width number font (Shirin, 2026-12-02) */
+@media (max-width: 760px) { table.pm th.c-sc, table.pm td.c-sc { padding-left: 6px; } }
+table.pm td.c-date { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: proportional-nums; }
+/* phones: Level shows as a small muted line under the date; the Columns menu's Level toggle controls it */
+table.pm td.c-date .dlv { display: none; }
+@media (max-width: 760px) {
+  table.pm th.c-lv, table.pm td.c-lv { display: none; }
+  table.pm:not(.no-c-lv) td.c-date .dlv { display: block; margin-top: 2px; line-height: 1; }
+  table.pm td.c-date .lvx { display: inline-block; font-size: 10px; line-height: 1.2; padding: 1px 4px; border-radius: 4px; min-width: 0; font-weight: 600; }
+}
 /* Matches toolbar (Shirin, 2026-12-02): Columns ends the last row of pills, right-aligned, and only wraps
    to its own line when it can't fit; on phones the search fills the space beside the "Matches" title */
 .mfil .colw { margin-left: auto; order: 10; }
@@ -713,3 +794,35 @@ table.pinhead:not(.stuck) th::before { display: none !important; }
 .mcard:has(> .scroll-x:first-child > table.pm), .mcard:has(> .pin-s:first-child + .scroll-x > table.pm) { padding-top: 10px; }
 .mcard > .pin-s:first-child { margin-bottom: -12px; }  /* the sentinel adds no gap above the table */
 table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
+/* phone Matches columns have fixed widths, the same on every player's page (Shirin, 2026-12-02): Date and Score
+   narrow, Partner and Opponents split the rest evenly. A long name wraps its rating and change under the name
+   instead of widening its column. */
+@media (max-width: 760px) {
+  table.pm { table-layout: fixed; width: 100%; }
+  table.pm th { box-sizing: border-box; }
+  table.pm th.c-date { width: 36px; }
+  table.pm th.c-sc { width: 46px; }
+  table.pm th.c-pt, table.pm td.c-pt, table.pm td.c-op { width: auto; white-space: normal; }
+  table.pm td.c-pt .pn { white-space: normal; }
+  table.pm .pn .rp { white-space: nowrap; }
+  /* the line chip above the scores is as small as the level chip under the date */
+  table.pm .sc-ln { font-size: 10px; line-height: 1.2; padding: 1px 4px; border-radius: 4px; min-width: 0; }
+}
+/* match headline row 2 (Shirin, 2026-12-02): captain (or club at Sectionals/Nationals) under each team; the
+   stage and date sit under the match card at the right, in the text font */
+.mt-title { row-gap: 2px; }
+.mt-title .ms { grid-row: 2; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.3; }
+.mt-title > span.ms-l { grid-column: 1; }
+.mt-title > span.ms-r { grid-column: 3; }
+.mt-title > span.sm { grid-row: 1; grid-column: 4; }
+.mt-wrap { width: fit-content; max-width: 100%; }
+.mt-when { text-align: right; margin-top: 8px; font-size: 13px; color: var(--muted);
+  font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; }
+.mt-when a { color: var(--muted); text-decoration: underline; text-decoration-color: #D8D2C4; text-underline-offset: 2px; }
+.mt-when a:hover { color: var(--accent); }
+@media (max-width: 760px) {
+  .mt-title .ms { font-size: 12px; }
+  .mt-title > span.sm { grid-row: 3; grid-column: 1 / -1; }
+  .mt-wrap { width: auto; }
+  .mt-when { font-size: 12px; }
+}

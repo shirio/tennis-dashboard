@@ -695,6 +695,8 @@ class SeasonBuilder:
                     row["n"] = disp
                 if cap:
                     row["cap"] = cap
+                    if ct in self.origins:  # the club most of its players came from, shown under the state (Shirin, 2026-12-02)
+                        row["club"] = short_team(self.origins[ct], self.state)
                 tlist.append(row)
                 nmap[nm] = j
             dates = [self.matches[x]["date"] for x in mids]
