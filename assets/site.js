@@ -119,7 +119,7 @@
 
   // ---------- menus (filter pills)
   document.addEventListener('click', function (e) {
-    var p = e.target.closest && e.target.closest('.pill[data-menu], .gpill[data-menu]');
+    var p = e.target.closest && e.target.closest('.pill[data-menu], .gpill[data-menu], .tm-bm[data-menu]');
     document.querySelectorAll('.menu').forEach(function (m) { if (!p || m !== p.querySelector('.menu')) m.hidden = true; });
     if (p && !e.target.closest('.menu')) { var m = p.querySelector('.menu'); if (m) { m.hidden = !m.hidden; if (!m.hidden) fitMenu(m); } }
   });
@@ -984,6 +984,27 @@
       if (x) x.addEventListener('click', function (e) { e.stopPropagation(); inp.value = ''; close(); });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); inp.blur(); } });
       document.addEventListener('click', function (e) { if (hdr.classList.contains('sopen') && !box.contains(e.target)) close(); });
+    })();
+    (function () {  // phones: the ball opens a menu with Leagues / Players / FAQ; the wordmark still goes Home (Shirin, 2026-12-02)
+      var logo = document.querySelector('.tm-hdr .tm-logo'), nav = document.querySelector('.tm-hdr .tm-nav');
+      var ball = logo && logo.querySelector('svg');
+      if (!ball || !nav) return;
+      var bm = document.createElement('span');
+      bm.className = 'tm-bm'; bm.setAttribute('data-menu', '1'); bm.setAttribute('role', 'button'); bm.setAttribute('tabindex', '0');
+      bm.setAttribute('aria-label', 'Menu'); bm.setAttribute('aria-haspopup', 'true');
+      bm.appendChild(ball);
+      bm.insertAdjacentHTML('beforeend', '<svg class="tm-car" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#1F2E22" stroke-width="1.5" fill="none"/></svg>'
+        + '<span class="menu" hidden>' + Array.prototype.map.call(nav.querySelectorAll('a'), function (a) {
+          return '<a' + (a.classList.contains('on') ? ' class="on"' : '') + ' href="' + a.getAttribute('href') + '"><span>' + a.textContent + '</span></a>';
+        }).join('') + '</span>');
+      logo.parentNode.insertBefore(bm, logo);
+      var home = logo.getAttribute('href');
+      // wider screens keep the nav row, so the ball stays a Home link there
+      bm.addEventListener('click', function (e) {
+        if (!window.matchMedia('(max-width: 760px)').matches && !e.target.closest('.menu')) { location.href = home; }
+      });
+      bm.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bm.click(); } });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var m = bm.querySelector('.menu'); if (!m.hidden) { m.hidden = true; bm.focus(); } } });
     })();
     fitPins();
     var page = document.body.getAttribute('data-page');

@@ -38,6 +38,12 @@ button { font: inherit; color: inherit; }
 .tm-logo { display: flex; align-items: center; gap: 10px; color: #1F2E22; font-size: 17px; font-weight: 600; }
 .tm-logo:hover { color: #1F2E22; }
 .tm-nav { display: flex; gap: 18px; font-size: 14px; flex: 1 1 auto; flex-wrap: wrap; }
+/* the ball is its own control (site.js moves it out of the Home link): a Home link on wide screens, the menu on phones */
+.tm-bm { position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; margin-right: -10px; }
+.tm-bm > svg:first-child { display: block; }
+.tm-bm .tm-car { display: none; }
+.tm-bm .menu { font-weight: 400; }
+.tm-bm .menu .on, .tm-bm .menu .on:hover { color: var(--accent); }
 .tm-nav a { color: #3F5244; }
 .tm-nav a:hover, .tm-nav a.on { color: var(--accent); }
 /* the top bar search uses the in-page search box (white fill, edge), a size up for hint and icon (Shirin, 2026-12-02) */
@@ -274,7 +280,11 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 
 @media (max-width: 760px) {
   .tm-hdr { padding: 12px 16px 20px; gap: 12px; }
+  /* phones: Leagues / Players / FAQ fold into the ball's menu (Shirin, 2026-12-02); the row shows until site.js has built the menu */
+  .tm-hdr:has(.tm-bm) .tm-nav { display: none; }
   .tm-nav { order: 3; flex-basis: 100%; gap: 14px; }
+  .tm-bm { order: 0; margin-right: -4px; padding: 4px 2px 4px 0; }
+  .tm-bm .tm-car { display: block; }
   .tm-hdr { position: sticky; }
   .tm-search { display: none; }
   .tm-hdr.sopen .tm-search { display: flex; position: absolute; top: 9px; left: 16px; right: 16px; z-index: 60; min-width: 0; height: 36px; }
