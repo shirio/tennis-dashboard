@@ -214,7 +214,8 @@
     var h = E + '<span class="gh"><span>Matches</span></span><span class="gh"><span>Lines</span></span><span class="gh"><span>Sets</span></span>' + E + stHeads(rows.map(function (r) { return r.st; }));
     rows.forEach(function (r, i) {
       if (opts.sepAfter != null && i === opts.sepAfter) h += '<span class="sep"></span>';
-      h += '<span class="pl">' + r.place + (opts.dot ? '.' : '') + '</span><span class="' + (r.me ? 'me ' : '') + (opts.wrap ? 'wrapn' : 'nw') + '">' + r.label + '</span>' + (hasTag ? (r.tag || '<span></span>') : '') + stCells(r.st);
+      var cells = '<span class="pl">' + r.place + (opts.dot ? '.' : '') + '</span><span class="' + (r.me ? 'me ' : '') + (opts.wrap ? 'wrapn' : 'nw') + '">' + r.label + '</span>' + (hasTag ? (r.tag || '<span></span>') : '') + stCells(r.st);
+      h += opts.rows ? '<div class="hr' + (r.href ? '" data-href="' + esc(r.href) : ' nolink') + '">' + cells + '</div>' : cells;
     });
     return (opts.wrap ? '<div>' : '<div class="scroll-x">') + '<div class="sg" style="grid-template-columns:' + cols + '">' + h + '</div></div>';
   }
@@ -227,11 +228,13 @@
     if (row.t && D.teams[row.t]) return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a> <span class="cap">· ' + esc(D.teams[row.t].n) + '</span>';
     return nm;
   }
-  function champSide(D, C, k, local) {
+  function champSide(D, C, k, local, link) {
     var row = C.teams[k];
     if (!row) return '';
-    if (row.t && D.teams[row.t] && (local || !row.n)) return esc(D.teams[row.t].n);
-    return esc(row.n || '') + (row.cap ? '<span class="cap">\u2009·\u2009' + esc(row.cap) + '</span>' : '');
+    var nm = (row.t && D.teams[row.t] && (local || !row.n)) ? esc(D.teams[row.t].n)
+      : esc(row.n || '') + (row.cap ? '<span class="cap">\u2009·\u2009' + esc(row.cap) + '</span>' : '');
+    // team names link to their team page wherever we have one (Shirin, 2026-12-02)
+    return link && row.t && D.teams[row.t] ? '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' : nm;
   }
 
   // ---------- schedule (league flights + playoff pages)
@@ -454,17 +457,17 @@
       return h;
     }
     var roKey = 'q', roDesc = true, rh = roHtml(roKey, roDesc);
-    var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true }), st: r.slice(1), me: r[0] === tid }; }) : [];
+    var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true }), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
     var played = tm.mids.filter(function (x) { return D.matches[x].r; });
     var mlist = played.map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h, r = m.r;
       var mine = home ? r[0] : r[1], theirs = home ? r[1] : r[0], won = r[2] === (home ? 'h' : 'a');
-      return '<span class="mut">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tb">' + (m.tb ? 'games ' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '') + '</span>';
+      return '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tb">' + (m.tb ? 'games ' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '') + '</span></div>';
     }).join('');
     var todo = tm.mids.filter(function (x) { return !D.matches[x].r; }).map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h;
       var orow = f.st.findIndex(function (r) { return r[0] === opp; });
-      return '<span class="mut">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + (orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '') + '</span><span></span>';
+      return '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + (orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '') + '</span><span></span></div>';
     }).join('');
     // postseason groups
     var post = '';
@@ -477,7 +480,7 @@
       C.mids.forEach(function (x) {
         var m = D.matches[x]; if (!m || (m.hk !== k && m.ak !== k) || !m.r) return;
         var home = m.hk === k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a');
-        rows += '<span class="mut">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, s === 'Districts') + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a><span class="mut xs">' + esc(m.rd || '') + '</span>';
+        rows += '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, s === 'Districts', true) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a><span class="mut xs">' + esc(m.rd || '') + '</span></div>';
       });
       post += '<div class="grp"><a href="' + esc(playoffUrl(D.year, D.season, cid)) + '">' + s + '</a> <span class="n">' + wl(r[0], r[1]) + ' · ' + ord(k + 1) + '</span></div><div class="tm-list">' + rows + '</div>';
     });
@@ -487,7 +490,7 @@
       '<div class="sub">' + sub + '</div></div><div class="tcards">' + cards + '</div></div></section>' +
       '<section class="sec row last"><div class="card col" style="flex:0 1 auto"><span class="ct">Roster</span><div class="scroll-x"><div class="ro">' + rh + '</div></div></div>' +
       '<div class="col" style="flex:0 1 auto;gap:20px">' +
-      (f ? '<div class="card col"><span class="ct">Standings <span class="n">' + esc(f.name || '') + '</span></span>' + standings(srows) + '</div>' : '') +
+      (f ? '<div class="card col"><span class="ct">Standings <span class="n">' + esc(f.name || '') + '</span></span>' + standings(srows, { rows: true }) + '</div>' : '') +
       '<div class="card col"><span class="ct">Matches</span><div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' +
       (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></div></section>';
     var ro = main().querySelector('.ro');
@@ -499,19 +502,25 @@
       if (k === roKey) roDesc = !roDesc; else { roKey = k; roDesc = k !== 'n'; }
       ro.innerHTML = roHtml(roKey, roDesc);
     }
-    ro.addEventListener('click', function (e) {
-      if (e.target.closest('.h[data-k]')) return resort(e);
-      var r = e.target.closest('.hr[data-href]');
-      if (!r || e.target.closest('a, button')) return;
-      if (window.getSelection && String(window.getSelection())) return;
-      var h = r.getAttribute('data-href');
-      if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
-    });
-    ro.addEventListener('auxclick', function (e) {
-      var r = e.target.closest('.hr[data-href]');
-      if (e.button === 1 && r && !e.target.closest('a')) window.open(r.getAttribute('data-href'), '_blank');
-    });
+    ro.addEventListener('click', function (e) { if (e.target.closest('.h[data-k]')) resort(e); });
     ro.addEventListener('keydown', resort);
+    // every row opens its own page: roster → player, standings → team, matches → scorecard (Shirin, 2026-12-02)
+    var mn = main();
+    if (!mn._rows) {
+      mn._rows = 1;
+      mn.addEventListener('click', function (e) {
+        if (document.body.dataset.page !== 'team') return;
+        var r = e.target.closest('.hr[data-href]');
+        if (!r || e.target.closest('a, button, [data-k]')) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        var h = r.getAttribute('data-href');
+        if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
+      });
+      mn.addEventListener('auxclick', function (e) {
+        var r = e.target.closest('.hr[data-href]');
+        if (document.body.dataset.page === 'team' && e.button === 1 && r && !e.target.closest('a')) window.open(r.getAttribute('data-href'), '_blank');
+      });
+    }
   }
   // a rating's text color: its level chip color, 18% deeper (same as partner ratings on player pages)
   function ratingInk(usta, div) {
@@ -547,8 +556,8 @@
     }
     var hn = C ? champSide(D, C, m.hk, C.stage === 'Districts') : esc(sideName(D, m, 'h'));
     var an = C ? champSide(D, C, m.ak, C.stage === 'Districts') : esc(sideName(D, m, 'a'));
-    var hl = m.h ? '<a href="' + esc(teamUrl(D.year, D.season, m.h)) + '">' + hn + '</a>' : hn;
-    var al = m.a ? '<a href="' + esc(teamUrl(D.year, D.season, m.a)) + '">' + an + '</a>' : an;
+    var hl = C ? champSide(D, C, m.hk, C.stage === 'Districts', true) : m.h ? '<a href="' + esc(teamUrl(D.year, D.season, m.h)) + '">' + hn + '</a>' : hn;
+    var al = C ? champSide(D, C, m.ak, C.stage === 'Districts', true) : m.a ? '<a href="' + esc(teamUrl(D.year, D.season, m.a)) + '">' + an + '</a>' : an;
     var r = m.r || [0, 0, null], homeLeft = r[2] !== 'a';
     var Ls = homeLeft ? 'h' : 'a', Rs = homeLeft ? 'a' : 'h';
     var crumbs = '<span class="crumb">›</span>' + (C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '')) +
@@ -1134,10 +1143,11 @@
         if (parseFloat(cs.fontSize) >= 16) n.nodeValue = n.nodeValue.split(SEP).join(' \u00b7 ');
         return;
       }
+      // small, italic and muted, the captain needs no dot: "Idaho Kunz" (Shirin, 2026-12-02)
       var t = n.nodeValue, k = t.indexOf(SEP), rest = t.slice(k + SEP.length), m = rest.match(/^[^,()·–]+/);
       if (!m || !m[0].trim()) return;
       var cap = m[0].replace(/\s+$/, ''), frag = document.createDocumentFragment(), i = document.createElement('i');
-      frag.appendChild(document.createTextNode(t.slice(0, k + SEP.length)));
+      frag.appendChild(document.createTextNode(t.slice(0, k) + ' '));
       i.className = 'capn'; i.textContent = cap; frag.appendChild(i);
       var tail = rest.slice(cap.length);
       if (tail) frag.appendChild(document.createTextNode(tail));

@@ -575,3 +575,8 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 .ro .hr { align-items: center; padding-top: 3px; padding-bottom: 3px; }
 .ro { row-gap: 3px; }
 .hsum a.hsl:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* team page rows: one hover strip per row (Roster, Standings, Matches, postseason); the strips carry the row spacing */
+.tm-list:has(> .hr), .sg:has(> .hr) { row-gap: 2px; }
+.tm-list > .hr, .sg > .hr { align-items: center; padding-top: 3px; padding-bottom: 3px; }
+/* captain after a state: small, italic, muted, no dot ("Idaho Kunz"); titles and bold names keep an upright "NV · Edge" */
+i.capn { font-size: 0.9em; color: var(--label); font-weight: 400; }

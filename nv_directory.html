@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=09569f126c">
+<link rel="stylesheet" href="assets/site.css?v=e8bec4fd5b">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -156,14 +156,14 @@ table.h-e .c-e { display: none; }
 <div class="controls pinrow">
   <span class="dpill"><select aria-label="State" class="on"><option>Nevada</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
-  <span class="dpill"><select id="fr" aria-label="Rating" data-tip="Filters on the current rating: 2027 when published, otherwise 2026"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
+  <span class="dpill"><select id="fr" aria-label="Rating"><option value="">Rating</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Search players" aria-label="Search players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
   <div class="colmenu" id="colmenu" hidden><label><input type="checkbox" data-c="s"><span>Sex</span></label><label><input type="checkbox" data-c="y0"><span>2022</span></label><label><input type="checkbox" data-c="d1"><span>Δ 2022–23</span></label><label><input type="checkbox" data-c="y1"><span>2023</span></label><label><input type="checkbox" data-c="d2"><span>Δ 2023–24</span></label><label><input type="checkbox" data-c="y2"><span>2024</span></label><label><input type="checkbox" data-c="d3"><span>Δ 2024–25</span></label><label><input type="checkbox" data-c="y3"><span>2025</span></label><label><input type="checkbox" data-c="d4"><span>Δ 2025–26</span></label><label><input type="checkbox" data-c="y4"><span>2026</span></label><label><input type="checkbox" data-c="d5"><span>Δ 2026–27</span></label><label><input type="checkbox" data-c="y5"><span>2027</span></label><label><input type="checkbox" data-c="q"><span>sh<span class="iq">I</span>Q</span></label><label><input type="checkbox" data-c="ws"><span>WTN Singles</span></label><label><input type="checkbox" data-c="wd"><span>WTN Doubles</span></label><label><input type="checkbox" data-c="b"><span>Bump arrows</span></label><label><input type="checkbox" data-c="e"><span>EoY Bump</span></label><div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl" class="pinhead">
-<thead><tr><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y0" class="c-y0 num yr">’22</th><th data-k="d1" class="c-d1 delta" data-tip="Change from 2022 to 2023" aria-label="Change from 2022 to 2023"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y1" class="c-y1 num yr">’23</th><th data-k="d2" class="c-d2 delta" data-tip="Change from 2023 to 2024" aria-label="Change from 2023 to 2024"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y2" class="c-y2 num yr">’24</th><th data-k="d3" class="c-d3 delta" data-tip="Change from 2024 to 2025" aria-label="Change from 2024 to 2025"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y3" class="c-y3 num yr">’25</th><th data-k="d4" class="c-d4 delta" data-tip="Change from 2025 to 2026" aria-label="Change from 2025 to 2026"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y4" class="c-y4 num yr">2026</th><th data-k="d5" class="c-d5 delta" data-tip="Change from 2026 to 2027" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y5" class="c-y5 num yr">2027</th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr" data-tip="USTA World Tennis Number (singles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tt" tabindex="0" role="button" aria-label="What is WTN?"><span class="tq">WTN</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Singles</th><th data-k="wd" class="c-wd num ctr" data-tip="USTA World Tennis Number (doubles) converted to the NTRP scale"><span class="grp" onclick="event.stopPropagation()"><span class="tt" tabindex="0" role="button" aria-label="What is WTN?"><span class="tq">WTN</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span>Doubles</th><th data-k="b" class="c-b bump" data-tip="Predicted USTA change" aria-label="Predicted USTA change"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/><circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg></th><th data-k="e" class="c-e num" data-tip="Year-end estimate from the Bump engine">EoY<br>Bump</th></tr></thead><tbody id="tb"></tbody></table></div>
+<thead><tr><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y0" class="c-y0 num yr">’22</th><th data-k="d1" class="c-d1 delta" aria-label="Change from 2022 to 2023"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y1" class="c-y1 num yr">’23</th><th data-k="d2" class="c-d2 delta" aria-label="Change from 2023 to 2024"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y2" class="c-y2 num yr">’24</th><th data-k="d3" class="c-d3 delta" aria-label="Change from 2024 to 2025"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y3" class="c-y3 num yr">’25</th><th data-k="d4" class="c-d4 delta" aria-label="Change from 2025 to 2026"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y4" class="c-y4 num yr">2026</th><th data-k="d5" class="c-d5 delta" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th data-k="y5" class="c-y5 num yr">2027</th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr"><span class="grp" onclick="event.stopPropagation()"><span class="tt" tabindex="0" role="button" aria-label="What is WTN?"><span class="tq">WTN</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span><span class="tt" tabindex="0" role="button"><span class="tq">Singles</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></th><th data-k="wd" class="c-wd num ctr"><span class="grp" onclick="event.stopPropagation()"><span class="tt" tabindex="0" role="button" aria-label="What is WTN?"><span class="tq">WTN</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></span><span class="tt" tabindex="0" role="button"><span class="tq">Doubles</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></th><th data-k="b" class="c-b bump" aria-label="Predicted USTA change"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/><circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg></th><th data-k="e" class="c-e num">EoY<br>Bump</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -195,7 +195,7 @@ function ntrp(l, t, cls, ap) {
   if (l == null) return '';
   var tip = TYPES[t] || t;
   if (ap) tip += '. ' + ap[2];
-  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt" data-tip="' + esc(tip) + '">' + t
+  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt">' + t
     + (ap ? '<span class="ap' + (ap[1] ? ' apc' : '') + '">' + ap[0] + '</span>' : '') + '</span>'
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
@@ -204,8 +204,7 @@ function ntrp(l, t, cls, ap) {
 function wtnCell(r, o, k, f) {
   var w = r[7];
   if (!w || w[o] == null) return '<td class="c-' + k + ' num ctr"></td>';
-  return '<td class="c-' + k + ' num ctr" data-tip="WTN ' + f + ' ' + w[o + 1].toFixed(2) + ' (confidence ' + w[o + 2]
-    + '%) = NTRP ' + w[o].toFixed(2) + '">' + w[o].toFixed(2) + '</td>';
+  return '<td class="c-' + k + ' num ctr">' + w[o].toFixed(2) + '</td>';
 }
 function ECH(c) {
   var up = c === 'bu' || c === 'blu', dn = c === 'bd' || c === 'bld';
@@ -357,10 +356,10 @@ function render() {
     h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
     h += wtnCell(r, 0, 'ws', 'singles') + wtnCell(r, 3, 'wd', 'doubles');
     var b = r[6];
-    h += '<td class="c-b bump"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
+    h += '<td class="c-b bump">'
       + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
     var e = r[8];
-    h += '<td class="c-e num"' + (b ? ' data-tip="' + esc(b[3]) + '"' : '') + '>'
+    h += '<td class="c-e num">'
       + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td></tr>';
     out.push(h);
   });
@@ -463,8 +462,8 @@ window.addEventListener('resize', centerCarets);
   if (!on || typeof on !== 'object') on = Object.assign({}, DEF);
   COLS.forEach(function(k) { if (!(k in on)) on[k] = DEF[k]; });  // columns added since the choice was saved
   // a Home link that sorts by a column shows that column (?sort=b, q, or d<year>)
-  (function() { var us = new URLSearchParams(location.search).get('sort') || '', m = /^d(\d{4})$/.exec(us);
-    if (m) { var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) { return (t.title || '').slice(-4) === m[1]; });
+  (function() { var us = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1)).get('sort') || '', m = /^d(\d{4})$/.exec(us);
+    if (m) { var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) { return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; });
       us = th ? th.getAttribute('data-k') : ''; }
     if (us && COLS.indexOf(us) >= 0) on[us] = 1; })();
   window.applyCols = function() {
@@ -608,13 +607,15 @@ function saveView() {
 (function() {
   var v = null;
   try { v = JSON.parse(sessionStorage.getItem(VKEY)); } catch (e) {}
-  // Links from Home: ?sort=d2027 (change into 2027), q (shIQ), b (EoY Bump); ?sex=F|M
-  var U = new URLSearchParams(location.search), us = U.get('sort');
+  // Links from Home: sort=d2027 (change into 2027), q (shIQ), b (EoY Bump); dir=asc|desc; sex=F|M.
+  // Read from the hash too (#sort=...), since the staging viewer drops query strings.
+  var U = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1)), us = U.get('sort');
   if (us) {
     var m = /^d(\d{4})$/.exec(us), k = us;
-    if (m) { var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) { return (t.title || '').slice(-4) === m[1]; }); k = th ? th.getAttribute('data-k') : null; }
+    if (m) { var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) { return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }); k = th ? th.getAttribute('data-k') : null; }
     if (k && document.querySelector('th[data-k="' + k + '"]')) {
-      v = { k: k, d: (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 };
+      var dd = U.get('dir');
+      v = { k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 };
       if (history.replaceState) history.replaceState(null, '', location.pathname);
     }
   }
@@ -664,5 +665,5 @@ function saveView() {
 })();
 </script>
 <script>window.TM_STATES=[["NV","Nevada"]];</script>
-<script src="assets/site.js?v=d944aa16e4"></script>
+<script src="assets/site.js?v=080885e92a"></script>
 </body></html>
