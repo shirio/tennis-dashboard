@@ -115,6 +115,7 @@
   }
   function applyCols() {
     COLS.forEach(function (c) { table.classList.toggle('no-' + c[0], off(c[0])); });
+    if (TM.fitPins) setTimeout(TM.fitPins, 0);
     cm.innerHTML = COLS.map(function (c) {
       return '<button type="button" data-col="' + c[0] + '"><span>' + c[1] + '</span><span>' + (off(c[0]) ? '' : '✓') + '</span></button>';
     }).join('');
