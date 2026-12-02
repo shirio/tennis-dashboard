@@ -78,6 +78,7 @@ def load_state_pulls(fmt: str = "doubles") -> dict[str, float]:
             w = c[0].get(f"wtn_{fmt}")
             if usable(w):
                 out[p["id"]] = w["tennisNumber"]
+    return out
 
 
 def by_tl_id() -> dict[str, dict]:
