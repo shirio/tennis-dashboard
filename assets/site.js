@@ -128,6 +128,99 @@
     document.querySelectorAll('.menu').forEach(function (m) { if (!p || m !== p.querySelector('.menu')) m.hidden = true; });
     if (p && !e.target.closest('.menu')) { var m = p.querySelector('.menu'); if (m) { m.hidden = !m.hidden; if (!m.hidden) fitMenu(m); } }
   });
+  // ---------- Section / State map pickers (Shirin, 2026-11-27 board MapPickers; 2026-12-02 build)
+  // The Section pill opens a US map of the USTA sections; a section with data opens its states' map.
+  // Picking a state there is an explicit pick: it saves the state and goes to that state's Home.
+  var SEC_STATES = { 'New England': 'Connecticut, Maine, Massachusetts, New Hampshire, Rhode Island, Vermont', 'Eastern': 'New York, northern New Jersey',
+    'Middle States': 'Pennsylvania, Delaware, southern New Jersey', 'Mid-Atlantic': 'Virginia, Maryland, D.C., West Virginia',
+    'Southern': 'Alabama, Arkansas, Georgia, Kentucky, Louisiana, Mississippi, North Carolina, South Carolina, Tennessee', 'Florida': 'Florida',
+    'Midwest': 'Illinois, Indiana, Michigan, Ohio, Wisconsin', 'Northern': 'Minnesota, North Dakota, South Dakota', 'Missouri Valley': 'Iowa, Kansas, Missouri, Nebraska, Oklahoma',
+    'Texas': 'Texas', 'Southwest': 'Arizona, New Mexico', 'Intermountain': 'Colorado, Idaho, Montana, Nevada, Utah, Wyoming',
+    'Pacific Northwest': 'Washington, Oregon, Alaska', 'Hawaii Pacific': 'Hawaii', 'Northern California': 'Northern California', 'Southern California': 'Southern California' };
+  var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>';
+  function loadMaps(cb) {
+    if (window.TM_MAPS) return cb();
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/maps.js'; sc.onload = cb; document.head.appendChild(sc);
+  }
+  function mapStates() { var o = {}; (window.TM_STATES || [['NV', 'Nevada']]).forEach(function (s) { o[s[0]] = s[1]; }); return o; }
+  function secSvg() {
+    var M = TM_MAPS, c = M.ca, sh = '', lb = '';
+    var defs = '<defs>' + MAP_GRAD + '<clipPath id="mpnc"><polygon points="0,0 400,0 400,' + c[2][1] + ' ' + c[2][0] + ',' + c[2][1] + ' ' + c[1][0] + ',' + c[1][1] + ' ' + c[0][0] + ',' + c[0][1] + ' 0,' + c[0][1] + '"/></clipPath>' +
+      '<clipPath id="mpsc"><polygon points="0,' + c[0][1] + ' ' + c[0][0] + ',' + c[0][1] + ' ' + c[1][0] + ',' + c[1][1] + ' ' + c[2][0] + ',' + c[2][1] + ' 400,' + c[2][1] + ' 400,520 0,520"/></clipPath></defs>';
+    Object.keys(M.sec).forEach(function (s) {
+      var on = s === MAP_SEC, clip = s === 'Northern California' ? ' clip-path="url(#mpnc)"' : s === 'Southern California' ? ' clip-path="url(#mpsc)"' : '';
+      sh += '<path class="mp-a' + (on ? ' on' : ' nd') + '" data-sec="' + esc(s) + '" d="' + M.sec[s].d + '"' + clip + '/>';
+    });
+    Object.keys(M.sec).forEach(function (s) {
+      var x = M.sec[s].c[0], y = M.sec[s].c[1], on = s === MAP_SEC;
+      if (M.east[s]) {
+        var e = M.east[s];
+        lb += '<path d="M' + (x + 8) + ' ' + y + 'L' + (e[0] - 6) + ' ' + (e[1] - 4) + '" stroke="#AEB8A8" stroke-width="1" fill="none"/><text class="mp-t mp-e" data-sec="' + esc(s) + '" x="' + e[0] + '" y="' + e[1] + '">' + esc(s) + '</text>';
+        return;
+      }
+      var w = s.split(' '), lines = s.length < 12 ? [s] : [w.slice(0, -1).join(' '), w[w.length - 1]];
+      lb += '<text class="mp-t' + (on ? ' on' : '') + '" data-sec="' + esc(s) + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + lines.map(function (ln, i) { return '<tspan x="' + x + '" dy="' + (i ? 13 : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
+    });
+    lb += '<g class="mp-a nd" data-sec="Caribbean"><rect x="690" y="410" width="88" height="26" rx="8"/><text class="mp-t" x="734" y="427" text-anchor="middle">Caribbean</text></g>';
+    return '<svg class="mp-svg" viewBox="0 0 900 470" role="img" aria-label="USTA sections">' + defs + sh + lb + '</svg>';
+  }
+  function stSvg() {
+    var M = TM_MAPS, have = mapStates(), cur = ST.toUpperCase(), sh = '', lb = '';
+    Object.keys(M.im).forEach(function (a) {
+      var cls = a === cur ? ' on' : have[a] ? '' : ' nd';
+      sh += '<path class="mp-a' + cls + '" data-st="' + a + '" d="' + M.im[a].d + '"/>';
+      var x = M.im[a].c[0], y = M.im[a].c[1];
+      lb += '<text class="mp-s' + cls + '" data-st="' + a + '" x="' + x + '" y="' + (y + 5) + '" text-anchor="middle">' + a + '</text>';
+      if (!have[a]) lb += '<text class="mp-nd" x="' + x + '" y="' + (y + 21) + '" text-anchor="middle">no data yet</text>';
+    });
+    return '<svg class="mp-svg mp-st" viewBox="0 0 540 500" role="img" aria-label="' + MAP_SEC + ' states"><defs>' + MAP_GRAD + '</defs>' + sh + lb + '</svg>';
+  }
+  function openMap(pill, which) {
+    var old = document.querySelector('.mp-pop'); if (old) { var same = old._pill === pill && old._which === which; old.remove(); if (same) return; }
+    loadMaps(function () {
+      var pop = document.createElement('div'); pop.className = 'mp-pop'; pop._pill = pill; pop._which = which;
+      function show(w) {
+        pop._which = w;
+        pop.innerHTML = '<div class="mp-hd">' + (w === 'sec' ? 'USTA sections' : '<button type="button" class="mp-back" aria-label="All sections">‹</button>' + MAP_SEC) +
+          '<span class="mp-hov"></span></div>' + (w === 'sec' ? secSvg() : stSvg());
+      }
+      show(which);
+      document.body.appendChild(pop);
+      var r = pill.getBoundingClientRect(), W = document.documentElement.clientWidth;
+      pop.style.top = (r.bottom + 8 + window.scrollY) + 'px';
+      // under the pill, right-aligned to it, but never past either edge of the window
+      var left = Math.min(r.right - pop.offsetWidth, W - 8 - pop.offsetWidth);
+      pop.style.left = Math.max(8, left) + 'px';
+      pop.addEventListener('mouseover', function (e) {
+        var t = e.target.closest('[data-sec], [data-st]'), h = pop.querySelector('.mp-hov');
+        pop.querySelectorAll('.hov').forEach(function (x) { x.classList.remove('hov'); });
+        if (!t) { h.textContent = ''; return; }
+        var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
+        pop.querySelectorAll(k ? '[data-sec="' + k + '"]' : '[data-st="' + st + '"]').forEach(function (x) { x.classList.add('hov'); });
+        if (k) h.textContent = k + (k === MAP_SEC ? '' : ' · no data yet') + (SEC_STATES[k] && SEC_STATES[k] !== k ? ' · ' + SEC_STATES[k] : '');
+        else h.textContent = (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
+      });
+      pop.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (e.target.closest('.mp-back')) { show('sec'); return; }
+        var t = e.target.closest('[data-sec], [data-st]'); if (!t) return;
+        var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
+        if (k === MAP_SEC) { show('st'); return; }
+        if (st && mapStates()[st]) {
+          try { localStorage.setItem('tmState', st.toLowerCase()); } catch (err) {}
+          location.href = ROOT + 'index.html?st=' + st.toLowerCase();
+        }
+      });
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest && e.target.closest('.tm-gold .gpill');
+    if (!g) { var pp = document.querySelector('.mp-pop'); if (pp && !pp.contains(e.target)) pp.remove(); return; }
+    e.preventDefault(); e.stopPropagation();
+    document.querySelectorAll('.menu').forEach(function (m) { m.hidden = true; });
+    openMap(g, g.hasAttribute('data-statename') ? 'st' : 'sec');
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var pp = document.querySelector('.mp-pop'); if (pp) pp.remove(); } });
   // keep an open menu inside the window: flip it to right-align when it would run off the edge
   function fitMenu(m) {
     m.style.left = ''; m.style.right = '';
