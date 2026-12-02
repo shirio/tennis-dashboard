@@ -186,8 +186,10 @@ def _level(text: str) -> str | None:
 
 def _league_tag(league: str) -> str | None:
     u = (league or "").upper()
-    if "FLEX" in u or "HOLDING" in u:
+    if "HOLDING" in u:
         return None
+    if "FLEX" in u:
+        return "Flex"   # USTA Flex leagues get pages and their own league row (Shirin, 2026-12-02)
     k = _league_kind(u)
     if k in ("", "Fall", "Spring", "Summer", "Mixed", "Winter"):
         return "18+"   # the season's main league (Shirin: NTA Adult Fall = 18+)
