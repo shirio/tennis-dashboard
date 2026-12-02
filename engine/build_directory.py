@@ -329,7 +329,10 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     band = [k for k, _ in cols if sec.get(k) in ("h", "w", "b")]
     band_css = (", ".join(f"#tbl td.c-{k}" for k in band) + " { background: var(--band); }\n"
                 + ", ".join(f"#tbl thead tr.ch th.c-{k}" for k in band)
-                + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }")
+                + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }\n"
+                # if the titles are pinned (stuck), the bands carry on over the pinned surface
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band) + ", #tbl.stuck thead tr.gh th.lb"
+                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }")
     heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
@@ -428,7 +431,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 #tbl thead tr.gh th.lb {{ z-index: 4; background: linear-gradient(var(--band), var(--band)), #FFFFFF; border-radius: 10px 10px 0 0; }}
 #tbl.stuck thead tr.gh th {{ box-shadow: none; }}
 #tbl thead tr.gh th .gl {{ position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); white-space: nowrap; }}
-#tbl thead tr.ch th {{ top: var(--gh, 0px); }}
+#tbl thead tr.ch th {{ top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }}
+#tbl.pin-js thead tr th {{ top: auto; }}
 .colmenu .mh {{ font-size: 12px; color: #9A9F95; padding: 6px 8px 2px; }}
 #tbl.stuck thead th {{ box-shadow: 0 1px 0 #E4DFD2; }}
 #tbl td.c-n a {{ color: var(--ink); }}
