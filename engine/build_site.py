@@ -790,7 +790,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 ix = {p: i for i, p in enumerate(plist)}
                 rf = lambda x: ix.get(x, x if str(x).startswith("~") else "~" + str(x))  # noqa: E731
                 ma = {k: dict(v, lines=[dict(ln, h=[rf(x) for x in ln["h"]], a=[rf(x) for x in ln["a"]],
-                                             **({"q": {ix[p]: q for p, q in ln["q"].items() if p in ix}} if ln.get("q") else {}))
+                                             **({"q": {ix[p]: q for p, q in ln["q"].items() if p in ix}} if ln.get("q") else {}),
+                                             **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
                                         for ln in v["lines"]]) for k, v in ma.items()}
                 tm = {k: dict(v, ro=[[ix[p] if p in ix else p, n] for p, n in v["ro"]]) for k, v in tm.items()}
                 data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
