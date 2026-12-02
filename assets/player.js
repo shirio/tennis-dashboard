@@ -149,6 +149,15 @@
     if (!t || !t.offsetParent) return;
     var vis = rows.filter(function (r) { return !r.hidden; }).slice(0, 150);
     function cells(cls) { return vis.map(function (r) { return r.querySelector('td.' + cls); }).filter(Boolean); }
+    // phones: League is only as wide as its widest word (Wkday, Districts...), not an even share (Shirin, 2026-12-02)
+    var lgh = t.querySelector('th.c-lg');
+    if (lgh) {
+      lgh.style.width = '';
+      if (window.matchMedia('(max-width: 760px)').matches && lgh.offsetParent) {
+        var li = inkX(cells('c-lg'));
+        if (li) lgh.style.width = Math.ceil(li[1] - li[0] + 5) + 'px';
+      }
+    }
     [['c-date'], ['c-lv'], ['c-lg'], ['c-line'], ['c-sc']].forEach(function (g) {
       var th = t.querySelector('th.' + g[0] + ' .hl');
       if (g[0] === 'c-sq' && t.classList.contains('no-c-sq')) th = t.querySelector('th.c-dl .hl2');
