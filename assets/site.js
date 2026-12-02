@@ -959,13 +959,50 @@
   }
   // fallback for tables that scroll sideways: CSS sticky can't follow the page from inside
   // a scroll box, so the titles slide down as the page scrolls
+  // Safari doesn't paint a moved table cell's background, so rows showed through the titles. Instead of
+  // moving the cells, a copy of the title row is laid over the page while the table is under the bar
+  // (Shirin, 2026-12-02). It follows the box's sideways scroll and hands clicks to the real titles.
+  function pinClone(t) {
+    var w = t.parentNode, card = w.closest('.card') || w, th = t.tHead;
+    var c = t._clone;
+    if (!c) {
+      c = t._clone = document.createElement('div'); c.className = 'pin-clone'; c.hidden = true;
+      c.innerHTML = '<div class="pin-in"></div>';
+      document.body.appendChild(c);
+      c.addEventListener('click', function (e) {
+        var cell = e.target.closest('th'); if (!cell) return;
+        var ri = cell.parentNode.rowIndex, ci = cell.cellIndex, real = th.rows[ri] && th.rows[ri].cells[ci];
+        if (real) { (real.querySelector('button, a') || real).click(); setTimeout(function () { t._cloneKey = ''; pinJS(); }, 0); }
+      });
+      w.addEventListener('scroll', function () { pinJS(); }, { passive: true });
+    }
+    var key = t.className.replace(/\bstuck\b/g, '') + '|' + t.offsetWidth + '|' + th.innerHTML.length;
+    if (t._cloneKey !== key) {  // columns, width or titles changed: copy again
+      t._cloneKey = key;
+      var tb = document.createElement('table');
+      tb.className = t.className.replace(/\b(pin-js|stuck)\b/g, '') + ' pin-copy';
+      tb.style.width = t.offsetWidth + 'px'; tb.style.tableLayout = 'fixed';
+      tb.appendChild(th.cloneNode(true));
+      var src = th.querySelectorAll('th'), dst = tb.querySelectorAll('th');
+      for (var i = 0; i < src.length; i++) { dst[i].style.width = src[i].getBoundingClientRect().width + 'px'; dst[i].style.transform = ''; }
+      var inr = c.firstChild; inr.innerHTML = ''; inr.appendChild(tb);
+    }
+    return c;
+  }
   function pinJS() {
     document.querySelectorAll('table.pinhead.pin-js').forEach(function (t) {
       var th = t.tHead; if (!th) return;
       var r = t.getBoundingClientRect(), h = th.offsetHeight;
-      var off = Math.max(0, Math.min(t._pinTop - r.top, r.height - h * 2));
-      t.classList.toggle('stuck', off > 0);
-      th.querySelectorAll('th').forEach(function (c) { c.style.transform = off ? 'translateY(' + off + 'px)' : ''; });
+      var on = t._pinTop - r.top > 0 && r.height - h * 2 > t._pinTop - r.top;
+      t.classList.toggle('stuck', on);
+      th.querySelectorAll('th').forEach(function (c) { c.style.transform = ''; });
+      if (!on) { if (t._clone) t._clone.hidden = true; return; }
+      var c = pinClone(t), w = t.parentNode, card = w.closest('.card') || w;
+      var cr = card.getBoundingClientRect(), wr = w.getBoundingClientRect();
+      c.hidden = false;
+      c.style.top = t._pinTop + 'px'; c.style.left = cr.left + 'px'; c.style.width = cr.width + 'px';
+      c.firstChild.style.marginLeft = (wr.left - cr.left) + 'px'; c.firstChild.style.width = wr.width + 'px';
+      c.firstChild.firstChild.style.transform = 'translateX(' + (-w.scrollLeft) + 'px)';
     });
   }
   window.addEventListener('scroll', pinJS, { passive: true });

@@ -640,3 +640,22 @@ table.pm td.c-sc .set { white-space: nowrap; }
 .mt-trail { font-size: 13px; color: var(--muted); margin: 0 0 6px 2px; }
 .mt-trail a { color: var(--muted); text-decoration: underline; text-decoration-color: #D8D2C4; text-underline-offset: 2px; }
 .mt-trail a:hover { color: var(--accent); }
+
+/* copy of a sideways-scrolling table's titles, laid over the page while the table is under the bar */
+.pin-clone { position: fixed; z-index: 40; background: #FEFCF7; overflow: visible; }
+.pin-clone[hidden] { display: none; }
+.pin-clone .pin-in { overflow: hidden; }
+.pin-clone table { margin: 0; }
+.pin-clone th { position: static !important; transform: none !important; background: none !important; }
+.pin-clone th::before, .pin-clone th::after { display: none !important; }
+.pin-clone::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; pointer-events: none;
+  background: linear-gradient(#FEFCF7, rgba(254, 252, 247, 0)); }
+
+/* titles keep their solid card-colored background and soft fade at all times, not only once stuck, so rows
+   never show through while the header slides into place (Shirin, 2026-12-02) */
+table.pinhead th { background: var(--pinbg) !important; }
+table.pinhead th.pin-f::before, table.pinhead th.pin-l::before { content: ""; position: absolute; top: 0; bottom: 0; z-index: -1; background: var(--pinbg); pointer-events: none; }
+table.pinhead th.pin-f::before { left: calc(-1 * var(--cardpad, 12px)); right: 0; }
+table.pinhead th.pin-l::before { right: calc(-1 * var(--cardpad, 12px)); left: 0; }
+table.pinhead th.pin-f.pin-l::before { left: calc(-1 * var(--cardpad, 12px)); }
+table.pinhead:not(.stuck) thead tr:last-child th::after { opacity: 1; background: linear-gradient(var(--pinbg), rgba(254, 252, 247, 0)); box-shadow: none; }
