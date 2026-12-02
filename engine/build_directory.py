@@ -323,12 +323,6 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     ends_css = ("\n".join(f"#tbl.fc-{k} tbody tr:hover td.c-{k} {{ border-radius: 8px 0 0 8px; }}" for k in _ks) + "\n"
                 + "\n".join(f"#tbl.lc-{k} tbody tr:hover td.c-{k} {{ border-radius: 0 8px 8px 0; }}" for k in _ks))
     hide_css = "\n".join(f"table.h-{k} .c-{k} {{ display: none; }}" for k, _ in cols)
-    band = [k for k in ckeys if sec.get(k) in ("h", "b")]
-    band_css = (", ".join(f"#tbl td.c-{k}" for k in band) + " { background: var(--band); }\n"
-                + ", ".join(f"#tbl thead tr.ch th.c-{k}" for k in band)
-                + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF; }\n"
-                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band) + ", #tbl.stuck thead tr.gh th.band"
-                + " { background: linear-gradient(var(--band), var(--band)), rgba(255,253,248,.92) !important; }")
     heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
@@ -413,14 +407,14 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
   background: #FFFFFF; }}
 #tbl th:hover {{ color: var(--ink); }}
 .tq {{ text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }}
-#tbl {{ --band: rgba(120,110,80,.045); }}
-#tbl th.gap, #tbl td.gap {{ width: 14px; min-width: 14px; padding: 0; cursor: default; }}
+#tbl th.gap, #tbl td.gap {{ width: 24px; min-width: 24px; padding: 0; cursor: default; }}
 #tbl thead tr.gh th {{ font-size: 12px; color: #9A9F95; text-align: center; padding: 4px 0 0; height: 16px; cursor: default; vertical-align: bottom; }}
-#tbl thead tr.gh th.band {{ background: linear-gradient(var(--band), var(--band)), #FFFFFF; border-radius: 8px 8px 0 0; }}
+/* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
+#tbl thead tr.gh th.lb {{ z-index: 4; }}
+#tbl thead tr.gh th .gl {{ position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); white-space: nowrap; }}
 #tbl thead tr.ch th {{ top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }}
 #tbl.pin-js thead tr th {{ top: auto; }}
 .colmenu .mh {{ font-size: 12px; color: #9A9F95; padding: 6px 8px 2px; }}
-{band_css}
 #tbl td.c-n a {{ color: var(--ink); }}
 #tbl td.c-n a:hover {{ color: var(--accent); }}
 #tbl td.c-n span.nolink {{ color: var(--muted); }}
@@ -718,8 +712,15 @@ function groupHead() {{
   }});
   gh.innerHTML = runs.map(function(r) {{
     var lb = SECN[r.s];
-    return '<th colspan="' + r.n + '"' + (lb ? ' class="' + (r.s === 'w' ? '' : 'band') + '">' + lb : '>') + '</th>';
+    return '<th colspan="' + r.n + '"' + (lb ? ' class="lb"><span class="gl">' + lb + '</span>' : '>') + '</th>';
   }}).join('');
+  // keep neighbouring labels at least 12px apart: nudge the later one right
+  var prevR = -1e9;
+  gh.querySelectorAll('.gl').forEach(function(g) {{
+    var r = g.getBoundingClientRect();
+    if (r.left < prevR + 12) {{ g.style.marginLeft = (prevR + 12 - r.left) + 'px'; r = g.getBoundingClientRect(); }}
+    prevR = r.right;
+  }});
   tbl.style.setProperty('--gh', gh.getBoundingClientRect().height + 'px');
 }}
 window.addEventListener('resize', centerCarets);
