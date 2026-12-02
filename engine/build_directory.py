@@ -412,6 +412,13 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
 .dmenu .mgh {{ display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }}
+/* Special: compact rows so the whole list fits on one screen, a check on the chosen one */
+.dmenu.dsp {{ padding: 4px; }}
+.dmenu.dsp .mgh {{ padding: 5px 8px 1px; font-size: 11px; }}
+.dmenu.dsp button {{ min-height: 23px; padding: 1px 8px; line-height: 1.3; gap: 14px; justify-content: flex-start; }}
+.dmenu.dsp button svg {{ display: block; position: static; }}  /* not the pill chevron rule */
+.dmenu.dsp button::after {{ content: ''; width: 8px; height: 4px; margin: 0 2px -1px auto; flex: none; }}
+.dmenu.dsp button.on::after {{ border-left: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: translateY(-2px) rotate(-45deg); }}
 .dpill select.on + svg path {{ stroke: #FFFFFF; }}
 .dpill select:hover {{ filter: brightness(1.04); }}
 .dmenu button:focus-visible {{ background: #F1ECE0; outline: none; }}
@@ -522,6 +529,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 .up {{ color: #27500A; }} .down {{ color: #791F1F; }} .caret.hold {{ color: #8E978B; }}
 .ech {{ margin-right: 4px; vertical-align: 1px; }}
 .more {{ margin: 12px 0 0; }}
+#more[hidden] {{ display: none; }}  /* the site's .more style was beating [hidden]: no Show more once every row is listed */
 .note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
 @media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
@@ -644,32 +652,50 @@ function uniq(f) {{ var s = {{}}; ROWS.forEach(function(r) {{ var v = f(r); if (
 fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), function(v) {{ return v; }});
 // Special cases (Shirin, 2026-12-02): the current year-end column's rating letter, or its change
 // caret (the computer's move, with \u2299 for a hold the appeal still moved). One list, two groups.
-function spLetter(r) {{
-  var i = r[4][LAST] != null ? LAST : IFROM, t = r[5][i], ap = r[9] && r[9][i];
+function spLetter(r, i) {{
+  var t = r[5][i];
   if (r[4][i] == null || !t) return null;
-  return t === 'A' && ap && ap[0] !== '?' ? 'A' + ap[0] : t;
+  return t;  // one A for every appeal (Shirin, 2026-12-02)
 }}
-function spBump(r) {{
-  if (r[4][LAST] == null || r[4][LAST - 1] == null) return null;
-  var d = delta(r, LAST), n = Math.round(Math.abs(d) / 0.5);
-  return n ? String(d > 0 ? Math.min(n, 2) : -Math.min(n, 2)) : moved(r, LAST) ? '0' : null;
+function spBump(r, i) {{
+  if (!i || r[4][i] == null || r[4][i - 1] == null) return null;
+  var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
+  return n ? String(d > 0 ? Math.min(n, 2) : -Math.min(n, 2)) : moved(r, i) ? '0' : null;
 }}
-function spOf(r, v) {{ return v[0] === 'L' ? spLetter(r) === v.slice(2) : spBump(r) === v.slice(2); }}
+// a choice matches when ANY year column in view shows it: letters in the rating columns, marks in
+// the change columns; turning a year on or off in Columns re-filters (Shirin, 2026-12-02)
+var spYs = [], spDs = [];
+function spVis() {{
+  spYs = []; spDs = [];
+  YEARS.forEach(function(y, i) {{
+    var ty = document.querySelector('#tbl th.c-y' + i), td = document.querySelector('#tbl th.c-d' + i);
+    if (ty && getComputedStyle(ty).display !== 'none') spYs.push(i);
+    if (td && getComputedStyle(td).display !== 'none') spDs.push(i);
+  }});
+}}
+function spOf(r, v) {{
+  var x = v.slice(2);
+  return v[0] === 'L' ? spYs.some(function(i) {{ return spLetter(r, i) === x; }})
+                      : spDs.some(function(i) {{ return spBump(r, i) === x; }});
+}}
 (function() {{
   var el = document.getElementById('fsp'), have = {{}};
-  ROWS.forEach(function(r) {{ var l = spLetter(r), b = spBump(r); if (l) have['L:' + l] = 1; if (b != null) have['B:' + b] = 1; }});
-  var lord = ['D', 'M', 'A\u2191', 'A\u2193', 'A', 'C', 'S'];
+  ROWS.forEach(function(r) {{ YEARS.forEach(function(y, i) {{ var l = spLetter(r, i), b = spBump(r, i); if (l) have['L:' + l] = 1; if (b != null) have['B:' + b] = 1; }}); }});
+  // NTRP letters in a fixed order, all listed even when none have one this year (D is given during
+  // the season, so a year-end list rarely has one); E and any others only when they appear
+  var lord = ['D', 'M', 'A', 'C', 'S', 'T'];
   var extra = Object.keys(have).filter(function(k) {{ return k[0] === 'L' && lord.indexOf(k.slice(2)) < 0; }}).map(function(k) {{ return k.slice(2); }}).sort();
-  var LBL = {{ 'A\u2191': 'A\u2191 appeal up', 'A\u2193': 'A\u2193 appeal down' }};
-  var BL = [['2', 'Double up'], ['1', 'Up'], ['0', '\u2299 Hold'], ['-1', 'Down'], ['-2', 'Double down']];
+  // Bump marks as the table's own symbols; words only for screen readers. A native picker can't
+  // draw the carets, so its text uses the nearest characters
+  var BL = [['2', '\ufe3d', 'Double up'], ['1', '\ufe3f', 'Up'], ['0', '\u2299', 'Hold'], ['-1', '\ufe40', 'Down'], ['-2', '\ufe3e', 'Double down']];
   function grp(name, items) {{
     if (!items.length) return;
     var g = document.createElement('optgroup'); g.label = name;
-    items.forEach(function(x) {{ var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; g.appendChild(o); }});
+    items.forEach(function(x) {{ var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; if (x[2]) o.setAttribute('aria-label', x[2]); g.appendChild(o); }});
     el.appendChild(g);
   }}
-  grp('Letters', lord.concat(extra).filter(function(l) {{ return have['L:' + l]; }}).map(function(l) {{ return ['L:' + l, LBL[l] || l]; }}));
-  grp('Bump', BL.filter(function(b) {{ return have['B:' + b[0]]; }}).map(function(b) {{ return ['B:' + b[0], b[1]]; }}));
+  grp('NTRP', lord.concat(extra).filter(function(l) {{ return lord.indexOf(l) >= 0 || have['L:' + l]; }}).map(function(l) {{ return ['L:' + l, l]; }}));
+  grp('Bump', BL.filter(function(b) {{ return have['B:' + b[0]]; }}).map(function(b) {{ return ['B:' + b[0], b[1], b[2]]; }}));
   // a select is as wide as its longest option; size this pill to what it shows instead
   el.fit = function() {{
     var cs = getComputedStyle(el), c = el.fitc || (el.fitc = document.createElement('canvas').getContext('2d'));
@@ -683,7 +709,7 @@ function spOf(r, v) {{ return v[0] === 'L' ? spLetter(r) === v.slice(2) : spBump
 }})();
 // The empty choice reads "All" in the open list, and the pill's name when closed
 // Gender works exactly like Rating: unfilled "Gender" until a choice is made, "All" resets it (Shirin, 2026-12-01)
-(window.matchMedia('(pointer: fine)').matches ? [] : ['fgs', 'fr', 'fsp']).forEach(function(id) {{
+(window.matchMedia('(pointer: fine)').matches ? [] : ['fgs', 'fr']).forEach(function(id) {{
   var el = document.getElementById(id), o = el.options[0], name = o.textContent;
   // hold the pill's width while the label reads All, so the row doesn't shift
   function open() {{ if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }}
@@ -696,9 +722,17 @@ function spOf(r, v) {{ return v[0] === 'L' ? spLetter(r) === v.slice(2) : spBump
 // Mouse and trackpad: the pills open the site's own menu right under the pill instead of the
 // browser's native list, which covers the pill on a Mac (Shirin, 2026-12-01). Phones keep
 // their native picker.
-if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dpill select').forEach(function(el) {{
+// Special uses this menu on phones too: the native picker's rows are far too tall (Shirin, 2026-12-02)
+Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function(el) {{
+  return el.id === 'fsp' || window.matchMedia('(pointer: fine)').matches;
+}}).forEach(function(el) {{
   var wrap = el.parentNode, menu = document.createElement('span');
-  menu.className = 'menu dmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
+  menu.className = 'menu dmenu' + (el.id === 'fsp' ? ' dsp' : ''); menu.hidden = true; menu.setAttribute('role', 'listbox');
+  // touch: keep the native picker from opening; a tap on the pill opens this menu instead
+  if (!window.matchMedia('(pointer: fine)').matches) {{
+    el.style.pointerEvents = 'none';
+    wrap.addEventListener('click', function(e) {{ if (menu.contains(e.target)) return; e.stopPropagation(); if (menu.hidden) open(); else close(); }});
+  }}
   wrap.appendChild(menu);
   // after a pick or a dismissal the pill reads its value (or its name when All) with no ring left;
   // only keyboard use hands focus back to the pill
@@ -710,7 +744,9 @@ if (window.matchMedia('(pointer: fine)').matches) document.querySelectorAll('.dp
       var lab = o.value === '' && el.options.length > 1 ? 'All' : o.textContent;
       var on = el.selectedIndex === i, g = o.parentNode;
       var hd = g.tagName === 'OPTGROUP' && g.firstElementChild === o ? '<span class="mgh">' + esc(g.label) + '</span>' : '';
-      return hd + '<button type="button" role="option" data-i="' + i + '"' + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + esc(lab) + '</span></button>';
+      var bv = /^B:(-?\\d)$/.exec(o.value), ic = bv ? (bv[1] === '0' ? holdMark() : caret(+bv[1] > 0, Math.abs(+bv[1]))) : '';
+      var al = o.getAttribute('aria-label');
+      return hd + '<button type="button" role="option" data-i="' + i + '"' + (al ? ' aria-label="' + esc(al) + '"' : '') + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (ic || esc(lab)) + '</span></button>';
     }}).join('');
     menu.hidden = false;
     if (window.TM && TM.fitMenu) TM.fitMenu(menu);
@@ -794,6 +830,7 @@ function cmp(a, b) {{
 function apply() {{
   var q = document.getElementById('q').value.trim().toLowerCase();
   var lv = document.getElementById('fr').value, sp = document.getElementById('fsp').value;
+  if (sp) spVis();
   view = ROWS.filter(function(r) {{
     if (q && r[0].toLowerCase().indexOf(q) === -1) return false;
     if (sex && sex !== 'A' && r[1] !== sex) return false;
@@ -1018,8 +1055,8 @@ window.addEventListener('resize', centerCarets);
   function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && window.TM && TM.fitMenu) TM.fitMenu(menu); }}
   btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); }};
   menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
-    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); render(); if (lockW) fitWidths(); }});
-  document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); render(); if (lockW) fitWidths();
+    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); }});
+  document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths();
     try {{ localStorage.removeItem(KEY); }} catch (e) {{}} }};
   document.addEventListener('click', function(e) {{ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); }});
   applyCols();
