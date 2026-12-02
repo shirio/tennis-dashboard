@@ -6,5 +6,7 @@
  "Steve Kim": {"2026": {"level": 3.0, "rating_type": "A", "rating_date": "12/31/2024", "appeal": "down",
                "why": "Appealed down from 3.5 (checked by Shirin)"}},
  "Kim Springer": {"2027": {"level": 3.0, "rating_type": "A", "rating_date": "12/31/2026", "appeal": "down",
-                  "why": "Appealed down: the computer moved her to 3.5 C after the year-end announcement (TennisRecord picked it up), then she appealed to 3.0 (per Shirin)"}}
+                  "why": "Appealed down: the computer moved her to 3.5 C after the year-end announcement (TennisRecord picked it up), then she appealed to 3.0 (per Shirin)"}},
+ "Amy Kirk": {"2027": {"level": 3.5, "rating_type": "A", "rating_date": "12/31/2026", "appeal": "up",
+              "why": "Appealed up: the computer moved her to 3.0 C after the year-end announcement (TennisRecord picked it up), then she appealed to 3.5 (checked by Shirin)"}}
 }
