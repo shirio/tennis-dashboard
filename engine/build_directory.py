@@ -437,8 +437,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
   position: sticky; top: 0; background: #FFFFFF; z-index: 3; }}
 #tbl th:hover {{ color: var(--ink); }}
 .tq {{ text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }}
-/* bands: a soft sage tint from the header gradient (Shirin, 2026-12-02) */
-#tbl {{ --band: rgba(122,150,118,.10); --band-top: rgba(122,150,118,.14); }}
+/* bands: a warm apricot tint, deeper at the label (sage stays only in the top bar, Shirin 2026-12-02) */
+#tbl {{ --band: rgba(214,150,96,.09); --band-top: rgba(214,150,96,.15); }}
 #tbl th.gap, #tbl td.gap {{ width: 16px; min-width: 16px; padding: 0; cursor: default; }}
 #tbl th.pad, #tbl td.pad {{ width: 10px; min-width: 10px; padding: 0; cursor: default; }}
 #tb tr:last-child td.pa {{ border-bottom-left-radius: 10px; }}
