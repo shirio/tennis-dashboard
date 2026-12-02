@@ -1175,7 +1175,7 @@
         var put = function (k, v) { if (fr && v) x.style.setProperty(k, v, 'important'); else x.style.removeProperty(k); };
         put('transform', sl ? 'translateX(' + sl + 'px)' : '');
         put('position', 'relative'); put('z-index', '6'); put('background', '#FEFCF7');
-        put('box-shadow', '0 -30px 0 #FEFCF7, 0 -60px 0 #FEFCF7' + (sl ? ', 1px 0 0 #E4DFD2' : ''));
+        put('box-shadow', '0 -20px 0 #FEFCF7, 0 -41px 0 #FEFCF7' + (sl ? ', 1px 0 0 #E4DFD2' : ''));
       });
     });
   }
