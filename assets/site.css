@@ -880,4 +880,7 @@ table.pm th.c-date { color: var(--muted); }
   .mt-title.mt-c > span.sm { grid-row: 3; grid-column: 2; font-size: 12px !important; }
 }
 .mt-wrap > .mt-title.mt-c { width: 0; min-width: 100%; box-sizing: border-box; }  /* the card, not the headline, sets the width */
-table.pin-copy thead th { position: relative !important; top: auto !important; }  /* the copied titles: section labels center over their own cells */
+/* the copied titles stay static cells (Safari skips the background of a positioned cell); a section label
+   sits in the flow, centered over its cells without widening them */
+table.pin-copy thead tr.gh th { padding-bottom: 12px !important; vertical-align: bottom; }
+table.pin-copy thead tr.gh th .gl { position: static !important; transform: none !important; display: flex; justify-content: center; width: 0; margin: 0 auto; }
