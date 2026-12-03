@@ -74,7 +74,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 .stat .num { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
 .stat .sl { color: var(--muted); margin-top: 2px; min-height: 22px; display: flex; align-items: center; }
 .stat .seg .pill { padding: 1px 9px; font-size: 12px; }
-.stat .chg { font-size: 13px; margin-top: 2px; }
+.stat .nr { display: flex; align-items: baseline; gap: 8px; }
+.stat .chg { font-size: 13px; white-space: nowrap; }
 .stat .nv { cursor: pointer; border-radius: 6px; }
 .stat .dot { white-space: pre; }
 .stat .nv:hover, .stat .nv.on { color: var(--accent); background: var(--hover); }
@@ -227,7 +228,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
         return '<span class="nv' + (on ? ' on' : '') + '" data-f="new" data-v="' + k + '">' + fmt(b[k] || 0) + ' ' + (k === '1' ? 'new' : 'returning') + '</span>';
       }).join('<span class="dot"> · </span>');
     }
-    function stat(num, lab, a, b, big) { return '<div class="stat' + (big ? ' big' : '') + '"><div class="num">' + num + '</div><div class="sl">' + lab + '</div><div class="chg">' + (hasPrev ? chg(a, b) : '') + '</div></div>'; }
+    function stat(num, lab, a, b, big) { return '<div class="stat' + (big ? ' big' : '') + '"><div class="nr"><span class="num">' + num + '</span><span class="chg">' + (hasPrev ? chg(a, b) : '') + '</span></div><div class="sl">' + lab + '</div></div>'; }
     main.innerHTML = chips +
       '<section class="card hero"><div class="head">' + seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) +
         '<span class="sp"></span>' + seg('data-s', S.split, [['all', 'All'], ['device', 'By device']]) + '</div>' +
@@ -268,7 +269,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     var hasPrev = S.data.firstDay && S.data.firstDay <= S.data.prevFrom;
     return colh(o.growth && hasPrev) + '<div class="list">' + rows(dim, items, function (x) {
       var on = S.filters[dim] != null && String(S.filters[dim]) === String(x.k);
-      return '<div class="row' + (on ? ' on' : '') + '" data-f="' + dim + '" data-v="' + esc(x.k) + '" title="' + esc(fmt(x.v)) + ' page views"><span class="k">' + esc(label(dim, x.k)) + '</span>' +
+      return '<div class="row' + (on ? ' on' : '') + '" data-f="' + dim + '" data-v="' + esc(x.k) + '"><span class="k">' + esc(label(dim, x.k)) + '</span>' +
         '<span class="bar" style="width:' + Math.round(x.u / max * 100) + '%"></span><span class="n">' + fmt(x.u) + '</span><span class="c">' + (o.growth && hasPrev ? chg(x.u, x.pu) : '') + '</span></div>';
     }) + '</div>';
   }
@@ -276,14 +277,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     var items = S.data.top[kind] || [], max = items.reduce(function (m, x) { return Math.max(m, x.u); }, 0) || 1;
     return colh(false) + '<div class="list">' + rows('top' + kind, items, function (x) {
       var name = x.label || x.item.replace(/^\/players\/[a-z]{2}\//, '').replace(/\.html.*$/, '').replace(/-/g, ' ');
-      return '<a class="row" target="_blank" rel="noopener" href="https://tennismenace.app' + esc(x.path || x.item) + '" title="' + esc(fmt(x.v)) + ' page views"><span class="k">' + esc(name) + (x.st ? '<span class="sub">' + esc(x.st.toUpperCase()) + '</span>' : '') + '</span>' +
+      return '<a class="row" target="_blank" rel="noopener" href="https://tennismenace.app' + esc(x.path || x.item) + '"><span class="k">' + esc(name) + (x.st ? '<span class="sub">' + esc(x.st.toUpperCase()) + '</span>' : '') + '</span>' +
         '<span class="bar" style="width:' + Math.round(x.u / max * 100) + '%"></span><span class="n">' + fmt(x.u) + '</span><span class="c"></span></a>';
     }) + '</div>';
   }
   function searches(which) {
     var items = S.data.searches[which] || [], max = items.reduce(function (m, x) { return Math.max(m, x.u); }, 0) || 1;
     return colh(false) + '<div class="list">' + rows('q' + which, items, function (x) {
-      return '<div class="row nolink" title="' + esc(fmt(x.c)) + ' searches"><span class="k">' + esc(x.q) + '</span>' +
+      return '<div class="row nolink"><span class="k">' + esc(x.q) + '</span>' +
         '<span class="bar" style="width:' + Math.round(x.u / max * 100) + '%"></span><span class="n">' + fmt(x.u) + '</span><span class="c"></span></div>';
     }) + '</div>';
   }
