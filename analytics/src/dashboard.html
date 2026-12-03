@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Tennis Menace Visitors</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#E39A4C'/%3E%3Cstop offset='1' stop-color='#B4521F'/%3E%3C/linearGradient%3E%3CclipPath id='c'%3E%3Cellipse cx='32' cy='22' rx='15' ry='19'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform='rotate%28-40 32 32%29'%3E%3Cellipse cx='32' cy='22' rx='15' ry='19' fill='#FFF7EC'/%3E%3Cg clip-path='url%28#c%29' stroke='#D9A57A' stroke-width='1.8'%3E%3Cpath d='M24 0v44M32 0v44M40 0v44M10 14h44M10 22h44M10 30h44'/%3E%3C/g%3E%3Cellipse cx='32' cy='22' rx='15' ry='19' fill='none' stroke='url%28#g%29' stroke-width='5'/%3E%3Cpath d='M29 40h6l1 8h-8z' fill='url%28#g%29'/%3E%3Crect x='28.5' y='47' width='7' height='15' rx='3' fill='#7A3F1E'/%3E%3C/g%3E%3Ccircle cx='13' cy='52' r='7' fill='#D7E04A' stroke='#B9C93A' stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
 <style>
@@ -69,7 +70,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 .chips[hidden] { display: none; }
 .card { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
 .hero .head { margin-bottom: 4px; }
-.hero .sp { flex: 1 1 auto; }
+.hero .hh { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; }
+.hero .hm { justify-self: center; }
+.hero .hr { justify-self: end; }
 .stats { display: flex; align-items: flex-start; gap: 36px; flex-wrap: wrap; margin: 4px 0 10px; }
 .stat .num { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
 .stat .sl { color: var(--muted); margin-top: 2px; min-height: 22px; display: flex; align-items: center; }
@@ -85,7 +88,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 .up { color: var(--up); } .down { color: var(--down); } .mut { color: var(--muted); }
 .head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .head h2 { font-size: 16px; font-weight: 700; margin: 0; flex: 1 1 auto; }
-.seg { display: inline-flex; gap: 4px; }
+.seg { display: inline-flex; gap: 6px; }
 .seg .pill { padding: 3px 11px; font-size: 13px; }
 .chart { position: relative; height: 240px; }
 .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -120,6 +123,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .hdr { padding: 14px 16px 26px; } main { padding: 0 16px 40px; }
+  .hero .hh { grid-template-columns: auto; gap: 8px; justify-items: start; margin-bottom: 12px; }
+  .hero .hm, .hero .hr { justify-self: start; }
+  .hero .hm:empty { display: none; }
   /* phone: users over new vs. returning on the left, visits over page views on the right (Shirin, 2026-12-03) */
   .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-flow: column; gap: 12px 16px; }
   .stat .num { font-size: 24px; }
@@ -232,9 +238,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     // the users, page views and visits stats double as the chart's measure switch
     function stat(num, lab, a, b, on, ms) { return '<div class="stat' + (on ? ' on' : '') + (ms ? '" data-ms="' + ms : '') + '"><div class="nr"><span class="num">' + num + '</span><span class="chg">' + (hasPrev ? chg(a, b) : '') + '</span></div><div class="sl">' + lab + '</div></div>'; }
     main.innerHTML = chips +
-      '<section class="card hero"><div class="head">' + seg('data-ms', S.measure, [['users', 'Users'], ['pv', 'Page views'], ['vs', 'Visits']]) +
-        (S.measure === 'users' ? seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) : '') +
-        '<span class="sp"></span>' + seg('data-s', S.split, [['all', 'All'], ['device', 'By device']]) + '</div>' +
+      // measure on the left, its period in the middle, the device split on the right (Shirin, 2026-12-03)
+      '<section class="card hero"><div class="head hh"><span class="hl">' + seg('data-ms', S.measure, [['users', 'Users'], ['pv', 'Page views'], ['vs', 'Visits']]) + '</span>' +
+        '<span class="hm">' + (S.measure === 'users' ? seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) : '') + '</span>' +
+        '<span class="hr">' + seg('data-s', S.split, [['all', 'All'], ['device', 'By device']]) + '</span></div>' +
         '<div class="stats">' +
           stat(fmt(um[0]), { d: 'daily users', w: 'weekly users', m: 'monthly users' }[S.metric], um[0], um[1], S.measure === 'users', 'users') +
           stat(newPct + '%', nvr(), newPct, newPrev) +
