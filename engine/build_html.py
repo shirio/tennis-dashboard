@@ -51,6 +51,9 @@ def _get_state_config(state_code: str) -> dict:
 # Helpers
 # ---------------------------------------------------------------------------
 
+from engine.shiq_display import display_players, from_display, level_played
+
+
 def _load(path: Path, default):
     if path.exists():
         return json.loads(path.read_text())
@@ -98,7 +101,7 @@ _TEAM_ABBREV = {
     "spanish trail":              "S. Trail",
     "spanish trail #1":           "S. Trail #1",
     "spanish trail #2":           "S. Trail #2",
-    "summerlin arbors":           "Summerlin",
+    "summerlin arbors":           "S. Arbors",
     "whitney mesa park":          "Whitney",
     "madeira canyon park":        "Madeira",
     "sun city anthem":            "SC Anthem",
@@ -106,7 +109,7 @@ _TEAM_ABBREV = {
     "las vegas cc":               "Las Vegas",
     # TennisLink typos seen in the 2026 crawl
     "dragonridge c":              "Dragonridge",
-    "summerin arbors":            "Summerlin",
+    "summerin arbors":            "S. Arbors",
 }
 
 
@@ -2857,6 +2860,7 @@ def _generate_html(ntrp: str, standings: dict, players: list[dict],
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>{_esc(region_label)} {_esc(ntrp)} Women {year}</title>
 <style>{_CSS}</style>
 </head>
@@ -3265,7 +3269,8 @@ def _build_matchup_page(ntrp: str, standings: dict, players: list[dict],
                         desc = _score_desc_short(score)
                         exp_prob: Optional[float] = None
                         if pit is not None and opp_pit is not None:
-                            exp_prob = _win_prob_gap(pit - opp_pit)
+                            exp_prob = _win_prob_gap(from_display(pit, level_played(norm))
+                                                     - from_display(opp_pit, level_played(opp_norm)))
 
                         if norm not in singles_by_player:
                             team = _team_by_name.get(norm) or side_team
@@ -3611,6 +3616,7 @@ def _build_matchup_page(ntrp: str, standings: dict, players: list[dict],
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Singles &amp; Doubles Explorer — {_esc(ntrp)} Women {year}</title>
 <style>{_MATCHUP_CSS}</style>
 </head>
@@ -3715,7 +3721,7 @@ def _build_matchup_page(ntrp: str, standings: dict, players: list[dict],
 
 def build_dashboards(states: list[str] | None = None) -> dict:
     """Build dashboards for the specified states (or all states in regions.json)."""
-    players = _load(PLAYERS_JSON, [])
+    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     regions = _load_regions()
     results = {}
 
@@ -3764,7 +3770,7 @@ def build_dashboards(states: list[str] | None = None) -> dict:
 
 def build_dashboards_legacy() -> dict:
     """Legacy single-state builder for backward compat. Generates women_30/35.html."""
-    players = _load(PLAYERS_JSON, [])
+    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     results = {}
     s30 = _load(STANDINGS_30, {"ntrp": "3.0", "year": 2026, "subflights": []})
     s35 = _load(STANDINGS_35, {"ntrp": "3.5", "year": 2026, "subflights": []})
@@ -3891,7 +3897,7 @@ def build_sectionals_page() -> str | None:
         print("  [sectionals] No qualified teams found, skipping")
         return None
 
-    players = _load(PLAYERS_JSON, [])
+    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     regions = _load_regions()
 
     # Build set of qualified team names (lowered) by state
@@ -4079,6 +4085,7 @@ def build_sectionals_page() -> str | None:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Intermountain Sectionals 2026 – 3.0 Women Scouting</title>
 <style>{_CSS}</style>
 </head>

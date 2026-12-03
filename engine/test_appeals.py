@@ -47,3 +47,18 @@ class AppealCallTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_computer_list_sets_direction():
+    # 3.0 C, announcement 2.5, now 3.0 A -> appealed up, certain
+    a = appeal_call(3.0, 3.0, None, 2026, computer_level=2.5)
+    assert a["dir"] == "up" and not a["close"]
+    a = appeal_call(4.0, 4.0, None, 2026, computer_level=4.5)
+    assert a["dir"] == "down" and not a["close"]
+
+
+def test_estimate_fallback_when_no_tennisrecord():
+    # Same level everywhere, no TR record: our estimate near the band bottom -> probably up, flagged
+    a = appeal_call(3.5, 3.5, None, 2026, computer_level=3.5, estimate=3.05)
+    assert a["dir"] == "up" and a["close"]
+    assert appeal_call(3.5, 3.5, None, 2026)["dir"] is None

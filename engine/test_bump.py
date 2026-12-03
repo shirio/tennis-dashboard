@@ -53,9 +53,8 @@ class TestBump(unittest.TestCase):
     def test_recency_weights_shape(self):
         w = bump.recency_weights(25)
         self.assertEqual(len(w), 25)
-        self.assertGreater(w[-1], w[0])             # newest heavier than oldest
-        last5, older = sum(w[-5:]), sum(w[:5])
-        self.assertAlmostEqual(last5 / older, 0.26 / 0.19, places=6)
+        self.assertAlmostEqual(w[-1], w[0])        # every match counts the same
+        self.assertAlmostEqual(sum(w), 5 / 1.3, places=6)  # total weight unchanged
 
     def test_playoff_match_counts_more(self):
         bl = {"a": 2.8, "b": 2.8, "c": 2.8}
@@ -225,3 +224,99 @@ def test_nv_crawl_key_uses_area_not_key_text():
     assert B.is_nv_crawl_key("tl::kara-gaston|NEVADA|0")   # old-style keys still work
     assert not B.is_nv_crawl_key("Kara Gaston")
     B.TL_AREA.clear()
+
+
+def test_likely_up_needs_a_tenth_past_the_line():
+    from engine.bump import year_end_call
+    assert year_end_call(3.08, 10, 3.0, "C")["call"] == "lean_up"
+    assert year_end_call(3.08, 10, 3.0, "C")["direction"] == "up"
+    assert year_end_call(3.11, 10, 3.0, "C")["call"] == "up"
+
+
+def test_up_signs_move_the_bump_score_below_4_0():
+    from engine.bump import year_end_call
+    none, two = {}, {"W": True, "U": False, "P": False, "S": True}
+    four = {"W": True, "U": True, "P": True, "S": True}
+    c = year_end_call(3.03, 10, 3.0, "C", signals=two)        # 3.03 + 0.10 - 0.06
+    assert c["estimate"] == 3.07 and c["raw_estimate"] == 3.03
+    assert c["call"] == "lean_up" and c["direction"] == "up"
+    assert year_end_call(3.03, 10, 3.0, "C", signals=none)["direction"] == "hold"   # 2.97
+    assert year_end_call(3.10, 10, 3.0, "C", signals=four)["call"] == "up"          # 3.24
+    under = year_end_call(2.95, 10, 3.0, "C", signals=four)                          # 3.09
+    assert under["call"] == "lean_up" and under["direction"] == "up"
+    assert year_end_call(2.95, 10, 3.0, "C", signals=two)["direction"] == "hold"    # 2.99
+
+
+def test_bump_score_leaves_the_down_side_alone():
+    from engine.bump import year_end_call
+    four = {"W": True, "U": True, "P": True, "S": True}
+    for est in (2.55, 2.60, 2.70):
+        c = year_end_call(est, 10, 3.0, "C", signals=four)
+        assert c["estimate"] == est and c["call"] == year_end_call(est, 10, 3.0, "C")["call"]
+
+
+def test_4_0_ignores_signals_and_never_leans_up_under_the_line():
+    from engine.bump import year_end_call
+    four = {"W": True, "U": True, "P": True, "S": True}
+    assert year_end_call(4.03, 10, 4.0, "C", signals=four)["direction"] == "hold"   # 3.97
+    c = year_end_call(4.10, 10, 4.0, "C", signals=four)                               # 4.04
+    assert c["call"] == "lean_up" and c["direction"] == "up"
+    c = year_end_call(3.99, 10, 4.0, "C", signals=four, play_up=1.0)
+    assert c["call"] == "hold" and c["direction"] == "hold"
+
+
+def test_up_signals_counts():
+    from engine import ratings as R
+    from engine.bump import up_signals
+    ev = [R.CourtEvent(date="3/1/2026", match_id=str(i), line_label="D1", division="3.5",
+                       winner_keys=["a", "b"], loser_keys=["x", "y"], score="6-4 6-4")
+          for i in range(2)]
+    ev.append(R.CourtEvent(date="3/2/2026", match_id="9", line_label="S1", division="3.0",
+                           winner_keys=["x"], loser_keys=["a"], score="6-4 6-4"))
+    lv = {"a": (3.0, "C"), "b": (3.5, "C"), "x": (3.5, "C"), "y": (3.5, "C")}
+    s = up_signals(ev, lv, {"a": 2.9, "b": 3.3, "x": 3.3, "y": 3.3})["a"]
+    assert s == {"W": True, "U": True, "P": True, "S": True}
+
+
+def test_holds_just_under_the_up_line_show_their_chance():
+    from engine.bump import year_end_call
+    near = year_end_call(2.98, 20, 3.0, "C")
+    assert near["call"] == "hold" and near["up_chance"] == 45
+    assert near["label"] == "Holds, 45% chance to bump up"
+    mid = year_end_call(2.94, 20, 3.0, "C")
+    assert mid.get("up_chance") in (45, 25)
+    far = year_end_call(2.80, 20, 3.0, "C")
+    assert "up_chance" not in far and far["label"] == "Holds"
+
+
+def test_just_above_floor_holds_with_down_chance():
+    from engine.bump import year_end_call
+    c = year_end_call(3.02, 10, 3.5, "C")      # floor 3.00, 0.02 above
+    assert c["call"] == "hold" and c["direction"] == "hold"
+    assert c["down_chance"] == 35 and c["label"] == "Holds, 35% chance to go down"
+    c = year_end_call(3.08, 10, 3.5, "C")
+    assert c["down_chance"] == 20
+    c = year_end_call(2.03, 10, 2.5, "C")      # 2.5 never goes down
+    assert "down_chance" not in c
+    c = year_end_call(3.05, 10, 3.5, "C", bumped_up=True)
+    assert c["call"] == "lean_down" and c["direction"] == "down"
+
+
+def test_wtn_pulls_score_toward_doubles_wtn_near_up_line():
+    base = bump.year_end_call(2.98, 12, 3.0, "C", signals={})
+    strong = bump.year_end_call(2.98, 12, 3.0, "C", signals={}, wtn_ntrp=3.6)
+    weak = bump.year_end_call(2.98, 12, 3.0, "C", signals={}, wtn_ntrp=2.6)
+    assert weak["estimate"] < base["estimate"] < strong["estimate"]
+    assert strong["wtn_ntrp"] == 3.6
+    # Near the floor the fade keeps WTN out, so down calls never move.
+    lo = bump.year_end_call(2.52, 12, 3.0, "C", signals={})
+    lo_w = bump.year_end_call(2.52, 12, 3.0, "C", signals={}, wtn_ntrp=3.6)
+    assert lo["estimate"] == lo_w["estimate"]
+
+
+def test_unrated_leagues_skip_year_end():
+    d = "6/1/2026"
+    assert bump.counts_toward_year_end(d, "USTA FLEX LEAGUE -- SEASON II") is True
+    assert bump.counts_toward_year_end(d, "USTA FLEX LEAGUE -- SEASON II -- DOES NOT AFFECT NTRP") is False
+    assert bump.counts_toward_year_end(d, "2026 NWW Winter Singles Flex (Social)") is False
+    assert bump.counts_toward_year_end(d, "Coed Social League") is False

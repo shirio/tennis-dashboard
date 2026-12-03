@@ -26,6 +26,14 @@ from engine import ratings as R
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def is_mixed(m: dict) -> bool:
+    """True for a mixed doubles match. Mixed never feeds shIQ or Bump (Shirin):
+    it isn't rated toward NTRP, and men's and women's levels aren't one scale.
+    TennisLink puts "Mixed" in the league, the flight, or (for some playoff
+    matches) only in the level path, so all three are checked."""
+    return any("MIXED" in (m.get(f) or "").upper() for f in ("league", "flight", "level"))
+
+
 def crawl_path(year: int = 2026) -> Path:
     """The old combined file (still read when no per-state files exist)."""
     return ROOT / "data" / f"tl_team_matches_{year}.json"
@@ -77,9 +85,84 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
     combined data/tl_team_matches_<year>.json, else None."""
     files = sorted(crawl_dir(year).glob("*.json")) if crawl_dir(year).is_dir() else []
     if files:
-        return merge_crawls([json.loads(f.read_text()) for f in files])
-    p = crawl_path(year)
-    return json.loads(p.read_text()) if p.exists() else None
+        crawl = merge_crawls([json.loads(f.read_text()) for f in files])
+    else:
+        p = crawl_path(year)
+        crawl = json.loads(p.read_text()) if p.exists() else None
+    if crawl:
+        fix_tri_level_lines(crawl)
+    return crawl
+
+
+def _person_level(person: dict) -> Optional[float]:
+    for txt in (person.get("level"), person.get("ntrp")):
+        hit = re.match(r"\s*([1-5]\.[05])", str(txt or ""))
+        if hit:
+            return float(hit.group(1))
+    return None
+
+
+TRI_LEVEL_MAX_UP = 0.5   # Tri-Level: play at your level or one level up
+
+
+def fix_tri_level_lines(crawl: dict) -> int:
+    """Fix Tri-Level scorecards whose line levels are mislabeled (Shirin,
+    2026-11-30). TennisLink sometimes prints the levels in the wrong order,
+    e.g. #1 Doubles '4.5' when four 3.5 players played it and #3 Doubles
+    '3.5' when three 4.5 players did. Nobody may play below their own level,
+    so each line's level must be at least its highest-rated player's. When the
+    printed levels break that rule and a reordering of the same levels fits,
+    use the reordering closest to the printed one. Players may also play at
+    most one level up (TRI_LEVEL_MAX_UP, Shirin 2026-11-30), so a line is at
+    most half a point above its lowest-rated player; when no reordering meets
+    both rules, only the first one is used. Changes ``crawl`` in place;
+    returns how many lines changed."""
+    from itertools import permutations
+    people = crawl.get("people", {})
+    on_line: dict[tuple[str, str], list[float]] = {}
+    for pid, person in people.items():
+        lv = _person_level(person)
+        if lv is None:
+            continue
+        ms = person.get("matches") or []
+        if isinstance(ms, str):
+            continue
+        for mid, line, _side in ms:
+            on_line.setdefault((mid, line), []).append(lv)
+    changed = 0
+    for mid, m in (crawl.get("matches") or {}).items():
+        lines = [l for l in m.get("lines") or [] if l.get("level")]
+        if len(lines) < 2:
+            continue
+        try:
+            printed = [float(l["level"]) for l in lines]
+        except (TypeError, ValueError):
+            continue
+        if len(set(printed)) < 2:
+            continue
+        need = [max(on_line.get((mid, l.get("line")), [0.0])) for l in lines]
+        cap = [min(on_line.get((mid, l.get("line")), [9.0])) + TRI_LEVEL_MAX_UP for l in lines]
+        fits_low = lambda lv: all(p >= n for p, n in zip(lv, need))
+        fits_both = lambda lv: fits_low(lv) and all(p <= c for p, c in zip(lv, cap))
+        if fits_both(printed):
+            continue
+        best = None
+        for rule in (fits_both, fits_low):
+            for perm in set(permutations(printed)):
+                if rule(perm):
+                    moves = sum(a != b for a, b in zip(perm, printed))
+                    if best is None or moves < best[0]:
+                        best = (moves, perm)
+            if best is not None:
+                break
+        if best is None or list(best[1]) == printed:
+            continue
+        for l, lv in zip(lines, best[1]):
+            if float(l["level"]) != lv:
+                l["printed_level"] = l["level"]
+                l["level"] = f"{lv:.1f}"
+                changed += 1
+    return changed
 
 
 def _level(m: dict, line: dict) -> str:
@@ -224,6 +307,8 @@ def crawl_events(crawl: dict, pbn: dict, existing: list[R.CourtEvent] = ()
         seen.setdefault(_sig(e.winner_keys, e.loser_keys), []).append((_day(e.date), e))
     out = []
     for mid, m in crawl.get("matches", {}).items():
+        if is_mixed(m):
+            continue
         for ln in m.get("lines", []):
             win = ln.get("winner")
             if win not in ("home", "away") or not ln.get("score"):
@@ -245,7 +330,10 @@ def crawl_events(crawl: dict, pbn: dict, existing: list[R.CourtEvent] = ()
                         dup.date = m["date"]
                     dup.crawl_ref = f"{mid}|{ln['line']}"
                 continue
-            seen.setdefault(sig, []).append((day, None))
+            # A crawl line is never a duplicate of another crawl line: each
+            # (match id, line) is one real court. Same pair beating the same pair
+            # twice within 30 days is a real rematch (e.g. Sectionals round
+            # robin, then the playoff), so it is not added to ``seen``.
             out.append(R.CourtEvent(date=m["date"], match_id=mid, line_label=ln["line"],
                                     division=_level(m, ln), winner_keys=list(w),
                                     loser_keys=list(l), score=ln["score"]))

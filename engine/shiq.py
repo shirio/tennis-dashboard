@@ -120,8 +120,72 @@ def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
     events.sort(key=R._date_sort_key)
     known_starts = known_starts or {}
     start.update(known_starts)      # a real earlier rating beats a roster guess
-    return V9.run_v9(events, start,
+    return V9.run_v9(events, start, timelines=True,
                      provisional_keys=frozenset(k for k in start if k not in known_starts))
+
+
+# Season-end line placement (Shirin, 2026-12-02): where captains played someone,
+# read against how strong that team was over the whole season, says something
+# the scores don't. Per line: placement +1 (top line of that format in the
+# match) .. -1 (bottom), plus the team's full-season match share (2*W/(W+L)-1,
+# needs 3 decided matches), so D3 on an undefeated team ~ D1 on a .500 team.
+# The published shIQ adds PLACEMENT_WEIGHT x the player's season average
+# (3+ lines). Fit on 2024 -> 2025, checked 2025 -> 2026: Brier 0.1678 -> 0.1670
+# (placement alone 0.1677). Per-match timelines stay unadjusted.
+PLACEMENT_WEIGHT = 0.06
+PLACEMENT_MIN_LINES = 3
+
+
+def _line_no(label) -> Optional[int]:
+    import re
+    m = re.search(r"#\s*(\d+)", label or "")
+    return int(m.group(1)) if m else None
+
+
+def placement_adjustments(crawl: dict, keys: dict[str, str]) -> dict[str, float]:
+    """{rating key: shIQ adjustment} from one season's crawl."""
+    if not crawl:
+        return {}
+    matches = crawl.get("matches") or {}
+    from engine.crawl_events import is_mixed
+    rec: dict[str, list[int]] = {}
+    for m in matches.values():
+        if is_mixed(m):
+            continue
+        t = m.get("teams") or []
+        if len(t) != 2:
+            continue
+        won = [sum(1 for ln in m.get("lines") or [] if ln.get("winner") == sd) for sd in ("home", "away")]
+        if won[0] == won[1]:
+            continue
+        w = 0 if won[0] > won[1] else 1
+        rec.setdefault(t[w], [0, 0])[0] += 1
+        rec.setdefault(t[1 - w], [0, 0])[1] += 1
+    out = {}
+    for pid, person in (crawl.get("people") or {}).items():
+        k = keys.get(pid)
+        if not k:
+            continue
+        vals = []
+        for mid, line, side in person.get("matches") or []:
+            m = matches.get(mid) or {}
+            if is_mixed(m):
+                continue
+            t = m.get("teams") or []
+            x = _line_no(line)
+            if len(t) != 2 or not x:
+                continue
+            singles = "Singles" in line
+            n = max([_line_no(l.get("line")) or 0 for l in m.get("lines") or []
+                     if ("Singles" in (l.get("line") or "")) == singles] or [0])
+            if n < 2:
+                continue
+            w, l = rec.get(t[0] if side == "home" else t[1], (0, 0))
+            team = (2 * w / (w + l) - 1) if w + l >= 3 else 0.0
+            vals.append(1 - 2 * (x - 1) / (n - 1) + team)
+        if len(vals) >= PLACEMENT_MIN_LINES:
+            out[k] = PLACEMENT_WEIGHT * sum(vals) / len(vals)
+    return out
 
 
 def compute(players: list[dict], use_crawl: bool = True):
@@ -163,7 +227,20 @@ def compute(players: list[dict], use_crawl: bool = True):
     events.sort(key=R._date_sort_key)
     res = V9.run_v9(events, baselines, timelines=True,
                     provisional_keys=frozenset(provisional), state=state)
+    if state is not None:
+        # Earlier seasons' per-match shIQ, so player pages show it on 2024-25
+        # rows too (Shirin, 2026-12-01). Older entries first: the page reads
+        # them in insertion order.
+        for k, tl in state.timeline.items():
+            res.timeline[k] = {**tl, **res.timeline.get(k, {})}
+        for k, tl in state.line_timeline.items():
+            res.line_timeline[k] = {**tl, **res.line_timeline.get(k, {})}
     res.crawl_people = people
+    # Season-end placement adjustment on the published number
+    res.placement_adj = placement_adjustments(crawl, keys) if crawl else {}
+    for k, adj in res.placement_adj.items():
+        if k in res.rating:
+            res.rating[k] += adj
     return pbn, res
 
 
@@ -190,6 +267,7 @@ def _line_timeline(res, k: str) -> dict[str, list[float]]:
 def _write_crawl_people(res) -> int:
     """ShiQ for crawled players who aren't in players.json."""
     out = {}
+    top = _levels_played(res)
     for k, person in getattr(res, "crawl_people", {}).items():
         if k not in res.matches:
             continue
@@ -200,10 +278,68 @@ def _write_crawl_people(res) -> int:
                       "shiq_singles": round(res.singles(k), 4) if sm else None,
                       "singles_matches": sm,
                       "timeline": _all_levels_timeline(res, k),
-                      "lines": _line_timeline(res, k)}
+                      "lines": _line_timeline(res, k),
+                      "level_played": _level_played(top, k, person.get("level"))}
     (R.PLAYERS_JSON.parent / "shiq_crawl_people.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False))
     return len(out)
+
+
+def _level_num(text) -> Optional[float]:
+    try:
+        v = float(str(text or "").split()[0])
+    except (ValueError, IndexError):
+        return None
+    return v if 1.0 <= v <= 5.5 else None   # 6.0+ are combo (sum) levels
+
+
+def _levels_played(res) -> dict[str, float]:
+    """Highest single NTRP level each player has played a line at (combo,
+    mixed and unknown divisions ignored)."""
+    top: dict[str, float] = {}
+    for e, _ in res.pre_match:
+        lv = _level_num(e.division)
+        if lv is None:
+            continue
+        for k in e.winner_keys + e.loser_keys:
+            if lv > top.get(k, 0.0):
+                top[k] = lv
+    return top
+
+
+def _level_played(top: dict, k: str, own) -> Optional[float]:
+    """Display ceiling anchor: the higher of the player's own level and the
+    highest level they've played. shIQ shows at most one level above it."""
+    vals = [v for v in (top.get(k), _level_num(own)) if v]
+    return max(vals) if vals else None
+
+
+def _c_level(ntrp: Optional[str]) -> Optional[float]:
+    parts = (ntrp or "").split()
+    if len(parts) == 2 and parts[1] == "C":
+        try:
+            return float(parts[0])
+        except ValueError:
+            return None
+    return None
+
+
+def _fit_display_map(pbn: dict, res) -> None:
+    """Fit and save the shIQ display map (engine/shiq_display.py) on Nevada
+    players with a computer rating."""
+    from engine import shiq_display as D
+    pairs = []
+    for k, p in pbn.items():
+        lv = _c_level(p.get("ntrp_rating"))
+        if lv and (p.get("state") or "NV").upper() == "NV" and k in res.matches:
+            pairs.append((res.rating[k], lv))
+    for k, person in getattr(res, "crawl_people", {}).items():
+        lv = _c_level(person.get("level"))
+        if lv and person.get("area") == "NEVADA" and k in res.matches:
+            pairs.append((res.rating[k], lv))
+    m = D.fit(pairs)
+    D.save(m)
+    print(f"  [shiq display] map fit on {m['players']} NV C-rated players {m['levels']}")
 
 
 def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
@@ -211,13 +347,15 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
     if own:
         players = R._load(R.PLAYERS_JSON, [])
     pbn, res = compute(players)
+    top = _levels_played(res)
     n = 0
     for k, p in pbn.items():
         # Call right after run_ratings(), while global_rating is still v8's.
         p["shiq_v8"] = p.get("global_rating")
         if k not in res.matches:
             for f in ("shiq_singles", "shiq_doubles", "shiq_matches",
-                      "shiq_singles_matches", "shiq_timeline", "shiq_lines"):
+                      "shiq_singles_matches", "shiq_timeline", "shiq_lines",
+                      "shiq_level_played"):
                 p.pop(f, None)
             bl = p.get("dynamic_rating_baseline")
             if bl is not None:
@@ -228,6 +366,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
                     p[f"rating_timeline_{div}"] = {}
                     p[f"rating_post_timeline_{div}"] = {}
             continue
+        p["shiq_level_played"] = _level_played(top, k, p.get("ntrp_rating"))
         r = round(res.rating[k], 4)
         for f in ("global_rating", "current_division_rating", "rating_30", "rating_35"):
             p[f] = r
@@ -255,6 +394,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
     if own and save:
         R._save(R.PLAYERS_JSON, players)
         n_crawl = _write_crawl_people(res)
+        _fit_display_map(pbn, res)
     print(f"  [shiq v9] {n} players rated from {len(res.pre_match)} court lines"
           f" (+{n_crawl} crawled players not in players.json)")
     return {"players": n, "lines": len(res.pre_match)}

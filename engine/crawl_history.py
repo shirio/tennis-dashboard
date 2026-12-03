@@ -14,12 +14,21 @@ for core players, data/shiq_crawl_people.json for everyone else.
 """
 from __future__ import annotations
 
+from collections import Counter
 import json
 import re
 import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _disp(tl: dict, level=None) -> dict:
+    """A {key: [before, after]} timeline on the shIQ display scale. Players.json
+    timelines arrive already mapped (callers pass display_players)."""
+    from engine.shiq_display import to_display
+    return {d: [to_display(x, level) for x in v] if isinstance(v, list) else to_display(v, level)
+            for d, v in tl.items()}
 
 
 def _js(v):
@@ -36,6 +45,12 @@ def level_of(m: dict, line: dict) -> str:
     lv = _level(m, line)
     if not lv:  # championship labels like 'USTA ADULT 18 & OVER- W3.0', 'League National Adult 40 3.5F'
         x = re.search(r"(\d\.\d)", m.get("league") or "")
+        lv = x.group(1) if x else ""
+    if not lv:  # men's flights: '4.0M', '4.5M Saturday' (no word break between the level and the M)
+        x = re.search(r"(?<![\d.])(\d\.\d)(?![\d.])", m.get("flight") or "")
+        lv = x.group(1) if x else ""
+    if not lv:  # local playoffs ('Flight D'): the level is in the flight path, '... 18 & Over - 2.5W AM'
+        x = re.search(r"(\d\.\d)\s*[WMF]?\b[^\d]*$", m.get("level") or "")
         lv = x.group(1) if x else ""
     return lv
 
@@ -92,14 +107,71 @@ def league_sub(m: dict, crawl: dict) -> str:
     return ""
 
 
+# State · Captain separator: thin space, middle dot, thin space
+CAP_SEP = "\u2009·\u2009"
+
+
+_CAPS: dict = {}
+
+
+def cap_initial(last: str) -> str:
+    """'Edge' -> 'J. Edge' when the crawls name exactly one captain with that last name
+    (Shirin, 2026-12-02: first initial when we know it, last name alone otherwise)."""
+    if not last or " " in last.strip():
+        return last
+    if not _CAPS:
+        from engine.crawl_events import load_crawl
+        idx: dict = {}
+        for y in (2024, 2025, 2026):
+            try:
+                c = load_crawl(y) or {}
+            except Exception:
+                continue
+            for t in (c.get("teams") or {}).values():
+                for full in (t.get("captain"), t.get("co_captain")):
+                    w = (full or "").split()
+                    if len(w) >= 2:
+                        idx.setdefault(w[-1].lower(), set()).add(w[0][0].upper())
+        _CAPS.update(idx or {"": set()})
+    ini = _CAPS.get(last.lower()) or set()
+    return f"{next(iter(ini))}. {last}" if len(ini) == 1 else last
+
+
 def champ_team_label(name: str) -> str:
-    """'Nevada/Cunningham/18&Over3.0W' -> 'Nevada (Cunningham)'; 'NV/EDGE/...' -> 'NV (Edge)'."""
+    """'Nevada/Cunningham/18&Over3.0W' -> 'Nevada · Cunningham'; 'NV/EDGE/...' -> 'NV · Edge'.
+    Thin spaces around the dot; the site sets the captain in italics (Shirin, 2026-12-02: no parens)."""
     parts = [x.strip() for x in name.split("/")]
     if len(parts) >= 3:
         def fix(s):  # keep TennisLink's own casing (NorCal, MOValley) unless it's all caps
             return s.title() if s.isupper() and len(s) > 3 else s
-        return f"{fix(parts[0])} ({fix(parts[1])})"
+        return f"{fix(parts[0])}{CAP_SEP}{cap_initial(fix(parts[1]))}"
     return name
+
+
+# USTA sections: a team renamed after its section ('Intermountain/Kunz/...') is that section's winner
+SECTION_NAMES = {"Intermountain", "NorCal", "SoCal", "Midwest", "Southern", "Southwest", "Eastern", "Northern",
+                 "Caribbean", "Hawaii", "Middle States", "Mid-Atlantic", "MOValley", "Missouri Valley",
+                 "New England", "Pacific NW", "PNW", "Texas", "Florida"}
+
+
+_AREAS: dict = {}
+
+
+def _areas_by_name() -> dict:
+    """name -> set of home states seen for it in every season's crawl (section-only areas left out)."""
+    if not _AREAS:
+        from engine.crawl_events import load_crawl
+        for y in (2024, 2025, 2026):
+            try:
+                c = load_crawl(y) or {}
+            except Exception:
+                continue
+            for p in (c.get("people") or {}).values():
+                a = p.get("area")
+                if a and (a.title() if a.isupper() else a) not in SECTION_NAMES:
+                    _AREAS.setdefault(norm_name(p.get("name") or ""), set()).add(a)
+        _AREAS.setdefault("", set())
+    return {k: set(v) for k, v in _AREAS.items()}
 
 
 def is_renamed(name: str) -> bool:
@@ -176,7 +248,7 @@ def load_timelines(players: list[dict], crawl: dict, crawl_people_path: Path | N
     if path.exists():
         for pid, v in json.loads(path.read_text()).items():
             if pid not in out and v.get("timeline"):
-                out[pid] = v["timeline"]
+                out[pid] = _disp(_js(v["timeline"]), v.get("level_played"))
     return out
 
 
@@ -195,7 +267,7 @@ def load_line_timelines(players: list[dict], crawl: dict,
     if path.exists():
         for pid, v in json.loads(path.read_text()).items():
             if pid not in out and v.get("lines"):
-                out[pid] = v["lines"]
+                out[pid] = _disp(_js(v["lines"]), v.get("level_played"))
     return out
 
 
@@ -237,13 +309,60 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
             v = (timelines.get(pid) or {}).get(date)
         return f"{float(v[0]):.2f}" if v else None
 
+    def chg(pid, date, ref=None):
+        """This person's own shIQ change on this line (display scale): each player
+        moves by a different amount, so each gets their own (Shirin, 2026-12-02)."""
+        v = line_sq(pid, ref) if ref else None
+        if v is None:
+            v = (timelines.get(pid) or {}).get(date)
+        return round(float(v[1]) - float(v[0]), 4) if v and len(v) > 1 else None
+
     origins = renamed_team_origins(crawl)
     by_name = dict(KNOWN_ORIGINS)
     for tid, o in origins.items():
         by_name.setdefault((teams[tid].get("name") or "").upper().replace(" ", ""), o)
 
-    def team_name(team_id, raw):
-        """Display name; renamed district/section winners show their club team's name."""
+    people = crawl.get("people", {})
+
+    area_by_name = _areas_by_name()
+    for _p in people.values():
+        _a = _p.get("area")
+        if _a and (_a.title() if _a.isupper() else _a) not in SECTION_NAMES:
+            area_by_name.setdefault(norm_name(_p.get("name") or ""), set()).add(_a)
+
+    def side_area(m, side):
+        """Most common home area of the players on one side of a match ('Idaho')."""
+        cnt = Counter()
+        tid = (m.get("teams") or ["", ""])[side]
+        for ln in m.get("lines") or []:
+            for n in ln.get("players_home" if side == 0 else "players_away") or []:
+                a = (people.get(pid_of(n, tid)) or {}).get("area")
+                if a and (a.title() if a.isupper() else a) in SECTION_NAMES:
+                    a = None  # the crawl only knew this player's section
+                if not a:  # use the name's state from any season's crawl when it's unambiguous
+                    s_ = area_by_name.get(norm_name(n)) or set()
+                    a = next(iter(s_)) if len(s_) == 1 else None
+                if a:
+                    cnt[a] += 1
+        if not cnt:
+            return None
+        a = cnt.most_common(1)[0][0]
+        return a.title() if a.isupper() else a
+
+    def team_name(team_id, raw, m=None, side=None):
+        """Display name; renamed district/section winners show their club team's name.
+        A section-wide name ('Intermountain/Kunz/...') reads as its state except at Nationals
+        (Shirin, 2026-12-02: 'Idaho Kunz' at Sectionals)."""
+        lbl = _team_name(team_id, raw)
+        if m is not None and CAP_SEP in lbl and league_tag(m) != "Nationals":
+            area, rest = lbl.split(CAP_SEP, 1)
+            if area in SECTION_NAMES:
+                st = side_area(m, side)
+                if st:
+                    lbl = st + CAP_SEP + rest
+        return lbl
+
+    def _team_name(team_id, raw):
         t = teams.get(team_id) or {}
         if t.get("kind") == "champ":
             src = (champs.get(t.get("champ", "")) or {}).get("from_team")
@@ -290,15 +409,18 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
                 "date": date, "mid": mid, "div": level_of(m, line) or "?", "league": league_tag(m),
                 "league_sub": league_sub(m, crawl) if league_tag(m) in POSTSEASON else "",
                 "league_full": m.get("league", ""), "flight": m.get("flight", ""),
-                "my_team": team_name(my_tid, m.get("home" if side == "home" else "away", "")),
-                "opp_team": team_name(op_tid, m.get("away" if side == "home" else "home", "")),
+                "my_team": team_name(my_tid, m.get("home" if side == "home" else "away", ""), m, hi),
+                "opp_team": team_name(op_tid, m.get("away" if side == "home" else "home", ""), m, 1 - hi),
                 "my_team_full": m.get("home" if side == "home" else "away", ""),
                 "opp_team_full": m.get("away" if side == "home" else "home", ""),
+                "my_tid": my_tid, "opp_tid": op_tid,
                 "line": _line_label(lbl), "score": line.get("score", ""),
                 "won": line.get("winner") == side, "wko": wko,
                 "dq": line.get("dq") or [],
                 "partners": partners, "partner_ids": p_ids, "partner_r": [pre(x, date, f"{mid}|{lbl}") for x in p_ids],
+                "partner_d": [chg(x, date, f"{mid}|{lbl}") for x in p_ids],
                 "opps": theirs, "opp_ids": o_ids, "opp_r": [pre(x, date, f"{mid}|{lbl}") for x in o_ids],
+                "opp_d": [chg(x, date, f"{mid}|{lbl}") for x in o_ids],
                 "sq": line_sq(pid, f"{mid}|{lbl}"),
                 "year_end": (m.get("year_end") or {}).get("counts"),
             })

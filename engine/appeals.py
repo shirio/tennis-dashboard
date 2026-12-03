@@ -27,12 +27,21 @@ def load_dynamics(path: Path = DYN_FILE) -> dict[str, dict]:
     return {d["name"].lower(): d for d in json.loads(path.read_text()) if not d.get("unmatched")}
 
 
-def appeal_call(level, prior_level, rec: dict | None, prior_year: int = 2025, earlier=None) -> dict | None:
+def appeal_call(level, prior_level, rec: dict | None, prior_year: int = 2025, earlier=None,
+                computer_level=None, estimate=None) -> dict | None:
     """{'dir': 'up'|'down', 'close': bool, 'why': str} or None when nothing is known.
-    `earlier` = the level she played the season before `prior_level`, if known."""
+    `earlier` = the level she played the season before `prior_level`, if known.
+    `computer_level` = her level on USTA's year-end announcement (computer calls,
+    before appeals), if we have it. `estimate` = our own year-end Bump estimate
+    for the appeal season, used when TennisRecord has nothing."""
     if level is None:
         return None
     lvl = float(level)
+    if computer_level is not None and float(computer_level) > 0 and float(computer_level) != lvl:
+        c = float(computer_level)
+        d = "down" if c > lvl else "up"
+        return {"dir": d, "close": False,
+                "why": f"Appealed {d}: USTA's year-end announcement had {c:.1f}, {lvl:.1f} after the appeal"}
     if prior_level is not None and float(prior_level) != lvl:
         p = float(prior_level)
         d = "down" if p > lvl else "up"
@@ -46,6 +55,8 @@ def appeal_call(level, prior_level, rec: dict | None, prior_year: int = 2025, ea
         x, src = float(last["dyn"]), f"TennisRecord estimate {float(last['dyn']):.2f} as of {last['date']}, the last match before the {prior_year} year-end cutoff"
     elif rec and rec.get("dyn_now") is not None:
         x, src = float(rec["dyn_now"]), f"no {prior_year} matches; current TennisRecord estimate {float(rec['dyn_now']):.2f}"
+    elif estimate is not None:
+        x, src = float(estimate), f"our {prior_year} year-end estimate {float(estimate):.2f}"
     else:
         return {"dir": None, "close": True, "why": "Appeal direction unknown: no match data"}
     # Shirin, 2026-11-25:

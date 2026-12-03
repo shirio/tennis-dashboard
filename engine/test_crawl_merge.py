@@ -34,5 +34,63 @@ class TestMergeCrawls(unittest.TestCase):
         self.assertEqual(len(merge_crawls([a, b])["people"]["p"]["matches"]), 1)
 
 
+class TestRematch(unittest.TestCase):
+    def test_same_pairs_twice_in_a_month_are_two_lines(self):
+        from engine.crawl_events import crawl_events
+        line = lambda: {"line": "#1 Doubles", "score": "6-2 6-4", "winner": "home"}
+        crawl = {"matches": {"C1": {"date": "9/11/2026", "lines": [line()]},
+                             "C2": {"date": "9/12/2026", "lines": [line()]}},
+                 "people": {pid: {"name": nm, "area": "NEVADA",
+                                  "matches": [["C1", "#1 Doubles", side], ["C2", "#1 Doubles", side]]}
+                            for pid, nm, side in (("a", "Ann A", "home"), ("b", "Bea B", "home"),
+                                                  ("c", "Cat C", "away"), ("d", "Dee D", "away"))}}
+        events, _ = crawl_events(crawl, {}, [])
+        self.assertEqual(len(events), 2)
+
+    def test_mixed_matches_never_become_events(self):
+        from engine.crawl_events import crawl_events
+        line = lambda: {"line": "#1 Doubles", "score": "6-2 6-4", "winner": "home"}
+        crawl = {"matches": {"C1": {"date": "9/11/2026", "league": "2026 Mixed 18 & Over", "lines": [line()]},
+                             "C2": {"date": "9/12/2026", "flight": "6.0 Mixed", "lines": [line()]},
+                             "C3": {"date": "9/13/2026", "league": "7.0 FLIGHT PLAYOFF",
+                                    "level": "NEVADA - 2026 USTA MIXED LEAGUE 40 & OVER", "lines": [line()]},
+                             "C4": {"date": "9/14/2026", "league": "2026 Adult 18 & Over", "lines": [line()]}},
+                 "people": {pid: {"name": nm, "area": "NEVADA",
+                                  "matches": [[c, "#1 Doubles", side] for c in ("C1", "C2", "C3", "C4")]}
+                            for pid, nm, side in (("a", "Ann A", "home"), ("b", "Bea B", "home"),
+                                                  ("c", "Cat C", "away"), ("d", "Dee D", "away"))}}
+        events, _ = crawl_events(crawl, {}, [])
+        self.assertEqual([e.match_id for e in events], ["C4"])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_tri_level_lines_relabeled_when_players_are_above_the_printed_level():
+    from engine.crawl_events import fix_tri_level_lines
+    lines = [{"line": "#1 Doubles", "level": "4.5"}, {"line": "#2 Doubles", "level": "4.0"},
+             {"line": "#3 Doubles", "level": "3.5"}]
+    people = {}
+    for i, (line, lv) in enumerate([("#1 Doubles", "3.5 C")] * 4 + [("#2 Doubles", "4.0 C")] * 4
+                                   + [("#3 Doubles", "4.5 C")] * 3 + [("#3 Doubles", "4.0 C")]):
+        people[str(i)] = {"name": f"p{i}", "level": lv, "matches": [["M", line, "home"]]}
+    crawl = {"matches": {"M": {"lines": lines}}, "people": people}
+    assert fix_tri_level_lines(crawl) == 2
+    assert [l["level"] for l in lines] == ["3.5", "4.0", "4.5"]
+    assert lines[0]["printed_level"] == "4.5"
+    assert fix_tri_level_lines(crawl) == 0        # already consistent: left alone
+
+
+def test_tri_level_lines_respect_one_level_up_at_most():
+    from engine.crawl_events import fix_tri_level_lines
+    # Printed order breaks no "play down" rule, but has two 3.5s on the 4.5 line.
+    lines = [{"line": "#1 Doubles", "level": "4.5"}, {"line": "#2 Doubles", "level": "4.0"},
+             {"line": "#3 Doubles", "level": "3.5"}]
+    people = {}
+    for i, (line, lv) in enumerate([("#1 Doubles", "3.5 C")] * 2 + [("#1 Doubles", "3.0 C")] * 2
+                                   + [("#2 Doubles", "4.0 C")] * 4 + [("#3 Doubles", "4.0 C")] * 4):
+        people[str(i)] = {"name": f"p{i}", "level": lv, "matches": [["M", line, "home"]]}
+    crawl = {"matches": {"M": {"lines": lines}}, "people": people}
+    fix_tri_level_lines(crawl)
+    assert [l["level"] for l in lines] == ["3.5", "4.0", "4.5"]

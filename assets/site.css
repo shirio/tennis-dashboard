@@ -1,0 +1,1001 @@
+@font-face{font-family:'TMNum';font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAAZ4AA8AAAAADBgAAAYfAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcKgZgP1NUQVReAGYRCAqLVIlQATYCJANQCyoABCAFhSwHIAwHG+IJUVRwkgF+JGRuarSXEkwRiikGlih9pc8SH929RlSskT1794hh1KgYyscCytholBE6CiSC0XFoCe74b9v/HFiLZa++1l57QdliyV1KqbgSYgY+McFovC8q8/NGF/5Hc75aU3sb5PG4CVsVY/YvQDZcQhAOhcfxyKosZFWmSlaoCim7qNtUIm10Az6+LBi0UDW02x2MQ6EWugDIOFajyPa358JwdhZKJcHdbVXmbHnUteoCcIjePaeADwNMuwqC7WVltO9YxANPw9Llh8u//v8qzdfogUB+1uPAUqWQ6NdgmhwbyS7PZ9ZRIbhyOpVFRZC/u5yDysn0mlRnxThtz+mNqBDobFBPWqjqCuCtReEhHdqIOVkxqt/qaUs1YpiWHlF3eO68zNKCvaj7cuhP0P2rf1/azA0C3z+BMGbYqEiXYsQ0wFpgMchr6hbQi2FQSkTU2tkoyrVdRx6ch2ElJQUkj2NNDXShWqmcMkoMQMkr8DwCGyHylMOnfvgh2v3oI/y0Dz6A3Pvvd57GUxmVeyhOff99yJGYZxwlcQxHvFJx75vs9bziIy0BlIwEmCp04lcstI/96Dm0++yHCgVii2j33b2aVFyn0nj368IDqjcRSIkmcRkOChgh5MhIsQ6/ZojHMKFV0UuAMn6besQdl4yHXFGruDbUQ4vncnDZe1kMxaeViIBUshveM7yac7X3gXcUaRAGPqzu5eeENim5u4sufvt9hbFZ23o9Tv+MxKlPot2n8NPugNztiSQeT2zgq72oGJJyXDaCCOhFBODTeOrxKx67S3Hno4qHb9/JHY9MyBwRePycx/3GPH8ebL37ju9xXZtOY6Kr+vr28WzfKJ/U79Tlenq6vv3tkjTQLrTU/j8NOCE6sFIlnWczPQ7LotuQWxidN07zjVeexDIfV7dRHeA0joxq7bZBWt/r5qjh9r5oojMwkHBDFG9Ps7Zh5E0UNLS5mjnO0VjdzP0ermQEj+AK2Yz0G1bR1e5MUIbkIOtw9jJ0hG240rZ2kl3T6OdMwtCkGe68cNQR+37k85Q/dWHXV4odgF7cm9JK3SvRhxKudt6taYpw2uaQS82YIpy+w7S16OOaPjw92mAQYvWig0wKWrLL4uxugmE8OGm0DFSuWLO2O1dHEm0DvCERD18UlEQhZmePl08gTHZQpIYTJw32MadonJ5uj/hoL0W5NQzl8jbRtE+ldrdq1G5fM3xQksl5P7QRm5DAndO8rUdqqfW9uJ6RYpygi41wLvcIJ8QEToplTn2R9LVI1p403+6LBL2SM+7yeOIupxTyhuI2n0MQvaLd5hVFwesAP97Wz+s7Y+GLApJZ12Hj98nG5PnyPy8I13BiKjgw3egPTBqtAxUr1oz1rtWRyN7Z6mmh1a5RNO2lVC6a6Y72NsEoVgalpVBW9vd87d+addPnyc7PoWKg+L7eWPsUOcDTeJQe+N1zf+D+ogf3vbIPgoXs9Npzbj8W3547hmv2UeqAVlD7PZSGdlMqv6BVBfgX2EuXz6hbsbVcesyJZ9QvP2M55ZBmXmqjrdFLtbItr+3lY4658MyfdyJgvTD5h2B/MPR+Aof+/BuCNvkP3Tv4yGCx9K1fLv8Z3q+R8wB80J5SD+vUL7UfvQqEX/3EpITC4k0EGDtdzQJ1O3aFT2EZhiEAExCTTjy3NwrgHaz3ICwnq6wq3rqiMTahu0LN4VS/7vtxytOKz2jZfaPukktbBNwBPMasm7GMeoaNLV7H1upg2GNb1NhrecacozblxCBUCHPzOBbBcN5HAkY9wyMV5mssp8zP5VJBkf/tMmfemkVTJqVkkXgsjoAUlzKO5BRCihk2K4O016I5xxo3qlV0WKI7UuYsyqQpa7dlzcswYzAmTZ2nLRlBGzVnpoZomr0npY2bGDsrK4MxJrFaU7q+Kgpvk3lZ0esmLUkbtkhAY6G3QOQRqfAQtaNTdFpH0y7G/nrkXNFpPMP0VGRrSY/UwQTP5zdMy+jFopnQtFj9Ucz/xCoyRt8Kl6/IoD0X0+geFknGP8ItKJKc6pPDEmlScuS6cUnjb7SCI7RmnyzXSEffgBBTBTkQqhte/wc55D52BgAA) format('woff2');unicode-range:U+0025,U+002B-002F,U+0030-0039,U+2013,U+2212;}
+@font-face{font-family:'TMNum';font-style:normal;font-weight:500;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0025,U+002B-002F,U+0030-0039,U+2013,U+2212;}
+@font-face{font-family:'TMNum';font-style:normal;font-weight:600;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0025,U+002B-002F,U+0030-0039,U+2013,U+2212;}
+@font-face{font-family:'TMNum';font-style:normal;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0025,U+002B-002F,U+0030-0039,U+2013,U+2212;}/* Tennis Menace site theme (design boards v209, 2026-11-30): sage band melting
+   into a cream page, burnt-orange accent, DM Sans tabular digits (TMNum). */
+:root {
+  --page: #F6F3EA; --ink: #1E2A22; --ink2: #3F4A40; --muted: #66706A; --label: #8E978B;
+  --accent: #A84C1C; --accent2: #8A3D16;
+  --card: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%);
+  --shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07);
+  --pill-on: linear-gradient(135deg, #E39A4C 0%, #B4521F 100%);
+  --pill-off: linear-gradient(180deg, #FFFDF8 0%, #F1ECE0 100%);
+  --gold: linear-gradient(135deg, #F3E2AE 0%, #DDB866 100%);
+  --win: linear-gradient(180deg, #E5F4E9 0%, #D6EEDD 100%);
+  --win-ink: #1E7B3A; --loss-ink: #791F1F;
+  --rule: #E2DCCD;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: TMNum, Inter, system-ui, -apple-system, sans-serif;
+       font-variant-numeric: tabular-nums; font-size: 14px; line-height: 1.35; }
+a { color: var(--ink); text-decoration: none; }
+a:hover { color: var(--accent); }
+button { font: inherit; color: inherit; }
+.iq { font-family: 'IBM Plex Sans', Inter, sans-serif; }
+.mut { color: var(--muted); }
+.lab { color: var(--label); }
+.sm { font-size: 13px; }
+.xs { font-size: 12px; }
+.nw { white-space: nowrap; }
+
+/* header */
+.tm-hdr { display: flex; align-items: center; gap: 20px; padding: 14px 24px 26px; color: #1F2E22; flex-wrap: wrap;
+          background: linear-gradient(180deg, #A3B89F 0%, #C4D2BE 60%, #F6F3EA 100%); }
+.tm-hdr.tall { padding-bottom: 34px; }
+/* top bar stays on screen on every page (Shirin, 2026-12-01); its faded bottom hides what scrolls under it */
+.tm-hdr { position: sticky; top: 0; z-index: 50; }
+.tm-logo { display: flex; align-items: center; gap: 10px; color: #1F2E22; font-size: 17px; font-weight: 600; }
+.tm-logo:hover { color: #1F2E22; }
+.tm-nav { display: flex; gap: 18px; font-size: 14px; flex: 1 1 auto; flex-wrap: wrap; }
+/* the ball is its own control (site.js moves it out of the Home link): a Home link on wide screens, the menu on phones */
+.tm-bm { position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; margin-right: -10px; }
+.tm-bm > svg:first-child { display: block; }
+.tm-bm .tm-car { display: none; }
+.tm-bm .menu { font-weight: 400; }
+.tm-bm .menu .on, .tm-bm .menu .on:hover { color: var(--accent); }
+.tm-nav a { color: #3F5244; }
+.tm-nav a:hover, .tm-nav a.on { color: var(--accent); }
+/* the top bar search uses the in-page search box (white fill, edge), a size up for hint and icon (Shirin, 2026-12-02) */
+.tm-search, .qwrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; box-sizing: border-box; }
+.tm-search input, .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
+.tm-search svg, .qwrap svg { width: 14px; height: 14px; flex: none; }
+.tm-search { min-width: 240px; }
+.tm-sbtn, .tm-sx { display: none; }
+.tm-sx { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--label); cursor: pointer; padding: 0 2px; align-items: center; }
+/* the top bar box reads a size up: full-size hint, 16px magnifier (Shirin, 2026-12-02) */
+.tm-search svg { width: 16px; height: 16px; }
+.tm-sugg { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; background: #FFFDF8; border-radius: 12px;
+           box-shadow: 0 10px 30px rgba(50,45,30,.18); padding: 6px; max-height: 60vh; overflow: auto; min-width: 280px; }
+.tm-sugg[hidden] { display: none; }
+.tm-sugg a { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: 8px; font-size: 14px; }
+.tm-sugg a:hover, .tm-sugg a.sel { background: #F1ECE0; color: var(--ink); }
+.tm-sugg .k { color: var(--label); font-size: 12px; white-space: nowrap; }
+.tm-gold { display: flex; gap: 8px; }
+.gpill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--gold);
+         color: #4A3914; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: 0 1px 2px rgba(80,60,20,.12); }
+.gpill:hover { filter: brightness(1.04); color: #4A3914; }
+
+.wrap { padding: 24px 24px 40px; }
+.hdr-pad { padding: 0 24px; }
+.sec { padding: 20px 24px 0; }
+.sec.last { padding-bottom: 40px; }
+h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.sub { font-size: 14px; color: var(--ink2); }
+.h2 { font-size: 18px; font-weight: 600; }
+.card { border-radius: 16px; background: var(--card); box-shadow: var(--shadow); padding: 20px; min-width: 0; }
+.card .ct { font-size: 16px; font-weight: 600; }
+.card .ct .n { font-weight: 400; font-size: 13px; color: var(--muted); }
+.row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 10px; }
+
+/* filter pills + menus */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 14px; position: relative; z-index: 30; }
+.pill { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px;
+        background: var(--pill-off); color: var(--ink2); box-shadow: 0 1px 2px rgba(50,45,30,.08); cursor: pointer; font-size: 14px; }
+.pill.on { background: var(--pill-on); color: #FFFFFF; }
+@media (hover: hover) { .pill:hover { filter: brightness(1.05); } }
+/* an open pill's menu sits above every control: a stuck :hover filter (phones) made the pill its own
+   layer, so the search box after it painted over the menu (Shirin, 2026-12-02) */
+.pill:has(> .menu:not([hidden])) { z-index: 45; filter: none; }
+.pill svg { flex: none; }
+.menu { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; width: max-content; max-width: calc(100vw - 32px); background: #FFFDF8; border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(50,45,30,.18); padding: 6px; display: flex; flex-direction: column; color: var(--ink); }
+.menu[hidden] { display: none; }
+.menu a, .menu button { display: flex; justify-content: space-between; gap: 18px; padding: 6px 10px; border-radius: 8px; font-size: 14px;
+         white-space: nowrap; text-align: left; border: 0; background: none; cursor: pointer; color: var(--ink); }
+.menu a:hover, .menu button:hover { background: #F1ECE0; color: var(--ink); }
+.menu .on { font-weight: 600; background: #F1ECE0; }
+.menu .dim { color: var(--label); cursor: default; }
+.menu .dim:hover { background: none; color: var(--label); }
+.menu hr { border: 0; border-top: 1px solid var(--rule); margin: 4px 6px; }
+.crumb { color: var(--muted); }
+
+/* chips */
+.lv { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ln { display: inline-block; padding: 0 6px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 17px; white-space: nowrap; }
+.ln-S1 { background: #52473B; color: #FFF; } .ln-S2, .ln-S3 { background: #6E6152; color: #FFF; }
+.ln-D1 { background: #8A7C6A; color: #FFF; } .ln-D2 { background: #B3A796; color: #2F271E; }
+.ln-D3, .ln-D4, .ln-D5 { background: #D3CABD; color: #3F362B; }
+/* S / D chips before a singles / doubles value: "[S] 4–5 [D] 17–3", "WTN [S] 3.10 [D] 3.15" (Shirin, 2026-12-03) */
+.sdp { white-space: nowrap; } .sdp + .sdp { margin-left: 6px; }
+.sdc { padding: 0 4px; margin-right: 3px; line-height: 14px; vertical-align: 1px; }
+.mc .s .sdc { font-size: 11px !important; }
+@media (max-width: 340px) { .mcols { gap: 2px; } .mc .s { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 0 3px; } .sdp + .sdp { margin-left: 0; } }
+.sdw { margin-right: 2px; color: var(--muted); }
+.tag { justify-self: start; white-space: nowrap; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.tag i { font-style: normal; font-weight: 400; }
+.tag-Districts { background: #EEF1E8; color: #3F5244; }
+.tag-Sectionals { background: #F3E6CF; color: #7A5418; }
+.tag-Nationals { background: #FBE7B5; color: #7A4A00; }
+.st-pill { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.st-complete { background: #E5F4E9; color: #1E7B3A; }
+.st-progress { background: #FBEFD5; color: #8A5A00; }
+.cap { color: var(--label); font-size: 13px; font-weight: 400; white-space: nowrap; }
+.rt { color: var(--label); font-size: 13px; }
+.up { color: #1E7B3A; } .dn { color: #B3261E; }
+.dl { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.sw { color: #27500A; font-weight: 600; } .sl { color: #791F1F; font-weight: 600; }
+.wp { justify-self: start; padding: 1px 8px; border-radius: 999px; background: linear-gradient(180deg, #E8F5EC 0%, #DCEFE2 100%);
+      color: #1E7B3A; font-weight: 600; font-size: 13px; white-space: nowrap; }
+.lp { justify-self: start; padding: 1px 8px; border-radius: 999px; background: linear-gradient(180deg, #F8E9E7 0%, #F2DCD9 100%);
+      color: #791F1F; font-weight: 600; font-size: 13px; white-space: nowrap; }
+a.wp:hover, a.lp:hover { filter: brightness(.97); }
+.pw { justify-self: start; display: inline-grid; grid-template-columns: max-content max-content; }
+.pw > .wp, .pw > .lp { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+/* the score track carries the pill's 8px right padding, so shift 4px back to center on the digits */
+.pw .tbl { grid-column: 2; justify-self: center; width: 0; display: flex; justify-content: center; transform: translateX(-4px);
+           white-space: nowrap; font-size: 12px; color: var(--muted); line-height: 1.25; margin-top: 1px; }
+.pw .tbn { position: relative; } .pw .tbw { position: absolute; right: 100%; margin-right: 4px; }
+.star { display: inline-flex; border: 0; background: none; padding: 2px; cursor: pointer; vertical-align: middle; }
+.star:hover svg { transform: scale(1.08); }
+.bump-up { color: #1E7B3A; } .bump-upm { color: #6E9B4A; } .bump-dn { color: #A33A2E; } .bump-dnm { color: #C07B73; }
+.bump .cf { font-size: .86em; font-weight: 400; }
+
+/* standings grid */
+.sg { display: grid; column-gap: 4px; row-gap: 10px; align-items: center; font-size: 14px; }
+.sg .pl { color: var(--muted); font-size: 13px; text-align: right; padding-right: 8px; }
+.sg .w { text-align: right; padding-left: 18px; }
+.sg .w1 { color: var(--ink); } .sg .w2 { color: var(--ink2); }
+.sg .l { text-align: right; color: var(--label); font-size: 13px; }
+.sg .gh { grid-column: span 2; font-size: 12px; color: var(--muted); padding-left: 18px; display: flex; justify-content: center; }
+.sg .gh span { width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.sg .sh { font-size: 11px; color: var(--label); text-align: right; }
+.sg .me { font-weight: 600; }
+.sg .sep { grid-column: 1 / -1; border-top: 1px dashed #D3CABD; margin: 2px 0; }
+.scroll-x { overflow-x: auto; }
+.tabs { display: flex; gap: 6px; }
+.tabs button { padding: 4px 12px; border: 0; border-radius: 999px; font-size: 13px; cursor: pointer; background: #ECE8DC; color: var(--ink2); }
+.tabs button:hover { background: #E2DCCD; }
+.tabs button.on { background: #1E2A22; color: #FFFFFF; }
+
+/* schedule */
+.sch { display: grid; grid-template-columns: minmax(0,1fr) max-content minmax(0,1fr); column-gap: 14px;
+       row-gap: 2px; align-items: center; font-size: 14px; }
+.sch .dh { grid-column: 1 / -1; font-size: 12px; color: var(--muted); padding: 8px 0 2px; }
+.mx { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 4px; margin: 0 -8px;
+      padding: 3px 8px; border-radius: 10px; }
+.mx:hover { background: #F4F0E5; }
+.mx.open { background: #F1ECE0; }
+.mx-row { display: contents; cursor: pointer; }
+.mx .d { color: var(--muted); font-size: 13px; }
+.side { white-space: nowrap; color: var(--muted); min-width: 0; max-width: 100%; }
+/* a side that doesn't fit wraps, captain name as one piece; never truncated (Shirin, 2026-12-02) */
+.sch .mx .side { white-space: normal; }
+.side.won { max-width: calc(100% + 14px); }
+.side.r { justify-self: end; text-align: right; }
+.side.l { justify-self: start; }
+.side.won { color: var(--ink); background: #E2F1E6; padding: 1px 7px; margin: 0 -7px; border-radius: 6px; }
+.sc { justify-self: center; white-space: nowrap; color: var(--ink); }
+.mx .rd { color: var(--muted); font-size: 12px; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.sch .mx .rd { grid-column: 2; justify-self: center; margin-top: -3px; }
+.sch .mx .rd:empty { display: none; }
+.sch .tb { position: relative; }
+.sch .tbw { position: absolute; right: 100%; margin-right: 4px; }
+.mx-lines { grid-column: 1 / -1; padding: 6px 0 4px; border-top: 1px solid var(--rule); font-size: 13px; }
+.mx-lines[hidden] { display: none; }
+.mx-lines > a.go { display: block; width: max-content; margin-left: auto; }  /* Match page › on the right, easier to spot (Shirin, 2026-12-03) */
+a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; pointer-events: none; }
+.lg-lines { display: grid; grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
+.go { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent); }
+.go:hover { color: var(--accent2); }
+.tb { color: var(--label); font-size: 12px; white-space: nowrap; }
+
+/* playoff cards */
+.stages { display: flex; gap: 10px; align-items: stretch; }
+.stage { flex: 1 1 300px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.stage .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.stage .hd .more { align-self: flex-start; margin: -6px -4px 0 0; }  /* tucked into the card's top-right corner (Shirin, 2026-12-02) */
+.stage .hd a.t { font-size: 16px; font-weight: 600; }
+.stage .sttl { align-self: start; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stage .sttl a.t { font-size: 16px; font-weight: 600; }
+.stage .stmore { justify-self: end; align-self: start; margin: -6px -4px 0 0; }  /* the card's top-right corner (Shirin, 2026-12-02) */
+.arrow { align-self: center; color: #B3A796; font-size: 20px; }
+.more { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--accent); white-space: nowrap; }
+.more:hover { color: var(--accent2); }
+
+/* team page */
+.tcards { display: flex; gap: 12px; flex-wrap: wrap; }
+.tcard { text-align: center; padding: 14px 22px; }
+.tcard .l { font-size: 13px; color: var(--muted); }
+.tcard .v { font-size: 26px; font-weight: 600; line-height: 1.25; }
+.tcard .s { font-size: 13px; color: var(--muted); }
+.ro { display: grid; grid-template-columns: max-content max-content max-content max-content max-content; column-gap: 22px;
+      row-gap: 9px; align-items: center; font-size: 14px; }
+.ro .h { font-size: 13px; color: var(--muted); }
+.chipsrow { display: flex; gap: 4px; flex-wrap: wrap; }
+.tm-list { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 16px; row-gap: 8px; align-items: center; font-size: 14px; }
+.grp { font-size: 15px; font-weight: 600; margin-top: 10px; }
+.grp .n { font-weight: 400; font-size: 13px; color: var(--muted); }
+
+/* match page */
+.mt-title { display: flex; align-items: baseline; gap: 18px; padding: 4px 0; flex-wrap: wrap; font-size: 26px; }
+.mt-lines { width: fit-content; max-width: 100%; display: grid; grid-template-columns: max-content max-content max-content; column-gap: 12px; row-gap: 10px; align-items: stretch; padding: 16px 20px; }
+.mt-side { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 10px 14px; border-radius: 12px; }
+.mt-side.won { background: var(--win); }
+.mt-side .ps { display: flex; flex-direction: column; gap: 8px; }
+.mt-side.l .ps { align-items: flex-end; text-align: right; }
+.mt-side .p { display: flex; flex-direction: column; gap: 1px; }
+.mt-side .p a { font-size: 15px; }
+.mt-side:not(.won) .p a { color: var(--muted); }
+.mt-side .p a:hover { color: var(--accent); }
+.mt-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; }
+.mt-mid .set { font-size: 15px; font-weight: 600; color: var(--ink); }
+.foot { font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+/* home */
+.hero { display: flex; justify-content: center; padding: 6px 24px 26px; }
+.hero-s { position: relative; width: min(780px, 100%); display: flex; align-items: center; gap: 12px; padding: 16px 22px; border-radius: 16px;
+          background: #FFFFFF; box-shadow: 0 8px 24px rgba(40,50,30,.12); }
+.hero-s input { border: 0; outline: none; font: inherit; font-size: 17px; width: 100%; background: transparent; color: var(--ink); }
+.hero-s .tm-sugg { top: calc(100% + 8px); }
+.fol { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+.fc { position: relative; flex: 1 1 200px; max-width: 290px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease; font-size: 13px; }
+.fc:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(50,45,30,.08), 0 12px 28px rgba(50,45,30,.12); background: linear-gradient(180deg,#FFFFFF 0%,#F7F2E6 100%); }
+.fc .nm { font-size: 15px; font-weight: 600; padding-right: 24px; }
+.fc .star { position: absolute; top: 12px; right: 12px; }
+.fc .kv { display: grid; grid-template-columns: max-content max-content; column-gap: 18px; }
+.fc .ms { display: grid; grid-template-columns: max-content max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 14px; align-items: center; }
+/* follow card rows (Shirin, 2026-12-03): date over the shIQ change, stacked sets, partner / vs / opponents, chips */
+.fc .fh { padding-right: 24px; font-size: 15px; }
+.fc .frow { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.fc:has(> .fh) { flex-basis: 360px; max-width: 420px; }  /* room for each name's rating on one line */
+/* wider screens (Shirin's pick, 2026-12-03): the card is just wide enough for every name + "USTA · shIQ" on one line,
+   and the level chip sits above the line chip, centered on each other */
+@media (min-width: 761px) {
+  .fc:has(> .fh) { flex: 0 0 auto; width: max-content; max-width: 100%; }
+  .fc:has(> .fh) .fch { flex-direction: column; gap: 4px; }
+}
+/* phones: full width, chips side by side; a range chip (Tri-Level) stacks above the line chip so names keep their rating on one line */
+@media (max-width: 760px) {
+  .fc, .fc:has(> .fh) { max-width: none; flex-basis: 100%; }
+  .fc .fch.rng { flex-direction: column; gap: 4px; }
+}
+.fc .fh .nm { padding-right: 0; }
+.fc .fhr { white-space: nowrap; }
+.fc .fdt { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.fc .fd { font-size: 12px; white-space: nowrap; } .fc .fd.up { color: #1E7B3A; } .fc .fd.dn { color: #B3261E; }
+.fc .fsets { font-weight: 600; line-height: 1.45; }
+.fc .ms .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fc .fn { line-height: 1.3; }  /* a rating that doesn't fit drops under its name, never cut off */
+.fc .fn > .nw, .fc .fr { white-space: nowrap; }
+.fc .fr { font-size: 12px; }
+.fc .fd i { font-style: normal; font-size: 9px; vertical-align: 1px; margin-right: 1px; }
+@media (max-width: 340px) { .fc .ms { column-gap: 8px; } .fc { padding: 14px 14px; } }
+.fc .fvs { font-size: 12px; line-height: 1.2; }
+.fc .fch { display: inline-flex; gap: 4px; align-items: center; justify-self: end; }
+.fc .ms a { color: inherit; }
+.fc .ms a:hover { color: var(--accent); text-decoration: underline; }
+.fc .ln-t { font-weight: 600; color: #8A7C6A; justify-self: end; }
+.empty-fol { color: var(--muted); font-size: 14px; padding: 8px 2px; }
+.watch { flex: 0 1 380px; padding: 18px 22px; }
+.hpanel .hsub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.hpanel .hsum { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 14px; margin-top: 12px; }
+.hseg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: #EEF0E9; margin-top: 12px; }
+.hseg button { font: inherit; font-size: 13px; padding: 3px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.hseg button.on { background: #FFFFFF; box-shadow: 0 1px 2px rgba(50,45,30,.1); color: var(--ink); }
+.watch .g .hr { padding-top: 4px; padding-bottom: 4px; align-items: center; }
+.hpanel .g3 { grid-template-columns: max-content minmax(0,1fr) max-content; }
+.hpanel .g .r { text-align: right; white-space: nowrap; }
+.hpanel .hdl { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; color: #1E7B3A; }
+.hpanel .hmore { display: inline-block; margin-top: 12px; font-size: 13px; color: #A84C1C; }
+.watch .g { display: grid; grid-template-columns: max-content max-content minmax(0,1fr); column-gap: 12px; row-gap: 0; align-items: center; font-size: 14px; margin-top: 10px; }
+.seasons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cw, 300px)), 1fr)); gap: 14px; margin-top: 16px; align-items: start; }
+.seasons.measure .dcard { width: max-content; }
+.seasons.measure .lrow .lvs { flex-wrap: nowrap; }
+.season h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+/* one grid per card so every row's pills line up; name column sized to its content (Shirin, 2026-12-01) */
+.dcard { border-radius: 14px; background: linear-gradient(180deg, #EEF0E8 0%, #E7EADF 100%); padding: 12px 12px; margin-bottom: 12px;
+  display: grid; grid-template-columns: 10px max-content minmax(0,1fr) max-content; row-gap: 8px; align-items: center; }
+.dcard .dh { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 14px; color: var(--ink2); margin-bottom: -2px; }
+.lrow { display: contents; }
+.lrow .wks, .seasons.wkshort .lrow .wkf { display: none; }
+.seasons.wkshort .lrow .wks { display: inline; }
+.lrow .tg { display: block; font-weight: 600; font-size: 14px; cursor: pointer; margin-left: 4px; }  /* block: the player page's .tg grid rule must not widen league names */  /* caret + name, then 8px to the chips */
+.lrow .tri { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
+.lrow .cnt { color: var(--muted); font-size: 13px; justify-self: end; margin-left: 8px; min-width: var(--cntw, 2ch); text-align: right; font-variant-numeric: tabular-nums; }
+.lrow .lvs { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; row-gap: 4px; margin-left: 8px; }
+.lrow .lvs a.lv { padding: 1px 5px; }
+.lrow .lvs .lvs { margin-left: 0; }
+.lrow .lvs .lvs { gap: 0; }
+.lrow .lvs .lvs { flex-wrap: nowrap; }
+.lwin[hidden] { display: none; }
+/* each level of a league is its own league: separate pills; only a Tri-Level flight's levels join (Shirin, 2026-12-01) */
+.lrow .lvs a.lv { border-radius: 6px; }
+.lrow .lvs .lvs a.lv { border-radius: 0; }
+.lrow .lvs .lvs a.lv:first-child { border-radius: 6px 0 0 6px; } .lrow .lvs .lvs a.lv:last-child { border-radius: 0 6px 6px 0; }
+.lrow .lvs .lvs a.lv:only-child { border-radius: 6px; }
+/* level pills light up as one unit (a Tri flight is one pill, one link) */
+a.lv { transition: filter .12s, transform .12s, box-shadow .12s; }
+a.lv:hover, a.lv:focus-visible { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 3px 6px rgba(40,30,20,.22); position: relative; z-index: 1; }  /* H3 lift, no ring (Shirin) */
+a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px; }  /* keyboard users still see focus */
+.lv.lvt { padding: 1px 6px; font-weight: 500; }
+/* an open league lists each level with its winner, so its header row drops the pills (Shirin) */
+.lrow:has(> .lwin:not([hidden])) > .lvs { visibility: hidden; }
+.lrow .lvs a.lv.lvt { padding: 1px 6px; border-radius: 6px; }
+.lwin { grid-column: 2 / -1; margin-left: 4px; display: grid; grid-template-columns: max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 6px; align-items: center; padding: 4px 0 8px; font-size: 14px; }
+.natl { padding: 1px 8px; border-radius: 999px; background: #FBE7B5; color: #7A4A00; font-size: 12px; font-weight: 600; }
+
+/* FAQ */
+.faq { max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
+.faq h2 { font-size: 18px; margin: 0 0 6px; }
+.faq h3 { font-size: 15px; margin: 14px 0 4px; }
+.faq p { margin: 0 0 8px; color: var(--ink2); line-height: 1.5; }
+
+.loading { color: var(--muted); padding: 24px; }
+
+@media (max-width: 760px) {
+  .tm-hdr { padding: 12px 16px 20px; gap: 12px; }
+  /* phones: Leagues / Players / FAQ fold into the ball's menu (Shirin, 2026-12-02); the row shows until site.js has built the menu */
+  .tm-hdr:has(.tm-bm) .tm-nav { display: none; }
+  .tm-nav { order: 3; flex-basis: 100%; gap: 14px; }
+  .tm-bm { order: 0; margin-right: -4px; padding: 4px 2px 4px 0; }
+  .tm-bm .tm-car { display: block; }
+  .tm-hdr { position: sticky; }
+  .tm-search { display: none; }
+  .tm-hdr.sopen .tm-search { display: flex; position: absolute; top: 9px; left: 16px; right: 16px; z-index: 60; min-width: 0; height: 36px; }
+  .tm-search input, .tm-search input::placeholder { font-size: 16px; }  /* 16px stops iOS Safari zooming in on focus (Shirin, 2026-12-02) */
+  .tm-hdr.sopen .tm-search { box-sizing: border-box; max-width: calc(100vw - 32px); }
+  .tm-hdr.sopen .tm-sx { display: inline-flex; }
+  .tm-sbtn { order: 2; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -2px -6px -2px -2px;
+             border: 0; background: none; border-radius: 999px; cursor: pointer; padding: 0; }
+  .tm-sbtn svg { width: 18px; height: 18px; }
+  /* Section + State sit at the top right of the logo row (Shirin, 2026-12-02): compact pills */
+  .tm-logo { order: 0; }
+  .tm-gold { order: 1; margin-left: auto; gap: 6px; }
+  .tm-gold .gpill { font-size: 12px; height: 28px; padding: 0 8px; gap: 4px; box-sizing: border-box; }
+  .tm-logo { font-size: 15px; }
+}
+/* narrow phones: the ball alone, so Section and State fit on the logo row (Shirin, 2026-12-02) */
+@media (max-width: 399px) {
+  .tm-wm { display: none; }
+  .wrap, .sec { padding-left: 16px; padding-right: 16px; }
+  .hdr-pad { padding: 0 16px; }
+  h1.t { font-size: 24px; }
+  .arrow { display: none; }
+  .card { padding: 16px; }
+  .fc, .fc:has(> .fh) { max-width: none; flex-basis: 100%; }
+  .mt-lines { padding: 10px; column-gap: 6px; }
+  .mt-side { gap: 8px; padding: 8px 10px; }
+  .mt-title { font-size: 20px; gap: 10px; }
+  .sch { column-gap: 8px; }
+  .ro { column-gap: 12px; }
+  .hero { padding: 0 16px 18px; }
+}
+.faq-nav a { color: var(--accent); }
+.faq-nav a:hover { color: var(--accent2); }
+@media (max-width: 760px) { .faq-nav { display: none !important; } .faq-wrap { padding: 8px 16px 32px !important; } }
+.sg .wrapn { min-width: 0; }
+.sg .wrapn a .cap, .sg .wrapn > .cap { white-space: normal; }
+.stage .sg { row-gap: 6px; align-items: baseline; }
+
+/* ---------- player page */
+.phd { padding: 28px 24px 20px; background: linear-gradient(180deg, #FBF8F1 0%, var(--page) 100%);  /* sage only in the top bar (Shirin, 2026-12-02) */ display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.phd .who { display: flex; flex-direction: column; gap: 4px; }
+.phd h1.t { display: flex; align-items: center; gap: 8px; font-size: 30px; }
+.phd .sub { font-size: 14px; color: var(--muted); }
+.pcards { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
+.pcards > .pc { display: flex; flex-direction: column; justify-content: center; }  /* equal-height cards, contents centered (v237) */
+.dhist .hist-svg { margin: 6px 0 0; }
+.pc { padding: 12px 18px; border-radius: 14px; }
+.pc .l { font-size: 13px; color: var(--muted); }
+.pc .v { font-size: 24px; font-weight: 600; line-height: 1.25; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.pc .s { font-size: 12px; color: var(--muted); }
+.pc-usta { text-align: center; }
+.pc-2 { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; column-gap: 24px; justify-content: center; }  /* only as many columns as it has (no empty EoY slot) */
+.hist-svg { display: block; margin: 6px auto 0; overflow: visible; }
+.pc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 4px; }
+.pc-top .big { font-size: 20px; font-weight: 600; }
+.pc-grid { display: grid; align-items: baseline; font-size: 13px; }
+.pc-grid > span { padding: 3px 0; }
+.pc-grid .l2 { color: #3F4A40; padding-right: 10px; }
+.pc-grid .rv { text-align: right; font-weight: 600; padding-right: 14px; }
+.pc-grid .rv:last-child, .pc-grid .rv.end { padding-right: 0; }
+.pc-grid .rl { font-size: 12px; color: var(--label); padding-right: 4px; }
+.pc-grid .rl ~ .rv { font-size: 12px; color: #3F4A40; }
+.pc-sq .pc-grid { column-gap: 16px; }
+.pc-sq .pc-grid .rv { padding-right: 0; }
+.info { color: var(--label); font-size: 12px; text-decoration: none; }
+.info:hover { color: var(--accent); }
+.pc-list { display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; }
+.pc-list .ct { font-size: 14px; font-weight: 400; color: var(--muted); }
+.tg { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 8px; row-gap: 4px; align-items: baseline; font-size: 14px; }
+.tg .tl { text-align: right; color: #8E978B; }
+.lv.lvt { padding: 1px 6px; font-weight: 500; }  /* Tri-Level range pill (C2) */
+.tg .tc, .mtg .tc { display: flex; }  /* level chip (Teams C2) */
+.tg .tc a.lv:hover, .mtg .tc a.lv:hover { filter: brightness(1.06); }
+.tg .tr { text-align: right; }
+.tg a { color: var(--ink); }
+.tg .rt2 { color: var(--label); }
+.tg .tr { font-size: 13px; color: #3F4A40; }
+.tg a:hover, .pg a:hover { color: var(--accent); }
+.pg { display: grid; grid-template-columns: max-content max-content max-content; column-gap: 20px; row-gap: 4px; align-items: baseline; font-size: 14px; }
+.pg .rv { text-align: right; font-weight: 400; }
+.pg .pd { text-align: right; font-size: 13px; }
+/* list-card rows (Teams, Partners): whole-line wash + click target; inner links keep their own hover */
+.tg, .pg, .mtg, .mpl { row-gap: 0 !important; }
+.hr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; margin: 0 -12px; padding: 2px 12px; border-radius: 8px; transition: background-color 100ms; }
+.hr[data-href] { cursor: pointer; }
+.hr[data-href]:hover, .hr[data-href]:focus-within { background: #F3EFE4; }
+table.pm tr[data-href] { cursor: pointer; }
+table.pm tr[data-href] td { transition: background-color 100ms; }
+table.pm tr[data-href]:hover td, table.pm tr[data-href]:focus-within td { background: #F3EFE4; }
+table.pm tr[data-href]:hover td.c-date, table.pm tr[data-href]:focus-within td.c-date { border-radius: 8px 0 0 8px; }
+table.pm:not(.no-c-op) tr[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr[data-href]:hover td.c-sc, table.pm.no-c-op tr[data-href]:focus-within td.c-sc { border-radius: 0 8px 8px 0; }
+.pn a { color: var(--ink); }
+.pn a:hover { color: var(--accent); text-decoration: underline; }
+.mcard { width: fit-content; max-width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
+.mhd { display: flex; align-items: baseline; gap: 12px; }
+.mhd .n { margin-left: 6px; font-weight: 400; color: #3F4A40; font-size: 16px; }
+.colw { margin-left: auto; position: relative; }
+.colbtn { border: 0; background: none; font: inherit; font-size: 13px; color: var(--accent); cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.colbtn:hover { background: #F1ECE0; }
+.colmenu { }
+
+#pf .menu button { width: 100%; border: 0; background: none; font: inherit; text-align: left; align-items: center; cursor: pointer; }
+#pf .menu .rv { color: #3F4A40; }
+table.pm { border-collapse: separate; border-spacing: 0; font-size: 14px; }
+table.pm th { font-size: 12px; font-weight: 400; color: var(--muted); padding: 0 9px 6px; text-align: left; white-space: nowrap; }
+table.pm td { padding: 6px 9px; vertical-align: middle; }
+table.pm th.c-date, table.pm td.c-date { text-align: right; color: #3F4A40; white-space: nowrap; }
+table.pm .c-lv, table.pm .c-lg, table.pm .c-line, table.pm .c-sc { text-align: center; }
+table.pm td.c-lg { font-size: 13px; color: #3F4A40; line-height: 1.2; }
+table.pm td.c-lg a { color: #3F4A40; }
+table.pm td.c-lg a:hover { color: var(--accent); }
+table.pm .lgs { display: none; }
+table.pm .lg2 { display: block; font-size: 12px; color: var(--muted); }
+/* shIQ going in, then the match's change: "4.39 ▲.034", regular weight in ink (Shirin, 2026-12-02) */
+table.pm td.c-sq { text-align: right; font-weight: 400; color: var(--ink); padding-right: 4px; }
+table.pm td.c-dl { text-align: left; font-size: 12px; padding-left: 0; }
+table.pm td.c-pt, table.pm td.c-op { line-height: 1.3; }
+table.pm .pn { display: block; white-space: nowrap; }
+table.pm .tm { display: block; font-size: 12px; color: var(--muted); }
+table.pm a.tm:hover { color: var(--accent); }
+table.pm .set { display: block; line-height: 1.3; }
+table.pm .scl { display: inline-flex; flex-direction: column; align-items: center; padding: 3px 10px; border-radius: 8px; color: var(--ink); }
+table.pm .scl:hover { background: #F1ECE0; }
+table.pm .sn { display: none; }
+table.pm tr[hidden] { display: none; }
+table.pm tr.post td { background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
+table.pm tr.post.pf td:first-child { border-top-left-radius: 8px; }
+table.pm tr.post.pf td:last-child { border-top-right-radius: 8px; }
+table.pm tr.post.pl td:first-child { border-bottom-left-radius: 8px; }
+table.pm tr.post.pl td:last-child { border-bottom-right-radius: 8px; }
+table.pm tr.wko td { opacity: .7; }
+table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-sq, table.no-c-pt .c-pt, table.no-c-op .c-op { display: none; }
+@media (max-width: 760px) {
+  .phd { padding: 20px 16px 16px; gap: 16px; }
+  .phd h1.t { font-size: 24px; }
+  .pcards { gap: 8px; }
+  .pc { padding: 10px 14px; }
+  .mcard { padding: 14px 12px; width: auto; }
+  table.pm { font-size: 13px; }
+  table.pm td, table.pm th { padding-left: 5px; padding-right: 5px; }
+  table.pm .fn { display: none; }
+  table.pm .sn { display: inline; }
+  /* phones show the same ratings as desktop (Shirin, 2026-12-02) */
+  /* rating + change stay together; they drop under the name only when the pair doesn't fit beside it */
+  table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
+  table.pm .pn > a, table.pm .pn .rp { white-space: nowrap; }
+  table.pm .pn .rt { font-size: 11px; }
+  table.pm td.c-pt { width: auto; }
+  table.pm td.c-date { font-size: 12px; }
+  .mcard { padding: 14px 8px; }
+  table.pm .scl { padding: 3px 4px; }
+}
+
+/* completed seasons of the current year: collapsed on phone (tap the header) */
+.sz-chev { display: none; }
+@media (max-width: 760px) {
+  .season.coll > h3 { cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .season.coll .sz-chev { display: inline-flex; transition: transform .15s; }
+  .season.coll.open .sz-chev { transform: rotate(90deg); }
+  .season.coll:not(.open) > .dcard { display: none; }
+}
+@media (max-width: 760px) { .dcard { padding-left: 12px; padding-right: 12px; } .seasons .card, .seasons { min-width: 0; } }
+@media (max-width: 760px) { .watch { flex: 1 1 100%; } .hero + .sec { padding-top: 0; } }
+
+/* player page, phone: one summary card + one Teams/Partners card */
+.pmob, .mhist { display: none; }
+@media (max-width: 760px) {
+  .pcards, .pdesk { display: none !important; }
+  .phd { flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .phd .who { flex: 1 1 auto; min-width: 0; }
+  .mhist { display: block; flex: 0 0 auto; }
+  .mhist .hist-svg { margin: 0; }
+  .mhv[hidden] { display: none; }
+  .phd { padding-bottom: 8px; }
+  .pmob { display: flex; flex-direction: column; gap: 10px; padding-top: 0; padding-bottom: 6px; }
+  .msum { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 4px; }
+  .mcols { display: flex; align-items: stretch; gap: 8px; }
+  .mc { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; }
+  .mc .l { font-size: 12px; color: var(--muted); }
+  .mc .v { font-size: 20px; font-weight: 600; line-height: 1.15; }
+  .mc .s { font-size: 12px; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
+  .mc .s * { font-size: 12px !important; }
+  .mc .s svg { width: 9px; height: 8px; }
+  .msep { width: 1px; align-self: stretch; background: #ECE7DB; }
+  .msum .hist-svg { margin-top: 2px; }
+  .dhist { display: none; }
+  /* Teams | Partners: natural widths, 1px divider centered in the spare space (v231/v233) */
+  .mtp { padding: 10px; display: grid; grid-template-columns: max-content 1px max-content; justify-content: space-between; column-gap: 6px; row-gap: 8px;
+    font-size: 13px; line-height: 1.3; white-space: nowrap; }
+  .mtp.one, .mtp.allt, .mtp.allp, .mtp.stack { grid-template-columns: minmax(0, 1fr); }
+  .mdiv { background: #ECE7DB; width: 1px; }
+  .mtp.allt .mdiv, .mtp.allp .mdiv, .mtp.stack .mdiv { width: auto; height: 1px; }
+  .mtp .hd { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .mtg { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 6px; row-gap: 4px; align-content: start; align-items: baseline; }
+  .mtg .tl { text-align: right; color: #8E978B; }
+  .mtg .tr { text-align: right; }
+  .mtg a { color: var(--ink); }
+  .mtg .le, .mtp.allt .mtg .lc { display: none; }
+  .mtp.allt .mtg .le { display: inline; }
+  .mtp:not(.allt) .xt { display: none; }
+  .mpl { display: grid; grid-template-columns: max-content max-content; column-gap: 8px; row-gap: 4px; align-content: start; align-items: baseline; }
+  .mpl .pn a { color: var(--ink); }
+  .mpl .rt { color: var(--label); font-size: 12px; }
+  .mpl .sn, .mtp.short .mpl .fn { display: none; }
+  .mtp.short .mpl .sn { display: inline; }
+  .mtp.nort:not(.allp) .mpl .rt { display: none; }
+  .mpl .pr { text-align: right; }
+  .mpl .pd, .mpl .pdh { display: none; }
+  .mtp.allp .mpl { grid-template-columns: max-content max-content max-content; column-gap: 12px; }
+  .mtp.allp .mpl .hd { grid-column: 1 / 3; }
+  .mtp.allp .mpl .pd, .mtp.allp .mpl .pdh { display: block; text-align: right; font-size: 12px; }
+  .mtp.allp .mpl .pdh { color: var(--muted); display: inline-flex; align-items: center; gap: 3px; justify-content: flex-end; }
+  .mtp:not(.allp) .xp { display: none !important; }
+  .mtp .hr { margin: 0 -5px; padding: 2px 5px; }
+  .seeall { border: 0; background: none; padding: 0 0 0 6px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
+}
+/* nothing followed: the ratings panel sits centered under the search bar (Shirin, 2026-12-01) */
+.sec.row.solo { justify-content: center; }
+.hr.nolink, .hr.nolink:hover { cursor: default; background: none !important; }
+/* player page Matches: title + filter-aware record above the filters, Players-page style (Shirin, 2026-12-01) */
+.mtop .mtt { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.mtop .mtt h2 { font-size: 24px; font-weight: 600; margin: 0; }
+.mtop .mrec { font-size: 14px; color: var(--muted); }
+.mtop .mrec b { font-weight: 600; color: var(--ink2); }
+.mfil { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: relative; z-index: 30; }
+.mfil .chips { display: contents; }
+.mfil .colw { margin-left: 4px; }
+.mfil .qwrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 260px; min-width: 0; }
+.mfil .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
+.mfil .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.mfil .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
+.mfil .qx[hidden] { display: none; }
+@media (max-width: 760px) { .mfil .qwrap { flex: 1 1 220px; order: 9; } }
+
+/* search placeholders: ghost grey at the sub-line size; typed text keeps its size and ink (Shirin, 2026-12-02) */
+.qwrap input::placeholder { color: #A7AFA3; font-size: 12px; opacity: 1; }
+.tm-search input::placeholder { color: #A7AFA3; font-size: 14px; opacity: 1; }
+.tm-search svg circle, .tm-search svg path, .qwrap svg circle, .qwrap svg path { stroke: #A7AFA3; }
+/* search matches: accent wash on the matched letters */
+mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; padding: 0 1px; margin: 0 -1px; }
+/* label that opens a tooltip: dotted underline, hover/focus on desktop, tap on phone */
+.tq { text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.tt { cursor: help; outline: none; border-radius: 3px; }
+.tt:focus-visible { outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }
+.tm-tt { position: fixed; z-index: 80; width: 260px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 13px; line-height: 1.45; color: var(--ink2); text-align: left;
+  white-space: normal; font-weight: 400; display: flex; flex-direction: column; gap: 6px; }
+.tm-tt b { font-weight: 600; color: var(--ink); font-size: 14px; }
+.tm-tt a { color: var(--accent); font-size: 13px; }
+.tm-tt.sm { width: auto; max-width: min(320px, calc(100vw - 32px)); padding: 4px 8px; border-radius: 8px; font-size: 12px; line-height: 1.35; color: var(--ink); white-space: nowrap; display: block; }
+/* match table: short headers centered over their cells' ink (moved by player.js); shIQ sits over change + value */
+table.pm th .hl { display: inline-block; white-space: nowrap; }
+table.pm th .hl2 { display: none; }
+table.pm.no-c-sq th .hl2 { display: inline-block; }
+table.pm th.c-dl, table.pm th.c-sq { text-align: left; padding-left: 0; padding-right: 0; overflow: visible; }
+table.no-c-line .c-line { display: none; }
+/* no browser focus ring on click; keyboard focus keeps a ring in the site's accent (Shirin, 2026-12-01) */
+.pill:focus, .gpill:focus, select:focus, button:focus { outline: none; }
+.pill:focus-visible, .gpill:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }
+/* pinned filter row + table titles (Shirin, 2026-12-01). Once stuck, the titles keep the card's own
+   surface, run the card's full width, and get a soft shadow that fades in. */
+.pinrow.pinned { position: sticky; z-index: 30; background: var(--page); padding-top: 8px; padding-bottom: 12px; margin-bottom: 4px !important; }
+.pin-ok { overflow: visible !important; }
+.pin-s { height: 0; }
+table.pinhead { --pinbg: #FEFCF7; }
+table.pinhead th { position: sticky; top: var(--pin-top, 0px); z-index: 3; }
+table.pin-js th { position: relative; top: auto; }
+table.pinhead.stuck th { background: var(--pinbg) !important; }
+/* the first and last visible titles reach out over the card's side padding (fitPins marks them) */
+/* every stuck title paints its own background from inside the cell: Safari paints a moved (transformed)
+   table cell's own background where the cell started, so the rows showed through (Shirin, 2026-12-02) */
+table.pinhead.stuck th::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: -1; background: var(--pinbg); pointer-events: none; }
+table.pinhead.stuck th.pin-f::before, table.pinhead.stuck th.pin-l::before { content: ""; position: absolute; top: 0; bottom: 0; z-index: -1; background: var(--pinbg); pointer-events: none; }
+table.pinhead.stuck th.pin-f::before { left: calc(-1 * var(--cardpad, 12px)); right: 0; }
+table.pinhead.stuck th.pin-l::before { right: calc(-1 * var(--cardpad, 12px)); left: 0; }
+table.pinhead.stuck th.pin-f.pin-l::before { left: calc(-1 * var(--cardpad, 12px)); }
+/* one continuous soft shadow under the titles (per-cell box-shadows show seams) */
+table.pinhead thead tr:last-child th::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; pointer-events: none; opacity: 0; transition: opacity .15s;
+  background: linear-gradient(rgba(20,33,61,.09), rgba(20,33,61,0)); box-shadow: inset 0 1px 0 rgba(0,0,0,.04); }
+table.pinhead thead tr:last-child th.pin-f::after { left: calc(-1 * var(--cardpad, 12px)); }
+table.pinhead thead tr:last-child th.pin-l::after { right: calc(-1 * var(--cardpad, 12px)); }
+table.pinhead.stuck thead tr:last-child th::after { opacity: 1; }
+.dir-card { --cardpad: 12px; }
+.mcard { --cardpad: 20px; }
+table.pm.pinhead th { padding-top: 6px; padding-bottom: 16px; vertical-align: bottom; }
+@media (max-width: 760px) { .dir-card { --cardpad: 4px; } .mcard { --cardpad: 8px; } }
+/* postseason runs: the hover keeps the run's block shape (only its outer corners round) and
+   deepens the lavender instead of the neutral wash (Shirin, 2026-12-01) */
+table.pm tr.post[data-href]:hover td, table.pm tr.post[data-href]:focus-within td { background: linear-gradient(180deg, #E9E2F2 0%, #E3DBEE 100%); }
+table.pm tr.post[data-href]:hover td.c-date, table.pm tr.post[data-href]:focus-within td.c-date,
+table.pm:not(.no-c-op) tr.post[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr.post[data-href]:hover td.c-sc, table.pm.no-c-op tr.post[data-href]:focus-within td.c-sc { border-radius: 0; }
+table.pm tr.post.pf[data-href]:hover td.c-date, table.pm tr.post.pf[data-href]:focus-within td.c-date { border-top-left-radius: 8px; }
+table.pm tr.post.pl[data-href]:hover td.c-date, table.pm tr.post.pl[data-href]:focus-within td.c-date { border-bottom-left-radius: 8px; }
+table.pm:not(.no-c-op) tr.post.pf[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pf[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr.post.pf[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pf[data-href]:focus-within td.c-sc { border-top-right-radius: 8px; }
+table.pm:not(.no-c-op) tr.post.pl[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pl[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr.post.pl[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pl[data-href]:focus-within td.c-sc { border-bottom-right-radius: 8px; }
+/* every pill menu, including the Players selects, uses the player page's menu rows */
+.menu button { width: 100%; font: inherit; font-size: 14px; align-items: center; }
+/* every menu row highlights on hover and keyboard focus, in the tables' row-highlight color (Shirin, 2026-12-01);
+   touch screens get no sticky hover */
+.menu a:hover, .menu button:hover, #pf .menu button:hover { background: none; }
+@media (hover: hover) { .menu a:hover, .menu button:hover, #pf .menu button:hover { background: #F3EFE4; color: var(--ink); } }
+.menu a:focus-visible, .menu button:focus-visible, #pf .menu button:focus-visible { background: #F3EFE4; outline: none; }
+.menu .on, #pf .menu button.on { background: #F1ECE0; }
+/* search matches: accent wash on the matched letters */
+mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; padding: 0 1px; margin: 0 -1px; }
+/* label that opens a tooltip: dotted underline, hover/focus on desktop, tap on phone */
+.tq { text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.tt { cursor: help; outline: none; border-radius: 3px; }
+.tt:focus-visible { outline: 2px solid rgba(168,76,28,.55); outline-offset: 2px; }
+.tm-tt { position: fixed; z-index: 80; width: 260px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(50,45,30,.1), 0 8px 24px rgba(50,45,30,.14); font-size: 13px; line-height: 1.45; color: var(--ink2); text-align: left;
+  white-space: normal; font-weight: 400; display: flex; flex-direction: column; gap: 6px; }
+.tm-tt b { font-weight: 600; color: var(--ink); font-size: 14px; }
+.tm-tt a { color: var(--accent); font-size: 13px; }
+.tm-tt.sm { width: auto; max-width: min(320px, calc(100vw - 32px)); padding: 4px 8px; border-radius: 8px; font-size: 12px; line-height: 1.35; color: var(--ink); white-space: nowrap; display: block; }
+
+/* team roster: sortable titles (Players-table arrows), full-row hover like the player page lists (Shirin, 2026-12-02) */
+.ro .h.rs { cursor: pointer; user-select: none; }
+.ro .h .unow { text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
+/* USTA then/now: both lines centered on the column, ratings centered under them (Shirin, 2026-12-02) */
+.ro .h[data-k="u"] { text-align: center; justify-self: center; }
+.ro .hr > span:nth-child(2) { justify-self: center; text-align: center; }
+.ro .h.rs:hover, .ro .h.sorted { color: var(--ink); }
+.ro .h .hl { position: relative; }
+.ro .h.sorted .hl::after { content: "\25B2"; font-size: 8px; position: absolute; left: 100%; margin-left: 3px; top: 50%; transform: translateY(-50%); color: var(--ink); }
+.ro .h.sorted.desc .hl::after { content: "\25BC"; }
+.ro .hr { align-items: center; padding-top: 3px; padding-bottom: 3px; }
+.ro { row-gap: 3px; }
+.hsum a.hsl:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* team page rows: one hover strip per row (Roster, Standings, Matches, postseason); the strips carry the row spacing */
+.tm-list:has(> .hr), .sg:has(> .hr) { row-gap: 2px; }
+.tm-list > .hr, .sg > .hr { align-items: center; padding-top: 3px; padding-bottom: 3px; }
+/* captain after a state: small, italic, muted, no dot ("Idaho Kunz"); titles and bold names keep an upright "NV · Edge" */
+.capn { font-size: 0.93em; color: var(--label); font-weight: 400; font-style: normal; white-space: nowrap; }
+/* Partner fits its names, like Opponents, so Score sits close to it (Shirin, 2026-12-02) */
+table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
+
+/* each person's own shIQ change, after their going-in rating (Shirin, 2026-12-02) */
+.pn .pd, .mt-lines .p .pd { margin-left: 3px; font-size: 11px; }
+.pn .pd .dl svg, .mt-lines .p .pd .dl svg { width: 7px; height: 6px; }
+.mt-side .prt { display: inline-flex; align-items: baseline; }
+.mt-side.l .prt { justify-content: flex-end; }
+table.pm .pn.me .mel { color: var(--ink); font-weight: 600; }  /* same ink as partner and opponent names; own name semibold (Shirin, 2026-12-02) */
+table.pm .pn .pd .dl.up, .mt-lines .p .pd .dl.up { color: #2E7D32; }
+table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
+table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
+
+/* disqualified lines, as on the original dashboard (Shirin, 2026-12-02): the whole line italic and dimmed,
+   "(DQ)" in red right after the disqualified player's name only */
+.dqt { font-size: 10px; font-weight: 700; color: #b02a2a; font-style: normal; letter-spacing: .02em; white-space: nowrap; }
+table.pm tr.dq td { opacity: .5; font-style: italic; }
+.mt-lines .dq { opacity: .85; font-style: italic; }
+
+table.pm .pn .rp { white-space: nowrap; }
+
+/* scores never break inside a set (7-6 stayed as 7- / 6 on narrow phones) */
+table.pm td.c-sc .set { white-space: nowrap; }
+/* Fixed-width number font (TMNum, tabular) only for math numbers: ratings, deltas, records, scores.
+   Dates and labels (line chips, levels, team and league names, ranks, counts, pills) use the regular
+   font (Shirin, 2026-12-02). */
+td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
+.ln, .lv, .lvt, .tg, .cnt, .pl, .pill, .ct .n, .tcard .s, .hd,
+.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy, .dt, .sch .dh {
+  font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal;
+}
+/* Phones: match and playoff lines fit the screen. Each side is only as wide as its names, the lines sit
+   centered in the card, long names wrap at spaces, and playoff line scores stack one set per line
+   (Shirin, 2026-12-02). */
+@media (max-width: 760px) {
+  .mt-lines { width: auto; grid-template-columns: auto max-content auto; justify-content: center; padding: 10px 6px; column-gap: 6px; }
+  .mt-side { padding: 8px; gap: 0; }
+  .mt-side .p a { font-size: 14px; }
+  .mt-lines .p .nw, .mt-lines .p a { white-space: normal; }
+  .lg-lines { grid-template-columns: max-content minmax(0, 1fr) min-content minmax(0, 1fr); column-gap: 6px; }
+  .lg-lines .side { min-width: 0; white-space: normal; }
+  .lg-lines .side a { white-space: nowrap; }
+  .lg-lines .sc { white-space: normal; width: min-content; text-align: center; line-height: 1.25; }
+  .lg-lines .st { white-space: nowrap; display: inline-block; }
+  .mx .side { white-space: normal; min-width: 0; }
+  .mx { margin: 0 -4px; }
+  /* league Schedule on phones (Shirin, 2026-12-02): short team names on one line, score centered,
+     and the games note on its own line under the score instead of a fifth column */
+  .sch { column-gap: 12px; }
+  .sch .snf, .sg .snf { display: none; }
+}
+.sch .sns, .sg .sns { display: none; }
+@media (max-width: 760px) { .sch .sns, .sg .sns { display: inline; } }
+/* phone summary card: USTA takes only what its rating needs; the record and shIQ sections share the rest
+   (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .mcols { gap: 6px; }
+  .mc { flex: 1 1 auto; }
+  .mc:first-child { flex: 0 0 auto; padding: 0 4px; }
+}
+
+/* phone team cards: Record, Lines and Avg shIQ side by side on one row (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .tcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex-wrap: nowrap; }
+  .tcard { padding: 10px 6px; min-width: 0; }
+  .tcard .v { font-size: 21px; white-space: nowrap; }
+  .tcard .s { font-size: 12px; line-height: 1.3; }
+  .tcard .s .sl { display: block; }
+  .tcard .s .sdot { display: none; }
+}
+
+/* match headline: team · score · team always one row; inside a side the captain wraps first, under the state,
+   and the club sits below in small muted text (Shirin, 2026-12-02) */
+.mt-title { display: grid; justify-content: start; grid-template-columns: minmax(0, max-content) auto minmax(0, max-content) 1fr; align-items: baseline; column-gap: 18px; flex-wrap: nowrap; }
+.mt-title > span { min-width: 0; }
+.mt-title .tl { display: inline-flex; flex-direction: column; line-height: 1.15; }
+.mt-title .tl .capn { font-size: .72em; }
+.mt-title .tl-club { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+@media (max-width: 760px) {
+  .mt-title { font-size: 18px; column-gap: 10px; grid-template-columns: minmax(0, max-content) auto minmax(0, max-content); }
+  .mt-title > span:nth-child(n+4) { grid-column: 1 / -1; }
+  .mt-title .tl-club { font-size: 12px; }
+}
+
+/* phone Line & Score column (Shirin, 2026-12-02) */
+table.pm .sc-ln, table.pm th.c-sc .hl-m { display: none; }
+@media (max-width: 760px) {
+  table.pm th.c-line, table.pm td.c-line { display: none; }
+  table.pm th.c-sc .hl:not(.hl-m) { display: none; }
+  table.pm th.c-sc .hl-m { display: inline-block; line-height: 1.15; }
+  table.pm .sc-ln { display: inline-block; margin-bottom: 3px; }
+  table.pm td.c-sc > .sc-ln { display: table; margin: 0 auto 3px; }
+  table.pm.no-c-line .sc-ln { display: none; }
+}
+
+/* phone team page: nothing runs off the side (Shirin, 2026-12-02). Cards in a column may shrink below their
+   content (their own tables scroll inside), and a wide standings or schedule list scrolls inside its own card */
+.col > *, .row > .col { min-width: 0; }
+@media (max-width: 760px) {
+  .row > .col > .card:has(> .tm-list) { overflow-x: auto; }
+  /* team Matches list: the opponent wraps so the W/L pill and its games line stay on the card (Shirin, 2026-12-03) */
+  .row > .col > .card:has(> .tm-list) { flex: 1 1 auto; }
+  .tm-list { grid-template-columns: max-content minmax(0, 1fr) max-content auto; column-gap: 10px; }
+  .tm-list > .hr > .nw { white-space: normal; min-width: 0; }
+  .tm-list > .hr:has(> .pw) > .nw { padding-right: 26px; }  /* room for the word games hanging left of the pill */
+}
+
+/* match history rows (Shirin, 2026-12-02): names stack from the top and the two team lines sit on one
+   line at the bottom of the row */
+table.pm td.c-pt, table.pm td.c-op { vertical-align: middle; }
+table.pm td .cw { display: flex; flex-direction: column; justify-content: flex-end; }
+table.pm td .cw > .tm { padding-top: 2px; }
+table.pm td.c-date .dt { display: inline-block; text-align: center; }
+table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
+@media (max-width: 760px) {
+  /* use the full width: the date hugs the left edge, the partner keeps each name with its rating on one
+     line, and the opponents take what's left */
+  table.pm th.c-date, table.pm td.c-date { padding-left: 2px; padding-right: 4px; text-align: left; }
+  table.pm td.c-pt .pn { white-space: nowrap; }
+  table.pm td.c-op { width: 99%; }
+}
+/* Phone Matches table: partner only as wide as its widest "name rating change", opponents get the rest so each fits on one line at 390 (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .card.mcard:has(table.pm) { padding-left: 4px; padding-right: 4px; --cardpad: 4px; }
+  table.pm th, table.pm td { padding-left: 2px; padding-right: 2px; }
+  table.pm .lgf { display: none; } table.pm .lgs { display: inline; }  /* Wkday, Tri */
+  table.pm th.c-date, table.pm td.c-date { padding-left: 3px; padding-right: 2px; }
+  table.pm th.c-op, table.pm td.c-op { padding-right: 0; padding-left: 6px; }
+  table.pm th.c-pt, table.pm td.c-pt { padding-left: 8px; }
+  table.pm .pn a, table.pm .pn .mel { font-size: 12px; }
+  table.pm .pn .pd { margin-left: 2px; }
+}
+/* phone date reads the same size as the names: proportional digits, name ink (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  table.pm td.c-date { font-size: 11px; font-variant-numeric: proportional-nums; letter-spacing: -0.01em; color: var(--muted); }
+  table.pm td.c-date .yy { font-size: 10px; color: var(--muted); }
+}
+/* Line & Score sits centered between the longest partner line and the opponents; dates use the regular font,
+   not the fixed-width number font (Shirin, 2026-12-02) */
+@media (max-width: 760px) { table.pm th.c-sc, table.pm td.c-sc { padding-left: 6px; } }
+table.pm td.c-date { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: proportional-nums; }
+/* phones: Level shows as a small muted line under the date; the Columns menu's Level toggle controls it */
+table.pm td.c-date .dlv { display: none; }
+@media (max-width: 760px) {
+  table.pm th.c-lv, table.pm td.c-lv { display: none; }
+  table.pm:not(.no-c-lv) td.c-date .dlv { display: block; margin-top: 2px; line-height: 1; }
+  table.pm td.c-date .lvx { display: inline-block; font-size: 10px; line-height: 1.2; padding: 1px 4px; border-radius: 4px; min-width: 0; font-weight: 600; }
+}
+/* Matches toolbar (Shirin, 2026-12-02): Columns ends the last row of pills, right-aligned, and only wraps
+   to its own line when it can't fit; on phones the search fills the space beside the "Matches" title */
+.mfil .colw { margin-left: auto; order: 10; }
+@media (max-width: 760px) {
+  .mtop .mtt { flex-wrap: nowrap; align-items: center; }
+  .mtop .mtt .qwrap { flex: 1 1 auto; min-width: 0; margin-left: 4px; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; }
+  .mtop .mtt .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--ink); min-width: 0; width: 100%; }
+  .mtop .mtt .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  .mtop .mtt .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
+  .mtop .mtt .qx[hidden] { display: none; }
+  .mtop .mtt h2 { flex: none; }
+  .mtop .mtt .mrec { flex: 0 1 auto; min-width: 0; white-space: nowrap; line-height: 1.25; }
+  .mtop .mtt h2 { white-space: nowrap; }
+  /* search beside the title (Shirin, 2026-12-02): at rest it takes what's left, down to a round magnifier;
+     focused or holding text it grows back and the record wraps to two lines */
+  .mtop .mtt .qwrap { flex: none; position: relative; box-sizing: border-box; height: 36px; transition: width .2s ease, padding .2s ease; }
+  .mtop .mtt .qwrap.qmin { padding: 0; justify-content: center; }
+  .mtop .mtt .qwrap.qmin input { position: absolute; inset: 0; width: 100%; opacity: 0; }
+  .mtop .mtt .qwrap.qmin .qx { display: none; }
+  .mtop .mtt.qwr .mrec, .mtop .mtt.qopen .mrec { white-space: normal; flex: 1 1 0; }
+  .mtop .mtt.qopen.qone .mrec { white-space: nowrap; flex: 0 1 auto; }
+}
+
+/* match page trail: one small muted line right above the match card (Shirin, 2026-12-02) */
+.mt-trail { font-size: 13px; color: var(--muted); margin: 0 0 6px 2px; }
+.mt-trail a { color: var(--muted); text-decoration: underline; text-decoration-color: #D8D2C4; text-underline-offset: 2px; }
+.mt-trail a:hover { color: var(--accent); }
+
+/* copy of a sideways-scrolling table's titles, laid over the page while the table is under the bar */
+.pin-clone { position: fixed; z-index: 40; background: #FEFCF7; overflow: visible; }
+.pin-clone[hidden] { display: none; }
+.pin-clone .pin-in { overflow: hidden; }
+.pin-clone table { margin: 0; }
+.pin-clone th { position: static !important; transform: none !important; background: none !important; }
+.pin-clone th::before, .pin-clone th::after { display: none !important; }
+.pin-clone::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; pointer-events: none;
+  background: linear-gradient(rgba(20,33,61,.09), rgba(20,33,61,0)); box-shadow: inset 0 1px 0 rgba(0,0,0,.04); }  /* the same soft line as stuck titles elsewhere (Shirin, 2026-12-02) */
+
+/* At rest the titles sit on the card itself: no band, no fade. The background and soft edge appear only
+   once stuck with rows passing under; stuck is set on every scroll, so it never lags (Shirin, 2026-12-02) */
+table.pinhead:not(.stuck) th { background: transparent !important; }
+table.pinhead:not(.stuck) th::before { display: none !important; }
+/* the Matches card: the titles sit near the card's top edge */
+.mcard:has(> .scroll-x:first-child > table.pm), .mcard:has(> .pin-s:first-child + .scroll-x > table.pm) { padding-top: 10px; }
+.mcard > .pin-s:first-child { margin-bottom: -12px; }  /* the sentinel adds no gap above the table */
+table.pm.pinhead th { padding-top: 2px; padding-bottom: 4px; }
+/* less visual noise on the player page (Shirin, 2026-12-02): the summary card's sections are set apart by
+   space only, and the Teams | Partners divider is lighter and only as tall as the lists, not the titles */
+@media (max-width: 760px) {
+  .msep { display: none; }
+  .mcols { gap: 14px; }
+  .mtp:not(.allt):not(.allp):not(.stack) > .mdiv { margin: 24px 0 2px; background: #DCD5C6; }
+}
+/* phones: filter pills a size down so a row of them fits on one line (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  .chips, .mfil { gap: 4px; }
+  .card:has(> nav.chips:first-child) { padding-left: 12px; padding-right: 12px; }
+  .chips .pill, .mfil .pill { font-size: 12.5px; padding: 5px 6px 5px 8px; gap: 3px; letter-spacing: -0.01em; }
+  .chips .pill > svg, .mfil .pill > svg { width: 8px; height: 8px; }
+  /* player Matches: Columns ends the pill row at the right when it fits, and only then wraps (Shirin, 2026-12-02) */
+  .mfil .colw { margin-left: auto; order: 10; }
+  .mfil .colbtn { font-size: 12.5px; padding: 2px 0 2px 4px; }
+}
+/* every Matches column title is the same muted grey; the Date title had picked up the darker date ink (Shirin, 2026-12-02) */
+table.pm th.c-date { color: var(--muted); }
+/* standings cards: the Matches / Lines titles sit right under the card title (Shirin, 2026-12-02) */
+.stcard { gap: 4px; }
+.sg .gh { margin-bottom: -3px; }  /* a smidge of room above W / L (Shirin, 2026-12-02) */
+.sg:has(> .hr) > .gh { margin-bottom: 0; }  /* team page: its rows sit closer, so the titles were touching W / L */
+/* a little more room between each W and L (Shirin, 2026-12-02) */
+.sg > .l { padding-left: 5px; }
+/* phones: a long team name (or its playoff tag) wraps inside its cell instead of pushing the numbers off screen */
+@media (max-width: 760px) {
+  .sg > .nw, .sg > .hr > .nw { white-space: normal; }  /* team page rows too (Shirin, 2026-12-02) */
+  .sg > .nw .tag, .sg > .hr > .nw .tag { display: inline-block; margin-top: 2px; }
+  .stage .sg > .nw { white-space: nowrap; }
+}
+/* player name: the star follows the last word, so a name that wraps keeps it close (Shirin, 2026-12-02) */
+.phd h1.t { display: block; }
+.phd h1.t .star { display: inline-flex; vertical-align: middle; margin-left: 4px; position: relative; top: -2px; }
+/* phones: playoff stage cards stack, one per row, so names never crush the numbers (Shirin, 2026-12-02) */
+@media (max-width: 760px) { .stages { flex-direction: column; } .stages .stage { flex: none; } .stages .arrow { display: none; } }
+/* phone Matches columns have fixed widths, the same on every player's page (Shirin, 2026-12-02): Date and Score
+   narrow, Partner and Opponents split the rest evenly. A long name wraps its rating and change under the name
+   instead of widening its column. */
+@media (max-width: 760px) {
+  table.pm { table-layout: fixed; width: 100%; }
+  table.pm th { box-sizing: border-box; }
+  table.pm th.c-date { width: 36px; }
+  table.pm th.c-sc { width: 46px; }
+  table.pm th.c-pt, table.pm td.c-pt, table.pm td.c-op { width: auto; white-space: normal; }
+  table.pm td.c-pt .pn { white-space: normal; }
+  table.pm .pn .rp { white-space: nowrap; }
+  /* the line chip above the scores is as small as the level chip under the date */
+  table.pm .sc-ln { font-size: 10px; line-height: 1.2; padding: 1px 4px; border-radius: 4px; min-width: 0; }
+}
+/* match headline row 2 (Shirin, 2026-12-02): captain (or club at Sectionals/Nationals) under each team; the
+   stage and date sit under the match card at the right, in the text font */
+.mt-title { row-gap: 2px; }
+.mt-title .ms { grid-row: 2; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.3; }
+.mt-title > span.ms-l { grid-column: 1; }
+.mt-title > span.ms-r { grid-column: 3; }
+.mt-title > span.sm { grid-row: 1; grid-column: 4; }
+.mt-wrap { width: fit-content; max-width: 100%; }
+.mt-when { text-align: right; margin-top: 8px; font-size: 13px; color: var(--muted);
+  font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; }
+.mt-when a { color: var(--muted); text-decoration: underline; text-decoration-color: #D8D2C4; text-underline-offset: 2px; }
+.mt-when a:hover { color: var(--accent); }
+@media (max-width: 760px) {
+  .mt-title .ms { font-size: 12px; }
+  .mt-title > span.sm { grid-row: 3; grid-column: 1 / -1; }
+  .mt-wrap { width: auto; }
+  .mt-when { font-size: 12px; }
+}
+/* match headline: score centered over the set scores, home name right-aligned to its left, away name to its
+   right, captains under each, games under the score (Shirin, 2026-12-02). JS sets the left column width. */
+.mt-title.mt-c { grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); justify-content: stretch; margin-bottom: 16px; }
+.mt-title.mt-c > span:first-child, .mt-title.mt-c > span.ms-l { text-align: right; justify-self: end; }
+.mt-title.mt-c > span.ms-l { text-align: left; max-width: 100%; }
+.mt-title.mt-c > span.sm { grid-row: 3; grid-column: 2; justify-self: center; white-space: nowrap; font-size: 13px !important; }
+@media (max-width: 760px) {
+  .mt-title.mt-c { grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); }
+  .mt-title.mt-c > span.sm { grid-row: 3; grid-column: 2; font-size: 12px !important; }
+}
+.mt-wrap > .mt-title.mt-c { width: 0; min-width: 100%; box-sizing: border-box; }  /* the card, not the headline, sets the width */
+/* the copied titles stay static cells (Safari skips the background of a positioned cell); a section label
+   sits in the flow, centered over its cells without widening them */
+table.pin-copy thead tr.gh th { padding-bottom: 12px !important; vertical-align: bottom; }
+table.pin-copy thead tr.gh th .gl { position: static !important; transform: none !important; display: flex; justify-content: center; width: 0; margin: 0 auto; }
+/* phones, Players: the filter box beside the title, Columns at the end of the Gender / Rating row (Shirin, 2026-12-02) */
+@media (max-width: 760px) {
+  body .dir-top { flex-wrap: nowrap; align-items: center; }
+  .dir-top .count { white-space: nowrap; }
+  body .dir-top .qwrap { flex: 1 1 auto; min-width: 0; margin-left: 4px; order: 0; }
+  .dir-top .qwrap input { font-size: 16px; }
+  .controls .colwrap { margin-left: auto !important; }
+}
+/* Section / State map pickers (Shirin, board MapPickers) */
+.mp-pop { position: absolute; z-index: 60; width: min(560px, calc(100vw - 16px)); box-sizing: border-box; padding: 14px 16px 12px; border-radius: 16px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 2px 6px rgba(50,45,30,.10), 0 18px 44px rgba(50,45,30,.16); }
+.mp-hd { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); min-height: 22px; flex-wrap: wrap; }
+.mp-hov { font-weight: 400; font-size: 12px; color: var(--muted); flex: 1 1 100%; min-height: 16px; }
+.mp-back { border: 0; background: none; font-size: 20px; line-height: 1; padding: 0 4px 2px 0; color: var(--accent); cursor: pointer; }
+.mp-svg { display: block; width: 100%; height: auto; margin-top: 6px; font-family: Inter, system-ui, sans-serif; }
+.mp-st { max-width: 420px; margin: 6px auto 0; }
+.mp-a { fill: #D6E0CF; stroke: #FFFFFF; stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; transition: fill .1s; }
+.mp-st .mp-a { stroke-width: 2; }
+.mp-a.nd { fill: #E8ECE4; cursor: default; }
+.mp-a.hov { fill: #F3D3B8; }
+.mp-a.nd.hov { fill: #DCE3D6; }
+.mp-a.on, .mp-a.on.hov { fill: url(#mpon); }
+g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: #DCE3D6; } g.mp-a .mp-t { stroke: none; }
+.mp-t { font-size: 12px; font-weight: 500; fill: var(--ink); pointer-events: none; }
+.mp-t.on { fill: #FFFFFF; font-weight: 600; }
+.mp-s { font-size: 16px; font-weight: 600; fill: var(--ink); pointer-events: none; }
+.mp-s.on { fill: #FFFFFF; }
+.mp-s.nd, .mp-nd { fill: #8E978B; }
+.mp-nd { font-size: 11px; pointer-events: none; }
+.mp-t.mp-e { pointer-events: auto; cursor: default; }
+/* a flight card keeps its Standings width while Schedule shows: the hidden standings still set the
+   card's width, at no height (the schedule had shrunk the card to its title row) (Shirin, 2026-12-02) */
+.card [data-panel="st"][hidden] { display: block !important; height: 0; overflow: hidden; visibility: hidden; }
+/* page tabs on team + league pages (Shirin, 2026-12-02): one pill above the cards; only the chosen section shows */
+.ptabs button { font-size: 14px; padding: 6px 14px; }
+[data-psec][hidden] { display: none !important; }
+
+/* knockout rounds get their own line so the score column stays centered on the card */
+.sch .dh.rdh { padding: 2px 0 0; color: var(--label); }
+/* match lines: USTA rating on the match date before shIQ, "4.0c · 3.75 ▼.063" (Shirin's option A, 2026-12-03) */
+.mt-lines .p .ru { font-size: 13px; }
+.mt-lines .p .rsep { color: var(--label); font-size: 13px; white-space: pre; }

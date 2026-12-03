@@ -53,6 +53,17 @@ LEVEL_WIDTH = 0.50
 # Category thresholds on (year-end estimate - level top) / floor distance.
 LOWEST_LEVEL = 2.5        # adult leagues bottom out here
 CLEAR_MARGIN = 0.05      # this far past the line = "likely"
+# Holds just under the up line, with the share that went up in the 2024+2025
+# NV backtest (Shirin 2026-11-30: "Holds, 45% chance to bump up"). Leaning up
+# ("maybe") is only for scores over the line.
+UP_CHANCE_BANDS = ((0.04, 45), (0.10, 25))   # (under the line by less than, % up)
+UP_CHANCE_HIGH_MAX = 0.06                    # 4.0+: no chance shown past this
+# Holds just above the down line (Shirin 2026-12-01: "Holds, X% chance down"
+# replaces "Leaning down" there). NV 2024-26 backtest, above 2.5: within 0.03
+# of the floor 37% went down, 0.03-0.10 above 18-23%.
+DOWN_CHANCE_BANDS = ((0.03, 35), (0.10, 20))  # (above the floor by at most, % down)
+UP_CLEAR_MARGIN = 0.10   # "Likely up" needs this much: 2024+2025 NV, est >= +0.10 went up 97%,
+                          # +0.05..+0.10 only 74% (Shirin, 2026-11-30)
 LEAN_DOWN_ZONE = 0.10    # this close above the down line = "Leaning down". Down calls are
                          # strict (84% right) but catch under half of real downs, and most
                          # misses sat within 0.10 of the line (Shirin, 2026-11-26).
@@ -63,6 +74,41 @@ BUMPED_UP_DOWN_ZONE = 0.10  # bumped up last year and this close above the down 
 DOWN_LINE_SHIFT = {4.0: 0.03}  # 4.0 pools sit low; downs there were caught only 4 of 16.
 PLAY_UP_ZONE = 0.05      # this close under the up line, and ...
 PLAY_UP_SHARE = 0.90     # ... this share of matches on higher-level flights = "Leaning up".
+# Up signals (cusp study, NV 2024+2025, Shirin 2026-11-30). Near the up line,
+# players with these went up far more often than their estimate alone said:
+#   W  2+ wins over opponents rated at a higher level
+#   U  25%+ of matches played up
+#   P  doubles partners rated at or above the player
+#   S  any singles
+# 2.5-3.5, 0..+0.10 over the line: 2+ signals 63/68 went up, none 2/15.
+# 2.5-3.5, 0.10 under to the line: all 4 signals 21/30 went up.
+# They now move the Bump score itself (SIGN_STEP below).
+SIGNAL_MIN_WINS_VS_HIGHER = 2
+SIGNAL_MIN_PLAY_UP = 0.25
+# 4.0 and up: harder to move up. Signals barely help there; just under the line
+# almost nobody went up (11/136), just over it about half did (22/45).
+HIGH_LEVEL = 4.0
+# Bump score (Shirin, 2026-11-30): the up signs are folded into the score, so
+# the score and the call agree. Near the up line the score is
+#   estimate + SIGN_STEP x signs + SCORE_OFFSET     (below 4.0)
+#   estimate + SCORE_OFFSET                         (4.0 and up: signs ignored)
+# Fit on NV 2024+2025 up-vs-hold (both genders): each sign is worth +0.047,
+# and with no signs a player needs about +0.06 past the line for even odds;
+# 4.0+ fit on its own also needs +0.065. Same numbers fit on either year alone.
+# The adjustment fades in from SCORE_FADE_FROM under the line to full weight
+# SCORE_FADE_WIDTH later, so down calls (near the floor) never move.
+SIGN_STEP = 0.05
+SCORE_OFFSET = -0.06
+SCORE_FADE_FROM = 0.30
+SCORE_FADE_WIDTH = 0.20
+# Doubles WTN (Shirin, 2026-12-01): near the up line the score also moves
+# WTN_BLEND of the way toward the player's doubles WTN on the NTRP scale
+# (engine/wtn.py), with the same fade-in, so down calls never move.
+# Scored vs the NV 2027 computer calls (PDF), 1,426 C players, Dec 1 pull:
+# calls right 1,289 -> 1,294, ups caught 93 -> 98 of 130, up calls right
+# 70% -> 72%. Blend 0.1 / 0.3 / 0.4 gave 1,288 / 1,292 / 1,284. Current rating
+# year only (no WTN history yet). Confirm on UT and CO when their pulls land.
+WTN_BLEND = 0.20
                          # Near the line, players who mostly play up went up far more often
                          # (2025 backtest: ups caught 68 -> 70 of 95, calls still 82% right).
 
@@ -166,9 +212,12 @@ def run_bump(events: list[R.CourtEvent], baselines: dict[str, float],
 # ---------------------------------------------------------------------------
 # The year-end is NOT where the running average lands. It is a re-scoring of
 # the whole rating year:
-#   * every match counts; recent ones only a little more. Share of the
-#     year-end by match recency (newest first):
-#       last 5: 26%, 6-10: 23%, 11-15: 15%, 16-20: 17%, older: 19%
+#   * every match counts the same; USTA does not weight recent matches.
+#     RECENCY_SHARE (newest first: last 5 26%, 6-10 23%, 11-15 15%, 16-20
+#     17%, older 19%) now only sets each player's TOTAL match weight; it is
+#     spread evenly over their matches. Flat beat the recency split on the
+#     NV backtest (Shirin, 2026-12-01): 2024 1732 vs 1720 right, 2025 1744
+#     vs 1728, 2026 1843 vs 1845 (5,988 player-years).
 #   * playoff (Championships) matches carry ~2.5x a regular match
 #   * each match is judged against where opponents and partners FINISH the
 #     year, not where they stood that day (solved jointly, below)
@@ -187,7 +236,7 @@ FIT_DAMPING = 0.5
 
 
 def recency_weights(n: int) -> list[float]:
-    """Per-match weights, oldest first, for a player with n counted matches.
+    """Per-match weights for a player with n counted matches: all equal.
 
     Scaled so a match in the newest block weighs about 1.
     """
@@ -197,7 +246,8 @@ def recency_weights(n: int) -> list[float]:
     if n > len(w_rev):
         older = n - len(w_rev)
         w_rev += [OLDER_SHARE * 5 / 1.3 / older] * older
-    return list(reversed(w_rev[:n]))
+    w_rev = w_rev[:n]
+    return [sum(w_rev) / n] * n if n else []
 
 
 def playoff_match_ids() -> set[str]:
@@ -303,47 +353,70 @@ def recenter_levels(year_end: dict[str, float], counts: dict[str, int],
 
 def year_end_call(estimate: Optional[float], matches: int, level: Optional[float],
                   letter: str = "", strikes: Optional[int] = None,
-                  play_up: float = 0.0, bumped_up: bool = False) -> dict:
+                  play_up: float = 0.0, bumped_up: bool = False,
+                  signals: Optional[dict] = None,
+                  wtn_ntrp: Optional[float] = None) -> dict:
     """Summarise one player's bump outlook.
 
     Returns {estimate, margin, call, label, matches, strikes}. ``call`` is one
     of up / lean_up / hold / lean_down / down / few_matches / unknown.
     ``play_up`` is the share of counted matches on higher-level flights.
     ``bumped_up``: the player's level went up at last year's year-end.
+    ``signals``: {"W","U","P","S": bool} up signals (see up_signals). When
+    given, ``estimate`` in the result is the Bump score: the raw estimate plus
+    SIGN_STEP per sign (below 4.0) and SCORE_OFFSET, faded in near the up line
+    (``raw_estimate`` keeps the raw number). Calls come from the score. At 4.0
+    and up nobody under the line leans up. ``wtn_ntrp`` (doubles WTN on the
+    NTRP scale) pulls the score WTN_BLEND toward it, with the same fade-in.
     ``direction`` (up / hold / down) is the backtested prediction: up when the
-    estimate is past the top (or the play-up tiebreak applies), down when at or
-    under the floor.
+    score is past the top (or, without signals, the play-up tiebreak applies),
+    down when at or under the floor.
     """
     if level is None:
         return {"call": "unknown", "label": "No NTRP level"}
     if estimate is None or matches < MIN_MATCHES:
         return {"call": "few_matches", "label": f"Too few matches ({matches})",
                 "matches": matches}
-    est = estimate
+    raw = estimate
     top, floor = level, level - LEVEL_WIDTH + DOWN_LINE_SHIFT.get(level, 0.0)
+    high = level >= HIGH_LEVEL
+    n_sig = sum(bool(v) for v in (signals or {}).values())
+    est = raw
+    if signals is not None:
+        adj = SCORE_OFFSET + (0.0 if high else SIGN_STEP * n_sig)
+        weight = min(1.0, max(0.0, (raw - (top - SCORE_FADE_FROM)) / SCORE_FADE_WIDTH))
+        est = raw + weight * adj
+        if wtn_ntrp is not None:
+            est += weight * WTN_BLEND * (wtn_ntrp - est)
     if est > top:
         margin = est - top
-        call = "up" if margin >= CLEAR_MARGIN else "lean_up"
+        call = "up" if margin >= UP_CLEAR_MARGIN else "lean_up"
     elif est <= floor:
         margin = est - floor
         call = "down" if -margin >= CLEAR_MARGIN else "lean_down"
     else:
         # Inside the level: distance to the nearer edge, signed toward it.
         margin = est - top if (top - est) < (est - floor) else est - floor
-        call = ("lean_up" if est > top - CLEAR_MARGIN / 2 else
-                "lean_down" if est <= floor + LEAN_DOWN_ZONE else "hold")
-    tiebreak = (floor < est <= top and top - est < PLAY_UP_ZONE
-                and play_up >= PLAY_UP_SHARE)
+        call = "hold"
+    # Without signals (older callers): the play-up tiebreak. With signals the
+    # play-up share is the U sign, already in the score.
+    tiebreak = (signals is None and not high and floor < est <= top
+                and top - est < PLAY_UP_ZONE and play_up >= PLAY_UP_SHARE)
     if tiebreak:
         call = "lean_up"
+    if high and est <= top and call == "lean_up":
+        call = "hold"
     slide_back = (bumped_up and level > LOWEST_LEVEL and not tiebreak
                   and floor < est <= floor + BUMPED_UP_DOWN_ZONE)
+    if slide_back:
+        call = "lean_down"
     if level <= LOWEST_LEVEL and call in ("down", "lean_down"):
         # Nobody drops below 2.5 (no NV player is rated 2.0); in the 2025
         # backtest all 13 "down" calls at 2.5 held.
         call = "hold"
     out = {
         "estimate": round(est, 3),
+        "raw_estimate": round(raw, 3),
         "margin": round(margin, 3),
         "call": call,
         "label": {
@@ -360,6 +433,25 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
     if tiebreak:
         out["label"] = "Leaning up (plays up)"
         out["play_up"] = round(play_up, 2)
+    under = top - est
+    if call == "hold" and out["direction"] == "hold" and 0 <= under and not (high and under >= UP_CHANCE_HIGH_MAX):
+        for width, pct in UP_CHANCE_BANDS:
+            if under < width:
+                out["up_chance"] = pct
+                out["label"] = f"Holds, {pct}% chance to bump up"
+                break
+    above = est - floor
+    if (call == "hold" and out["direction"] == "hold" and "up_chance" not in out
+            and level > LOWEST_LEVEL and 0 < above):
+        for width, pct in DOWN_CHANCE_BANDS:
+            if above <= width:
+                out["down_chance"] = pct
+                out["label"] = f"Holds, {pct}% chance to go down"
+                break
+    if signals is not None:
+        out["signals"] = "".join(x for x in "WUPS" if signals.get(x))
+        if wtn_ntrp is not None:
+            out["wtn_ntrp"] = round(wtn_ntrp, 2)
     # Past the top of the NEXT level too: a two-level move (e.g. 3.5 -> 4.5).
     if call == "up" and est > top + LEVEL_WIDTH + CLEAR_MARGIN:
         out["levels"] = 2
@@ -388,6 +480,11 @@ def counts_toward_year_end(date: str, league: str = "",
     lg = (league or "").upper()
     if "SUMMER" in lg or "MIXED" in lg:   # mixed never counts toward NTRP (Shirin)
         return False
+    # Leagues TennisLink marks as not rated (Shirin, 2026-12-02): Colorado's
+    # Flex seasons ("-- DOES NOT AFFECT NTRP") and "(Social)" / Social leagues.
+    # Unmarked Flex (Idaho, Nevada) still counts. shIQ keeps every match.
+    if "DOES NOT AFFECT NTRP" in lg or "SOCIAL" in lg:
+        return False
     lo, hi = RATING_YEAR_WINDOWS[year]
     k = R._date_str_sort_key
     return k(lo) <= k(date) <= k(hi)
@@ -397,6 +494,7 @@ TR_STARTS: set[str] = set()   # filled by year_end_inputs
 
 
 PRIOR_LEVELS: dict[str, float] = {}   # last year's level, from last year's crawl rosters
+WTN_NTRP: dict[str, float] = {}   # player key -> doubles WTN on the NTRP scale, filled by year_end_inputs
 TL_AREA: dict[str, str] = {}   # crawl-only ("tl::") key -> TennisLink area, filled by year_end_inputs
 
 
@@ -466,6 +564,14 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
                 person = prev["people"][pid]
                 levels[k] = parse_level(person.get("level"))
                 starts[k] = start_rating(C.baseline_for(person, pm), *levels[k])
+    if year == CURRENT_RATING_YEAR:
+        # WTN is a current snapshot, so only the current year's calls use it.
+        from engine import wtn as W
+        dbl = W.load_state_pulls("doubles")
+        for src, km in ((crawl, keys if crawl else {}), (prev, remap if prev else {})):
+            for pid, k in km.items():
+                if pid in dbl:
+                    WTN_NTRP.setdefault(k, W.to_ntrp(dbl[pid], "doubles"))
     events = [e for e in events if counts_toward_year_end(e.date, "", year)]
     events.sort(key=R._date_sort_key)
     letters = {k: lv[1] for k, lv in levels.items()}
@@ -491,6 +597,38 @@ def play_up_shares(events, levels) -> dict[str, float]:
             if flight is not None and flight <= 5.5 and lv is not None and flight > lv:
                 up[k] = up.get(k, 0) + 1
     return {k: up.get(k, 0) / n for k, n in total.items()}
+
+
+def up_signals(events, levels, ratings) -> dict[str, dict]:
+    """Up signals per player (see year_end_call): W wins over higher-level
+    opponents, U play-up share, P doubles partners rated at or above the
+    player (by ``ratings``, the year-end estimates), S any singles."""
+    play_up = play_up_shares(events, levels)
+    wins: dict[str, int] = {}
+    singles: dict[str, int] = {}
+    gaps: dict[str, list] = {}
+    lv = lambda k: (levels.get(k) or (None,))[0]
+    for e in events:
+        if not e.winner_keys or len(e.winner_keys) != len(e.loser_keys):
+            continue
+        for side, opp, won in ((e.winner_keys, e.loser_keys, True),
+                               (e.loser_keys, e.winner_keys, False)):
+            opp_lv = [lv(o) for o in opp if lv(o) is not None]
+            for k in side:
+                if len(side) == 1:
+                    singles[k] = singles.get(k, 0) + 1
+                else:
+                    mate = [x for x in side if x != k]
+                    if mate and k in ratings and mate[0] in ratings:
+                        gaps.setdefault(k, []).append(ratings[mate[0]] - ratings[k])
+                own = lv(k)
+                if won and own is not None and opp_lv and sum(opp_lv) / len(opp_lv) > own:
+                    wins[k] = wins.get(k, 0) + 1
+    keys = set(play_up) | set(wins) | set(singles) | set(gaps)
+    return {k: {"W": wins.get(k, 0) >= SIGNAL_MIN_WINS_VS_HIGHER,
+                "U": play_up.get(k, 0.0) >= SIGNAL_MIN_PLAY_UP,
+                "P": bool(gaps.get(k)) and sum(gaps[k]) / len(gaps[k]) >= 0,
+                "S": singles.get(k, 0) > 0} for k in keys}
 
 
 def little_known_playoffs(events: list, playoffs: set[str]) -> set[str]:
@@ -545,6 +683,7 @@ def compute_bumps(players: list[dict], events: Optional[list] = None,
     year_end = recenter_levels(year_end, counts, levels, is_nv)
     strikes = run_bump(events, starts, levels)    # running rating: strikes only
     play_up = play_up_shares(events, levels)
+    signals = up_signals(events, levels, year_end)
     out = {}
     keys = list(pbn)
     if include_crawl:
@@ -554,6 +693,8 @@ def compute_bumps(players: list[dict], events: Optional[list] = None,
         out[k] = year_end_call(year_end.get(k), counts.get(k, 0), *levels[k],
                                strikes=st.strikes if st else None,
                                play_up=play_up.get(k, 0.0),
+                               signals=signals.get(k, {}),
+                               wtn_ntrp=WTN_NTRP.get(k),
                                bumped_up=(levels[k][0] is not None and k in PRIOR_LEVELS
                                           and PRIOR_LEVELS[k] < levels[k][0]))
     return out

@@ -1,0 +1,951 @@
+"""
+engine/build_site.py
+Site data for the redesigned league, team, match and playoff pages (2026-11-30).
+
+The pages themselves are small static shells (league.html, team.html,
+match.html, playoff.html, index.html, leagues.html) that render from one data
+file per state and season, written here as JavaScript:
+
+    sitedata/<state>/<year>-<season>.js   TM.season({...})   leagues, flights,
+                                           standings, teams, matches, playoffs
+    sitedata/<state>/index.js             TM.index({...})    every season's
+                                           leagues (home + Leagues page, filter
+                                           menus, search) and the EoY Bump watch
+    sitedata/<state>/people.js            TM.people([...])   player search
+
+One file per season instead of a page per team and match keeps the site small
+(GitHub Pages has a 1 GB cap) and keeps the staging artifact under its file
+limit. Everything is built from the TennisLink team crawl
+(data/crawl/<year>/<state>.json, see notes/tl-team-crawl.md), state-agnostic:
+any state with a crawl file gets the same pages.
+
+Naming rules (Shirin): leagues are 18+, 40+, 55+, 65+, Weekday, Tri-Level,
+Senior; never "NTA" or a full TennisLink league name. The season's main league
+is 18+. Team names are "clean" (DTC3, Red Rock 1, Spanish Trail) on pages and
+"short" (S. Trail) where space is tight. Renamed district/section winners show
+the club name + captain locally and "State Captain" against other states.
+"""
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from engine.crawl_history import _league_kind, norm_name
+
+OUT = Path("sitedata")
+# {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
+TEAM_LINKS: dict[str, list] = {}
+MATCH_LINKS: dict[str, list] = {}  # match key -> [st, year, season]: every match with a match page, playoffs too
+
+SEASONS = ["winter", "spring", "summer", "fall"]
+SEASON_LABEL = {s: s.title() for s in SEASONS}
+
+STATE_NAMES = {
+    "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
+    "CT": "Connecticut", "DE": "Delaware", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho",
+    "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana",
+    "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota",
+    "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada",
+    "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina",
+    "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania",
+    "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas",
+    "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia",
+    "WI": "Wisconsin", "WY": "Wyoming",
+}
+# Section spellings in renamed team names (NorCal/Chen/..., PacificNorthwest/Tong/...)
+SECTION_ALIASES = {
+    "PACIFICNORTHWEST": "Pacific NW", "PACIFICNW": "Pacific NW", "MOVALLEY": "Missouri Valley",
+    "MISSOURIVALLEY": "Missouri Valley", "MIDDLESTATES": "Middle States", "NEWENGLAND": "New England",
+    "NORCAL": "NorCal", "SOCAL": "SoCal", "INTERMOUNTAIN": "Intermountain", "MIDWEST": "Midwest",
+    "EASTERN": "Eastern", "SOUTHERN": "Southern", "SOUTHWEST": "Southwest", "TEXAS": "Texas",
+    "FLORIDA": "Florida", "CARIBBEAN": "Caribbean", "HAWAII": "Hawaii", "HAWAIIPACIFIC": "Hawaii Pacific",
+    "MIDATLANTIC": "Mid-Atlantic", "NORTHERN": "Northern",
+}
+
+# Short names for tight spots (from engine.build_html._TEAM_ABBREV, "#" dropped)
+from engine.build_html import _TEAM_ABBREV  # noqa: E402
+
+_DROP_SUFFIX = re.compile(r"\s+(CC|C\.C\.|COUNTRY CLUB|SPORTS CLUB|PARK|FITNESS/GV|FITNESS)$", re.I)
+_VOWEL = re.compile(r"[AEIOUY]")
+
+
+def _dk(d: str):
+    m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", d or "")
+    return (int(m.group(3)), int(m.group(1)), int(m.group(2))) if m else (0, 0, 0)
+
+
+def _days(d: str) -> int:
+    import datetime
+    y, m, dd = _dk(d)
+    return datetime.date(y, m, dd).toordinal() if y else 0
+
+
+def _slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9.]+", "-", s.lower()).strip("-")
+
+
+def _word_case(w: str, keep_first: bool) -> str:
+    letters = re.sub(r"[^A-Z]", "", w)
+    if letters and (not _VOWEL.search(letters) or keep_first):
+        return w
+    return "-".join(p[:1].upper() + p[1:].lower() for p in w.split("-"))
+
+
+def clean_team(raw: str, state: str = "") -> str:
+    """'DTC #3' -> 'DTC3', 'RED ROCK CC #1' -> 'Red Rock 1', 'SPANISH TRAIL' -> 'Spanish Trail'."""
+    s = re.sub(r"\s+", " ", (raw or "").strip())
+    m = re.match(r"^(.*?)\s*#\s*(\d+)$", s)
+    base, num = (m.group(1), m.group(2)) if m else (s, None)
+    base = _DROP_SUFFIX.sub("", base) or base
+    if base.isupper() or base == base.upper():
+        words = base.split(" ")
+        base = " ".join(_word_case(w, keep_first=(state == "CO" and i == 0 and len(words) > 1 and len(w) <= 4))
+                        for i, w in enumerate(words))
+    if num:
+        one = " " not in base and base.isupper()
+        return f"{base}{num}" if one else f"{base} {num}"
+    return base
+
+
+def short_team(raw: str, state: str = "") -> str:
+    key = re.sub(r"\s+", " ", (raw or "").lower().strip())
+    m = re.match(r"^(.*?)\s*#\s*(\d+)$", key)
+    if key in _TEAM_ABBREV:
+        v = _TEAM_ABBREV[key]
+    elif m and m.group(1) in _TEAM_ABBREV:
+        v = f"{_TEAM_ABBREV[m.group(1)]} #{m.group(2)}"
+    else:
+        return clean_team(raw, state)
+    return clean_team(v.upper() if v.isupper() else v, state) if "#" in v else v
+
+
+def club_from_facility(fac: str) -> str:
+    """'Spanish Oaks Tennis Club' -> 'Spanish Oaks'."""
+    x = re.sub(r"\s+(Tennis|Racquet|Country|Athletic|Swim|Sports)(\s*(&|and)\s*\w+)?\s+(Club|Center|Centre|Complex)$", "", fac.strip(), flags=re.I)
+    return re.sub(r"\s+(Club|Center|Centre)$", "", x, flags=re.I)
+
+
+def captain_short(name: str) -> str:
+    """'Thomas Cunningham' -> 'T. Cunningham' (local levels)."""
+    w = [x for x in re.split(r"\s+", (name or "").strip()) if x]
+    if len(w) < 2:
+        return name or ""
+    fix = lambda s: s if not s.isupper() else s.title()  # noqa: E731
+    return f"{w[0][0].upper()}. {fix(w[-1])}"
+
+
+def is_renamed(name: str) -> bool:
+    return (name or "").count("/") >= 2
+
+
+def _area_label(prefix: str) -> str:
+    p = re.sub(r"[^A-Za-z]", "", prefix or "")
+    up = p.upper()
+    if up in STATE_NAMES:
+        return STATE_NAMES[up]
+    if up in SECTION_ALIASES:
+        return SECTION_ALIASES[up]
+    for n in STATE_NAMES.values():
+        if n.replace(" ", "").upper() == up:
+            return n
+    return p if not p.isupper() else p.title()
+
+
+def renamed_parts(name: str):
+    parts = [x.strip() for x in (name or "").split("/")]
+    cap = parts[1] if len(parts) > 1 else ""
+    cap = cap.title() if cap.isupper() else cap
+    from engine.crawl_history import cap_initial
+    return _area_label(parts[0]), cap_initial(cap)
+
+
+# ---------------------------------------------------------------------------
+# League groups: season / league / division / level
+# ---------------------------------------------------------------------------
+
+def _division(text: str) -> str | None:
+    u = (text or "").upper()
+    if "MIXED" in u:
+        return "X"
+    if re.search(r"WOMEN|LADIES|\bW\b|\d\.\dW\b|\bF\b", u):
+        return "W"
+    if re.search(r"\bMEN|\bM\b|\d\.\dM\b", u):
+        return "M"
+    return None
+
+
+def _level(text: str) -> str | None:
+    t = re.search(r"(\d\.\d)\s*/\s*(\d\.\d)\s*/\s*(\d\.\d)", text or "")
+    if t:
+        return "/".join(t.groups())
+    lv = re.search(r"(\d\.\d)", text or "")
+    return lv.group(1) if lv else None
+
+
+def _league_tag(league: str) -> str | None:
+    u = (league or "").upper()
+    if "HOLDING" in u:
+        return None
+    if "FLEX" in u:
+        return "Flex"   # USTA Flex leagues get pages and their own league row (Shirin, 2026-12-02)
+    k = _league_kind(u)
+    if k in ("", "Fall", "Spring", "Summer", "Mixed", "Winter"):
+        return "18+"   # the season's main league (Shirin: NTA Adult Fall = 18+)
+    return k
+
+
+def _season(league: str, dates: list[str], league_dates: str = "") -> str:
+    u = (league or "").upper()
+    for s in SEASONS:
+        if s.upper() in u:
+            return s
+    m = re.match(r"\s*(\d{1,2})/", league_dates or "")
+    month = int(m.group(1)) if m else None
+    if month is None and dates:
+        month = min(_dk(d) for d in dates)[1]
+    if month is None:
+        return "spring"
+    return {12: "winter", 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring",
+            6: "summer", 7: "summer", 8: "summer"}.get(month, "fall")
+
+
+def _subflight(flight: str) -> str:
+    if " / " in (flight or ""):
+        a, b = flight.rsplit(" / ", 1)
+        if b.strip() and b.strip() != a.strip():
+            return b.strip()
+    return ""
+
+
+def _sig(text: str):
+    """(age, tri, levels, division) of a championship / league name."""
+    u = (text or "").upper().replace(" ", "")
+    age = re.search(r"(18|40|55|65|70)(&OVER|\+|&O)", u) or re.search(r"ADULT(18|40|55|65|70)", u)
+    tri = "TRI" in u
+    lv = tuple(sorted(set(re.findall(r"\d\.\d", u))))
+    d = None
+    if re.search(r"MIXED", u):
+        d = "X"
+    elif re.search(r"WOMEN|LADIES|\d\.\d(W|F)\b|-W\d|\d\.\d(W|F)$|\d(W|F)$|(W|F)\d\.\d", u):
+        d = "W"
+    elif re.search(r"MEN|\d\.\dM\b|-M\d|\dM$|M\d\.\d", u):
+        d = "M"
+    return (age.group(1) if age else ("18" if tri else None), tri, lv, d)
+
+
+def _stage(cf: dict) -> str:
+    lv = (cf.get("level") or "").upper()
+    nm = (cf.get("name") or "").upper()
+    if "NATIONAL" in lv or "NATIONAL" in nm:
+        return "Nationals"
+    if " - " in lv:
+        return "Districts"
+    return "Sectionals"
+
+
+# ---------------------------------------------------------------------------
+# Standings
+# ---------------------------------------------------------------------------
+
+def _sets(line: dict):
+    s = [x for x in (line.get("score") or "").split() if re.fullmatch(r"\d+-\d+", x)]
+    w = sum(int(a) > int(b) for a, b in (x.split("-") for x in s))
+    return w, len(s) - w
+
+
+def _games(line: dict):
+    s = [x for x in (line.get("score") or "").split() if re.fullmatch(r"\d+-\d+", x)]
+    s = [x for x in s if not (len(s) == 3 and x == s[-1] and max(map(int, x.split("-"))) <= 1)]
+    w = sum(int(x.split("-")[0]) for x in s)
+    l_ = sum(int(x.split("-")[1]) for x in s)
+    return w, l_
+
+
+def played(m: dict) -> bool:
+    return any(ln.get("winner") for ln in m.get("lines") or [])
+
+
+def match_result(m: dict):
+    """(home lines, away lines, winner 'h'/'a'/None). Ties go to sets, then games."""
+    h = sum(ln.get("winner") == "home" for ln in m["lines"])
+    a = sum(ln.get("winner") == "away" for ln in m["lines"])
+    if h != a:
+        return h, a, ("h" if h > a else "a")
+    hs = as_ = hg = ag = 0
+    for ln in m["lines"]:
+        w, l_ = _sets(ln)
+        gw, gl = _games(ln)
+        if ln.get("winner") == "home":
+            hs += w; as_ += l_; hg += gw; ag += gl
+        elif ln.get("winner") == "away":
+            as_ += w; hs += l_; ag += gw; hg += gl
+    if hs != as_:
+        return h, a, ("h" if hs > as_ else "a")
+    if hg != ag:
+        return h, a, ("h" if hg > ag else "a")
+    return h, a, None
+
+
+def tally(matches: list[dict], side_key) -> dict:
+    """{team key: [mw, ml, lw, ll, sw, sl]}; side_key(m, 0|1) -> team key."""
+    st = defaultdict(lambda: [0] * 6)
+    for m in matches:
+        if not played(m):
+            continue
+        H, A = st[side_key(m, 0)], st[side_key(m, 1)]
+        h, a, w = match_result(m)
+        H[2] += h; H[3] += a; A[2] += a; A[3] += h
+        if w == "h":
+            H[0] += 1; A[1] += 1
+        elif w == "a":
+            A[0] += 1; H[1] += 1
+        for ln in m["lines"]:
+            sw, sl = _sets(ln)
+            if ln.get("winner") == "home":
+                H[4] += sw; H[5] += sl; A[4] += sl; A[5] += sw
+            elif ln.get("winner") == "away":
+                A[4] += sw; A[5] += sl; H[4] += sl; H[5] += sw
+    return st
+
+
+def order(st: dict, keys=None) -> list:
+    keys = list(keys if keys is not None else st)
+    z = [0] * 6
+    return sorted(keys, key=lambda n: (-(st.get(n) or z)[0], (st.get(n) or z)[1], -(st.get(n) or z)[2],
+                                       -((st.get(n) or z)[4] - (st.get(n) or z)[5])))
+
+
+def knockout_order(matches: list[dict], st: dict, side_key) -> list:
+    """Nationals-style: pool play, then semifinals, a 3rd-place match and a final
+    on the last day. Places 1-4 from those; the rest by record."""
+    base = order(st)
+    pm = [m for m in matches if played(m)]
+    if not pm:
+        return base
+    last_day = max(_dk(m["date"]) for m in pm)
+    last = [m for m in pm if _dk(m["date"]) == last_day]
+
+    def wl(m):
+        _, _, w = match_result(m)
+        a, b = side_key(m, 0), side_key(m, 1)
+        return (a, b) if w == "h" else (b, a)
+    try:
+        if len(last) == 1:
+            w, l_ = wl(last[0])
+            return [w, l_] + [n for n in base if n not in (w, l_)]
+        res = [wl(m) for m in last]
+        won_other = lambda t, i: any(r[0] == t for j, r in enumerate(res) if j != i)  # noqa: E731
+        fin = next((i for i, r in enumerate(res) if won_other(r[0], i) and won_other(r[1], i)), None)
+        if fin is not None:
+            champ_, runner = res[fin]
+            semis = [r for i, r in enumerate(res) if i != fin and (r[0] in (champ_, runner))]
+            losers = {r[1] for r in semis}
+            third = next((r for i, r in enumerate(res) if i != fin and set(r) == losers), None)
+            top = [champ_, runner] + (list(third) if third else sorted(losers, key=base.index))
+        elif len(last) == 2:  # final + 3rd place on the same day: final has the better pair
+            pairs = sorted(res, key=lambda p: min(base.index(p[0]), base.index(p[1])))
+            top = [*pairs[0], *pairs[1]]
+        else:
+            return base
+        return top + [n for n in base if n not in top]
+    except (ValueError, StopIteration):
+        pass
+    return base
+
+
+# ---------------------------------------------------------------------------
+# Builder
+# ---------------------------------------------------------------------------
+
+class SeasonBuilder:
+    def __init__(self, crawl: dict, year: int, state: str, people_info: dict, line_tl: dict):
+        self.c = crawl
+        self.year = year
+        self.state = state.upper()                     # NV
+        self.state_name = STATE_NAMES.get(self.state, self.state.title())
+        self.prefix = self.state_name.upper() + "|"
+        self.people_info = people_info                 # pid -> {page, usta, shiq, bump}
+        self.line_tl = line_tl                         # pid -> {"mid|line": [b, a]}
+        self.ident = crawl.get("identity_person", {})
+        self.teams = crawl.get("teams", {})
+        self.matches = crawl.get("matches", {})
+        self.champs = crawl.get("champ_flights", {})
+        self.section = ""
+        self.now = max((_days(m.get("date")) for m in self.matches.values() if played(m)), default=0)
+        from engine.crawl_history import renamed_team_origins
+        self.origins = renamed_team_origins(crawl)
+        # Some crawled teams have an empty match_ids list although their matches are in the crawl
+        # (e.g. Fall 18+ 3.5 Dragonridge); find those through each match's own "teams" field.
+        self._mids_by_team: dict[str, set] = defaultdict(set)
+        for mid, m in self.matches.items():
+            if not mid.startswith("L"):
+                continue  # league matches only; playoffs live in champ_flights
+            for t in m.get("teams") or []:
+                if t:
+                    self._mids_by_team[t].add(mid)
+
+    def team_mids(self, tid) -> list[str]:
+        """Crawl match keys ("L<tl_id>") for a team: its match_ids plus any match naming it."""
+        out = {m for m in ("L" + i for i in self.teams.get(tid, {}).get("match_ids") or []) if m in self.matches}
+        return sorted(out | self._mids_by_team.get(tid, set()))
+
+    # -- helpers
+    def pid(self, name, team_id):
+        return self.ident.get(f"{norm_name(name)}#{team_id}")
+
+    def groups(self):
+        """{league id: {meta, teams: [tid]}} for this state's league teams."""
+        out = {}
+        for tid, t in self.teams.items():
+            if t.get("kind") != "league" or not tid.startswith(self.prefix):
+                continue
+            league, flight = t.get("league", ""), t.get("flight", "")
+            tag = _league_tag(league)
+            div = _division(flight) or _division(tid.split("|")[2] if tid.count("|") >= 3 else "")
+            lvl = _level(flight) or _level(league)
+            if not tag or not div or not lvl:
+                continue
+            mids = self.team_mids(tid)
+            if not mids:
+                continue
+            if not self.section:
+                self.section = (t.get("section") or "").replace("USTA/", "").title()
+            dates = [self.matches[m]["date"] for m in mids]
+            season = _season(league, dates, t.get("league_dates", ""))
+            if "TRI" in league.upper():
+                tag = "Tri-Level"
+            lid = f"{season}-{_slug(tag.replace('+', ''))}-{div.lower()}-{lvl.replace('/', '-')}"
+            g = out.setdefault(lid, {"lid": lid, "season": season, "tag": tag, "div": div, "level": lvl,
+                                     "leagues": set(), "teams": [], "flights": defaultdict(list)})
+            g["leagues"].add(league)
+            g["teams"].append(tid)
+            key = (league, _subflight(flight) or flight.split(" / ")[0])
+            g["flights"][key].append(tid)
+            if not _subflight(flight):
+                g.setdefault("nosub", set()).add(key)
+        return out
+
+    def fold_strays(self, g) -> None:
+        """A team TennisLink left without a flight (its flight is just the league title) joins the flight
+        whose teams it played most, or the main flight if it played none of them; never a one-team card
+        of its own (Shirin, 2026-12-02)."""
+        fl = g["flights"]
+        subs = [k for k in fl if k not in g.get("nosub", ())]
+        if not subs:
+            return
+        where = {tid: k for k, v in fl.items() for tid in v}
+        for k in [k for k in fl if k in g.get("nosub", ())]:
+            for tid in list(fl[k]):
+                cnt = defaultdict(int)
+                for mid in self.team_mids(tid):
+                    for o in self.matches[mid].get("teams") or []:
+                        if o and o != tid and o in where:
+                            cnt[where[o]] += 1
+                best = max(cnt, key=lambda x: (cnt[x], x in subs), default=None)
+                if best == k:
+                    continue
+                if best is None:
+                    best = max(subs, key=lambda x: len(fl[x]))
+                fl[k].remove(tid)
+                fl[best].append(tid)
+                where[tid] = best
+            if not fl[k]:
+                del fl[k]
+
+    def flight_label(self, keys, key):
+        if len(keys) == 1:
+            return ""
+        sub = key[1]
+        if len(sub) <= 3:
+            return f"Flight {sub}"
+        others = [k[1] for k in keys]
+        lvl = _level(sub) or ""
+        rest = re.sub(r"\d\.\d|WOMEN|MEN|LADIES|\+|-|&|OVER|\b18\b|\b40\b|\b55\b|\b65\b", " ", sub.upper()).split()
+        lab = " ".join(w.title() if len(w) > 3 else w for w in rest) or sub
+        return lab if len(set(others)) == len(others) else sub.title()
+
+    def team_entry(self, tid, lid, flight):
+        t = self.teams[tid]
+        raw = t.get("name") or tid.split("|")[-1]
+        roster = []
+        for r in t.get("roster") or []:
+            pid = self.pid(r.get("name", ""), tid)
+            roster.append([pid or r.get("name"), r.get("ntrp")])
+        disp, sh = clean_team(raw, self.state), short_team(raw, self.state)
+        if is_renamed(raw):  # TennisLink renamed the whole season: club name, else state + captain
+            origin = self.origins.get(tid)
+            if origin:
+                disp, sh = clean_team(origin, self.state), short_team(origin, self.state)
+            elif t.get("facility"):
+                # renamed in place, so no club team to borrow from: locally it goes by its home club,
+                # e.g. "Spanish Oaks" for NV/EDGE/TRILEVEL (Shirin, 2026-12-02)
+                disp = sh = club_from_facility(t["facility"])
+            else:
+                area, cap = renamed_parts(raw)
+                if area in ("Intermountain",) or area == self.section:
+                    area = self.area_of(tid) or area
+                disp = sh = "\u2009·\u2009".join(x for x in (area, cap or "") if x)  # "Idaho · Wendel"
+        e = {"t": _slug(lid + "-" + disp), "lid": lid, "n": disp,
+             "sh": sh, "raw": raw, "f": flight, "ro": roster}
+        if t.get("captain"):
+            e["cap"] = captain_short(t["captain"])
+        if t.get("co_captain"):
+            e["co"] = captain_short(t["co_captain"])
+        if t.get("facility"):
+            e["fac"] = t["facility"]
+        if t.get("league_dates"):
+            e["ld"] = t["league_dates"]
+        if t.get("url"):
+            e["url"] = t["url"]
+        return e
+
+    def line_out(self, m, ln, tids, people):
+        lab = ln.get("line", "")
+        mm = re.match(r"#(\d+)\s+(Singles|Doubles)", lab)
+        short = (mm.group(2)[0] + mm.group(1)) if mm else lab
+        sides = []
+        q = {}
+        ref = f"{m['_id']}|{lab}"
+        dqn, dqr = set(ln.get("dq") or []), []
+        for side, key in ((0, "players_home"), (1, "players_away")):
+            refs = []
+            for n in ln.get(key) or []:
+                pid = self.pid(n, tids[side]) if tids[side] else None
+                if pid:
+                    people.add(pid)
+                    v = (self.line_tl.get(pid) or {}).get(ref)
+                    if v:
+                        q[pid] = [round(float(v[0]), 3), round(float(v[1]), 3)]
+                    refs.append(pid)
+                else:
+                    refs.append("~" + n)
+                if n in dqn:
+                    dqr.append(refs[-1])
+            sides.append(refs)
+        w = {"home": "h", "away": "a"}.get(ln.get("winner"), "")
+        o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
+        if q:
+            o["q"] = q
+        # USTA rating on the match date, only where it differs from the season's roster level (P[3])
+        u = {}
+        for pid in (x for side in sides for x in side if not x.startswith("~")):
+            season = _season_level((self.c.get("people") or {}).get(pid) or {})
+            on = usta_on(pid, m.get("date", ""), self.year, season)
+            if on != season:
+                u[pid] = on
+        if u:
+            o["u"] = u
+        if ln.get("dq"):
+            o["dq"] = dqr or 1  # who was disqualified, by the same refs as h/a
+        return o
+
+    def match_out(self, mid, people, home_t=None, away_t=None, hn=None, an=None, ctx=None):
+        m = dict(self.matches[mid], _id=mid)
+        tids = m.get("teams") or [None, None]
+        o = {"m": mid, "d": m.get("date", ""), "h": home_t, "a": away_t,
+             "lines": [self.line_out(m, ln, tids, people) for ln in m.get("lines") or []]}
+        if hn:
+            o["hn"] = hn
+        if an:
+            o["an"] = an
+        if ctx:
+            o["x"] = ctx
+        if played(m):
+            h, a, w = match_result(m)
+            o["r"] = [h, a, w]
+            if h == a:
+                hs = as_ = hg = ag = 0
+                for ln in m["lines"]:
+                    sw, sl = _sets(ln)
+                    gw, gl = _games(ln)
+                    if ln.get("winner") == "home":
+                        hs, as_, hg, ag = hs + sw, as_ + sl, hg + gw, ag + gl
+                    else:
+                        hs, as_, hg, ag = hs + sl, as_ + sw, hg + gl, ag + gw
+                o["tb"] = [hs, as_, hg, ag]
+        return o
+
+    def build(self) -> dict:
+        groups = self.groups()
+        people: set = set()
+        leagues, teams, matches, champs = {}, {}, {}, {}
+        tid_short = self.tid_short = {}
+        for lid, g in sorted(groups.items()):
+            self.fold_strays(g)
+            fkeys = sorted(g["flights"], key=lambda k: (k[1], k[0]))
+            flights = []
+            all_mids = set()
+            for fk in fkeys:
+                ftids = g["flights"][fk]
+                lab = self.flight_label(fkeys, fk)
+                ft = []
+                for tid in ftids:
+                    e = self.team_entry(tid, lid, lab)
+                    tid_short[tid] = e["t"]
+                    teams[e["t"]] = e
+                    ft.append(e["t"])
+                fm = set()
+                for tid in ftids:
+                    fm.update(self.team_mids(tid))
+                flights.append({"name": lab, "teams": ft, "mids": sorted(fm)})
+                all_mids |= fm
+            for mid in all_mids:
+                m = self.matches[mid]
+                ts = m.get("teams") or [None, None]
+                matches[mid] = self.match_out(mid, people, tid_short.get(ts[0]), tid_short.get(ts[1]),
+                                              None if ts[0] in tid_short else clean_team(m.get("home", ""), self.state),
+                                              None if ts[1] in tid_short else clean_team(m.get("away", ""), self.state))
+            for fl in flights:
+                fms = [dict(self.matches[mid], _id=mid) for mid in fl["mids"]]
+                key = lambda m, i: tid_short.get((m.get("teams") or [None, None])[i])  # noqa: E731
+                st = tally(fms, key)
+                st.pop(None, None)
+                ordered = order(st, fl["teams"])
+                fl["st"] = [[t] + st.get(t, [0] * 6) for t in ordered]
+                fl["mids"] = sorted(fl["mids"], key=lambda x: (_dk(self.matches[x]["date"]), x))
+            # unplayed matches dated well before the crawl's latest result were never played
+            pending = sum(1 for mid in all_mids if not played(self.matches[mid])
+                          and _days(self.matches[mid]["date"]) > self.now - 14)
+            dates = [self.matches[x]["date"] for x in all_mids]
+            leagues[lid] = {"lid": lid, "season": g["season"], "tag": g["tag"], "div": g["div"], "level": g["level"],
+                            "flights": flights, "n": len(g["teams"]),
+                            "status": "progress" if pending else "complete",
+                            "from": min(dates, key=_dk) if dates else "", "to": max(dates, key=_dk) if dates else ""}
+            self.attach_champs(lid, g, leagues[lid], teams, tid_short, matches, champs, people)
+        self.raw_of = defaultdict(list)
+        for raw, site in tid_short.items():
+            self.raw_of[site].append(raw)
+        return {"leagues": leagues, "teams": teams, "matches": matches, "champs": champs, "people": people}
+
+    # -- playoffs
+    def champ_keys_for(self, g):
+        ks = set()
+        for tid in g["teams"]:
+            for c in self.teams[tid].get("champs") or []:
+                k = f"{c.get('name')}|{c.get('date')}"
+                if k in self.champs:
+                    ks.add(k)
+        return ks
+
+    def national_for(self, sect_key):
+        cf = self.champs[sect_key]
+        sig = _sig(cf.get("name", "") + " " + sect_key)
+        y = _dk(cf.get("date"))
+        best = []
+        for k, c in self.champs.items():
+            if _stage(c) != "Nationals" or _dk(c.get("date")) <= y or _dk(c.get("date"))[0] != y[0]:
+                continue
+            s2 = _sig(c.get("name", "") + " " + k)
+            if s2[1] == sig[1] and s2[2] == sig[2] and s2[3] == sig[3] and (s2[0] == sig[0] or not s2[0] or not sig[0]):
+                best.append(k)
+        return best
+
+    def champ_team_label(self, name, local: bool, group_tids, tid_short, champ_tid=None, stage=None):
+        """(display, captain, local alias tid)."""
+        if not is_renamed(name):
+            for tid in group_tids:
+                if (self.teams[tid].get("name") or "").upper() == name.upper():
+                    e = tid_short[tid]
+                    return clean_team(name, self.state), None, e
+            return clean_team(name, self.state), None, None
+        area, cap = renamed_parts(name)
+        alias = None
+        for tid in group_tids:
+            for c in (self.teams[tid].get("captain") or "", self.teams[tid].get("co_captain") or ""):
+                if c and cap and c.split()[-1].lower() == cap.split()[-1].lower():
+                    alias = tid_short[tid]
+                    break
+            if alias:
+                break
+        if not alias and champ_tid in self.origins:  # club team most of its players came from
+            club = self.origins[champ_tid].upper()
+            alias = next((tid_short[t] for t in group_tids if (self.teams[t].get("name") or "").upper() == club), None)
+        if (area in ("Intermountain",) or area == self.section) and stage != "Nationals":  # the section's name only at Nationals
+            area = self.area_of(champ_tid) or area
+        if local and alias:
+            return None, None, alias
+        return area, cap, alias
+
+    def area_of(self, champ_tid):
+        if not champ_tid:
+            return None
+        cnt = Counter()
+        for mid, m in self.matches.items():
+            ts = m.get("teams") or []
+            if champ_tid not in ts:
+                continue
+            side = ts.index(champ_tid)
+            for ln in m.get("lines") or []:
+                for n in ln.get("players_home" if side == 0 else "players_away") or []:
+                    pid = self.pid(n, champ_tid)
+                    a = ((self.c.get("people") or {}).get(pid) or {}).get("area")
+                    if a:
+                        cnt[a] += 1
+            if sum(cnt.values()) > 12:
+                break
+        if not cnt:
+            return None
+        a = cnt.most_common(1)[0][0]
+        return a.title() if a.isupper() else a
+
+    def attach_champs(self, lid, g, league, teams, tid_short, matches, champs, people):
+        keys = self.champ_keys_for(g)
+        by_stage = defaultdict(list)
+        for k in keys:
+            by_stage[_stage(self.champs[k])].append(k)
+        sect = sorted(by_stage.get("Sectionals", []), key=lambda k: _dk(self.champs[k]["date"]))
+        if sect and not by_stage.get("Nationals"):
+            by_stage["Nationals"] = self.national_for(sect[-1])
+        out = {}
+        for stage in ("Districts", "Sectionals", "Nationals"):
+            ks = by_stage.get(stage) or []
+            if not ks:
+                continue
+            # one stage may be split over several TennisLink flights (pool + final rounds)
+            mids = []
+            for k in sorted(ks, key=lambda k: _dk(self.champs[k]["date"])):
+                for i in self.champs[k].get("match_ids") or []:
+                    if "C" + i in self.matches and "C" + i not in mids:
+                        mids.append("C" + i)
+            if not mids:
+                continue
+            first = self.champs[sorted(ks, key=lambda k: _dk(self.champs[k]["date"]))[0]]
+            cid = f"{lid}-{stage.lower()}"
+            local = stage == "Districts"
+            names = {}
+            for mid in mids:
+                m = self.matches[mid]
+                for i, side in enumerate(("home", "away")):
+                    ct = (m.get("teams") or [None, None])[i]
+                    nm = m.get(side, "")
+                    if nm not in names:
+                        names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
+            ms = [dict(self.matches[x], _id=x) for x in mids]
+            key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
+            st = tally(ms, key)
+            ordered = knockout_order(ms, st, key) if stage == "Nationals" else order(st)
+            tlist = []
+            nmap = {}
+            for j, nm in enumerate(ordered):
+                ct, (disp, cap, alias) = names.get(nm, (None, (nm, None, None)))
+                row = {"k": j, "st": st[nm]}
+                if alias:
+                    row["t"] = alias
+                if disp:
+                    row["n"] = disp
+                if cap:
+                    row["cap"] = cap
+                    if ct in self.origins:  # the club most of its players came from, shown under the state (Shirin, 2026-12-02)
+                        row["club"] = short_team(self.origins[ct], self.state)
+                tlist.append(row)
+                nmap[nm] = j
+            dates = [self.matches[x]["date"] for x in mids]
+            where = {"Districts": self.state_name, "Sectionals": self.section or "Section"}.get(stage, "")
+            if stage == "Nationals":
+                where = f"{len(ordered)} sections"
+            rounds = {}
+            if stage == "Nationals":
+                last = max(_dk(d) for d in dates)
+                lm = [x for x in mids if _dk(self.matches[x]["date"]) == last and played(self.matches[x])]
+                if 0 < len(lm) <= 4:
+                    for x in lm:
+                        h, a = nmap.get(self.matches[x]["home"]), nmap.get(self.matches[x]["away"])
+                        rounds[x] = ("Final" if {h, a} == {0, 1} else "3rd place" if {h, a} == {2, 3}
+                                     else "Semifinal" if len(lm) > 2 else "")
+            cms = []
+            for x in sorted(mids, key=lambda x: (_dk(self.matches[x]["date"]), x)):
+                m = self.matches[x]
+                mo = self.match_out(x, people, ctx=cid)
+                mo["hk"], mo["ak"] = nmap.get(m.get("home")), nmap.get(m.get("away"))
+                if rounds.get(x):
+                    mo["rd"] = rounds[x]
+                matches[x] = mo
+                cms.append(x)
+            champs[cid] = {"cid": cid, "lid": lid, "stage": stage, "where": where,
+                           "from": min(dates, key=_dk), "to": max(dates, key=_dk),
+                           "teams": tlist, "mids": cms, "name": first.get("name", "")}
+            out[stage] = cid
+            # how far each of our teams went (highest stage only)
+            for row in tlist:
+                if row.get("t") and row["t"] in teams:
+                    teams[row["t"]]["far"] = [stage, row["k"] + 1]
+        league["champs"] = out
+
+
+# ---------------------------------------------------------------------------
+# USTA rating in effect on a match date (Shirin's option A, 2026-12-03): a year-end list takes over from
+# its release, so late-season matches after it show the new level. 2027's release is known (Nov 30, 2026);
+# earlier releases are assumed to be Dec 1 of the year before.
+LIST_RELEASE = {2027: (2026, 11, 30)}
+_YEAR_END: dict | None = None
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+
+def _release(year: int) -> tuple:
+    return LIST_RELEASE.get(year, (year - 1, 12, 1))
+
+
+def _lvl_text(level, letter) -> str:
+    mm = re.match(r"(\d\.\d)\s*([A-Z])?", f"{level or ''}{letter or ''}")
+    return f"{mm.group(1)}{(mm.group(2) or '').lower()}" if mm else ""
+
+
+def year_end_levels() -> dict:
+    """{list year: {TennisLink par1: "3.5c"}} from every data/ntrp_<st>_<year>.json."""
+    global _YEAR_END
+    if _YEAR_END is None:
+        from urllib.parse import parse_qs, unquote, urlparse
+        _YEAR_END = defaultdict(dict)
+        for f in sorted(DATA_DIR.glob("ntrp_*_*.json")):
+            mm = re.match(r"ntrp_([a-z]{2})_(\d{4})\.json$", f.name)
+            if not mm:
+                continue
+            for r in json.loads(f.read_text()):
+                q = parse_qs(urlparse(r.get("history_url") or "").query).get("par1")
+                t = _lvl_text(r.get("level"), r.get("rating_type"))
+                if q and t:
+                    _YEAR_END[int(mm.group(2))][unquote(q[0])] = t
+    return _YEAR_END
+
+
+def usta_on(pid: str, date: str, year: int, season: str) -> str:
+    """The USTA rating in effect for pid on date (m/d/yyyy) in the year-`year` crawl; season = its roster level."""
+    try:
+        mo, d, y = (int(x) for x in date.split("/"))
+    except (ValueError, AttributeError):
+        return season
+    eff = y + 1 if (y, mo, d) >= _release(y + 1) else y
+    # the roster level is the one the league used (a fall league already plays at next year's levels), so it
+    # wins; a player with none takes the year-end list in effect on the date, or nothing (shIQ only)
+    return season or year_end_levels().get(eff, {}).get(pid, "")
+
+
+def _season_level(person: dict) -> str:
+    return _lvl_text(person.get("level"), None)  # same text as P[3]
+
+
+def _people_table(pids: set, crawl: dict, info: dict) -> dict:
+    out = {}
+    for pid in pids:
+        person = (crawl.get("people") or {}).get(pid) or {}
+        i = info.get(pid) or {}
+        row = [person.get("name") or i.get("name") or "", i.get("page")]
+        lvl = person.get("level") or ""
+        mm = re.match(r"(\d\.\d)\s*([A-Z])?", lvl)
+        row.append(f"{mm.group(1)}{(mm.group(2) or '').lower()}" if mm else "")
+        row.append(round(float(i["shiq"]), 2) if i.get("shiq") is not None else None)
+        row.append(i.get("bump"))
+        row.append(i.get("usta") or None)  # newest year-end rating we have ("USTA now" on rosters)
+        out[pid] = row
+    return out
+
+
+def _bump_brief(b) -> list | None:
+    """[direction up/down/hold, levels, confidence likely/maybe] for EoY Bump labels."""
+    if not b or not isinstance(b, dict):
+        return None
+    call = b.get("call") or ""
+    if call in ("up", "down"):
+        return [call, b.get("levels") or 1, "likely"]
+    if call in ("lean_up", "lean_down"):
+        return [call[5:], 1, "maybe"]
+    if call == "hold":
+        return ["hold", 0, ""]
+    return None
+
+
+def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl: dict,
+               bump_watch: list | None = None, home_panel: dict | None = None) -> dict:
+    """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
+    OUT.mkdir(exist_ok=True)
+    stats = {}
+    for st in states:
+        d = OUT / st.lower()
+        d.mkdir(parents=True, exist_ok=True)
+        index = {"state": st.upper(), "name": STATE_NAMES.get(st.upper(), st), "section": "", "years": {}}
+        search_teams = []
+        for year, crawl in sorted(year_crawls.items()):
+            if not crawl:
+                continue
+            sb = SeasonBuilder(crawl, year, st, people_info, line_tl)
+            res = sb.build()
+            if not res["leagues"]:
+                continue
+            index["section"] = index["section"] or sb.section
+            people = _people_table(res["people"] | {p for t in res["teams"].values() for p, _ in t["ro"]
+                                                    if p and not str(p).startswith("~") and p in (crawl.get("people") or {})},
+                                   crawl, people_info)
+            ys = index["years"].setdefault(str(year), {})
+            for season in SEASONS:
+                lg = {k: v for k, v in res["leagues"].items() if v["season"] == season}
+                if not lg:
+                    continue
+                tm = {k: v for k, v in res["teams"].items() if v["lid"] in lg}
+                ch = {k: v for k, v in res["champs"].items() if v["lid"] in lg}
+                mids = {x for v in lg.values() for f in v["flights"] for x in f["mids"]} | \
+                       {x for v in ch.values() for x in v["mids"]}
+                ma = {k: v for k, v in res["matches"].items() if k in mids}
+                pids = set()
+                for m in ma.values():
+                    for ln in m["lines"]:
+                        pids.update(x for x in ln["h"] + ln["a"] if not x.startswith("~"))
+                for t in tm.values():
+                    pids.update(p for p, _ in t["ro"] if p and not str(p).startswith("~"))
+                plist = sorted(p for p in pids if p in people)
+                ix = {p: i for i, p in enumerate(plist)}
+                rf = lambda x: ix.get(x, x if str(x).startswith("~") else "~" + str(x))  # noqa: E731
+                ma = {k: dict(v, lines=[dict(ln, h=[rf(x) for x in ln["h"]], a=[rf(x) for x in ln["a"]],
+                                             **({"q": {ix[p]: q for p, q in ln["q"].items() if p in ix}} if ln.get("q") else {}),
+                                             **({"u": {ix[p]: u for p, u in ln["u"].items() if p in ix}} if ln.get("u") else {}),
+                                             **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
+                                        for ln in v["lines"]]) for k, v in ma.items()}
+                tm = {k: dict(v, ro=[[ix[p] if p in ix else p, n] for p, n in v["ro"]]) for k, v in tm.items()}
+                data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
+                        "season": season, "leagues": lg, "teams": tm, "matches": ma, "champs": ch,
+                        "P": [[p] + people[p] for p in plist]}
+                (d / f"{year}-{season}.js").write_text(
+                    "TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
+                    encoding="utf-8")
+                summ = {}
+                for k, v in lg.items():
+                    w = None
+                    dcid = (v.get("champs") or {}).get("Districts")
+                    if dcid and ch.get(dcid, {}).get("teams"):
+                        r0 = ch[dcid]["teams"][0]
+                        tt = tm.get(r0.get("t") or "")
+                        w = [r0.get("t"), (tt or {}).get("n") or r0.get("n"), (tt or {}).get("cap") or r0.get("cap"),
+                             bool(tt and (tt.get("far") or [""])[0] == "Nationals")]
+                    elif v["status"] == "complete" and v["flights"]:
+                        best = max((f["st"][0] for f in v["flights"] if f["st"]), key=lambda r: (r[1], -r[2]), default=None)
+                        if best:
+                            tt = tm[best[0]]
+                            w = [best[0], tt["n"], tt.get("cap"), False]
+                    summ[k] = {"tag": v["tag"], "div": v["div"], "level": v["level"], "n": v["n"],
+                               "status": v["status"], "win": w, "champs": v.get("champs") or {}}
+                ys[season] = summ
+                for mid in ma:
+                    MATCH_LINKS[mid] = [st.lower(), year, season]
+                for t in tm.values():
+                    rec = next((r[1:3] for f in lg[t["lid"]]["flights"] for r in f["st"] if r[0] == t["t"]), [0, 0])
+                    for raw_tid in sb.raw_of.get(t["t"], []):
+                        TEAM_LINKS[raw_tid] = [st.lower(), year, season, t["t"], t["lid"], rec[0], rec[1]]
+                    search_teams.append([t["n"], year, season, t["t"], v["div"] if False else lg[t["lid"]]["div"],
+                                         lg[t["lid"]]["level"], lg[t["lid"]]["tag"], t.get("cap")])
+            stats[(st, year)] = (len(res["leagues"]), len(res["teams"]), len(res["matches"]))
+        index["teams"] = search_teams
+        # Home is per state: its own Bump watch and Bumped lists (Shirin, 2026-12-02)
+        index["bumpWatch"] = (bump_watch.get(st.upper(), []) if isinstance(bump_watch, dict) else bump_watch) or []
+        hp = (home_panel or {}).get(st.upper()) if isinstance(home_panel, dict) and "bumped" not in home_panel else (home_panel if st == "NV" else None)
+        if hp:
+            index["home"] = hp
+        (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
+                                    encoding="utf-8")
+        plist = sorted({(v.get("name"), v.get("page"), v.get("usta") or "") for v in people_info.values()
+                        if v.get("page") and v.get("name")})
+        (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
+                                                                separators=(",", ":")) + ");\n", encoding="utf-8")
+    from engine.site_pages import write_shells
+    write_shells([(st.upper(), STATE_NAMES.get(st.upper(), st)) for st in states])
+    return stats

@@ -1,0 +1,93 @@
+"""
+engine/site_pages.py
+Static shells for the redesigned site (index, leagues, league, team, match,
+playoff, FAQ) and the shared header the player pages use too. The shells render
+from sitedata/ with assets/site.js; see engine/build_site.py.
+"""
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+ROOT = Path(".")
+FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">')
+
+BALL = ('<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="tbf" cx="34%" cy="28%" r="78%">'
+        '<stop offset="0" stop-color="#F6FFA8"/><stop offset=".42" stop-color="#DCF03C"/><stop offset="1" stop-color="#9DB81A"/></radialGradient>'
+        '<clipPath id="tbc"><circle cx="12" cy="12" r="10.5"/></clipPath></defs><circle cx="12" cy="12" r="10.5" fill="url(#tbf)"/>'
+        '<g clip-path="url(#tbc)" fill="none" stroke-linecap="round"><path d="M3.6 4.4C8.9 7.3 8.9 16.7 3.6 19.6M20.4 4.4C15.1 7.3 15.1 16.7 20.4 19.6" '
+        'stroke="#7E9614" stroke-opacity=".22" stroke-width="1.6" transform="translate(.3 .4)"/><path d="M3.6 4.4C8.9 7.3 8.9 16.7 3.6 19.6M20.4 4.4C15.1 7.3 15.1 16.7 20.4 19.6" '
+        'stroke="#FFFFFF" stroke-opacity=".95" stroke-width="1.05"/></g><circle cx="12" cy="12" r="10.25" fill="none" stroke="#8AA313" stroke-opacity=".35" stroke-width=".5"/></svg>')
+SEARCH_ICON = ('<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#1F2E22" stroke-width="2" fill="none"/>'
+               '<path d="M16.5 16.5L21 21" stroke="#1F2E22" stroke-width="2"/></svg>')
+CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#4A3914" stroke-width="1.5" fill="none"/></svg>'
+
+NAV = [("Leagues", "leagues.html", "leagues"), ("Players", "nv_directory.html", "players"), ("FAQ", "faq.html", "faq")]
+
+
+def asset_v(name: str) -> str:
+    p = ROOT / "assets" / name
+    return hashlib.sha1(p.read_bytes()).hexdigest()[:10] if p.exists() else "0"
+
+
+def header_html(root: str = "", active: str = "", search: bool = True, states: list | None = None,
+                section: str = "Intermountain", state_name: str = "Nevada") -> str:
+    nav = "".join(f'<a href="{root}{href}"{" class=\"on\"" if key == active else ""}>{lab}</a>' for lab, href, key in NAV)
+    # Section and State live in the top right of the top bar on every page (Shirin, 2026-12-02)
+    states = states or [("NV", "Nevada")]
+    items = "".join(f'<a href="{root}index.html?st={c.lower()}"><span>{n}</span></a>' for c, n in states)
+    gold = (f'<span class="tm-gold"><span class="gpill">{section} {CHEV}</span>'
+            f'<span class="gpill" data-menu="1" data-statename="1">{state_name} {CHEV}<span class="menu" hidden style="right:0;left:auto">{items}</span></span></span>')
+    right = ""
+    if search:
+        right = (f'<div class="tm-search">{SEARCH_ICON}<input aria-label="Search" placeholder="Search players, teams" autocomplete="off">'
+                 f'<button type="button" class="tm-sx" aria-label="Close search">×</button>'
+                 f'<div class="tm-sugg" hidden></div></div>')
+    right += gold
+    if search:  # phones: a magnifier at the end of the logo row opens the search over it (Shirin, 2026-12-02)
+        right += f'<button type="button" class="tm-sbtn" aria-label="Search">{SEARCH_ICON}</button>'
+    return (f'<header class="tm-hdr"><a class="tm-logo" href="{root}index.html">{BALL} <span class="tm-wm">Tennis Menace</span></a>'
+            f'<nav class="tm-nav">{nav}</nav>{right}</header>')
+
+
+def icons_html(root: str = "") -> str:
+    """Tennis ball favicon (SVG, 32px PNG fallback, 180px Apple touch icon)."""
+    return (f'<link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">'
+            f'<link rel="icon" type="image/png" sizes="32x32" href="{root}assets/favicon-32.png">'
+            f'<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">')
+
+
+def head_html(title: str, root: str = "", extra: str = "") -> str:
+    return (f'<!DOCTYPE html>\n<html lang="en" data-root="{root}"><head><meta charset="utf-8">\n'
+            f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            # iOS Safari turns venue names / dates into Maps and Calendar links (Shirin, 2026-12-03)
+            f'<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">\n'
+            f'<title>Tennis Menace</title>\n{icons_html(root)}\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css?v={asset_v("site.css")}">{extra}\n</head>')
+
+
+def shell(page: str, title: str, states: list, body_extra: str = "", home: bool = False) -> str:
+    states_js = "window.TM_STATES=" + __import__("json").dumps([[c, n] for c, n in states]) + ";"
+    # Home has its own big search, so no top bar search there (Shirin, 2026-12-02)
+    hdr = header_html("", page if page in ("leagues", "faq") else "", search=not home, states=states)
+    main = body_extra or '<div class="loading">Loading…</div>'
+    return (head_html(title) + f'\n<body data-page="{page}">{hdr}<main id="main">{main}</main>\n'
+            f'<script>{states_js}</script>\n<script src="assets/site.js?v={asset_v("site.js")}"></script>\n</body></html>\n')
+
+
+def write_shells(states: list) -> None:
+    """states: [(code, name)] with site data."""
+    pages = {
+        "index.html": ("home", "Tennis Menace", True),
+        "leagues.html": ("leagues", "Leagues · Tennis Menace", False),
+        "league.html": ("league", "League · Tennis Menace", False),
+        "team.html": ("team", "Team · Tennis Menace", False),
+        "match.html": ("match", "Match · Tennis Menace", False),
+        "playoff.html": ("playoff", "Playoffs · Tennis Menace", False),
+    }
+    for fn, (page, title, home) in pages.items():
+        (ROOT / fn).write_text(shell(page, title, states, home=home), encoding="utf-8")
+    faq = (Path(__file__).parent / "faq_body.html").read_text(encoding="utf-8")
+    (ROOT / "faq.html").write_text(shell("static", "Tennis Menace", states, body_extra=faq)
+                                   .replace('<body data-page="static">', '<body data-page="static">')
+                                   .replace(header_html("", ""), header_html("", "faq")), encoding="utf-8")

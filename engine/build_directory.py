@@ -20,8 +20,10 @@ Nevada player directory + per-player match-history pages.
 """
 from __future__ import annotations
 
+import hashlib
 import html as _html
 import json
+import os
 import re
 import urllib.parse
 from collections import defaultdict
@@ -44,13 +46,22 @@ PLAYERS_JSON = DATA_DIR / "players.json"
 STATE = "NV"
 DIRECTORY_HTML = Path("nv_directory.html")
 PLAYER_DIR = Path("players") / "nv"
+# Pages for every crawled player (all states) instead of Nevada's crawl only.
+# The public site on Cloudflare R2 is built with ALL_STATES=1 by
+# .github/workflows/deploy-r2.yml; the committed copy (GitHub Pages, 1 GB cap)
+# stays Nevada-only.
+ALL_STATES = os.environ.get("ALL_STATES") == "1"
 YEAR_FROM = 2026
 YEAR_TO = 2027
+CRAWL_FIRST_YEAR = 2024  # oldest season in data/crawl/
 DIR_YEARS = (2022, 2023, 2024, 2025, 2026, 2027)  # directory columns, oldest first
 
 
 def _esc(s) -> str:
     return _html.escape(str(s if s is not None else ""), quote=True)
+
+
+from engine.shiq_display import display_crawl_people, display_players
 
 
 def _load(path: Path, default):
@@ -267,179 +278,344 @@ _DH = ('<svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="curre
 _BH = _DH.replace('</svg>', '<circle cx="6" cy="7.2" r="1.25" fill="currentColor" stroke="none"/></svg>')
 
 
-def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
+_CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg>'
+
+
+DIR_CHUNK = 2500  # rows inline in the page; the rest load right after in sitedata/<st>/dir-<n>.js
+
+
+def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: str = STATE,
+                    state_name: str = "Nevada", states: list | None = None) -> str:
+    from engine.site_pages import icons_html, header_html, asset_v
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
     # ratings come out); the year and its change column come back once data exists.
     while len(years) > 1 and not any(r[4][len(years) - 1] is not None for r in rows):
         years.pop()
+    # and leading years with no data at all (other states' lists start in 2026)
+    lo = 0
+    while lo < len(years) - 1 and years[lo] < YEAR_FROM and not any(r[4][lo] is not None for r in rows):
+        lo += 1
+    hi = len(years)
+    years = years[lo:]
     n = len(years)
-    rows = [r[:4] + [r[4][:n], r[5][:n]] + r[6:9] + [r[9][:n]] for r in rows]
+    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] for r in rows]
+    # Rows sorted by name, so the rows in the page are the first ones the default sort shows.
+    # A big state (Colorado: 13,603) loads the rest in chunks after the first paint (Shirin, 2026-12-02);
+    # every state uses the same loader, Nevada just fits in one chunk.
+    rows.sort(key=lambda r: (r[0].casefold(), r[0]))
+    chunk_dir = Path("sitedata") / code.lower()
+    for old in chunk_dir.glob("dir-*.js"):
+        old.unlink()
+    more = []
+    for k, i in enumerate(range(DIR_CHUNK, len(rows), DIR_CHUNK), start=1):
+        chunk_dir.mkdir(parents=True, exist_ok=True)
+        body = "TMDIR(" + json.dumps(rows[i:i + DIR_CHUNK], separators=(",", ":"), ensure_ascii=False) + ");\n"
+        f = chunk_dir / f"dir-{k}.js"
+        f.write_text(body, encoding="utf-8")
+        more.append(f"{f.as_posix()}?v={hashlib.sha1(body.encode()).hexdigest()[:10]}")
+    total = len(rows)
+    rows = rows[:DIR_CHUNK]
     data = json.dumps(rows, separators=(",", ":"), ensure_ascii=False)
+    states = states or [(STATE, "Nevada")]
+    states_js = json.dumps([[c, nm] for c, nm in states])
     types_json = json.dumps(RATING_TYPES)
     i_from = years.index(YEAR_FROM)
-    # Column keys: s (sex), y<i> (year i), d<i> (change from year i-1 to year i), q (ShiQ)
-    cols = [("s", "Sex")]
-    for i, y in enumerate(years):
+    # Column keys: s (sex), y<i> (year i), d<i> (change from year i-1 to year i), q (shIQ),
+    # g1-g3 (spacer columns between sections).
+    # Option B (Shirin, 2026-12-01): Sex, Name, the latest year and its change lead; then
+    # "Rating history" newest first (each caret is the change into the year on its left);
+    # then "Win power" (shIQ, WTN singles / doubles); then "Bump".
+    L = n - 1
+    sec = {"s": "", "n": ""}
+    cols = [("s", "Sex"), ("y%d" % L, str(years[L]))]
+    if L:
+        cols.append((f"d{L}", f"Δ {years[L-1]}–{str(years[L])[-2:]}"))
+    cols += [("g1", ""), ("p1a", "")]
+    for i in range(L - 1, -1, -1):
+        cols.append((f"y{i}", str(years[i])))
+        sec[f"y{i}"] = "h"
         if i:
-            cols.append((f"d{i}", f"Δ {years[i-1]}–{str(y)[-2:]}"))
-        cols.append((f"y{i}", str(y)))
-    cols.append(("q", "ShiQ"))
-    cols.append(("ws", "WTN Singles"))
-    cols.append(("wd", "WTN Doubles"))
-    cols.append(("b", "Bump"))
-    cols.append(("e", "Bump Score"))
+            cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
+            sec[f"d{i}"] = "h"
+    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("p2b", ""),
+             ("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
+    sec.update({"q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
+                "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
+                "y%d" % L: "", f"d{L}": ""})
+    SECS = {"h": "Rating history", "w": "Win power", "b": "Bump"}
+    # g = white gaps between sections; p = 10px shaded padding at each end of a section's band
+    gaps = ("g1", "g2", "g3", "p1a", "p1b", "p2a", "p2b", "p3a", "p3b")
     default_on = {k: 1 for k, _ in cols
-                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from))}
+                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s"))}
+    # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
+    ckeys = [k for k, _ in cols if k not in gaps]
+    _ks = ["s", "n"] + [k for k, _ in cols if k not in ("s", "n")]  # pads count: the hover strip's ends are the row's ends
+    ends_css = ("\n".join(f"#tbl.fc-{k} tbody tr:hover td.c-{k} {{ border-radius: 8px 0 0 8px; }}" for k in _ks) + "\n"
+                + "\n".join(f"#tbl.lc-{k} tbody tr:hover td.c-{k} {{ border-radius: 0 8px 8px 0; }}" for k in _ks))
     hide_css = "\n".join(f"table.h-{k} .c-{k} {{ display: none; }}" for k, _ in cols)
-    heads = ['<th data-k="n" class="c-n">Name</th>']
+    # Every data section is one shaded band through the titles and all rows (Shirin, 2026-12-01)
+    band = [k for k, _ in cols if sec.get(k) in ("h", "w", "b")]
+    band_css = (", ".join(f"#tbl td.c-{k}" for k in band) + " { background: var(--band); }\n"
+                # hover: one continuous strip, the hover color mixed under the band tint
+                + ", ".join(f"#tbl tbody tr:hover td.c-{k}" for k in band)
+                + " { background: linear-gradient(var(--band), var(--band)), #F3EFE4; }\n"
+                + ", ".join(f"#tbl thead tr.ch th.c-{k}" for k in band)
+                # !important: the shared pinned-header rule clears header backgrounds until the titles stick (Shirin 2026-12-02: the band runs up around the titles)
+                + " { background: linear-gradient(var(--band), var(--band)), #FFFFFF !important; }\n"
+                # if the titles are pinned (stuck), the bands carry on over the pinned surface
+                + "#tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}" for k in band)
+                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                # stuck titles paint their own backing (::before, for Safari) over the cell: it carries the band too,
+                # or a band shows only on its pads (Shirin 2026-12-02: Rating as the only shaded group)
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}::before" for k in band)
+                + " { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                # the last visible title's backing reaches over the card's padding: the band stops at its own edge
+                + ", ".join(f"#tbl.stuck thead tr.ch th.c-{k}.pin-l::before" for k in band)
+                + " { background: linear-gradient(90deg, transparent calc(100% - var(--cardpad, 12px)), var(--pinbg, #FFFFFF) 0), linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }\n"
+                + "#tbl.stuck thead tr.gh th.lb::before { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; border-radius: 10px 10px 0 0; }")
+    heads = ['<th data-k="s" class="c-s sex">Sex</th>', '<th data-k="n" class="c-n">Name</th>']
     for k, lbl in cols:
         if k == "s":
-            heads.append('<th data-k="s" class="c-s sex">Sex</th>')
+            pass
+        elif k in gaps:
+            heads.append(f'<th class="c-{k} {"gap" if k[0] == "g" else "pad pa" if k[-1] == "a" else "pad pb"}" aria-hidden="true"></th>')
         elif k[0] == "d":
             i = int(k[1:])
-            heads.append(f'<th data-k="{k}" class="c-{k} delta" title="Change from {years[i-1]} to {years[i]}" '
+            heads.append(f'<th data-k="{k}" class="c-{k} delta" '
                          f'aria-label="Change from {years[i-1]} to {years[i]}">{_DH}</th>')
         elif k[0] == "y":
-            # Seasons before the current one read 'yy to keep the columns narrow (Shirin)
-            yl = f"’{lbl[-2:]}" if int(lbl) < YEAR_FROM else lbl
-            heads.append(f'<th data-k="{k}" class="c-{k} num yr" title="{lbl}">{yl}</th>')
+            # history years read 'yy everywhere (desktop clipped the full years); the latest year-end column
+            # keeps its full year (Shirin, 2026-12-02)
+            yl = lbl if k == "y%d" % L else f'’{lbl[-2:]}'
+            heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
-            heads.append(f'<th data-k="{k}" class="c-{k} num ctr" title="USTA World Tennis Number ({fmt_name}) '
-                         f'converted to the NTRP scale">WTN<br>{fmt_name.title()}</th>')
+            # the one header tooltip here, same copy on Singles and Doubles (Shirin, 2026-12-02)
+            heads.append(f'<th data-k="{k}" class="c-{k} num ctr"><span class="tt" tabindex="0" role="button">'
+                         f'<span class="tq">{lbl}</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></th>')
         else:
-            heads.append('<th data-k="q" class="c-q num">ShiQ</th>' if k == "q" else
-                         '<th data-k="e" class="c-e num ctr" title="Year-end estimate from the Bump engine">Bump<br>Score</th>' if k == "e" else
-                         f'<th data-k="b" class="c-b bump" title="Predicted USTA change" aria-label="Predicted USTA change">{_BH}</th>')
-    menu = "".join(f'<label><input type="checkbox" data-c="{k}"> {_esc(lbl)}</label>' for k, lbl in cols)
+            heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
+                         '<th data-k="e" class="c-e num">EoY</th>' if k == "e" else
+                         '<th data-k="b" class="c-b bump">forecast</th>')
+    # Columns menu grouped by section: USTA (Sex), Rating history (every year and change,
+    # newest first, though the latest year sits by Name in the table), Win power, Bump
+    msec = dict(sec, s="u", **{"y%d" % L: "h", f"d{L}": "h"})
+    MSECS = dict(SECS, u="USTA")
+    morder = [c for c in cols if msec.get(c[0]) == "u"] + [c for c in cols if msec.get(c[0]) == "h"] \
+        + [c for c in cols if msec.get(c[0]) not in ("u", "h")]
+    menu, last = [], None
+    for k, lbl in morder:
+        if k in gaps:
+            continue
+        s = msec.get(k, "")
+        if s != last and s in MSECS:
+            menu.append(f'<div class="mh">{MSECS[s]}</div>')
+        last = s
+        # Δ rows use the site's small triangle, in muted ink (Shirin, 2026-12-02)
+        _lab = ('sh<span class="iq">I</span>Q' if k == "q" else
+                ('<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> '
+                 + _esc(lbl[2:]) if lbl.startswith("Δ ") else _esc(lbl)))
+        menu.append(f'<label><input type="checkbox" class="vh" data-c="{k}"><span class="cl">'
+                    + _lab + '</span><span class="ck" aria-hidden="true">✓</span></label>')
+    menu = "".join(menu)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
             "list is loaded.</p>" if placeholder else "")
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-st="{code.lower()}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nevada Players</title>
-<style>{_BASE_CSS}
-body {{ background: #fff; }}
-h1 {{ font-size: 20px; font-weight: 600; margin-bottom: .8rem; }}
-.controls {{ display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .6rem; }}
-.controls input[type=search] {{ flex: 0 1 260px; padding: .35rem .8rem; border: 1px solid #ccc;
-  border-radius: 20px; font-size: 13px; outline: none; }}
-.controls input[type=search]:focus {{ border-color: #1a5fb4; }}
-.qwrap {{ position: relative; display: inline-flex; flex: 0 1 260px; }}
-.qwrap input[type=search] {{ flex: 1 1 auto; width: 100%; padding-right: 1.9rem; }}
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<title>Tennis Menace</title>
+{icons_html("")}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v={asset_v("site.css")}">
+<style>
+.dir {{ padding: 24px 24px 40px; }}
+.dir-top {{ display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }}
+.dir-top h1 {{ font-size: 30px; font-weight: 600; margin: 0; }}
+.dir-top .count {{ font-size: 14px; color: var(--muted); }}
+.controls {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; position: relative; z-index: 30; }}
+.dpill {{ position: relative; display: inline-flex; align-items: center; }}
+.dpill select {{ appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: var(--ink2); cursor: pointer;
+  padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }}
+.dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
+.dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
+.dmenu .mgh {{ display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }}
+/* Special: compact rows so the whole list fits on one screen, a check on the chosen one */
+.dmenu.dsp {{ padding: 4px; }}
+.dmenu.dsp .mgh {{ padding: 5px 8px 1px; font-size: 11px; }}
+.dmenu.dsp .mgh ~ button {{ padding-left: 20px; }}  /* values indented under their NTRP / Bump sub-header (Shirin, 2026-12-02) */
+.dmenu.dsp button {{ min-height: 23px; padding: 1px 8px; line-height: 1.3; gap: 14px; justify-content: flex-start; }}
+.dmenu.dsp button svg {{ display: block; position: static; }}  /* not the pill chevron rule */
+.dmenu.dsp button::after {{ content: ''; width: 8px; height: 4px; margin: 0 2px -1px auto; flex: none; }}
+.dmenu.dsp button.on::after {{ border-left: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: translateY(-2px) rotate(-45deg); }}
+.dpill select.on + svg path {{ stroke: #FFFFFF; }}
+.dpill select:hover {{ filter: brightness(1.04); }}
+.dmenu button:focus-visible {{ background: #F1ECE0; outline: none; }}
+.qwrap {{ position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }}
+.qwrap input {{ border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }}
 .qwrap input::-webkit-search-cancel-button {{ -webkit-appearance: none; display: none; }}
-.qx {{ position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px;
-      border: 0; border-radius: 50%; background: #e4e4e4; color: #555; font-size: 14px; line-height: 20px;
-      padding: 0; cursor: pointer; }}
-.qx:hover {{ background: #d0d0d0; color: #222; }}
+.qx {{ width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }}
+.qx:hover {{ background: #E0DACB; color: var(--ink); }}
 .qx[hidden] {{ display: none; }}
-.controls select {{ appearance: none; -webkit-appearance: none; padding: .35rem 1.8rem .35rem .8rem;
-  border: 1px solid #ccc; border-radius: 20px; font-size: 13px; color: #333; cursor: pointer;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .7rem center; }}
-.seg {{ display: inline-flex; gap: 2px; padding: 2px; border: 1px solid #ccc; border-radius: 20px; background: #fff; }}
-.seg button {{ border: 0; background: transparent; padding: .25rem .75rem; border-radius: 16px; font-size: 13px; cursor: pointer; color: #555; }}
-.seg button.on {{ background: linear-gradient(180deg,#f3f3f3,#e6e6e6); color: #222; font-weight: 600;
-                 box-shadow: 0 1px 1px rgba(0,0,0,.08); }}
-.mv-up {{ color: #27500A; font-weight: 600; }}
-.mv-down {{ color: #791F1F; font-weight: 600; }}
-.colbar {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 0;
-          padding: 4px 0; position: sticky; top: 0; z-index: 7; background: #fff; max-width: 640px; }}
-.count {{ font-size: 11px; color: #888; }}
-.colbtn {{ padding: 4px 10px; border: 1px solid #ccc; border-radius: 20px; font: inherit; font-size: 11px;
-          color: #222; background: #fff; cursor: pointer; }}
-.colmenu {{ position: absolute; right: 0; top: 28px; z-index: 6; background: #fff; border-radius: 10px; padding: 4px;
-           min-width: 160px; box-shadow: 0 6px 24px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.08); }}
+.colwrap {{ position: relative; display: inline-flex; margin-left: 4px; }}
+/* Columns only changes what's shown about the same players: a text link right of the search box,
+   not a filter pill (Shirin, 2026-12-01) */
+.colbtn {{ border: 0; background: none; font: inherit; font-size: 13px; color: #A84C1C; cursor: pointer; padding: 2px 4px; border-radius: 6px; }}
+.colbtn:hover {{ background: #F1ECE0; }}
+.colmenu {{ position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
+  box-shadow: 0 10px 30px rgba(50,45,30,.18); }}
 .colmenu[hidden] {{ display: none; }}
-.colmenu label {{ display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 6px;
-                 font-size: 12px; cursor: pointer; white-space: nowrap; }}
-.colmenu label:hover {{ background: #f3f2ee; }}
-.colmenu .reset {{ color: #1a5fb4; font-size: 11px; padding: 6px 10px; cursor: pointer; }}
+.colmenu label {{ display: flex; gap: 16px; justify-content: space-between; align-items: center; box-sizing: border-box; min-height: 30px; padding: 0 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
+/* rows like the player page Columns menu: label left, ✓ right, plain UI font (Shirin, 2026-12-02) */
+@media (hover: hover) {{ .colmenu label:hover {{ background: #F3EFE4; }} }}
+.colmenu label:focus-within {{ background: #F3EFE4; }}
+.colmenu .vh {{ position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }}
+.colmenu .cl {{ font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0; font-variant-numeric: normal; font-feature-settings: normal; font-size: 14px; color: var(--ink); }}
+/* every row in body ink (grey would read as disabled); the orange check alone shows what's on; change rows indented (Shirin, 2026-12-02) */
+.colmenu label {{ padding-left: 18px; }}  /* every item sits a little in under its group heading (Shirin, 2026-12-02) */
+.colmenu .dtri {{ color: var(--label); display: inline-flex; vertical-align: 1px; }}
+/* pinned titles: the card-edge fill of an end pad sits outside the band, never over it */
+#tbl.stuck thead tr th.pad.pin-l::before {{ left: 100%; }}
+#tbl.stuck thead tr th.pad.pin-f::before {{ right: 100%; }}
+/* the label row reaches the card's edges too, so the pinned bar is one full-width surface */
+#tbl.stuck thead tr.gh th:first-child::before, #tbl.stuck thead tr.gh th:last-child::after {{ content: ""; position: absolute; top: 0; bottom: 0; width: var(--cardpad, 12px); background: var(--pinbg, #FFFFFF); pointer-events: none; }}
+#tbl.stuck thead tr.gh th:first-child::before {{ right: 100%; }}
+#tbl.stuck thead tr.gh th:last-child::after {{ left: 100%; }}
+.colmenu .ck {{ visibility: hidden; color: var(--accent); font-size: 13px; }}
+.colmenu input:checked ~ .ck {{ visibility: visible; }}
+.colmenu .reset {{ color: var(--accent); font-size: 13px; padding: 4px 8px; cursor: pointer; }}
+.dir-card {{ display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07); }}
 .tbl-wrap {{ overflow-x: auto; }}
-table {{ border-collapse: collapse; font-size: 12px; }}
-th, td {{ padding: 4px 6px; text-align: left; white-space: nowrap; }}
-th:first-child, td:first-child {{ padding-left: 0; }}
-th {{ font-size: 11px; font-weight: 600; color: #888; cursor: pointer; user-select: none;
-     position: sticky; top: 0; background: #fff; z-index: 3; }}
-table.stuck thead th {{ background: linear-gradient(to top, #ddd 1px, #fff 1px); }}
-/* Sort arrow takes no width: drawn just past the header text, over the gap. */
+#tbl {{ border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.35; }}
+#tbl th, #tbl td {{ padding: 0 10px; text-align: left; white-space: nowrap; }}
+#tbl td {{ height: 30px; vertical-align: middle; }}
+#tbl th {{ font-size: 13px; font-weight: 400; color: var(--muted); padding-bottom: 16px; cursor: pointer; user-select: none; vertical-align: bottom; line-height: 1.25;
+  background: #FFFFFF; }}
+#tbl th:hover {{ color: var(--ink); }}
+.tq {{ text-decoration: underline dotted #A7AFA3; text-decoration-thickness: 1px; text-underline-offset: 3px; }}
+/* bands: a warm apricot tint, deeper at the label (sage stays only in the top bar, Shirin 2026-12-02) */
+#tbl {{ --band: rgba(214,150,96,.09); --band-top: rgba(214,150,96,.15); }}
+#tbl th.gap, #tbl td.gap {{ width: 16px; min-width: 16px; padding: 0; cursor: default; }}
+#tbl th.pad, #tbl td.pad {{ width: 10px; min-width: 10px; padding: 0; cursor: default; }}
+#tb tr:last-child td.pa {{ border-bottom-left-radius: 10px; }}
+#tb tr:last-child td.pb {{ border-bottom-right-radius: 10px; }}
+{band_css}
+#tbl thead tr.gh th {{ font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 41px; cursor: default; vertical-align: bottom; }}  /* 14px from the band top to its label, 12px above the titles */
+/* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
+#tbl thead tr.gh th.lb {{ z-index: 4; background: linear-gradient(var(--band-top), var(--band)), #FFFFFF !important; border-radius: 10px 10px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }}
+#tbl.stuck thead tr.gh th {{ box-shadow: none; }}
+#tbl thead tr.gh th .gl {{ position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }}
+#tbl thead tr.ch th {{ top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }}
+#tbl.pin-js thead tr th {{ top: auto; }}
+.colmenu .mh {{ font-size: 12px; color: var(--label); padding: 10px 8px 4px; }}
+.colmenu .mh:first-child {{ padding-top: 4px; }}
+#tbl.stuck thead th {{ box-shadow: 0 1px 0 #E4DFD2; }}
+#tbl td.c-n a {{ color: var(--ink); }}
+#tbl td.c-n a:hover {{ color: var(--accent); }}
+#tbl td.c-n span.nolink {{ color: var(--muted); }}
+#tbl tbody tr td {{ transition: background .1s; }}
+#tbl tbody tr:hover td {{ background: #F3EFE4; }}
+#tb tr.rowlink {{ cursor: pointer; }}  /* the whole row opens the player's page */
+/* round the first / last VISIBLE cells (hidden columns are still :first/:last-child); ends() marks them */
+{ends_css}
 th .hl {{ position: relative; }}
-th.sorted {{ z-index: 4; }}
-th.sorted .hl::after {{ content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px;
-  top: 50%; transform: translateY(-50%); }}
+th.sorted {{ z-index: 4; color: var(--ink) !important; }}
+th.sorted .hl::after {{ content: "▲"; font-size: 8px; position: absolute; left: 100%; margin-left: 2px; top: 50%; transform: translateY(-50%); color: var(--ink); }}
 th.sorted.desc .hl::after {{ content: "▼"; }}
-/* when sorted, nudge right-aligned / centered titles left so the arrow fits inside the column */
+/* Δ headers are narrow: room on both sides so the sort arrow never covers the next year (Shirin, 2026-12-02) */
+#tbl th[data-k^="d"] {{ padding-left: 11px !important; padding-right: 11px !important; }}
 th.num.sorted .hl {{ left: -9px; }}
 th.sex.sorted .hl, th.bump.sorted .hl {{ left: -5px; }}
 th.delta.sorted .hl {{ left: calc(var(--dx, 0px) - 5px); }}
-tbody tr:hover td {{ background: #faf9f6; }}
-th.sex, td.sex {{ text-align: center; }}
-th.bump, td.bump {{ text-align: center; cursor: default; font-variant-numeric: tabular-nums;
-  padding-left: 4px; padding-right: 4px; }}
-.bu {{ color: #27500A; font-weight: 600; }}
-.blu {{ color: #8fb36c; font-weight: 600; }}
-.bd {{ color: #791F1F; font-weight: 600; }}
-.bld {{ color: #c98b86; font-weight: 600; }}
-.bh {{ color: #aaa; font-weight: 400; }}
-th.delta, td.delta {{ text-align: center; padding-left: 8px; padding-right: 8px; }}
-/* Move the whole title (triangle + sort arrow) to sit over the carets, so the
-   sort arrow stays beside the triangle instead of on top of it */
+th.sex, td.sex {{ text-align: center; color: var(--muted); }}
+#tbl th.sex, #tbl td.sex {{ text-align: center; }}  /* #tbl th/td left-align was winning */
+th.bump, td.bump {{ text-align: center; cursor: default; padding-left: 4px; padding-right: 4px; }}
+.bu {{ color: #27500A; }} .blu {{ color: #8FB36C; }} .bd {{ color: #791F1F; }} .bld {{ color: #C98B86; }} .bh {{ color: var(--label); }}
+.mv-up {{ color: #27500A; }} .mv-down {{ color: #791F1F; }}
+#tbl th.delta, #tbl td.delta {{ text-align: center; padding-left: 4px; padding-right: 4px; }}  /* #tbl: the table's 10px cell padding was winning */
 th.delta .hl {{ left: var(--dx, 0); }}
 thead th.delta {{ z-index: 4; }}
-td.num, th.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
+td.num, th.num {{ text-align: right; }}
+th.c-e .hl {{ display: inline-block; text-align: right; }}
 td.ctr, th.ctr {{ text-align: center; }}
-th {{ vertical-align: bottom; line-height: 1.25; }}
+/* Win power numbers sit centered in their columns, digits all one width so decimals line up; the
+   #tbl prefix beats the table's own left alignment, which was winning (Shirin, 2026-12-02) */
+#tbl th.c-q, #tbl td.c-q, #tbl th.c-ws, #tbl td.c-ws, #tbl th.c-wd, #tbl td.c-wd {{ text-align: center; }}
+#tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd {{ font-variant-numeric: tabular-nums; }}
+th.c-q.sorted .hl {{ left: -5px; }}
 th.ctr.sorted .hl {{ left: -5px; }}
-.lt {{ font-size: 10px; color: inherit; margin-left: 2px; cursor: help; }}
-/* Fixed-width letter slot, filled or empty, so numbers line up and letters line up */
-td.num .lt {{ display: inline-block; width: 1.8em; text-align: left; }}
-/* Year columns hug the Δ columns beside them (Shirin) */
-th.yr, td[class^="c-y"] {{ padding-left: 2px; padding-right: 2px; }}
-/* Year titles sit centered over what the column shows (number + letter); JS sets --cx (Shirin) */
+.lt {{ color: inherit; text-transform: lowercase; cursor: help; }}
+td.num .lt {{ display: inline-block; width: 1.4em; text-align: left; }}
+#tbl th.yr, #tbl td[class^="c-y"] {{ padding-left: 2px; padding-right: 2px; }}
 th.yr {{ text-align: center; }}
 th.yr .hl {{ left: var(--cx, 0); }}
 th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
-.ap {{ margin-left: 1px; }}
+.ap {{ margin-left: 1px; font-size: 11px; }}
 .apc {{ color: #b26a00; }}
-.up {{ color: #27500A; }}
 .caret {{ vertical-align: middle; position: relative; }}
 .caret.down {{ transform: scaleY(-1); }}
-.down {{ color: #791F1F; }}
-.more {{ margin: .8rem 0; padding: .35rem 1rem; border: 1px solid #ccc;
-        border-radius: 20px; background: #fff; cursor: pointer; font-size: 12px; }}
-.note {{ background: #fff8e1; border: 1px solid #f0d58a; border-radius: 6px; padding: .5rem .8rem;
-        font-size: 13px; margin-bottom: .8rem; }}
+.up {{ color: #27500A; }} .down {{ color: #791F1F; }} .caret.hold {{ color: #8E978B; }}
+.ech {{ margin-right: 4px; vertical-align: 1px; }}
+.more {{ margin: 12px 0 0; }}
+#more[hidden] {{ display: none; }}  /* the site's .more style was beating [hidden]: no Show more once every row is listed */
+.note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
-@media (max-width: 500px) {{ table:not(.show-s) .c-s {{ display: none; }} }}
-/* Phones: the Name column stays put while the table scrolls sideways. */
-@media (max-width: 500px) {{
-  #tbl .c-n {{ position: sticky; left: 0; background: #fff; z-index: 2; }}
-  .tbl-wrap.xs #tbl .c-n {{ box-shadow: 1px 0 0 #eee; }}
-  #tbl th.c-n {{ z-index: 5; }}
+@media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
+/* Phones (Shirin, 2026-12-02): 'yy history years, a tight change column and section gaps so more
+   columns fit next to the name, and the Name column frozen while the table scrolls sideways. */
+@media (max-width: 760px) {{
+  #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] {{ padding-left: 0 !important; padding-right: 0 !important; width: 10px; min-width: 10px; max-width: 10px; }}
+  /* history-year carets get 2px on each side; the {years[L]} change column stays tight (Shirin, 2026-12-02) */
+  #tbl td.delta:not(.c-d{L}), #tbl th[data-k^="d"]:not([data-k="d{L}"]) {{ padding-left: 2px !important; padding-right: 2px !important; }}
+  /* the letter slot after each rating only needs room for one narrow letter */
+  td.num .lt {{ width: .75em; }}
+  /* ...unless it also holds an appeal arrow: room for the arrow; the cell's own 2px padding is the gap before the change caret */
+  #tbl td.num:not(.c-y{L}) .lt.la {{ width: auto; }}  /* history years only: the {years[L]} cell already fits its arrow */
+  #tbl th.gap, #tbl td.gap {{ width: 6px !important; min-width: 6px !important; padding: 0 !important; }}
+  #tbl th.pad, #tbl td.pad {{ width: 4px !important; min-width: 4px !important; padding: 0 !important; }}
+  #tbl th.c-n, #tbl td.c-n {{ position: sticky; left: 0; z-index: 3; background: #FFFFFF; }}
+  /* narrow bands: section titles wrap onto two lines instead of running into the next band */
+  #tbl thead tr.gh th .gl {{ left: 0; right: 0; transform: none; white-space: normal; line-height: 1.15; }}
+  #tbl thead th {{ z-index: 5; }} #tbl thead th.c-n {{ z-index: 6; }}  /* titles stay above the frozen names */
+  #tbl tbody tr:hover td.c-n {{ background: #F3EFE4; }}
+  .tbl-wrap.xs #tbl td.c-n {{ box-shadow: 1px 0 0 #E4DFD2; }}
+  /* the frozen Name title also covers the section-title row above it, so bands slide under it cleanly */
+  #tbl thead tr.ch th.c-n {{ background: #FFFFFF !important; box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF; }}
+  .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
+  #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
-</style></head><body><div class="wrap">
-<div class="crumbs"><a href="index.html">Tennis Dashboard</a> › Nevada</div>
-<h1>Nevada players</h1>
+</style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name)}<main class="dir">
+<div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
 {note}
-<div class="controls">
-  <span class="qwrap"><input type="search" id="q" placeholder="Search name…" aria-label="Search name"><button type="button" id="qx" class="qx" aria-label="Clear search" title="Clear" hidden>×</button></span>
-  <span class="seg" id="fg" role="group" aria-label="Sex"><button class="on" data-v="">All</button><button data-v="M">M</button><button data-v="F">F</button></span>
-  <select id="fr" aria-label="Rating" title="Filters on the current rating: {YEAR_TO} when published, otherwise {YEAR_FROM}"><option value="">Rating: all</option></select>
+<div class="controls pinrow">
+  <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
+  <span class="dpill"><select id="fr" aria-label="Rating"><option value="">Rating</option></select>{_CHEV}</span>
+  <span class="dpill"><select id="fsp" aria-label="Special"><option value="">Special</option></select>{_CHEV}</span>
+  <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Filter players" aria-label="Filter players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
+  <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
+  <div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></span>
 </div>
-<div class="colbar"><span class="count" id="count"></span>
-<button class="colbtn" id="colbtn" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
-<div class="colmenu" id="colmenu" hidden>{menu}<div class="reset" id="colreset">Reset</div></div></div>
-<div class="tbl-wrap"><table id="tbl">
-<thead><tr>{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
-<button class="more" id="more" hidden>Show more</button>
+<div class="dir-card">
+<div class="tbl-wrap"><table id="tbl" class="pinhead">
+<thead><tr class="gh" id="gh"></tr><tr class="ch">{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
 </div>
+<div><button class="more" id="more" type="button" hidden>Show more</button></div>
+</main>
 <script>
 // rows: [name, gender, shiq, link, [level per year], [letter per year], bump, wtn]; YEARS gives the year order.
 var ROWS = {data};
+var DIRMORE = {json.dumps(more)}, DIRTOTAL = {total}, DIRGOT = 0;
 var YEARS = {json.dumps(years)};
 var IFROM = {i_from};
 var TYPES = {types_json};
-var COLS = {json.dumps([k for k, _ in cols])};
+var COLS = {json.dumps(ckeys)};
+var ORDER = {json.dumps([k for k, _ in cols])};
+var SEC = {json.dumps(sec)};
+var SECN = {json.dumps(SECS)};
 var DEF = {json.dumps(default_on)};
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
@@ -454,14 +630,34 @@ function caret(up, n) {{
     + label + '"><title>' + label + '</title><g fill="none" stroke="currentColor" stroke-width="2.4" '
     + 'stroke-linecap="round" stroke-linejoin="round">' + shapes + '</g></svg>';
 }}
-// change from year i-1 to year i
-function delta(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return (a != null && b != null) ? Math.round((b - a) * 10) / 10 : 0; }}
+// The change carets show the COMPUTER's move (Shirin, 2026-12-02): the value shows where the
+// player ended up, the a↑/a↓ arrow how the player moved it. An appeal down means the computer
+// had them 0.5 higher, an appeal up 0.5 lower, so undo it to get the computer's level.
+function comp(r, i) {{
+  var v = r[4][i], ap = r[9] && r[9][i];
+  if (v == null) return null;
+  return ap && ap[0] === '↓' ? v + 0.5 : ap && ap[0] === '↑' ? v - 0.5 : v;
+}}
+// computer change into year i, measured from last year's SHOWN level: a past appeal counts as the
+// real rating from then on (Shirin, 2026-12-02)
+function delta(r, i) {{ var a = r[4][i - 1], b = comp(r, i); return (a != null && b != null) ? Math.round((b - a) * 10) / 10 : 0; }}
+// shown change from year i-1 to year i (the Δ sort still groups by this until Shirin's new rules)
+function sdelta(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return (a != null && b != null) ? Math.round((b - a) * 10) / 10 : 0; }}
+// the shown level changed (with no computer change, only an appeal moved it)
+function moved(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return a != null && b != null && Math.round((b - a) * 10) !== 0; }}
+// a computer hold that still changed the rating (the appeal moved it): neutral ring with a dot
+function holdMark() {{
+  var label = 'Computer hold; the appeal moved the rating';
+  return '<svg class="caret hold" viewBox="0 0 14 15" width="14" height="15" role="img" aria-label="' + label + '"><title>'
+    + label + '</title><circle cx="7" cy="7.5" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+    + '<circle cx="7" cy="7.5" r="1.5" fill="currentColor"/></svg>';
+}}
 function fmt(l) {{ return l == null ? '' : l.toFixed(1); }}
 function ntrp(l, t, cls, ap) {{
   if (l == null) return '';
   var tip = TYPES[t] || t;
   if (ap) tip += '. ' + ap[2];
-  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt" title="' + esc(tip) + '">' + t
+  var s = '<span class="nv">' + fmt(l) + '</span>' + (t ? '<span class="lt' + (ap ? ' la' : '') + '">' + t
     + (ap ? '<span class="ap' + (ap[1] ? ' apc' : '') + '">' + ap[0] + '</span>' : '') + '</span>'
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
@@ -470,8 +666,12 @@ function ntrp(l, t, cls, ap) {{
 function wtnCell(r, o, k, f) {{
   var w = r[7];
   if (!w || w[o] == null) return '<td class="c-' + k + ' num ctr"></td>';
-  return '<td class="c-' + k + ' num ctr" title="WTN ' + f + ' ' + w[o + 1].toFixed(2) + ' (confidence ' + w[o + 2]
-    + '%) = NTRP ' + w[o].toFixed(2) + '">' + w[o].toFixed(2) + '</td>';
+  return '<td class="c-' + k + ' num ctr">' + w[o].toFixed(2) + '</td>';
+}}
+function ECH(c) {{
+  var up = c === 'bu' || c === 'blu', dn = c === 'bd' || c === 'bld';
+  if (!up && !dn) return '';
+  return '<svg class="ech" width="10" height="8" viewBox="0 0 11 9" aria-hidden="true"><path d="' + (up ? 'M1.5 7l4-4 4 4' : 'M1.5 2l4 4 4-4') + '" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>';
 }}
 function esc(s) {{ return String(s).replace(/[&<>"]/g, function(c) {{ return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]; }}); }}
 function fillSelect(id, vals, label) {{
@@ -479,7 +679,165 @@ function fillSelect(id, vals, label) {{
   vals.forEach(function(v) {{ var o = document.createElement('option'); o.value = v; o.textContent = label(v); el.appendChild(o); }});
 }}
 function uniq(f) {{ var s = {{}}; ROWS.forEach(function(r) {{ var v = f(r); if (v != null && v !== '') s[v] = 1; }}); return Object.keys(s).sort(); }}
-fillSelect('fr', uniq(function(r) {{ return cur(r) == null ? null : fmt(cur(r)); }}), function(v) {{ return v; }});
+// no level (stored as 0) is not a choice; those players show under All
+function fillLevels() {{
+  var el = document.getElementById('fr'), keep = el.value;
+  while (el.options.length > 1) el.remove(1);
+  fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}).sort(function(a, b) {{ return a - b; }}), function(v) {{ return v; }});
+  el.value = keep;
+}}
+fillLevels();
+// Special cases (Shirin, 2026-12-02): the current year-end column's rating letter, or its change
+// caret (the computer's move, with \u2299 for a hold the appeal still moved). One list, two groups.
+function spLetter(r, i) {{
+  var t = r[5][i];
+  if (r[4][i] == null || !t) return null;
+  return t;  // one A for every appeal (Shirin, 2026-12-02)
+}}
+// A↑ / A↓ pick appeals by direction; plain A is any appeal (Shirin, 2026-12-02)
+function spMatch(r, i, x) {{
+  var l = spLetter(r, i);
+  if (x.length === 2 && x[0] === 'A') {{ var ap = r[9] && r[9][i]; return l === 'A' && !!ap && ap[0] === x[1]; }}
+  return l === x;
+}}
+function spBump(r, i) {{
+  if (!i || r[4][i] == null || r[4][i - 1] == null) return null;
+  var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
+  return n ? String(d > 0 ? Math.min(n, 2) : -Math.min(n, 2)) : moved(r, i) ? '0' : null;
+}}
+// a choice matches when ANY year column in view shows it: letters in the rating columns, marks in
+// the change columns; turning a year on or off in Columns re-filters (Shirin, 2026-12-02)
+var spYs = [], spDs = [];
+function spVis() {{
+  spYs = []; spDs = [];
+  YEARS.forEach(function(y, i) {{
+    var ty = document.querySelector('#tbl th.c-y' + i), td = document.querySelector('#tbl th.c-d' + i);
+    if (ty && getComputedStyle(ty).display !== 'none') spYs.push(i);
+    if (td && getComputedStyle(td).display !== 'none') spDs.push(i);
+  }});
+}}
+function spOf(r, v) {{
+  var x = v.slice(2);
+  return v[0] === 'L' ? spYs.some(function(i) {{ return spMatch(r, i, x); }})
+                      : spDs.some(function(i) {{ return spBump(r, i) === x; }});
+}}
+var fillSpecial;
+(function() {{
+  var el = document.getElementById('fsp'), have = {{}};
+  // re-run once every chunk of rows is in
+  fillSpecial = function() {{
+  var keep = el.value; have = {{}};
+  Array.prototype.forEach.call(el.querySelectorAll('optgroup'), function(g) {{ g.remove(); }});
+  ROWS.forEach(function(r) {{ YEARS.forEach(function(y, i) {{ var l = spLetter(r, i), b = spBump(r, i); if (l) have['L:' + l] = 1; if (b != null) have['B:' + b] = 1; }}); }});
+  // NTRP letters in a fixed order, all listed even when none have one this year (D is given during
+  // the season, so a year-end list rarely has one); E and any others only when they appear
+  var lord = ['D', 'M', 'A', 'A\u2191', 'A\u2193', 'C', 'S', 'T'];
+  var extra = Object.keys(have).filter(function(k) {{ return k[0] === 'L' && lord.indexOf(k.slice(2)) < 0; }}).map(function(k) {{ return k.slice(2); }}).sort();
+  // Bump marks as the table's own symbols; words only for screen readers. A native picker can't
+  // draw the carets, so its text uses the nearest characters
+  var BL = [['2', '\ufe3d', 'Double up'], ['1', '\ufe3f', 'Up'], ['0', '\u2299', 'Hold'], ['-1', '\ufe40', 'Down'], ['-2', '\ufe3e', 'Double down']];
+  function grp(name, items) {{
+    if (!items.length) return;
+    var g = document.createElement('optgroup'); g.label = name;
+    items.forEach(function(x) {{ var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; if (x[2]) o.setAttribute('aria-label', x[2]); g.appendChild(o); }});
+    el.appendChild(g);
+  }}
+  grp('NTRP', lord.concat(extra).filter(function(l) {{ return lord.indexOf(l) >= 0 || have['L:' + l]; }}).map(function(l) {{ return ['L:' + l, l]; }}));
+  grp('Bump', BL.filter(function(b) {{ return have['B:' + b[0]]; }}).map(function(b) {{ return ['B:' + b[0], b[1], b[2]]; }}));
+  el.value = keep;
+  }};
+  fillSpecial();
+  // a select is as wide as its longest option; size this pill to what it shows instead
+  el.fit = function() {{
+    var cs = getComputedStyle(el), c = el.fitc || (el.fitc = document.createElement('canvas').getContext('2d'));
+    c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var o = el.options[el.selectedIndex] || el.options[0];
+    el.style.width = Math.ceil(c.measureText(o.textContent).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2) + 'px';
+  }};
+  el.fit();
+  el.addEventListener('change', function() {{ el.fit(); }});
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() {{ el.fit(); }});
+}})();
+// The empty choice reads "All" in the open list, and the pill's name when closed
+// Gender works exactly like Rating: unfilled "Gender" until a choice is made, "All" resets it (Shirin, 2026-12-01)
+(window.matchMedia('(pointer: fine)').matches ? [] : ['fgs', 'fr']).forEach(function(id) {{
+  var el = document.getElementById(id), o = el.options[0], name = o.textContent;
+  // hold the pill's width while the label reads All, so the row doesn't shift
+  function open() {{ if (!el.value) el.style.width = el.getBoundingClientRect().width + 'px'; o.textContent = 'All'; }}
+  function shut() {{ o.textContent = name; el.style.width = ''; if (el.fit) el.fit(); }}
+  el.addEventListener('mousedown', open); el.addEventListener('focus', open);
+  el.addEventListener('change', function() {{ shut(); el.blur(); }}); el.addEventListener('blur', shut);
+  // a picker dismissed with nothing picked leaves the select focused on some phones: let go of it
+  document.addEventListener('touchstart', function(e) {{ if (document.activeElement === el && e.target !== el) {{ el.blur(); shut(); }} }}, {{ passive: true }});
+}});
+// Mouse and trackpad: the pills open the site's own menu right under the pill instead of the
+// browser's native list, which covers the pill on a Mac (Shirin, 2026-12-01). Phones keep
+// their native picker.
+// Special uses this menu on phones too: the native picker's rows are far too tall (Shirin, 2026-12-02)
+Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function(el) {{
+  return el.id === 'fsp' || window.matchMedia('(pointer: fine)').matches;
+}}).forEach(function(el) {{
+  var wrap = el.parentNode, menu = document.createElement('span');
+  menu.className = 'menu dmenu' + (el.id === 'fsp' ? ' dsp' : ''); menu.hidden = true; menu.setAttribute('role', 'listbox');
+  // touch: keep the native picker from opening; a tap on the pill opens this menu instead
+  if (!window.matchMedia('(pointer: fine)').matches) {{
+    el.style.pointerEvents = 'none';
+    wrap.addEventListener('click', function(e) {{ if (menu.contains(e.target)) return; e.stopPropagation(); if (menu.hidden) open(); else close(); }});
+  }}
+  wrap.appendChild(menu);
+  // after a pick or a dismissal the pill reads its value (or its name when All) with no ring left;
+  // only keyboard use hands focus back to the pill
+  function close(focus) {{ menu.hidden = true; if (focus) el.focus(); else el.blur(); }}
+  function open() {{
+    document.querySelectorAll('.menu').forEach(function(m) {{ if (m !== menu) m.hidden = true; }});
+    menu.innerHTML = Array.prototype.map.call(el.options, function(o, i) {{
+      if (o.hidden) return '';
+      var lab = o.value === '' && el.options.length > 1 ? 'All' : o.textContent;
+      var on = el.selectedIndex === i, g = o.parentNode;
+      var hd = g.tagName === 'OPTGROUP' && g.firstElementChild === o ? '<span class="mgh">' + esc(g.label) + '</span>' : '';
+      var bv = /^B:(-?\\d)$/.exec(o.value), ic = bv ? (bv[1] === '0' ? holdMark() : caret(+bv[1] > 0, Math.abs(+bv[1]))) : '';
+      var al = o.getAttribute('aria-label');
+      return hd + '<button type="button" role="option" data-i="' + i + '"' + (al ? ' aria-label="' + esc(al) + '"' : '') + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (ic || esc(lab)) + '</span></button>';
+    }}).join('');
+    menu.hidden = false;
+    if (window.TM && TM.fitMenu) TM.fitMenu(menu);
+    (menu.querySelector('button.on') || menu.querySelector('button')).focus();
+  }}
+  el.addEventListener('mousedown', function(e) {{ e.preventDefault(); }});
+  el.addEventListener('click', function(e) {{ e.stopPropagation(); if (menu.hidden) open(); else close(); }});
+  el.addEventListener('keydown', function(e) {{
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {{ e.preventDefault(); open(); }}
+  }});
+  menu.addEventListener('click', function(e) {{
+    e.stopPropagation();
+    var b = e.target.closest('button[data-i]'); if (!b) return;
+    if (el.selectedIndex !== +b.dataset.i) {{ el.selectedIndex = +b.dataset.i; el.dispatchEvent(new Event('change', {{ bubbles: true }})); }}
+    close(e.detail === 0);  // Enter/Space on an item is a click with detail 0
+  }});
+  menu.addEventListener('keydown', function(e) {{
+    var bs = Array.prototype.slice.call(menu.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {{ e.preventDefault(); bs[Math.min(bs.length - 1, i + 1)].focus(); }}
+    else if (e.key === 'ArrowUp') {{ e.preventDefault(); bs[Math.max(0, i - 1)].focus(); }}
+    else if (e.key === 'Escape') {{ e.preventDefault(); close(true); }}
+    else if (e.key === 'Tab') close();
+  }});
+  document.addEventListener('click', function(e) {{ if (!menu.hidden && !wrap.contains(e.target)) close(); }});
+  document.addEventListener('keydown', function(e) {{ if (e.key === 'Escape' && !menu.hidden) close(true); }});
+}});
+// Clicking anywhere on a row opens that player's page (Shirin, 2026-12-02). Cmd/Ctrl-click and
+// middle-click open a new tab; selecting text doesn't navigate; rows without a page do nothing.
+(function() {{
+  var tb = document.getElementById('tb');
+  function go(e, tab) {{
+    if (e.target.closest('a, button, input, select, label')) return;
+    if (window.getSelection && String(window.getSelection())) return;
+    var tr = e.target.closest('tr'), a = tr && tr.querySelector('td.c-n a');
+    if (!a) return;
+    if (tab) window.open(a.href, '_blank', 'noopener'); else location.href = a.href;
+  }}
+  tb.addEventListener('click', function(e) {{ if (e.button === 0) go(e, e.metaKey || e.ctrlKey); }});
+  tb.addEventListener('auxclick', function(e) {{ if (e.button === 1) go(e, true); }});
+}})();
 function val(r, k) {{
   if (k === 'n') return r[0];
   if (k === 's') return r[1];
@@ -498,12 +856,28 @@ function val(r, k) {{
   }}
   return null;
 }}
+// Δ sort groups by the SYMBOL in the cell (Shirin, 2026-12-02): double up, up, ⊙ with an appeal
+// up, ⊙ with an appeal down, down, double down, then everyone else (no symbol: no change or no
+// new level), which always sorts last
+var BLAST = 6;
+function bgrp(r, i) {{
+  if (r[4][i] == null || r[4][i - 1] == null) return BLAST;
+  var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
+  if (n) return d > 0 ? (n >= 2 ? 0 : 1) : (n >= 2 ? 5 : 4);
+  if (!moved(r, i)) return BLAST;
+  var ap = r[9] && r[9][i];
+  return ap && ap[0] === '↓' ? 3 : 2;
+}}
 var LETTER_RANK = {{ D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 }};
 function cmp(a, b) {{
   var x, y;
-  if (sortK[0] === 'd') {{ var i = +sortK.slice(1); x = delta(a, i); y = delta(b, i);
-    // movers first: biggest move up, then down; non-movers last
-    if ((x === 0) !== (y === 0)) return x === 0 ? 1 : -1;
+  if (sortK[0] === 'd') {{ var i = +sortK.slice(1);
+    // Within a group: the new rating high to low by the rating column's own order (level, then letter:
+    // D > M > A↓ > C > A↑ > A > S), then shIQ high to low. Tapping again flips the group order only;
+    // everyone else stays last.
+    var gx = bgrp(a, i), gy = bgrp(b, i);
+    if (gx !== gy) {{ if (gx === BLAST || gy === BLAST) return gx - gy; return sortDir < 0 ? gx - gy : gy - gx; }}
+    return ((val(b, 'y' + i) || 0) - (val(a, 'y' + i) || 0)) || ((b[2] || 0) - (a[2] || 0));
   }} else {{ x = val(a, sortK); y = val(b, sortK); }}
   if (x == null && y == null) return 0;
   if (x == null) return 1;
@@ -513,46 +887,74 @@ function cmp(a, b) {{
 }}
 function apply() {{
   var q = document.getElementById('q').value.trim().toLowerCase();
-  var lv = document.getElementById('fr').value;
+  var lv = document.getElementById('fr').value, sp = document.getElementById('fsp').value;
+  if (sp) spVis();
   view = ROWS.filter(function(r) {{
     if (q && r[0].toLowerCase().indexOf(q) === -1) return false;
-    if (sex && r[1] !== sex) return false;
+    if (sex && sex !== 'A' && r[1] !== sex) return false;
     if (lv && fmt(cur(r)) !== lv) return false;
+    if (sp && !spOf(r, sp)) return false;
     return true;
   }});
   view.sort(cmp);
   shown = PAGE; render();
 }}
 function render() {{
-  var out = [];
+  var out = [], spv = (document.getElementById('fsp') || {{}}).value || '', spL = spv[0] === 'L' ? spv.slice(2) : '';
   view.slice(0, shown).forEach(function(r) {{
-    var nm = r[3] ? '<a href="' + r[3] + '">' + esc(r[0]) + '</a>' : esc(r[0]);
-    var h = '<tr><td class="c-n" title="' + esc(r[0]) + '">' + nm + '</td><td class="c-s sex">' + (r[1] || '') + '</td>';
-    for (var i = 0; i < YEARS.length; i++) {{
-      var d = i ? delta(r, i) : 0;
-      if (i) {{
-        // one arrow per 0.5 level moved
-        var n = Math.round(Math.abs(d) / 0.5);
-        h += '<td class="c-d' + i + ' delta">' + (n ? caret(d > 0, n) : '') + '</td>';
+    var full = esc(r[0]), sn = esc(shortName(r));
+    // full name in our tooltip only when it's shortened (Shirin, 2026-12-02)
+    var tip = sn !== full ? ' data-tip="' + full + '" aria-label="' + full + '"' : '';
+    var nm = r[3] ? '<a href="' + r[3] + '"' + tip + '>' + sn + '</a>' : '<span class="nolink"' + tip + '>' + sn + '</span>';
+    var h = '<tr><td class="c-s sex">' + (r[1] || '') + '</td><td class="c-n">' + nm + '</td>';
+    ORDER.forEach(function(k) {{
+      if (k === 's') return;
+      if (k[0] === 'g') {{ h += '<td class="c-' + k + ' gap"></td>'; return; }}
+      if (k[0] === 'p') {{ h += '<td class="c-' + k + ' pad ' + (k.slice(-1) === 'a' ? 'pa' : 'pb') + '"></td>'; return; }}
+      var i = +k.slice(1);
+      if (k[0] === 'd') {{
+        // one caret per 0.5 level moved
+        var d = delta(r, i), n = Math.round(Math.abs(d) / 0.5);
+        h += '<td class="c-d' + i + ' delta">' + (n ? caret(d > 0, n) : moved(r, i) ? holdMark() : '') + '</td>';
+      }} else if (k[0] === 'y') {{
+        // only the latest rating is colored by its change, and only when its Δ column is showing
+        var dd = i ? delta(r, i) : 0;
+        var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
+        // an NTRP letter picked in Special marks every rating with that letter, like the player page's search hits (Shirin, 2026-12-02)
+        var cell = ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]);
+        if (spL && spMatch(r, i, spL)) cell = '<mark class="hit">' + cell + '</mark>';
+        h += '<td class="c-y' + i + ' num">' + cell + '</td>';
+      }} else if (k === 'q') {{
+        h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
+      }} else if (k === 'ws') {{ h += wtnCell(r, 0, 'ws', 'singles');
+      }} else if (k === 'wd') {{ h += wtnCell(r, 3, 'wd', 'doubles');
+      }} else if (k === 'b') {{
+        var b = r[6];
+        h += '<td class="c-b bump">'
+          + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
+      }} else if (k === 'e') {{
+        var e = r[8], b2 = r[6];
+        h += '<td class="c-e num">'
+          + (e ? '<span class="' + e[1] + '">' + ECH(e[1]) + e[0].toFixed(2) + '</span>' : '') + '</td>';
       }}
-      // color a changed rating only when its Δ column is showing
-      var cls = (i && on['d' + i]) ? (d > 0 ? 'mv-up' : d < 0 ? 'mv-down' : '') : '';
-      h += '<td class="c-y' + i + ' num">' + ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]) + '</td>';
-    }}
-    h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
-    h += wtnCell(r, 0, 'ws', 'singles') + wtnCell(r, 3, 'wd', 'doubles');
-    var b = r[6];
-    h += '<td class="c-b bump"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
-      + (b && b[0] ? '<span class="' + b[1] + '">' + b[0] + '</span>' : '') + '</td>';
-    var e = r[8];
-    h += '<td class="c-e num ctr"' + (b ? ' title="' + esc(b[3]) + '"' : '') + '>'
-      + (e ? '<span class="' + e[1] + '">' + e[0].toFixed(2) + '</span>' : '') + '</td></tr>';
+    }});
+    h += '</tr>';
     out.push(h);
   }});
   document.getElementById('tb').innerHTML = out.join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) {{ x.closest('tr').classList.add('rowlink'); }});
+  // names cut by the cell's ellipsis get the full-name tooltip too
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n'), function(td) {{
+    var el = td.firstChild;
+    if (!el) return;
+    if (!el.hasAttribute('data-tip') && td.scrollWidth > td.clientWidth + 1) {{
+      el.setAttribute('data-tip', el.textContent); el.setAttribute('aria-label', el.textContent);
+    }}
+  }});
+  Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) {{ x.closest('tr').classList.add('rowlink'); }});
   document.getElementById('count').textContent = view.length === ROWS.length
-    ? ROWS.length.toLocaleString() + ' players'
-    : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' players';
+    ? ROWS.length.toLocaleString() + ' in {state_name}'
+    : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' in {state_name}';
   document.getElementById('more').hidden = shown >= view.length;
   centerCarets();
 }}
@@ -570,18 +972,41 @@ function inkRight(nw) {{
   }}
   return r;
 }}
-function centerCarets() {{
-  var moves = [];
+function centerCarets(again) {{
+  // Even gaps (Shirin): center each Δ column's carets between the visible old rating (number +
+  // letter) and the new number, using the column's median so carets still line up row to row.
+  var moves = [], per = {{}}, need = {{}};
+  // room added below for appeal arrows is worked out afresh for each view
+  var grow = document.getElementById('dgrow');
+  if (!grow) {{ grow = document.createElement('style'); grow.id = 'dgrow'; document.head.appendChild(grow); }}
+  if (again !== true) grow.textContent = '';
   document.querySelectorAll('#tb td.delta svg').forEach(function(svg) {{
     var td = svg.parentNode, a = td.previousElementSibling, b = td.nextElementSibling;
     var an = a && a.querySelector('.nw'), bn = b && b.querySelector('.nv');
-    if (!an || !bn || !td.offsetParent) return;
-    // numbers only: letters never move the caret, so every caret in a column lines up
-    var ar = an.querySelector('.nv').getBoundingClientRect().right, br = bn.getBoundingClientRect(),
-        sr = svg.getBoundingClientRect();
-    if (!ar || !br.width) return;
-    var cur = parseFloat(svg.style.left) || 0;
-    moves.push([svg, cur + (ar + br.left) / 2 - (sr.left + sr.right) / 2]);
+    if (!an || !td.offsetParent) return;
+    var ar = inkRight(an), sr = svg.getBoundingClientRect(), cur = parseFloat(svg.style.left) || 0;
+    if (!ar) return;
+    // nothing to center against (the newest year): only clear an appeal arrow, by 2px
+    if (!bn || !bn.getBoundingClientRect().width) {{
+      if (!an.querySelector('.ap')) return;
+      var p = Math.max(0, ar + 0.7 - (sr.left - cur)), k0 = td.className.split(' ')[0];
+      svg.style.left = p.toFixed(1) + 'px';
+      // and widen the column by the slide, so the caret still ends where the others do
+      if (p > 0.05) need[k0] = Math.max(need[k0] || 0, p);
+      return;
+    }}
+    var br = bn.getBoundingClientRect(), k = td.className.split(' ')[0];
+    (per[k] = per[k] || []).push(cur + (ar + br.left) / 2 - (sr.left + sr.right) / 2);
+    moves.push([svg, k, ar - (sr.left - cur), br.left - (sr.left - cur), sr.width]);
+  }});
+  var med = {{}};
+  Object.keys(per).forEach(function(k) {{ var v = per[k].sort(function(x, y) {{ return x - y; }}); med[k] = v[v.length >> 1]; }});
+  // ...but never closer than 2px to an appeal arrow on its left: the caret's ink starts 1.3px
+  // into its box, so slide just that row's caret right (Shirin, 2026-12-02)
+  moves = moves.map(function(m) {{
+    var x = Math.max(med[m[1]], m[2] + 2 - 1.3), gap = m[3] - (x + m[4] - 1.3);
+    if (gap < 2) need[m[1]] = Math.max(need[m[1]] || 0, 2 - gap);  // and 2px before the next number
+    return [m[0], x];
   }});
   // Center each year title over what its cells actually show (number + letter),
   // not over the cell, whose reserved letter slot is often empty
@@ -609,35 +1034,90 @@ function centerCarets() {{
     v.sort(function(a, b) {{ return a - b; }});
     th.style.setProperty('--dx', v[v.length >> 1].toFixed(1) + 'px');
   }});
+  // a slid caret that now crowds the next number widens its change column just enough, once
+  if (again !== true) {{
+    var css = '';
+    Object.keys(need).forEach(function(k) {{
+      var td = document.querySelector('#tb td.' + k);
+      if (!td || need[k] < 0.05) return;
+      var w = (td.getBoundingClientRect().width + need[k]).toFixed(1) + 'px';
+      css += '#tbl td.' + k + ', #tbl th[data-k="' + k.slice(2) + '"] {{ box-sizing: border-box !important; width: ' + w + ' !important; min-width: ' + w + ' !important; max-width: ' + w + ' !important; }}\\n';
+    }});
+    if (css) {{ grow.textContent = css; return centerCarets(true); }}
+  }}
+  groupHead();
+}}
+// Section labels over their visible columns, and a 14px spacer before each section that
+// has a column showing (Shirin's option B, 2026-12-01). A label hides with all its columns.
+function groupHead() {{
+  var tbl = document.getElementById('tbl'), gh = document.getElementById('gh');
+  function vis(k) {{ var th = tbl.querySelector('tr.ch th.c-' + k); return th && getComputedStyle(th).display !== 'none'; }}
+  ['1', '2', '3'].forEach(function(n) {{
+    var i = ORDER.indexOf('g' + n), any = false;
+    for (var j = i + 1; j < ORDER.length && ORDER[j][0] !== 'g'; j++) if (ORDER[j][0] !== 'p' && vis(ORDER[j])) any = true;
+    ['g', 'p', 'p'].forEach(function(x, m) {{ tbl.classList.toggle('h-' + x + n + (m ? 'ab'[m - 1] : ''), !any); }});
+    tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(th) {{ th.style.minWidth = th.style.width = ''; }});
+  }});
+  var runs = [], prev = null;
+  ['s', 'n'].concat(ORDER.filter(function(k) {{ return k !== 's'; }})).forEach(function(k) {{
+    if (!vis(k)) return;
+    var s = SEC[k] || '';
+    if (prev && prev.s === s) prev.n++; else runs.push(prev = {{ s: s, n: 1 }});
+  }});
+  gh.innerHTML = runs.map(function(r) {{
+    var lb = SECN[r.s];
+    return '<th colspan="' + r.n + '"' + (lb ? ' class="lb"><span class="gl">' + lb + '</span>' : '>') + '</th>';
+  }}).join('');
+  // a band is never narrower than its label + 10px each side: widen its end pads evenly
+  gh.querySelectorAll('th.lb').forEach(function(th) {{
+    var need = th.querySelector('.gl').getBoundingClientRect().width + 20 - th.getBoundingClientRect().width;
+    if (need <= 0) return;
+    var n = {{ 'Rating history': '1', 'Win power': '2', 'Bump': '3' }}[th.textContent];
+    tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(p) {{
+      var w = (10 + need / 2) + 'px'; p.style.minWidth = p.style.width = w; }});
+  }});
+  tbl.style.setProperty('--gh', gh.getBoundingClientRect().height + 'px');
 }}
 window.addEventListener('resize', centerCarets);
-// Columns menu: choice saved per browser
+// Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {{
-  var KEY = 'nvDirCols', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
+  if (window.matchMedia('(min-width: 761px)').matches) DEF.s = 1;
+  var KEY = '{code.lower()}DirCols6', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
   COLS.forEach(function(k) {{ if (!(k in on)) on[k] = DEF[k]; }});  // columns added since the choice was saved
+  // a Home link that sorts by a column shows that column (?sort=b, q, or d<year>)
+  (function() {{ var us = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1)).get('sort') || '', m = /^d(\\d{{4}})$/.exec(us);
+    if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }});
+      us = th ? th.getAttribute('data-k') : ''; }}
+    if (us && COLS.indexOf(us) >= 0) on[us] = 1; }})();
   window.applyCols = function() {{
     COLS.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
-    tbl.classList.toggle('show-s', !!on.s && on._s === 1);
+    tbl.classList.toggle('show-s', !!on.s);
+    tbl.classList.toggle('show-w', on._w === 1);
     menu.querySelectorAll('input').forEach(function(i) {{ i.checked = !!on[i.dataset.c]; }});
+    ends();
   }};
   // first / last column actually showing (desktop shows them all), for the
   // rounded ends of washed rows
   function ends() {{
+    // band pads count, so a band's rounded edge never notches the hover strip
+    var ALL = ['s', 'n'].concat(ORDER.filter(function(k) {{ return k !== 's' && k !== 'n'; }}));
     ALL.forEach(function(k) {{ tbl.classList.remove('fc-' + k, 'lc-' + k); }});
     var vis = ALL.filter(function(k) {{ var th = tbl.querySelector('th.c-' + k);
       return th && getComputedStyle(th).display !== 'none'; }});
     if (vis.length) tbl.classList.add('fc-' + vis[0], 'lc-' + vis[vis.length - 1]);
+    groupHead();
   }}
   window.addEventListener('resize', ends);
   function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(on)); }} catch (e) {{}} }}
-  function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); btn.textContent = v ? 'Columns ▴' : 'Columns ▾'; }}
+  function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && window.TM && TM.fitMenu) TM.fitMenu(menu); }}
   btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); }};
   menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
-    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; applyCols(); save(); render(); if (lockW) fitWidths(); }});
-  document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); render(); if (lockW) fitWidths();
+    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); }});
+  document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths();
     try {{ localStorage.removeItem(KEY); }} catch (e) {{}} }};
   document.addEventListener('click', function(e) {{ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); }});
   applyCols();
@@ -652,13 +1132,12 @@ document.getElementById('q').addEventListener('input', apply);
   window.syncQx = sync;
 }})();
 document.getElementById('fr').addEventListener('change', apply);
-document.querySelectorAll('#fg button').forEach(function(b) {{
-  b.onclick = function() {{
-    sex = b.dataset.v;
-    document.querySelectorAll('#fg button').forEach(function(x) {{ x.classList.toggle('on', x === b); }});
-    apply();
-  }};
-}});
+document.getElementById('fsp').addEventListener('change', apply);
+function pillOn() {{ ['fgs', 'fr', 'fsp'].forEach(function(id) {{ var el = document.getElementById(id); el.classList.toggle('on', !!el.value); }}); }}
+// Gender only filters the rows; the Sex column is its own Columns toggle, hidden by default (Shirin, 2026-12-01)
+document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; this.blur(); pillOn(); apply(); if (window.saveView) saveView(); }});
+document.getElementById('fr').addEventListener('change', pillOn);
+document.getElementById('fsp').addEventListener('change', pillOn);
 document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function() {{
     var k = th.dataset.k;
@@ -679,7 +1158,9 @@ function fitWidths() {{
     var keepOn = on, keepCls = tbl.className;
     on = {{}}; COLS.forEach(function(k) {{ on[k] = 1; }});
     tbl.className = 'show-s';
-    view = ROWS.slice(); shown = ROWS.length; render();
+    // a big state measures an even sample of rows: the columns hold fixed-format numbers
+    var step = Math.ceil(ROWS.length / 3000);
+    view = step > 1 ? ROWS.filter(function(r, i) {{ return i % step === 0; }}) : ROWS.slice(); shown = view.length; render();
     lockW = {{}};
     ths.forEach(function(th) {{ lockW[th.dataset.k] = Math.ceil(th.getBoundingClientRect().width); }});
     on = keepOn; tbl.className = keepCls; shown = PAGE;
@@ -690,33 +1171,93 @@ function fitWidths() {{
     if (th.dataset.k !== 'n') {{ th.style.minWidth = lockW[th.dataset.k] + 'px'; if (th.offsetParent) others += lockW[th.dataset.k]; }}
   }});
   var room = tbl.parentNode.clientWidth - others;
-  var nw = Math.max(110, Math.min(lockW.n, room));
-  var thn = tbl.querySelector('th[data-k="n"]');
+  var thn = tbl.querySelector('th[data-k="n"]'), cs = getComputedStyle(thn);
+  var pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  // Name column fits the 98th-percentile name, not the longest (Shirin, 2026-12-01);
+  // longer names are shortened by shortName() to fit
+  var nw = Math.max(110, Math.min(ncap() + pad, lockW.n, room));
   thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px';
-  document.getElementById('nmcap').textContent = nw < lockW.n
-    ? '#tbl td.c-n {{ max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }}' : '';  centerCarets();
+  document.getElementById('nmcap').textContent =
+    '#tbl td.c-n {{ max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }}';
+  var fit = Math.floor(nw - pad);
+  if (fit !== NFIT) {{ NFIT = fit; render(); }}
+  centerCarets();
+  if (window.TM && TM.fitPins) TM.fitPins();
 }}
-document.querySelectorAll('#tbl th[data-k]').forEach(function(th) {{ th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>'; }});
+// Name widths, measured in the table's own font
+var NCTX = null, NFIT = 1e9, NCAP = null;
+function nameW(s) {{
+  if (!NCTX) {{
+    NCTX = document.createElement('canvas').getContext('2d');
+    var td = document.querySelector('#tb td.c-n') || document.getElementById('tbl'), cs = getComputedStyle(td);
+    NCTX.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  }}
+  return NCTX.measureText(s).width;
+}}
+function ncap() {{
+  if (NCAP == null) {{
+    var w = ROWS.map(function(r) {{ return nameW(r[0]); }}).sort(function(a, b) {{ return a - b; }});
+    NCAP = Math.ceil(w[Math.floor(w.length * 0.98)] || 0);
+  }}
+  return NCAP;
+}}
+// Names wider than the column: initial the middle names, then the first name too;
+// past that the cell's ellipsis takes over. Never wraps; a shortened name shows the full one in our tooltip.
+function shortName(r) {{
+  var s = r[0];
+  if (r._fit === NFIT) return r._sn;
+  r._fit = NFIT; r._sn = s;
+  if (nameW(s) <= NFIT) return s;
+  var p = s.split(/\\s+/);
+  if (p.length < 2) return s;
+  // surname = last word plus any lowercase particles before it ("van der Enden")
+  var k = p.length - 1;
+  while (k > 1 && /^(van|von|der|den|de|del|della|di|da|dos|du|la|le|st\\.?)$/i.test(p[k - 1])) k--;
+  var last = p.slice(k).join(' '), mid = p.slice(1, k);
+  if (mid.length) {{
+    var m = [p[0]].concat(mid.map(function(x) {{ return x[0] + '.'; }}), [last]).join(' ');
+    if (nameW(m) <= NFIT) return (r._sn = m);
+    m = p[0] + ' ' + last;
+    if (nameW(m) <= NFIT) return (r._sn = m);
+  }}
+  return (r._sn = p[0][0] + '. ' + last);
+}}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() {{ NCTX = null; NCAP = null; NFIT = -1; ROWS.forEach(function(r) {{ r._fit = null; }}); fitWidths(); }});
+document.querySelectorAll('#tbl th[data-k]').forEach(function(th) {{ th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>';
+ }});
 var nmcap = document.createElement('style'); nmcap.id = 'nmcap'; document.head.appendChild(nmcap);
 fitWidths();
 window.addEventListener('resize', fitWidths);
 // Remember the view (search, filters, sort, rows shown, scroll) for this tab, so
 // coming back from a player page puts you exactly where you were.
-var VKEY = 'nvDirView';
+var VKEY = '{code.lower()}DirView';
 function saveView() {{
   try {{ sessionStorage.setItem(VKEY, JSON.stringify({{ k: sortK, d: sortDir, sex: sex,
-    q: document.getElementById('q').value, fr: document.getElementById('fr').value,
+    q: document.getElementById('q').value, fr: document.getElementById('fr').value, sp: document.getElementById('fsp').value,
     shown: shown, y: window.scrollY }})); }} catch (e) {{}}
 }}
 (function() {{
   var v = null;
   try {{ v = JSON.parse(sessionStorage.getItem(VKEY)); }} catch (e) {{}}
+  // Links from Home: sort=d2027 (change into 2027), q (shIQ), b (EoY Bump); dir=asc|desc; sex=F|M.
+  // Read from the hash too (#sort=...), since the staging viewer drops query strings.
+  var U = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1)), us = U.get('sort');
+  if (us) {{
+    var m = /^d(\\d{{4}})$/.exec(us), k = us;
+    if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }}); k = th ? th.getAttribute('data-k') : null; }}
+    if (k && document.querySelector('th[data-k="' + k + '"]')) {{
+      var dd = U.get('dir');
+      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
+      if (history.replaceState) history.replaceState(null, '', location.pathname);
+    }}
+  }}
   var th0 = v && document.querySelector('th[data-k="' + v.k + '"]');
   if (th0) {{
-    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex || '';
+    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
-    document.querySelectorAll('#fg button').forEach(function(x) {{ x.classList.toggle('on', x.dataset.v === sex); }});
+    document.getElementById('fsp').value = v.sp || ''; document.getElementById('fsp').fit();
+    document.getElementById('fgs').value = sex; pillOn();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
     if (v.shown > shown) {{ shown = v.shown; render(); }}
@@ -730,7 +1271,21 @@ function saveView() {{
   document.getElementById('tb').addEventListener('click', function(e) {{ if (e.target.closest('a')) saveView(); }});
   var st = null;
   window.addEventListener('scroll', function() {{ clearTimeout(st); st = setTimeout(saveView, 200); }}, {{ passive: true }});
-  ['q', 'fr'].forEach(function(id) {{ document.getElementById(id).addEventListener('input', saveView); }});
+  ['q', 'fr', 'fsp'].forEach(function(id) {{ document.getElementById(id).addEventListener('input', saveView); }});
+  // the rest of a big state's rows: load in order, then redo the lists, widths and view in place
+  if (DIRMORE.length) {{
+    window.TMDIR = function(more) {{
+      Array.prototype.push.apply(ROWS, more);
+      if (++DIRGOT < DIRMORE.length) return;
+      var keepShown = shown, keepY = window.scrollY;
+      fillLevels(); fillSpecial(); NCAP = null; lockW = null; NFIT = -1;
+      fitWidths(); apply();
+      var want = Math.max(keepShown, (v && v.shown) || 0);
+      if (want > shown) {{ shown = want; render(); }}
+      window.scrollTo(0, v && v.y && !keepY ? v.y : keepY);
+    }};
+    DIRMORE.forEach(function(src) {{ var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); }});
+  }}
 }})();
 // Phones: show the Name column's edge line only once the table has scrolled sideways.
 (function() {{
@@ -740,11 +1295,11 @@ function saveView() {{
 // Sticky column titles: the table sits in a sideways-scroll box, which stops CSS sticky
 // from following the page, so slide the header cells down as the page scrolls.
 (function() {{
-  var t = document.querySelector('table#tbl, table.hist'); if (!t) return;
+  var t = document.querySelector('table.hist'); if (!t) return;
   function stick() {{
     var th = t.tHead; if (!th) return;
-    // The count + Columns bar above the table is CSS-sticky; titles stick just under it.
-    var cb = document.querySelector('.colbar'), top = cb ? cb.offsetHeight : 0;
+    // Titles stick just under the sticky site top bar (its height changes on phone).
+    var bar = document.querySelector('.tm-hdr'), top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
     var r = t.getBoundingClientRect(), h = th.offsetHeight;
     var off = Math.max(0, Math.min(top - r.top, r.height - h * 2));
     var v = off ? 'translateY(' + off + 'px)' : '';
@@ -755,7 +1310,10 @@ function saveView() {{
   window.addEventListener('resize', stick);
   stick();
 }})();
-</script></body></html>
+</script>
+<script>window.TM_STATES={states_js};</script>
+<script src="assets/site.js?v={asset_v("site.js")}"></script>
+</body></html>
 """
 
 
@@ -848,6 +1406,305 @@ def _mdy(d: str) -> str:
 _HIST_COLS = [("sq", "ShiQ"), ("date", "Date"), ("div", "Div"), ("lg", "League"), ("team", "Team"), ("line", "Line"),
               ("score", "Score"), ("partner", "Partner"), ("opp", "Opponents"),
               ("oppteam", "Opp Team")]
+
+
+# Player pages share one stylesheet and one script (assets/), written by
+# write_player_assets(). Inlining them doubled every page's size; with ~56k
+# pages for all states that was the difference between ~0.6 and ~1.8 GB.
+_PLAYER_CSS = _BASE_CSS + """body { background: #fff; }
+.phdr { display: flex; justify-content: flex-start; align-items: center; gap: 20px; row-gap: 10px;
+         flex-wrap: wrap; margin-bottom: 1rem; }
+/* The name block never shrinks; when the cards don't fit beside it they drop below it together */
+.phdr .who { flex: 0 0 auto; max-width: 100%; }
+.phdr h1 { font-size: 20px; font-weight: 600; margin-bottom: .15rem; }
+.phdr .loc { font-size: 12px; color: #888; }
+.bumpl { font-size: 12px; color: #555; margin-top: 2px; }
+.cards { display: flex; gap: 8px; flex-wrap: wrap; row-gap: 8px; }
+.card.hcard { padding: .5rem .6rem; }
+.hcard svg { display: block; margin-top: 2px; }
+.hcard .sp-m { display: none; }
+.card { text-align: center; background: linear-gradient(180deg,#f8f7f3,#f2f1ec); border-radius: 8px; padding: .6rem .9rem;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
+.card .l { font-size: 11px; color: #888; }
+.card .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.card .s { font-size: 11px; color: #888; }
+.lt { font-size: 10px; color: inherit; margin-left: 2px; font-weight: 400; }
+.v .lt { font-size: 12px; margin-left: 3px; }
+.ap { margin-left: 1px; }
+.apc { color: #b26a00; }
+.mv-up { color: #27500A; font-weight: 600; }
+.mv-down { color: #791F1F; font-weight: 600; }
+.recs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .4rem 0 1.1rem; }
+.yrs { display: inline-flex; gap: 4px; margin-right: .4rem; }
+.yr { border: 1px solid #ccc; border-radius: 20px; background: #fff; padding: 2px 10px; font-size: 11px;
+      cursor: pointer; color: #555; font-family: inherit; }
+.yr.on { background: linear-gradient(180deg,#f4f4f2,#e4e4e0); color: #222; border-color: #bbb; font-weight: 600; }
+.strip { display: flex; flex-wrap: wrap; gap: .4rem; }
+.strip[hidden] { display: none; }
+.stat { position: relative; border: 1px solid #ccc; border-radius: 20px; background: #fff;
+        padding: 2px 10px; font-size: 11px; cursor: default; outline: none; }
+.stat-l { color: #888; margin-right: .35rem; }
+.stat-v { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tipbox { display: none; position: absolute; left: 0; top: calc(100% + 4px); z-index: 5; background: #222;
+          color: #fff; border-radius: 6px; padding: .35rem .5rem; font-size: 12px; white-space: nowrap; }
+.tipbox td { padding: 1px 6px; }
+.tipbox td + td { font-weight: 700; text-align: right; }
+.stat:hover .tipbox, .stat:focus .tipbox { display: block; }
+.tbl-wrap { overflow-x: auto; }
+table.hist { border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.hist th, .hist td { padding: .3rem .6rem; text-align: left; vertical-align: middle; white-space: nowrap; }
+.hist th:first-child, .hist td:first-child { padding-left: 0; }
+.hist th { font-size: 11px; color: #888; font-weight: 600; background: #fff; position: relative; z-index: 3; }
+table.hist.stuck thead th { background: linear-gradient(to top, #ddd 1px, #fff 1px); }
+.hist .c-date, .hist .c-div, .hist .c-lg, .hist .c-line, .hist .c-score, .hist .c-sq { text-align: center; }
+.hist td.c-sq { line-height: 1.2; }
+.hist td.c-lg { color: #666; font-size: 11px; }
+.hist td.c-lg .lg2 { display: block; color: #999; font-size: 10px; line-height: 1.2; }
+.sq-after { display: block; color: #aaa; font-size: 9.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.hist th.num, .hist td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.hist td.num { color: #aaa; }
+.hist tbody tr:hover td { background: #faf9f6; }
+.hist tr.dq td { opacity: .5; text-decoration: line-through; }
+.rn { position: relative; cursor: help; text-decoration: underline dotted #999; text-decoration-thickness: 1.5px;
+       text-underline-offset: 3px; outline: none; }
+.rn::after { content: attr(data-full); display: none; position: absolute; left: 0; top: calc(100% + 4px); z-index: 6;
+       background: #333; color: #fff; font-size: 11px; padding: 3px 7px; border-radius: 5px; white-space: nowrap; }
+.rn.open::after { display: block; }
+@media (hover: hover) { .rn:hover::after { display: block; } }
+.hist tr.post td { background: #f6f4f9; }
+/* Postseason runs: one block, 8px past the text on each side (the table wrapper
+   reaches 8px into the page gutter and the outer cells get 8px of padding), with
+   only the run's outer corners rounded (Shirin, 2026-11-25). */
+.hist-wrap { margin: 0 -8px; }
+.hist.fc-sq th.c-sq, .hist.fc-sq td.c-sq { padding-left: 8px; }
+.hist.lc-sq th.c-sq, .hist.lc-sq td.c-sq { padding-right: 8px; }
+.hist.fc-sq tr.po-top td.c-sq { border-top-left-radius: 6px; }
+.hist.fc-sq tr.po-bot td.c-sq { border-bottom-left-radius: 6px; }
+.hist.lc-sq tr.po-top td.c-sq { border-top-right-radius: 6px; }
+.hist.lc-sq tr.po-bot td.c-sq { border-bottom-right-radius: 6px; }
+.hist.fc-date th.c-date, .hist.fc-date td.c-date { padding-left: 8px; }
+.hist.lc-date th.c-date, .hist.lc-date td.c-date { padding-right: 8px; }
+.hist.fc-date tr.po-top td.c-date { border-top-left-radius: 6px; }
+.hist.fc-date tr.po-bot td.c-date { border-bottom-left-radius: 6px; }
+.hist.lc-date tr.po-top td.c-date { border-top-right-radius: 6px; }
+.hist.lc-date tr.po-bot td.c-date { border-bottom-right-radius: 6px; }
+.hist.fc-div th.c-div, .hist.fc-div td.c-div { padding-left: 8px; }
+.hist.lc-div th.c-div, .hist.lc-div td.c-div { padding-right: 8px; }
+.hist.fc-div tr.po-top td.c-div { border-top-left-radius: 6px; }
+.hist.fc-div tr.po-bot td.c-div { border-bottom-left-radius: 6px; }
+.hist.lc-div tr.po-top td.c-div { border-top-right-radius: 6px; }
+.hist.lc-div tr.po-bot td.c-div { border-bottom-right-radius: 6px; }
+.hist.fc-lg th.c-lg, .hist.fc-lg td.c-lg { padding-left: 8px; }
+.hist.lc-lg th.c-lg, .hist.lc-lg td.c-lg { padding-right: 8px; }
+.hist.fc-lg tr.po-top td.c-lg { border-top-left-radius: 6px; }
+.hist.fc-lg tr.po-bot td.c-lg { border-bottom-left-radius: 6px; }
+.hist.lc-lg tr.po-top td.c-lg { border-top-right-radius: 6px; }
+.hist.lc-lg tr.po-bot td.c-lg { border-bottom-right-radius: 6px; }
+.hist.fc-team th.c-team, .hist.fc-team td.c-team { padding-left: 8px; }
+.hist.lc-team th.c-team, .hist.lc-team td.c-team { padding-right: 8px; }
+.hist.fc-team tr.po-top td.c-team { border-top-left-radius: 6px; }
+.hist.fc-team tr.po-bot td.c-team { border-bottom-left-radius: 6px; }
+.hist.lc-team tr.po-top td.c-team { border-top-right-radius: 6px; }
+.hist.lc-team tr.po-bot td.c-team { border-bottom-right-radius: 6px; }
+.hist.fc-line th.c-line, .hist.fc-line td.c-line { padding-left: 8px; }
+.hist.lc-line th.c-line, .hist.lc-line td.c-line { padding-right: 8px; }
+.hist.fc-line tr.po-top td.c-line { border-top-left-radius: 6px; }
+.hist.fc-line tr.po-bot td.c-line { border-bottom-left-radius: 6px; }
+.hist.lc-line tr.po-top td.c-line { border-top-right-radius: 6px; }
+.hist.lc-line tr.po-bot td.c-line { border-bottom-right-radius: 6px; }
+.hist.fc-score th.c-score, .hist.fc-score td.c-score { padding-left: 8px; }
+.hist.lc-score th.c-score, .hist.lc-score td.c-score { padding-right: 8px; }
+.hist.fc-score tr.po-top td.c-score { border-top-left-radius: 6px; }
+.hist.fc-score tr.po-bot td.c-score { border-bottom-left-radius: 6px; }
+.hist.lc-score tr.po-top td.c-score { border-top-right-radius: 6px; }
+.hist.lc-score tr.po-bot td.c-score { border-bottom-right-radius: 6px; }
+.hist.fc-partner th.c-partner, .hist.fc-partner td.c-partner { padding-left: 8px; }
+.hist.lc-partner th.c-partner, .hist.lc-partner td.c-partner { padding-right: 8px; }
+.hist.fc-partner tr.po-top td.c-partner { border-top-left-radius: 6px; }
+.hist.fc-partner tr.po-bot td.c-partner { border-bottom-left-radius: 6px; }
+.hist.lc-partner tr.po-top td.c-partner { border-top-right-radius: 6px; }
+.hist.lc-partner tr.po-bot td.c-partner { border-bottom-right-radius: 6px; }
+.hist.fc-opp th.c-opp, .hist.fc-opp td.c-opp { padding-left: 8px; }
+.hist.lc-opp th.c-opp, .hist.lc-opp td.c-opp { padding-right: 8px; }
+.hist.fc-opp tr.po-top td.c-opp { border-top-left-radius: 6px; }
+.hist.fc-opp tr.po-bot td.c-opp { border-bottom-left-radius: 6px; }
+.hist.lc-opp tr.po-top td.c-opp { border-top-right-radius: 6px; }
+.hist.lc-opp tr.po-bot td.c-opp { border-bottom-right-radius: 6px; }
+.hist.fc-oppteam th.c-oppteam, .hist.fc-oppteam td.c-oppteam { padding-left: 8px; }
+.hist.lc-oppteam th.c-oppteam, .hist.lc-oppteam td.c-oppteam { padding-right: 8px; }
+.hist.fc-oppteam tr.po-top td.c-oppteam { border-top-left-radius: 6px; }
+.hist.fc-oppteam tr.po-bot td.c-oppteam { border-bottom-left-radius: 6px; }
+.hist.lc-oppteam tr.po-top td.c-oppteam { border-top-right-radius: 6px; }
+.hist.lc-oppteam tr.po-bot td.c-oppteam { border-bottom-right-radius: 6px; }
+.pn { white-space: nowrap; }
+.rt { color: #aaa; font-variant-numeric: tabular-nums; }
+.set.sw { color: #27500A; font-weight: 600; }
+.sd-up { color: #27500A; font-weight: 600; }
+.sd-down { color: #791F1F; font-weight: 600; }
+.sd0 { color: #aaa; }
+.set.sl { color: #791F1F; font-weight: 600; }
+.sn { display: none; }
+.colbar { display: none; justify-content: space-between; align-items: center; margin: 4px 0 0; padding: 4px 0;
+          position: sticky; top: 0; z-index: 7; background: #fff; }
+.colbar .count { font-size: 11px; color: #888; }
+.colbtn { padding: 4px 10px; border: 1px solid #ccc; border-radius: 20px; font: inherit; font-size: 11px;
+          color: #222; background: #fff; cursor: pointer; }
+.colmenu { position: absolute; right: 0; top: 28px; z-index: 6; background: #fff; border-radius: 10px; padding: 4px;
+           min-width: 150px; box-shadow: 0 6px 24px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.08); }
+.colmenu[hidden] { display: none; }
+.colmenu label { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 6px;
+                 font-size: 12px; cursor: pointer; }
+.colmenu label:hover { background: #f3f2ee; }
+.colmenu .reset { color: #1a5fb4; font-size: 11px; padding: 6px 10px; cursor: pointer; }
+@media (max-width: 500px) {
+  .phdr h1 { font-size: 18px; }
+  .phdr { gap: 10px 12px; flex-wrap: wrap; }
+  .hcard .sp-d { display: none; }
+  .hcard .sp-m { display: block; }
+  .card { padding: .5rem .6rem; }
+  .card .s { white-space: nowrap; }
+  .colbar { display: flex; }
+  .fn { display: none; }
+  .hist tr.cy .yy { display: none; }
+  .c-partner .rt { display: block; }
+  .c-score .set { display: block; }
+  .sn { display: inline; }
+  .tbl-wrap { overflow-x: auto; }  /* fallback only: a few very long name pairs exceed 358px */
+  table.hist { width: 100%; font-size: 11px; }
+  .hist .line-pill, .hist .dp { padding: 1px 5px; }
+  .hist th, .hist td { padding: 5px 2px; }
+  .hist .c-sq { padding-left: 0; }
+  .hist .c-opp, .hist .c-oppteam { padding-right: 0; }
+  .hist td.c-partner, .hist td.c-opp { white-space: normal; }
+  .hist .pn { white-space: nowrap; }
+  .hist th { white-space: nowrap; }
+  .hist .c-oppteam { padding-right: 0; }
+  .hist.h-date .c-date { display: none; }
+  .hist.h-div .c-div { display: none; }
+  .hist.h-lg .c-lg { display: none; }
+  .hist.h-team .c-team { display: none; }
+  .hist.h-line .c-line { display: none; }
+  .hist.h-sq .c-sq { display: none; }
+  .hist.h-score .c-score { display: none; }
+  .hist.h-partner .c-partner { display: none; }
+  .hist.h-opp .c-opp { display: none; }
+  .hist.h-oppteam .c-oppteam { display: none; }
+}
+"""
+
+_PLAYER_JS = r"""// Renamed teams: tap shows the full TennisLink name (hover does on desktop)
+document.addEventListener('click', function(e) {
+  var t = e.target.closest && e.target.closest('.rn');
+  document.querySelectorAll('.rn.open').forEach(function(x) { if (x !== t) x.classList.remove('open'); });
+  if (t) t.classList.toggle('open');
+});
+document.querySelectorAll('.yr').forEach(function(b) {
+  b.onclick = function() {
+    var y = b.dataset.y;
+    document.querySelectorAll('.yr').forEach(function(x) { x.classList.toggle('on', x === b); });
+    document.querySelectorAll('.strip').forEach(function(s) { s.hidden = s.dataset.y !== y; });
+    document.querySelectorAll('.hist tbody tr').forEach(function(tr) {
+      tr.hidden = y !== 'all' && tr.dataset.y !== y; });
+    runs();
+    document.getElementById('cnt').textContent = COUNTS[y] || '';
+  };
+});
+// Consecutive visible postseason rows form one block: mark each run's first and last row
+function runs() {
+  var vis = [].filter.call(document.querySelectorAll('.hist tbody tr'), function(tr) { return !tr.hidden; });
+  vis.forEach(function(tr, i) {
+    var p = tr.classList.contains('post');
+    tr.classList.toggle('po-top', p && !(vis[i - 1] && vis[i - 1].classList.contains('post')));
+    tr.classList.toggle('po-bot', p && !(vis[i + 1] && vis[i + 1].classList.contains('post')));
+  });
+}
+runs();
+// Phone drops the year from dates in the current year.
+(function() { var cy = String(new Date().getFullYear());
+  document.querySelectorAll('.hist tbody tr').forEach(function(tr) { if (tr.dataset.y === cy) tr.classList.add('cy'); }); })();
+(function() {
+  var ALL = ['sq','date','div','lg','team','line','score','partner','opp','oppteam'];
+  var DEF = {sq:1, date:1, div:1, line:1, score:1, partner:1, opp:1};
+  var KEY = 'nvPlayerCols4';  // bumped when the defaults changed
+  var tbl = document.querySelector('table.hist'), btn = document.getElementById('colbtn'),
+      menu = document.getElementById('colmenu'), on;
+  try { on = JSON.parse(localStorage.getItem(KEY)); } catch (e) { on = null; }
+  if (!on || typeof on !== 'object') on = Object.assign({}, DEF);
+  function apply() {
+    ALL.forEach(function(k) { tbl.classList.toggle('h-' + k, !on[k]); });
+    ends();
+    menu.querySelectorAll('input').forEach(function(i) { i.checked = !!on[i.dataset.c]; });
+  }
+  // first / last column actually showing (desktop shows them all), for the
+  // rounded ends of washed rows
+  function ends() {
+    ALL.forEach(function(k) { tbl.classList.remove('fc-' + k, 'lc-' + k); });
+    var vis = ALL.filter(function(k) { var th = tbl.querySelector('th.c-' + k);
+      return th && getComputedStyle(th).display !== 'none'; });
+    if (vis.length) tbl.classList.add('fc-' + vis[0], 'lc-' + vis[vis.length - 1]);
+  }
+  window.addEventListener('resize', ends);
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) {} }
+  function setOpen(v) { menu.hidden = !v; btn.setAttribute('aria-expanded', v); btn.textContent = v ? 'Columns ▴' : 'Columns ▾'; }
+  btn.onclick = function(e) { e.stopPropagation(); setOpen(menu.hidden); };
+  menu.addEventListener('change', function(e) { var c = e.target.dataset.c; if (!c) return;
+    on[c] = e.target.checked ? 1 : 0; apply(); save(); });
+  document.getElementById('colreset').onclick = function() { on = Object.assign({}, DEF); apply();
+    try { localStorage.removeItem(KEY); } catch (e) {} };
+  document.addEventListener('click', function(e) { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); });
+  apply();
+})();
+// Back / Forward buttons (the Claude preview has no browser buttons). The
+// "Nevada players" link goes back in history when the directory is the page you
+// came from, so its search, sort and scroll are just as you left them.
+(function() {
+  var back = document.getElementById('navback'), fwd = document.getElementById('navfwd'),
+      dir = document.getElementById('dirlink');
+  if (!back) return;
+  if (history.length > 1) back.hidden = false;
+  back.onclick = function() { history.back(); };
+  fwd.onclick = function() { history.forward(); };
+  dir.addEventListener('click', function(e) {
+    var ref = document.referrer || '';
+    if (/nv_directory\.html|\/index\.html$|\/$/.test(ref.split('?')[0]) && ref.indexOf('/players/') === -1 && history.length > 1) {
+      e.preventDefault(); history.back();
+    }
+  });
+})();
+// Sticky column titles: the table sits in a sideways-scroll box, which stops CSS sticky
+// from following the page, so slide the header cells down as the page scrolls.
+(function() {
+  var t = document.querySelector('table#tbl, table.hist'); if (!t) return;
+  function stick() {
+    var th = t.tHead; if (!th) return;
+    // The count + Columns bar above the table is CSS-sticky; titles stick just under it.
+    var cb = document.querySelector('.colbar'), top = cb ? cb.offsetHeight : 0;
+    var r = t.getBoundingClientRect(), h = th.offsetHeight;
+    var off = Math.max(0, Math.min(top - r.top, r.height - h * 2));
+    var v = off ? 'translateY(' + off + 'px)' : '';
+    t.classList.toggle('stuck', off > 0);
+    th.querySelectorAll('th').forEach(function(c) { c.style.transform = v; });
+  }
+  window.addEventListener('scroll', stick, { passive: true });
+  window.addEventListener('resize', stick);
+  stick();
+})();
+"""
+
+def _hash(t: str) -> str:
+    import hashlib
+    return hashlib.sha1(t.encode()).hexdigest()[:10]
+
+
+_ASSET_V = {"css": _hash(_PLAYER_CSS), "js": _hash(_PLAYER_JS)}
+
+
+def write_player_assets() -> None:
+    """assets/player.css and assets/player.js, linked from every player page."""
+    d = Path("assets")
+    d.mkdir(exist_ok=True)
+    (d / "player.css").write_text(_PLAYER_CSS, encoding="utf-8")
+    (d / "player.js").write_text(_PLAYER_JS, encoding="utf-8")
 
 
 def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str:
@@ -972,188 +1829,10 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>{_esc(p["name"])}</title>
-<style>{_BASE_CSS}
-body {{ background: #fff; }}
-.phdr {{ display: flex; justify-content: flex-start; align-items: center; gap: 20px; row-gap: 10px;
-         flex-wrap: wrap; margin-bottom: 1rem; }}
-/* The name block never shrinks; when the cards don't fit beside it they drop below it together */
-.phdr .who {{ flex: 0 0 auto; max-width: 100%; }}
-.phdr h1 {{ font-size: 20px; font-weight: 600; margin-bottom: .15rem; }}
-.phdr .loc {{ font-size: 12px; color: #888; }}
-.bumpl {{ font-size: 12px; color: #555; margin-top: 2px; }}
-.cards {{ display: flex; gap: 8px; flex-wrap: wrap; row-gap: 8px; }}
-.card.hcard {{ padding: .5rem .6rem; }}
-.hcard svg {{ display: block; margin-top: 2px; }}
-.hcard .sp-m {{ display: none; }}
-.card {{ text-align: center; background: linear-gradient(180deg,#f8f7f3,#f2f1ec); border-radius: 8px; padding: .6rem .9rem;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }}
-.card .l {{ font-size: 11px; color: #888; }}
-.card .v {{ font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }}
-.card .s {{ font-size: 11px; color: #888; }}
-.lt {{ font-size: 10px; color: inherit; margin-left: 2px; font-weight: 400; }}
-.v .lt {{ font-size: 12px; margin-left: 3px; }}
-.ap {{ margin-left: 1px; }}
-.apc {{ color: #b26a00; }}
-.mv-up {{ color: #27500A; font-weight: 600; }}
-.mv-down {{ color: #791F1F; font-weight: 600; }}
-.recs {{ display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .4rem 0 1.1rem; }}
-.yrs {{ display: inline-flex; gap: 4px; margin-right: .4rem; }}
-.yr {{ border: 1px solid #ccc; border-radius: 20px; background: #fff; padding: 2px 10px; font-size: 11px;
-      cursor: pointer; color: #555; font-family: inherit; }}
-.yr.on {{ background: linear-gradient(180deg,#f4f4f2,#e4e4e0); color: #222; border-color: #bbb; font-weight: 600; }}
-.strip {{ display: flex; flex-wrap: wrap; gap: .4rem; }}
-.strip[hidden] {{ display: none; }}
-.stat {{ position: relative; border: 1px solid #ccc; border-radius: 20px; background: #fff;
-        padding: 2px 10px; font-size: 11px; cursor: default; outline: none; }}
-.stat-l {{ color: #888; margin-right: .35rem; }}
-.stat-v {{ font-weight: 600; font-variant-numeric: tabular-nums; }}
-.tipbox {{ display: none; position: absolute; left: 0; top: calc(100% + 4px); z-index: 5; background: #222;
-          color: #fff; border-radius: 6px; padding: .35rem .5rem; font-size: 12px; white-space: nowrap; }}
-.tipbox td {{ padding: 1px 6px; }}
-.tipbox td + td {{ font-weight: 700; text-align: right; }}
-.stat:hover .tipbox, .stat:focus .tipbox {{ display: block; }}
-.tbl-wrap {{ overflow-x: auto; }}
-table.hist {{ border-collapse: separate; border-spacing: 0; font-size: 12px; }}
-.hist th, .hist td {{ padding: .3rem .6rem; text-align: left; vertical-align: middle; white-space: nowrap; }}
-.hist th:first-child, .hist td:first-child {{ padding-left: 0; }}
-.hist th {{ font-size: 11px; color: #888; font-weight: 600; background: #fff; position: relative; z-index: 3; }}
-table.hist.stuck thead th {{ background: linear-gradient(to top, #ddd 1px, #fff 1px); }}
-.hist .c-date, .hist .c-div, .hist .c-lg, .hist .c-line, .hist .c-score, .hist .c-sq {{ text-align: center; }}
-.hist td.c-sq {{ line-height: 1.2; }}
-.hist td.c-lg {{ color: #666; font-size: 11px; }}
-.hist td.c-lg .lg2 {{ display: block; color: #999; font-size: 10px; line-height: 1.2; }}
-.sq-after {{ display: block; color: #aaa; font-size: 9.5px; font-weight: 400; font-variant-numeric: tabular-nums; }}
-.hist th.num, .hist td.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
-.hist td.num {{ color: #aaa; }}
-.hist tbody tr:hover td {{ background: #faf9f6; }}
-.hist tr.dq td {{ opacity: .5; text-decoration: line-through; }}
-.rn {{ position: relative; cursor: help; text-decoration: underline dotted #999; text-decoration-thickness: 1.5px;
-       text-underline-offset: 3px; outline: none; }}
-.rn::after {{ content: attr(data-full); display: none; position: absolute; left: 0; top: calc(100% + 4px); z-index: 6;
-       background: #333; color: #fff; font-size: 11px; padding: 3px 7px; border-radius: 5px; white-space: nowrap; }}
-.rn.open::after {{ display: block; }}
-@media (hover: hover) {{ .rn:hover::after {{ display: block; }} }}
-.hist tr.post td {{ background: #f6f4f9; }}
-/* Postseason runs: one block, 8px past the text on each side (the table wrapper
-   reaches 8px into the page gutter and the outer cells get 8px of padding), with
-   only the run's outer corners rounded (Shirin, 2026-11-25). */
-.hist-wrap {{ margin: 0 -8px; }}
-.hist.fc-sq th.c-sq, .hist.fc-sq td.c-sq {{ padding-left: 8px; }}
-.hist.lc-sq th.c-sq, .hist.lc-sq td.c-sq {{ padding-right: 8px; }}
-.hist.fc-sq tr.po-top td.c-sq {{ border-top-left-radius: 6px; }}
-.hist.fc-sq tr.po-bot td.c-sq {{ border-bottom-left-radius: 6px; }}
-.hist.lc-sq tr.po-top td.c-sq {{ border-top-right-radius: 6px; }}
-.hist.lc-sq tr.po-bot td.c-sq {{ border-bottom-right-radius: 6px; }}
-.hist.fc-date th.c-date, .hist.fc-date td.c-date {{ padding-left: 8px; }}
-.hist.lc-date th.c-date, .hist.lc-date td.c-date {{ padding-right: 8px; }}
-.hist.fc-date tr.po-top td.c-date {{ border-top-left-radius: 6px; }}
-.hist.fc-date tr.po-bot td.c-date {{ border-bottom-left-radius: 6px; }}
-.hist.lc-date tr.po-top td.c-date {{ border-top-right-radius: 6px; }}
-.hist.lc-date tr.po-bot td.c-date {{ border-bottom-right-radius: 6px; }}
-.hist.fc-div th.c-div, .hist.fc-div td.c-div {{ padding-left: 8px; }}
-.hist.lc-div th.c-div, .hist.lc-div td.c-div {{ padding-right: 8px; }}
-.hist.fc-div tr.po-top td.c-div {{ border-top-left-radius: 6px; }}
-.hist.fc-div tr.po-bot td.c-div {{ border-bottom-left-radius: 6px; }}
-.hist.lc-div tr.po-top td.c-div {{ border-top-right-radius: 6px; }}
-.hist.lc-div tr.po-bot td.c-div {{ border-bottom-right-radius: 6px; }}
-.hist.fc-lg th.c-lg, .hist.fc-lg td.c-lg {{ padding-left: 8px; }}
-.hist.lc-lg th.c-lg, .hist.lc-lg td.c-lg {{ padding-right: 8px; }}
-.hist.fc-lg tr.po-top td.c-lg {{ border-top-left-radius: 6px; }}
-.hist.fc-lg tr.po-bot td.c-lg {{ border-bottom-left-radius: 6px; }}
-.hist.lc-lg tr.po-top td.c-lg {{ border-top-right-radius: 6px; }}
-.hist.lc-lg tr.po-bot td.c-lg {{ border-bottom-right-radius: 6px; }}
-.hist.fc-team th.c-team, .hist.fc-team td.c-team {{ padding-left: 8px; }}
-.hist.lc-team th.c-team, .hist.lc-team td.c-team {{ padding-right: 8px; }}
-.hist.fc-team tr.po-top td.c-team {{ border-top-left-radius: 6px; }}
-.hist.fc-team tr.po-bot td.c-team {{ border-bottom-left-radius: 6px; }}
-.hist.lc-team tr.po-top td.c-team {{ border-top-right-radius: 6px; }}
-.hist.lc-team tr.po-bot td.c-team {{ border-bottom-right-radius: 6px; }}
-.hist.fc-line th.c-line, .hist.fc-line td.c-line {{ padding-left: 8px; }}
-.hist.lc-line th.c-line, .hist.lc-line td.c-line {{ padding-right: 8px; }}
-.hist.fc-line tr.po-top td.c-line {{ border-top-left-radius: 6px; }}
-.hist.fc-line tr.po-bot td.c-line {{ border-bottom-left-radius: 6px; }}
-.hist.lc-line tr.po-top td.c-line {{ border-top-right-radius: 6px; }}
-.hist.lc-line tr.po-bot td.c-line {{ border-bottom-right-radius: 6px; }}
-.hist.fc-score th.c-score, .hist.fc-score td.c-score {{ padding-left: 8px; }}
-.hist.lc-score th.c-score, .hist.lc-score td.c-score {{ padding-right: 8px; }}
-.hist.fc-score tr.po-top td.c-score {{ border-top-left-radius: 6px; }}
-.hist.fc-score tr.po-bot td.c-score {{ border-bottom-left-radius: 6px; }}
-.hist.lc-score tr.po-top td.c-score {{ border-top-right-radius: 6px; }}
-.hist.lc-score tr.po-bot td.c-score {{ border-bottom-right-radius: 6px; }}
-.hist.fc-partner th.c-partner, .hist.fc-partner td.c-partner {{ padding-left: 8px; }}
-.hist.lc-partner th.c-partner, .hist.lc-partner td.c-partner {{ padding-right: 8px; }}
-.hist.fc-partner tr.po-top td.c-partner {{ border-top-left-radius: 6px; }}
-.hist.fc-partner tr.po-bot td.c-partner {{ border-bottom-left-radius: 6px; }}
-.hist.lc-partner tr.po-top td.c-partner {{ border-top-right-radius: 6px; }}
-.hist.lc-partner tr.po-bot td.c-partner {{ border-bottom-right-radius: 6px; }}
-.hist.fc-opp th.c-opp, .hist.fc-opp td.c-opp {{ padding-left: 8px; }}
-.hist.lc-opp th.c-opp, .hist.lc-opp td.c-opp {{ padding-right: 8px; }}
-.hist.fc-opp tr.po-top td.c-opp {{ border-top-left-radius: 6px; }}
-.hist.fc-opp tr.po-bot td.c-opp {{ border-bottom-left-radius: 6px; }}
-.hist.lc-opp tr.po-top td.c-opp {{ border-top-right-radius: 6px; }}
-.hist.lc-opp tr.po-bot td.c-opp {{ border-bottom-right-radius: 6px; }}
-.hist.fc-oppteam th.c-oppteam, .hist.fc-oppteam td.c-oppteam {{ padding-left: 8px; }}
-.hist.lc-oppteam th.c-oppteam, .hist.lc-oppteam td.c-oppteam {{ padding-right: 8px; }}
-.hist.fc-oppteam tr.po-top td.c-oppteam {{ border-top-left-radius: 6px; }}
-.hist.fc-oppteam tr.po-bot td.c-oppteam {{ border-bottom-left-radius: 6px; }}
-.hist.lc-oppteam tr.po-top td.c-oppteam {{ border-top-right-radius: 6px; }}
-.hist.lc-oppteam tr.po-bot td.c-oppteam {{ border-bottom-right-radius: 6px; }}
-.pn {{ white-space: nowrap; }}
-.rt {{ color: #aaa; font-variant-numeric: tabular-nums; }}
-.set.sw {{ color: #27500A; font-weight: 600; }}
-.sd-up {{ color: #27500A; font-weight: 600; }}
-.sd-down {{ color: #791F1F; font-weight: 600; }}
-.sd0 {{ color: #aaa; }}
-.set.sl {{ color: #791F1F; font-weight: 600; }}
-.sn {{ display: none; }}
-.colbar {{ display: none; justify-content: space-between; align-items: center; margin: 4px 0 0; padding: 4px 0;
-          position: sticky; top: 0; z-index: 7; background: #fff; }}
-.colbar .count {{ font-size: 11px; color: #888; }}
-.colbtn {{ padding: 4px 10px; border: 1px solid #ccc; border-radius: 20px; font: inherit; font-size: 11px;
-          color: #222; background: #fff; cursor: pointer; }}
-.colmenu {{ position: absolute; right: 0; top: 28px; z-index: 6; background: #fff; border-radius: 10px; padding: 4px;
-           min-width: 150px; box-shadow: 0 6px 24px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.08); }}
-.colmenu[hidden] {{ display: none; }}
-.colmenu label {{ display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 6px;
-                 font-size: 12px; cursor: pointer; }}
-.colmenu label:hover {{ background: #f3f2ee; }}
-.colmenu .reset {{ color: #1a5fb4; font-size: 11px; padding: 6px 10px; cursor: pointer; }}
-@media (max-width: 500px) {{
-  .phdr h1 {{ font-size: 18px; }}
-  .phdr {{ gap: 10px 12px; flex-wrap: wrap; }}
-  .hcard .sp-d {{ display: none; }}
-  .hcard .sp-m {{ display: block; }}
-  .card {{ padding: .5rem .6rem; }}
-  .card .s {{ white-space: nowrap; }}
-  .colbar {{ display: flex; }}
-  .fn {{ display: none; }}
-  .hist tr.cy .yy {{ display: none; }}
-  .c-partner .rt {{ display: block; }}
-  .c-score .set {{ display: block; }}
-  .sn {{ display: inline; }}
-  .tbl-wrap {{ overflow-x: auto; }}  /* fallback only: a few very long name pairs exceed 358px */
-  table.hist {{ width: 100%; font-size: 11px; }}
-  .hist .line-pill, .hist .dp {{ padding: 1px 5px; }}
-  .hist th, .hist td {{ padding: 5px 2px; }}
-  .hist .c-sq {{ padding-left: 0; }}
-  .hist .c-opp, .hist .c-oppteam {{ padding-right: 0; }}
-  .hist td.c-partner, .hist td.c-opp {{ white-space: normal; }}
-  .hist .pn {{ white-space: nowrap; }}
-  .hist th {{ white-space: nowrap; }}
-  .hist .c-oppteam {{ padding-right: 0; }}
-  .hist.h-date .c-date {{ display: none; }}
-  .hist.h-div .c-div {{ display: none; }}
-  .hist.h-lg .c-lg {{ display: none; }}
-  .hist.h-team .c-team {{ display: none; }}
-  .hist.h-line .c-line {{ display: none; }}
-  .hist.h-sq .c-sq {{ display: none; }}
-  .hist.h-score .c-score {{ display: none; }}
-  .hist.h-partner .c-partner {{ display: none; }}
-  .hist.h-opp .c-opp {{ display: none; }}
-  .hist.h-oppteam .c-oppteam {{ display: none; }}
-}}
-</style></head><body><div class="wrap">
+<link rel="stylesheet" href="../../assets/player.css?v={_ASSET_V["css"]}">
+</head><body><div class="wrap">
 <div class="crumbs"><a href="../../index.html">Tennis Dashboard</a> › <a href="../../nv_directory.html" id="dirlink">Nevada players</a>
 <span class="navbtns"><button type="button" id="navback" title="Back to the last page you were on" hidden>‹ Back</button><button type="button" id="navfwd" title="Forward">Forward ›</button></span></div>
 <div class="phdr">
@@ -1173,106 +1852,8 @@ table.hist.stuck thead th {{ background: linear-gradient(to top, #ddd 1px, #fff 
 <th class="c-partner">Partner</th><th class="c-opp">Opponents</th><th class="c-oppteam">Opp Team</th></tr></thead>
 <tbody>{"".join(reversed(body))}</tbody></table></div>
 </div>
-<script>
-// Renamed teams: tap shows the full TennisLink name (hover does on desktop)
-document.addEventListener('click', function(e) {{
-  var t = e.target.closest && e.target.closest('.rn');
-  document.querySelectorAll('.rn.open').forEach(function(x) {{ if (x !== t) x.classList.remove('open'); }});
-  if (t) t.classList.toggle('open');
-}});
-document.querySelectorAll('.yr').forEach(function(b) {{
-  b.onclick = function() {{
-    var y = b.dataset.y;
-    document.querySelectorAll('.yr').forEach(function(x) {{ x.classList.toggle('on', x === b); }});
-    document.querySelectorAll('.strip').forEach(function(s) {{ s.hidden = s.dataset.y !== y; }});
-    document.querySelectorAll('.hist tbody tr').forEach(function(tr) {{
-      tr.hidden = y !== 'all' && tr.dataset.y !== y; }});
-    runs();
-    document.getElementById('cnt').textContent = COUNTS[y] || '';
-  }};
-}});
-// Consecutive visible postseason rows form one block: mark each run's first and last row
-function runs() {{
-  var vis = [].filter.call(document.querySelectorAll('.hist tbody tr'), function(tr) {{ return !tr.hidden; }});
-  vis.forEach(function(tr, i) {{
-    var p = tr.classList.contains('post');
-    tr.classList.toggle('po-top', p && !(vis[i - 1] && vis[i - 1].classList.contains('post')));
-    tr.classList.toggle('po-bot', p && !(vis[i + 1] && vis[i + 1].classList.contains('post')));
-  }});
-}}
-runs();
-var COUNTS = {json.dumps(counts, ensure_ascii=False)};
-// Phone drops the year from dates in the current year.
-(function() {{ var cy = String(new Date().getFullYear());
-  document.querySelectorAll('.hist tbody tr').forEach(function(tr) {{ if (tr.dataset.y === cy) tr.classList.add('cy'); }}); }})();
-(function() {{
-  var ALL = ['sq','date','div','lg','team','line','score','partner','opp','oppteam'];
-  var DEF = {{sq:1, date:1, div:1, line:1, score:1, partner:1, opp:1}};
-  var KEY = 'nvPlayerCols4';  // bumped when the defaults changed
-  var tbl = document.querySelector('table.hist'), btn = document.getElementById('colbtn'),
-      menu = document.getElementById('colmenu'), on;
-  try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
-  if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
-  function apply() {{
-    ALL.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
-    ends();
-    menu.querySelectorAll('input').forEach(function(i) {{ i.checked = !!on[i.dataset.c]; }});
-  }}
-  // first / last column actually showing (desktop shows them all), for the
-  // rounded ends of washed rows
-  function ends() {{
-    ALL.forEach(function(k) {{ tbl.classList.remove('fc-' + k, 'lc-' + k); }});
-    var vis = ALL.filter(function(k) {{ var th = tbl.querySelector('th.c-' + k);
-      return th && getComputedStyle(th).display !== 'none'; }});
-    if (vis.length) tbl.classList.add('fc-' + vis[0], 'lc-' + vis[vis.length - 1]);
-  }}
-  window.addEventListener('resize', ends);
-  function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(on)); }} catch (e) {{}} }}
-  function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); btn.textContent = v ? 'Columns ▴' : 'Columns ▾'; }}
-  btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); }};
-  menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
-    on[c] = e.target.checked ? 1 : 0; apply(); save(); }});
-  document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); apply();
-    try {{ localStorage.removeItem(KEY); }} catch (e) {{}} }};
-  document.addEventListener('click', function(e) {{ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); }});
-  apply();
-}})();
-// Back / Forward buttons (the Claude preview has no browser buttons). The
-// "Nevada players" link goes back in history when the directory is the page you
-// came from, so its search, sort and scroll are just as you left them.
-(function() {{
-  var back = document.getElementById('navback'), fwd = document.getElementById('navfwd'),
-      dir = document.getElementById('dirlink');
-  if (!back) return;
-  if (history.length > 1) back.hidden = false;
-  back.onclick = function() {{ history.back(); }};
-  fwd.onclick = function() {{ history.forward(); }};
-  dir.addEventListener('click', function(e) {{
-    var ref = document.referrer || '';
-    if (/nv_directory\.html|\/index\.html$|\/$/.test(ref.split('?')[0]) && ref.indexOf('/players/') === -1 && history.length > 1) {{
-      e.preventDefault(); history.back();
-    }}
-  }});
-}})();
-// Sticky column titles: the table sits in a sideways-scroll box, which stops CSS sticky
-// from following the page, so slide the header cells down as the page scrolls.
-(function() {{
-  var t = document.querySelector('table#tbl, table.hist'); if (!t) return;
-  function stick() {{
-    var th = t.tHead; if (!th) return;
-    // The count + Columns bar above the table is CSS-sticky; titles stick just under it.
-    var cb = document.querySelector('.colbar'), top = cb ? cb.offsetHeight : 0;
-    var r = t.getBoundingClientRect(), h = th.offsetHeight;
-    var off = Math.max(0, Math.min(top - r.top, r.height - h * 2));
-    var v = off ? 'translateY(' + off + 'px)' : '';
-    t.classList.toggle('stuck', off > 0);
-    th.querySelectorAll('th').forEach(function(c) {{ c.style.transform = v; }});
-  }}
-  window.addEventListener('scroll', stick, {{ passive: true }});
-  window.addEventListener('resize', stick);
-  stick();
-}})();
-</script></body></html>
+<script>var COUNTS = {json.dumps(counts, ensure_ascii=False)};</script>
+<script src="../../assets/player.js?v={_ASSET_V["js"]}"></script></body></html>
 """
 
 
@@ -1339,8 +1920,27 @@ def _mdy_key(s):
         return None
 
 
-def _usta_rows(year: int) -> list[dict]:
-    rows = _load(DATA_DIR / f"ntrp_{STATE.lower()}_{year}.json", [])
+def _crawl_team_records(year: int) -> dict[str, tuple[int, int]]:
+    """{crawl team id: (wins, losses)} from the year's crawled team matches, for
+    teams the site has no standings for (e.g. a team missing from a league's
+    standings page). A team match goes to the side that won more lines."""
+    from engine.crawl_events import load_crawl
+    rec: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for m in ((load_crawl(year) or {}).get("matches") or {}).values():
+        teams = m.get("teams") or []
+        if m.get("kind") == "champ" or len(teams) != 2:
+            continue
+        won = [sum(1 for ln in m.get("lines") or [] if ln.get("winner") == side) for side in ("home", "away")]
+        if won[0] == won[1]:
+            continue
+        w = 0 if won[0] > won[1] else 1
+        rec[teams[w]][0] += 1
+        rec[teams[1 - w]][1] += 1
+    return {k: (v[0], v[1]) for k, v in rec.items()}
+
+
+def _usta_rows(year: int, code: str = STATE) -> list[dict]:
+    rows = _load(DATA_DIR / f"ntrp_{code.lower()}_{year}.json", [])
     for r in rows:
         r["level"] = float(r["level"]) if r.get("level") else None
         # The USTA list prints a mid-season disqualification as type C with the DQ
@@ -1387,8 +1987,10 @@ def _bump_tip(b: dict) -> str:
     return b.get("label") or "No bump estimate"
 
 
-def _spark_svg(pts: list, years: list[int], w: int, cls: str) -> str:
-    """Step chart: each year's level held until the midpoint to the next year."""
+def _spark_svg(pts: list, years: list[int], w: int, cls: str, letters: dict | None = None) -> str:
+    """Step chart: each year's level held until the midpoint to the next year.
+    letters: {year: rating type} so each label reads like the Bump card ("3.0s")."""
+    letters = letters or {}
     lv = [v for _, v in pts]
     lo, hi = min(lv), max(lv)
     top, bot = 14, 14          # room for the value labels above and the years below
@@ -1411,7 +2013,7 @@ def _spark_svg(pts: list, years: list[int], w: int, cls: str) -> str:
     cur = years[-1]
     dots = "".join(
         f'<circle cx="{xs[y]:.1f}" cy="{yv(v):.1f}" r="2.4" fill="{"#222" if y == cur else "#888"}"/>'
-        f'<text x="{xs[y]:.1f}" y="{yv(v) - 5:.1f}" font-size="9" text-anchor="middle" fill="#666">{v:.1f}</text>'
+        f'<text x="{xs[y]:.1f}" y="{yv(v) - 5:.1f}" font-size="9" text-anchor="middle" fill="#666">{v:.1f}{(letters.get(y) or "").lower()}</text>'
         for y, v in pts)
     yl = "".join(f'<text x="{xs[y]:.1f}" y="{h - 2}" font-size="9.5" text-anchor="middle" fill="#888">’{str(y)[2:]}</text>'
                  for y in years)
@@ -1430,8 +2032,9 @@ def _history_card(info: dict) -> str:
     years = list(range(known[0][0], (cur or known[-1][0]) + 1))
     tip = " · ".join(f"{y}: {v:.1f}{(' ' + t) if t else ''}" for y, v, t in info["years"]
                      if v is not None and y in years)
+    letters = {y: t for y, v, t in info["years"] if v is not None and t}
     return (f'    <div class="card hcard" title="{_esc(tip)}"><div class="l">History</div>'
-            f'{_spark_svg(known, years, 170, "sp-d")}{_spark_svg(known, years, 140, "sp-m")}</div>\n')
+            f'{_spark_svg(known, years, 170, "sp-d", letters)}{_spark_svg(known, years, 140, "sp-m", letters)}</div>\n')
 
 
 def _wtn_card(p: dict) -> str:
@@ -1519,6 +2122,84 @@ def _nv_bumps(players: list[dict], links: dict, usta: list[dict]) -> tuple[dict,
 
 _CRAWL: dict = {}
 
+# Player page folders (Shirin, 2026-12-03): Nevada players stay in players/nv/, the other Intermountain
+# states get players/<st>/, and everyone else a folder per USTA section. A page id with a folder
+# ("co/erin-smith") lives at players/<id>.html; a plain id is a Nevada page.
+IM_AREAS = {"NEVADA": "nv", "UTAH": "ut", "IDAHO": "id", "COLORADO": "co", "MONTANA": "mt", "WYOMING": "wy"}
+SECTION_SLUGS = {
+    "USTA/CARIBBEAN": "caribbean", "USTA/EASTERN": "eastern", "USTA/FLORIDA": "florida", "USTA/HAWAII": "hawaii",
+    "USTA/MID ATLANTIC": "midatlantic", "USTA/MIDDLE STATES": "middlestates", "USTA/MIDWEST": "midwest",
+    "USTA/MISSOURI VALLEY": "movalley", "USTA/NEW ENGLAND": "newengland", "USTA/NO. CALIFORNIA": "norcal",
+    "USTA/NORTHERN": "northern", "USTA/PACIFIC NW": "pnw", "USTA/SOUTHERN": "southern",
+    "USTA/SO. CALIFORNIA": "socal", "USTA/SOUTHWEST": "southwest", "USTA/TEXAS": "texas",
+}
+# areas whose people the crawl only saw at playoffs (no league matches to read a section from)
+AREA_SECTION_FIXED = {"FLORIDA": "florida", "HAWAII": "hawaii", "NORTHERN CONNECTICUT": "newengland"}
+# Nationals team names start with the section (SoCal/Roberts/55&Over7.0W)
+TEAM_PREFIX_FOLDER = {
+    "southern": "southern", "norcal": "norcal", "eastern": "eastern", "socal": "socal", "midwest": "midwest",
+    "pacificnorthwest": "pnw", "mid-atlantic": "midatlantic", "newengland": "newengland", "caribbean": "caribbean",
+    "movalley": "movalley", "southwest": "southwest", "northern": "northern", "middlestates": "middlestates",
+    "texas": "texas", "florida": "florida", "hawaii": "hawaii", "hawaiipacific": "hawaii",
+    "utah": "ut", "colorado": "co", "idaho": "id", "nevada": "nv", "montana": "mt", "wyoming": "wy",
+}
+
+
+def _page_href(pid: str) -> str:
+    """Site-root path of a player page id."""
+    return f"players/{pid}.html" if "/" in pid else f"{PLAYER_DIR.as_posix()}/{pid}.html"
+
+
+def _folder_planner(crawl: dict):
+    """Returns folder(cpid) -> folder name, or None when we can't place the person (no page)."""
+    from collections import Counter
+    people, matches = crawl.get("people") or {}, crawl.get("matches") or {}
+    by_area: dict[str, Counter] = defaultdict(Counter)
+    for person in people.values():
+        for mm in person.get("matches") or []:
+            m = matches.get(mm[0])
+            if m and m.get("kind") != "champ" and m.get("section"):
+                by_area[person.get("area") or ""][m["section"]] += 1
+    area_folder = dict(AREA_SECTION_FIXED)
+    for area, c in by_area.items():
+        if area in IM_AREAS or area in area_folder:
+            continue
+        sec = area if area in SECTION_SLUGS else c.most_common(1)[0][0]
+        if sec in SECTION_SLUGS:
+            area_folder[area] = SECTION_SLUGS[sec]
+    for sec, slug in SECTION_SLUGS.items():
+        area_folder.setdefault(sec, slug)
+    # a TennisLink year-end list of an Intermountain state wins over the crawl's area
+    list_state: dict[str, str] = {}
+    for code in IM_AREAS.values():
+        for f in sorted(DATA_DIR.glob(f"ntrp_{code}_*.json")):
+            if re.match(r"ntrp_[a-z]{2}_\d{4}\.json$", f.name):
+                for r in _load(f, []):
+                    k = _par1(r.get("history_url"))
+                    if k:
+                        list_state[k] = code
+
+    def folder(cpid: str):
+        person = people.get(cpid) or {}
+        k = person.get("tl_pid") or _par1(person.get("history_url"))
+        if k and k in list_state:
+            return list_state[k]
+        area = person.get("area") or ""
+        if area in IM_AREAS:
+            return IM_AREAS[area]
+        if area in area_folder:
+            return area_folder[area]
+        votes: Counter = Counter()
+        for mm in person.get("matches") or []:
+            m = matches.get(mm[0]) or {}
+            pre = re.sub(r"[^a-z\-]", "", str(m.get(mm[2]) or "").split("/")[0].lower()).replace("wildcard", "")
+            f = TEAM_PREFIX_FOLDER.get(pre) or next((v for k2, v in TEAM_PREFIX_FOLDER.items()
+                                                     if k2 in ("utah", "colorado", "idaho", "montana", "wyoming", "nevada") and pre.startswith(k2[:4])), None)
+            if f:
+                votes[f] += 1
+        return votes.most_common(1)[0][0] if votes else None
+    return folder
+
 
 def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
@@ -1565,6 +2246,22 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     if _CRAWL:
         c_tl = load_timelines(players, _CRAWL)
         c_hist = crawl_histories(_CRAWL, c_tl, load_line_timelines(players, _CRAWL))
+        # Earlier seasons' crawls add those years' matches to the same people
+        # (TennisLink person ids are stable across years), so a page shows
+        # every crawled season and the Year filter appears (Shirin, 2026-11-30).
+        for y in range(YEAR_FROM - 1, CRAWL_FIRST_YEAR - 1, -1):
+            old_c = load_crawl(y)
+            if not old_c:
+                continue
+            o_tl = load_timelines(players, old_c)
+            o_hist = crawl_histories(old_c, o_tl, load_line_timelines(players, old_c))
+            for cpid, rows in o_hist.items():
+                if cpid not in c_hist:
+                    continue
+                seen = {(r["mid"], r["line"]) for r in c_hist[cpid]}
+                c_hist[cpid] = [r for r in rows if (r["mid"], r["line"]) not in seen] + c_hist[cpid]
+                if cpid in o_tl:
+                    c_tl[cpid] = {**o_tl[cpid], **(c_tl.get(cpid) or {})}
         for cpid, p in person_player_keys(players, _CRAWL).items():
             if p.get("state") == STATE and p.get("id") and cpid in c_hist:
                 # same-name people can map to one core player: keep the busiest
@@ -1578,18 +2275,33 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             pid_page[cpid] = p["id"]
         elif histories.get(_nkey(p["name"])):
             pages[p["id"]] = {"p": p, "hist": histories[_nkey(p["name"])], "pit": pit}
-    shiq = _load(DATA_DIR / "shiq_crawl_people.json", {})
-    near_nv = _people_near_state(_CRAWL, YEAR_FROM, STATE.lower())
+    shiq = display_crawl_people(_load(DATA_DIR / "shiq_crawl_people.json", {}))
+    # Out-of-state players.json players (Utah, Idaho, Colorado) get a name-slug page here, so their
+    # shIQ comes from players.json, not the crawl-only file (Shirin, 2026-12-02: Jen Solomon had none)
+    core_by_cpid = person_player_keys(players, _CRAWL) if _CRAWL else {}
+    newest = _newest_lists()
+    # Every crawled person gets a page (all supported states, plus the
+    # out-of-state teams they met). The site is served from Cloudflare R2, which
+    # has no size or file-count cap. Without ALL_STATES only Nevada's crawl
+    # gets pages, to fit GitHub Pages' 1 GB limit.
+    near = set(c_hist) if ALL_STATES else _people_near_state(_CRAWL, YEAR_FROM, STATE.lower())
+    folder_of = _folder_planner(_CRAWL)
     for cpid in sorted(c_hist):
-        if cpid in pid_page or cpid not in near_nv:
+        if cpid in pid_page or cpid not in near:
             continue
         person = _CRAWL["people"][cpid]
         area = person.get("area") or ""
-        base = _slug(person["name"]) + ("" if area == "NEVADA" else "-" + _slug(area))
+        fold = folder_of(cpid)
+        if not fold:
+            continue  # can't tell where they're from: no page, the name stays plain text (Shirin, 2026-12-03)
+        base = _slug(person["name"]) if fold == STATE.lower() else f"{fold}/{_slug(person['name'])}"
         pg, k = base, 2
         while pg in pages:
             pg, k = f"{base}-{k}", k + 1
         sq = shiq.get(cpid) or {}
+        if sq.get("shiq") is None and cpid in core_by_cpid:
+            cp = core_by_cpid[cpid]
+            sq = {"shiq": cp.get("global_rating"), "shiq_singles": cp.get("shiq_singles") if cp.get("shiq_singles_matches") else None}
         p = {"name": person["name"], "id": pg, "global_rating": sq.get("shiq"),
              "shiq_singles": sq.get("shiq_singles"), "ntrp_rating": person.get("level")}
         info = {"city": (person.get("city") or "").title() or None,
@@ -1598,13 +2310,307 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         lv = re.match(r"(\d\.\d)\s*([A-Z])?", person.get("level") or "")
         if lv:
             info.update(level=lv.group(1), rating_type=lv.group(2))
+        # the newest year-end list of the player's state wins over the level the crawl saw
+        # (Shirin, 2026-12-02: Jen Solomon showed 2.5 C, her 2027 list level is 3.0 C)
+        nl = newest.get(person.get("tl_pid") or cpid)
+        if nl:
+            info.update(level=nl["level"], rating_type=nl.get("rating_type"), rating_date=nl.get("rating_date"))
         pages[pg] = {"p": p, "hist": c_hist[cpid], "pit": TimelinePit(c_tl.get(cpid)), "info": info}
         pid_page[cpid] = pg
     return pages, pid_page
 
 
+def _newest_lists() -> dict:
+    """{TennisLink player id: newest year-end list row} across every state's ntrp_<st>_<year>.json."""
+    from urllib.parse import parse_qs, unquote, urlparse
+    best: dict = {}
+    for f in sorted(DATA_DIR.glob("ntrp_*_*.json")):
+        m = re.match(r"ntrp_([a-z]{2})_(\d{4})\.json$", f.name)
+        if not m:
+            continue
+        year = int(m.group(2))
+        for r in _load(f, []):
+            q = parse_qs(urlparse(r.get("history_url") or "").query).get("par1")
+            if not q or not r.get("level"):
+                continue
+            key = unquote(q[0])
+            if key not in best or best[key][0] <= year:
+                best[key] = (year, r)
+    return {k: v[1] for k, v in best.items()}
+
+
+def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
+    """Data for Home's seasonal ratings panel (Shirin, 2026-12-01):
+    bumped  = every NV player whose newest year-end level differs from the year before
+              ([old level+letter, new level, half-level steps, name, page, F/M]);
+    rising  = biggest shIQ gain over the 30 days ending at the newest match;
+    winning = best record (wins minus losses) since the current season began."""
+    from datetime import date, timedelta
+
+    def _d(s):
+        m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", s or "")
+        return date(int(m.group(3)), int(m.group(1)), int(m.group(2))) if m else None
+    bumped, ny = [], None
+    people = []
+    for pg, v in pages.items():
+        cpid = page_cpid.get(pg)
+        i = info_by_id.get(pg) or v.get("info") or {}
+        rec = info.get(cpid) or {}
+        if not cpid or not rec.get("usta"):
+            continue  # NV list players only
+        g = "M" if (i.get("gender") or "F") == "M" else "F"
+        yrs = {y: (float(l), (t or "").lower()) for y, l, t in (i.get("years") or []) if l is not None}
+        if yrs and rows is None:
+            y1 = max(yrs)
+            ny = max(ny or y1, y1)
+            if y1 - 1 in yrs:
+                (a, at), (b, _) = yrs[y1 - 1], yrs[y1]
+                k = round((b - a) * 2)
+                if k:
+                    bumped.append([f"{a:.1f}{at}", f"{b:.1f}", k, rec["name"], rec["page"], g, y1])
+        people.append((rec, g, v.get("hist") or []))
+    if rows is not None:
+        # Every NV list player whose level changed, same as the directory's change
+        # column; players without a page have no link (Shirin, 2026-12-01)
+        n_y = max((j for r in rows for j, l in enumerate(r[4]) if l is not None), default=0)
+        ny = DIR_YEARS[n_y]
+        def _comp(r, j):
+            # the computer's level: an appeal down undoes to 0.5 higher, an appeal up to 0.5 lower
+            v, ap = r[4][j], (r[9][j] if len(r) > 9 and r[9] else None)
+            return None if v is None else v + 0.5 if ap and ap[0] == "\u2193" else v - 0.5 if ap and ap[0] == "\u2191" else v
+        for r in rows:
+            a, b = r[4][n_y - 1], r[4][n_y]
+            if a is None or b is None or not round((b - a) * 2):
+                continue
+            # bumped = the computer moved them, the same way the shown level moved (Shirin, 2026-12-02):
+            # a change made only by an appeal is a computer hold
+            ca, cb = r[4][n_y - 1], _comp(r, n_y)  # last year's shown level is the base
+            if round((cb - ca) * 2) != round((b - a) * 2):
+                continue
+            g = "M" if r[1] == "M" else "F"
+            bumped.append([f"{a:.1f}{(r[5][n_y - 1] or '').lower()}", f"{b:.1f}", round((b - a) * 2), r[0], r[3] or "", g, ny])
+    bumped = [b for b in bumped if b[6] == ny]
+    bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
+    end = max((d for _, _, h in people for r in h if not r.get("wko") and (d := _d(r.get("date")))), default=None)
+    rising, winning, season = [], [], ""
+    if end:
+        start30 = end - timedelta(days=30)
+        s0 = date(end.year, 1 if end.month <= 6 else 7, 1)
+        season = f'{"Spring" if end.month <= 6 else "Fall"} {end.year}'
+        for rec, g, h in people:
+            gain, w, l = 0.0, 0, 0
+            for r in h:
+                d = _d(r.get("date"))
+                if not d or r.get("wko"):
+                    continue
+                if d >= s0:
+                    w += 1 if r.get("won") else 0
+                    l += 0 if r.get("won") else 1
+                if d > start30 and r.get("sq"):
+                    gain += r["sq"][1] - r["sq"][0]
+            if gain > 0 and rec.get("shiq") is not None:
+                rising.append([rec["usta"], rec["name"], rec["page"], round(rec["shiq"], 2), round(gain, 2)])
+            if w:
+                winning.append([rec["usta"], rec["name"], rec["page"], w, l])
+        rising.sort(key=lambda x: (-x[4], x[1]))
+        winning.sort(key=lambda x: (-(x[3] - x[4]), -x[3], x[1]))
+    return {"y": ny, "bumped": [b[:6] for b in bumped], "season": season,
+            "rising": rising[:5], "winning": winning[:5]}
+
+
+def _par1(url: str) -> str:
+    from urllib.parse import parse_qs, unquote, urlparse
+    q = parse_qs(urlparse(url or "").query).get("par1")
+    return unquote(q[0]) if q else ""
+
+
+def _state_bumped(code: str, pid_page: dict) -> dict | None:
+    """Home's "Bumped" panel for a state other than Nevada (Shirin, 2026-12-02): every player on the
+    state's newest year-end list whose level differs from the list the year before, same rows as Nevada's.
+    A player links to a page only when one was built for them."""
+    lists = {}
+    for f in DATA_DIR.glob(f"ntrp_{code.lower()}_*.json"):
+        m = re.match(r"ntrp_[a-z]{2}_(\d{4})\.json$", f.name)
+        if m:
+            lists[int(m.group(1))] = f
+    ny = max(lists, default=None)
+    if ny is None or ny - 1 not in lists:
+        return None
+    def rows(f):
+        out = {}
+        for r in _load(f, []):
+            k = _par1(r.get("history_url"))
+            if k and r.get("level"):
+                out[k] = r
+        return out
+    new, old = rows(lists[ny]), rows(lists[ny - 1])
+    page_of = {}
+    for cpid, person in (_CRAWL.get("people") or {}).items():
+        pg = pid_page.get(cpid)
+        if pg:
+            page_of.setdefault(person.get("tl_pid") or _par1(person.get("history_url")) or cpid, pg)
+    bumped = []
+    for k, r in new.items():
+        o = old.get(k)
+        if not o:
+            continue
+        a, b = float(o["level"]), float(r["level"])
+        n = round((b - a) * 2)
+        if not n:
+            continue
+        pg = page_of.get(k)
+        bumped.append([f"{a:.1f}{(o.get('rating_type') or '').lower()}", f"{b:.1f}", n, r.get("name") or "",
+                       _page_href(pg) if pg else "", "M" if r.get("gender") == "M" else "F"])
+    bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
+    return {"y": ny, "bumped": bumped, "season": "", "rising": [], "winning": []}
+
+
+def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
+    """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
+    from engine.build_site import build_site, _bump_brief, STATE_NAMES
+    from engine.crawl_events import load_crawl, crawl_dir
+    from engine.crawl_history import load_line_timelines
+    info: dict[str, dict] = {}
+    for cpid, v in crawl_shiq.items():
+        info[cpid] = {"name": v.get("name"), "shiq": v.get("shiq")}
+    page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
+    watch = []
+    for pg, v in pages.items():
+        cpid = page_cpid.get(pg)
+        if not cpid:
+            continue
+        i = info_by_id.get(pg) or v.get("info") or {}
+        lvl = i.get("cur_level", i.get("level"))
+        let = i.get("cur_type", i.get("rating_type")) or ""
+        usta = f"{float(lvl):.1f}{let.lower()}" if lvl is not None else ""
+        b = i.get("bump") or crawl_bumps.get(cpid)
+        sq = v["p"].get("global_rating")
+        rec = info.setdefault(cpid, {})
+        rec.update(name=v["p"]["name"], page=_page_href(pg), usta=usta,
+                   shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b))
+        if b and b.get("call") == "up" and usta:
+            # each state's Home lists its own players (Shirin, 2026-12-02)
+            area = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("area") or "NEVADA"
+            code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "")
+            watch.append([usta, b.get("levels") or 1, v["p"]["name"], rec["page"], b.get("margin") or 0, code])
+    watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
+    home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
+    years = {}
+    line_tl: dict = {}
+    for y in (2024, 2025, 2026):
+        c = load_crawl(y)
+        if not c:
+            continue
+        years[y] = c
+        for pid, d in load_line_timelines(players, c).items():
+            line_tl.setdefault(pid, {}).update(d)
+    codes = sorted(f.stem.upper() for f in crawl_dir(YEAR_FROM).glob("*.json")) if ALL_STATES else [STATE]
+    codes = [c for c in codes if c in STATE_NAMES]
+    for c in codes:
+        if c not in home:
+            hp = _state_bumped(c, pid_page)
+            if hp:
+                home[c] = hp
+    watch_by = {c: [w[:5] for w in watch if w[5] == c][:10] for c in codes}
+    if os.environ.get("SITE_ARGS_DUMP"):  # dev: rerun build_site alone from this dump
+        import pickle
+        Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch_by, home)))
+    stats = build_site(years, codes, info, line_tl, watch_by, home)
+    print(f"  [site] sitedata/  {len(stats)} state-years: "
+          + ", ".join(f"{s} {y} {n[0]} leagues {n[1]} teams" for (s, y), n in sorted(stats.items())))
+    return info
+
+
+def _site_team_name(name: str) -> str:
+    """Team names as the league/team pages show them (DTC3, S. Trail 1)."""
+    from engine.build_site import short_team
+    if "\u2009·\u2009" in (name or ""):  # "NV · J. Edge": keep the thin-space dot so the captain style applies
+        return name
+    return short_team(name, STATE) if name else ""
+
+
+def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
+    """History rows with "sq" = [before, after] wherever we can tell: crawl rows
+    carry their own; others use the engine timeline (after = next match's before
+    when there's no post value)."""
+    nk = _nkey(p["name"])
+
+    def _f(v):
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return None
+    pits = [r["sq"][0] if r.get("sq") else _f(pit(nk, r["date"], r["div"].replace(".", ""))) for r in history]
+    out = []
+    post_fn = getattr(pit, "post", None)
+    for i, (r, before) in enumerate(zip(history, pits)):
+        if r.get("sq") or r.get("wko") or before is None:
+            out.append(r)
+            continue
+        after = post_fn(nk, r["date"], r["div"].replace(".", "")) if post_fn else None
+        if after is None:
+            after = next((x for x in pits[i + 1:] if x is not None), _f(p.get("global_rating")))
+        out.append(dict(r, sq=[before, after]) if after is not None else r)
+    return out
+
+
+def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: dict,
+                    crawl_bumps: dict, wtn_tl: dict) -> list[list]:
+    """Directory rows for a state other than Nevada (Shirin, 2026-12-02: every Intermountain state gets
+    a Players directory like Nevada's). Its lists start in 2026, so only 2026, 2027 and the change
+    between them; shIQ, WTN and Bump come from the crawl. A name links only when a page was built for it."""
+    usta = _usta_rows(YEAR_FROM, code)
+    nxt = {_par1(r.get("history_url")): r for r in _usta_rows(YEAR_TO, code)}
+    by_tl: dict[str, str] = {}
+    for cpid, person in (_CRAWL.get("people") or {}).items():
+        k = person.get("tl_pid") or _par1(person.get("history_url"))
+        if k:
+            by_tl.setdefault(k, cpid)
+    from engine.crawl_history import person_player_keys
+    core = person_player_keys(players, _CRAWL) if _CRAWL else {}
+    iy, it = DIR_YEARS.index(YEAR_FROM), DIR_YEARS.index(YEAR_TO)
+    rows = []
+    for r in usta:
+        k = _par1(r.get("history_url")) or ""
+        cpid = by_tl.get(k)
+        page = pid_page.get(cpid) if cpid else None
+        sq = (crawl_shiq.get(cpid) or {}).get("shiq") if cpid else None
+        if sq is None and cpid in core:
+            sq = core[cpid].get("global_rating")
+        r27 = nxt.get(k) or {}
+        lv = [None] * len(DIR_YEARS)
+        lt = [None] * len(DIR_YEARS)
+        lv[iy], lt[iy] = r.get("level"), r.get("rating_type")
+        lv[it], lt[it] = r27.get("level"), r27.get("rating_type")
+        bump = None if r27.get("level") is not None else (crawl_bumps.get(cpid) if cpid else None)
+        w = wtn_tl.get(k)
+        rows.append([r["name"], r.get("gender"), round(float(sq), 4) if sq is not None else None,
+                     _page_href(page) if page else None, lv, lt,
+                     _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
+                     _bump_est_data(bump), [None] * len(DIR_YEARS)])
+    return rows
+
+
+def _site_state_codes() -> list[str]:
+    """States with site data in this build: all crawled Intermountain states with ALL_STATES, else Nevada."""
+    from engine.build_site import STATE_NAMES
+    from engine.crawl_events import crawl_dir
+    codes = sorted(f.stem.upper() for f in crawl_dir(YEAR_FROM).glob("*.json")) if ALL_STATES else [STATE]
+    return [c for c in codes if c in STATE_NAMES]
+
+
+def _dir_states() -> list[tuple[str, str]]:
+    """Intermountain states with a year-end list for YEAR_FROM, Nevada first."""
+    from engine.build_site import STATE_NAMES
+    out = [(STATE, "Nevada")]
+    for c, nm in STATE_NAMES.items():
+        if c != STATE and (DATA_DIR / f"ntrp_{c.lower()}_{YEAR_FROM}.json").exists():
+            out.append((c, nm))
+    return out
+
+
 def build_directory() -> dict:
-    players = _load(PLAYERS_JSON, [])
+    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     db = [p for p in players if p.get("state") == STATE and p.get("id")]
 
     s30 = _load(DATA_DIR / f"standings_{STATE.lower()}_30.json", {"subflights": []})
@@ -1615,7 +2621,7 @@ def build_directory() -> dict:
     pages, pid_page = _plan_pages(players, db, histories, pit)
     with_hist = {k: v["p"] for k, v in pages.items()}
     person_by_url = {}
-    crawl_shiq = _load(DATA_DIR / "shiq_crawl_people.json", {})
+    crawl_shiq = display_crawl_people(_load(DATA_DIR / "shiq_crawl_people.json", {}))
     for cpid, person in (_CRAWL.get("people") or {}).items():
         if person.get("history_url") and cpid in pid_page:
             person_by_url.setdefault(person["history_url"], cpid)
@@ -1649,11 +2655,23 @@ def build_directory() -> dict:
     appeal_dyn = load_dynamics()
     overrides = {k: v for k, v in _load(DATA_DIR / "rating_overrides.json", {}).items() if not k.startswith("_")}
     bumps, crawl_bumps = _nv_bumps(players, links, usta) if not placeholder else ({}, {})
+    # USTA's year-end announcement (computer calls before appeals), by TennisLink id
+    computer_lists = {}
+    for cy in DIR_YEARS:
+        cl = _load(DATA_DIR / f"ntrp_nv_{cy}_computer.json", None)
+        if cl:
+            computer_lists[cy] = {_par1(c.get("history_url")): c.get("level") for c in cl}
+
+    # WTN from the per-state pulls (keyed by TennisLink id) beats the older
+    # players.json snapshot, and also covers people who only have a crawl page.
+    from engine import wtn as _W
+    wtn_tl = _W.by_tl_id()
 
     info_by_id: dict[str, dict] = {}
     rows = []
     for i, r in enumerate(usta):
         p = links.get(i)
+        w_tl = wtn_tl.get(_par1(r.get("history_url")) or "")
         bump = (bumps.get(p["id"]) or p.get("bump")) if p else None
         href = None
         dyn = None
@@ -1667,10 +2685,15 @@ def build_directory() -> dict:
                 sq = (crawl_shiq.get(cpid) or {}).get("shiq")
                 dyn = round(float(sq), 4) if sq is not None else None
         if page_id:
-            href = f"{PLAYER_DIR.as_posix()}/{page_id}.html"
+            href = _page_href(page_id)
             if p and p.get("global_rating") is not None:
                 dyn = round(float(p["global_rating"]), 4)
         r27 = year_links.get(i) or {}
+        if w_tl:
+            if p:
+                p["wtn"] = w_tl
+            if page_id in pages:
+                pages[page_id]["p"]["wtn"] = w_tl
         if href:
             info = dict(r)
             if r27.get("level") is not None:
@@ -1678,7 +2701,10 @@ def build_directory() -> dict:
                             cur_date=r27.get("rating_date"))
             else:
                 info["cur_year"] = YEAR_FROM if not placeholder else None
-            info["bump"] = bump
+            # Once the next year-end list is out, the call it predicted is settled:
+            # don't show it as a prediction on top of the new level.
+            info["bump"] = None if r27.get("level") is not None else bump
+            info["bump_settled"] = r27.get("level") is not None
             info_by_id[page_id] = info
         by_year = {YEAR_FROM: r, YEAR_TO: r27}
         th = tr_hist.get(_nkey(r["name"])) or {}
@@ -1698,15 +2724,18 @@ def build_directory() -> dict:
         # Two blank seasons since she last played: the rating expired, so the
         # season she comes back in is a self-rate (Shirin: Darian McCauley 2025 = 3.0 S).
         _self_rate_after_gap(by_year)
-        # First season after two blank seasons with no earlier play in the
-        # TennisRecord pull (2022 on): a new player, or an expired rating, so
-        # a self-rate either way (Shirin: Adam Bilzerian 2024 = 4.0 S). A first
-        # season in 2022 or 2023 may follow play before the pull, so it's left alone.
-        fy = th.get("first")
-        if fy is not None and fy - 2 >= TR_FIRST_YEAR and fy in by_year \
-                and by_year[fy].get("level") is not None \
-                and not by_year[fy].get("rating_type"):
-            by_year[fy] = dict(by_year[fy], rating_type="S")
+        # First season she ever played: a self-rate (Shirin: Adam Bilzerian
+        # 2024 = 4.0 S; 2026-12-01: Mary Lind 2023 = 2.5 S, Cherry Lutfi 2023 =
+        # 3.5 S). "First" needs at least one season before it inside our data
+        # (TennisRecord rosters from 2022, TennisLink crawls from 2024), so a
+        # first season in the first covered year is left alone. Seasons that
+        # already carry a letter (USTA list, D from rosters) keep it.
+        played = sorted(y for y, v in by_year.items() if (v or {}).get("level") is not None)
+        if played:
+            fy = played[0]
+            cover = min(th.get("first") or 9999, TR_FIRST_YEAR) if th else CRAWL_FIRST_YEAR
+            if fy - 1 >= cover and not by_year[fy].get("rating_type"):
+                by_year[fy] = dict(by_year[fy], rating_type="S")
         # Manual fixes (data/rating_overrides.json) win over lists and rosters
         for ys, fix in (overrides.get(r["name"]) or {}).items():
             if int(ys) in by_year:
@@ -1731,7 +2760,10 @@ def build_directory() -> dict:
                 rec = appeal_dyn.get(r["name"].lower())
                 if not rec or rec.get("year", YEAR_FROM - 1) != py:
                     rec = None
-                a = appeal_call(by_year[y].get("level"), prior, rec, py, earlier=earlier)
+                comp = (computer_lists.get(py + 1) or {}).get(_par1(r.get("history_url")))
+                est = (bump or {}).get("estimate") if py == YEAR_FROM else None
+                a = appeal_call(by_year[y].get("level"), prior, rec, py, earlier=earlier,
+                                computer_level=comp, estimate=est)
             appeals.append(_appeal_cell(a))
         if href:  # History card on the player page: the same levels as the year columns
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
@@ -1740,36 +2772,64 @@ def build_directory() -> dict:
         rows.append([r["name"], r.get("gender"), dyn, href,
                      [by_year[y].get("level") for y in DIR_YEARS],
                      [by_year[y].get("rating_type") for y in DIR_YEARS],
-                     _bump_cell_data(bump), _wtn_cell_data(p), _bump_est_data(bump), appeals])
+                     _bump_cell_data(bump), _wtn_cell_data({"wtn": w_tl} if w_tl else p),
+                     _bump_est_data(bump), appeals])
 
     # Player pages
     PLAYER_DIR.mkdir(parents=True, exist_ok=True)
     name_count: dict[str, int] = defaultdict(int)
     for v in pages.values():
         name_count[_nkey(v["p"]["name"])] += 1
-    page_for_name = {_nkey(v["p"]["name"]): f"{k}.html" for k, v in pages.items()
+    # links between player pages go up to players/ and into the other page's folder
+    def _rel(pg: str) -> str:
+        return "../" + _page_href(pg)[len("players/"):]
+    page_for_name = {_nkey(v["p"]["name"]): _rel(k) for k, v in pages.items()
                      if name_count[_nkey(v["p"]["name"])] == 1}
 
     def link_for(key: str):
         """Page for a crawl person id, else for a (unique) name."""
         if key in pid_page:
-            return f"{pid_page[key]}.html"
+            return _rel(pid_page[key])
         return page_for_name.get(_nkey(key))
+
+    # sitedata/ first: player pages link to the team, league and match pages it defines
+    from engine import player_page, build_site
+    player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows)
+    player_page.SITE["teams"] = build_site.TEAM_LINKS
+    player_page.SITE["matches"] = build_site.MATCH_LINKS
+    player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)
 
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     for pid, v in pages.items():
         info = info_by_id.get(pid) or v.get("info") or {"state": STATE, "gender": "F"}
-        if not info.get("bump") and page_cpid.get(pid) in crawl_bumps:
+        if not info.get("bump") and not info.get("bump_settled") and page_cpid.get(pid) in crawl_bumps:
             info = dict(info, bump=crawl_bumps[page_cpid[pid]])
-        html = _player_html(v["p"], info, v["hist"], v["pit"], link_for)
-        (PLAYER_DIR / f"{pid}.html").write_text(html, encoding="utf-8")
-    # Pages left over from an earlier build (renamed or no longer linked)
-    for old in PLAYER_DIR.glob("*.html"):
-        if old.stem not in pages:
+        info = dict(info, cpid=page_cpid.get(pid), page=_page_href(pid))
+        hist = _with_shiq(v["p"], v["hist"], v["pit"])
+        html = player_page.player_html(v["p"], info, hist, link_for, _site_team_name)
+        out = Path(_page_href(pid))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html, encoding="utf-8")
+    # Pages left over from an earlier build (renamed, moved to another folder, or no longer linked)
+    keep = {_page_href(pid) for pid in pages}
+    for old in Path("players").glob("*/*.html"):
+        if old.as_posix() not in keep:
             old.unlink()
+    for d in Path("players").iterdir():
+        if d.is_dir() and not any(d.iterdir()):
+            d.rmdir()
 
     n_linked = sum(1 for r in rows if r[3])
-    DIRECTORY_HTML.write_text(_directory_html(rows, placeholder, n_linked), encoding="utf-8")
+    # The header's state menu lists the states the site has data for (all six on the live site)
+    from engine.build_site import STATE_NAMES
+    site_states = [(c, STATE_NAMES.get(c, c)) for c in _site_state_codes()]
+    DIRECTORY_HTML.write_text(_directory_html(rows, placeholder, n_linked, states=site_states), encoding="utf-8")
+    for code, nm in _dir_states()[1:]:
+        srows = _state_dir_rows(code, players, pid_page, crawl_shiq, crawl_bumps, wtn_tl)
+        out = Path(f"{code.lower()}_directory.html")
+        out.write_text(_directory_html(srows, False, sum(1 for r in srows if r[3]), code=code, state_name=nm,
+                                       states=site_states), encoding="utf-8")
+        print(f"  [html] {out}  ({len(srows)} players, {sum(1 for r in srows if r[3])} linked)")
     unlinked = [p["name"] for pid, p in with_hist.items() if pid not in info_by_id]
     print(f"  [html] {DIRECTORY_HTML}  ({len(rows)} players, {n_linked} linked"
           f"{', placeholder list' if placeholder else ''})")
