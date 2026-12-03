@@ -87,6 +87,9 @@ def _date_sort_key(d: str) -> tuple:
 
 _TEAM_ABBREV = {
     "lake las vegas sports club": "Lake LV",
+    "all american tennis center": "All American",  # Shirin, 2026-12-03
+    "all american tennis center #1": "All American #1",
+    "all american tennis center #2": "All American #2",
     "red rock cc":                "Red Rock",
     "red rock cc #1":             "Red Rock #1",
     "red rock cc #2":             "Red Rock #2",

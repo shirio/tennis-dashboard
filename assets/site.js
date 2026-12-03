@@ -1069,13 +1069,26 @@
   }
 
   function renderFollowing(IX, fol) {
-    var ys = Object.keys(IX.years).sort().reverse(), y = ys[0];
-    var seasons = SEAS.filter(function (s) { return IX.years[y][s]; });
+    // A followed player's card shows their latest 2 lines. Start with the newest year; for anyone with fewer
+    // than 2 lines there, step back a year at a time (Shirin, 2026-12-03: Tamara's last lines are from 2025
+    // and her card came up empty).
+    var ys = Object.keys(IX.years).sort().reverse();
+    function yearKeys(y) { return SEAS.filter(function (s) { return IX.years[y][s]; }).map(function (s) { return ST + '/' + y + '-' + s; }); }
     var needs = {};
     fol.forEach(function (f) { if (f.type === 'team') needs[(f.st || ST) + '/' + f.y + '-' + f.s] = 1; });
-    seasons.forEach(function (s) { needs[ST + '/' + y + '-' + s] = 1; });
-    Promise.all(Object.keys(needs).map(load)).then(function () {
-      var html = fol.map(function (f) { return f.type === 'team' ? teamCard(f) : playerCard(f, y, seasons); }).join('');
+    yearKeys(ys[0]).forEach(function (k) { needs[k] = 1; });
+    var upto = 1;  // years loaded so far: ys[0 .. upto-1]
+    function short() { return fol.some(function (f) { return f.type !== 'team' && playerRows(f, ys.slice(0, upto)).rows.length < 2; }); }
+    function more() {
+      if (upto >= ys.length || !short()) return Promise.resolve();
+      var keys = yearKeys(ys[upto++]);
+      return Promise.all(keys.map(load)).then(more);
+    }
+    Promise.all(Object.keys(needs).map(load)).then(more).then(function () {
+      var noP = fol.some(function (f) { var P = f.type !== 'team' && playerRows(f, ys.slice(0, upto)).P; return f.type !== 'team' && (!P || P.sq == null); });
+      return noP ? load(ST + '/people') : null;
+    }).then(function () {
+      var html = fol.map(function (f) { return f.type === 'team' ? teamCard(f) : playerCard(f, ys.slice(0, upto)); }).join('');
       var fe = document.getElementById('fol'); if (fe) fe.innerHTML = html;
     });
   }
@@ -1109,24 +1122,36 @@
       (rec ? '<span style="font-size:15px">' + wl(rec[1], rec[2]) + ' · ' + ord(place) + ' of ' + fl.teams.length + '</span>' : '') +
       '<div class="ms">' + rows + '</div></div>';
   }
-  function playerCard(f, y, seasons) {
-    // find the player's lines in this year's seasons
-    var rows = [], P = null, w = 0, l = 0;
-    seasons.forEach(function (s) {
-      var D = cache[ST + '/' + y + '-' + s]; if (!D) return;
-      var me = pidx(D, f.pid);
-      if (me == null) return;
-      if (!P) P = person(D, me);
-      Object.keys(D.matches).forEach(function (mid) {
-        var m = D.matches[mid];
-        m.lines.forEach(function (ln) {
-          var side = ln.h.indexOf(me) >= 0 ? 'h' : ln.a.indexOf(me) >= 0 ? 'a' : null;
-          if (!side || !ln.w) return;
-          if (ln.w === side) w++; else l++;
-          rows.push({ D: D, m: m, mid: mid, ln: ln, side: side, me: me });
+  // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
+  // newest year that has them
+  function playerRows(f, years) {
+    var rows = [], P = null;
+    years.forEach(function (y) {
+      if (rows.length >= 2) return;  // enough from the newer years
+      SEAS.forEach(function (s) {
+        var D = cache[ST + '/' + y + '-' + s]; if (!D) return;
+        var me = pidx(D, f.pid);
+        if (me == null) return;
+        if (!P) P = person(D, me);
+        Object.keys(D.matches).forEach(function (mid) {
+          var m = D.matches[mid];
+          m.lines.forEach(function (ln) {
+            var side = ln.h.indexOf(me) >= 0 ? 'h' : ln.a.indexOf(me) >= 0 ? 'a' : null;
+            if (!side || !ln.w) return;
+            rows.push({ D: D, m: m, mid: mid, ln: ln, side: side, me: me });
+          });
         });
       });
     });
+    return { rows: rows, P: P };
+  }
+  function playerCard(f, years) {
+    var got = playerRows(f, years), rows = got.rows, P = got.P;
+    if (!P || P.sq == null) {  // not in a loaded season, or no shIQ there: the people list has their current NTRP and shIQ
+      var pp = (cache._people || []).find(function (x) { return x[1] === f.page; });
+      if (pp && !P) P = { n: pp[0], usta: pp[2] || '', sq: pp[5] == null ? null : pp[5], g: pp[4] || '' };
+      else if (pp && pp[5] != null) P = Object.assign({}, P, { sq: pp[5] });
+    }
     rows.sort(function (a, b) { return dk(b.m.d) - dk(a.m.d); });
     var p = P || { n: f.n, usta: '', sq: null };
     // Follow card (Shirin, 2026-12-03, "side by side"): header = name, USTA now · shIQ; each row = date with the

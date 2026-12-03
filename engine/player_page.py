@@ -672,11 +672,17 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         pids = "|".join(x for x in (r.get("partner_ids") or []) if x) or ("S" if not r.get("partners") else "|".join(r.get("partners") or []))
         cls = " ".join(c for c, on in (("post", post), ("dq", r.get("dq")), ("wko", wko)) if on)
         md = _mdy(r["date"])
+        lv_txt, lv_html = r["div"], lv_chip(r["div"], "X" if mixed else g)
+        if mixed and lg == "Tri-Level":
+            # a mixed Tri-Level line is the whole flight's range ("6.0–8.0"), like the Leagues page (Shirin, 2026-12-03)
+            nums = sorted({x for x in re.findall(r"(?<![\d.])(\d\.\d)(?![\d.])", f'{r.get("flight", "")} {r.get("league_full", "")}')}, key=float)
+            if len(nums) > 1:
+                lv_txt, lv_html = f"{nums[0]}–{nums[-1]}", tri_chip(nums[0], nums[-1], nums[len(nums) >> 1], "X")
         body.append(
-            f'<tr data-y="{_year(r["date"])}" data-lv="{_e(r["div"])}" data-lg="{_e(lg + (" " + r["league_sub"] if r.get("league_sub") else ""))}" '
+            f'<tr data-y="{_year(r["date"])}" data-lv="{_e(lv_txt)}" data-lg="{_e(lg + (" " + r["league_sub"] if r.get("league_sub") else ""))}" '
             f'data-ln="{_e(ls)}" data-pt="{_e(pids)}"' + (f' data-d="{sqv[1] - sqv[0]:.4f}"' if sqv and not wko else '') + f' data-w="{"" if wko or r.get("dq") else (1 if r["won"] else 0)}"'
             + (f' class="{cls}"' if cls else "") + (f' data-href="{mhref}"' if mhref else "") + '>'
-            f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], "X" if _row_mixed(r) else g)}</td><td class="c-lg">{lgh}</td>'
+            f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_html}</td><td class="c-lg">{lgh}</td>'
             f'<td class="c-line"><span class="ln ln-{_e(ls)}">{_e(ls)}</span></td>'
             f'<td class="c-pt">{partner}{myt_h}</td><td class="c-sc">{score}</td><td class="c-op">{opps}{opt_h}</td></tr>')
     city_state = ", ".join(x for x in [info.get("city"), info.get("state")] if x) or p.get("state", "")
