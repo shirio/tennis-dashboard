@@ -183,6 +183,9 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .stage .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .stage .hd .more { align-self: flex-start; margin: -6px -4px 0 0; }  /* tucked into the card's top-right corner (Shirin, 2026-12-02) */
 .stage .hd a.t { font-size: 16px; font-weight: 600; }
+.stage .sttl { align-self: start; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stage .sttl a.t { font-size: 16px; font-weight: 600; }
+.stage .stmore { justify-self: end; align-self: start; margin: -6px -4px 0 0; }  /* the card's top-right corner (Shirin, 2026-12-02) */
 .arrow { align-self: center; color: #B3A796; font-size: 20px; }
 .more { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--accent); white-space: nowrap; }
 .more:hover { color: var(--accent2); }
