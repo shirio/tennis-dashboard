@@ -1176,7 +1176,7 @@
     return '<div class="card fc"' + cardLink(home) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(home) + '">' + esc(p.n) + '</a>' +
       (now || p.sq != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, ownDiv(p, hdiv)) || 'inherit') + '">' + esc(now) + '</span>' : '') +
         (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') + '</span>' : '') +
-      (TM.bumpSeason() && p.bump && p.bump[0] !== 'hold' ? ' ' + bumpHtml(p) : '')  // in season: the forecast arrow beside the ratings + '</div>' +
+      (TM.bumpSeason() && p.bump && p.bump[0] !== 'hold' ? ' ' + bumpHtml(p) : '') + '</div>' +  // in season: the forecast arrow beside the ratings
       '<div class="ms">' + ms + '</div></div>';
   }
 
