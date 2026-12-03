@@ -2120,6 +2120,8 @@ def _nv_bumps(players: list[dict], links: dict, usta: list[dict]) -> tuple[dict,
 
 
 _CRAWL: dict = {}
+# crawl people seen only in an earlier season's crawl: {cpid: (year, person)}
+_PAST_PEOPLE: dict[str, tuple] = {}
 
 # Player page folders (Shirin, 2026-12-03): Nevada players stay in players/nv/, the other Intermountain
 # states get players/<st>/, and everyone else a folder per USTA section. A page id with a folder
@@ -2239,6 +2241,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     from engine.crawl_history import (TimelinePit, crawl_histories, load_line_timelines,
                                       load_timelines, person_player_keys)
     _CRAWL = load_crawl(YEAR_FROM) or {}
+    _PAST_PEOPLE.clear()
+    planners: dict[int, object] = {}
     pages: dict[str, dict] = {}
     pid_page: dict[str, str] = {}
     c_hist, c_tl, core_of = {}, {}, {}
@@ -2254,8 +2258,18 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
                 continue
             o_tl = load_timelines(players, old_c)
             o_hist = crawl_histories(old_c, o_tl, load_line_timelines(players, old_c))
+            planners[y] = _folder_planner(old_c)
             for cpid, rows in o_hist.items():
                 if cpid not in c_hist:
+                    # Played in an earlier season but not this one: still gets a page
+                    # and a search entry from the newest season she played (Shirin,
+                    # 2026-12-03: "If we have someone at all they need to be searchable
+                    # with a page"; Tamara Vargas played 2024-25, not 2026).
+                    if cpid in (old_c.get("people") or {}):
+                        c_hist[cpid] = list(rows)
+                        if cpid in o_tl:
+                            c_tl[cpid] = o_tl[cpid]
+                        _PAST_PEOPLE[cpid] = (y, old_c["people"][cpid])
                     continue
                 seen = {(r["mid"], r["line"]) for r in c_hist[cpid]}
                 c_hist[cpid] = [r for r in rows if (r["mid"], r["line"]) not in seen] + c_hist[cpid]
@@ -2283,14 +2297,20 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     # out-of-state teams they met). The site is served from Cloudflare R2, which
     # has no size or file-count cap. Without ALL_STATES only Nevada's crawl
     # gets pages, to fit GitHub Pages' 1 GB limit.
-    near = set(c_hist) if ALL_STATES else _people_near_state(_CRAWL, YEAR_FROM, STATE.lower())
     folder_of = _folder_planner(_CRAWL)
+    near = set(c_hist) if ALL_STATES else _people_near_state(_CRAWL, YEAR_FROM, STATE.lower())
+    if not ALL_STATES:
+        near |= {c for c, (y, _) in _PAST_PEOPLE.items() if planners[y](c) == STATE.lower()}
     for cpid in sorted(c_hist):
         if cpid in pid_page or cpid not in near:
             continue
-        person = _CRAWL["people"][cpid]
+        if cpid in _PAST_PEOPLE:
+            py, person = _PAST_PEOPLE[cpid]
+            fold = planners[py](cpid)
+        else:
+            person = _CRAWL["people"][cpid]
+            fold = folder_of(cpid)
         area = person.get("area") or ""
-        fold = folder_of(cpid)
         if not fold:
             continue  # can't tell where they're from: no page, the name stays plain text (Shirin, 2026-12-03)
         base = _slug(person["name"]) if fold == STATE.lower() else f"{fold}/{_slug(person['name'])}"
@@ -2301,7 +2321,11 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         if sq.get("shiq") is None and cpid in core_by_cpid:
             cp = core_by_cpid[cpid]
             sq = {"shiq": cp.get("global_rating"), "shiq_singles": cp.get("shiq_singles") if cp.get("shiq_singles_matches") else None}
-        p = {"name": person["name"], "id": pg, "global_rating": sq.get("shiq"),
+        nm = person["name"]
+        nl0 = newest.get(person.get("tl_pid") or cpid) or {}
+        if nm.isupper() and nl0.get("name"):
+            nm = nl0["name"]  # some crawled rosters are in capitals: take the year-end list's spelling
+        p = {"name": nm, "id": pg, "global_rating": sq.get("shiq"),
              "shiq_singles": sq.get("shiq_singles"), "ntrp_rating": person.get("level")}
         info = {"city": (person.get("city") or "").title() or None,
                 "state": "NV" if area == "NEVADA" else area.title(),
@@ -2583,7 +2607,7 @@ def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
 
 
 def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: dict,
-                    crawl_bumps: dict, wtn_tl: dict) -> list[list]:
+                    crawl_bumps: dict, wtn_tl: dict, pages: dict | None = None) -> list[list]:
     """Directory rows for a state other than Nevada (Shirin, 2026-12-02: every Intermountain state gets
     a Players directory like Nevada's). Its lists start in 2026, so only 2026, 2027 and the change
     between them; shIQ, WTN and Bump come from the crawl. A name links only when a page was built for it."""
@@ -2616,6 +2640,82 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
                      _page_href(page) if page else None, lv, lt,
                      _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
                      _bump_est_data(bump), [None] * len(DIR_YEARS)])
+    listed = {_par1(r.get("history_url")) for r in usta} | set(nxt)
+    return rows + _unlisted_dir_rows(code, listed, pages or {}, pid_page, crawl_shiq, crawl_bumps, wtn_tl)
+
+
+def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, crawl_shiq: dict,
+                       crawl_bumps: dict, wtn_tl: dict) -> list[list]:
+    """Directory rows for people with a page in this state's folder who aren't on its
+    current year-end lists, e.g. players who sat out the latest season (Shirin,
+    2026-12-03: "If we have someone at all they need to be searchable with a page").
+    Year columns come from the seasons they were crawled in (roster level), and their
+    newest year-end list fills its own year when the rosters left it blank."""
+    from engine.crawl_events import load_crawl
+    newest = _newest_lists()
+    crawls = {y: load_crawl(y) or {} for y in range(CRAWL_FIRST_YEAR, YEAR_FROM + 1)}
+    nv = code.upper() == STATE
+    rows = []
+    for cpid, pg in sorted(pid_page.items(), key=lambda x: x[1]):
+        if ("/" in pg) == nv or (not nv and not pg.startswith(code.lower() + "/")):
+            continue
+        y0, person = _PAST_PEOPLE.get(cpid) or (YEAR_FROM, (_CRAWL.get("people") or {}).get(cpid) or {})
+        k = person.get("tl_pid") or _par1(person.get("history_url")) or ""
+        if not k or k in listed or not person.get("name"):
+            continue
+        v = pages.get(pg) or {}
+        info = v.get("info") or {}
+        lv = [None] * len(DIR_YEARS)
+        lt = [None] * len(DIR_YEARS)
+        for y, c in crawls.items():
+            if y not in DIR_YEARS:
+                continue
+            pr = (c.get("people") or {}).get(cpid)
+            if not pr or not pr.get("matches"):
+                continue
+            ros = _tl_year_levels(y).get(k) if nv else None
+            if ros:
+                lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = ros["level"], ros.get("rating_type")
+            else:
+                m = re.match(r"(\d\.\d)", pr.get("level") or "")
+                if m:
+                    lv[DIR_YEARS.index(y)] = float(m.group(1))
+        nl = newest.get(k)
+        if nl:
+            d = nl.get("rating_date") or ""
+            ny = int(d[-4:]) + 1 if d[-4:].isdigit() else None
+            if ny in DIR_YEARS and ny <= YEAR_TO:
+                j = DIR_YEARS.index(ny)
+                if lv[j] is None or (lv[j] == float(nl["level"]) and not lt[j]):
+                    lv[j], lt[j] = float(nl["level"]), nl.get("rating_type")
+        sq = (v.get("p") or {}).get("global_rating")
+        if sq in (None, "", "None"):
+            sq = (crawl_shiq.get(cpid) or {}).get("shiq")
+        w = wtn_tl.get(k)
+        g = (nl or {}).get("gender") or info.get("gender")
+        bump = crawl_bumps.get(cpid) if y0 == YEAR_FROM else None
+        rows.append([(v.get("p") or {}).get("name") or person["name"], g,
+                     round(float(sq), 4) if sq is not None else None, _page_href(pg),
+                     lv, lt, _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
+                     _bump_est_data(bump), [None] * len(DIR_YEARS)])
+        listed = listed | {k}
+    # On an earlier year-end list but no crawled match: a row without a page, like
+    # current-list players with no matches.
+    for y in sorted((y for y in DIR_YEARS if y < YEAR_FROM), reverse=True):
+        for r in _usta_rows(y, code):
+            k = _par1(r.get("history_url")) or ""
+            if not k or k in listed or r.get("level") is None:
+                continue
+            listed = listed | {k}
+            lv = [None] * len(DIR_YEARS)
+            lt = [None] * len(DIR_YEARS)
+            d = r.get("rating_date") or ""
+            ny = int(d[-4:]) + 1 if d[-4:].isdigit() else y
+            if ny in DIR_YEARS and ny <= YEAR_TO:
+                lv[DIR_YEARS.index(ny)], lt[DIR_YEARS.index(ny)] = r["level"], r.get("rating_type")
+            w = wtn_tl.get(k)
+            rows.append([r["name"], r.get("gender"), None, None, lv, lt, None,
+                         _wtn_cell_data({"wtn": w} if w else None), None, [None] * len(DIR_YEARS)])
     return rows
 
 
@@ -2803,6 +2903,10 @@ def build_directory() -> dict:
                      _bump_cell_data(bump), _wtn_cell_data({"wtn": w_tl} if w_tl else p),
                      _bump_est_data(bump), appeals])
 
+    if not placeholder:
+        listed = {_par1(r.get("history_url")) for r in usta} | {_par1(r.get("history_url")) for r in nxt}
+        rows += _unlisted_dir_rows(STATE, listed, pages, pid_page, crawl_shiq, crawl_bumps, wtn_tl)
+
     # Player pages
     PLAYER_DIR.mkdir(parents=True, exist_ok=True)
     name_count: dict[str, int] = defaultdict(int)
@@ -2853,7 +2957,7 @@ def build_directory() -> dict:
     site_states = [(c, STATE_NAMES.get(c, c)) for c in _site_state_codes()]
     DIRECTORY_HTML.write_text(_directory_html(rows, placeholder, n_linked, states=site_states), encoding="utf-8")
     for code, nm in _dir_states()[1:]:
-        srows = _state_dir_rows(code, players, pid_page, crawl_shiq, crawl_bumps, wtn_tl)
+        srows = _state_dir_rows(code, players, pid_page, crawl_shiq, crawl_bumps, wtn_tl, pages)
         out = Path(f"{code.lower()}_directory.html")
         out.write_text(_directory_html(srows, False, sum(1 for r in srows if r[3]), code=code, state_name=nm,
                                        states=site_states), encoding="utf-8")
