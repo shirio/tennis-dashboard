@@ -841,14 +841,21 @@
   // it a season drops to the next row (Shirin, 2026-12-01).
   function fitSeasons() {
     document.querySelectorAll('.seasons').forEach(function (sec) {
+      // the full word "Weekday" where every row still fits on one line; "Wkday" where it would wrap (Shirin, 2026-12-03)
+      sec.classList.remove('wkshort');
       sec.classList.add('measure');
       var w = 0;
       sec.querySelectorAll('.dcard').forEach(function (c) { w = Math.max(w, c.getBoundingClientRect().width); });
+      if (w > sec.clientWidth + 0.5 && sec.querySelector('.wkf')) {
+        sec.classList.add('wkshort'); w = 0;
+        sec.querySelectorAll('.dcard').forEach(function (c) { w = Math.max(w, c.getBoundingClientRect().width); });
+      }
       sec.classList.remove('measure');
       if (w) sec.style.setProperty('--cw', Math.ceil(w) + 'px');
     });
   }
   window.addEventListener('load', fitSeasons);
+  window.addEventListener('resize', fitSeasons);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSeasons);
   function seasonsBlock(IX, y, opts) {
     setTimeout(fitSeasons, 0);
@@ -878,7 +885,7 @@
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
           // a tap on Wkday / Tri only opens the group: no full-name card over the rows below (Shirin, 2026-12-03)
-          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
+          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
