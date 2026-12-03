@@ -996,3 +996,6 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 
 /* knockout rounds get their own line so the score column stays centered on the card */
 .sch .dh.rdh { padding: 2px 0 0; color: var(--label); }
+/* match lines: USTA rating on the match date before shIQ, "4.0c · 3.75 ▼.063" (Shirin's option A, 2026-12-03) */
+.mt-lines .p .ru { font-size: 13px; }
+.mt-lines .p .rsep { color: var(--label); font-size: 13px; white-space: pre; }

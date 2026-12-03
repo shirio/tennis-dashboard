@@ -801,9 +801,13 @@
       function ps(side, right) {
         return '<div class="ps">' + l[side].map(function (p) {
           var pre = q[p] ? q[p][0] : null;
+          // USTA rating in effect on the match date (Shirin's option A, 2026-12-03): the line's own value when a
+          // newer year-end list was out by then, else the season's; none = shIQ alone
+          var u = l.u && l.u[p] != null ? l.u[p] : person(D, p).usta || '';
           // each player's own change: the display scale moves each person differently (Shirin, 2026-12-02)
           var dqt = l.dq && l.dq.indexOf && l.dq.indexOf(p) >= 0 ? ' <span class="dqt">(DQ)</span>' : '';
-          return '<div class="p">' + plink(D, p) + dqt + (pre != null ? '<span class="prt"><span class="rt">' + pre.toFixed(2) + '</span><span class="pd">' + DELTA(q[p][1] - q[p][0]) + '</span></span>' : '') + '</div>';
+          return '<div class="p">' + plink(D, p) + dqt + (u || pre != null ? '<span class="prt">' + (u ? '<span class="ru" style="color:' + (ratingInk(u, L && L.div) || 'inherit') + '">' + esc(u) + '</span>' + (pre != null ? '<span class="rsep"> · </span>' : '') : '') +
+            (pre != null ? '<span class="rt">' + pre.toFixed(2) + '</span><span class="pd">' + DELTA(q[p][1] - q[p][0]) + '</span>' : '') + '</span>' : '') + '</div>';
         }).join('') + '</div>';
       }
       var dq = l.dq ? ' dq' : '';  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
