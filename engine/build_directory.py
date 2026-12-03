@@ -1285,7 +1285,7 @@ function saveView() {{
       if (want > shown) {{ shown = want; render(); }}
       window.scrollTo(0, v && v.y && !keepY ? v.y : keepY);
     }};
-    DIRMORE.forEach(function(src) {{ var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); }});
+    DIRMORE.forEach(function(src) {{ var s = document.createElement('script'); s.src = src + '?t=' + Math.floor(Date.now() / 300000); s.async = false; document.body.appendChild(s); }});
   }}
 }})();
 // Phones: show the Name column's edge line only once the table has scrolled sideways.
