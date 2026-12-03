@@ -1005,8 +1005,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             index["home"] = hp
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
-        plist = sorted({(v.get("name"), v.get("page"), v.get("usta") or "") for v in people_info.values()
-                        if v.get("page") and v.get("name")})
+        # [name, page, NTRP, registered city + state, gender]: search rows show the NTRP in the person's
+        # gender ink and the place on the right (Shirin, 2026-12-03)
+        plist = sorted({(v.get("name"), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "")
+                        for v in people_info.values() if v.get("page") and v.get("name")})
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
     from engine.site_pages import write_shells

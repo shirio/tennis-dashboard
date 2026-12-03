@@ -1185,6 +1185,8 @@
   // =====================================================================
   // Search (header + home hero)
   // =====================================================================
+  // player-page folders of the section the site covers (the Intermountain pill)
+  var SECTION_FOLDERS = ['nv', 'ut', 'id', 'co', 'mt', 'wy'];
   function wireSearch(box, IX) {
     if (!box) return;
     var inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), sel = -1;
@@ -1198,9 +1200,10 @@
       prep().then(function (d) {
         var out = [], words = q.split(/\s+/);
         function hit(s) { s = String(s || '').toLowerCase(); return words.every(function (w) { return s.indexOf(w) >= 0; }); }
-        // Rank people before keeping 8 (Shirin, 2026-12-03: "tamara" filled up with other states'
-        // Tamaras before Tamara Vargas): whole name, then name start, then every word starting a
-        // name word, then anywhere; players from the state being viewed first, then A-Z.
+        // Rank people before keeping 8 (Shirin, 2026-12-03): name match first (whole name, then name
+        // start, then every word starting a name word, then anywhere), then players from the state being
+        // viewed, then the rest of its section (Intermountain), then everyone else; then current NTRP high
+        // to low (none last); then A-Z.
         var here = 'players/' + String(ST).split('/').pop() + '/';
         var ranked = [];
         (d.people || []).forEach(function (p) {
@@ -1209,10 +1212,17 @@
           var parts = n.split(/[\s\-]+/);
           var r = n === q ? 0 : n.indexOf(q) === 0 ? 1
             : words.every(function (w) { return parts.some(function (x) { return x.indexOf(w) === 0; }); }) ? 2 : 3;
-          ranked.push([r, String(p[1] || '').indexOf(here) === 0 ? 0 : 1, n, p]);
+          var pg = String(p[1] || ''), fo = pg.split('/')[1] || '', lv = parseFloat(p[2]);
+          ranked.push([r, pg.indexOf(here) === 0 ? 0 : SECTION_FOLDERS.indexOf(fo) >= 0 ? 1 : 2, n, p, isNaN(lv) ? -1 : lv]);
         });
-        ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0); });
-        ranked.slice(0, 8).forEach(function (x) { var p = x[3]; out.push('<a href="' + esc(ROOT + p[1]) + '"><span>' + esc(p[0]) + '</span><span class="k">' + esc(p[2] || 'player') + '</span></a>'); });
+        ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || b[4] - a[4] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0); });
+        // each player: name, current NTRP in their gender's ink, registered city + state on the right (Shirin, 2026-12-03)
+        ranked.slice(0, 8).forEach(function (x) {
+          var p = x[3], ink = ratingInk(p[2], p[4] === 'M' ? 'M' : 'W');
+          out.push('<a class="sp" href="' + esc(ROOT + p[1]) + '"><span class="spn"><span class="spt">' + esc(p[0]) + '</span>' +
+            (p[2] ? '<span class="spr"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2]) + '</span>' : '') + '</span>' +
+            (p[3] ? '<span class="k">' + esc(p[3]) + '</span>' : '') + '</a>');
+        });
         var seen = {};
         ((d.ix && d.ix.teams) || []).slice().sort(function (a, b) { return b[1] - a[1]; }).forEach(function (t) {
           if (out.length >= 14 || !hit(t[0] + ' ' + (t[7] || ''))) return;
