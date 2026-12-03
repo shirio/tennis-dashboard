@@ -3,7 +3,7 @@
 scrapers/scrape_tl_teams.py
 Team-first TennisLink crawl of 2026 match results.
 
-Instead of crawling every player's history, crawl each 2026 non-Mixed team once
+Instead of crawling every player's history, crawl each 2026 non-Mixed team once (--mixed: only the Mixed teams)
 and share its matches with everyone who played in them.
 
   Step A  For each of our NV players (players/nv/*.html), open their TennisLink
@@ -110,6 +110,9 @@ def team_id(district, league, flight, name) -> str:
     # pages and match headers spell it differently for the same team
     return "|".join([norm_area(district), league.strip().upper(),
                      strip_subflight(flight).upper(), name.strip().upper()])
+
+
+MIXED = os.environ.get("TL_MIXED") == "1"   # --mixed: crawl only the Mixed teams
 
 
 def is_mixed(league: str, flight: str) -> bool:
@@ -612,8 +615,9 @@ def run(page, players: list[dict], fetch_matches: bool = True) -> dict:
     d = load_store()
     prog = d["_progress"]
     n_new_teams = 0
+    done = prog.setdefault("players_done_mixed", []) if MIXED else prog["players_done"]
     for i, pl in enumerate(players, 1):
-        if pl["id"] in prog["players_done"]:
+        if pl["id"] in done:
             continue
         t0 = time.time()
         try:
@@ -627,10 +631,10 @@ def run(page, players: list[dict], fetch_matches: bool = True) -> dict:
         d["_timing"]["player_page"].append(round(time.time() - t0, 2))
         if not ok:
             print(f"[{i}/{len(players)}] {pl['name']}: no player page / no teams")
-            prog["players_done"].append(pl["id"])
+            done.append(pl["id"])
             continue
         rows = [r for r in player_team_rows(page)
-                if r["year"] == YEAR and not is_mixed(r["league"], r["flight"])]
+                if r["year"] == YEAR and is_mixed(r["league"], r["flight"]) == MIXED]
         tids, on_pp, failed = [], True, False
         for r in rows:
             tid = team_id(r["district"], r["league"], r["flight"], r["team"])
@@ -655,11 +659,15 @@ def run(page, players: list[dict], fetch_matches: bool = True) -> dict:
                   f"({len(d['teams'][tid]['match_ids'])} matches)")
             if n_new_teams % SAVE_EVERY == 0:
                 save_store(d)
+        if MIXED:  # add to the player's non-Mixed teams, don't replace them
+            tids = list(dict.fromkeys(d["player_teams"].get(pl["id"], []) + tids))
         d["player_teams"][pl["id"]] = tids
         if pl.get("history_url"):
-            d.setdefault("player_teams_by_url", {})[pl["history_url"]] = tids
+            byu = d.setdefault("player_teams_by_url", {})
+            byu[pl["history_url"]] = (list(dict.fromkeys(byu.get(pl["history_url"], []) + tids))
+                                      if MIXED else tids)
         if not failed:  # leave the player to be retried on resume
-            prog["players_done"].append(pl["id"])
+            done.append(pl["id"])
         save_store(d)
 
     if fetch_matches:
@@ -754,7 +762,11 @@ def main():
     ap.add_argument("--gender", choices=["F", "M"], help="with --ntrp-list: one gender only")
     ap.add_argument("--list", help="with --ntrp-list: list file (default data/ntrp_nv_2026.json); "
                     "data/ntrp_nv_<year>.json is used when it exists")
+    ap.add_argument("--mixed", action="store_true",
+                    help="crawl only the players' Mixed teams (own progress list; same as TL_MIXED=1)")
     a = ap.parse_args()
+    global MIXED
+    MIXED = MIXED or a.mixed
     set_year(a.year)
     load_dotenv(ROOT / ".env")
     if a.ntrp_list:
