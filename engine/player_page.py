@@ -193,7 +193,7 @@ def _sq_tip(root: str, extra: str = "") -> str:
     return ('<span class="tt" tabindex="0" role="button" aria-label="What is shIQ?"><span class="tq">sh<span class="iq">I</span>Q</span>'
             '<span class="ttb" hidden><b>sh<span class="iq">I</span>Q: who wins</b>'
             '<span>Our rating of how strong a player is right now, built to predict who wins a line. It moves after every line won or lost.</span>'
-            f'{more}<span>It isn’t trying to guess USTA bumps. That’s EoY Bump.</span>'
+            f'{more}<span>It isn’t trying to guess USTA bumps. That’s EoY Bump{"" if bump_season() else ", which comes out in July"}.</span>'  # off-season wording (Shirin, 2026-12-03)
             f'<a href="{root}faq.html#faq-2">More in the FAQ</a></span></span>')
 
 
@@ -217,10 +217,12 @@ def _history_svg(info: dict, bump: dict | None, level, letter, gender: str = "W"
     if bump and bump.get("call") in ("up", "lean_up", "down", "lean_down") and level is not None:
         n = bump.get("levels") or 1
         est = float(level) + (0.5 if "up" in bump["call"] else -0.5) * n
-    if len(known) < 2 and est is None:
-        return ""
+    # any level at all gets the chart: one year-end level is a single dot with its label and year (Shirin,
+    # 2026-12-03: off-season, players with one level had lost the whole chart)
     if not known and level is not None:
         known = [(cur or 2026, float(level), (letter or "").lower())]
+    if not known:
+        return ""
     years = list(range(known[0][0], known[-1][0] + 1))
     if est is not None:
         years.append(years[-1] + 1)
