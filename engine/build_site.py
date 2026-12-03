@@ -536,7 +536,7 @@ class SeasonBuilder:
             if pid.startswith("~"):
                 continue
             person = (self.c.get("people") or {}).get(pid) or {}
-            season = _season_level(person)
+            season = _season_level(person, self.year)
             # TennisLink rating or year-end list first; a crawled roster's level (no letter) only when neither has
             # one, then the out-of-section opponent's own team roster
             on = (usta_on(pid, m.get("date", ""), self.year, season) or roster_level(person)
@@ -816,7 +816,34 @@ def year_end_levels() -> dict:
                 t = _lvl_text(r.get("level"), r.get("rating_type"))
                 if q and t:
                     _YEAR_END[int(mm.group(2))][unquote(q[0])] = t
+                    dm = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", r.get("rating_date") or "")
+                    if dm:
+                        k = (unquote(q[0]), t)
+                        dt = (int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
+                        _LEVEL_DATE[k] = min(_LEVEL_DATE.get(k, dt), dt)
     return _YEAR_END
+
+
+_LEVEL_DATE: dict = {}  # (TennisLink par1, "3.0c") -> earliest rating date any list shows for it
+
+
+def season_level(person: dict, year: int) -> str:
+    """The player's level for a year-`year` crawl's season (P[3]). A crawl's own "level" is the rating TennisLink
+    showed when it was crawled, which for a past year is often a later one (Danika Johnson's 2025 Fall 2.5 rows
+    showed her 12/31/2025 3.0c; Shirin, 2026-12-03). When that rating was set at or after year-end `year`
+    (or we can't date it) and the year's roster level differs, the roster level (no letter) is the one in effect."""
+    lv = _lvl_text(person.get("level"), None)
+    try:
+        n = float(person.get("ntrp") or 0)
+    except ValueError:
+        n = 0
+    if not lv or not (1.0 <= n <= 7.0) or abs(float(lv[:3]) - n) < 0.01:
+        return lv
+    year_end_levels()
+    dt = _LEVEL_DATE.get((person.get("tl_pid") or "", lv))
+    if dt is not None and dt < (year, 12, 31):
+        return lv  # set during the year (a mid-year D or S): in effect for the season
+    return f"{n:.1f}"
 
 
 def roster_level(person: dict) -> str:
@@ -859,19 +886,17 @@ def usta_on(pid: str, date: str, year: int, season: str) -> str:
     return season or year_end_levels().get(eff, {}).get(pid, "")
 
 
-def _season_level(person: dict) -> str:
-    return _lvl_text(person.get("level"), None)  # same text as P[3]
+def _season_level(person: dict, year: int) -> str:
+    return season_level(person, year)  # same text as P[3]
 
 
-def _people_table(pids: set, crawl: dict, info: dict) -> dict:
+def _people_table(pids: set, crawl: dict, info: dict, year: int) -> dict:
     out = {}
     for pid in pids:
         person = (crawl.get("people") or {}).get(pid) or {}
         i = info.get(pid) or {}
         row = [person.get("name") or i.get("name") or "", i.get("page")]
-        lvl = person.get("level") or ""
-        mm = re.match(r"(\d\.\d)\s*([A-Z])?", lvl)
-        row.append(f"{mm.group(1)}{(mm.group(2) or '').lower()}" if mm else "")
+        row.append(season_level(person, year))
         row.append(round(float(i["shiq"]), 2) if i.get("shiq") is not None else None)
         row.append(i.get("bump"))
         row.append(i.get("usta") or None)  # newest year-end rating we have ("USTA now" on rosters)
@@ -914,7 +939,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             index["section"] = index["section"] or sb.section
             people = _people_table(res["people"] | {p for t in res["teams"].values() for p, _ in t["ro"]
                                                     if p and not str(p).startswith("~") and p in (crawl.get("people") or {})},
-                                   crawl, people_info)
+                                   crawl, people_info, year)
             ys = index["years"].setdefault(str(year), {})
             for season in SEASONS:
                 lg = {k: v for k, v in res["leagues"].items() if v["season"] == season}
