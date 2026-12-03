@@ -138,6 +138,13 @@ export async function query(DB, { from, to, prevFrom, prevTo, filters }) {
   const prev = rows.filter((x) => x.day >= prevFrom && x.day <= prevTo);
   const groups = ['', 'Phone', 'Desktop', 'Tablet'];
   const roll = rolling(rows.map((x) => ({ day: x.day, vid: x.vid, g: x.device })), from, to, groups);
+  // daily page views (pv) and visits (vs) per device, next to the user counts
+  const di = new Map(roll.days.map((d, i) => [d, i]));
+  for (const g of groups) {
+    const pv = roll.days.map(() => 0), vs = roll.days.map(() => new Set());
+    for (const x of cur) { if (g !== '' && x.device !== g) continue; const i = di.get(x.day); pv[i] += x.v; vs[i].add(x.sid); }
+    roll.series[g].pv = pv; roll.series[g].vs = vs.map((v) => v.size);
+  }
   const rollPrev = rolling(rows.map((x) => ({ day: x.day, vid: x.vid, g: x.device })), prevFrom, prevTo, ['']);
   return {
     firstDay,
