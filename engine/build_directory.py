@@ -2503,6 +2503,14 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         years[y] = c
         for pid, d in load_line_timelines(players, c).items():
             line_tl.setdefault(pid, {}).update(d)
+    # each person's own gender, so their rating takes the men's or women's ink wherever it shows, mixed flights
+    # included (Shirin, 2026-12-03: Tyler on Rachel's page had the women's color). The year-end list says it;
+    # otherwise the men's/women's teams they played on.
+    import engine.build_site as _bs
+    _bs.GENDER = _people_genders(years)
+    for cpid, rec in info.items():
+        if cpid in _bs.GENDER:
+            rec["g"] = _bs.GENDER[cpid]
     codes = sorted(f.stem.upper() for f in crawl_dir(YEAR_FROM).glob("*.json")) if ALL_STATES else [STATE]
     codes = [c for c in codes if c in STATE_NAMES]
     for c in codes:
@@ -2518,6 +2526,27 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     print(f"  [site] sitedata/  {len(stats)} state-years: "
           + ", ".join(f"{s} {y} {n[0]} leagues {n[1]} teams" for (s, y), n in sorted(stats.items())))
     return info
+
+
+def _people_genders(years: dict) -> dict:
+    """{crawl pid: "M"|"F"}: the newest year-end list's gender, else the division most of their teams played in."""
+    from collections import Counter, defaultdict
+    from engine.build_site import _division
+    votes: dict = defaultdict(Counter)
+    for c in years.values():
+        teams = c.get("teams") or {}
+        for key, pid in (c.get("identity_person") or {}).items():
+            t = key.split("#", 1)[1] if "#" in key else ""
+            tm = teams.get(t) or {}
+            d = _division(" ".join([t, tm.get("flight") or "", tm.get("league") or ""]))
+            if d in ("M", "W"):
+                votes[pid]["M" if d == "M" else "F"] += 1
+    out = {pid: v.most_common(1)[0][0] for pid, v in votes.items()}
+    for pid, r in _newest_lists().items():
+        g = r.get("gender")
+        if g in ("M", "F"):
+            out[pid] = g
+    return out
 
 
 def _site_team_name(name: str) -> str:

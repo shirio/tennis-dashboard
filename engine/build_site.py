@@ -782,6 +782,7 @@ class SeasonBuilder:
 # earlier releases are assumed to be Dec 1 of the year before.
 LIST_RELEASE = {2027: (2026, 11, 30)}
 _YEAR_END: dict | None = None
+GENDER: dict = {}  # crawl pid -> "M"/"F", set by build_directory before build_site runs
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
@@ -849,6 +850,7 @@ def _people_table(pids: set, crawl: dict, info: dict) -> dict:
         row.append(round(float(i["shiq"]), 2) if i.get("shiq") is not None else None)
         row.append(i.get("bump"))
         row.append(i.get("usta") or None)  # newest year-end rating we have ("USTA now" on rosters)
+        row.append(GENDER.get(pid) or "")  # their own gender: the ink their rating takes (P[7])
         out[pid] = row
     return out
 
