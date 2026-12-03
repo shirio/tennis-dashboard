@@ -2122,6 +2122,84 @@ def _nv_bumps(players: list[dict], links: dict, usta: list[dict]) -> tuple[dict,
 
 _CRAWL: dict = {}
 
+# Player page folders (Shirin, 2026-12-03): Nevada players stay in players/nv/, the other Intermountain
+# states get players/<st>/, and everyone else a folder per USTA section. A page id with a folder
+# ("co/erin-smith") lives at players/<id>.html; a plain id is a Nevada page.
+IM_AREAS = {"NEVADA": "nv", "UTAH": "ut", "IDAHO": "id", "COLORADO": "co", "MONTANA": "mt", "WYOMING": "wy"}
+SECTION_SLUGS = {
+    "USTA/CARIBBEAN": "caribbean", "USTA/EASTERN": "eastern", "USTA/FLORIDA": "florida", "USTA/HAWAII": "hawaii",
+    "USTA/MID ATLANTIC": "midatlantic", "USTA/MIDDLE STATES": "middlestates", "USTA/MIDWEST": "midwest",
+    "USTA/MISSOURI VALLEY": "movalley", "USTA/NEW ENGLAND": "newengland", "USTA/NO. CALIFORNIA": "norcal",
+    "USTA/NORTHERN": "northern", "USTA/PACIFIC NW": "pnw", "USTA/SOUTHERN": "southern",
+    "USTA/SO. CALIFORNIA": "socal", "USTA/SOUTHWEST": "southwest", "USTA/TEXAS": "texas",
+}
+# areas whose people the crawl only saw at playoffs (no league matches to read a section from)
+AREA_SECTION_FIXED = {"FLORIDA": "florida", "HAWAII": "hawaii", "NORTHERN CONNECTICUT": "newengland"}
+# Nationals team names start with the section (SoCal/Roberts/55&Over7.0W)
+TEAM_PREFIX_FOLDER = {
+    "southern": "southern", "norcal": "norcal", "eastern": "eastern", "socal": "socal", "midwest": "midwest",
+    "pacificnorthwest": "pnw", "mid-atlantic": "midatlantic", "newengland": "newengland", "caribbean": "caribbean",
+    "movalley": "movalley", "southwest": "southwest", "northern": "northern", "middlestates": "middlestates",
+    "texas": "texas", "florida": "florida", "hawaii": "hawaii", "hawaiipacific": "hawaii",
+    "utah": "ut", "colorado": "co", "idaho": "id", "nevada": "nv", "montana": "mt", "wyoming": "wy",
+}
+
+
+def _page_href(pid: str) -> str:
+    """Site-root path of a player page id."""
+    return f"players/{pid}.html" if "/" in pid else f"{PLAYER_DIR.as_posix()}/{pid}.html"
+
+
+def _folder_planner(crawl: dict):
+    """Returns folder(cpid) -> folder name, or None when we can't place the person (no page)."""
+    from collections import Counter
+    people, matches = crawl.get("people") or {}, crawl.get("matches") or {}
+    by_area: dict[str, Counter] = defaultdict(Counter)
+    for person in people.values():
+        for mm in person.get("matches") or []:
+            m = matches.get(mm[0])
+            if m and m.get("kind") != "champ" and m.get("section"):
+                by_area[person.get("area") or ""][m["section"]] += 1
+    area_folder = dict(AREA_SECTION_FIXED)
+    for area, c in by_area.items():
+        if area in IM_AREAS or area in area_folder:
+            continue
+        sec = area if area in SECTION_SLUGS else c.most_common(1)[0][0]
+        if sec in SECTION_SLUGS:
+            area_folder[area] = SECTION_SLUGS[sec]
+    for sec, slug in SECTION_SLUGS.items():
+        area_folder.setdefault(sec, slug)
+    # a TennisLink year-end list of an Intermountain state wins over the crawl's area
+    list_state: dict[str, str] = {}
+    for code in IM_AREAS.values():
+        for f in sorted(DATA_DIR.glob(f"ntrp_{code}_*.json")):
+            if re.match(r"ntrp_[a-z]{2}_\d{4}\.json$", f.name):
+                for r in _load(f, []):
+                    k = _par1(r.get("history_url"))
+                    if k:
+                        list_state[k] = code
+
+    def folder(cpid: str):
+        person = people.get(cpid) or {}
+        k = person.get("tl_pid") or _par1(person.get("history_url"))
+        if k and k in list_state:
+            return list_state[k]
+        area = person.get("area") or ""
+        if area in IM_AREAS:
+            return IM_AREAS[area]
+        if area in area_folder:
+            return area_folder[area]
+        votes: Counter = Counter()
+        for mm in person.get("matches") or []:
+            m = matches.get(mm[0]) or {}
+            pre = re.sub(r"[^a-z\-]", "", str(m.get(mm[2]) or "").split("/")[0].lower()).replace("wildcard", "")
+            f = TEAM_PREFIX_FOLDER.get(pre) or next((v for k2, v in TEAM_PREFIX_FOLDER.items()
+                                                     if k2 in ("utah", "colorado", "idaho", "montana", "wyoming", "nevada") and pre.startswith(k2[:4])), None)
+            if f:
+                votes[f] += 1
+        return votes.most_common(1)[0][0] if votes else None
+    return folder
+
 
 def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
@@ -2207,12 +2285,16 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     # has no size or file-count cap. Without ALL_STATES only Nevada's crawl
     # gets pages, to fit GitHub Pages' 1 GB limit.
     near = set(c_hist) if ALL_STATES else _people_near_state(_CRAWL, YEAR_FROM, STATE.lower())
+    folder_of = _folder_planner(_CRAWL)
     for cpid in sorted(c_hist):
         if cpid in pid_page or cpid not in near:
             continue
         person = _CRAWL["people"][cpid]
         area = person.get("area") or ""
-        base = _slug(person["name"]) + ("" if area == "NEVADA" else "-" + _slug(area))
+        fold = folder_of(cpid)
+        if not fold:
+            continue  # can't tell where they're from: no page, the name stays plain text (Shirin, 2026-12-03)
+        base = _slug(person["name"]) if fold == STATE.lower() else f"{fold}/{_slug(person['name'])}"
         pg, k = base, 2
         while pg in pages:
             pg, k = f"{base}-{k}", k + 1
@@ -2378,7 +2460,7 @@ def _state_bumped(code: str, pid_page: dict) -> dict | None:
             continue
         pg = page_of.get(k)
         bumped.append([f"{a:.1f}{(o.get('rating_type') or '').lower()}", f"{b:.1f}", n, r.get("name") or "",
-                       f"{PLAYER_DIR.as_posix()}/{pg}.html" if pg else "", "M" if r.get("gender") == "M" else "F"])
+                       _page_href(pg) if pg else "", "M" if r.get("gender") == "M" else "F"])
     bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
     return {"y": ny, "bumped": bumped, "season": "", "rising": [], "winning": []}
 
@@ -2404,7 +2486,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         b = i.get("bump") or crawl_bumps.get(cpid)
         sq = v["p"].get("global_rating")
         rec = info.setdefault(cpid, {})
-        rec.update(name=v["p"]["name"], page=f"{PLAYER_DIR.as_posix()}/{pg}.html", usta=usta,
+        rec.update(name=v["p"]["name"], page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b))
         if b and b.get("call") == "up" and usta:
             # each state's Home lists its own players (Shirin, 2026-12-02)
@@ -2503,7 +2585,7 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
         bump = None if r27.get("level") is not None else (crawl_bumps.get(cpid) if cpid else None)
         w = wtn_tl.get(k)
         rows.append([r["name"], r.get("gender"), round(float(sq), 4) if sq is not None else None,
-                     f"{PLAYER_DIR.as_posix()}/{page}.html" if page else None, lv, lt,
+                     _page_href(page) if page else None, lv, lt,
                      _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
                      _bump_est_data(bump), [None] * len(DIR_YEARS)])
     return rows
@@ -2603,7 +2685,7 @@ def build_directory() -> dict:
                 sq = (crawl_shiq.get(cpid) or {}).get("shiq")
                 dyn = round(float(sq), 4) if sq is not None else None
         if page_id:
-            href = f"{PLAYER_DIR.as_posix()}/{page_id}.html"
+            href = _page_href(page_id)
             if p and p.get("global_rating") is not None:
                 dyn = round(float(p["global_rating"]), 4)
         r27 = year_links.get(i) or {}
@@ -2698,13 +2780,16 @@ def build_directory() -> dict:
     name_count: dict[str, int] = defaultdict(int)
     for v in pages.values():
         name_count[_nkey(v["p"]["name"])] += 1
-    page_for_name = {_nkey(v["p"]["name"]): f"{k}.html" for k, v in pages.items()
+    # links between player pages go up to players/ and into the other page's folder
+    def _rel(pg: str) -> str:
+        return "../" + _page_href(pg)[len("players/"):]
+    page_for_name = {_nkey(v["p"]["name"]): _rel(k) for k, v in pages.items()
                      if name_count[_nkey(v["p"]["name"])] == 1}
 
     def link_for(key: str):
         """Page for a crawl person id, else for a (unique) name."""
         if key in pid_page:
-            return f"{pid_page[key]}.html"
+            return _rel(pid_page[key])
         return page_for_name.get(_nkey(key))
 
     # sitedata/ first: player pages link to the team, league and match pages it defines
@@ -2719,14 +2804,20 @@ def build_directory() -> dict:
         info = info_by_id.get(pid) or v.get("info") or {"state": STATE, "gender": "F"}
         if not info.get("bump") and not info.get("bump_settled") and page_cpid.get(pid) in crawl_bumps:
             info = dict(info, bump=crawl_bumps[page_cpid[pid]])
-        info = dict(info, cpid=page_cpid.get(pid))
+        info = dict(info, cpid=page_cpid.get(pid), page=_page_href(pid))
         hist = _with_shiq(v["p"], v["hist"], v["pit"])
         html = player_page.player_html(v["p"], info, hist, link_for, _site_team_name)
-        (PLAYER_DIR / f"{pid}.html").write_text(html, encoding="utf-8")
-    # Pages left over from an earlier build (renamed or no longer linked)
-    for old in PLAYER_DIR.glob("*.html"):
-        if old.stem not in pages:
+        out = Path(_page_href(pid))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html, encoding="utf-8")
+    # Pages left over from an earlier build (renamed, moved to another folder, or no longer linked)
+    keep = {_page_href(pid) for pid in pages}
+    for old in Path("players").glob("*/*.html"):
+        if old.as_posix() not in keep:
             old.unlink()
+    for d in Path("players").iterdir():
+        if d.is_dir() and not any(d.iterdir()):
+            d.rmdir()
 
     n_linked = sum(1 for r in rows if r[3])
     # The header's state menu lists the states the site has data for (all six on the live site)

@@ -632,7 +632,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     city_state = ", ".join(x for x in [info.get("city"), info.get("state")] if x) or p.get("state", "")
     gword = {"F": "Woman", "M": "Man"}.get(gender, "")
     sub = " · ".join(x for x in (city_state, gword) if x)
-    follow = json.dumps({"id": "p:" + p.get("id", ""), "type": "player", "page": f'players/nv/{p.get("id", "")}.html',
+    follow = json.dumps({"id": "p:" + p.get("id", ""), "type": "player", "page": info.get("page") or f'players/nv/{p.get("id", "")}.html',
                          "n": name, "pid": info.get("cpid")})
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
             '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="#8E978B" stroke-width="1.4" stroke-linejoin="round"/></svg></button>')
