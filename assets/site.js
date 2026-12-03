@@ -90,9 +90,6 @@
     return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:' + (div === 'M' ? '#14284A' : '#4A1232') + '">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
   TM.lvChip = lvChip;
-  // a defaulted line: TennisLink lists no one on one side and a placeholder 6-0 6-0, so it reads "default",
-  // the way player pages show it (Shirin, 2026-12-03)
-  function isDefault(l) { return !(l.h && l.h.length) || !(l.a && l.a.length); }
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
   TM.lnChip = lnChip;
 
@@ -805,6 +802,9 @@
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
       function ps(side, right) {
+        // a defaulted line: the empty side reads a small grey "default" where the player would be, the way the old
+        // dashboard showed it; the score keeps TennisLink's 6-0 6-0 (Shirin, 2026-12-03)
+        if (!(l[side] && l[side].length)) return '<div class="ps"><div class="p"><em class="dfm">default</em></div></div>';
         return '<div class="ps">' + l[side].map(function (p) {
           var pre = q[p] ? q[p][0] : null;
           // USTA rating in effect on the match date (Shirin's option A, 2026-12-03): the line's own value when a
@@ -818,7 +818,7 @@
       }
       var dq = l.dq ? ' dq' : '';  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
       return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
-        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + (isDefault(l) ? '<em class="mut set">default</em>' : sets.map(function (s) { return '<span class="set">' + esc(s) + '</span>'; }).join('')) + '</div>' +
+        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set">' + esc(s) + '</span>'; }).join('') + '</div>' +
         '<div class="mt-side r' + (l.w === Rs ? ' won' : '') + dq + '">' + ps(Rs) + '<span></span></div>';
     }).join('');
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
@@ -1136,7 +1136,6 @@
         var wonSet = +mineFirst[0] > +mineFirst[1];
         return '<span class="' + (won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
       }).join('<br>');
-      if (isDefault(ln)) sets = '<em class="mut">default</em>';
       // playoff matches carry the championship (x), not team ids: its league gives the level (Shirin, 2026-12-03: Seda's
       // Sectionals rows had no level chip); a championship from another season's file falls back to its id (winter-40-m-3.0-nationals)
       var T = r.D.teams[r.m.h] || r.D.teams[r.m.a] || {}, C = (r.D.champs || {})[r.m.x] || {};
@@ -1150,7 +1149,7 @@
       var partner = mine.filter(function (x) { return x !== r.me; });
       return '<div class="frow" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
-        '<span class="lab fvs">vs</span>' + opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') + '</span>' +
+        '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') : '<em class="dfm">default</em>') + '</span>' +
         '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div) : '') + lnChip(ln.l) + '</span></div>';
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
