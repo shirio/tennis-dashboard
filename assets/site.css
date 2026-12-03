@@ -172,6 +172,8 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .sch .tbw { position: absolute; right: 100%; margin-right: 4px; }
 .mx-lines { grid-column: 1 / -1; padding: 6px 0 4px; border-top: 1px solid var(--rule); font-size: 13px; }
 .mx-lines[hidden] { display: none; }
+.mx-lines > a.go { display: block; width: max-content; margin-left: auto; }  /* Match page › on the right, easier to spot (Shirin, 2026-12-03) */
+a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; pointer-events: none; }
 .lg-lines { display: grid; grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
 .go { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent); }
 .go:hover { color: var(--accent2); }
