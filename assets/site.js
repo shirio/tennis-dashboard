@@ -250,6 +250,9 @@
   // ---------- URLs
   var ST = (Q.get('st') || document.documentElement.getAttribute('data-st') || savedState() || 'nv').toLowerCase();
   function savedState() { try { return localStorage.getItem('tmState'); } catch (e) { return null; } }
+  // each state's Players directory (Shirin, 2026-12-02: every Intermountain state gets one)
+  function dirFile(st) { return String(st || ST).toLowerCase() + '_directory.html'; }
+  TM.dirFile = dirFile;
   function u(page, o) { var p = new URLSearchParams(Object.assign({ st: ST }, o)); return ROOT + page + '?' + p.toString(); }
   function leagueUrl(y, s, lid) { return u('league.html', { y: y, s: s, l: lid }); }
   function teamUrl(y, s, t) { return u('team.html', { y: y, s: s, t: t }); }
@@ -954,9 +957,8 @@
     rows.forEach(function (b) { n[b[2] >= 2 ? 'u2' : b[2] > 0 ? 'u' : b[2] <= -2 ? 'd2' : 'd']++; });
     // each count and "All N" open Players sorted by the change into this year, with the panel's gender
     // (hash params: the staging viewer drops query strings; Players reads both) (Shirin, 2026-12-02)
-    function dirUrl(dir) { return ROOT + 'nv_directory.html#sort=d' + H.y + '&dir=' + dir + (g ? '&sex=' + g : ''); }
-    // only Nevada has a Players directory: elsewhere the counts are plain text, never a dead-end link
-    var dir = IX.state === 'NV';
+    function dirUrl(dir) { return ROOT + dirFile(IX.state) + '#sort=d' + H.y + '&dir=' + dir + (g ? '&sex=' + g : ''); }
+    var dir = true;  // every state has a Players directory now
     var sum = [[n.u2, 'double up', HP_UP2, 'desc'], [n.u, 'up', '#1E7B3A', 'desc'], [n.d, 'down', '#A33A2E', 'asc'], [n.d2, 'double down', HP_DN2, 'asc']]
       .filter(function (x) { return x[0]; }).map(function (x) {
         return dir ? '<a class="hsl" href="' + esc(dirUrl(x[3])) + '" style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</a>'
@@ -980,7 +982,7 @@
         : '<span class="r">' + r[3].toFixed(2) + ' <span class="hdl">' + tri + String(r[4].toFixed(2)).replace(/^0/, '') + '</span></span>';
       return '<div class="hr" data-href="' + esc(ROOT + r[2]) + '"><span class="rt" style="font-size:14px">' + esc(r[0]) + '</span><a href="' + esc(ROOT + r[2]) + '" class="nw">' + esc(r[1]) + '</a>' + right + '</div>';
     }).join('');
-    var all = ROOT + 'nv_directory.html' + (tab === 'w' ? '' : '?sort=q');
+    var all = ROOT + dirFile(IX.state) + (tab === 'w' ? '' : '?sort=q');
     return hpSeg('ht', [['r', 'Rising'], ['w', 'Winning']], tab) + '<div class="g g3">' + rows + '</div><a class="hmore" href="' + esc(all) + '">See all</a>';
   }
   function homePanel(IX) {
@@ -995,7 +997,7 @@
       return '<div class="hr" data-href="' + esc(ROOT + w[3]) + '"><span class="rt" style="font-size:14px">' + esc(w[0]) + '</span><span class="bump bump-up nw">' + caret(true, w[1]) + ' ' + (parseFloat(w[0]) + 0.5 * w[1]).toFixed(1) + '</span><a href="' + esc(ROOT + w[3]) + '" class="nw">' + esc(w[2]) + '</a></div>';
     }).join('');
     return watch ? '<div class="card watch hpanel" data-mode="bump"><div class="ct">EoY Bump watch</div><div class="hsub">Likely year-end moves, updated weekly</div><div class="g">' + watch + '</div>' +
-      (IX.state === 'NV' ? '<a class="hmore" href="' + esc(ROOT + 'nv_directory.html?sort=b') + '">See all</a>' : '') + '</div>' : '';
+      '<a class="hmore" href="' + esc(ROOT + dirFile(IX.state) + '?sort=b') + '">See all</a></div>' : '';
   }
   // switch the panel mode in place (used by the staging preview, which can't pass ?panel=)
   TM.setHomePanel = function (m) {
@@ -1142,7 +1144,9 @@
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
     var hdiv = ((r0 && r0.D.leagues[T0.lid]) || {}).div;
-    return '<div class="card fc"' + cardLink(ROOT + f.page) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(ROOT + f.page) + '">' + esc(p.n) + '</a>' +
+    // the page path from this season's data wins: a follow saved before pages moved folders keeps working
+    var home = ROOT + ((P && P.page) || f.page);
+    return '<div class="card fc"' + cardLink(home) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(home) + '">' + esc(p.n) + '</a>' +
       (now || p.sq != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, hdiv) || 'inherit') + '">' + esc(now) + '</span>' : '') +
         (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') + '</span>' : '') + '</div>' +
       '<div class="ms">' + ms + '</div></div>';
@@ -1330,6 +1334,10 @@
       try { if (m) localStorage.setItem('tmState', m[1].toLowerCase()); } catch (err) {}
     }, true);
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
+    // the Players tab opens the current state's directory
+    document.querySelectorAll('.tm-nav a[href$="_directory.html"]').forEach(function (a) {
+      a.setAttribute('href', a.getAttribute('href').replace(/[a-z]{2}_directory\.html$/, dirFile(ST)));
+    });
     (function () {  // phone: the Players filter box sits beside the title, as on a player's Matches (Shirin, 2026-12-02)
       var top = document.querySelector('.dir-top'), ctl = document.querySelector('.controls'), q = ctl && ctl.querySelector('.qwrap');
       if (!top || !q || !window.matchMedia) return;
