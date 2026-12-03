@@ -530,11 +530,17 @@ class SeasonBuilder:
             o["q"] = q
         # USTA rating on the match date, only where it differs from the season's roster level (P[3])
         u = {}
-        for pid in (x for side in sides for x in side if not x.startswith("~")):
+        names = [ln.get("players_home") or [], ln.get("players_away") or []]
+        for side, refs in enumerate(sides):
+          for n, pid in zip(names[side], refs):
+            if pid.startswith("~"):
+                continue
             person = (self.c.get("people") or {}).get(pid) or {}
             season = _season_level(person)
-            # TennisLink rating or year-end list first; a crawled roster's level (no letter) only when neither has one
-            on = usta_on(pid, m.get("date", ""), self.year, season) or roster_level(person)
+            # TennisLink rating or year-end list first; a crawled roster's level (no letter) only when neither has
+            # one, then the out-of-section opponent's own team roster
+            on = (usta_on(pid, m.get("date", ""), self.year, season) or roster_level(person)
+                  or opponent_roster_level(tids[side] or "", n))
             if on != season:
                 u[pid] = on
         if u:
@@ -820,6 +826,25 @@ def roster_level(person: dict) -> str:
     except ValueError:
         return ""
     return f"{x:.1f}" if 1.0 <= x <= 7.0 else ""
+
+
+_OPP: dict | None = None
+
+
+def opponent_roster_level(team_key: str, name: str) -> str:
+    """The season level on an out-of-section opponent's team roster (data/opponent_rosters, crawled 2026-12-03;
+    no letters), for a player with no rating of their own."""
+    global _OPP
+    if _OPP is None:
+        from engine.crawl_history import norm_name
+        _OPP = {}
+        f = DATA_DIR / "opponent_rosters" / "rosters_2024_2026.json"
+        if f.exists():
+            for k, t in (json.loads(f.read_text()).get("teams") or {}).items():
+                _OPP[k] = {norm_name(r.get("name") or ""): roster_level({"ntrp": r.get("level")})
+                           for r in t.get("roster") or []}
+    from engine.crawl_history import norm_name
+    return (_OPP.get(team_key) or {}).get(norm_name(name or ""), "")
 
 
 def usta_on(pid: str, date: str, year: int, season: str) -> str:
