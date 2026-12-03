@@ -917,7 +917,7 @@ table.pm th.c-date { color: var(--muted); }
   table.pm { table-layout: fixed; width: 100%; }
   table.pm th { box-sizing: border-box; }
   table.pm th.c-date { width: 36px; }
-  table.pm th.c-sc { width: 46px; }
+  table.pm th.c-sc { width: 42px; } /* widest real score (chip or a 7-6 set) is 33.5px + 8px padding */
   table.pm th.c-pt, table.pm td.c-pt, table.pm td.c-op { width: auto; white-space: normal; }
   table.pm td.c-pt .pn { white-space: normal; }
   table.pm .pn .rp { white-space: nowrap; }

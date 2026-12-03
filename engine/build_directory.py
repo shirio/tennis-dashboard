@@ -2605,6 +2605,13 @@ def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
             # mixed lines don't count toward shIQ: no before/after pair (it showed a borrowed change), only the
             # going-in number for the "me line", whose change shows as a dash (Shirin, 2026-12-03)
             r = {k: v for k, v in r.items() if k != "sq"}
+            if before is None:
+                # the timeline has no mixed points: carry the shIQ she went in with from the counted lines
+                # around it, so the me line still shows (Shirin, 2026-12-03: Seda's mixed rows had none)
+                before = next((x["sq"][1] for x in reversed(out) if x.get("sq")), None)
+                if before is None:
+                    before = next((x for j, x in enumerate(pits[i + 1:], i + 1)
+                                   if x is not None and not _row_mixed(history[j])), _f(p.get("global_rating")))
             out.append(dict(r, sq_pre=before) if before is not None and not r.get("wko") else r)
             continue
         if r.get("sq") or r.get("wko") or before is None:
