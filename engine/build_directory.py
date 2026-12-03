@@ -357,8 +357,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
             heads.append(f'<th data-k="{k}" class="c-{k} delta" '
                          f'aria-label="Change from {years[i-1]} to {years[i]}">{_DH}</th>')
         elif k[0] == "y":
-            # history years read 'yy on phones; the latest year-end column keeps its full year (Shirin, 2026-12-02)
-            yl = lbl if k == "y%d" % L else f'<span class="yfull">{lbl}</span><span class="yshort">’{lbl[-2:]}</span>'
+            # history years read 'yy everywhere (desktop clipped the full years); the latest year-end column
+            # keeps its full year (Shirin, 2026-12-02)
+            yl = lbl if k == "y%d" % L else f'’{lbl[-2:]}'
             heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
@@ -415,6 +416,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
 /* Special: compact rows so the whole list fits on one screen, a check on the chosen one */
 .dmenu.dsp {{ padding: 4px; }}
 .dmenu.dsp .mgh {{ padding: 5px 8px 1px; font-size: 11px; }}
+.dmenu.dsp .mgh ~ button {{ padding-left: 20px; }}  /* values indented under their NTRP / Bump sub-header (Shirin, 2026-12-02) */
 .dmenu.dsp button {{ min-height: 23px; padding: 1px 8px; line-height: 1.3; gap: 14px; justify-content: flex-start; }}
 .dmenu.dsp button svg {{ display: block; position: static; }}  /* not the pill chevron rule */
 .dmenu.dsp button::after {{ content: ''; width: 8px; height: 4px; margin: 0 2px -1px auto; flex: none; }}
@@ -533,11 +535,9 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 .note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
 @media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
-.yshort {{ display: none; }}
 /* Phones (Shirin, 2026-12-02): 'yy history years, a tight change column and section gaps so more
    columns fit next to the name, and the Name column frozen while the table scrolls sideways. */
 @media (max-width: 760px) {{
-  .yfull {{ display: none; }} .yshort {{ display: inline; }}
   #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] {{ padding-left: 0 !important; padding-right: 0 !important; width: 10px; min-width: 10px; max-width: 10px; }}
   /* history-year carets get 2px on each side; the {years[L]} change column stays tight (Shirin, 2026-12-02) */
   #tbl td.delta:not(.c-d{L}), #tbl th[data-k^="d"]:not([data-k="d{L}"]) {{ padding-left: 2px !important; padding-right: 2px !important; }}
