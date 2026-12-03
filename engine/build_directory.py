@@ -20,6 +20,7 @@ Nevada player directory + per-player match-history pages.
 """
 from __future__ import annotations
 
+from engine.season import bump_season
 import hashlib
 import html as _html
 import json
@@ -338,8 +339,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         if i:
             cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
             sec[f"d{i}"] = "h"
-    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("p2b", ""),
-             ("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
+    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("p2b", "")]
+    if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
+        cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
     sec.update({"q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
                 "y%d" % L: "", f"d{L}": ""})
@@ -1812,7 +1814,9 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
     wtn_card = _wtn_card(p)
     bump = info.get("bump") or {}
     bcall = bump.get("call")
-    if bcall in _BUMP_MARK or bcall == "hold":
+    if not bump_season():
+        bump_line = ""
+    elif bcall in _BUMP_MARK or bcall == "hold":
         sym, cls = (_BUMP_MARK2 if bump.get("levels") == 2 and bcall in _BUMP_MARK2 else _BUMP_MARK).get(bcall, ("", ""))
         mark = f'<span class="{cls}">{sym}</span> ' if sym else ""
         bump_line = (f'<div class="bumpl" title="{_esc(_bump_tip(bump))}">{mark}{_esc(bump.get("label", ""))}'

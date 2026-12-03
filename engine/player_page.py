@@ -17,6 +17,7 @@ behavior in assets/player.js.
 """
 from __future__ import annotations
 
+from engine.season import bump_season
 import html as _html
 import json
 import re
@@ -192,7 +193,7 @@ def _sq_tip(root: str, extra: str = "") -> str:
     return ('<span class="tt" tabindex="0" role="button" aria-label="What is shIQ?"><span class="tq">sh<span class="iq">I</span>Q</span>'
             '<span class="ttb" hidden><b>sh<span class="iq">I</span>Q: who wins</b>'
             '<span>Our rating of how strong a player is right now, built to predict who wins a line. It moves after every line won or lost.</span>'
-            f'{more}<span>It isn’t trying to guess USTA bumps. That’s EoY Bump.</span>'
+            f'{more}<span>It isn’t trying to guess USTA bumps. That’s EoY Bump{"" if bump_season() else ", which comes out in July"}.</span>'  # off-season wording (Shirin, 2026-12-03)
             f'<a href="{root}faq.html#faq-2">More in the FAQ</a></span></span>')
 
 
@@ -216,10 +217,12 @@ def _history_svg(info: dict, bump: dict | None, level, letter, gender: str = "W"
     if bump and bump.get("call") in ("up", "lean_up", "down", "lean_down") and level is not None:
         n = bump.get("levels") or 1
         est = float(level) + (0.5 if "up" in bump["call"] else -0.5) * n
-    if len(known) < 2 and est is None:
-        return ""
+    # any level at all gets the chart: one year-end level is a single dot with its label and year (Shirin,
+    # 2026-12-03: off-season, players with one level had lost the whole chart)
     if not known and level is not None:
         known = [(cur or 2026, float(level), (letter or "").lower())]
+    if not known:
+        return ""
     years = list(range(known[0][0], known[-1][0] + 1))
     if est is not None:
         years.append(years[-1] + 1)
@@ -405,7 +408,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     lvl, letter = info.get("cur_level", info.get("level")), info.get("cur_type", info.get("rating_type"))
     if lvl is None:
         lvl, letter = parse_ntrp(p.get("ntrp_rating"))
-    bump = info.get("bump") or {}
+    bump = (info.get("bump") or {}) if bump_season() else {}  # forecasts only Jul-Nov (engine/season.py)
     usta = (f'{float(lvl):.1f}{(letter or "").lower()}' if lvl is not None else "—")
     rdate = _mdy(info.get("cur_date", info.get("rating_date")) or "")
     bval, bconf = _bump_html(bump, lvl)
@@ -648,6 +651,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         me_lab = _e((name or "").split()[0]) if (name or "").split() else "Me"  # her first name, not "Me" (Shirin, 2026-12-02)
         me = (f'<span class="pn me"><span class="mel">{me_lab}</span>{me_dq} <span class="rp"><span class="rt">{before}</span><span class="pd">{dlt}</span></span></span>'
               if before else (f'<span class="pn me"><span class="mel">{me_lab}</span>{me_dq}</span>' if me_dq else ""))
+        if not me and wko and not r.get("opps"):
+            # the side that played a default still shows its me line first, plain (no shIQ moves) (Shirin, 2026-12-03)
+            me = f'<span class="pn me"><span class="mel">{me_lab}</span></span>'
         partner = me + (names(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d"))
                         or ("" if me else '<span class="mut">—</span>'))
         opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d")) or ""
