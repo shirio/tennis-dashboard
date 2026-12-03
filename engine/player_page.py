@@ -245,10 +245,14 @@ def _history_svg(info: dict, bump: dict | None, level, letter, gender: str = "W"
         if abs(y1 - y0) < 0.01:
             return f"L{x1:.1f},{y1:.1f}"
         k = max(1, round(abs(yinv(y1) - yinv(y0)) / 0.5))
-        fr = [0.75] if k == 1 else [0.5 + i * 0.3 / (k - 1) for i in range(k)]
+        # the last riser lands at least 26px before the next dot, so the line is already at the new level before it
+        # reaches that year's label (Shirin, 2026-12-03); roomy charts keep the old 75% / 50%..80% look
+        b = min(0.75 if k == 1 else 0.8, max(0.5, 1 - 26 / max(1e-6, x1 - x0)))
+        a = max(b - 0.3, 0.35)
+        fr = [b] if k == 1 else [a + i * (b - a) / (k - 1) for i in range(k)]
         dy = (y1 - y0) / k
         sg = 1 if dy > 0 else -1
-        seg_w = (x1 - x0) * (0.3 / (k - 1) if k > 1 else 0.25)
+        seg_w = (x1 - x0) * ((b - a) / (k - 1) if k > 1 else 1 - b)
         r = min(4, abs(dy) / 2, seg_w / 2)
         out, yc = [], y0
         for f in fr:
