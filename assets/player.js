@@ -130,13 +130,19 @@
 
   // Short headers sit centered over the ink of the cells below them (Date, Level, League, Line,
   // Score), and shIQ over its change + value pair. Partner / Opponents stay left-aligned.
+  function textNodes(el) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, out = [];
+    while ((n = w.nextNode())) { if (n.data.trim()) out.push(n); }
+    return out;
+  }
   function inkX(cells, whole) {
     var lo = Infinity, hi = -Infinity, rg = document.createRange();
     for (var i = 0; i < cells.length; i++) {
       var c = cells[i];
       if (!c.offsetParent || !c.textContent.trim()) continue;
       // whole: measure the cell's text too, not just its child elements (League: "Sectionals" is a bare text node)
-      var kids = c.children.length && !whole ? c.children : [c];
+      // (text nodes only: the block-level 40+ line's own box is as wide as the cell)
+      var kids = !whole ? (c.children.length ? c.children : [c]) : textNodes(c);
       for (var j = 0; j < kids.length; j++) {
         rg.selectNodeContents(kids[j]);
         var rs = rg.getClientRects();
@@ -144,6 +150,37 @@
       }
     }
     return lo < hi ? [lo, hi] : null;
+  }
+  var LG_SHORT = { Sectionals: 'Sec', Districts: 'Dist', Nationals: 'Nat' };
+  function lgText(td) {
+    var w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { if (n.data.trim()) return n; }
+    return null;
+  }
+  function lgLabels(tds, short) {
+    tds.forEach(function (td) {
+      var n = lgText(td); if (!n) return;
+      if (!td.dataset.full) { var k = n.data.trim(); if (!LG_SHORT[k]) return; td.dataset.full = k; }
+      n.data = short ? LG_SHORT[td.dataset.full] : td.dataset.full;
+    });
+  }
+  function squeezed(t, vis) {
+    // how far each other cell's text ink runs past its own box, before vs after widening League
+    var out = {}, rg = document.createRange(), k = 0;
+    for (var i = 0; i < vis.length; i++) {
+      var tds = vis[i].querySelectorAll('td');
+      for (var j = 0; j < tds.length; j++, k++) {
+        var c = tds[j];
+        if (!c.offsetParent || c.classList.contains('c-lg')) continue;
+        var box = c.getBoundingClientRect();
+        rg.selectNodeContents(c);
+        var rs = rg.getClientRects();
+        for (var m = 0; m < rs.length; m++) {
+          if (rs[m].width) out[k] = Math.max(out[k] || 0, rs[m].right - box.right, box.left - rs[m].left);
+        }
+      }
+    }
+    return out;
   }
   function alignHeads() {
     var t = document.querySelector('table.pm');
@@ -158,10 +195,19 @@
         // every visible row, not just the first 150, and the cell's own padding, so a long word
         // (Sectionals) never spills past its column (Shirin, 2026-12-02)
         var all = rows.filter(function (r) { return !r.hidden; }).map(function (r) { return r.querySelector('td.c-lg'); }).filter(Boolean);
-        var li = inkX(all, true), pcs = getComputedStyle(lgh);
-        if (li) lgh.style.width = Math.ceil(li[1] - li[0] + parseFloat(pcs.paddingLeft) + parseFloat(pcs.paddingRight) + 5) + 'px';
+        var fit = function () {
+          var li = inkX(all, true), pcs = getComputedStyle(lgh);
+          lgh.style.width = li ? Math.ceil(li[1] - li[0] + parseFloat(pcs.paddingLeft) + parseFloat(pcs.paddingRight) + 5) + 'px' : '';
+        };
+        // full words unless they squeeze another column past its edge; then Sec, Dist, Nat (Shirin, 2026-12-02)
+        lgLabels(all, true); fit();
+        var base = squeezed(t, vis);
+        lgLabels(all, false); fit();
+        var now = squeezed(t, vis);
+        // any cell that spills (or spills further) with full words -> short words
+        if (Object.keys(now).some(function (k) { return now[k] > Math.max(0, base[k] || 0) + 1; })) { lgLabels(all, true); fit(); }
       }
-    }
+    } else lgLabels(Array.prototype.slice.call(t.querySelectorAll('td.c-lg')), false);
     [['c-date'], ['c-lv'], ['c-lg'], ['c-line'], ['c-sc']].forEach(function (g) {
       var th = t.querySelector('th.' + g[0] + ' .hl');
       if (g[0] === 'c-sq' && t.classList.contains('no-c-sq')) th = t.querySelector('th.c-dl .hl2');
