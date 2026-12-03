@@ -52,11 +52,27 @@ def _mdy(d: str) -> str:
     return f"{m}/{dd}/{y % 100:02d}" if y else (d or "")
 
 
+# mixed level chips: the pink-to-blue ramp (site.js XBG)
+XBG = ["linear-gradient(90deg,#E9C9D7,#C9D7EA)", "linear-gradient(90deg,#D27FA6,#7FA3D4)", "linear-gradient(90deg,#B84A82,#3F73BA)",
+       "linear-gradient(90deg,#922C67,#255796)", "linear-gradient(90deg,#6E1D50,#1A3F73)", "linear-gradient(90deg,#4A1236,#10284F)"]
+
+
+def _row_mixed(r: dict) -> bool:
+    """A mixed doubles history row (crawl rows carry "mixed"; older rows: the league or flight name)."""
+    return bool(r.get("mixed")) or "MIXED" in f'{r.get("league_full", "")} {r.get("flight", "")}'.upper()
+
+
 def lv_chip(level: str, gender: str = "W", href: str | None = None) -> str:
+    """Level chip; gender "X" = mixed (Shirin, 2026-12-03: mixed chips get the mixed colors)."""
     try:
         x = float(level)
     except (TypeError, ValueError):
         return f'<span class="lv" style="background:#ECE8DC;color:#3F4A40">{_e(level)}</span>'
+    if gender == "X":
+        i = round((min(9, max(5, x)) - 5) * 5 / 4)
+        tag = f'a href="{_e(href)}"' if href else "span"
+        return (f'<{tag} class="lv" style="background:{XBG[i]};color:{"#3E2D58" if i < 2 else "#FFF"}">{_e(level)}'
+                f'</{"a" if href else "span"}>')
     g = "M" if gender == "M" else "W"
     if x > 5:
         i = round((min(9, max(5, x)) - 5) * 5 / 4)
@@ -103,6 +119,12 @@ def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: 
         b = float(mid) if mid else (a + c) / 2
     except ValueError:
         return lv_chip(f"{lo}–{hi}", gender)
+    if gender == "X":  # mixed Tri-Level: the mixed pink-to-blue ramp at the middle level, eased toward white
+        import re as _re
+        pk, bl = _re.findall(r"#[0-9A-Fa-f]{6}", XBG[round((min(9, max(5, b)) - 5) * 5 / 4)])
+        tag = f'a href="{_e(href)}"' if href else "span"
+        return (f'<{tag} class="lv lvt" style="background:linear-gradient(90deg,{_mix(pk, None, .45)} 0%,{_mix(bl, None, .45)} 100%);'
+                f'color:#3E2D58" >{_e(lo)}–{_e(hi)}</{"a" if href else "span"}>')
     bg = (f"linear-gradient(90deg,{_mix(G[_lv_ix(a)][1], None, .65)} 0%,{_mix(G[_lv_ix(b)][1], None, .45)} 50%,"
           f"{_mix(G[_lv_ix(c)][1], None, .42)} 100%)")
     tag = f'a href="{_e(href)}"' if href else "span"
@@ -454,12 +476,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             continue
         k = r.get("my_tid") or r.get("my_team")
         t = teams.setdefault(k, {"div": r["div"], "name": r.get("my_team", ""), "lg": r.get("league", ""), "tid": r.get("my_tid"),
-                                 "first": r["date"], "full": r.get("league_full", "")})
+                                 "first": r["date"], "full": r.get("league_full", ""), "mx": _row_mixed(r)})
     trows = []
     for k, t in teams.items():
         st = _site_team(t["tid"])
         season = _team_season(st, t)
-        lab_s, lab_l, chip = _team_labels(st, t, season, g, _league_href(t["tid"], root))
+        lab_s, lab_l, chip = _team_labels(st, t, season, "X" if t["mx"] else g, _league_href(t["tid"], root))
         rec = st[5:7] if st and len(st) > 6 else (SITE.get("crawl_rec") or {}).get(t["tid"] or "")
         try:
             lvn = float(re.sub(r"[^0-9.]", "", t["div"]) or 0)
@@ -633,7 +655,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             f'<tr data-y="{_year(r["date"])}" data-lv="{_e(r["div"])}" data-lg="{_e(lg + (" " + r["league_sub"] if r.get("league_sub") else ""))}" '
             f'data-ln="{_e(ls)}" data-pt="{_e(pids)}"' + (f' data-d="{sqv[1] - sqv[0]:.4f}"' if sqv and not wko else '') + f' data-w="{"" if wko or r.get("dq") else (1 if r["won"] else 0)}"'
             + (f' class="{cls}"' if cls else "") + (f' data-href="{mhref}"' if mhref else "") + '>'
-            f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], g)}</td><td class="c-lg">{lgh}</td>'
+            f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], "X" if _row_mixed(r) else g)}</td><td class="c-lg">{lgh}</td>'
             f'<td class="c-line"><span class="ln ln-{_e(ls)}">{_e(ls)}</span></td>'
             f'<td class="c-pt">{partner}{myt_h}</td><td class="c-sc">{score}</td><td class="c-op">{opps}{opt_h}</td></tr>')
     city_state = ", ".join(x for x in [info.get("city"), info.get("state")] if x) or p.get("state", "")
