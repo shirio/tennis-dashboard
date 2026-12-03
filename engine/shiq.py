@@ -91,6 +91,9 @@ def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
     start: dict[str, float] = {}
     events = []
     seen = set(skip_refs)
+    # people seen only in earlier seasons: {key: (crawl person id, person)}, newest season last
+    past: dict[str, tuple] = {}
+    current = set(keys.values())
     for year in years:
         old = C.load_crawl(year)
         if not old:
@@ -101,6 +104,8 @@ def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
             url = old["people"][pid].get("history_url")
             remap[k] = by_url.get(url) or (f"url:{url}" if url else k)
             person = old["people"][pid]
+            if remap[k] not in current:
+                past[remap[k]] = (pid, person)
             try:
                 b = float(person.get("ntrp")) - 0.25     # that season's roster level
             except (TypeError, ValueError):
@@ -120,8 +125,10 @@ def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
     events.sort(key=R._date_sort_key)
     known_starts = known_starts or {}
     start.update(known_starts)      # a real earlier rating beats a roster guess
-    return V9.run_v9(events, start, timelines=True,
-                     provisional_keys=frozenset(k for k in start if k not in known_starts))
+    res = V9.run_v9(events, start, timelines=True,
+                    provisional_keys=frozenset(k for k in start if k not in known_starts))
+    res.past_people = past
+    return res
 
 
 # Season-end line placement (Shirin, 2026-12-02): where captains played someone,
@@ -236,6 +243,9 @@ def compute(players: list[dict], use_crawl: bool = True):
         for k, tl in state.line_timeline.items():
             res.line_timeline[k] = {**tl, **res.line_timeline.get(k, {})}
     res.crawl_people = people
+    # players who sat out this season keep their earlier seasons' shIQ (Shirin, 2026-12-03: Tamara Vargas,
+    # 2024-25 only, had a page with no shIQ)
+    res.past_state = state
     # Season-end placement adjustment on the published number
     res.placement_adj = placement_adjustments(crawl, keys) if crawl else {}
     for k, adj in res.placement_adj.items():
@@ -280,6 +290,22 @@ def _write_crawl_people(res) -> int:
                       "timeline": _all_levels_timeline(res, k),
                       "lines": _line_timeline(res, k),
                       "level_played": _level_played(top, k, person.get("level"))}
+    st = getattr(res, "past_state", None)
+    for k, (pid, person) in (getattr(st, "past_people", None) or {}).items():
+        # this season's run carries the earlier seasons' state, so their numbers are in res as well
+        src = res if k in res.matches and k in res.rating else st
+        if pid in out or k not in src.matches or k not in src.rating:
+            continue
+        sm = src.singles_matches.get(k, 0)
+        out[pid] = {"name": person["name"], "area": person.get("area"),
+                    "level": person.get("level"),
+                    "shiq": round(src.rating[k], 4), "matches": src.matches[k],
+                    "shiq_singles": round(src.singles(k), 4) if sm else None,
+                    "singles_matches": sm,
+                    "timeline": _all_levels_timeline(res, k),
+                    "lines": _line_timeline(res, k),
+                    "level_played": _level_played(top, k, person.get("level")),
+                    "past": True}
     (R.PLAYERS_JSON.parent / "shiq_crawl_people.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False))
     return len(out)
