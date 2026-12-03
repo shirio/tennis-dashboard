@@ -26,6 +26,14 @@ from engine import ratings as R
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def is_mixed(m: dict) -> bool:
+    """True for a mixed doubles match. Mixed never feeds shIQ or Bump (Shirin):
+    it isn't rated toward NTRP, and men's and women's levels aren't one scale.
+    TennisLink puts "Mixed" in the league, the flight, or (for some playoff
+    matches) only in the level path, so all three are checked."""
+    return any("MIXED" in (m.get(f) or "").upper() for f in ("league", "flight", "level"))
+
+
 def crawl_path(year: int = 2026) -> Path:
     """The old combined file (still read when no per-state files exist)."""
     return ROOT / "data" / f"tl_team_matches_{year}.json"
@@ -299,6 +307,8 @@ def crawl_events(crawl: dict, pbn: dict, existing: list[R.CourtEvent] = ()
         seen.setdefault(_sig(e.winner_keys, e.loser_keys), []).append((_day(e.date), e))
     out = []
     for mid, m in crawl.get("matches", {}).items():
+        if is_mixed(m):
+            continue
         for ln in m.get("lines", []):
             win = ln.get("winner")
             if win not in ("home", "away") or not ln.get("score"):

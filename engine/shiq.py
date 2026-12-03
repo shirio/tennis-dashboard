@@ -147,8 +147,11 @@ def placement_adjustments(crawl: dict, keys: dict[str, str]) -> dict[str, float]
     if not crawl:
         return {}
     matches = crawl.get("matches") or {}
+    from engine.crawl_events import is_mixed
     rec: dict[str, list[int]] = {}
     for m in matches.values():
+        if is_mixed(m):
+            continue
         t = m.get("teams") or []
         if len(t) != 2:
             continue
@@ -166,6 +169,8 @@ def placement_adjustments(crawl: dict, keys: dict[str, str]) -> dict[str, float]
         vals = []
         for mid, line, side in person.get("matches") or []:
             m = matches.get(mid) or {}
+            if is_mixed(m):
+                continue
             t = m.get("teams") or []
             x = _line_no(line)
             if len(t) != 2 or not x:
