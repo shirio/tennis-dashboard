@@ -396,6 +396,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Tennis Menace</title>
 {icons_html("")}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1768,6 +1769,7 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>{_esc(p["name"])}</title>
 <link rel="stylesheet" href="../../assets/player.css?v={_ASSET_V["css"]}">
 </head><body><div class="wrap">
