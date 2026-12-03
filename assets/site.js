@@ -652,7 +652,10 @@
     var mlist = played.map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h, r = m.r;
       var mine = home ? r[0] : r[1], theirs = home ? r[1] : r[0], won = r[2] === (home ? 'h' : 'a');
-      return '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tb">' + (m.tb ? 'games ' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '') + '</span></div>';
+      return '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span>' + (m.tb
+        // tied matches: games on a line under the pill, the number centered under the score and the word to its left, like the schedule (Shirin, 2026-12-03)
+        ? '<span class="pw"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '"><span>' + (won ? 'W' : 'L') + '&nbsp;</span><span>' + wl(mine, theirs) + '</span></a><span class="tbl"><span class="tbn"><span class="tbw">games</span>' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span></span></span>'
+        : '<a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a>') + '<span></span></div>';
     }).join('');
     var todo = tm.mids.filter(function (x) { return !D.matches[x].r; }).map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h;
