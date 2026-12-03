@@ -754,6 +754,12 @@
     return '<svg viewBox="0 0 14 15" width="12" height="13" style="vertical-align:-1px" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + pts.map(function (q) { return '<polyline points="' + q + '"/>'; }).join('') + '</g></svg>';
   }
   TM.bumpHtml = bumpHtml; TM.caret = caret;
+  // Bump forecasts only make sense July to November (Shirin, 2026-12-03); engine/season.py has the same months
+  // for the pages built ahead of time. ?bs=1 / ?bs=0 previews either side.
+  TM.bumpSeason = function () {
+    var f = Q.get('bs'); if (f === '1' || f === '0') return f === '1';
+    var m = new Date().getMonth() + 1; return m >= 7 && m <= 11;
+  };
 
   // =====================================================================
   // Match page
@@ -958,11 +964,11 @@
 
   // ---------- Home ratings panel: changes with the season (Shirin, 2026-12-01)
   // Dec-Jan "Bumped" (newest year-end list vs the one before), Feb-Jun "shIQ watch",
-  // Jul-Nov "EoY Bump watch". ?panel=bumped|shiq|bump previews a mode.
+  // Jul-Nov "EoY Bump watch" (TM.bumpSeason). ?panel=bumped|shiq|bump previews a mode.
   var HP_UP2 = '#145A2A', HP_DN2 = '#7E2219';
   function homeMode(IX) {
     var H = IX.home || {}, q = TM._panel || Q.get('panel'), m = new Date().getMonth() + 1;
-    var mode = q === 'bumped' || q === 'shiq' || q === 'bump' ? q : (m === 12 || m === 1) ? 'bumped' : (m >= 2 && m <= 6) ? 'shiq' : 'bump';
+    var mode = q === 'bumped' || q === 'shiq' || q === 'bump' ? q : (m === 12 || m === 1) ? 'bumped' : TM.bumpSeason() ? 'bump' : 'shiq';
     if (mode === 'bumped' && !(H.bumped || []).length) mode = 'bump';
     if (mode === 'shiq' && !(H.rising || []).length && !(H.winning || []).length) mode = 'bump';
     return mode;
@@ -1194,7 +1200,8 @@
     var home = ROOT + ((P && P.page) || f.page);
     return '<div class="card fc"' + cardLink(home) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(home) + '">' + esc(p.n) + '</a>' +
       (now || p.sq != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, ownDiv(p, hdiv)) || 'inherit') + '">' + esc(now) + '</span>' : '') +
-        (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') + '</span>' : '') + '</div>' +
+        (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') + '</span>' : '') +
+      (TM.bumpSeason() && p.bump && p.bump[0] !== 'hold' ? ' ' + bumpHtml(p) : '')  // in season: the forecast arrow beside the ratings + '</div>' +
       '<div class="ms">' + ms + '</div></div>';
   }
 
