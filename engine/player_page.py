@@ -611,7 +611,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         dlt = _delta(sqv[1] - sqv[0]) if sqv and not wko else ""
         before = f'{sqv[0]:.2f}' if sqv and not wko else ""  # going in, like partners and opponents (Shirin, 2026-12-02)
         if mixed and not wko and r.get("sq_pre") is not None:
-            before, dlt = f'{r["sq_pre"]:.2f}', NO_COUNT
+            before, dlt = f'{r["sq_pre"]:.2f}', ""  # inline after a number a dash reads as a minus: nothing (Shirin, 2026-12-03)
         post = r.get("league") in POSTSEASON
         lg = r.get("league", "")
         if post:
@@ -639,8 +639,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                 out.append(f'<span class="pn">' + (f'<a href="{_e(h)}">{lab}</a>' if h else lab)
                            + (' <span class="dqt">(DQ)</span>' if n in dqs else "")
                            + ((' <span class="rp"><span class="rt">' + _e(rt) + '</span>'
-                               + (f'<span class="pd">{NO_COUNT}</span>' if mixed and not wko else
-                                  f'<span class="pd">{_delta(d)}</span>' if d is not None and not wko else "") + '</span>') if rt else "")
+                               + ("" if mixed or wko or d is None else f'<span class="pd">{_delta(d)}</span>') + '</span>') if rt else "")
                            + '</span>')
             return "".join(out)
         # "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner;
