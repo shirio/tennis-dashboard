@@ -822,9 +822,11 @@
             (pre != null ? '<span class="rt">' + pre.toFixed(2) + '</span><span class="pd">' + DELTA(q[p][1] - q[p][0]) + '</span>' : '') + '</span>' : '') + '</div>';
         }).join('') + '</div>';
       }
-      var dq = l.dq ? ' dq' : '';  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
+      var dq = l.dq ? ' dq' : '';
+      // a default line's score isn't a real double bagel: grey italic sets (Shirin's pick C, 2026-12-03)
+      var dflt = !(l.h && l.h.length) || !(l.a && l.a.length);  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
       return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
-        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set">' + esc(s) + '</span>'; }).join('') + '</div>' +
+        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + esc(s) + '</span>'; }).join('') + '</div>' +
         '<div class="mt-side r' + (l.w === Rs ? ' won' : '') + dq + '">' + ps(Rs) + '<span></span></div>';
     }).join('');
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
@@ -1140,7 +1142,7 @@
         var q = x.split('-'); if (q.length !== 2) return x;
         var wf = ln.w === 'a' ? [q[1], q[0]] : q, mineFirst = r.side === 'h' ? wf : [wf[1], wf[0]];
         var wonSet = +mineFirst[0] > +mineFirst[1];
-        return '<span class="' + (won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
+        return '<span class="' + (!opp.length ? 'set dset' : won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
       }).join('<br>');
       // playoff matches carry the championship (x), not team ids: its league gives the level (Shirin, 2026-12-03: Seda's
       // Sectionals rows had no level chip); a championship from another season's file falls back to its id (winter-40-m-3.0-nationals)

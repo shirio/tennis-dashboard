@@ -651,14 +651,20 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
               if before else (f'<span class="pn me"><span class="mel">{me_lab}</span>{me_dq}</span>' if me_dq else ""))
         partner = me + (names(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d"))
                         or ("" if me else '<span class="mut">—</span>'))
-        opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d")) or ""  # "default" shows once, in Score (Shirin, 2026-12-02)
+        opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d")) or ""
         myt = abbrev_team(r.get("my_team", ""))
         opt = abbrev_team(r.get("opp_team", ""))
         mth = _team_href(r.get("my_tid"), root)
         oth = _team_href(r.get("opp_tid"), root)
         myt_h = f'<a class="tm" href="{mth}">{_e(myt)}</a>' if mth else f'<span class="tm">{_e(myt)}</span>'
         opt_h = f'<a class="tm" href="{oth}">{_e(opt)}</a>' if oth else f'<span class="tm">{_e(opt)}</span>'
-        score = '<em class="mut">default</em>' if wko else _score(r.get("score") or "", r["won"])
+        # a default line reads like the match page (Shirin, 2026-12-03): the real score, and a small grey
+        # italic "default" in the empty name slot
+        score = _score(r.get("score") or "", r["won"]) if r.get("score") else '<em class="dfm">default</em>'
+        if wko and not r.get("opps"):
+            opps = '<span class="pn"><em class="dfm">default</em></span>'
+        elif wko and not r.get("partners") and ls.startswith("D"):
+            partner = me + '<span class="pn"><em class="dfm">default</em></span>'
         mid = r.get("mid") or ""
         mt = _site_team(r.get("my_tid")) or (SITE.get("matches") or {}).get(mid)  # playoff rows: by the match itself
         mhref = f'{root}match.html?st={mt[0]}&y={mt[1]}&s={mt[2]}&m={_e(mid)}' if mt and mid and mid in (SITE.get("matches") or {mid: 1}) else None
