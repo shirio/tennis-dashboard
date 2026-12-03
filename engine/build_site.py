@@ -531,8 +531,10 @@ class SeasonBuilder:
         # USTA rating on the match date, only where it differs from the season's roster level (P[3])
         u = {}
         for pid in (x for side in sides for x in side if not x.startswith("~")):
-            season = _season_level((self.c.get("people") or {}).get(pid) or {})
-            on = usta_on(pid, m.get("date", ""), self.year, season)
+            person = (self.c.get("people") or {}).get(pid) or {}
+            season = _season_level(person)
+            # TennisLink rating or year-end list first; a crawled roster's level (no letter) only when neither has one
+            on = usta_on(pid, m.get("date", ""), self.year, season) or roster_level(person)
             if on != season:
                 u[pid] = on
         if u:
@@ -808,6 +810,15 @@ def year_end_levels() -> dict:
                 if q and t:
                     _YEAR_END[int(mm.group(2))][unquote(q[0])] = t
     return _YEAR_END
+
+
+def roster_level(person: dict) -> str:
+    """A team roster's level for a player with no rating of their own ("3.5", no letter; Shirin 2026-12-03)."""
+    try:
+        x = float(person.get("ntrp") or 0)
+    except ValueError:
+        return ""
+    return f"{x:.1f}" if 1.0 <= x <= 7.0 else ""
 
 
 def usta_on(pid: str, date: str, year: int, season: str) -> str:
