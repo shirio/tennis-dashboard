@@ -124,6 +124,65 @@ def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
                      provisional_keys=frozenset(k for k in start if k not in known_starts))
 
 
+# Season-end line placement (Shirin, 2026-12-02): where captains played someone,
+# read against how strong that team was over the whole season, says something
+# the scores don't. Per line: placement +1 (top line of that format in the
+# match) .. -1 (bottom), plus the team's full-season match share (2*W/(W+L)-1,
+# needs 3 decided matches), so D3 on an undefeated team ~ D1 on a .500 team.
+# The published shIQ adds PLACEMENT_WEIGHT x the player's season average
+# (3+ lines). Fit on 2024 -> 2025, checked 2025 -> 2026: Brier 0.1678 -> 0.1670
+# (placement alone 0.1677). Per-match timelines stay unadjusted.
+PLACEMENT_WEIGHT = 0.06
+PLACEMENT_MIN_LINES = 3
+
+
+def _line_no(label) -> Optional[int]:
+    import re
+    m = re.search(r"#\s*(\d+)", label or "")
+    return int(m.group(1)) if m else None
+
+
+def placement_adjustments(crawl: dict, keys: dict[str, str]) -> dict[str, float]:
+    """{rating key: shIQ adjustment} from one season's crawl."""
+    if not crawl:
+        return {}
+    matches = crawl.get("matches") or {}
+    rec: dict[str, list[int]] = {}
+    for m in matches.values():
+        t = m.get("teams") or []
+        if len(t) != 2:
+            continue
+        won = [sum(1 for ln in m.get("lines") or [] if ln.get("winner") == sd) for sd in ("home", "away")]
+        if won[0] == won[1]:
+            continue
+        w = 0 if won[0] > won[1] else 1
+        rec.setdefault(t[w], [0, 0])[0] += 1
+        rec.setdefault(t[1 - w], [0, 0])[1] += 1
+    out = {}
+    for pid, person in (crawl.get("people") or {}).items():
+        k = keys.get(pid)
+        if not k:
+            continue
+        vals = []
+        for mid, line, side in person.get("matches") or []:
+            m = matches.get(mid) or {}
+            t = m.get("teams") or []
+            x = _line_no(line)
+            if len(t) != 2 or not x:
+                continue
+            singles = "Singles" in line
+            n = max([_line_no(l.get("line")) or 0 for l in m.get("lines") or []
+                     if ("Singles" in (l.get("line") or "")) == singles] or [0])
+            if n < 2:
+                continue
+            w, l = rec.get(t[0] if side == "home" else t[1], (0, 0))
+            team = (2 * w / (w + l) - 1) if w + l >= 3 else 0.0
+            vals.append(1 - 2 * (x - 1) / (n - 1) + team)
+        if len(vals) >= PLACEMENT_MIN_LINES:
+            out[k] = PLACEMENT_WEIGHT * sum(vals) / len(vals)
+    return out
+
+
 def compute(players: list[dict], use_crawl: bool = True):
     """Run v9 over the standings data plus the TennisLink team crawl."""
     from engine import crawl_events as C
@@ -172,6 +231,11 @@ def compute(players: list[dict], use_crawl: bool = True):
         for k, tl in state.line_timeline.items():
             res.line_timeline[k] = {**tl, **res.line_timeline.get(k, {})}
     res.crawl_people = people
+    # Season-end placement adjustment on the published number
+    res.placement_adj = placement_adjustments(crawl, keys) if crawl else {}
+    for k, adj in res.placement_adj.items():
+        if k in res.rating:
+            res.rating[k] += adj
     return pbn, res
 
 
