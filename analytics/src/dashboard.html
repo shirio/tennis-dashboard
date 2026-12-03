@@ -68,8 +68,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: -8px; }
 .chips[hidden] { display: none; }
 .card { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
-.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tile .tl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 26px; }
 .tile .lab { color: var(--muted); }
+.tile .seg .pill { padding: 3px 10px; font-size: 13px; }
 .tile .num { font-size: 28px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em; }
 .tile .chg { font-size: 13px; margin-top: 2px; min-height: 18px; }
 .up { color: var(--up); } .down { color: var(--down); } .mut { color: var(--muted); }
@@ -107,10 +109,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 .login .err { color: var(--down); min-height: 18px; }
 .sample { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--gold, linear-gradient(135deg, #F3E2AE 0%, #DDB866 100%)); color: #3B2F12; }
 .loading main { opacity: .55; transition: opacity .2s; }
-@media (max-width: 1000px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .hdr { padding: 14px 16px 26px; } main { padding: 0 16px 40px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tiles .tile:first-child { grid-column: 1 / -1; }
   .tile .num { font-size: 24px; }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .chart { height: 220px; }
@@ -151,7 +154,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
   function md(d) { return MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)); }
 
   // ---------- state (range + filters live in the URL hash so a reload keeps the view)
-  var S = { range: +(ls(KEYS.range) || 30), metric: ls(KEYS.metric) || 'd', split: ls(KEYS.split) || 'device', filters: {}, data: null, open: {} };
+  var S = { range: +(ls(KEYS.range) || 30), metric: ls(KEYS.metric) || 'd', split: ls(KEYS.split) || 'device', traffic: ls('tmaTraffic') || 'visits', filters: {}, data: null, open: {} };
   (function readHash() {
     var h = new URLSearchParams(location.hash.slice(1));
     if (h.get('r')) S.range = +h.get('r');
@@ -204,18 +207,19 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     var fk = Object.keys(S.filters);
     var chips = fk.length ? '<div class="chips">' + fk.map(function (k) { return '<button class="pill chip" data-unf="' + k + '">' + esc(label(k, S.filters[k])) + '<span class="x" aria-label="Remove">×</span></button>'; }).join('') + '</div>' : '';
     var newPct = t.users ? Math.round(t.newUsers / t.users * 100) : 0, newPrev = p.users ? Math.round(p.newUsers / p.users * 100) : 0;
-    var tiles = [
-      ['Daily users', t.daily, p.daily, fmt(t.daily)],
-      ['Weekly users', t.weekly, p.weekly, fmt(t.weekly)],
-      ['Monthly users', t.monthly, p.monthly, fmt(t.monthly)],
-      ['Visits', t.visits, p.visits, fmt(t.visits)],
-      ['Page views', t.views, p.views, fmt(t.views)],
-      ['New visitors', newPct, newPrev, newPct + '%'],
-    ];
     var hasPrev = d.firstDay && d.firstDay <= d.prevFrom;
+    // one card per measure; its pills switch what it shows (Shirin, 2026-12-03)
+    function seg(attr, cur, opts) { return '<span class="seg">' + opts.map(function (o) { return '<button class="pill' + (cur === o[0] ? ' on' : '') + '" ' + attr + '="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</span>'; }
+    var um = { d: [t.daily, p.daily], w: [t.weekly, p.weekly], m: [t.monthly, p.monthly] }[S.metric];
+    var tv = S.traffic === 'views' ? [t.views, p.views] : [t.visits, p.visits];
+    var tiles = [
+      [seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) + ' <span class="lab">users</span>', um[0], um[1], fmt(um[0])],
+      [seg('data-tr', S.traffic, [['visits', 'Visits'], ['views', 'Page views']]), tv[0], tv[1], fmt(tv[0])],
+      ['<span class="lab">New visitors</span>', newPct, newPrev, newPct + '%'],
+    ];
     main.innerHTML = chips +
       '<section class="tiles">' + tiles.map(function (x) {
-        return '<div class="card tile"><div class="lab">' + x[0] + '</div><div class="num">' + x[3] + '</div><div class="chg">' + (hasPrev ? chg(x[1], x[2]) : '') + '</div></div>';
+        return '<div class="card tile"><div class="tl">' + x[0] + '</div><div class="num">' + x[3] + '</div><div class="chg">' + (hasPrev ? chg(x[1], x[2]) : '') + '</div></div>';
       }).join('') + '</section>' +
       '<section class="card"><div class="head"><h2>Unique users</h2>' +
         '<span class="seg" id="metric">' + [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']].map(function (m) { return '<button class="pill' + (S.metric === m[0] ? ' on' : '') + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</span>' +
@@ -275,6 +279,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     }
     if ((t = e.target.closest('[data-more]'))) { S.open[t.dataset.more] = !S.open[t.dataset.more]; return draw(); }
     if ((t = e.target.closest('[data-m]'))) { S.metric = t.dataset.m; ls(KEYS.metric, S.metric); return draw(); }
+    if ((t = e.target.closest('[data-tr]'))) { S.traffic = t.dataset.tr; ls('tmaTraffic', S.traffic); return draw(); }
     if ((t = e.target.closest('[data-s]'))) { S.split = t.dataset.s; ls(KEYS.split, S.split); return draw(); }
   });
 
@@ -288,7 +293,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     });
     var W = box.clientWidth, H = box.clientHeight, L = 40, R = 66, T = 10, B = 26;
     var max = 0; series.forEach(function (s) { c.series[s[0]][m].forEach(function (v) { if (v > max) max = v; }); });
-    var step = Math.max(1, nice(max / 4 || 1)), ymax = Math.max(step * 4, step * Math.ceil(max / step));
+    var step = Math.max(1, nice(max / 4 || 1)), ymax = Math.max(step, step * Math.ceil(max / step));
     var x = function (i) { return L + (days.length < 2 ? 0 : i * (W - L - R) / (days.length - 1)); };
     var y = function (v) { return T + (H - T - B) * (1 - v / ymax); };
     var cs = getComputedStyle(document.documentElement);
