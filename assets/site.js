@@ -19,7 +19,10 @@
     if (waiting[path]) return waiting[path];
     return (waiting[path] = new Promise(function (res) {
       var s = document.createElement('script');
-      s.src = ROOT + 'sitedata/' + path + '.js';
+      // Data files change on every deploy but keep their names, and phones kept serving a saved
+      // copy for hours (Shirin, 2026-12-03: Tamara Vargas missing from search in a new tab).
+      // A query that changes every 5 minutes makes browsers and the CDN fetch a fresh copy.
+      s.src = ROOT + 'sitedata/' + path + '.js?t=' + Math.floor(Date.now() / 300000);
       s.onload = function () { res(cache[path] || cache._people || null); };
       s.onerror = function () { res(null); };
       document.head.appendChild(s);
