@@ -246,8 +246,23 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .fc .nm { font-size: 15px; font-weight: 600; padding-right: 24px; }
 .fc .star { position: absolute; top: 12px; right: 12px; }
 .fc .kv { display: grid; grid-template-columns: max-content max-content; column-gap: 18px; }
-.fc .ms { display: grid; grid-template-columns: max-content max-content minmax(0,1fr) max-content; column-gap: 8px; row-gap: 8px; align-items: center; }
-.fc .ms .who { display: grid; grid-template-columns: max-content minmax(0,1fr); column-gap: 6px; row-gap: 2px; align-items: center; }
+.fc .ms { display: grid; grid-template-columns: max-content max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 14px; align-items: center; }
+/* follow card rows (Shirin, 2026-12-03): date over the shIQ change, stacked sets, partner / vs / opponents, chips */
+.fc .fh { padding-right: 24px; font-size: 15px; }
+.fc:has(> .fh) { flex-basis: 360px; max-width: 420px; }  /* room for each name's rating on one line */
+.fc .fh .nm { padding-right: 0; }
+.fc .fhr { white-space: nowrap; }
+.fc .fdt { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.fc .fd { font-size: 12px; white-space: nowrap; } .fc .fd.up { color: #1E7B3A; } .fc .fd.dn { color: #B3261E; }
+.fc .fsets { font-weight: 600; line-height: 1.45; }
+.fc .ms .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fc .fn { line-height: 1.3; }  /* a rating that doesn't fit drops under its name, never cut off */
+.fc .fn > .nw, .fc .fr { white-space: nowrap; }
+.fc .fr { font-size: 12px; }
+.fc .fd i { font-style: normal; font-size: 9px; vertical-align: 1px; margin-right: 1px; }
+@media (max-width: 340px) { .fc .ms { column-gap: 8px; } .fc { padding: 14px 14px; } }
+.fc .fvs { font-size: 12px; line-height: 1.2; }
+.fc .fch { display: inline-flex; gap: 4px; align-items: center; justify-self: end; }
 .fc .ms a { color: inherit; }
 .fc .ms a:hover { color: var(--accent); text-decoration: underline; }
 .fc .ln-t { font-weight: 600; color: #8A7C6A; justify-self: end; }
@@ -338,7 +353,7 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
   h1.t { font-size: 24px; }
   .arrow { display: none; }
   .card { padding: 16px; }
-  .fc { max-width: none; flex-basis: 100%; }
+  .fc, .fc:has(> .fh) { max-width: none; flex-basis: 100%; }
   .mt-lines { padding: 10px; column-gap: 6px; }
   .mt-side { gap: 8px; padding: 8px 10px; }
   .mt-title { font-size: 20px; gap: 10px; }
