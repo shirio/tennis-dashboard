@@ -1114,12 +1114,8 @@
       return '<span class="fn">' + plink(D, ref, true) + (u || sq != null ? ' <span class="fr">' + (u ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u) + '</span>' : '') +
         (sq != null ? '<span class="lab">' + (u ? ' · ' : '') + f2(sq) + '</span>' : '') + '</span>' : '') + '</span>';
     }
-    // Tri-Level reads "Tri 3.5–4.5" here (the range, never one level); a combo flight (7.0/8.0) keeps its combined label
-    function fcLevel(lvl, div) {
-      var ls = String(lvl).split('/');
-      if (ls.length > 2 || /tri/i.test(lvl)) return triChips(lvl, div).replace(/(<(?:a|span)[^>]*>)/, '$1Tri ');
-      return ls.length === 2 ? lvChip(lvl, div) : triChips(lvl, div);
-    }
+    // Tri-Level shows its range ("3.5–4.5": the range says Tri, no word needed, Shirin 2026-12-03); a combo flight (7.0/8.0) keeps its combined label
+    function fcLevel(lvl, div) { return String(lvl).split('/').length === 2 ? lvChip(lvl, div) : triChips(lvl, div); }
     var ms = rows.slice(0, 2).map(function (r) {
       var ln = r.ln, mine = ln[r.side], opp = ln[r.side === 'h' ? 'a' : 'h'], won = ln.w === r.side;
       var sets = String(ln.s || '').split(/\s+/).filter(Boolean).map(function (x) {
