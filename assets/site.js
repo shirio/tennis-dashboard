@@ -1133,6 +1133,7 @@
           out.push('<a href="' + esc(teamUrl(t[1], t[2], t[3])) + '"><span>' + esc(t[0]) + (t[7] ? ' <span class="cap">' + esc(t[7]) + '</span>' : '') + '</span><span class="k">' + esc(t[1] + ' ' + cap(t[2]) + ' · ' + DIVN[t[4]] + ' ' + t[5] + (t[6] !== '18+' ? ' ' + t[6] : '')) + '</span></a>');
         });
         sug.innerHTML = out.join('') || '<span class="mut" style="padding:6px 10px;display:block">No matches</span>';
+        if (TM.trackSearch) TM.trackSearch(q, out.length);
         sug.hidden = false; sel = -1;
       });
     });
@@ -1524,4 +1525,59 @@
     }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+
+// Site analytics (Shirin, 2026-12-03): one small beacon per page view to our own Cloudflare
+// Worker (analytics/). A random visitor id lives in this browser only (no name, email or IP is
+// kept) so daily, weekly and monthly unique users can be counted. Runs only on the public domain,
+// never on staging or GitHub Pages. tennismenace.app/?notrack=1 turns it off for this browser
+// (?notrack=0 turns it back on).
+(function () {
+  var TM = window.TM = window.TM || {};
+  var H = location.hostname;
+  if (H !== 'tennismenace.app' && H !== 'www.tennismenace.app') return;
+  if (navigator.webdriver) return;
+  var END = '/_/e';
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  var nt = new URLSearchParams(location.search).get('notrack');
+  if (nt === '1') ls('tmNoTrack', '1'); else if (nt === '0') ls('tmNoTrack', null);
+  if (ls('tmNoTrack')) return;
+  function rid() { var a = new Uint8Array(12); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.random() * 256; }); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  var vid = ls('tmVid'), fresh = 0;
+  if (!vid) { vid = rid(); fresh = 1; if (ls('tmVid', vid) === null && !ls('tmVid')) vid = 'x' + vid; }  // no storage: counted, but as a one-off
+  var sid = ss('tmSid'), src = ss('tmSrc');
+  if (!sid) {  // first page of this visit: remember where it came from
+    sid = rid(); ss('tmSid', sid);
+    var q = new URLSearchParams(location.search), r = '';
+    try { r = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { r = ''; }
+    if (r === H) r = '';
+    src = (q.get('utm_source') || r || '').toLowerCase().slice(0, 80);
+    ss('tmSrc', src);
+  }
+  function send(o) {
+    o.v = vid; o.s = sid; o.w = screen.width || 0;
+    var body = JSON.stringify(o);
+    try { if (navigator.sendBeacon && navigator.sendBeacon(END, body)) return; } catch (e) {}
+    try { fetch(END, { method: 'POST', body: body, keepalive: true, credentials: 'omit' }); } catch (e) {}
+  }
+  var sent = false;
+  function view() {
+    if (sent) return; sent = true;
+    var h = document.querySelector('h1.t'), label = h ? h.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : '';
+    send({ t: 'pv', p: location.pathname + location.search, l: label, r: src || '', n: fresh });
+  }
+  // wait briefly for pages that draw their title in JS, but never lose a quick visit
+  function ready() { if (document.querySelector('h1.t')) view(); }
+  var mo = new MutationObserver(ready);
+  function boot() { ready(); if (!sent) { mo.observe(document.body, { childList: true, subtree: true }); setTimeout(view, 2500); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') view(); });
+  // searches: one event per search once typing settles, with how many results it showed
+  var st = null, lastQ = '';
+  TM.trackSearch = function (q, n) {
+    clearTimeout(st);
+    st = setTimeout(function () { if (q !== lastQ) { lastQ = q; send({ t: 'q', q: q.slice(0, 60), k: n, p: location.pathname + location.search }); } }, 1200);
+  };
 })();

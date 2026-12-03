@@ -1,0 +1,24 @@
+# Tennis Menace site analytics: page-view beacon + private dashboard.
+# Deployed by .github/workflows/deploy-analytics.yml, which fills in the D1 id.
+name = "tennis-analytics"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = false
+
+# the beacon is same-origin on the public site (fewer blockers, no CORS);
+# the dashboard has its own subdomain
+routes = [
+  { pattern = "tennismenace.app/_/*", zone_name = "tennismenace.app" },
+  { pattern = "stats.tennismenace.app", custom_domain = true },
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tennis-analytics"
+database_id = "__D1_ID__"
+migrations_dir = "migrations"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
