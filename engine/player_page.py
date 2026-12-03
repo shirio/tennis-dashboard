@@ -52,6 +52,11 @@ def _mdy(d: str) -> str:
     return f"{m}/{dd}/{y % 100:02d}" if y else (d or "")
 
 
+def _row_mixed(r: dict) -> bool:
+    """A mixed doubles history row (crawl rows carry "mixed"; older rows: the league or flight name)."""
+    return bool(r.get("mixed")) or "MIXED" in f'{r.get("league_full", "")} {r.get("flight", "")}'.upper()
+
+
 def lv_chip(level: str, gender: str = "W", href: str | None = None) -> str:
     try:
         x = float(level)
@@ -113,6 +118,10 @@ def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: 
 def _line_short(line: str) -> str:
     m = re.match(r"(\d+)#\s*(Singles|Doubles)", line or "") or re.match(r"#(\d+)\s*(Singles|Doubles)", line or "")
     return f"{m.group(2)[0]}{m.group(1)}" if m else (line or "")
+
+
+# a shIQ change that doesn't exist because mixed doesn't count toward shIQ: a quiet dash, never "±0" (Shirin, 2026-12-03)
+NO_COUNT = '<span class="rt nd">\u2013</span>'
 
 
 def _delta(d, nd: int = 3) -> str:
@@ -484,7 +493,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     all_cur = n_cur > 0
     # Partners: partners of all time, most matches together first, then most wins, then name; at least 3,
     # or as many as this season's teams (Shirin, 2026-12-02)
-    pa = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None})
+    pa = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None, "c": 0})
     for r in played:
         if r.get("league") is None or not r.get("partners"):
             continue
@@ -493,9 +502,13 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         e["w" if r["won"] else "l"] += 1
         if r.get("sq"):
             e["d"] += r["sq"][1] - r["sq"][0]
+        if not _row_mixed(r):
+            e["c"] += 1  # lines that count toward shIQ; none = all mixed, so the change is a dash
         e["n"] = r["partners"][0]
         e["id"] = (r.get("partner_ids") or [None])[0]
     p_top = max(TOPN, n_cur)
+    def _pdelta(e):
+        return "" if not (e["w"] + e["l"]) else NO_COUNT if not e["c"] else _delta(e["d"], 2)
     _pa_sorted = sorted(pa.items(), key=lambda kv: (-(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], kv[1]["n"]))
     # desktop cards follow the same rules: this season's teams only, best partners of all time (Shirin, 2026-12-02)
     team_rows = "".join(_trow(x, x["l"]) for x in trows[:n_cur])
@@ -510,7 +523,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             f'{" · " if pu else ""}{psq}' if psq else "")
         label = (f'<span class="pn">' + (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"]))
                  + (f' <span class="rt">{meta}</span>' if meta else "") + '</span>')
-        prow += _hr(f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span class="pd">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>', href)
+        prow += _hr(f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span class="pd">{_pdelta(e)}</span>', href)
     partners_card = f'<div class="card pc-list"><div class="ct">Partners</div><div class="pg">{prow}</div></div>' if prow else ""
     # ---- phone header (one summary card + one Teams/Partners card; desktop cards hidden on phone)
     wtn_sd = ""
@@ -561,7 +574,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             f' <span class="rt"{f" style=\"color:{ink}\"" if ink else ""}>{_e(pu)}</span>' if pu else "")
         hid = "xp" if n_p > p_top else ""
         m_prow += _hr(f'<span class="pn">{nm}</span><span class="pr">{e["w"]}–{e["l"]}</span>'
-                      f'<span class="pd">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>', href, hid)
+                      f'<span class="pd">{_pdelta(e)}</span>', href, hid)
     p_title = f'<span class="hd">Partners{_tog("p", n_p, p_top)}</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>{_TRI}</span>'
     m_parts = f'<div class="mpl">{p_title}{m_prow}</div>' if m_prow else ""
     m_tp = (f'<div class="card mtp{"" if (m_teams and m_parts) else " one"}">{m_teams}'
@@ -573,8 +586,11 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         wko = r.get("wko")
         ls = _line_short(r["line"])
         sqv = r.get("sq")
+        mixed = _row_mixed(r)
         dlt = _delta(sqv[1] - sqv[0]) if sqv and not wko else ""
         before = f'{sqv[0]:.2f}' if sqv and not wko else ""  # going in, like partners and opponents (Shirin, 2026-12-02)
+        if mixed and not wko and r.get("sq_pre") is not None:
+            before, dlt = f'{r["sq_pre"]:.2f}', NO_COUNT
         post = r.get("league") in POSTSEASON
         lg = r.get("league", "")
         if post:
@@ -602,7 +618,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                 out.append(f'<span class="pn">' + (f'<a href="{_e(h)}">{lab}</a>' if h else lab)
                            + (' <span class="dqt">(DQ)</span>' if n in dqs else "")
                            + ((' <span class="rp"><span class="rt">' + _e(rt) + '</span>'
-                               + (f'<span class="pd">{_delta(d)}</span>' if d is not None and not wko else "") + '</span>') if rt else "")
+                               + (f'<span class="pd">{NO_COUNT}</span>' if mixed and not wko else
+                                  f'<span class="pd">{_delta(d)}</span>' if d is not None and not wko else "") + '</span>') if rt else "")
                            + '</span>')
             return "".join(out)
         # "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner;

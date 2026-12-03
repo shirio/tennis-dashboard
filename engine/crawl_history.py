@@ -20,6 +20,11 @@ import re
 import unicodedata
 from pathlib import Path
 
+
+def _is_mixed(m: dict) -> bool:
+    from engine.crawl_events import is_mixed
+    return is_mixed(m)
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -408,7 +413,7 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
             rows.append({
                 "date": date, "mid": mid, "div": level_of(m, line) or "?", "league": league_tag(m),
                 "league_sub": league_sub(m, crawl) if league_tag(m) in POSTSEASON else "",
-                "league_full": m.get("league", ""), "flight": m.get("flight", ""),
+                "league_full": m.get("league", ""), "flight": m.get("flight", ""), "mixed": _is_mixed(m),
                 "my_team": team_name(my_tid, m.get("home" if side == "home" else "away", ""), m, hi),
                 "opp_team": team_name(op_tid, m.get("away" if side == "home" else "home", ""), m, 1 - hi),
                 "my_team_full": m.get("home" if side == "home" else "away", ""),
