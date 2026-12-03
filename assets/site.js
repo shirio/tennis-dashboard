@@ -90,6 +90,9 @@
     return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:' + (div === 'M' ? '#14284A' : '#4A1232') + '">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
   TM.lvChip = lvChip;
+  // a defaulted line: TennisLink lists no one on one side and a placeholder 6-0 6-0, so it reads "default",
+  // the way player pages show it (Shirin, 2026-12-03)
+  function isDefault(l) { return !(l.h && l.h.length) || !(l.a && l.a.length); }
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
   TM.lnChip = lnChip;
 
@@ -815,7 +818,7 @@
       }
       var dq = l.dq ? ' dq' : '';  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
       return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
-        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set">' + esc(s) + '</span>'; }).join('') + '</div>' +
+        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + (isDefault(l) ? '<em class="mut set">default</em>' : sets.map(function (s) { return '<span class="set">' + esc(s) + '</span>'; }).join('')) + '</div>' +
         '<div class="mt-side r' + (l.w === Rs ? ' won' : '') + dq + '">' + ps(Rs) + '<span></span></div>';
     }).join('');
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
@@ -1133,6 +1136,7 @@
         var wonSet = +mineFirst[0] > +mineFirst[1];
         return '<span class="' + (won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
       }).join('<br>');
+      if (isDefault(ln)) sets = '<em class="mut">default</em>';
       // playoff matches carry the championship (x), not team ids: its league gives the level (Shirin, 2026-12-03: Seda's
       // Sectionals rows had no level chip); a championship from another season's file falls back to its id (winter-40-m-3.0-nationals)
       var T = r.D.teams[r.m.h] || r.D.teams[r.m.a] || {}, C = (r.D.champs || {})[r.m.x] || {};
