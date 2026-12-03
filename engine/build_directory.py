@@ -645,12 +645,11 @@ function delta(r, i) {{ var a = r[4][i - 1], b = comp(r, i); return (a != null &
 function sdelta(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return (a != null && b != null) ? Math.round((b - a) * 10) / 10 : 0; }}
 // the shown level changed (with no computer change, only an appeal moved it)
 function moved(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return a != null && b != null && Math.round((b - a) * 10) !== 0; }}
-// a computer hold that still changed the rating (the appeal moved it): neutral ring with a dot
+// a computer hold that still changed the rating (the appeal moved it): a flat bar (Shirin's option A, 2026-12-03)
 function holdMark() {{
   var label = 'Computer hold; the appeal moved the rating';
   return '<svg class="caret hold" viewBox="0 0 14 15" width="14" height="15" role="img" aria-label="' + label + '"><title>'
-    + label + '</title><circle cx="7" cy="7.5" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/>'
-    + '<circle cx="7" cy="7.5" r="1.5" fill="currentColor"/></svg>';
+    + label + '</title><line x1="2.5" y1="7.5" x2="11.5" y2="7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 }}
 function fmt(l) {{ return l == null ? '' : l.toFixed(1); }}
 function ntrp(l, t, cls, ap) {{
@@ -856,8 +855,8 @@ function val(r, k) {{
   }}
   return null;
 }}
-// Δ sort groups by the SYMBOL in the cell (Shirin, 2026-12-02): double up, up, ⊙ with an appeal
-// up, ⊙ with an appeal down, down, double down, then everyone else (no symbol: no change or no
+// Δ sort groups by the SYMBOL in the cell (Shirin, 2026-12-02): double up, up, hold bar with an appeal
+// up, hold bar with an appeal down, down, double down, then everyone else (no symbol: no change or no
 // new level), which always sorts last
 var BLAST = 6;
 function bgrp(r, i) {{
