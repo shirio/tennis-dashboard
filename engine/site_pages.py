@@ -61,6 +61,8 @@ def icons_html(root: str = "") -> str:
 def head_html(title: str, root: str = "", extra: str = "") -> str:
     return (f'<!DOCTYPE html>\n<html lang="en" data-root="{root}"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            # iOS Safari turns venue names / dates into Maps and Calendar links (Shirin, 2026-12-03)
+            f'<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">\n'
             f'<title>Tennis Menace</title>\n{icons_html(root)}\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css?v={asset_v("site.css")}">{extra}\n</head>')
 
 

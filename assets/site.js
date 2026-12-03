@@ -655,7 +655,10 @@
     var mlist = played.map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h, r = m.r;
       var mine = home ? r[0] : r[1], theirs = home ? r[1] : r[0], won = r[2] === (home ? 'h' : 'a');
-      return '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tb">' + (m.tb ? 'games ' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '') + '</span></div>';
+      return '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span>' + (m.tb
+        // tied matches: games on a line under the pill, the number centered under the score and the word to its left, like the schedule (Shirin, 2026-12-03)
+        ? '<span class="pw"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '"><span>' + (won ? 'W' : 'L') + '&nbsp;</span><span>' + wl(mine, theirs) + '</span></a><span class="tbl"><span class="tbn"><span class="tbw">games</span>' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span></span></span>'
+        : '<a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a>') + '<span></span></div>';
     }).join('');
     var todo = tm.mids.filter(function (x) { return !D.matches[x].r; }).map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h;
@@ -844,14 +847,21 @@
   // it a season drops to the next row (Shirin, 2026-12-01).
   function fitSeasons() {
     document.querySelectorAll('.seasons').forEach(function (sec) {
+      // the full word "Weekday" where every row still fits on one line; "Wkday" where it would wrap (Shirin, 2026-12-03)
+      sec.classList.remove('wkshort');
       sec.classList.add('measure');
       var w = 0;
       sec.querySelectorAll('.dcard').forEach(function (c) { w = Math.max(w, c.getBoundingClientRect().width); });
+      if (w > sec.clientWidth + 0.5 && sec.querySelector('.wkf')) {
+        sec.classList.add('wkshort'); w = 0;
+        sec.querySelectorAll('.dcard').forEach(function (c) { w = Math.max(w, c.getBoundingClientRect().width); });
+      }
       sec.classList.remove('measure');
       if (w) sec.style.setProperty('--cw', Math.ceil(w) + 'px');
     });
   }
   window.addEventListener('load', fitSeasons);
+  window.addEventListener('resize', fitSeasons);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSeasons);
   function seasonsBlock(IX, y, opts) {
     setTimeout(fitSeasons, 0);
@@ -881,7 +891,7 @@
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
           // a tap on Wkday / Tri only opens the group: no full-name card over the rows below (Shirin, 2026-12-03)
-          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
+          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';

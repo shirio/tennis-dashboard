@@ -2860,6 +2860,7 @@ def _generate_html(ntrp: str, standings: dict, players: list[dict],
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>{_esc(region_label)} {_esc(ntrp)} Women {year}</title>
 <style>{_CSS}</style>
 </head>
@@ -3615,6 +3616,7 @@ def _build_matchup_page(ntrp: str, standings: dict, players: list[dict],
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Singles &amp; Doubles Explorer — {_esc(ntrp)} Women {year}</title>
 <style>{_MATCHUP_CSS}</style>
 </head>
@@ -4083,6 +4085,7 @@ def build_sectionals_page() -> str | None:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Intermountain Sectionals 2026 – 3.0 Women Scouting</title>
 <style>{_CSS}</style>
 </head>
