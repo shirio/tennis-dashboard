@@ -1195,7 +1195,21 @@
       prep().then(function (d) {
         var out = [], words = q.split(/\s+/);
         function hit(s) { s = String(s || '').toLowerCase(); return words.every(function (w) { return s.indexOf(w) >= 0; }); }
-        (d.people || []).forEach(function (p) { if (out.length < 8 && hit(p[0])) out.push('<a href="' + esc(ROOT + p[1]) + '"><span>' + esc(p[0]) + '</span><span class="k">' + esc(p[2] || 'player') + '</span></a>'); });
+        // Rank people before keeping 8 (Shirin, 2026-12-03: "tamara" filled up with other states'
+        // Tamaras before Tamara Vargas): whole name, then name start, then every word starting a
+        // name word, then anywhere; players from the state being viewed first, then A-Z.
+        var here = 'players/' + String(ST).split('/').pop() + '/';
+        var ranked = [];
+        (d.people || []).forEach(function (p) {
+          var n = String(p[0] || '').toLowerCase();
+          if (!hit(n)) return;
+          var parts = n.split(/[\s\-]+/);
+          var r = n === q ? 0 : n.indexOf(q) === 0 ? 1
+            : words.every(function (w) { return parts.some(function (x) { return x.indexOf(w) === 0; }); }) ? 2 : 3;
+          ranked.push([r, String(p[1] || '').indexOf(here) === 0 ? 0 : 1, n, p]);
+        });
+        ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0); });
+        ranked.slice(0, 8).forEach(function (x) { var p = x[3]; out.push('<a href="' + esc(ROOT + p[1]) + '"><span>' + esc(p[0]) + '</span><span class="k">' + esc(p[2] || 'player') + '</span></a>'); });
         var seen = {};
         ((d.ix && d.ix.teams) || []).slice().sort(function (a, b) { return b[1] - a[1]; }).forEach(function (t) {
           if (out.length >= 14 || !hit(t[0] + ' ' + (t[7] || ''))) return;
