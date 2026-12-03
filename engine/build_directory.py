@@ -2488,6 +2488,30 @@ def _state_bumped(code: str, pid_page: dict) -> dict | None:
     return {"y": ny, "bumped": bumped, "season": "", "rising": [], "winning": []}
 
 
+# Players from outside Intermountain (playoff opponents) have no city on file, and their "state" is often a
+# district or section ("Usta/So. California", "San Diego", "National"). Search shows a two-letter state where
+# their section is one state, else the section's short name.
+_SECTION_PLACE = {"nv": "NV", "ut": "UT", "id": "ID", "co": "CO", "mt": "MT", "wy": "WY", "socal": "CA", "norcal": "CA", "texas": "TX", "florida": "FL", "hawaii": "HI",
+                  "caribbean": "Caribbean", "pnw": "Pacific NW", "northern": "Northern", "southern": "Southern",
+                  "movalley": "Missouri Valley", "midwest": "Midwest", "midatlantic": "Mid-Atlantic",
+                  "middlestates": "Middle States", "eastern": "Eastern", "newengland": "New England",
+                  "southwest": "Southwest"}
+
+
+def _search_place(i: dict, p: dict, page: str = "") -> str:
+    """Where the player is registered, for the site search (Shirin, 2026-12-03): the player page header's
+    city and state, with the state as its two-letter code ("Park City, UT"). State only when there's no
+    city."""
+    from engine.build_site import STATE_NAMES
+    code = {n.upper(): c for c, n in STATE_NAMES.items()}
+    st = (i.get("state") or p.get("state") or "").strip()
+    st = code.get(st.upper(), st if st.upper() in STATE_NAMES else "")
+    if not st:
+        parts = page.split("/")
+        st = _SECTION_PLACE.get(parts[1], "") if len(parts) > 2 else ""
+    return ", ".join(x for x in ((i.get("city") or "").strip(), st) if x)
+
+
 def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
     from engine.build_site import build_site, _bump_brief, STATE_NAMES
@@ -2510,7 +2534,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         sq = v["p"].get("global_rating")
         rec = info.setdefault(cpid, {})
         rec.update(name=v["p"]["name"], page=_page_href(pg), usta=usta,
-                   shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b))
+                   shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
+                   place=_search_place(i, v["p"], _page_href(pg)))
         if b and b.get("call") == "up" and usta:
             # each state's Home lists its own players (Shirin, 2026-12-02)
             area = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("area") or "NEVADA"

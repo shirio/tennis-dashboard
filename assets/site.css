@@ -61,6 +61,14 @@ button { font: inherit; color: inherit; }
 .tm-sugg a { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: 8px; font-size: 14px; }
 .tm-sugg a:hover, .tm-sugg a.sel { background: #F1ECE0; color: var(--ink); }
 .tm-sugg .k { color: var(--label); font-size: 12px; white-space: nowrap; }
+/* player rows: the name gives way (ellipsis) before the NTRP or the place wraps (Shirin, 2026-12-03) */
+.tm-sugg a.sp { align-items: baseline; }
+.tm-sugg .spn { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.tm-sugg .spt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tm-sugg .spr { flex: none; font-size: 13px; white-space: nowrap; }
+.tm-sugg a.sp .k { flex: none; }
+/* desktop: the list may grow wider than the search box (to the left) so names, NTRP and place fit */
+@media (min-width: 761px) { .tm-hdr .tm-sugg { left: auto; min-width: 100%; width: 420px; } }
 .tm-gold { display: flex; gap: 8px; }
 .gpill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--gold);
          color: #4A3914; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: 0 1px 2px rgba(80,60,20,.12); }

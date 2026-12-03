@@ -1212,7 +1212,13 @@
           ranked.push([r, String(p[1] || '').indexOf(here) === 0 ? 0 : 1, n, p]);
         });
         ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0); });
-        ranked.slice(0, 8).forEach(function (x) { var p = x[3]; out.push('<a href="' + esc(ROOT + p[1]) + '"><span>' + esc(p[0]) + '</span><span class="k">' + esc(p[2] || 'player') + '</span></a>'); });
+        // each player: name, current NTRP in their gender's ink, registered city + state on the right (Shirin, 2026-12-03)
+        ranked.slice(0, 8).forEach(function (x) {
+          var p = x[3], ink = ratingInk(p[2], p[4] === 'M' ? 'M' : 'W');
+          out.push('<a class="sp" href="' + esc(ROOT + p[1]) + '"><span class="spn"><span class="spt">' + esc(p[0]) + '</span>' +
+            (p[2] ? '<span class="spr"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2]) + '</span>' : '') + '</span>' +
+            (p[3] ? '<span class="k">' + esc(p[3]) + '</span>' : '') + '</a>');
+        });
         var seen = {};
         ((d.ix && d.ix.teams) || []).slice().sort(function (a, b) { return b[1] - a[1]; }).forEach(function (t) {
           if (out.length >= 14 || !hit(t[0] + ' ' + (t[7] || ''))) return;
