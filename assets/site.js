@@ -80,7 +80,13 @@
   }
   function triChips(level, div, href) {
     var ls = String(level).split('/');
-    if (ls.length < 2 || div === 'X') return ls.map(function (l) { return lvChip(l, div, href); }).join('');
+    if (ls.length < 2) return ls.map(function (l) { return lvChip(l, div, href); }).join('');
+    if (div === 'X') {  // mixed Tri-Level: one pill on the mixed pink-to-blue ramp at the middle level, eased toward white
+      var xm = XBG[Math.round((Math.min(9, Math.max(5, parseFloat(ls[ls.length >> 1]))) - 5) * 5 / 4)].match(/#[0-9A-Fa-f]{6}/g);
+      var xt = href ? 'a href="' + esc(href) + '"' : 'span';
+      return '<' + xt + ' class="lv lvt" style="background:linear-gradient(90deg,' + tint(xm[0], .45) + ' 0%,' + tint(xm[1], .45) + ' 100%);color:#3E2D58">' +
+        esc(ls[0]) + '\u2013' + esc(ls[ls.length - 1]) + '</' + (href ? 'a' : 'span') + '>';
+    }
     var G = GBG[div === 'M' ? 'M' : 'W'];
     var ix = function (l) { return Math.round((Math.min(5, Math.max(2.5, parseFloat(l))) - 2.5) * 2); };
     var lo = ix(ls[0]), mid = ix(ls[ls.length >> 1]), hi = ix(ls[ls.length - 1]);
