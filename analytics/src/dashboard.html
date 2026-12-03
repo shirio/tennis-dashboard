@@ -68,18 +68,22 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: -8px; }
 .chips[hidden] { display: none; }
 .card { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.tile .tl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 26px; }
-.tile .lab { color: var(--muted); }
-.tile .seg .pill { padding: 3px 10px; font-size: 13px; }
-.tile .num { font-size: 28px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em; }
-.tile .chg { font-size: 13px; margin-top: 2px; min-height: 18px; }
+.hero .head { margin-bottom: 4px; }
+.hero .sp { flex: 1 1 auto; }
+.stats { display: flex; align-items: flex-start; gap: 36px; flex-wrap: wrap; margin: 4px 0 10px; }
+.stat .num { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+.stat .sl { color: var(--muted); margin-top: 2px; min-height: 22px; display: flex; align-items: center; }
+.stat .seg .pill { padding: 1px 9px; font-size: 12px; }
+.stat .chg { font-size: 13px; margin-top: 2px; }
+.stat .nv { cursor: pointer; border-radius: 6px; }
+.stat .dot { white-space: pre; }
+.stat .nv:hover, .stat .nv.on { color: var(--accent); background: var(--hover); }
 .up { color: var(--up); } .down { color: var(--down); } .mut { color: var(--muted); }
 .head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .head h2 { font-size: 16px; font-weight: 700; margin: 0; flex: 1 1 auto; }
 .seg { display: inline-flex; gap: 4px; }
 .seg .pill { padding: 3px 11px; font-size: 13px; }
-.chart { position: relative; height: 280px; }
+.chart { position: relative; height: 240px; }
 .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chart text { fill: var(--label); font-size: 12px; }
 .tip { position: absolute; pointer-events: none; background: var(--tip); border-radius: 10px; box-shadow: 0 8px 24px rgba(50,45,30,.18); padding: 8px 10px; font-size: 13px; white-space: nowrap; z-index: 5; }
@@ -112,11 +116,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .hdr { padding: 14px 16px 26px; } main { padding: 0 16px 40px; }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .tiles .tile:first-child { grid-column: 1 / -1; }
-  .tile .num { font-size: 24px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .stat .num { font-size: 24px; }
+  .stat .sl { flex-wrap: wrap; }
+  .stat .seg { flex-wrap: wrap; }
+  .stat .dot { display: none; }
+  .stat .nv { display: block; }
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .chart { height: 220px; }
+  .chart { height: 190px; }
 }
 </style>
 </head>
@@ -154,7 +161,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
   function md(d) { return MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)); }
 
   // ---------- state (range + filters live in the URL hash so a reload keeps the view)
-  var S = { range: +(ls(KEYS.range) || 30), metric: ls(KEYS.metric) || 'd', split: ls(KEYS.split) || 'device', traffic: ls('tmaTraffic') || 'visits', filters: {}, data: null, open: {} };
+  var S = { range: +(ls(KEYS.range) || 30), metric: ls(KEYS.metric) || 'd', split: ls(KEYS.split) || 'device', traffic: ls('tmaTraffic2') || 'views', tabs: (function () { try { return JSON.parse(ls('tmaTabs') || '{}') || {}; } catch (e) { return {}; } })(), filters: {}, data: null, open: {} };
   (function readHash() {
     var h = new URLSearchParams(location.hash.slice(1));
     if (h.get('r')) S.range = +h.get('r');
@@ -208,33 +215,45 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     var chips = fk.length ? '<div class="chips">' + fk.map(function (k) { return '<button class="pill chip" data-unf="' + k + '">' + esc(label(k, S.filters[k])) + '<span class="x" aria-label="Remove">×</span></button>'; }).join('') + '</div>' : '';
     var newPct = t.users ? Math.round(t.newUsers / t.users * 100) : 0, newPrev = p.users ? Math.round(p.newUsers / p.users * 100) : 0;
     var hasPrev = d.firstDay && d.firstDay <= d.prevFrom;
-    // one card per measure; its pills switch what it shows (Shirin, 2026-12-03)
-    function seg(attr, cur, opts) { return '<span class="seg">' + opts.map(function (o) { return '<button class="pill' + (cur === o[0] ? ' on' : '') + '" ' + attr + '="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</span>'; }
+    // above the fold is one card: users (with the toggle that also drives the chart), traffic, new share,
+    // then the chart (Shirin, 2026-12-03)
     var um = { d: [t.daily, p.daily], w: [t.weekly, p.weekly], m: [t.monthly, p.monthly] }[S.metric];
     var tv = S.traffic === 'views' ? [t.views, p.views] : [t.visits, p.visits];
-    var tiles = [
-      [seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) + ' <span class="lab">users</span>', um[0], um[1], fmt(um[0])],
-      [seg('data-tr', S.traffic, [['visits', 'Visits'], ['views', 'Page views']]), tv[0], tv[1], fmt(tv[0])],
-      ['<span class="lab">New visitors</span>', newPct, newPrev, newPct + '%'],
-    ];
+    // new vs. returning lives in the new-visitors stat; each count filters the page like a list row
+    function nvr() {
+      var b = {}; (d.breakdowns['new'] || []).forEach(function (x) { b[String(x.k)] = x.u; });
+      return ['1', '0'].map(function (k) {
+        var on = S.filters['new'] != null && String(S.filters['new']) === k;
+        return '<span class="nv' + (on ? ' on' : '') + '" data-f="new" data-v="' + k + '">' + fmt(b[k] || 0) + ' ' + (k === '1' ? 'new' : 'returning') + '</span>';
+      }).join('<span class="dot"> · </span>');
+    }
+    function stat(num, lab, a, b, big) { return '<div class="stat' + (big ? ' big' : '') + '"><div class="num">' + num + '</div><div class="sl">' + lab + '</div><div class="chg">' + (hasPrev ? chg(a, b) : '') + '</div></div>'; }
     main.innerHTML = chips +
-      '<section class="tiles">' + tiles.map(function (x) {
-        return '<div class="card tile"><div class="tl">' + x[0] + '</div><div class="num">' + x[3] + '</div><div class="chg">' + (hasPrev ? chg(x[1], x[2]) : '') + '</div></div>';
-      }).join('') + '</section>' +
-      '<section class="card"><div class="head"><h2>Unique users</h2>' +
-        '<span class="seg" id="metric">' + [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']].map(function (m) { return '<button class="pill' + (S.metric === m[0] ? ' on' : '') + '" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</span>' +
-        '<span class="seg" id="split">' + [['all', 'All'], ['device', 'By device']].map(function (m) { return '<button class="pill' + (S.split === m[0] ? ' on' : '') + '" data-s="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</span>' +
-      '</div><div class="chart" id="chart"></div><div class="key" id="key"></div></section>' +
+      '<section class="card hero"><div class="head">' + seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) +
+        '<span class="sp"></span>' + seg('data-s', S.split, [['all', 'All'], ['device', 'By device']]) + '</div>' +
+        '<div class="stats">' +
+          stat(fmt(um[0]), 'users', um[0], um[1], true) +
+          stat(fmt(tv[0]), seg('data-tr', S.traffic, [['views', 'Page views'], ['visits', 'Visits']]), tv[0], tv[1]) +
+          stat(newPct + '%', nvr(), newPct, newPrev) +
+        '</div><div class="chart" id="chart"></div><div class="key" id="key"></div></section>' +
+      // related lists share a card; pills switch between them (Shirin, 2026-12-03)
       '<section class="grid">' +
-        list('device', 'Device') + list('new', 'New vs. returning') + list('src', 'Source') +
-        list('region', 'US state', { growth: true }) + list('country', 'Country') + list('st', 'Site state', { growth: true }) +
-        list('kind', 'Page type') + list('browser', 'Browser') + list('os', 'System') +
-        top('Player', 'Players') + top('Team', 'Teams') + top('League', 'Leagues') +
-        searches('top', 'Searches') + searches('zero', 'Searches with no results') +
+        tabs('dev', [['device', 'Device', function () { return list('device'); }], ['os', 'System', function () { return list('os'); }], ['browser', 'Browser', function () { return list('browser'); }]]) +
+        tabs('loc', [['region', 'US state', function () { return list('region', { growth: true }); }], ['country', 'Country', function () { return list('country'); }]]) +
+        tabs('pg', [['kind', 'Page type', function () { return list('kind'); }], ['st', 'Site state', function () { return list('st', { growth: true }); }]]) +
+        tabs('top', [['Player', 'Players', function () { return top('Player'); }], ['Team', 'Teams', function () { return top('Team'); }], ['League', 'Leagues', function () { return top('League'); }]]) +
+        tabs('q', [['top', 'Searches', function () { return searches('top'); }], ['zero', 'No results', function () { return searches('zero'); }]]) +
+        '<div class="card"><div class="head"><h2>Source</h2></div>' + list('src') + '</div>' +
       '</section>';
     chart();
   }
 
+  function seg(attr, cur, opts) { return '<span class="seg">' + opts.map(function (o) { return '<button class="pill' + (cur === o[0] ? ' on' : '') + '" ' + attr + '="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</span>'; }
+  function tabs(id, defs) {
+    var cur = S.tabs[id]; if (!defs.some(function (d) { return d[0] === cur; })) cur = defs[0][0];
+    var body = defs.filter(function (d) { return d[0] === cur; })[0][2]();
+    return '<div class="card"><div class="head">' + seg('data-tab="' + id + '" data-t', cur, defs) + '</div>' + body + '</div>';
+  }
   function colh(growth) { return '<div class="colh"><span></span><span></span><span>Users</span><span>' + (growth ? 'Change' : '') + '</span></div>'; }
   function rows(id, items, render) {
     var lim = S.open[id] ? 60 : 8;
@@ -242,31 +261,31 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     if (items.length > 8) html += '<button class="more" data-more="' + id + '">' + (S.open[id] ? 'Show fewer' : 'Show all ' + items.length) + '</button>';
     return html || '<div class="empty">None yet</div>';
   }
-  function list(dim, title, o) {
+  function list(dim, o) {
     o = o || {};
     var items = (S.data.breakdowns[dim] || []).filter(function (x) { return (dim !== 'region' && dim !== 'st') || x.k; });  // pages with no state (Home, FAQ) aren't a state
     var max = items.reduce(function (m, x) { return Math.max(m, x.u); }, 0) || 1;
     var hasPrev = S.data.firstDay && S.data.firstDay <= S.data.prevFrom;
-    return '<div class="card"><div class="head"><h2>' + title + '</h2></div>' + colh(o.growth && hasPrev) + '<div class="list">' + rows(dim, items, function (x) {
+    return colh(o.growth && hasPrev) + '<div class="list">' + rows(dim, items, function (x) {
       var on = S.filters[dim] != null && String(S.filters[dim]) === String(x.k);
       return '<div class="row' + (on ? ' on' : '') + '" data-f="' + dim + '" data-v="' + esc(x.k) + '" title="' + esc(fmt(x.v)) + ' page views"><span class="k">' + esc(label(dim, x.k)) + '</span>' +
         '<span class="bar" style="width:' + Math.round(x.u / max * 100) + '%"></span><span class="n">' + fmt(x.u) + '</span><span class="c">' + (o.growth && hasPrev ? chg(x.u, x.pu) : '') + '</span></div>';
-    }) + '</div></div>';
+    }) + '</div>';
   }
-  function top(kind, title) {
+  function top(kind) {
     var items = S.data.top[kind] || [], max = items.reduce(function (m, x) { return Math.max(m, x.u); }, 0) || 1;
-    return '<div class="card"><div class="head"><h2>' + title + '</h2></div>' + colh(false) + '<div class="list">' + rows('top' + kind, items, function (x) {
+    return colh(false) + '<div class="list">' + rows('top' + kind, items, function (x) {
       var name = x.label || x.item.replace(/^\/players\/[a-z]{2}\//, '').replace(/\.html.*$/, '').replace(/-/g, ' ');
       return '<a class="row" target="_blank" rel="noopener" href="https://tennismenace.app' + esc(x.path || x.item) + '" title="' + esc(fmt(x.v)) + ' page views"><span class="k">' + esc(name) + (x.st ? '<span class="sub">' + esc(x.st.toUpperCase()) + '</span>' : '') + '</span>' +
         '<span class="bar" style="width:' + Math.round(x.u / max * 100) + '%"></span><span class="n">' + fmt(x.u) + '</span><span class="c"></span></a>';
-    }) + '</div></div>';
+    }) + '</div>';
   }
-  function searches(which, title) {
+  function searches(which) {
     var items = S.data.searches[which] || [], max = items.reduce(function (m, x) { return Math.max(m, x.u); }, 0) || 1;
-    return '<div class="card"><div class="head"><h2>' + title + '</h2></div>' + colh(false) + '<div class="list">' + rows('q' + which, items, function (x) {
+    return colh(false) + '<div class="list">' + rows('q' + which, items, function (x) {
       return '<div class="row nolink" title="' + esc(fmt(x.c)) + ' searches"><span class="k">' + esc(x.q) + '</span>' +
         '<span class="bar" style="width:' + Math.round(x.u / max * 100) + '%"></span><span class="n">' + fmt(x.u) + '</span><span class="c"></span></div>';
-    }) + '</div></div>';
+    }) + '</div>';
   }
 
   main.addEventListener('click', function (e) {
@@ -279,7 +298,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     }
     if ((t = e.target.closest('[data-more]'))) { S.open[t.dataset.more] = !S.open[t.dataset.more]; return draw(); }
     if ((t = e.target.closest('[data-m]'))) { S.metric = t.dataset.m; ls(KEYS.metric, S.metric); return draw(); }
-    if ((t = e.target.closest('[data-tr]'))) { S.traffic = t.dataset.tr; ls('tmaTraffic', S.traffic); return draw(); }
+    if ((t = e.target.closest('[data-tab]'))) { S.tabs[t.dataset.tab] = t.dataset.t; ls('tmaTabs', JSON.stringify(S.tabs)); return draw(); }
+    if ((t = e.target.closest('[data-tr]'))) { S.traffic = t.dataset.tr; ls('tmaTraffic2', S.traffic); return draw(); }
     if ((t = e.target.closest('[data-s]'))) { S.split = t.dataset.s; ls(KEYS.split, S.split); return draw(); }
   });
 
