@@ -251,6 +251,12 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .fc .fh { padding-right: 24px; font-size: 15px; }
 .fc .frow { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
 .fc:has(> .fh) { flex-basis: 360px; max-width: 420px; }  /* room for each name's rating on one line */
+/* wider screens (Shirin's pick, 2026-12-03): the card is just wide enough for every name + "USTA · shIQ" on one line,
+   and the level chip sits above the line chip, centered on each other */
+@media (min-width: 400px) {
+  .fc:has(> .fh) { flex: 0 0 auto; width: max-content; max-width: 100%; }
+  .fc:has(> .fh) .fch { flex-direction: column; gap: 4px; }
+}
 .fc .fh .nm { padding-right: 0; }
 .fc .fhr { white-space: nowrap; }
 .fc .fdt { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
