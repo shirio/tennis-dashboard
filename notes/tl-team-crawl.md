@@ -84,3 +84,19 @@ reads these on every team page it opens. scrapers/tl_team_captains.py
 backfills teams that were saved earlier (one page load per team; holding teams skipped) and repairs
 teams whose saved url was a player page (t=0). Done: all 580 NV 2026 teams (555 have a captain; 15 holding teams, 10 with none listed on TennisLink). Earlier note: all 190 NV 2026
 fall teams. 187 have a captain; the 3 without one are holding teams.
+
+## Mixed teams (Dec 2026)
+
+The crawl skips Mixed teams by default. `scrape_tl_teams.py --mixed` (or `TL_MIXED=1` for
+`scripts/run_full_tl_crawl.sh`) crawls only the players' Mixed teams, with its own progress list
+(`_progress.players_done_mixed`); their team ids are added to `player_teams`, not swapped in.
+Nevada mixed: `TL_MIXED=1 scripts/run_full_tl_crawl.sh "F 2026" "M 2026" "F 2025" "M 2025" "F 2024" "M 2024"`.
+
+## One page per subflight (for weekly updates)
+
+Team page -> subflight link (`#ctl00_mainContent_lnkSubFlightForTeams`, "/ B") -> "Match Summary"
+(`#ctl00_mainContent_lnkMatchSummaryForSubFlight`) lists every match of the subflight
+(`ViewScore(<id>,7,`): 3.0 Women B, 2026 NTA Adult Fall, gave all 52 known matches in one page, about
+8 s in all, versus about 35 s for its 8 team pages. The flight-level Match Summary
+(`lnkMatchSummaryForFlight`) only lists the subflights, and the team page's Match Summary only
+that team's matches.
