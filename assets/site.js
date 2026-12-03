@@ -1060,7 +1060,9 @@
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.fc[data-href]');
     if (!c || e.target.closest('a,button')) return;
-    location.href = c.getAttribute('data-href');
+    // a follow card's match row opens that match; the rest of the card opens the profile (Shirin, 2026-12-03)
+    var row = e.target.closest('.frow[data-href]');
+    location.href = (row || c).getAttribute('data-href');
   });
   function teamCard(f) {
     var D = cache[(f.st || ST) + '/' + f.y + '-' + f.s], t = D && D.teams[f.t];
@@ -1098,7 +1100,7 @@
           var side = ln.h.indexOf(me) >= 0 ? 'h' : ln.a.indexOf(me) >= 0 ? 'a' : null;
           if (!side || !ln.w) return;
           if (ln.w === side) w++; else l++;
-          rows.push({ D: D, m: m, ln: ln, side: side, me: me });
+          rows.push({ D: D, m: m, mid: mid, ln: ln, side: side, me: me });
         });
       });
     });
@@ -1127,10 +1129,10 @@
         if (d) dl = '<span class="fd ' + (d > 0 ? 'up' : 'dn') + '">' + '<i>' + (d > 0 ? '\u25B2' : '\u25BC') + '</i>' + String(Math.abs(d).toFixed(3)).replace(/^0/, '') + '</span>';
       }
       var partner = mine.filter(function (x) { return x !== r.me; });
-      return '<span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
+      return '<div class="frow" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
         '<span class="lab fvs">vs</span>' + opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') + '</span>' +
-        '<span class="fch">' + (L.level ? triChips(L.level, div) : '') + lnChip(ln.l) + '</span>';
+        '<span class="fch">' + (L.level ? triChips(L.level, div) : '') + lnChip(ln.l) + '</span></div>';
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
     var hdiv = ((r0 && r0.D.leagues[T0.lid]) || {}).div;
