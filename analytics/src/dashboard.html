@@ -80,7 +80,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 .stat .nr { display: flex; align-items: baseline; gap: 8px; }
 .stat .chg { font-size: 13px; white-space: nowrap; }
 .stat .nv { cursor: pointer; border-radius: 6px; }
-.stat .dot { white-space: pre; }
+.stat .nvs { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .stat .nv:hover, .stat .nv.on { color: var(--accent); background: var(--hover); }
 .up { color: var(--up); } .down { color: var(--down); } .mut { color: var(--muted); }
 .head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -125,9 +125,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
   .stat .num { font-size: 24px; }
   .stat .sl { flex-wrap: wrap; }
   .stat .seg { flex-wrap: wrap; }
-  .stat .dot { display: none; }
-  .stat .nv { display: block; }
-  .stat .nv + .dot + .nv { margin-top: 4px; }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .chart { height: 190px; }
 }
@@ -227,10 +224,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     // new vs. returning lives in the new-visitors stat; each count filters the page like a list row
     function nvr() {
       var b = {}; (d.breakdowns['new'] || []).forEach(function (x) { b[String(x.k)] = x.u; });
-      return ['1', '0'].map(function (k) {
+      return '<span class="nvs">' + ['1', '0'].map(function (k) {
         var on = S.filters['new'] != null && String(S.filters['new']) === k;
-        return '<span class="nv' + (on ? ' on' : '') + '" data-f="new" data-v="' + k + '">' + fmt(b[k] || 0) + ' ' + (k === '1' ? 'new' : 'returning') + '</span>';
-      }).join('<span class="dot"> · </span>');
+        return '<span class="nv' + (on ? ' on' : '') + '" data-f="new" data-v="' + k + '">' + fmt(b[k] || 0) + ' ' + (k === '1' ? 'new' : 'returns') + '</span>';
+      }).join('') + '</span>';
     }
     // the users, page views and visits stats double as the chart's measure switch
     function stat(num, lab, a, b, on, ms) { return '<div class="stat' + (on ? ' on' : '') + (ms ? '" data-ms="' + ms : '') + '"><div class="nr"><span class="num">' + num + '</span><span class="chg">' + (hasPrev ? chg(a, b) : '') + '</span></div><div class="sl">' + lab + '</div></div>'; }
