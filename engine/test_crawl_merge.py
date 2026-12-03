@@ -47,6 +47,21 @@ class TestRematch(unittest.TestCase):
         events, _ = crawl_events(crawl, {}, [])
         self.assertEqual(len(events), 2)
 
+    def test_mixed_matches_never_become_events(self):
+        from engine.crawl_events import crawl_events
+        line = lambda: {"line": "#1 Doubles", "score": "6-2 6-4", "winner": "home"}
+        crawl = {"matches": {"C1": {"date": "9/11/2026", "league": "2026 Mixed 18 & Over", "lines": [line()]},
+                             "C2": {"date": "9/12/2026", "flight": "6.0 Mixed", "lines": [line()]},
+                             "C3": {"date": "9/13/2026", "league": "7.0 FLIGHT PLAYOFF",
+                                    "level": "NEVADA - 2026 USTA MIXED LEAGUE 40 & OVER", "lines": [line()]},
+                             "C4": {"date": "9/14/2026", "league": "2026 Adult 18 & Over", "lines": [line()]}},
+                 "people": {pid: {"name": nm, "area": "NEVADA",
+                                  "matches": [[c, "#1 Doubles", side] for c in ("C1", "C2", "C3", "C4")]}
+                            for pid, nm, side in (("a", "Ann A", "home"), ("b", "Bea B", "home"),
+                                                  ("c", "Cat C", "away"), ("d", "Dee D", "away"))}}
+        events, _ = crawl_events(crawl, {}, [])
+        self.assertEqual([e.match_id for e in events], ["C4"])
+
 
 if __name__ == "__main__":
     unittest.main()
