@@ -517,8 +517,11 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
     if crawl:
         extra, keys = C.crawl_events(crawl, pbn, events)
         matches = crawl.get("matches", {})
+        # mixed never counts (Shirin): TennisLink may say "Mixed" only in the flight or level path, so test
+        # the whole match the way shIQ does, not just the league name
         events += [e for e in extra
-                   if counts_toward_year_end(e.date, matches[e.match_id].get("league", ""), year)]
+                   if counts_toward_year_end(e.date, matches[e.match_id].get("league", ""), year)
+                   and not C.is_mixed(matches[e.match_id])]
         playoffs |= {mid for mid, m in matches.items() if m.get("kind") == "champ"}
         for pid, k in keys.items():
             person = crawl["people"][pid]
@@ -547,7 +550,7 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
         key_map = {prev_keys[pid]: k for pid, k in remap.items()}
         pm = prev.get("matches", {})
         for e in extra:
-            if not counts_toward_year_end(e.date, pm[e.match_id].get("league", ""), year):
+            if not counts_toward_year_end(e.date, pm[e.match_id].get("league", ""), year) or C.is_mixed(pm[e.match_id]):
                 continue
             e.winner_keys = [key_map.get(x, x) for x in e.winner_keys]
             e.loser_keys = [key_map.get(x, x) for x in e.loser_keys]
@@ -555,7 +558,10 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
             events.append(e)
         playoffs |= {mid for mid, m in pm.items() if m.get("kind") == "champ"}
         for pid, k in remap.items():
-            lv_prev = parse_level(prev["people"][pid].get("ntrp"))[0]
+            # a level seen only on mixed rosters isn't last year's rating (Shirin: mixed never feeds Bump)
+            pts = prev["people"][pid].get("teams") or []
+            only_mixed = bool(pts) and all("MIXED" in t.upper() for t in pts)
+            lv_prev = None if only_mixed else parse_level(prev["people"][pid].get("ntrp"))[0]
             if lv_prev is not None:
                 PRIOR_LEVELS.setdefault(k, lv_prev)
             if k.startswith("tl::"):

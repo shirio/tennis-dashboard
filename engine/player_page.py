@@ -78,6 +78,12 @@ def _mix(hex_, to, t):
     return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
 
 
+def _own_g(person: dict, fallback: str) -> str:
+    """The ink a person's rating takes: their own gender (Shirin, 2026-12-03: a man's rating in a mixed partner list
+    had the women's color), the page's only when we don't know theirs."""
+    return {"M": "M", "F": "W"}.get((person or {}).get("g"), fallback)
+
+
 def rating_ink(usta: str, gender: str = "W") -> str:
     """Partner rating text color: the level's chip color, 18% deeper (Shirin's pick B, 2026-12-01)."""
     try:
@@ -499,7 +505,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
         pi = SITE["people"].get(e["id"] or "") or {}
         pu, psq = pi.get("usta") or "", (f'{pi["shiq"]:.2f}' if pi.get("shiq") is not None else "")
-        ink = rating_ink(pu, g)
+        ink = rating_ink(pu, _own_g(pi, g))
         meta = ((f'<span class="ru" style="color:{ink}">{_e(pu)}</span>' if ink else _e(pu)) if pu else "") + (
             f'{" · " if pu else ""}{psq}' if psq else "")
         label = (f'<span class="pn">' + (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"]))
@@ -545,11 +551,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     for key, e in _pa_sorted:
         n_p += 1
         href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
-        pu = (SITE["people"].get(e["id"] or "") or {}).get("usta") or ""
+        pi = SITE["people"].get(e["id"] or "") or {}
+        pu = pi.get("usta") or ""
         parts = e["n"].split()
         sn = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else e["n"]
         lab = f'<span class="fn">{_e(e["n"])}</span><span class="sn">{_e(sn)}</span>'
-        ink = rating_ink(pu, g)
+        ink = rating_ink(pu, _own_g(pi, g))
         nm = (f'<a href="{_e(href)}">{lab}</a>' if href else lab) + (
             f' <span class="rt"{f" style=\"color:{ink}\"" if ink else ""}>{_e(pu)}</span>' if pu else "")
         hid = "xp" if n_p > p_top else ""

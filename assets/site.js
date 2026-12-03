@@ -267,7 +267,7 @@
   // ---------- people + teams
   function person(D, ref) {
     if (ref == null || ref === '') return { n: '' };
-    if (typeof ref === 'number') { var p = D.P[ref]; return p ? { id: p[0], n: p[1], page: p[2], usta: p[3], sq: p[4], bump: p[5], now: p[6] || '' } : { n: '' }; }
+    if (typeof ref === 'number') { var p = D.P[ref]; return p ? { id: p[0], n: p[1], page: p[2], usta: p[3], sq: p[4], bump: p[5], now: p[6] || '', g: p[7] || '' } : { n: '' }; }
     return { n: ref[0] === '~' ? ref.slice(1) : ref };
   }
   function pidx(D, pid) {
@@ -644,7 +644,7 @@
       ps.forEach(function (p) {
         var s = p.st, chips = '';
         if (s) chips = Object.keys(s.lines).sort(function (a, b) { return s.lines[b] - s.lines[a]; }).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
-        var ink = ratingInk(uOf(p), div);
+        var ink = ratingInk(uOf(p), ownDiv(person(D, p.ref), div));
         h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
       });
       return h;
@@ -722,6 +722,9 @@
     }
   }
   // a rating's text color: its level chip color, 18% deeper (same as partner ratings on player pages)
+  // a person's rating takes the ink of their OWN gender (Shirin, 2026-12-03: Tyler had the women's color in a
+  // mixed flight); the flight's division only when we don't know theirs
+  function ownDiv(p, div) { return p && p.g ? (p.g === 'M' ? 'M' : 'W') : div; }
   function ratingInk(usta, div) {
     var x = parseFloat(usta); if (isNaN(x)) return '';
     var g = div === 'M' ? 'M' : 'W', c = GBG[g][Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2)][1];
@@ -806,7 +809,7 @@
           var u = l.u && l.u[p] != null ? l.u[p] : person(D, p).usta || '';
           // each player's own change: the display scale moves each person differently (Shirin, 2026-12-02)
           var dqt = l.dq && l.dq.indexOf && l.dq.indexOf(p) >= 0 ? ' <span class="dqt">(DQ)</span>' : '';
-          return '<div class="p">' + plink(D, p) + dqt + (u || pre != null ? '<span class="prt">' + (u ? '<span class="ru" style="color:' + (ratingInk(u, L && L.div) || 'inherit') + '">' + esc(u) + '</span>' + (pre != null ? '<span class="rsep"> · </span>' : '') : '') +
+          return '<div class="p">' + plink(D, p) + dqt + (u || pre != null ? '<span class="prt">' + (u ? '<span class="ru" style="color:' + (ratingInk(u, ownDiv(person(D, p), L && L.div)) || 'inherit') + '">' + esc(u) + '</span>' + (pre != null ? '<span class="rsep"> · </span>' : '') : '') +
             (pre != null ? '<span class="rt">' + pre.toFixed(2) + '</span><span class="pd">' + DELTA(q[p][1] - q[p][0]) + '</span>' : '') + '</span>' : '') + '</div>';
         }).join('') + '</div>';
       }
@@ -1116,7 +1119,7 @@
     // player's shIQ change for that line, set scores, partner then vs then opponents (each with the USTA rating in
     // effect that season and the shIQ going into the match), and the level + line chips side by side
     function rate(D, ref, div, q) {
-      var o = person(D, ref), u = o.usta || '', ink = ratingInk(u, div), sq = q && q[ref] ? q[ref][0] : null;
+      var o = person(D, ref), u = o.usta || '', ink = ratingInk(u, ownDiv(o, div)), sq = q && q[ref] ? q[ref][0] : null;
       return '<span class="fn">' + plink(D, ref, true) + (u || sq != null ? ' <span class="fr">' + (u ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u) + '</span>' : '') +
         (sq != null ? '<span class="lab">' + (u ? ' · ' : '') + f2(sq) + '</span>' : '') + '</span>' : '') + '</span>';
     }
@@ -1151,7 +1154,7 @@
     // the page path from this season's data wins: a follow saved before pages moved folders keeps working
     var home = ROOT + ((P && P.page) || f.page);
     return '<div class="card fc"' + cardLink(home) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(home) + '">' + esc(p.n) + '</a>' +
-      (now || p.sq != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, hdiv) || 'inherit') + '">' + esc(now) + '</span>' : '') +
+      (now || p.sq != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, ownDiv(p, hdiv)) || 'inherit') + '">' + esc(now) + '</span>' : '') +
         (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') + '</span>' : '') + '</div>' +
       '<div class="ms">' + ms + '</div></div>';
   }

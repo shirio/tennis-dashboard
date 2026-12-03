@@ -31,7 +31,24 @@ def is_mixed(m: dict) -> bool:
     it isn't rated toward NTRP, and men's and women's levels aren't one scale.
     TennisLink puts "Mixed" in the league, the flight, or (for some playoff
     matches) only in the level path, so all three are checked."""
-    return any("MIXED" in (m.get(f) or "").upper() for f in ("league", "flight", "level"))
+    return bool(m.get("mixed")) or any("MIXED" in (m.get(f) or "").upper() for f in ("league", "flight", "level"))
+
+
+def tag_mixed_playoffs(crawl: dict) -> int:
+    """Mark matches of mixed playoff flights ("mixed": True). Their match rows can carry only the subflight or a
+    combined level ("9.0", "League National Inv"), so the flight name or the mixed team that led to it says so.
+    Returns how many matches were marked."""
+    n = 0
+    matches = crawl.get("matches") or {}
+    for cf in (crawl.get("champ_flights") or {}).values():
+        if "MIXED" not in f'{cf.get("name") or ""} {cf.get("from_team") or ""}'.upper():
+            continue
+        for i in cf.get("match_ids") or []:
+            m = matches.get(f"C{i}")
+            if m is not None and not m.get("mixed"):
+                m["mixed"] = True
+                n += 1
+    return n
 
 
 def crawl_path(year: int = 2026) -> Path:
@@ -91,6 +108,7 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
         crawl = json.loads(p.read_text()) if p.exists() else None
     if crawl:
         fix_tri_level_lines(crawl)
+        tag_mixed_playoffs(crawl)
     return crawl
 
 
