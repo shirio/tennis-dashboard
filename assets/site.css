@@ -259,6 +259,8 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
   display: grid; grid-template-columns: 10px max-content minmax(0,1fr) max-content; row-gap: 8px; align-items: center; }
 .dcard .dh { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 14px; color: var(--ink2); margin-bottom: -2px; }
 .lrow { display: contents; }
+.lrow .wks, .seasons.wkshort .lrow .wkf { display: none; }
+.seasons.wkshort .lrow .wks { display: inline; }
 .lrow .tg { display: block; font-weight: 600; font-size: 14px; cursor: pointer; margin-left: 4px; }  /* block: the player page's .tg grid rule must not widen league names */  /* caret + name, then 8px to the chips */
 .lrow .tri { border: 0; background: none; padding: 0; cursor: pointer; display: flex; }
 .lrow .cnt { color: var(--muted); font-size: 13px; justify-self: end; margin-left: 8px; min-width: var(--cntw, 2ch); text-align: right; font-variant-numeric: tabular-nums; }
