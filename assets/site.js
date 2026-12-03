@@ -877,7 +877,8 @@
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
-          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' data-tip="' + esc(t) + '"' : '') + '>' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
+          // a tap on Wkday / Tri only opens the group: no full-name card over the rows below (Shirin, 2026-12-03)
+          return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + esc({ Weekday: 'Wkday', 'Tri-Level': 'Tri' }[t] || t) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
