@@ -2581,6 +2581,11 @@ def _site_team_name(name: str) -> str:
     return short_team(name, STATE) if name else ""
 
 
+def _row_mixed(r: dict) -> bool:
+    from engine.player_page import _row_mixed as f
+    return f(r)
+
+
 def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
     """History rows with "sq" = [before, after] wherever we can tell: crawl rows
     carry their own; others use the engine timeline (after = next match's before
@@ -2596,6 +2601,12 @@ def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
     out = []
     post_fn = getattr(pit, "post", None)
     for i, (r, before) in enumerate(zip(history, pits)):
+        if _row_mixed(r):
+            # mixed lines don't count toward shIQ: no before/after pair (it showed a borrowed change), only the
+            # going-in number for the "me line", whose change shows as a dash (Shirin, 2026-12-03)
+            r = {k: v for k, v in r.items() if k != "sq"}
+            out.append(dict(r, sq_pre=before) if before is not None and not r.get("wko") else r)
+            continue
         if r.get("sq") or r.get("wko") or before is None:
             out.append(r)
             continue
