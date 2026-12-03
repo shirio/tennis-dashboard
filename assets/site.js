@@ -1114,6 +1114,12 @@
       return '<span class="fn">' + plink(D, ref, true) + (u || sq != null ? ' <span class="fr">' + (u ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u) + '</span>' : '') +
         (sq != null ? '<span class="lab">' + (u ? ' · ' : '') + f2(sq) + '</span>' : '') + '</span>' : '') + '</span>';
     }
+    // Tri-Level reads "Tri 3.5–4.5" here (the range, never one level); a combo flight (7.0/8.0) keeps its combined label
+    function fcLevel(lvl, div) {
+      var ls = String(lvl).split('/');
+      if (ls.length > 2 || /tri/i.test(lvl)) return triChips(lvl, div).replace(/(<(?:a|span)[^>]*>)/, '$1Tri ');
+      return ls.length === 2 ? lvChip(lvl, div) : triChips(lvl, div);
+    }
     var ms = rows.slice(0, 2).map(function (r) {
       var ln = r.ln, mine = ln[r.side], opp = ln[r.side === 'h' ? 'a' : 'h'], won = ln.w === r.side;
       var sets = String(ln.s || '').split(/\s+/).filter(Boolean).map(function (x) {
@@ -1122,7 +1128,11 @@
         var wonSet = +mineFirst[0] > +mineFirst[1];
         return '<span class="' + (won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
       }).join('<br>');
-      var T = r.D.teams[r.m.h] || r.D.teams[r.m.a] || {}, L = r.D.leagues[T.lid] || {}, div = L.div;
+      // playoff matches carry the championship (x), not team ids: its league gives the level (Shirin, 2026-12-03: Seda's
+      // Sectionals rows had no level chip); a championship from another season's file falls back to its id (winter-40-m-3.0-nationals)
+      var T = r.D.teams[r.m.h] || r.D.teams[r.m.a] || {}, C = (r.D.champs || {})[r.m.x] || {};
+      var L = r.D.leagues[T.lid || C.lid] || {}, div = L.div, lvl = L.level;
+      if (!lvl && r.m.x) { var mx = /-([mwx])-(\d\.\d(?:-\d\.\d)*)(?:-|$)/.exec(r.m.x); if (mx) { div = mx[1].toUpperCase(); lvl = mx[2].replace(/-/g, '/'); } }
       var qq = ln.q || {}, mq = qq[r.me], dl = '';
       if (mq && mq[1] != null && mq[0] != null) {
         var d = Math.round((mq[1] - mq[0]) * 1000) / 1000;
@@ -1132,7 +1142,7 @@
       return '<div class="frow" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
         '<span class="lab fvs">vs</span>' + opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') + '</span>' +
-        '<span class="fch">' + (L.level ? triChips(L.level, div) : '') + lnChip(ln.l) + '</span></div>';
+        '<span class="fch">' + (lvl ? fcLevel(lvl, div) : '') + lnChip(ln.l) + '</span></div>';
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
     var hdiv = ((r0 && r0.D.leagues[T0.lid]) || {}).div;
