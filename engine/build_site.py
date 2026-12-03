@@ -528,6 +528,15 @@ class SeasonBuilder:
         o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
         if q:
             o["q"] = q
+        # USTA rating on the match date, only where it differs from the season's roster level (P[3])
+        u = {}
+        for pid in (x for side in sides for x in side if not x.startswith("~")):
+            season = _season_level((self.c.get("people") or {}).get(pid) or {})
+            on = usta_on(pid, m.get("date", ""), self.year, season)
+            if on != season:
+                u[pid] = on
+        if u:
+            o["u"] = u
         if ln.get("dq"):
             o["dq"] = dqr or 1  # who was disqualified, by the same refs as h/a
         return o
@@ -765,6 +774,58 @@ class SeasonBuilder:
         league["champs"] = out
 
 
+# ---------------------------------------------------------------------------
+# USTA rating in effect on a match date (Shirin's option A, 2026-12-03): a year-end list takes over from
+# its release, so late-season matches after it show the new level. 2027's release is known (Nov 30, 2026);
+# earlier releases are assumed to be Dec 1 of the year before.
+LIST_RELEASE = {2027: (2026, 11, 30)}
+_YEAR_END: dict | None = None
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+
+def _release(year: int) -> tuple:
+    return LIST_RELEASE.get(year, (year - 1, 12, 1))
+
+
+def _lvl_text(level, letter) -> str:
+    mm = re.match(r"(\d\.\d)\s*([A-Z])?", f"{level or ''}{letter or ''}")
+    return f"{mm.group(1)}{(mm.group(2) or '').lower()}" if mm else ""
+
+
+def year_end_levels() -> dict:
+    """{list year: {TennisLink par1: "3.5c"}} from every data/ntrp_<st>_<year>.json."""
+    global _YEAR_END
+    if _YEAR_END is None:
+        from urllib.parse import parse_qs, unquote, urlparse
+        _YEAR_END = defaultdict(dict)
+        for f in sorted(DATA_DIR.glob("ntrp_*_*.json")):
+            mm = re.match(r"ntrp_([a-z]{2})_(\d{4})\.json$", f.name)
+            if not mm:
+                continue
+            for r in json.loads(f.read_text()):
+                q = parse_qs(urlparse(r.get("history_url") or "").query).get("par1")
+                t = _lvl_text(r.get("level"), r.get("rating_type"))
+                if q and t:
+                    _YEAR_END[int(mm.group(2))][unquote(q[0])] = t
+    return _YEAR_END
+
+
+def usta_on(pid: str, date: str, year: int, season: str) -> str:
+    """The USTA rating in effect for pid on date (m/d/yyyy) in the year-`year` crawl; season = its roster level."""
+    try:
+        mo, d, y = (int(x) for x in date.split("/"))
+    except (ValueError, AttributeError):
+        return season
+    eff = y + 1 if (y, mo, d) >= _release(y + 1) else y
+    # the roster level is the one the league used (a fall league already plays at next year's levels), so it
+    # wins; a player with none takes the year-end list in effect on the date, or nothing (shIQ only)
+    return season or year_end_levels().get(eff, {}).get(pid, "")
+
+
+def _season_level(person: dict) -> str:
+    return _lvl_text(person.get("level"), None)  # same text as P[3]
+
+
 def _people_table(pids: set, crawl: dict, info: dict) -> dict:
     out = {}
     for pid in pids:
@@ -837,6 +898,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 rf = lambda x: ix.get(x, x if str(x).startswith("~") else "~" + str(x))  # noqa: E731
                 ma = {k: dict(v, lines=[dict(ln, h=[rf(x) for x in ln["h"]], a=[rf(x) for x in ln["a"]],
                                              **({"q": {ix[p]: q for p, q in ln["q"].items() if p in ix}} if ln.get("q") else {}),
+                                             **({"u": {ix[p]: u for p, u in ln["u"].items() if p in ix}} if ln.get("u") else {}),
                                              **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
                                         for ln in v["lines"]]) for k, v in ma.items()}
                 tm = {k: dict(v, ro=[[ix[p] if p in ix else p, n] for p, n in v["ro"]]) for k, v in tm.items()}
