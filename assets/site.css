@@ -107,6 +107,12 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .ln-S1 { background: #52473B; color: #FFF; } .ln-S2, .ln-S3 { background: #6E6152; color: #FFF; }
 .ln-D1 { background: #8A7C6A; color: #FFF; } .ln-D2 { background: #B3A796; color: #2F271E; }
 .ln-D3, .ln-D4, .ln-D5 { background: #D3CABD; color: #3F362B; }
+/* S / D chips before a singles / doubles value: "[S] 4–5 [D] 17–3", "WTN [S] 3.10 [D] 3.15" (Shirin, 2026-12-03) */
+.sdp { white-space: nowrap; } .sdp + .sdp { margin-left: 6px; }
+.sdc { padding: 0 4px; margin-right: 3px; line-height: 14px; vertical-align: 1px; }
+.mc .s .sdc { font-size: 11px !important; }
+@media (max-width: 340px) { .mcols { gap: 2px; } .mc .s { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 0 3px; } .sdp + .sdp { margin-left: 0; } }
+.sdw { margin-right: 2px; color: var(--muted); }
 .tag { justify-self: start; white-space: nowrap; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .tag i { font-style: normal; font-weight: 400; }
 .tag-Districts { background: #EEF1E8; color: #3F5244; }
