@@ -74,6 +74,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 .stat .num { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
 .stat .sl { color: var(--muted); margin-top: 2px; min-height: 22px; display: flex; align-items: center; }
 .stat .seg .pill { padding: 1px 9px; font-size: 12px; }
+.stat[data-ms] { cursor: pointer; border-radius: 10px; padding: 4px 8px; margin: -4px -8px; }
+.stat[data-ms]:hover { background: var(--hover); }
+.stat.on .num { color: var(--accent); }
 .stat .nr { display: flex; align-items: baseline; gap: 8px; }
 .stat .chg { font-size: 13px; white-space: nowrap; }
 .stat .nv { cursor: pointer; border-radius: 6px; }
@@ -117,7 +120,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .hdr { padding: 14px 16px 26px; } main { padding: 0 16px 40px; }
-  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
   .stat .num { font-size: 24px; }
   .stat .sl { flex-wrap: wrap; }
   .stat .seg { flex-wrap: wrap; }
@@ -162,7 +165,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
   function md(d) { return MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)); }
 
   // ---------- state (range + filters live in the URL hash so a reload keeps the view)
-  var S = { range: +(ls(KEYS.range) || 30), metric: ls(KEYS.metric) || 'd', split: ls(KEYS.split) || 'device', traffic: ls('tmaTraffic2') || 'views', tabs: (function () { try { return JSON.parse(ls('tmaTabs') || '{}') || {}; } catch (e) { return {}; } })(), filters: {}, data: null, open: {} };
+  var S = { range: +(ls(KEYS.range) || 30), metric: ls(KEYS.metric) || 'd', split: ls(KEYS.split) || 'device', measure: ls('tmaMeasure') || 'users', tabs: (function () { try { return JSON.parse(ls('tmaTabs') || '{}') || {}; } catch (e) { return {}; } })(), filters: {}, data: null, open: {} };
   (function readHash() {
     var h = new URLSearchParams(location.hash.slice(1));
     if (h.get('r')) S.range = +h.get('r');
@@ -219,7 +222,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     // above the fold is one card: users (with the toggle that also drives the chart), traffic, new share,
     // then the chart (Shirin, 2026-12-03)
     var um = { d: [t.daily, p.daily], w: [t.weekly, p.weekly], m: [t.monthly, p.monthly] }[S.metric];
-    var tv = S.traffic === 'views' ? [t.views, p.views] : [t.visits, p.visits];
     // new vs. returning lives in the new-visitors stat; each count filters the page like a list row
     function nvr() {
       var b = {}; (d.breakdowns['new'] || []).forEach(function (x) { b[String(x.k)] = x.u; });
@@ -228,13 +230,16 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
         return '<span class="nv' + (on ? ' on' : '') + '" data-f="new" data-v="' + k + '">' + fmt(b[k] || 0) + ' ' + (k === '1' ? 'new' : 'returning') + '</span>';
       }).join('<span class="dot"> · </span>');
     }
-    function stat(num, lab, a, b, big) { return '<div class="stat' + (big ? ' big' : '') + '"><div class="nr"><span class="num">' + num + '</span><span class="chg">' + (hasPrev ? chg(a, b) : '') + '</span></div><div class="sl">' + lab + '</div></div>'; }
+    // the users, page views and visits stats double as the chart's measure switch
+    function stat(num, lab, a, b, on, ms) { return '<div class="stat' + (on ? ' on' : '') + (ms ? '" data-ms="' + ms : '') + '"><div class="nr"><span class="num">' + num + '</span><span class="chg">' + (hasPrev ? chg(a, b) : '') + '</span></div><div class="sl">' + lab + '</div></div>'; }
     main.innerHTML = chips +
-      '<section class="card hero"><div class="head">' + seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) +
+      '<section class="card hero"><div class="head">' + seg('data-ms', S.measure, [['users', 'Users'], ['pv', 'Page views'], ['vs', 'Visits']]) +
+        (S.measure === 'users' ? seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) : '') +
         '<span class="sp"></span>' + seg('data-s', S.split, [['all', 'All'], ['device', 'By device']]) + '</div>' +
         '<div class="stats">' +
-          stat(fmt(um[0]), 'users', um[0], um[1], true) +
-          stat(fmt(tv[0]), seg('data-tr', S.traffic, [['views', 'Page views'], ['visits', 'Visits']]), tv[0], tv[1]) +
+          stat(fmt(um[0]), { d: 'daily users', w: 'weekly users', m: 'monthly users' }[S.metric], um[0], um[1], S.measure === 'users', 'users') +
+          stat(fmt(t.views), 'page views', t.views, p.views, S.measure === 'pv', 'pv') +
+          stat(fmt(t.visits), 'visits', t.visits, p.visits, S.measure === 'vs', 'vs') +
           stat(newPct + '%', nvr(), newPct, newPrev) +
         '</div><div class="chart" id="chart"></div><div class="key" id="key"></div></section>' +
       // related lists share a card; pills switch between them (Shirin, 2026-12-03)
@@ -300,7 +305,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     if ((t = e.target.closest('[data-more]'))) { S.open[t.dataset.more] = !S.open[t.dataset.more]; return draw(); }
     if ((t = e.target.closest('[data-m]'))) { S.metric = t.dataset.m; ls(KEYS.metric, S.metric); return draw(); }
     if ((t = e.target.closest('[data-tab]'))) { S.tabs[t.dataset.tab] = t.dataset.t; ls('tmaTabs', JSON.stringify(S.tabs)); return draw(); }
-    if ((t = e.target.closest('[data-tr]'))) { S.traffic = t.dataset.tr; ls('tmaTraffic2', S.traffic); return draw(); }
+    if ((t = e.target.closest('[data-ms]'))) { S.measure = t.dataset.ms; ls('tmaMeasure', S.measure); return draw(); }
     if ((t = e.target.closest('[data-s]'))) { S.split = t.dataset.s; ls(KEYS.split, S.split); return draw(); }
   });
 
@@ -308,7 +313,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
   var SER = [['', 'All', '--s-all'], ['Phone', 'Phone', '--s-phone'], ['Desktop', 'Desktop', '--s-desktop'], ['Tablet', 'Tablet', '--s-tablet']];
   function chart() {
     var box = document.getElementById('chart'); if (!box) return;
-    var c = S.data.chart, days = c.days, m = S.metric;
+    var c = S.data.chart, days = c.days, m = S.measure === 'users' ? S.metric : S.measure;
     var series = (S.split === 'device' ? SER.slice(1) : SER.slice(0, 1)).filter(function (s) {
       var v = c.series[s[0]]; return v && (s[0] === '' || v[m].some(function (x) { return x > 0; }));
     });
@@ -336,14 +341,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     g += '<line id="xh" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--label)" stroke-width="1" opacity="0"/>';
     series.forEach(function (s, k) { g += '<circle id="dot' + k + '" r="4.5" fill="' + col(s) + '" stroke="var(--tip)" stroke-width="2" opacity="0"/>'; });
     g += '<rect x="' + L + '" y="0" width="' + Math.max(0, W - L - R) + '" height="' + H + '" fill="transparent" id="hit"/>';
-    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Unique users over time">' + g + '</svg><div class="tip" id="tip" hidden></div>';
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Visitors over time">' + g + '</svg><div class="tip" id="tip" hidden></div>';
     document.getElementById('key').innerHTML = series.length > 1 ? series.map(function (s) { return '<span><span class="sw" style="background:' + col(s) + '"></span>' + s[1] + '</span>'; }).join('') : '';
     var hit = document.getElementById('hit'), tip = document.getElementById('tip'), xh = document.getElementById('xh');
     function move(ev) {
       var r = box.getBoundingClientRect(), px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
       var i = Math.max(0, Math.min(days.length - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, days.length - 1)))));
       xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('opacity', '.6');
-      var lab = { d: md(days[i]), w: '7 days to ' + md(days[i]), m: '30 days to ' + md(days[i]) }[m] + (days[i] === S.data.today ? ', so far' : '');
+      var lab = ({ w: '7 days to ' + md(days[i]), m: '30 days to ' + md(days[i]) }[m] || md(days[i])) + (days[i] === S.data.today ? ', so far' : '');
       var hi = '<div class="d">' + lab + '</div>';
       series.forEach(function (s, k) {
         var v = c.series[s[0]][m][i], dot = document.getElementById('dot' + k);
