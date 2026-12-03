@@ -1060,7 +1060,9 @@
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.fc[data-href]');
     if (!c || e.target.closest('a,button')) return;
-    location.href = c.getAttribute('data-href');
+    // a follow card's match row opens that match; the rest of the card opens the profile (Shirin, 2026-12-03)
+    var row = e.target.closest('.frow[data-href]');
+    location.href = (row || c).getAttribute('data-href');
   });
   function teamCard(f) {
     var D = cache[(f.st || ST) + '/' + f.y + '-' + f.s], t = D && D.teams[f.t];
@@ -1098,12 +1100,22 @@
           var side = ln.h.indexOf(me) >= 0 ? 'h' : ln.a.indexOf(me) >= 0 ? 'a' : null;
           if (!side || !ln.w) return;
           if (ln.w === side) w++; else l++;
-          rows.push({ D: D, m: m, ln: ln, side: side, me: me });
+          rows.push({ D: D, m: m, mid: mid, ln: ln, side: side, me: me });
         });
       });
     });
     rows.sort(function (a, b) { return dk(b.m.d) - dk(a.m.d); });
     var p = P || { n: f.n, usta: '', sq: null };
+    // Follow card (Shirin, 2026-12-03, "side by side"): header = name, USTA now · shIQ; each row = date with the
+    // player's shIQ change for that line, set scores, partner then vs then opponents (each with the USTA rating in
+    // effect that season and the shIQ going into the match), and the level + line chips side by side
+    function rate(D, ref, div, q) {
+      var o = person(D, ref), u = o.usta || '', ink = ratingInk(u, div), sq = q && q[ref] ? q[ref][0] : null;
+      return '<span class="fn">' + plink(D, ref, true) + (u || sq != null ? ' <span class="fr">' + (u ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u) + '</span>' : '') +
+        (sq != null ? '<span class="lab">' + (u ? ' · ' : '') + f2(sq) + '</span>' : '') + '</span>' : '') + '</span>';
+    }
+    // Tri-Level shows its range ("3.5–4.5": the range says Tri, no word needed, Shirin 2026-12-03); a combo flight (7.0/8.0) keeps its combined label
+    function fcLevel(lvl, div) { return String(lvl).split('/').length === 2 ? lvChip(lvl, div) : triChips(lvl, div); }
     var ms = rows.slice(0, 2).map(function (r) {
       var ln = r.ln, mine = ln[r.side], opp = ln[r.side === 'h' ? 'a' : 'h'], won = ln.w === r.side;
       var sets = String(ln.s || '').split(/\s+/).filter(Boolean).map(function (x) {
@@ -1112,14 +1124,27 @@
         var wonSet = +mineFirst[0] > +mineFirst[1];
         return '<span class="' + (won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
       }).join('<br>');
+      // playoff matches carry the championship (x), not team ids: its league gives the level (Shirin, 2026-12-03: Seda's
+      // Sectionals rows had no level chip); a championship from another season's file falls back to its id (winter-40-m-3.0-nationals)
+      var T = r.D.teams[r.m.h] || r.D.teams[r.m.a] || {}, C = (r.D.champs || {})[r.m.x] || {};
+      var L = r.D.leagues[T.lid || C.lid] || {}, div = L.div, lvl = L.level;
+      if (!lvl && r.m.x) { var mx = /-([mwx])-(\d\.\d(?:-\d\.\d)*)(?:-|$)/.exec(r.m.x); if (mx) { div = mx[1].toUpperCase(); lvl = mx[2].replace(/-/g, '/'); } }
+      var qq = ln.q || {}, mq = qq[r.me], dl = '';
+      if (mq && mq[1] != null && mq[0] != null) {
+        var d = Math.round((mq[1] - mq[0]) * 1000) / 1000;
+        if (d) dl = '<span class="fd ' + (d > 0 ? 'up' : 'dn') + '">' + '<i>' + (d > 0 ? '\u25B2' : '\u25BC') + '</i>' + String(Math.abs(d).toFixed(3)).replace(/^0/, '') + '</span>';
+      }
       var partner = mine.filter(function (x) { return x !== r.me; });
-      return '<span class="mut dt">' + md(r.m.d) + '</span><span>' + sets + '</span><span class="who">' +
-        (partner.length ? '<span class="lab">w/</span><span>' + partner.map(function (x) { return plink(r.D, x, true); }).join('<br>') + '</span>' : '') +
-        '<span class="lab">vs</span><span>' + opp.map(function (x) { return plink(r.D, x, true); }).join('<br>') + '</span></span><span class="ln-t">' + ln.l + '</span>';
+      return '<div class="frow" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
+        partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
+        '<span class="lab fvs">vs</span>' + opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') + '</span>' +
+        '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div) : '') + lnChip(ln.l) + '</span></div>';
     }).join('');
-    return '<div class="card fc"' + cardLink(ROOT + f.page) + '>' + TM.starButton(f, 20) + '<a class="nm" href="' + esc(ROOT + f.page) + '">' + esc(p.n) + '</a>' +
-      '<span class="mut">' + esc(p.usta || '') + ' ' + bumpHtml(p, true) + '</span>' +
-      '<div class="kv"><span class="mut">' + y + '</span><span class="mut">sh<span class="iq">I</span>Q</span><span style="font-size:15px">' + wl(w, l) + '</span><span style="font-size:15px">' + f2(p.sq) + '</span></div>' +
+    var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
+    var hdiv = ((r0 && r0.D.leagues[T0.lid]) || {}).div;
+    return '<div class="card fc"' + cardLink(ROOT + f.page) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(ROOT + f.page) + '">' + esc(p.n) + '</a>' +
+      (now || p.sq != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, hdiv) || 'inherit') + '">' + esc(now) + '</span>' : '') +
+        (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') + '</span>' : '') + '</div>' +
       '<div class="ms">' + ms + '</div></div>';
   }
 
