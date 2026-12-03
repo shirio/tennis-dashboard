@@ -917,7 +917,7 @@ table.pm th.c-date { color: var(--muted); }
   table.pm { table-layout: fixed; width: 100%; }
   table.pm th { box-sizing: border-box; }
   table.pm th.c-date { width: 36px; }
-  table.pm th.c-sc { width: 46px; }
+  table.pm th.c-sc { width: 42px; } /* widest real score (chip or a 7-6 set) is 33.5px + 8px padding */
   table.pm th.c-pt, table.pm td.c-pt, table.pm td.c-op { width: auto; white-space: normal; }
   table.pm td.c-pt .pn { white-space: normal; }
   table.pm .pn .rp { white-space: nowrap; }
@@ -1001,3 +1001,5 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .mt-lines .p .rsep { color: var(--label); font-size: 13px; white-space: pre; }
 /* a defaulted line: small grey italic "default" in the empty side's name slot, like the old dashboard (Shirin, 2026-12-03) */
 .dfm { color: var(--label); font-style: italic; font-size: 12px; font-weight: 400; }
+/* default lines: the score isn't a real double bagel, so grey italic with no win/loss color (Shirin's pick C, 2026-12-03) */
+.set.dset, table.pm tr.wko td.c-sc .set { color: var(--label); font-style: italic; }

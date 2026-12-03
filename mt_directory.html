@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=9e2a8c6142">
+<link rel="stylesheet" href="assets/site.css?v=7c983b598f">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -920,7 +920,7 @@ function saveView() {
       if (want > shown) { shown = want; render(); }
       window.scrollTo(0, v && v.y && !keepY ? v.y : keepY);
     };
-    DIRMORE.forEach(function(src) { var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); });
+    DIRMORE.forEach(function(src) { var s = document.createElement('script'); s.src = src + '?t=' + Math.floor(Date.now() / 300000); s.async = false; document.body.appendChild(s); });
   }
 })();
 // Phones: show the Name column's edge line only once the table has scrolled sideways.
@@ -948,5 +948,5 @@ function saveView() {
 })();
 </script>
 <script>window.TM_STATES=[["NV", "Nevada"]];</script>
-<script src="assets/site.js?v=2cc74c96c4"></script>
+<script src="assets/site.js?v=41f519960b"></script>
 </body></html>
