@@ -312,7 +312,16 @@
     var hasTag = false;
     var cols = 'max-content ' + (opts.wrap ? 'minmax(0, 1fr)' : 'minmax(min-content, max-content)') + (hasTag ? ' max-content' : '') + ' repeat(6, max-content)';
     var E = '<span></span><span></span>' + (hasTag ? '<span></span>' : '');
-    var h = E + '<span class="gh"><span>Matches</span></span><span class="gh"><span>Lines</span></span><span class="gh"><span>Sets</span></span>' + E + stHeads(rows.map(function (r) { return r.st; }));
+    // opts.title (playoff cards): title with where + dates tucked right under it, in the left columns beside the
+    // link / Matches / W L header rows; team rows start below whichever side is taller (Shirin, 2026-12-02)
+    var h;
+    if (opts.title) {
+      h = '<div class="sttl" style="grid-column:1 / ' + (hasTag ? 4 : 3) + ';grid-row:1 / 4">' + opts.title + (opts.sub ? '<span class="sm mut dt stsub">' + opts.sub + '</span>' : '') + '</div>' +
+        (opts.more ? '<span class="stmore" style="grid-column:' + (hasTag ? 4 : 3) + ' / -1">' + opts.more + '</span>' : '<span style="grid-column:' + (hasTag ? 4 : 3) + ' / -1"></span>') +
+        '<span class="gh"><span>Matches</span></span><span class="gh"><span>Lines</span></span><span class="gh"><span>Sets</span></span>' + stHeads(rows.map(function (r) { return r.st; }));
+    } else {
+      h = E + '<span class="gh"><span>Matches</span></span><span class="gh"><span>Lines</span></span><span class="gh"><span>Sets</span></span>' + E + stHeads(rows.map(function (r) { return r.st; }));
+    }
     rows.forEach(function (r, i) {
       if (opts.sepAfter != null && i === opts.sepAfter) h += '<span class="sep"></span>';
       var cells = '<span class="pl">' + r.place + (opts.dot ? '.' : '') + '</span><span class="' + (r.me ? 'me ' : '') + (opts.wrap ? 'wrapn' : 'nw') + '">' + r.label + (r.tag ? ' ' + r.tag : '') + '</span>' + (hasTag ? (r.tag || '<span></span>') : '') + stCells(r.st);
@@ -401,7 +410,7 @@
       wrap.style.marginTop = '';
       if (!ghs.length || !sg.offsetParent) return;
       var g0 = ghs[0].getBoundingClientRect(), g1 = ghs[ghs.length - 1].getBoundingClientRect();
-      var obs = Array.prototype.filter.call(card.querySelectorAll('.ct, .tabs, .more, .stage > .sm'), function (e) {
+      var obs = Array.prototype.filter.call(card.querySelectorAll('.ct, .tabs, .more'), function (e) {
         return !wrap.contains(e) && e.offsetParent && (e.compareDocumentPosition(wrap) & Node.DOCUMENT_POSITION_FOLLOWING);
       });
       if (!obs.length) return;
@@ -532,9 +541,12 @@
         show = [0, 1, 2, 3]; if (ours > 3) { show.push(ours); sep = 4; }
       }
       var srows = show.map(function (j) { var r = rows[j]; return { place: j + 1, label: champLabel(D, r, local), st: r.st }; });
-      return (i ? '<span class="arrow">›</span>' : '') + '<div class="card stage"><span class="hd"><a class="t" href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a>' +
-        '<a class="more" href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">Standings &amp; matches <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 1.5L5.5 5 2 8.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a></span>' +
-        '<span class="sm mut dt">' + esc(C.where) + ' · ' + esc(md(C.from)) + (C.to !== C.from ? '–' + esc(md(C.to)) : '') + '</span>' + standings(srows, { dot: true, sepAfter: sep, wrap: true }) + '</div>';
+      var pu = esc(playoffUrl(D.year, D.season, C.cid));
+      return (i ? '<span class="arrow">›</span>' : '') + '<div class="card stage">' +
+        standings(srows, { dot: true, sepAfter: sep, wrap: true,
+          title: '<a class="t" href="' + pu + '">' + s + '</a>',
+          more: '<a class="more" href="' + pu + '">Standings &amp; matches <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 1.5L5.5 5 2 8.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a>',
+          sub: '<span class="nw">' + esc(C.where) + ' ·</span> <span class="nw">' + esc(md(C.from)) + (C.to !== C.from ? '–' + esc(md(C.to)) : '') + '</span>' }) + '</div>';
     }).join('');
     return '<section class="sec col"><div class="h2" style="margin-top:8px">Playoffs</div><div class="stages">' + cards + '</div></section>';
   }
