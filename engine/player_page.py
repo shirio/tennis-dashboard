@@ -130,6 +130,11 @@ def _caret(up: bool, n: int = 1) -> str:
             + "".join(f'<polyline points="{q}"/>' for q in pts) + '</g></svg>')
 
 
+def _sd_pair(lab: str, val: str) -> str:
+    """[S] 4-5 / [D] 17-3: a small line-style chip (S1's dark chip, D2's light one) before the value (Shirin, 2026-12-03)."""
+    return f'<span class="sdp"><span class="ln sdc ln-{"S1" if lab == "S" else "D2"}">{lab}</span>{val}</span>'
+
+
 def _score(score: str, won: bool) -> str:
     """Sets from the player's side, one per line; sets she won on a win are green,
     sets she lost on a loss are red."""
@@ -505,18 +510,16 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     wtn_sd = ""
     if w:
         _ws = [(lab, w[f]["ntrp"]) for f, lab in (("singles", "S"), ("doubles", "D")) if w.get(f) and w[f].get("ntrp") is not None]
-        # both: "Singles 4.12 • Dbls 3.94", no "WTN" (Shirin, 2026-12-02)
-        wtn_sd = " • ".join(f"{'Singles' if lab == 'S' else 'Dbls'} {float(v):.2f}" for lab, v in _ws) if _ws else ""
-        if len(_ws) == 1:  # one WTN: spell it out, there's room (Shirin, 2026-12-02)
-            wtn_sd = f'WTN {"singles" if _ws[0][0] == "S" else "doubles"} {float(_ws[0][1]):.2f}'
-    sd = ("No singles" if has_d else "No doubles") if only_one else " · ".join(x for x in ((f'S {_wl(s_tot)}' if (s_tot[0] or s_tot[1]) else ""), (f'D {_wl(d_tot)}' if (d_tot[0] or d_tot[1]) else "")) if x)
+        # "WTN [S] 4.12 [D] 3.94": the S / D chips are the site's singles / doubles standard (Shirin, 2026-12-03)
+        wtn_sd = ('<span class="sdw">WTN</span>' + "".join(_sd_pair(lab, f"{float(v):.2f}") for lab, v in _ws)) if _ws else ""
+    sd = ("No singles" if has_d else "No doubles") if only_one else "".join(x for x in ((_sd_pair("S", _wl(s_tot)) if (s_tot[0] or s_tot[1]) else ""), (_sd_pair("D", _wl(d_tot)) if (d_tot[0] or d_tot[1]) else "")) if x)
     m_cols = (f'<div class="mc"><span class="l">USTA</span><span class="v">{_e(usta)}</span>'
               f'<span class="s">{(bval + " " + _e(bconf)) if bval else "&nbsp;"}</span></div>')
     if cur:
         m_cols += f'<span class="msep"></span><div class="mc"><span class="l">{_e(ly)}</span><span class="v">{_wl(tot)}</span><span class="s">{sd or "&nbsp;"}</span></div>'
     if sq is not None:
         m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_sq_tip(root)}</span><span class="v">{sq:.2f}</span>'
-                   f'<span class="s">{_e(wtn_sd) or "&nbsp;"}</span></div>')
+                   f'<span class="s">{wtn_sd or "&nbsp;"}</span></div>')
     m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div></div>'
     # Teams | Partners card: side by side, natural widths, 1px divider in the spare space (v231/v233).
     # Collapsed teams: only this season's teams ("Fall teams"); no team this season, no Teams list and
