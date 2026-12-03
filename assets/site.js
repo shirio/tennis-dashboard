@@ -1138,7 +1138,9 @@
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
     var hdiv = ((r0 && r0.D.leagues[T0.lid]) || {}).div;
-    return '<div class="card fc"' + cardLink(ROOT + f.page) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(ROOT + f.page) + '">' + esc(p.n) + '</a>' +
+    // the page path from this season's data wins: a follow saved before pages moved folders keeps working
+    var home = ROOT + ((P && P.page) || f.page);
+    return '<div class="card fc"' + cardLink(home) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(home) + '">' + esc(p.n) + '</a>' +
       (now || p.sq != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, hdiv) || 'inherit') + '">' + esc(now) + '</span>' : '') +
         (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') + '</span>' : '') + '</div>' +
       '<div class="ms">' + ms + '</div></div>';
