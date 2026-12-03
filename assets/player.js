@@ -208,6 +208,18 @@
         if (Object.keys(now).some(function (k) { return now[k] > Math.max(0, base[k] || 0) + 1; })) { lgLabels(all, true); fit(); }
       }
     } else lgLabels(Array.prototype.slice.call(t.querySelectorAll('td.c-lg')), false);
+    // phones: Score is at least as wide as its widest result (a defaulted line's "default"), so nothing
+    // spills into Opponents and every chip and result shares one centre line (Shirin, 2026-12-03)
+    var sch = t.querySelector('th.c-sc');
+    if (sch) {
+      sch.style.width = '';
+      if (window.matchMedia('(max-width: 760px)').matches && sch.offsetParent) {
+        var scs = rows.filter(function (r) { return !r.hidden; }).map(function (r) { return r.querySelector('td.c-sc'); }).filter(Boolean);
+        var si = inkX(scs, true), scc = getComputedStyle(sch);
+        var need = si ? Math.ceil(si[1] - si[0] + parseFloat(scc.paddingLeft) + parseFloat(scc.paddingRight) + 5) : 0;
+        if (need > sch.getBoundingClientRect().width) sch.style.width = need + 'px';
+      }
+    }
     [['c-date'], ['c-lv'], ['c-lg'], ['c-line'], ['c-sc']].forEach(function (g) {
       var th = t.querySelector('th.' + g[0] + ' .hl');
       if (g[0] === 'c-sq' && t.classList.contains('no-c-sq')) th = t.querySelector('th.c-dl .hl2');
