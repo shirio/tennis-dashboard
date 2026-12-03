@@ -264,7 +264,7 @@
   // ---------- people + teams
   function person(D, ref) {
     if (ref == null || ref === '') return { n: '' };
-    if (typeof ref === 'number') { var p = D.P[ref]; return p ? { id: p[0], n: p[1], page: p[2], usta: p[3], sq: p[4], bump: p[5] } : { n: '' }; }
+    if (typeof ref === 'number') { var p = D.P[ref]; return p ? { id: p[0], n: p[1], page: p[2], usta: p[3], sq: p[4], bump: p[5], now: p[6] || '' } : { n: '' }; }
     return { n: ref[0] === '~' ? ref.slice(1) : ref };
   }
   function pidx(D, pid) {
@@ -552,8 +552,11 @@
       '<div class="col" style="gap:4px"><a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>' +
       '<h1 class="t">' + C.stage + '</h1>' +  // the pills and the link above already name the league (Shirin, 2026-12-02)
       '<div class="sub">' + D.year + ' · ' + esc(C.where) + ' · ' + esc(md(C.from)) + (C.to !== C.from ? '–' + esc(md(C.to)) : '') + '</div></div></section>' +
-      '<section class="sec row last"><div class="card col stcard" style="flex:0 1 auto"><span class="ct">Standings</span>' + standings(rows, { dot: true }) + '</div>' +
-      '<div class="card col" style="flex:0 1 620px;gap:12px"><span class="ct">Matches <span class="n">tap one for its lines</span></span>' + schedule(D, C.mids, { champ: C, local: local, rounds: hasRounds }) + '</div></section>';
+      // same layout as the league page: Standings / Matches tabs at the top, one card, no title repeating the tab (Shirin, 2026-12-02)
+      pageTabs([['st', 'Standings'], ['sc', 'Matches']]) +
+      '<section class="sec row last"><div class="card col" style="flex:0 1 auto;gap:14px"><div data-panel="st">' + standings(rows, { dot: true }) + '</div>' +
+      '<div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, C.mids, { champ: C, local: local, rounds: hasRounds }) + '</div></div></section>';
+    wireTabs('st');
   }
 
   // =====================================================================
@@ -601,10 +604,13 @@
     var sub = [t.fac && esc(t.fac), t.n.indexOf('\u00b7') < 0 && t.cap && esc(t.cap)].filter(Boolean).join(' · ');
     // Roster: sortable titles, whole row opens the player, USTA rating in its level's ink (Shirin, 2026-12-02)
     var div = L.div;
+    // USTA column toggles between the rating they played on ("then") and their newest one ("now") (Shirin, 2026-12-02)
+    var roNow = false;
+    function uOf(p) { return roNow ? p.now : p.usta; }
     function roHtml(key, desc) {
       var ps = people.slice(), sv = {
         n: function (p) { return p.n.toLowerCase(); },
-        u: function (p) { var x = parseFloat(p.usta); return isNaN(x) ? null : x; },
+        u: function (p) { var x = parseFloat(uOf(p)); return isNaN(x) ? null : x; },
         q: function (p) { return p.sq == null ? null : p.sq; },
         w: function (p) { return p.st ? p.st.w - p.st.l + (p.st.w + p.st.l) / 1000 : null; },
         l: function (p) { return p.st ? p.st.w + p.st.l : null; }
@@ -616,15 +622,15 @@
         var c = x < y ? -1 : x > y ? 1 : 0;
         return (desc ? -c : c) || a.n.localeCompare(b.n);
       });
-      var heads = [['n', 'Player'], ['u', 'USTA'], ['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['l', 'Lines']];
+      var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['l', 'Lines']];
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === key ? ' sorted' + (desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
       }).join('');
       ps.forEach(function (p) {
         var s = p.st, chips = '';
         if (s) chips = Object.keys(s.lines).sort(function (a, b) { return s.lines[b] - s.lines[a]; }).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
-        var ink = ratingInk(p.usta, div);
-        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p.usta || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
+        var ink = ratingInk(uOf(p), div);
+        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
       });
       return h;
     }
@@ -672,6 +678,7 @@
       var hd = e.target.closest('.h[data-k]');
       if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
+      if (e.target.closest('[data-now]')) { roNow = !roNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
       var k = hd.dataset.k;
       if (k === roKey) roDesc = !roDesc; else { roKey = k; roDesc = k !== 'n'; }
       ro.innerHTML = roHtml(roKey, roDesc);

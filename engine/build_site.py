@@ -776,6 +776,7 @@ def _people_table(pids: set, crawl: dict, info: dict) -> dict:
         row.append(f"{mm.group(1)}{(mm.group(2) or '').lower()}" if mm else "")
         row.append(round(float(i["shiq"]), 2) if i.get("shiq") is not None else None)
         row.append(i.get("bump"))
+        row.append(i.get("usta") or None)  # newest year-end rating we have ("USTA now" on rosters)
         out[pid] = row
     return out
 
