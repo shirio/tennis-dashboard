@@ -999,3 +999,5 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 /* match lines: USTA rating on the match date before shIQ, "4.0c · 3.75 ▼.063" (Shirin's option A, 2026-12-03) */
 .mt-lines .p .ru { font-size: 13px; }
 .mt-lines .p .rsep { color: var(--label); font-size: 13px; white-space: pre; }
+/* a defaulted line: small grey italic "default" in the empty side's name slot, like the old dashboard (Shirin, 2026-12-03) */
+.dfm { color: var(--label); font-style: italic; font-size: 12px; font-weight: 400; }

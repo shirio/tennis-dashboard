@@ -52,11 +52,27 @@ def _mdy(d: str) -> str:
     return f"{m}/{dd}/{y % 100:02d}" if y else (d or "")
 
 
+# mixed level chips: the pink-to-blue ramp (site.js XBG)
+XBG = ["linear-gradient(90deg,#E9C9D7,#C9D7EA)", "linear-gradient(90deg,#D27FA6,#7FA3D4)", "linear-gradient(90deg,#B84A82,#3F73BA)",
+       "linear-gradient(90deg,#922C67,#255796)", "linear-gradient(90deg,#6E1D50,#1A3F73)", "linear-gradient(90deg,#4A1236,#10284F)"]
+
+
+def _row_mixed(r: dict) -> bool:
+    """A mixed doubles history row (crawl rows carry "mixed"; older rows: the league or flight name)."""
+    return bool(r.get("mixed")) or "MIXED" in f'{r.get("league_full", "")} {r.get("flight", "")}'.upper()
+
+
 def lv_chip(level: str, gender: str = "W", href: str | None = None) -> str:
+    """Level chip; gender "X" = mixed (Shirin, 2026-12-03: mixed chips get the mixed colors)."""
     try:
         x = float(level)
     except (TypeError, ValueError):
         return f'<span class="lv" style="background:#ECE8DC;color:#3F4A40">{_e(level)}</span>'
+    if gender == "X":
+        i = round((min(9, max(5, x)) - 5) * 5 / 4)
+        tag = f'a href="{_e(href)}"' if href else "span"
+        return (f'<{tag} class="lv" style="background:{XBG[i]};color:{"#3E2D58" if i < 2 else "#FFF"}">{_e(level)}'
+                f'</{"a" if href else "span"}>')
     g = "M" if gender == "M" else "W"
     if x > 5:
         i = round((min(9, max(5, x)) - 5) * 5 / 4)
@@ -103,6 +119,12 @@ def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: 
         b = float(mid) if mid else (a + c) / 2
     except ValueError:
         return lv_chip(f"{lo}–{hi}", gender)
+    if gender == "X":  # mixed Tri-Level: the mixed pink-to-blue ramp at the middle level, eased toward white
+        import re as _re
+        pk, bl = _re.findall(r"#[0-9A-Fa-f]{6}", XBG[round((min(9, max(5, b)) - 5) * 5 / 4)])
+        tag = f'a href="{_e(href)}"' if href else "span"
+        return (f'<{tag} class="lv lvt" style="background:linear-gradient(90deg,{_mix(pk, None, .45)} 0%,{_mix(bl, None, .45)} 100%);'
+                f'color:#3E2D58" >{_e(lo)}–{_e(hi)}</{"a" if href else "span"}>')
     bg = (f"linear-gradient(90deg,{_mix(G[_lv_ix(a)][1], None, .65)} 0%,{_mix(G[_lv_ix(b)][1], None, .45)} 50%,"
           f"{_mix(G[_lv_ix(c)][1], None, .42)} 100%)")
     tag = f'a href="{_e(href)}"' if href else "span"
@@ -113,6 +135,10 @@ def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: 
 def _line_short(line: str) -> str:
     m = re.match(r"(\d+)#\s*(Singles|Doubles)", line or "") or re.match(r"#(\d+)\s*(Singles|Doubles)", line or "")
     return f"{m.group(2)[0]}{m.group(1)}" if m else (line or "")
+
+
+# a shIQ change that doesn't exist because mixed doesn't count toward shIQ: a quiet dash, never "±0" (Shirin, 2026-12-03)
+NO_COUNT = '<span class="rt nd">\u2013</span>'
 
 
 def _delta(d, nd: int = 3) -> str:
@@ -219,10 +245,14 @@ def _history_svg(info: dict, bump: dict | None, level, letter, gender: str = "W"
         if abs(y1 - y0) < 0.01:
             return f"L{x1:.1f},{y1:.1f}"
         k = max(1, round(abs(yinv(y1) - yinv(y0)) / 0.5))
-        fr = [0.75] if k == 1 else [0.5 + i * 0.3 / (k - 1) for i in range(k)]
+        # the last riser lands at least 26px before the next dot, so the line is already at the new level before it
+        # reaches that year's label (Shirin, 2026-12-03); roomy charts keep the old 75% / 50%..80% look
+        b = min(0.75 if k == 1 else 0.8, max(0.5, 1 - 26 / max(1e-6, x1 - x0)))
+        a = max(b - 0.3, 0.35)
+        fr = [b] if k == 1 else [a + i * (b - a) / (k - 1) for i in range(k)]
         dy = (y1 - y0) / k
         sg = 1 if dy > 0 else -1
-        seg_w = (x1 - x0) * (0.3 / (k - 1) if k > 1 else 0.25)
+        seg_w = (x1 - x0) * ((b - a) / (k - 1) if k > 1 else 1 - b)
         r = min(4, abs(dy) / 2, seg_w / 2)
         out, yc = [], y0
         for f in fr:
@@ -454,12 +484,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             continue
         k = r.get("my_tid") or r.get("my_team")
         t = teams.setdefault(k, {"div": r["div"], "name": r.get("my_team", ""), "lg": r.get("league", ""), "tid": r.get("my_tid"),
-                                 "first": r["date"], "full": r.get("league_full", "")})
+                                 "first": r["date"], "full": r.get("league_full", ""), "mx": _row_mixed(r)})
     trows = []
     for k, t in teams.items():
         st = _site_team(t["tid"])
         season = _team_season(st, t)
-        lab_s, lab_l, chip = _team_labels(st, t, season, g, _league_href(t["tid"], root))
+        lab_s, lab_l, chip = _team_labels(st, t, season, "X" if t["mx"] else g, _league_href(t["tid"], root))
         rec = st[5:7] if st and len(st) > 6 else (SITE.get("crawl_rec") or {}).get(t["tid"] or "")
         try:
             lvn = float(re.sub(r"[^0-9.]", "", t["div"]) or 0)
@@ -484,7 +514,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     all_cur = n_cur > 0
     # Partners: partners of all time, most matches together first, then most wins, then name; at least 3,
     # or as many as this season's teams (Shirin, 2026-12-02)
-    pa = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None})
+    pa = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None, "c": 0})
     for r in played:
         if r.get("league") is None or not r.get("partners"):
             continue
@@ -493,9 +523,13 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         e["w" if r["won"] else "l"] += 1
         if r.get("sq"):
             e["d"] += r["sq"][1] - r["sq"][0]
+        if not _row_mixed(r):
+            e["c"] += 1  # lines that count toward shIQ; none = all mixed, so the change is a dash
         e["n"] = r["partners"][0]
         e["id"] = (r.get("partner_ids") or [None])[0]
     p_top = max(TOPN, n_cur)
+    def _pdelta(e):
+        return "" if not (e["w"] + e["l"]) else NO_COUNT if not e["c"] else _delta(e["d"], 2)
     _pa_sorted = sorted(pa.items(), key=lambda kv: (-(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], kv[1]["n"]))
     # desktop cards follow the same rules: this season's teams only, best partners of all time (Shirin, 2026-12-02)
     team_rows = "".join(_trow(x, x["l"]) for x in trows[:n_cur])
@@ -510,7 +544,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             f'{" · " if pu else ""}{psq}' if psq else "")
         label = (f'<span class="pn">' + (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"]))
                  + (f' <span class="rt">{meta}</span>' if meta else "") + '</span>')
-        prow += _hr(f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span class="pd">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>', href)
+        prow += _hr(f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span class="pd">{_pdelta(e)}</span>', href)
     partners_card = f'<div class="card pc-list"><div class="ct">Partners</div><div class="pg">{prow}</div></div>' if prow else ""
     # ---- phone header (one summary card + one Teams/Partners card; desktop cards hidden on phone)
     wtn_sd = ""
@@ -561,7 +595,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             f' <span class="rt"{f" style=\"color:{ink}\"" if ink else ""}>{_e(pu)}</span>' if pu else "")
         hid = "xp" if n_p > p_top else ""
         m_prow += _hr(f'<span class="pn">{nm}</span><span class="pr">{e["w"]}–{e["l"]}</span>'
-                      f'<span class="pd">{_delta(e["d"], 2) if (e["w"] + e["l"]) else ""}</span>', href, hid)
+                      f'<span class="pd">{_pdelta(e)}</span>', href, hid)
     p_title = f'<span class="hd">Partners{_tog("p", n_p, p_top)}</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>{_TRI}</span>'
     m_parts = f'<div class="mpl">{p_title}{m_prow}</div>' if m_prow else ""
     m_tp = (f'<div class="card mtp{"" if (m_teams and m_parts) else " one"}">{m_teams}'
@@ -573,8 +607,11 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         wko = r.get("wko")
         ls = _line_short(r["line"])
         sqv = r.get("sq")
+        mixed = _row_mixed(r)
         dlt = _delta(sqv[1] - sqv[0]) if sqv and not wko else ""
         before = f'{sqv[0]:.2f}' if sqv and not wko else ""  # going in, like partners and opponents (Shirin, 2026-12-02)
+        if mixed and not wko and r.get("sq_pre") is not None:
+            before, dlt = f'{r["sq_pre"]:.2f}', NO_COUNT
         post = r.get("league") in POSTSEASON
         lg = r.get("league", "")
         if post:
@@ -602,7 +639,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                 out.append(f'<span class="pn">' + (f'<a href="{_e(h)}">{lab}</a>' if h else lab)
                            + (' <span class="dqt">(DQ)</span>' if n in dqs else "")
                            + ((' <span class="rp"><span class="rt">' + _e(rt) + '</span>'
-                               + (f'<span class="pd">{_delta(d)}</span>' if d is not None and not wko else "") + '</span>') if rt else "")
+                               + (f'<span class="pd">{NO_COUNT}</span>' if mixed and not wko else
+                                  f'<span class="pd">{_delta(d)}</span>' if d is not None and not wko else "") + '</span>') if rt else "")
                            + '</span>')
             return "".join(out)
         # "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner;
@@ -633,7 +671,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             f'<tr data-y="{_year(r["date"])}" data-lv="{_e(r["div"])}" data-lg="{_e(lg + (" " + r["league_sub"] if r.get("league_sub") else ""))}" '
             f'data-ln="{_e(ls)}" data-pt="{_e(pids)}"' + (f' data-d="{sqv[1] - sqv[0]:.4f}"' if sqv and not wko else '') + f' data-w="{"" if wko or r.get("dq") else (1 if r["won"] else 0)}"'
             + (f' class="{cls}"' if cls else "") + (f' data-href="{mhref}"' if mhref else "") + '>'
-            f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], g)}</td><td class="c-lg">{lgh}</td>'
+            f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_chip(r["div"], "X" if _row_mixed(r) else g)}</td><td class="c-lg">{lgh}</td>'
             f'<td class="c-line"><span class="ln ln-{_e(ls)}">{_e(ls)}</span></td>'
             f'<td class="c-pt">{partner}{myt_h}</td><td class="c-sc">{score}</td><td class="c-op">{opps}{opt_h}</td></tr>')
     city_state = ", ".join(x for x in [info.get("city"), info.get("state")] if x) or p.get("state", "")

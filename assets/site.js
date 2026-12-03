@@ -80,7 +80,13 @@
   }
   function triChips(level, div, href) {
     var ls = String(level).split('/');
-    if (ls.length < 2 || div === 'X') return ls.map(function (l) { return lvChip(l, div, href); }).join('');
+    if (ls.length < 2) return ls.map(function (l) { return lvChip(l, div, href); }).join('');
+    if (div === 'X') {  // mixed Tri-Level: one pill on the mixed pink-to-blue ramp at the middle level, eased toward white
+      var xm = XBG[Math.round((Math.min(9, Math.max(5, parseFloat(ls[ls.length >> 1]))) - 5) * 5 / 4)].match(/#[0-9A-Fa-f]{6}/g);
+      var xt = href ? 'a href="' + esc(href) + '"' : 'span';
+      return '<' + xt + ' class="lv lvt" style="background:linear-gradient(90deg,' + tint(xm[0], .45) + ' 0%,' + tint(xm[1], .45) + ' 100%);color:#3E2D58">' +
+        esc(ls[0]) + '\u2013' + esc(ls[ls.length - 1]) + '</' + (href ? 'a' : 'span') + '>';
+    }
     var G = GBG[div === 'M' ? 'M' : 'W'];
     var ix = function (l) { return Math.round((Math.min(5, Math.max(2.5, parseFloat(l))) - 2.5) * 2); };
     var lo = ix(ls[0]), mid = ix(ls[ls.length >> 1]), hi = ix(ls[ls.length - 1]);
@@ -802,6 +808,9 @@
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
       function ps(side, right) {
+        // a defaulted line: the empty side reads a small grey "default" where the player would be, the way the old
+        // dashboard showed it; the score keeps TennisLink's 6-0 6-0 (Shirin, 2026-12-03)
+        if (!(l[side] && l[side].length)) return '<div class="ps"><div class="p"><em class="dfm">default</em></div></div>';
         return '<div class="ps">' + l[side].map(function (p) {
           var pre = q[p] ? q[p][0] : null;
           // USTA rating in effect on the match date (Shirin's option A, 2026-12-03): the line's own value when a
@@ -1146,7 +1155,7 @@
       var partner = mine.filter(function (x) { return x !== r.me; });
       return '<div class="frow" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
-        '<span class="lab fvs">vs</span>' + opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') + '</span>' +
+        '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') : '<em class="dfm">default</em>') + '</span>' +
         '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div) : '') + lnChip(ln.l) + '</span></div>';
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
