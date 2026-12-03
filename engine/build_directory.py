@@ -20,6 +20,7 @@ Nevada player directory + per-player match-history pages.
 """
 from __future__ import annotations
 
+import hashlib
 import html as _html
 import json
 import os
@@ -280,16 +281,44 @@ _BH = _DH.replace('</svg>', '<circle cx="6" cy="7.2" r="1.25" fill="currentColor
 _CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg>'
 
 
-def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
+DIR_CHUNK = 2500  # rows inline in the page; the rest load right after in sitedata/<st>/dir-<n>.js
+
+
+def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: str = STATE,
+                    state_name: str = "Nevada", states: list | None = None) -> str:
     from engine.site_pages import icons_html, header_html, asset_v
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
     # ratings come out); the year and its change column come back once data exists.
     while len(years) > 1 and not any(r[4][len(years) - 1] is not None for r in rows):
         years.pop()
+    # and leading years with no data at all (other states' lists start in 2026)
+    lo = 0
+    while lo < len(years) - 1 and years[lo] < YEAR_FROM and not any(r[4][lo] is not None for r in rows):
+        lo += 1
+    hi = len(years)
+    years = years[lo:]
     n = len(years)
-    rows = [r[:4] + [r[4][:n], r[5][:n]] + r[6:9] + [r[9][:n]] for r in rows]
+    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] for r in rows]
+    # Rows sorted by name, so the rows in the page are the first ones the default sort shows.
+    # A big state (Colorado: 13,603) loads the rest in chunks after the first paint (Shirin, 2026-12-02);
+    # every state uses the same loader, Nevada just fits in one chunk.
+    rows.sort(key=lambda r: (r[0].casefold(), r[0]))
+    chunk_dir = Path("sitedata") / code.lower()
+    for old in chunk_dir.glob("dir-*.js"):
+        old.unlink()
+    more = []
+    for k, i in enumerate(range(DIR_CHUNK, len(rows), DIR_CHUNK), start=1):
+        chunk_dir.mkdir(parents=True, exist_ok=True)
+        body = "TMDIR(" + json.dumps(rows[i:i + DIR_CHUNK], separators=(",", ":"), ensure_ascii=False) + ");\n"
+        f = chunk_dir / f"dir-{k}.js"
+        f.write_text(body, encoding="utf-8")
+        more.append(f"{f.as_posix()}?v={hashlib.sha1(body.encode()).hexdigest()[:10]}")
+    total = len(rows)
+    rows = rows[:DIR_CHUNK]
     data = json.dumps(rows, separators=(",", ":"), ensure_ascii=False)
+    states = states or [(STATE, "Nevada")]
+    states_js = json.dumps([[c, nm] for c, nm in states])
     types_json = json.dumps(RATING_TYPES)
     i_from = years.index(YEAR_FROM)
     # Column keys: s (sex), y<i> (year i), d<i> (change from year i-1 to year i), q (shIQ),
@@ -394,7 +423,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int) -> str:
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
             "list is loaded.</p>" if placeholder else "")
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-st="{code.lower()}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tennis Menace</title>
 {icons_html("")}
@@ -558,7 +587,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
   #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
-</style></head><body data-page="static">{header_html("", "players")}<main class="dir">
+</style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name)}<main class="dir">
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
 {note}
 <div class="controls pinrow">
@@ -578,6 +607,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 <script>
 // rows: [name, gender, shiq, link, [level per year], [letter per year], bump, wtn]; YEARS gives the year order.
 var ROWS = {data};
+var DIRMORE = {json.dumps(more)}, DIRTOTAL = {total}, DIRGOT = 0;
 var YEARS = {json.dumps(years)};
 var IFROM = {i_from};
 var TYPES = {types_json};
@@ -649,7 +679,13 @@ function fillSelect(id, vals, label) {{
 }}
 function uniq(f) {{ var s = {{}}; ROWS.forEach(function(r) {{ var v = f(r); if (v != null && v !== '') s[v] = 1; }}); return Object.keys(s).sort(); }}
 // no level (stored as 0) is not a choice; those players show under All
-fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}), function(v) {{ return v; }});
+function fillLevels() {{
+  var el = document.getElementById('fr'), keep = el.value;
+  while (el.options.length > 1) el.remove(1);
+  fillSelect('fr', uniq(function(r) {{ return !cur(r) ? null : fmt(cur(r)); }}).sort(function(a, b) {{ return a - b; }}), function(v) {{ return v; }});
+  el.value = keep;
+}}
+fillLevels();
 // Special cases (Shirin, 2026-12-02): the current year-end column's rating letter, or its change
 // caret (the computer's move, with \u2299 for a hold the appeal still moved). One list, two groups.
 function spLetter(r, i) {{
@@ -684,8 +720,13 @@ function spOf(r, v) {{
   return v[0] === 'L' ? spYs.some(function(i) {{ return spMatch(r, i, x); }})
                       : spDs.some(function(i) {{ return spBump(r, i) === x; }});
 }}
+var fillSpecial;
 (function() {{
   var el = document.getElementById('fsp'), have = {{}};
+  // re-run once every chunk of rows is in
+  fillSpecial = function() {{
+  var keep = el.value; have = {{}};
+  Array.prototype.forEach.call(el.querySelectorAll('optgroup'), function(g) {{ g.remove(); }});
   ROWS.forEach(function(r) {{ YEARS.forEach(function(y, i) {{ var l = spLetter(r, i), b = spBump(r, i); if (l) have['L:' + l] = 1; if (b != null) have['B:' + b] = 1; }}); }});
   // NTRP letters in a fixed order, all listed even when none have one this year (D is given during
   // the season, so a year-end list rarely has one); E and any others only when they appear
@@ -702,6 +743,9 @@ function spOf(r, v) {{
   }}
   grp('NTRP', lord.concat(extra).filter(function(l) {{ return lord.indexOf(l) >= 0 || have['L:' + l]; }}).map(function(l) {{ return ['L:' + l, l]; }}));
   grp('Bump', BL.filter(function(b) {{ return have['B:' + b[0]]; }}).map(function(b) {{ return ['B:' + b[0], b[1], b[2]]; }}));
+  el.value = keep;
+  }};
+  fillSpecial();
   // a select is as wide as its longest option; size this pill to what it shows instead
   el.fit = function() {{
     var cs = getComputedStyle(el), c = el.fitc || (el.fitc = document.createElement('canvas').getContext('2d'));
@@ -908,8 +952,8 @@ function render() {{
   }});
   Array.prototype.forEach.call(document.querySelectorAll('#tb td.c-n a'), function(x) {{ x.closest('tr').classList.add('rowlink'); }});
   document.getElementById('count').textContent = view.length === ROWS.length
-    ? ROWS.length.toLocaleString() + ' in Nevada'
-    : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' in Nevada';
+    ? ROWS.length.toLocaleString() + ' in {state_name}'
+    : view.length.toLocaleString() + ' of ' + ROWS.length.toLocaleString() + ' in {state_name}';
   document.getElementById('more').hidden = shown >= view.length;
   centerCarets();
 }}
@@ -1038,7 +1082,7 @@ window.addEventListener('resize', centerCarets);
 (function() {{
   // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
   if (window.matchMedia('(min-width: 761px)').matches) DEF.s = 1;
-  var KEY = 'nvDirCols6', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  var KEY = '{code.lower()}DirCols6', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
@@ -1113,7 +1157,9 @@ function fitWidths() {{
     var keepOn = on, keepCls = tbl.className;
     on = {{}}; COLS.forEach(function(k) {{ on[k] = 1; }});
     tbl.className = 'show-s';
-    view = ROWS.slice(); shown = ROWS.length; render();
+    // a big state measures an even sample of rows: the columns hold fixed-format numbers
+    var step = Math.ceil(ROWS.length / 3000);
+    view = step > 1 ? ROWS.filter(function(r, i) {{ return i % step === 0; }}) : ROWS.slice(); shown = view.length; render();
     lockW = {{}};
     ths.forEach(function(th) {{ lockW[th.dataset.k] = Math.ceil(th.getBoundingClientRect().width); }});
     on = keepOn; tbl.className = keepCls; shown = PAGE;
@@ -1183,7 +1229,7 @@ fitWidths();
 window.addEventListener('resize', fitWidths);
 // Remember the view (search, filters, sort, rows shown, scroll) for this tab, so
 // coming back from a player page puts you exactly where you were.
-var VKEY = 'nvDirView';
+var VKEY = '{code.lower()}DirView';
 function saveView() {{
   try {{ sessionStorage.setItem(VKEY, JSON.stringify({{ k: sortK, d: sortDir, sex: sex,
     q: document.getElementById('q').value, fr: document.getElementById('fr').value, sp: document.getElementById('fsp').value,
@@ -1225,6 +1271,20 @@ function saveView() {{
   var st = null;
   window.addEventListener('scroll', function() {{ clearTimeout(st); st = setTimeout(saveView, 200); }}, {{ passive: true }});
   ['q', 'fr', 'fsp'].forEach(function(id) {{ document.getElementById(id).addEventListener('input', saveView); }});
+  // the rest of a big state's rows: load in order, then redo the lists, widths and view in place
+  if (DIRMORE.length) {{
+    window.TMDIR = function(more) {{
+      Array.prototype.push.apply(ROWS, more);
+      if (++DIRGOT < DIRMORE.length) return;
+      var keepShown = shown, keepY = window.scrollY;
+      fillLevels(); fillSpecial(); NCAP = null; lockW = null; NFIT = -1;
+      fitWidths(); apply();
+      var want = Math.max(keepShown, (v && v.shown) || 0);
+      if (want > shown) {{ shown = want; render(); }}
+      window.scrollTo(0, v && v.y && !keepY ? v.y : keepY);
+    }};
+    DIRMORE.forEach(function(src) {{ var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s); }});
+  }}
 }})();
 // Phones: show the Name column's edge line only once the table has scrolled sideways.
 (function() {{
@@ -1250,7 +1310,7 @@ function saveView() {{
   stick();
 }})();
 </script>
-<script>window.TM_STATES=[["NV","Nevada"]];</script>
+<script>window.TM_STATES={states_js};</script>
 <script src="assets/site.js?v={asset_v("site.js")}"></script>
 </body></html>
 """
@@ -1877,8 +1937,8 @@ def _crawl_team_records(year: int) -> dict[str, tuple[int, int]]:
     return {k: (v[0], v[1]) for k, v in rec.items()}
 
 
-def _usta_rows(year: int) -> list[dict]:
-    rows = _load(DATA_DIR / f"ntrp_{STATE.lower()}_{year}.json", [])
+def _usta_rows(year: int, code: str = STATE) -> list[dict]:
+    rows = _load(DATA_DIR / f"ntrp_{code.lower()}_{year}.json", [])
     for r in rows:
         r["level"] = float(r["level"]) if r.get("level") else None
         # The USTA list prints a mid-season disqualification as type C with the DQ
@@ -2410,6 +2470,61 @@ def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
     return out
 
 
+def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: dict,
+                    crawl_bumps: dict, wtn_tl: dict) -> list[list]:
+    """Directory rows for a state other than Nevada (Shirin, 2026-12-02: every Intermountain state gets
+    a Players directory like Nevada's). Its lists start in 2026, so only 2026, 2027 and the change
+    between them; shIQ, WTN and Bump come from the crawl. A name links only when a page was built for it."""
+    usta = _usta_rows(YEAR_FROM, code)
+    nxt = {_par1(r.get("history_url")): r for r in _usta_rows(YEAR_TO, code)}
+    by_tl: dict[str, str] = {}
+    for cpid, person in (_CRAWL.get("people") or {}).items():
+        k = person.get("tl_pid") or _par1(person.get("history_url"))
+        if k:
+            by_tl.setdefault(k, cpid)
+    from engine.crawl_history import person_player_keys
+    core = person_player_keys(players, _CRAWL) if _CRAWL else {}
+    iy, it = DIR_YEARS.index(YEAR_FROM), DIR_YEARS.index(YEAR_TO)
+    rows = []
+    for r in usta:
+        k = _par1(r.get("history_url")) or ""
+        cpid = by_tl.get(k)
+        page = pid_page.get(cpid) if cpid else None
+        sq = (crawl_shiq.get(cpid) or {}).get("shiq") if cpid else None
+        if sq is None and cpid in core:
+            sq = core[cpid].get("global_rating")
+        r27 = nxt.get(k) or {}
+        lv = [None] * len(DIR_YEARS)
+        lt = [None] * len(DIR_YEARS)
+        lv[iy], lt[iy] = r.get("level"), r.get("rating_type")
+        lv[it], lt[it] = r27.get("level"), r27.get("rating_type")
+        bump = None if r27.get("level") is not None else (crawl_bumps.get(cpid) if cpid else None)
+        w = wtn_tl.get(k)
+        rows.append([r["name"], r.get("gender"), round(float(sq), 4) if sq is not None else None,
+                     f"{PLAYER_DIR.as_posix()}/{page}.html" if page else None, lv, lt,
+                     _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
+                     _bump_est_data(bump), [None] * len(DIR_YEARS)])
+    return rows
+
+
+def _site_state_codes() -> list[str]:
+    """States with site data in this build: all crawled Intermountain states with ALL_STATES, else Nevada."""
+    from engine.build_site import STATE_NAMES
+    from engine.crawl_events import crawl_dir
+    codes = sorted(f.stem.upper() for f in crawl_dir(YEAR_FROM).glob("*.json")) if ALL_STATES else [STATE]
+    return [c for c in codes if c in STATE_NAMES]
+
+
+def _dir_states() -> list[tuple[str, str]]:
+    """Intermountain states with a year-end list for YEAR_FROM, Nevada first."""
+    from engine.build_site import STATE_NAMES
+    out = [(STATE, "Nevada")]
+    for c, nm in STATE_NAMES.items():
+        if c != STATE and (DATA_DIR / f"ntrp_{c.lower()}_{YEAR_FROM}.json").exists():
+            out.append((c, nm))
+    return out
+
+
 def build_directory() -> dict:
     players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
     db = [p for p in players if p.get("state") == STATE and p.get("id")]
@@ -2612,7 +2727,16 @@ def build_directory() -> dict:
             old.unlink()
 
     n_linked = sum(1 for r in rows if r[3])
-    DIRECTORY_HTML.write_text(_directory_html(rows, placeholder, n_linked), encoding="utf-8")
+    # The header's state menu lists the states the site has data for (all six on the live site)
+    from engine.build_site import STATE_NAMES
+    site_states = [(c, STATE_NAMES.get(c, c)) for c in _site_state_codes()]
+    DIRECTORY_HTML.write_text(_directory_html(rows, placeholder, n_linked, states=site_states), encoding="utf-8")
+    for code, nm in _dir_states()[1:]:
+        srows = _state_dir_rows(code, players, pid_page, crawl_shiq, crawl_bumps, wtn_tl)
+        out = Path(f"{code.lower()}_directory.html")
+        out.write_text(_directory_html(srows, False, sum(1 for r in srows if r[3]), code=code, state_name=nm,
+                                       states=site_states), encoding="utf-8")
+        print(f"  [html] {out}  ({len(srows)} players, {sum(1 for r in srows if r[3])} linked)")
     unlinked = [p["name"] for pid, p in with_hist.items() if pid not in info_by_id]
     print(f"  [html] {DIRECTORY_HTML}  ({len(rows)} players, {n_linked} linked"
           f"{', placeholder list' if placeholder else ''})")
