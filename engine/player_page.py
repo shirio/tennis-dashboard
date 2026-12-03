@@ -17,6 +17,7 @@ behavior in assets/player.js.
 """
 from __future__ import annotations
 
+from engine.season import bump_season
 import html as _html
 import json
 import re
@@ -405,7 +406,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     lvl, letter = info.get("cur_level", info.get("level")), info.get("cur_type", info.get("rating_type"))
     if lvl is None:
         lvl, letter = parse_ntrp(p.get("ntrp_rating"))
-    bump = info.get("bump") or {}
+    bump = (info.get("bump") or {}) if bump_season() else {}  # forecasts only Jul-Nov (engine/season.py)
     usta = (f'{float(lvl):.1f}{(letter or "").lower()}' if lvl is not None else "—")
     rdate = _mdy(info.get("cur_date", info.get("rating_date")) or "")
     bval, bconf = _bump_html(bump, lvl)
@@ -648,6 +649,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         me_lab = _e((name or "").split()[0]) if (name or "").split() else "Me"  # her first name, not "Me" (Shirin, 2026-12-02)
         me = (f'<span class="pn me"><span class="mel">{me_lab}</span>{me_dq} <span class="rp"><span class="rt">{before}</span><span class="pd">{dlt}</span></span></span>'
               if before else (f'<span class="pn me"><span class="mel">{me_lab}</span>{me_dq}</span>' if me_dq else ""))
+        if not me and wko and not r.get("opps"):
+            # the side that played a default still shows its me line first, plain (no shIQ moves) (Shirin, 2026-12-03)
+            me = f'<span class="pn me"><span class="mel">{me_lab}</span></span>'
         partner = me + (names(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d"))
                         or ("" if me else '<span class="mut">—</span>'))
         opps = names(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d")) or ""
