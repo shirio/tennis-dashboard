@@ -1049,7 +1049,8 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
       combo (e.g. 7.0): a pair's levels add up to at most the combo; no player above combo/2 + 0.5
       mixed: one man + one woman per pair, levels at most 1.0 apart, plus the combo rules
       Tri-Level (e.g. 3.0/3.5/4.0): D1 is the top level's line, D2 the middle, D3 the bottom; a
-        player fills their own level's line or one level up.
+        player fills their own level's line or one level up. Mixed Tri-Level (6.0/7.0/8.0): the
+        lines are combo levels; a man + woman pair (at most 1.0 apart) fills its own combo's line or one up.
     Returns {"sk", "skl"} or {} when no legal lineup exists."""
     lvl, gen = {}, {}
     for p in sq:
@@ -1070,6 +1071,11 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
     def ok(a, b, i):
         if mixed and ({gen[a], gen[b]} != {"M", "F"} or abs(lvl[a] - lvl[b]) > 1.0 + 1e-9):
             return False  # mixed pair: one man + one woman, at most 1.0 apart (Shirin, 2026-12-04)
+        if tri and line_lv[i] > 5.5:
+            # Mixed Tri-Level (e.g. 6.0/7.0/8.0): each line is a combo level; a pair fits its own
+            # combo's line or one up (sum within 1.0 below the line)
+            L = line_lv[i]
+            return L - 1.0 - 1e-9 <= lvl[a] + lvl[b] <= L + 1e-9
         if tri:
             L = line_lv[i]
             return all(L - 0.5 <= lvl[x] <= L for x in (a, b))
