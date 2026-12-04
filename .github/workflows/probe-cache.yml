@@ -8,17 +8,15 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Root and iPhone fetches
+      - name: Root page asset links and headers
         run: |
           UA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
-          for u in https://tennismenace.app/ https://www.tennismenace.app/ http://tennismenace.app/ https://tennismenace.app/index.html; do
-            echo "=== $u"; curl -sIL -A "$UA" "$u" | grep -iE '^(HTTP|location|cache-control|cf-cache-status|age|last-modified|content-length|server)'
-            curl -sL -A "$UA" "$u" | grep -o '<script[^>]*src="[^"]*"' | head -5
+          echo "=== / script and css links"
+          curl -s -A "$UA" https://tennismenace.app/ | grep -oE '(src|href)="assets/site\.(js|css)[^"]*"' || true
+          for u in "assets/site.js" "assets/player.js" "assets/site.css" "assets/pview.js"; do
+            echo "=== $u"; curl -sI -A "$UA" "https://tennismenace.app/$u" | grep -iE '^(HTTP|cache-control|cf-cache-status|etag|last-modified)' || true
           done
-          echo "=== site.js as iPhone"
-          curl -sI -A "$UA" -H 'Accept: */*' -H 'Referer: https://tennismenace.app/' https://tennismenace.app/assets/site.js | grep -iE '^(HTTP|cache-control|cf-cache-status|age|etag|last-modified)'
-          curl -s -A "$UA" https://tennismenace.app/assets/site.js | grep -c 'XST'
-          echo "=== versioned old URL"
-          curl -sI -A "$UA" "https://tennismenace.app/assets/site.js?v=0123456789" | grep -iE '^(HTTP|cache-control|cf-cache-status|age|etag)'
-          echo "=== sitedata nv league divs (mixed)"
-          curl -s https://tennismenace.app/sitedata/nv/2026-fall.js | grep -o '"div":"[A-Z]*"' | sort | uniq -c
+          echo "=== live site.js md5 vs main"
+          curl -s https://tennismenace.app/assets/site.js | md5sum
+          curl -s https://raw.githubusercontent.com/shirio/tennis-dashboard/main/assets/site.js | md5sum
+          curl -s https://tennismenace.app/assets/site.js | grep -c 'XST' || true
