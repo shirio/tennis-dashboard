@@ -974,15 +974,16 @@ def _lvl_num(text) -> float | None:
         return None
 
 
-def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict) -> dict:
+def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
+                  people: dict | None = None) -> dict:
     """Team strength numbers for the team page (Shirin, 2026-12-04; tested on 2024-26 team matches):
     ta  Team avg: mean shIQ of everyone on the roster or in its lines.
     la  Lineup Avg: shIQ weighted by lines played for this team; only once the team has played
         2 matches (before that the roster number predicts as well), else None. lan = matches played.
     sk  Sharks: the lineup we think wins the most: singles spots filled by singles shIQ, doubles
         spots by shIQ, each player once; the number is the mean over the spots.
-        skl = [[pid, "S1"|"D1"..., value], ...]. None for mixed, combo and Tri-Level flights
-        (their lineups have level rules we don't model)."""
+        skl = [[line, [pids], [values]], ...]. Mixed, combo and Tri-Level flights use the
+        strongest LEGAL lineup (_sharks_ruled)."""
     lines_by: dict = defaultdict(int)
     played = 0
     n_s = n_d = 0
@@ -1011,12 +1012,18 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict)
     tot = sum(lines_by[p] for p in sq)
     if played >= 2 and tot:
         out["la"] = round(sum(sq[p] * lines_by[p] for p in sq) / tot, 3)
-    lv = _lvl_num(league.get("level"))
-    if league.get("div") == "X" or lv is None or lv > 5.5 or "-" in str(league.get("level") or "") \
-            or "TRI" in str(league.get("tag") or "").upper():
-        return out
     if not n_d and not n_s:
         n_s, n_d = 2, 3
+    lvtxt = str(league.get("level") or "")
+    lv = _lvl_num(lvtxt.replace("/", " "))
+    tri = "/" in lvtxt or "TRI" in str(league.get("tag") or "").upper()
+    mixed = league.get("div") == "X"
+    combo = lv is not None and lv > 5.5 and not tri
+    if tri or mixed or combo:
+        out.update(_sharks_ruled(sq, people or {}, n_d, lvtxt, lv, tri, mixed))
+        return out
+    if lv is None:
+        return out
     need = n_s + 2 * n_d
     if len(sq) < need:
         return out
@@ -1034,6 +1041,69 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict)
                   [[f"D{i + 1}", dbl[2 * i:2 * i + 2], [round(sq[x], 2) for x in dbl[2 * i:2 * i + 2]]]
                    for i in range(n_d)])
     return out
+
+
+def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, mixed: bool) -> dict:
+    """Strongest legal doubles lineup for flights with level rules (Shirin, 2026-12-04), using each
+    player's NTRP level for the season (people row [2]) and gender (row [6]):
+      combo (e.g. 7.0): a pair's levels add up to at most the combo; no player above combo/2 + 0.5
+      mixed: one man + one woman per pair, levels at most 1.0 apart, plus the combo rules
+      Tri-Level (e.g. 3.0/3.5/4.0): D1 is the top level's line, D2 the middle, D3 the bottom; a
+        player fills their own level's line or one level up.
+    Returns {"sk", "skl"} or {} when no legal lineup exists."""
+    lvl, gen = {}, {}
+    for p in sq:
+        row = people.get(p) or []
+        x = _lvl_num(str(row[2] if len(row) > 2 else "")[:3])
+        if x is not None:
+            lvl[p] = x
+            gen[p] = (row[6] if len(row) > 6 else "") or ""
+    pool = sorted(lvl, key=lambda p: -sq[p])
+    if tri:
+        levels = sorted({float(x) for x in re.findall(r"\d\.\d", lvtxt)}, reverse=True)
+        line_lv = (levels + [levels[-1]] * n_d)[:n_d] if levels else []
+    else:
+        line_lv = [lv] * n_d
+    if not line_lv or lv is None and not tri:
+        return {}
+
+    def ok(a, b, i):
+        if mixed and ({gen[a], gen[b]} != {"M", "F"} or abs(lvl[a] - lvl[b]) > 1.0 + 1e-9):
+            return False  # mixed pair: one man + one woman, at most 1.0 apart (Shirin, 2026-12-04)
+        if tri:
+            L = line_lv[i]
+            return all(L - 0.5 <= lvl[x] <= L for x in (a, b))
+        cap = line_lv[i]
+        return lvl[a] + lvl[b] <= cap + 1e-9 and max(lvl[a], lvl[b]) <= cap / 2 + 0.5 + 1e-9
+
+    pairs = [[(sq[a] + sq[b], a, b) for i_a, a in enumerate(pool) for b in pool[i_a + 1:] if ok(a, b, i)]
+             for i in range(n_d)]
+    for pl in pairs:
+        pl.sort(reverse=True)
+    best = [None, None]
+
+    def go(i, used, total, chosen):
+        if i == n_d:
+            if best[0] is None or total > best[0]:
+                best[0], best[1] = total, list(chosen)
+            return
+        bound = total + sum(next((v for v, a, b in pairs[j] if a not in used and b not in used), -1e9)
+                            for j in range(i, n_d))
+        if best[0] is not None and bound <= best[0]:
+            return
+        for v, a, b in pairs[i]:
+            if a in used or b in used:
+                continue
+            chosen.append((a, b)); used.update((a, b))
+            go(i + 1, used, total + v, chosen)
+            chosen.pop(); used.difference_update((a, b))
+    go(0, set(), 0.0, [])
+    if best[1] is None:
+        return {}
+    order = list(range(n_d)) if tri else sorted(range(n_d), key=lambda i: -(sq[best[1][i][0]] + sq[best[1][i][1]]))
+    lines = [best[1][i] for i in order]
+    return {"sk": round(best[0] / (2 * n_d), 3),
+            "skl": [[f"D{k + 1}", list(pr), [round(sq[x], 2) for x in pr]] for k, pr in enumerate(lines)]}
 
 
 def line_view(tid: str, matches: dict) -> dict:
@@ -1115,7 +1185,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                                              **({"u": {ix[p]: u for p, u in ln["u"].items() if p in ix}} if ln.get("u") else {}),
                                              **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
                                         for ln in v["lines"]]) for k, v in ma.items()}
-                strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]]) for k, v in tm.items()}
+                strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]], people) for k, v in tm.items()}
                 for k, st_ in strength.items():
                     if st_.get("skl"):
                         st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
