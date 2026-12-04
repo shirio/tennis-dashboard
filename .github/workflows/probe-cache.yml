@@ -1,4 +1,4 @@
-name: Probe live player page
+name: Probe live files
 on:
   push:
     branches: [claude/project-thread-i92tse-probe]
@@ -8,9 +8,10 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Kyle Knecht page
+      - name: Last-modified of files each recent deploy changed
         run: |
-          curl -sI https://tennismenace.app/players/nv/kyle-knecht.html | grep -iE '^(HTTP|cache-control|cf-cache-status|etag|last-modified|age)' || true
-          curl -s https://tennismenace.app/players/nv/kyle-knecht.html > k.html
-          md5sum k.html; curl -s https://raw.githubusercontent.com/shirio/tennis-dashboard/main/players/nv/kyle-knecht.html | md5sum
-          grep -o '2hTmQpFW8tHKeIcxNDUFnQ==' k.html | wc -l; grep -o 'x:231c6b14a8aa' k.html | wc -l
+          for u in index.html leagues.html sitedata/nv/2026-fall.js sitedata/nv/index.js players/nv/kyle-knecht.html players/nv/seda-sargsyan.html players/nv/nicole-reyes-nv.html assets/pview.js assets/site.js; do
+            echo "== $u $(curl -sI https://tennismenace.app/$u | grep -iE '^(last-modified|content-length)' | tr -d '\r' | tr '\n' ' ')"
+          done
+          curl -s https://tennismenace.app/sitedata/nv/2026-fall.js | grep -o 'x:231c6b14a8aa' | wc -l
+          curl -s https://tennismenace.app/players/nv/kyle-knecht.html | grep -o '"pt":"[^"]*Reyes[^"]*"\|"pt":"x:231c6b14a8aa"' | sort | uniq -c
