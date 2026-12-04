@@ -632,8 +632,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         if mt and mid and mid in (SITE.get("matches") or {mid: 1}):
             x["u"], x["m"] = list(mt[:3]), mid
         x["pt"] = "|".join(z for z in canon_ids(r) if z) or ("S" if not r.get("partners") else "|".join(r.get("partners") or []))
-        if mixed and lg == "Tri-Level":
-            # a mixed Tri-Level line is the whole flight's range ("6.0–8.0"), like the Leagues page (Shirin, 2026-12-03)
+        if lg == "Tri-Level":
+            # a Tri-Level line shows the whole flight's range ("3.5–4.5", "6.0–8.0"), like the Leagues page
+            # (Shirin, 2026-12-03 for mixed; 2026-12-04 for women's and men's too)
             x["fn"] = sorted({z for z in re.findall(r"(?<![\d.])(\d\.\d)(?![\d.])", f'{r.get("flight", "")} {r.get("league_full", "")}')}, key=float)
         rows.append(x)
     cy, cur_season = _current_season()

@@ -376,10 +376,11 @@
       if (mhref) sc = '<a class="scl" href="' + mhref + '">' + sc + '</a>';
       var cls = [post && 'post', r.dq && 'dq', wko && 'wko'].filter(Boolean).join(' ');
       var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g);
-      if (mixed && lg === 'Tri-Level' && r.fn && r.fn.length > 1) {
-        // a mixed Tri-Level line is the whole flight's range ("6.0–8.0"), like the Leagues page (Shirin, 2026-12-03)
+      if (lg === 'Tri-Level' && r.fn && r.fn.length > 1) {
+        // a Tri-Level line shows the whole flight's range ("3.5–4.5", "6.0–8.0"), like the Leagues page
+        // (Shirin, 2026-12-03 for mixed; 2026-12-04 for women's and men's too)
         lvTxt = r.fn[0] + '–' + r.fn[r.fn.length - 1];
-        lvHtml = triChip(r.fn[0], r.fn[r.fn.length - 1], r.fn[r.fn.length >> 1], 'X');
+        lvHtml = triChip(r.fn[0], r.fn[r.fn.length - 1], r.fn[r.fn.length >> 1], mixed ? 'X' : g);
       }
       return '<tr data-y="' + year(r.d) + '" data-lv="' + esc(lvTxt) + '" data-lg="' + esc(lg + (r.ls ? ' ' + r.ls : '')) + '" ' +
         'data-ln="' + esc(ls) + '" data-pt="' + esc(r.pt) + '"' + (q && !wko ? ' data-d="' + fx(q[1] - q[0], 4) + '"' : '') +

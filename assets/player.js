@@ -389,6 +389,8 @@ document.addEventListener('click', function (e) {
     if (m) td.innerHTML = '<span class="dt">' + m[1] + (m[2] === yy ? '' : '<span class="yy">20' + m[2] + '</span>') +
       (lt ? '<span class="dlv">' + lt + '</span>' : '') + '</span>';  // older years: m/d over a centered yyyy
   });
+  // a Tri-Level range chip ("6.0–8.0") is wider than a level: the Date column grows to fit it (2026-12-04)
+  document.querySelectorAll('table.pm').forEach(function (t) { if (t.querySelector('td.c-date .lvt')) t.classList.add('rng'); });
 })();
 
 // partner and opponent cells: names from the top, the team line pinned to the bottom so both sides' team
