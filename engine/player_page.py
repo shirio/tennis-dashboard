@@ -23,7 +23,7 @@ import json
 import re
 from collections import defaultdict
 
-from engine.site_pages import head_html, header_html, asset_v
+from engine.site_pages import head_html, header_html
 
 POSTSEASON = ("Playoff", "Districts", "Sectionals", "Nationals")
 GBG = {"W": [("#EDD4DF", "#E9C9D7"), ("#DB99B8", "#D27FA6"), ("#C66E9B", "#B84A82"), ("#A85685", "#922C67"), ("#8B4A73", "#6E1D50"), ("#6E415E", "#4A1236")],
@@ -722,8 +722,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 <tbody>{"".join(body)}</tbody></table></div></div></section>
 </main>
 <script>window.TM_STATES=[["NV","Nevada"]];</script>
-<script src="{root}assets/site.js?v={asset_v("site.js")}"></script>
-<script src="{root}assets/player.js?v={asset_v("player.js")}"></script>
+<script src="{root}assets/site.js"></script>
+<script src="{root}assets/player.js"></script>
 </body></html>
 """
 

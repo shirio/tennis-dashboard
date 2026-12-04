@@ -6,7 +6,6 @@ from sitedata/ with assets/site.js; see engine/build_site.py.
 """
 from __future__ import annotations
 
-import hashlib
 from pathlib import Path
 
 ROOT = Path(".")
@@ -26,9 +25,9 @@ CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d
 NAV = [("Leagues", "leagues.html", "leagues"), ("Players", "nv_directory.html", "players"), ("FAQ", "faq.html", "faq")]
 
 
-def asset_v(name: str) -> str:
-    p = ROOT / "assets" / name
-    return hashlib.sha1(p.read_bytes()).hexdigest()[:10] if p.exists() else "0"
+# Pages link assets/*.css and *.js at stable URLs (no ?v= tag), so a CSS or JS change only rewrites that
+# asset, never the ~19k generated pages. R2 serves assets/ with Cache-Control: no-cache, so browsers
+# revalidate (a cheap 304 via ETag) and pick up a deploy on the next load (Shirin, 2026-12-03).
 
 
 def header_html(root: str = "", active: str = "", search: bool = True, states: list | None = None,
@@ -63,7 +62,7 @@ def head_html(title: str, root: str = "", extra: str = "") -> str:
             f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             # iOS Safari turns venue names / dates into Maps and Calendar links (Shirin, 2026-12-03)
             f'<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">\n'
-            f'<title>Tennis Menace</title>\n{icons_html(root)}\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css?v={asset_v("site.css")}">{extra}\n</head>')
+            f'<title>Tennis Menace</title>\n{icons_html(root)}\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css">{extra}\n</head>')
 
 
 def shell(page: str, title: str, states: list, body_extra: str = "", home: bool = False) -> str:
@@ -72,7 +71,7 @@ def shell(page: str, title: str, states: list, body_extra: str = "", home: bool 
     hdr = header_html("", page if page in ("leagues", "faq") else "", search=not home, states=states)
     main = body_extra or '<div class="loading">Loading…</div>'
     return (head_html(title) + f'\n<body data-page="{page}">{hdr}<main id="main">{main}</main>\n'
-            f'<script>{states_js}</script>\n<script src="assets/site.js?v={asset_v("site.js")}"></script>\n</body></html>\n')
+            f'<script>{states_js}</script>\n<script src="assets/site.js"></script>\n</body></html>\n')
 
 
 def write_shells(states: list) -> None:
