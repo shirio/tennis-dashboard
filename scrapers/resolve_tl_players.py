@@ -391,10 +391,14 @@ def resolve(d, fetch: bool) -> dict:
     # Sectional team names lead with a state or section token that differs
     # between the local and the wildcard spelling ("NV/SONG/40&OVER3.5W" vs
     # "INTERMOUNTAIN/SONG/40&OVER3.5W"): compare the rest (Nicole Reyes: NV and CO).
+    # Compare captain + division with punctuation ignored: "NV/KNECHT/MIXED18&OVER/8.0" and
+    # "INTERMOUNTAIN/KNECHT/MIXED18&OVER8.0" are one team (Shirin, 2026-12-04: Nicole Reyes stayed an alias).
     def team_key(tid):
         name = tid.rsplit("|", 1)[-1].strip()
         parts = name.split("/")
-        return "/".join(parts[1:]).replace(" ", "") if len(parts) >= 3 else name
+        if len(parts) < 3:
+            return name
+        return parts[1].strip().upper() + "|" + re.sub(r"[^A-Z0-9]", "", "".join(parts[2:]).upper())
     team_areas = collections.defaultdict(set)
     for it in ids.values():
         if it["area"] != "INTERMOUNTAIN":
