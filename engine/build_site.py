@@ -133,9 +133,14 @@ def club_from_facility(fac: str) -> str:
 from engine.normalize import name_case  # noqa: E402
 
 
+_SUFFIX = re.compile(r"^(jr|sr|ii|iii|iv|v|vi)\.?$", re.I)
+
+
 def captain_short(name: str) -> str:
     """'Thomas Cunningham' -> 'T. Cunningham' (local levels)."""
     w = [x for x in re.split(r"\s+", (name or "").strip()) if x]
+    while len(w) > 2 and _SUFFIX.match(w[-1]):  # "Renteria IV" -> Renteria (Shirin, 2026-12-04)
+        w.pop()
     if len(w) < 2:
         return name or ""
     fix = lambda s: s if not s.isupper() else s.title()  # noqa: E731
@@ -897,6 +902,8 @@ def _season_level(person: dict, year: int) -> str:
     return season_level(person, year)  # same text as P[3]
 
 
+SEASON_U: dict = {}  # (crawl pid, year) -> that season's USTA level ("3.5c")
+LINE_U: dict = {}  # (match id, crawl pid) -> USTA rating in effect on the match date
 ALIAS: dict = {}  # crawl alias pid -> the real person's crawl pid (build_directory._crawl_aliases)
 
 
@@ -986,6 +993,9 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 people.setdefault(real, _people_table({real}, crawl, people_info, year)[real])
                 del people[a]
             ys = index["years"].setdefault(str(year), {})
+            for p_, row_ in people.items():  # the season's USTA level, for mixed rows on player pages
+                if row_[2]:
+                    SEASON_U.setdefault((p_, year), row_[2])
             for season in SEASONS:
                 lg = {k: v for k, v in res["leagues"].items() if v["season"] == season}
                 if not lg:
@@ -997,6 +1007,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 ma = {k: v for k, v in res["matches"].items() if k in mids}
                 ma = {k: _canon_match(v) for k, v in ma.items()} if ALIAS else ma
                 tm = {k: dict(v, ro=[[ALIAS.get(p, p), n] for p, n in v["ro"]]) for k, v in tm.items()} if ALIAS else tm
+                for k_, v_ in ma.items():  # USTA rating in effect on the match date, per player (player pages' mixed rows)
+                    for ln_ in v_["lines"]:
+                        for p_, u_ in (ln_.get("u") or {}).items():
+                            LINE_U.setdefault((k_, p_), u_)
                 pids = set()
                 for m in ma.values():
                     for ln in m["lines"]:

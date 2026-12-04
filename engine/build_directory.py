@@ -1213,6 +1213,8 @@ function shortName(r) {{
   r._fit = NFIT; r._sn = s;
   if (nameW(s) <= NFIT) return s;
   var p = s.split(/\\s+/);
+  // a generational suffix isn't the surname: "Mercedes Renteria IV" -> M. Renteria (Shirin, 2026-12-04)
+  while (p.length > 2 && /^(jr|sr|ii|iii|iv|v|vi)\\.?$/i.test(p[p.length - 1])) p.pop();
   if (p.length < 2) return s;
   // surname = last word plus any lowercase particles before it ("van der Enden")
   var k = p.length - 1;
