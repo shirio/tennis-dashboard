@@ -1137,12 +1137,24 @@
     });
   }
   function cardLink(href) { return ' data-href="' + esc(href) + '"'; }
+  function fcMatchRow(card, x, y) {
+    var rows = [].slice.call(card.querySelectorAll('.frow[data-href]')), hit = null;
+    rows.forEach(function (r, i) {
+      var b = r.getBoundingClientRect(), s = r.querySelector('.fsets'), right = (s ? s.getBoundingClientRect().right : b.left) + 12;
+      var top = i ? (rows[i - 1].getBoundingClientRect().bottom + b.top) / 2 : b.top;
+      var bot = i < rows.length - 1 ? (b.bottom + rows[i + 1].getBoundingClientRect().top) / 2 : b.bottom;
+      if (y >= top && y < bot && x <= right) hit = r;
+    });
+    return hit;
+  }
+  TM.fcMatchRow = fcMatchRow;
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.fc[data-href]');
     if (!c || e.target.closest('a,button')) return;
-    // a follow card's match row opens that match; the rest of the card opens the profile (Shirin, 2026-12-03)
-    var row = e.target.closest('.frow[data-href]');
-    location.href = (row || c).getAttribute('data-href');
+    // Each match row's left block opens that match: the row's full height (out to halfway to the next row) from
+    // the card's left edge to 12px past the scores. Everything else opens the profile; names and the level chip
+    // are their own links (Shirin, 2026-12-03: "it shouldn't be difficult to tap on the score")
+    location.href = (fcMatchRow(c, e.clientX, e.clientY) || c).getAttribute('data-href');
   });
   function teamCard(f) {
     var D = cache[(f.st || ST) + '/' + f.y + '-' + f.s], t = D && D.teams[f.t];
@@ -1207,7 +1219,7 @@
         (sq != null ? '<span class="lab">' + (u ? ' · ' : '') + f2(sq) + '</span>' : '') + '</span>' : '') + '</span>';
     }
     // Tri-Level shows its range ("3.5–4.5": the range says Tri, no word needed, Shirin 2026-12-03); a combo flight (7.0/8.0) keeps its combined label
-    function fcLevel(lvl, div) { return String(lvl).split('/').length === 2 ? lvChip(lvl, div) : triChips(lvl, div); }
+    function fcLevel(lvl, div, href) { return String(lvl).split('/').length === 2 ? lvChip(lvl, div, href) : triChips(lvl, div, href); }
     var ms = rows.slice(0, 2).map(function (r) {
       var ln = r.ln, mine = ln[r.side], opp = ln[r.side === 'h' ? 'a' : 'h'], won = ln.w === r.side;
       var sets = String(ln.s || '').split(/\s+/).filter(Boolean).map(function (x) {
@@ -1219,7 +1231,8 @@
       // playoff matches carry the championship (x), not team ids: its league gives the level (Shirin, 2026-12-03: Seda's
       // Sectionals rows had no level chip); a championship from another season's file falls back to its id (winter-40-m-3.0-nationals)
       var T = r.D.teams[r.m.h] || r.D.teams[r.m.a] || {}, C = (r.D.champs || {})[r.m.x] || {};
-      var L = r.D.leagues[T.lid || C.lid] || {}, div = L.div, lvl = L.level;
+      var lid = T.lid || C.lid, L = r.D.leagues[lid] || {}, div = L.div, lvl = L.level;
+      var lhref = L.level ? leagueUrl(r.D.year, r.D.season, lid) : null;
       if (!lvl && r.m.x) { var mx = /-([mwx])-(\d\.\d(?:-\d\.\d)*)(?:-|$)/.exec(r.m.x); if (mx) { div = mx[1].toUpperCase(); lvl = mx[2].replace(/-/g, '/'); } }
       var qq = ln.q || {}, mq = qq[r.me], dl = '';
       if (mq && mq[1] != null && mq[0] != null) {
@@ -1230,7 +1243,7 @@
       return '<div class="frow" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
         '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') : '<em class="dfm">default</em>') + '</span>' +
-        '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div) : '') + lnChip(ln.l) + '</span></div>';
+        '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div, lhref) : '') + lnChip(ln.l) + '</span></div>';
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
     var hdiv = ((r0 && r0.D.leagues[T0.lid]) || {}).div;
