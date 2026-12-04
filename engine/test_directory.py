@@ -103,3 +103,21 @@ class RecordsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CrawlPageYearsTest(unittest.TestCase):
+    def test_list_rating_lands_on_the_season_it_rates(self):
+        from engine import build_directory as B
+        saved = dict(B._TL_YEAR)
+        try:
+            B._TL_YEAR.clear()
+            B._TL_YEAR.update({2024: {"x": {"level": 2.5}}, 2025: {"x": {"level": 2.5}}, 2026: {}})
+            for y in B.DIR_YEARS:
+                B._TL_YEAR.setdefault(y, {})
+            by = B._crawl_page_years("x", {"level": "2.5", "rating_type": "C", "rating_date": "12/31/2024"}, "Nobody Here")
+            self.assertEqual(by[2024], {"level": 2.5})
+            self.assertEqual((by[2025]["level"], by[2025]["rating_type"]), ("2.5", "C"))
+            self.assertEqual(by[2026], {})
+        finally:
+            B._TL_YEAR.clear()
+            B._TL_YEAR.update(saved)
