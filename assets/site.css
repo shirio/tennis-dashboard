@@ -1044,3 +1044,14 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .dfm { color: var(--label); font-style: italic; font-size: 12px; font-weight: 400; }
 /* default lines: the score isn't a real double bagel, so grey italic with no win/loss color (Shirin's pick C, 2026-12-03) */
 .set.dset, table.pm tr.wko td.c-sc .set { color: var(--label); font-style: italic; }
+/* sideways-scrolling tables (team roster, standings): the name columns stay put while the rest scrolls, with a
+   soft edge once something has scrolled under them (Shirin, 2026-12-04). site.js marks the cells (.pin, last
+   column .pin-e), sets each one's left offset, and paints it with the card's own gradient lined up to the card,
+   so a pinned cell can't be told apart from the card behind it. .pin-e reaches over the column gap and its
+   row's top/bottom padding, so scrolled numbers never show beside or between the names. */
+.pin { position: sticky; z-index: 1; background-color: #FFFFFF; }
+.pin-e { padding-right: var(--pg, 12px); margin-right: calc(-1 * var(--pg, 12px)); }
+.hr > .pin { margin-top: -4.5px; margin-bottom: -4.5px; padding-top: 4.5px; padding-bottom: 4.5px; }
+.hr[data-href]:hover > .pin, .hr[data-href]:focus-within > .pin { background: #F3EFE4 !important; }
+.scroll-x.sx .pin-e { box-shadow: 6px 0 6px -4px rgba(50,45,30,.16); }
+.ro > .h.pin { align-self: stretch; display: flex; align-items: center; }  /* covers the two-line USTA title */

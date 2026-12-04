@@ -374,6 +374,50 @@
     return tid ? teamName(D, tid, fb, short) : fb;
   }
 
+  // ---------- pinned name columns in sideways-scrolling tables (Shirin, 2026-12-04: roster names stay put)
+  // scroller: a .scroll-x around a grid (.ro roster, .sg standings). Every cell that ends at or before the name
+  // column's right edge is pinned at its own left offset; the edge shadow shows once something scrolls under.
+  function pinNames(scroller) {
+    var grid = scroller && scroller.firstElementChild, card = scroller && scroller.closest('.card');
+    if (!grid || !card) return;
+    function paint() {
+      var names = grid.querySelectorAll('.nw, .wrapn');
+      if (!names.length || scroller.scrollWidth <= scroller.clientWidth + 1) {  // fits: nothing to pin
+        grid.querySelectorAll('.pin').forEach(function (c) { c.classList.remove('pin', 'pin-e'); c.style.left = c.style.backgroundImage = c.style.backgroundSize = c.style.backgroundPosition = ''; });
+        return;
+      }
+      var gr = grid.getBoundingClientRect(), cr = card.getBoundingClientRect(), sl = scroller.scrollLeft, R = 0;
+      grid.style.setProperty('--pg', getComputedStyle(grid).columnGap);
+      grid.querySelectorAll('.pin').forEach(function (c) { c.classList.remove('pin', 'pin-e'); c.style.left = ''; });
+      names.forEach(function (n) { R = Math.max(R, n.getBoundingClientRect().right - gr.left + sl); });
+      var cells = [];
+      Array.prototype.forEach.call(grid.children, function (k) {
+        if (k.classList.contains('hr')) Array.prototype.push.apply(cells, k.children); else cells.push(k);
+      });
+      var bg = getComputedStyle(card).backgroundImage;
+      cells.forEach(function (c) {
+        var r = c.getBoundingClientRect(), x0 = r.left - gr.left + sl, x1 = r.right - gr.left + sl;
+        if (!r.width && !r.height) return;
+        if (x1 > R + 1) return;
+        c.classList.add('pin');
+        if (x1 > R - 1) c.classList.add('pin-e');
+        c.style.left = x0 + 'px';
+        c.style.backgroundImage = bg;
+        c.style.backgroundSize = '100% ' + cr.height + 'px';
+        c.style.backgroundPosition = '0 ' + (cr.top - r.top) + 'px';
+      });
+    }
+    if (!scroller._pin) {
+      scroller._pin = 1;
+      scroller.addEventListener('scroll', function () { scroller.classList.toggle('sx', scroller.scrollLeft > 0); }, { passive: true });
+      new MutationObserver(paint).observe(grid, { childList: true });
+      window.addEventListener('resize', paint);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+    }
+    paint();
+  }
+  TM.pinNames = pinNames;
+
   // ---------- standings grid
   function stHeads(rows, cols) {
     var h = '';
@@ -580,6 +624,10 @@
       main().querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== k; });
       if (window.TM && TM.fitPins) TM.fitPins();
       liftHeads();
+      main().querySelectorAll('.scroll-x').forEach(function (x) {  // a tab shown for the first time pins its names now
+        var g = x.firstElementChild;
+        if (g && x.offsetParent && (g.classList.contains('ro') || g.classList.contains('sg'))) pinNames(x);
+      });
     }
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-ptab]');
@@ -805,6 +853,7 @@
       ro.innerHTML = roHtml(roKey, roDesc);
     }
     ro.addEventListener('click', function (e) { if (e.target.closest('.h[data-k]')) resort(e); });
+    pinNames(ro.parentNode);
     ro.addEventListener('keydown', resort);
     // every row opens its own page: roster → player, standings → team, matches → scorecard (Shirin, 2026-12-02)
     var mn = main();

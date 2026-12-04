@@ -549,7 +549,7 @@ def resolve(d, fetch: bool) -> dict:
         for pid, p in people.items():
             if norm(p["name"]) == norm(theirs) and p["area"] == "NEVADA":
                 p.setdefault("aka", []).append(ours)
-                d["player_teams"][_slug(ours)] = p["teams"]
+                d.setdefault("player_teams", {})[_slug(ours)] = p["teams"]
     names_multi = collections.Counter(p["name"].lower() for p in people.values())
     st["identities"] = len(ids)
     st["people"] = len(people)
