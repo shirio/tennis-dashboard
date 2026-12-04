@@ -91,6 +91,9 @@ _TEAM_ABBREV = {
     "all american tennis center": "All American",  # Shirin, 2026-12-03
     "all american tennis center #1": "All American #1",
     "all american tennis center #2": "All American #2",
+    "all american tennis club": "All American",  # older seasons' spelling (Shirin, 2026-12-04)
+    "all american tennis club #1": "All American #1",
+    "all american tennis club #2": "All American #2",
     "red rock cc":                "Red Rock",
     "red rock cc #1":             "Red Rock #1",
     "red rock cc #2":             "Red Rock #2",

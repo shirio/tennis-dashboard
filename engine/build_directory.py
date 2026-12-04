@@ -1066,7 +1066,7 @@ function groupHead() {{
     if (prev && prev.s === s) prev.n++; else runs.push(prev = {{ s: s, n: 1 }});
   }});
   // "Win power" carries the one explanation card for shIQ, Singles and Doubles; their titles only sort (Shirin, 2026-12-04)
-  var WTIP = 'sh<span class="iq">I</span>Q: our rating from every league match, on the NTRP scale. Singles / Doubles: World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.';
+  var WTIP = '<span>sh<span class="iq">I</span>Q: our rating from every league match, on the NTRP scale. Singles / Doubles: World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span>';
   gh.innerHTML = runs.map(function(r) {{
     var lb = SECN[r.s];
     if (lb && r.s === 'w') lb = '<span class="tt" tabindex="0" role="button"><span class="tq">' + lb + '</span><span class="ttb" hidden>' + WTIP + '</span></span>';
