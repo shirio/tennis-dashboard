@@ -8,18 +8,17 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Headers and content
+      - name: Root and iPhone fetches
         run: |
-          for u in assets/site.js assets/site.css assets/player.js index.html "assets/site.js?probe=$RANDOM"; do
-            echo "=== $u"; curl -sI "https://tennismenace.app/$u" | grep -iE '^(HTTP|cache-control|cf-cache-status|age|etag|last-modified|content-length|expires|server|vary)'
+          UA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
+          for u in https://tennismenace.app/ https://www.tennismenace.app/ http://tennismenace.app/ https://tennismenace.app/index.html; do
+            echo "=== $u"; curl -sIL -A "$UA" "$u" | grep -iE '^(HTTP|location|cache-control|cf-cache-status|age|last-modified|content-length|server)'
+            curl -sL -A "$UA" "$u" | grep -o '<script[^>]*src="[^"]*"' | head -5
           done
-          echo "=== body checks"
-          curl -s https://tennismenace.app/assets/site.js | grep -c "XST" || true
-          curl -s "https://tennismenace.app/assets/site.js?x=$RANDOM" | grep -c "XST" || true
-          curl -s https://tennismenace.app/assets/site.js | md5sum
-          curl -s https://raw.githubusercontent.com/shirio/tennis-dashboard/main/assets/site.js | md5sum
-          echo "=== revalidate"
-          et=$(curl -sI https://tennismenace.app/assets/site.js | grep -i '^etag' | cut -d' ' -f2 | tr -d '\r')
-          curl -sI -H "If-None-Match: $et" https://tennismenace.app/assets/site.js | grep -iE '^(HTTP|cf-cache-status|cache-control)'
-          echo "=== index refs"
-          curl -s https://tennismenace.app/index.html | grep -o 'assets/[a-z.]*js[^"]*'
+          echo "=== site.js as iPhone"
+          curl -sI -A "$UA" -H 'Accept: */*' -H 'Referer: https://tennismenace.app/' https://tennismenace.app/assets/site.js | grep -iE '^(HTTP|cache-control|cf-cache-status|age|etag|last-modified)'
+          curl -s -A "$UA" https://tennismenace.app/assets/site.js | grep -c 'XST'
+          echo "=== versioned old URL"
+          curl -sI -A "$UA" "https://tennismenace.app/assets/site.js?v=0123456789" | grep -iE '^(HTTP|cache-control|cf-cache-status|age|etag)'
+          echo "=== sitedata nv league divs (mixed)"
+          curl -s https://tennismenace.app/sitedata/nv/2026-fall.js | grep -o '"div":"[A-Z]*"' | sort | uniq -c
