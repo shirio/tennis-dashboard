@@ -287,7 +287,7 @@ DIR_CHUNK = 2500  # rows inline in the page; the rest load right after in siteda
 
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: str = STATE,
                     state_name: str = "Nevada", states: list | None = None) -> str:
-    from engine.site_pages import icons_html, header_html, asset_v
+    from engine.site_pages import icons_html, header_html
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
     # ratings come out); the year and its change column come back once data exists.
@@ -432,7 +432,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
 {icons_html("")}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v={asset_v("site.css")}">
+<link rel="stylesheet" href="assets/site.css">
 <style>
 .dir {{ padding: 24px 24px 40px; }}
 .dir-top {{ display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }}
@@ -1313,7 +1313,7 @@ function saveView() {{
 }})();
 </script>
 <script>window.TM_STATES={states_js};</script>
-<script src="assets/site.js?v={asset_v("site.js")}"></script>
+<script src="assets/site.js"></script>
 </body></html>
 """
 
@@ -1694,13 +1694,6 @@ runs();
 })();
 """
 
-def _hash(t: str) -> str:
-    import hashlib
-    return hashlib.sha1(t.encode()).hexdigest()[:10]
-
-
-_ASSET_V = {"css": _hash(_PLAYER_CSS), "js": _hash(_PLAYER_JS)}
-
 
 def write_player_assets() -> None:
     """assets/player.css and assets/player.js, linked from every player page."""
@@ -1837,7 +1830,7 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>{_esc(p["name"])}</title>
-<link rel="stylesheet" href="../../assets/player.css?v={_ASSET_V["css"]}">
+<link rel="stylesheet" href="../../assets/player.css">
 </head><body><div class="wrap">
 <div class="crumbs"><a href="../../index.html">Tennis Dashboard</a> › <a href="../../nv_directory.html" id="dirlink">Nevada players</a>
 <span class="navbtns"><button type="button" id="navback" title="Back to the last page you were on" hidden>‹ Back</button><button type="button" id="navfwd" title="Forward">Forward ›</button></span></div>
@@ -1859,7 +1852,7 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
 <tbody>{"".join(reversed(body))}</tbody></table></div>
 </div>
 <script>var COUNTS = {json.dumps(counts, ensure_ascii=False)};</script>
-<script src="../../assets/player.js?v={_ASSET_V["js"]}"></script></body></html>
+<script src="../../assets/player.js"></script></body></html>
 """
 
 

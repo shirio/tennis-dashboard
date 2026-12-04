@@ -23,7 +23,7 @@ import json
 import re
 from collections import defaultdict
 
-from engine.site_pages import head_html, header_html, asset_v
+from engine.site_pages import head_html, header_html
 
 POSTSEASON = ("Playoff", "Districts", "Sectionals", "Nationals")
 GBG = {"W": [("#EDD4DF", "#E9C9D7"), ("#DB99B8", "#D27FA6"), ("#C66E9B", "#B84A82"), ("#A85685", "#922C67"), ("#8B4A73", "#6E1D50"), ("#6E415E", "#4A1236")],
@@ -53,9 +53,22 @@ def _mdy(d: str) -> str:
     return f"{m}/{dd}/{y % 100:02d}" if y else (d or "")
 
 
-# mixed level chips: the pink-to-blue ramp (site.js XBG)
-XBG = ["linear-gradient(90deg,#E9C9D7,#C9D7EA)", "linear-gradient(90deg,#D27FA6,#7FA3D4)", "linear-gradient(90deg,#B84A82,#3F73BA)",
-       "linear-gradient(90deg,#922C67,#255796)", "linear-gradient(90deg,#6E1D50,#1A3F73)", "linear-gradient(90deg,#4A1236,#10284F)"]
+# mixed level chips (Shirin's pick B2, 2026-12-03; same as site.js XST): pink -> violet -> blue, deepening from 5.5 to 9.5;
+# whole levels sit between their neighbors, 5.0 and below take 5.5's colors; dark text through 6.5, white from 7.0
+XST = [("#F2C4D8", "#DCC6F0", "#C2D6F2"), ("#EE8DB8", "#B795EC", "#8DB3EE"), ("#E35E9C", "#9A68E0", "#5E8FE3"),
+       ("#C93D82", "#7D49CC", "#3D6FD0"), ("#A8286C", "#6330B0", "#2A55B4")]
+
+
+def _hex_mix(a: str, b: str, t: float) -> str:
+    p, q = int(a[1:], 16), int(b[1:], 16)
+    return "#" + "".join(f"{round(((p >> s) & 255) * (1 - t) + ((q >> s) & 255) * t):02x}" for s in (16, 8, 0))
+
+
+def x_stops(x: float) -> list[str]:
+    f = min(4.0, max(0.0, x - 5.5))
+    i = int(f)
+    t = f - i
+    return [_hex_mix(c, XST[i + 1][k], t) for k, c in enumerate(XST[i])] if t else list(XST[i])
 
 
 def _row_mixed(r: dict) -> bool:
@@ -70,9 +83,9 @@ def lv_chip(level: str, gender: str = "W", href: str | None = None) -> str:
     except (TypeError, ValueError):
         return f'<span class="lv" style="background:#ECE8DC;color:#3F4A40">{_e(level)}</span>'
     if gender == "X":
-        i = round((min(9, max(5, x)) - 5) * 5 / 4)
+        c = x_stops(x)
         tag = f'a href="{_e(href)}"' if href else "span"
-        return (f'<{tag} class="lv" style="background:{XBG[i]};color:{"#3E2D58" if i < 2 else "#FFF"}">{_e(level)}'
+        return (f'<{tag} class="lv" style="background:linear-gradient(90deg,{c[0]},{c[1]},{c[2]});color:{"#3E2D58" if x < 7 else "#FFF"}">{_e(level)}'
                 f'</{"a" if href else "span"}>')
     g = "M" if gender == "M" else "W"
     if x > 5:
@@ -121,10 +134,9 @@ def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: 
     except ValueError:
         return lv_chip(f"{lo}–{hi}", gender)
     if gender == "X":  # mixed Tri-Level: the mixed pink-to-blue ramp at the middle level, eased toward white
-        import re as _re
-        pk, bl = _re.findall(r"#[0-9A-Fa-f]{6}", XBG[round((min(9, max(5, b)) - 5) * 5 / 4)])
+        c = x_stops(b)
         tag = f'a href="{_e(href)}"' if href else "span"
-        return (f'<{tag} class="lv lvt" style="background:linear-gradient(90deg,{_mix(pk, None, .45)} 0%,{_mix(bl, None, .45)} 100%);'
+        return (f'<{tag} class="lv lvt" style="background:linear-gradient(90deg,{_mix(c[0], None, .45)} 0%,{_mix(c[1], None, .45)} 50%,{_mix(c[2], None, .45)} 100%);'
                 f'color:#3E2D58" >{_e(lo)}–{_e(hi)}</{"a" if href else "span"}>')
     bg = (f"linear-gradient(90deg,{_mix(G[_lv_ix(a)][1], None, .65)} 0%,{_mix(G[_lv_ix(b)][1], None, .45)} 50%,"
           f"{_mix(G[_lv_ix(c)][1], None, .42)} 100%)")
@@ -711,8 +723,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 <tbody>{"".join(body)}</tbody></table></div></div></section>
 </main>
 <script>window.TM_STATES=[["NV","Nevada"]];</script>
-<script src="{root}assets/site.js?v={asset_v("site.js")}"></script>
-<script src="{root}assets/player.js?v={asset_v("player.js")}"></script>
+<script src="{root}assets/site.js"></script>
+<script src="{root}assets/player.js"></script>
 </body></html>
 """
 
