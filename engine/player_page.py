@@ -407,20 +407,26 @@ def _team_season(st, t) -> str:
 
 
 def _team_labels(st, t, season, g="W", href=None):
-    """(short season label, long season label, level chip html) for a team row (Teams list C2, 2026-12-01)."""
+    """(expanded label, collapsed label, level chip html) for a team row (Teams list C2, 2026-12-01).
+    The collapsed label shows under the "Fall teams" heading, so it only says what the heading doesn't."""
     lv, lg = t["div"], t.get("lg") or ""
     if lg == "Tri-Level":
         nums = re.findall(r"\d\.\d", (st[4] if st else "") or "") or re.findall(r"\d\.\d", t.get("full") or "")
         chip = tri_chip(nums[0], nums[-1], nums[len(nums) >> 1], g, href) if len(nums) > 1 else lv_chip(lv, g, href)
-        return "Tri", "Tri", chip
+        # mixed teams say Mixed: "Mixed Tri" with room, "Mixed" when collapsed (Shirin, 2026-12-03)
+        return ("Mixed Tri", "Mixed", chip) if g == "X" else ("Tri", "", chip)
     chip = lv_chip(lv, g, href)
+    if g == "X":  # "Mixed 7.0" reads like "Women 3.0"; older seasons keep their season word
+        if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+", "Mixed"):
+            return (lg if lg.startswith("Mixed") else f"Mixed {lg}"), "Mixed", chip
+        return (f"{season.title()} Mixed" if season else "Mixed"), "Mixed", chip
     if lg == "Weekday":
         # full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
         lab = f"{season.title()} Wkday" if season else "Wkday"
-        return lab, lab, chip
+        return lab, "Wkday", chip
     if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+"):
-        return lg, lg, chip
-    return season.title(), season.title(), chip
+        return lg, "", chip
+    return season.title(), "", chip
 
 
 def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team, renamed_label=None) -> str:
@@ -533,7 +539,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     # labels follow the phone card: this season's rows keep only what the heading doesn't say (Wkday),
     # older rows say their season; "All N" opens every team and every partner (Shirin, 2026-12-03)
     def _dlab(x, i):
-        return x["s"] if i >= n_cur else ("Wkday" if x["s"].endswith("Wkday") else "")
+        if i >= n_cur:
+            return x["s"]
+        # desktop has room: this season's mixed rows say "Mixed Tri" / "Mixed 40+" (the heading already says the season)
+        return re.sub(r"^(Fall|Spring|Summer|Winter) ", "", x["s"]) if x["l"] == "Mixed" else x["l"]
 
     def _dtog(kind, n, shown):
         return (f' <button type="button" class="seeall" data-x="{kind}" data-n="All {n}">All {n}</button>') if n > shown else ""
@@ -577,7 +586,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     for i, x in enumerate(trows):
         hid = "xt" if i >= n_cur else ""
         # the heading already says "Fall teams", so collapsed rows keep only what it doesn't (Wkday)
-        short = x["s"] if hid else ("Wkday" if x["s"].endswith("Wkday") else "")  # older rows say their season
+        short = x["s"] if hid else x["l"]  # older rows say their season
         lab_h = f'<span class="lc">{_e(short)}</span><span class="le">{_e(x["s"])}</span>'
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
         m_trows += _hr(f'<span class="tl">{lab_h}</span><span class="tc">{x["chip"]}</span><span>{nm_h}</span>'
@@ -629,7 +638,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             href = _league_href(r.get("my_tid"), root)
             # phones show the short league word (Shirin, 2026-12-02)
             sh = {"Weekday": "Wkday", "Tri-Level": "Tri"}.get(lg)
-            lgt = f'<span class="lgf">{_e(lg)}</span><span class="lgs">{_e(sh)}</span>' if sh else _e(lg)
+            if mixed:  # mixed lines say Mixed: "Mixed Tri" / "Mixed 40+", "Mixed" on phones (Shirin, 2026-12-03)
+                lgd = "Mixed Tri" if lg == "Tri-Level" else ("Mixed" if lg in ("", "18+", "Fall", "Spring", "Summer", "Winter", "Mixed") else lg if lg.startswith("Mixed") else f"Mixed {lg}")
+                sh = "Mixed" if lgd != "Mixed" else None
+            else:
+                lgd = lg
+            lgt = f'<span class="lgf">{_e(lgd)}</span><span class="lgs">{_e(sh)}</span>' if sh else _e(lgd)
             lgh = f'<a href="{href}">{lgt}</a>' if href else lgt
 
         dqs = set(r.get("dq") or [])  # disqualified players: a DQ tag after the name (Shirin, 2026-12-02)
