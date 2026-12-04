@@ -395,6 +395,16 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .phd .sub { font-size: 14px; color: var(--muted); }
 .pcards { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
 .pcards > .pc { display: flex; flex-direction: column; justify-content: center; }  /* equal-height cards, contents centered (v237) */
+/* desktop header = the phone summary card, sized up: USTA | record with S/D chips | shIQ with WTN chips
+   (Shirin, 2026-12-03) */
+.dsum { padding: 14px 22px; display: flex; flex-direction: column; justify-content: center; }
+.dsum .mcols { display: flex; align-items: stretch; gap: 26px; }
+.dsum .mc { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; min-width: 0; }
+.dsum .mc .l { font-size: 13px; color: var(--muted); }
+.dsum .mc .v { font-size: 28px; font-weight: 600; line-height: 1.15; }
+.dsum .mc .s { font-size: 13px; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.dsum .mc .s svg { width: 10px; height: 9px; }
+.dsum .msep { width: 1px; align-self: stretch; background: #ECE7DB; }
 .dhist .hist-svg { margin: 6px 0 0; }
 .pc { padding: 12px 18px; border-radius: 14px; }
 .pc .l { font-size: 13px; color: var(--muted); }
