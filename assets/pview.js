@@ -231,9 +231,9 @@
       return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri', '', chip];
     }
     var ch = lvChip(lv, g, href);
-    if (g === 'X') {  // "Mixed 7.0" reads like "Women 3.0"; older seasons keep their season word
-      if (lg && !SEASONS[lg] && lg !== 'Mixed') return [lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg, 'Mixed', ch];
-      return [season ? title(season) + ' Mixed' : 'Mixed', 'Mixed', ch];
+    if (g === 'X') {  // 18+ mixed is just "Mixed": spring is the .0s, summer/fall the .5s (Shirin, 2026-12-04)
+      if (lg && !SEASONS[lg] && lg !== 'Mixed' && lg !== '18+') return [lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg, 'Mixed', ch];
+      return ['Mixed', 'Mixed', ch];
     }
     if (lg === 'Weekday') {
       // full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
@@ -332,7 +332,7 @@
         var sh = { Weekday: 'Wkday', 'Tri-Level': 'Tri' }[lg];  // phones show the short league word (Shirin, 2026-12-02)
         var lgd = lg;
         if (mixed) {  // mixed lines say Mixed: "Mixed Tri" / "Mixed 40+", "Mixed" on phones (Shirin, 2026-12-03)
-          lgd = lg === 'Tri-Level' ? 'Mixed Tri' : (!lg || SEASONS[lg] || lg === 'Mixed') ? 'Mixed' : lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg;
+          lgd = lg === 'Tri-Level' ? 'Mixed Tri' : (!lg || SEASONS[lg] || lg === 'Mixed' || lg === '18+') ? 'Mixed' : lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg;
           sh = lgd !== 'Mixed' ? 'Mixed' : null;
         }
         var lgt = sh ? '<span class="lgf">' + esc(lgd) + '</span><span class="lgs">' + esc(sh) + '</span>' : esc(lgd);

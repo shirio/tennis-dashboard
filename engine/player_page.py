@@ -521,11 +521,36 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         trows.append((-_SEASON_RANK.get(season, -1), -lvn, x["nm"], x))
     trows.sort(key=lambda z: z[:3])
     # partners of all time, most matches together first, then most wins, then name (Shirin, 2026-12-02)
+    # one partner can reach the page under two ids (a TennisLink id and a crawl alias) that open the same page:
+    # group by the page they open and keep the id that has a rating (Shirin, 2026-12-04: Kyle Knecht listed
+    # Nicole Reyes twice, "4.0c · 13–2" and an unrated "5–0")
+    by_link = {}
+    for r in history:
+        for i, n in enumerate(r.get("partners") or []):
+            pid = (r.get("partner_ids") or [None] * 9)[i]
+            h = (link_for(pid) if pid else None) or link_for(n)
+            if not h or not pid:
+                continue
+            best = by_link.get(h)
+            pi = SITE["people"].get(pid) or {}
+            rank = (bool(pi.get("usta")), pi.get("shiq") is not None, bool(pi))
+            if best is None or rank > best[0]:
+                by_link[h] = (rank, pid)
+
+    def canon(pid, n):
+        h = (link_for(pid) if pid else None) or link_for(n)
+        return by_link[h][1] if h in by_link else pid
+
+    def canon_ids(r):
+        ids = r.get("partner_ids") or []
+        return [canon(z, n) for z, n in zip(ids, r.get("partners") or [])] + list(ids[len(r.get("partners") or []):])
     pa = defaultdict(lambda: {"w": 0, "l": 0, "d": 0.0, "n": "", "id": None, "c": 0})
     for r in played:
         if r.get("league") is None or not r.get("partners"):
             continue
-        key = tuple(r.get("partner_ids") or [None]) if any(r.get("partner_ids") or []) else tuple(r["partners"])
+        cids = canon_ids(r)
+        # the card names the first partner only, so a crawl line that lists two partners counts for the first
+        key = cids[0] if cids and cids[0] else r["partners"][0]
         e = pa[key]
         e["w" if r["won"] else "l"] += 1
         if r.get("sq"):
@@ -533,7 +558,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         if not _row_mixed(r):
             e["c"] += 1  # lines that count toward shIQ; none = all mixed, so the change is a dash
         e["n"] = name_case(r["partners"][0])
-        e["id"] = (r.get("partner_ids") or [None])[0]
+        e["id"] = (cids or [None])[0]
     partners = []
     for key, e in sorted(pa.items(), key=lambda kv: (-(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], kv[1]["n"])):
         pi = SITE["people"].get(e["id"] or "") or {}
@@ -589,7 +614,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         mt = ((SITE.get("match_states") or {}).get(mid) or {}).get(home_st) or mt
         if mt and mid and mid in (SITE.get("matches") or {mid: 1}):
             x["u"], x["m"] = list(mt[:3]), mid
-        x["pt"] = "|".join(z for z in (r.get("partner_ids") or []) if z) or ("S" if not r.get("partners") else "|".join(r.get("partners") or []))
+        x["pt"] = "|".join(z for z in canon_ids(r) if z) or ("S" if not r.get("partners") else "|".join(r.get("partners") or []))
         if mixed and lg == "Tri-Level":
             # a mixed Tri-Level line is the whole flight's range ("6.0–8.0"), like the Leagues page (Shirin, 2026-12-03)
             x["fn"] = sorted({z for z in re.findall(r"(?<![\d.])(\d\.\d)(?![\d.])", f'{r.get("flight", "")} {r.get("league_full", "")}')}, key=float)
