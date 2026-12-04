@@ -10,5 +10,7 @@
  "Amy Kirk": {"2027": {"level": 3.5, "rating_type": "A", "rating_date": "12/31/2026", "appeal": "up",
               "why": "Appealed up: the computer moved her to 3.0 C after the year-end announcement (TennisRecord picked it up), then she appealed to 3.5 (checked by Shirin)"}},
  "Rachel Glaze": {"2025": {"level": 3.0, "rating_type": "A", "appeal": "up",
-                  "why": "Appealed up: 2.5 C at the end of 2024, appealed to 3.0 during 2025 (per Shirin)"}}
+                  "why": "Appealed up: 2.5 C at the end of 2024, appealed to 3.0 during 2025 (per Shirin)"}},
+ "Tamara Vargas": {"2024": {"level": 2.5, "rating_type": "S",
+                   "why": "First season, self-rated (per Shirin); her 2.5 C dated 12/31/2024 is her 2025 level"}}
 }

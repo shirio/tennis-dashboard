@@ -2342,9 +2342,51 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         nl = newest.get(person.get("tl_pid") or cpid)
         if nl:
             info.update(level=nl["level"], rating_type=nl.get("rating_type"), rating_date=nl.get("rating_date"))
+        by_year = _crawl_page_years(_par1(person.get("history_url")) or person.get("tl_pid"), nl, nm)
+        if any(v.get("level") is not None for v in by_year.values()):
+            info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
+            info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
         pages[pg] = {"p": p, "hist": c_hist[cpid], "pit": TimelinePit(c_tl.get(cpid)), "info": info}
         pid_page[cpid] = pg
     return pages, pid_page
+
+
+def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str) -> dict[int, dict]:
+    """Year rows for a player who has a crawl page but isn't on this year's list, the same way the
+    directory builds them (Shirin, 2026-12-03: Tamara Vargas showed one '26 dot):
+    - each past season's level from that year's TennisLink rosters (a mid-year move up = D);
+    - the newest list row at the season it rates: a 12/31/Y rating is season Y+1's level (the per-year
+      list files hold players' CURRENT ratings), any other date rates its own season; the same level
+      on later rosters carries its letter;
+    - first season (with an earlier covered season) = S, two blank seasons = S; manual fixes win."""
+    by_year: dict[int, dict] = {y: {} for y in DIR_YEARS}
+    for y in DIR_YEARS:
+        if y < YEAR_FROM + 1 and tl_pid:
+            lv = _tl_year_levels(y).get(tl_pid)
+            if lv:
+                by_year[y] = dict(lv)
+    if nl and nl.get("level"):
+        d = str(nl.get("rating_date") or "")
+        dy = int(d[-4:]) if d[-4:].isdigit() else None
+        if dy:
+            ry = dy + 1 if d.startswith("12/31") else dy
+            row = {"level": nl["level"], "rating_type": nl.get("rating_type"), "rating_date": d}
+            if ry in by_year:
+                by_year[ry] = row
+            for y in DIR_YEARS:
+                v = by_year[y]
+                if y > ry and v.get("level") is not None and not v.get("rating_type") \
+                        and float(v["level"]) == float(nl["level"]):
+                    by_year[y] = dict(v, rating_type=nl.get("rating_type"))
+    _self_rate_after_gap(by_year)
+    played = sorted(y for y, v in by_year.items() if v.get("level") is not None)
+    if played and played[0] - 1 >= CRAWL_FIRST_YEAR and not by_year[played[0]].get("rating_type"):
+        by_year[played[0]] = dict(by_year[played[0]], rating_type="S")
+    fixes = _load(DATA_DIR / "rating_overrides.json", {}).get(name) or {}
+    for ys, fix in fixes.items():
+        if int(ys) in by_year:
+            by_year[int(ys)] = dict(fix)
+    return by_year
 
 
 def _newest_lists() -> dict:
