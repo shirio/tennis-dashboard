@@ -529,7 +529,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             e["d"] += r["sq"][1] - r["sq"][0]
         if not _row_mixed(r):
             e["c"] += 1  # lines that count toward shIQ; none = all mixed, so the change is a dash
-        e["n"] = r["partners"][0]
+        e["n"] = name_case(r["partners"][0])
         e["id"] = (r.get("partner_ids") or [None])[0]
     p_top = max(TOPN, n_cur)
     def _pdelta(e):
