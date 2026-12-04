@@ -530,7 +530,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     # labels follow the phone card: this season's rows keep only what the heading doesn't say (Wkday),
     # older rows say their season; "All N" opens every team and every partner (Shirin, 2026-12-03)
     def _dlab(x, i):
-        return x["s"] if i >= n_cur else x["l"]
+        if i >= n_cur:
+            return x["s"]
+        # desktop has room: this season's mixed rows say "Mixed Tri" / "Mixed 40+" (the heading already says the season)
+        return re.sub(r"^(Fall|Spring|Summer|Winter) ", "", x["s"]) if x["l"] == "Mixed" else x["l"]
 
     def _dtog(kind, n, shown):
         return (f' <button type="button" class="seeall" data-x="{kind}" data-n="All {n}">All {n}</button>') if n > shown else ""
