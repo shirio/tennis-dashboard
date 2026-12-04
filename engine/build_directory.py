@@ -2690,7 +2690,7 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
         lv[it], lt[it] = r27.get("level"), r27.get("rating_type")
         bump = None if r27.get("level") is not None else (crawl_bumps.get(cpid) if cpid else None)
         w = wtn_tl.get(k)
-        rows.append([r["name"], r.get("gender"), round(float(sq), 4) if sq is not None else None,
+        rows.append([_nc(r["name"]), r.get("gender"), round(float(sq), 4) if sq is not None else None,
                      _page_href(page) if page else None, lv, lt,
                      _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
                      _bump_est_data(bump), [None] * len(DIR_YEARS)])
@@ -2768,7 +2768,7 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
             if ny in DIR_YEARS and ny <= YEAR_TO:
                 lv[DIR_YEARS.index(ny)], lt[DIR_YEARS.index(ny)] = r["level"], r.get("rating_type")
             w = wtn_tl.get(k)
-            rows.append([r["name"], r.get("gender"), None, None, lv, lt, None,
+            rows.append([_nc(r["name"]), r.get("gender"), None, None, lv, lt, None,
                          _wtn_cell_data({"wtn": w} if w else None), None, [None] * len(DIR_YEARS)])
     return rows
 
@@ -2951,7 +2951,7 @@ def build_directory() -> dict:
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
         if href and appeals[DIR_YEARS.index(info.get("cur_year") or YEAR_FROM)]:
             info["appeal"] = appeals[DIR_YEARS.index(info.get("cur_year") or YEAR_FROM)]
-        rows.append([r["name"], r.get("gender"), dyn, href,
+        rows.append([_nc(r["name"]), r.get("gender"), dyn, href,
                      [by_year[y].get("level") for y in DIR_YEARS],
                      [by_year[y].get("rating_type") for y in DIR_YEARS],
                      _bump_cell_data(bump), _wtn_cell_data({"wtn": w_tl} if w_tl else p),
