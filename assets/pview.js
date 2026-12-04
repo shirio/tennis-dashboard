@@ -220,22 +220,27 @@
       'style="font-variant-numeric:tabular-nums" role="img" aria-label="Year-end USTA levels">' + out + '</svg>';
   }
 
-  // (expanded label, collapsed label, level chip) for a team row (Teams list C2, 2026-12-01)
+  // (expanded label, collapsed label, level chip) for a team row (Teams list C2, 2026-12-01). The collapsed label
+  // shows under the "Fall teams" heading, so it only says what the heading doesn't
   function teamLabels(t, g, href) {
     var lv = t.v, lg = t.lg || '', season = t.s || '';
     if (lg === 'Tri-Level') {
       var nu = t.nu || [];
       var chip = nu.length > 1 ? triChip(nu[0], nu[nu.length - 1], nu[nu.length >> 1], g, href) : lvChip(lv, g, href);
-      return ['Tri', 'Tri', chip];
+      // mixed teams say Mixed: "Mixed Tri" with room, "Mixed" when collapsed (Shirin, 2026-12-03)
+      return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri', '', chip];
     }
     var ch = lvChip(lv, g, href);
+    if (g === 'X') {  // "Mixed 7.0" reads like "Women 3.0"; older seasons keep their season word
+      if (lg && !SEASONS[lg] && lg !== 'Mixed') return [lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg, 'Mixed', ch];
+      return [season ? title(season) + ' Mixed' : 'Mixed', 'Mixed', ch];
+    }
     if (lg === 'Weekday') {
       // full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
-      var lab = season ? title(season) + ' Wkday' : 'Wkday';
-      return [lab, lab, ch];
+      return [season ? title(season) + ' Wkday' : 'Wkday', 'Wkday', ch];
     }
-    if (lg && !SEASONS[lg]) return [lg, lg, ch];
-    return [title(season), title(season), ch];
+    if (lg && !SEASONS[lg]) return [lg, '', ch];
+    return [title(season), '', ch];
   }
 
   function hr(cells, href, cls) {
@@ -275,7 +280,11 @@
     function tog(kind, n, shown, sp) { return n > shown ? (sp ? ' ' : '') + '<button type="button" class="seeall" data-x="' + kind + '" data-n="All ' + n + '">All ' + n + '</button>' : ''; }
     // desktop cards: this season's teams, best partners of all time; this season's rows keep only what the heading
     // doesn't say (Wkday), older rows say their season; "All N" opens every team and partner (Shirin, 2026-12-03)
-    function dlab(x, i) { return i >= nCur ? x.s : (/Wkday$/.test(x.s) ? 'Wkday' : ''); }
+    function dlab(x, i) {
+      if (i >= nCur) return x.s;
+      // desktop has room: this season's mixed rows say "Mixed Tri" / "Mixed 40+" (the heading already says the season)
+      return x.l === 'Mixed' ? x.s.replace(/^(Fall|Spring|Summer|Winter) /, '') : x.l;
+    }
     function trow(x, lab, cls) {
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
       return hr('<span class="tl">' + esc(lab) + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, cls);
@@ -297,7 +306,7 @@
     // phone: one Teams | Partners card; collapsed teams = this season's only (Shirin, 2026-12-02)
     var mtrows = T.map(function (x, i) {
       var hid = i >= nCur ? 'xt' : '';
-      var short = hid ? x.s : (/Wkday$/.test(x.s) ? 'Wkday' : '');  // the heading already says "Fall teams"
+      var short = hid ? x.s : x.l;  // the heading already says "Fall teams"; older rows say their season
       var labH = '<span class="lc">' + esc(short) + '</span><span class="le">' + esc(x.s) + '</span>';
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
       return hr('<span class="tl">' + labH + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, hid);
@@ -321,7 +330,12 @@
       } else {
         var lhref = leagueHref(r.mh);
         var sh = { Weekday: 'Wkday', 'Tri-Level': 'Tri' }[lg];  // phones show the short league word (Shirin, 2026-12-02)
-        var lgt = sh ? '<span class="lgf">' + esc(lg) + '</span><span class="lgs">' + esc(sh) + '</span>' : esc(lg);
+        var lgd = lg;
+        if (mixed) {  // mixed lines say Mixed: "Mixed Tri" / "Mixed 40+", "Mixed" on phones (Shirin, 2026-12-03)
+          lgd = lg === 'Tri-Level' ? 'Mixed Tri' : (!lg || SEASONS[lg] || lg === 'Mixed') ? 'Mixed' : lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg;
+          sh = lgd !== 'Mixed' ? 'Mixed' : null;
+        }
+        var lgt = sh ? '<span class="lgf">' + esc(lgd) + '</span><span class="lgs">' + esc(sh) + '</span>' : esc(lgd);
         lgh = lhref ? '<a href="' + lhref + '">' + lgt + '</a>' : lgt;
       }
       function names(side) {
