@@ -417,7 +417,6 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         lvl, letter = parse_ntrp(p.get("ntrp_rating"))
     bump = (info.get("bump") or {}) if bump_season() else {}  # forecasts only Jul-Nov (engine/season.py)
     usta = (f'{float(lvl):.1f}{(letter or "").lower()}' if lvl is not None else "—")
-    rdate = _mdy(info.get("cur_date", info.get("rating_date")) or "")
     bval, bconf = _bump_html(bump, lvl)
     hist_svg = _history_svg(info, bump, lvl, letter, g)
     _cy = info.get("cur_year")
@@ -430,10 +429,6 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         m_hist = "".join(f'<span class="mhv"{"" if i == 0 else " hidden"}>{v}</span>' for i, v in enumerate(_vars) if v)
     else:
         m_hist = hist_svg
-    usta_card = (f'<div class="card pc pc-usta">'
-                 f'<div class="pc-2"><div><div class="l">USTA</div><div class="v">{_e(usta)}</div><div class="s">{_e(rdate) or "&nbsp;"}</div></div>'
-                 + (f'<div><div class="l">EoY Bump</div><div class="v">{bval}</div><div class="s">{_e(bconf)}</div></div>' if bval else "")
-                 + '</div></div>')
     # ---- records (latest year with matches)
     played = [r for r in history if not r.get("wko") and not r.get("dq")]
     years = sorted({_year(r["date"]) for r in history if _year(r["date"])})
@@ -449,24 +444,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         return [sum(r["won"] for r in rows), sum(not r["won"] for r in rows)], byl
     s_tot, s_by = split("s")
     d_tot, d_by = split("d")
-    lvls = sorted(set(s_by) | set(d_by), key=lambda x: (len(x), x))
-    rec_rows = ""
     has_s, has_d = bool(s_tot[0] or s_tot[1]), bool(d_tot[0] or d_tot[1])
     only_one = has_s != has_d
-    for lab, t, by in (("Singles", s_tot, s_by), ("Doubles", d_tot, d_by)):
-        if not (t[0] or t[1]):
-            if only_one:  # say what's missing instead of repeating the record (Shirin, 2026-12-02)
-                rec_rows += f'<span class="l2">{lab}</span><span class="rv b mut">∅</span>' + "<span></span>" * (2 * len(lvls) if len(lvls) > 1 else 0)
-            continue
-        if only_one and len(lvls) <= 1:
-            continue
-        cells = "".join(f'<span class="rl">{_e(lv)}</span><span class="rv">{_wl(by[lv]) if lv in by else ""}</span>' for lv in lvls) if len(lvls) > 1 else ""
-        row = f'<span class="l2">{lab}</span><span class="rv b">{_wl(t)}</span>{cells}'
-        k = row.rfind('<span class="rv')
-        rec_rows += row[:k] + row[k:].replace('class="rv', 'class="rv end', 1)
-    ncol = 2 + (2 * len(lvls) if len(lvls) > 1 else 0)
-    rec_card = (f'<div class="card pc pc-rec"><div class="pc-top"><span class="l">{_e(ly)}</span><span class="big">{_wl(tot)}</span></div>'
-                f'<div class="pc-grid" style="grid-template-columns:repeat({ncol}, max-content)">{rec_rows}</div></div>') if cur else ""
     # ---- shIQ card
     sq = p.get("global_rating")
     try:
@@ -474,19 +453,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     except ValueError:
         sq = None
     w = p.get("wtn") if isinstance(p.get("wtn"), dict) else None
-    sq_rows = ""
-    if w:
-        for f, lab in (("singles", "WTN singles"), ("doubles", "WTN doubles")):
-            x = w.get(f)
-            if x and x.get("ntrp") is not None:
-                sq_rows += f'<span class="l2">{lab}</span><span class="rv">{float(x["ntrp"]):.2f}</span>'
-    elif p.get("shiq_singles") not in (None, "", "None"):
-        try:
-            sq_rows += f'<span class="l2">Singles</span><span class="rv">{float(p["shiq_singles"]):.2f}</span>'
-        except ValueError:
-            pass
-    sq_card = (f'<div class="card pc pc-sq"><div class="pc-top"><span class="l">{_sq_tip(root)}</span><span class="big">{sq:.2f}</span></div>'
-               f'<div class="pc-grid" style="grid-template-columns:max-content max-content">{sq_rows}</div></div>') if sq is not None else ""
+    # desktop shows the phone summary card too (Shirin, 2026-12-03: "shouldn't these cards match the mobile card")
     # ---- teams (latest year): season + level label, team, record (Shirin v221-v235)
     teams = {}
     for r in played if played else history:
@@ -717,6 +684,11 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     sub = " · ".join(x for x in (city_state, gword) if x)
     follow = json.dumps({"id": "p:" + p.get("id", ""), "type": "player", "page": info.get("page") or f'players/nv/{p.get("id", "")}.html',
                          "n": name, "pid": info.get("cpid")})
+    # the follow star rides with the last word of the name, so it never wraps onto a line by itself
+    # (Shirin, 2026-12-03)
+    # (a hyphenated last name may still break after its last hyphen: "LaGrange-" / "Miranda ☆")
+    _cut = max(name.rfind(" "), name.rfind("-")) + 1
+    name_head, name_last = name[:_cut], name[_cut:]
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
             '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="#8E978B" stroke-width="1.4" stroke-linejoin="round"/></svg></button>')
     head = head_html("Tennis Menace", root)  # every tab reads Tennis Menace (Shirin, 2026-12-01)
@@ -724,8 +696,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 <body data-page="player" data-g="{g}">{header_html(root)}
 <main id="main">
 <section class="sec phd">
-  <div class="who"><h1 class="t">{_e(name)} {star}</h1><div class="sub">{_e(sub)}</div>{('<div class="dhist">' + hist_svg + '</div>') if hist_svg else ''}</div>{('<div class="mhist">' + m_hist + '</div>') if m_hist else ''}
-  <div class="pcards">{usta_card}{rec_card}{sq_card}</div>
+  <div class="who"><h1 class="t">{_e(name_head)}<span class="nmw">{_e(name_last)} {star}</span></h1><div class="sub">{_e(sub)}</div>{('<div class="dhist">' + hist_svg + '</div>') if hist_svg else ''}</div>{('<div class="mhist">' + m_hist + '</div>') if m_hist else ''}
+  <div class="pcards">{m_sum.replace('class="card msum"', 'class="card msum dsum"', 1)}</div>
 </section>
 <section class="sec row pdesk" style="gap:16px">{teams_card}{partners_card}</section>
 {mob}
