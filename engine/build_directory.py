@@ -1346,6 +1346,8 @@ def _record_strip(rec: dict) -> str:
 
 def _name_link(name: str, rating: str, link_for, key: str | None = None) -> str:
     href = (link_for(key) if key else None) or link_for(name)
+    from engine.normalize import name_case
+    name = name_case(name)
     parts = name.split()
     short = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else name
     label = f'<span class="fn">{_esc(name)}</span><span class="sn">{_esc(short)}</span>'
@@ -2408,6 +2410,11 @@ def _newest_lists() -> dict:
     return {k: v[1] for k, v in best.items()}
 
 
+def _nc(name):
+    from engine.normalize import name_case
+    return name_case(name)
+
+
 def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
     """Data for Home's seasonal ratings panel (Shirin, 2026-12-01):
     bumped  = every NV player whose newest year-end level differs from the year before
@@ -2436,7 +2443,7 @@ def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
                 (a, at), (b, _) = yrs[y1 - 1], yrs[y1]
                 k = round((b - a) * 2)
                 if k:
-                    bumped.append([f"{a:.1f}{at}", f"{b:.1f}", k, rec["name"], rec["page"], g, y1])
+                    bumped.append([f"{a:.1f}{at}", f"{b:.1f}", k, _nc(rec["name"]), rec["page"], g, y1])
         people.append((rec, g, v.get("hist") or []))
     if rows is not None:
         # Every NV list player whose level changed, same as the directory's change
@@ -2457,7 +2464,7 @@ def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
             if round((cb - ca) * 2) != round((b - a) * 2):
                 continue
             g = "M" if r[1] == "M" else "F"
-            bumped.append([f"{a:.1f}{(r[5][n_y - 1] or '').lower()}", f"{b:.1f}", round((b - a) * 2), r[0], r[3] or "", g, ny])
+            bumped.append([f"{a:.1f}{(r[5][n_y - 1] or '').lower()}", f"{b:.1f}", round((b - a) * 2), _nc(r[0]), r[3] or "", g, ny])
     bumped = [b for b in bumped if b[6] == ny]
     bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
     end = max((d for _, _, h in people for r in h if not r.get("wko") and (d := _d(r.get("date")))), default=None)
@@ -2478,9 +2485,9 @@ def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
                 if d > start30 and r.get("sq"):
                     gain += r["sq"][1] - r["sq"][0]
             if gain > 0 and rec.get("shiq") is not None:
-                rising.append([rec["usta"], rec["name"], rec["page"], round(rec["shiq"], 2), round(gain, 2)])
+                rising.append([rec["usta"], _nc(rec["name"]), rec["page"], round(rec["shiq"], 2), round(gain, 2)])
             if w:
-                winning.append([rec["usta"], rec["name"], rec["page"], w, l])
+                winning.append([rec["usta"], _nc(rec["name"]), rec["page"], w, l])
         rising.sort(key=lambda x: (-x[4], x[1]))
         winning.sort(key=lambda x: (-(x[3] - x[4]), -x[3], x[1]))
     return {"y": ny, "bumped": [b[:6] for b in bumped], "season": season,
@@ -2528,7 +2535,7 @@ def _state_bumped(code: str, pid_page: dict) -> dict | None:
         if not n:
             continue
         pg = page_of.get(k)
-        bumped.append([f"{a:.1f}{(o.get('rating_type') or '').lower()}", f"{b:.1f}", n, r.get("name") or "",
+        bumped.append([f"{a:.1f}{(o.get('rating_type') or '').lower()}", f"{b:.1f}", n, _nc(r.get("name") or ""),
                        _page_href(pg) if pg else "", "M" if r.get("gender") == "M" else "F"])
     bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
     return {"y": ny, "bumped": bumped, "season": "", "rising": [], "winning": []}
@@ -2579,14 +2586,14 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         b = i.get("bump") or crawl_bumps.get(cpid)
         sq = v["p"].get("global_rating")
         rec = info.setdefault(cpid, {})
-        rec.update(name=v["p"]["name"], page=_page_href(pg), usta=usta,
+        rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))
         if b and b.get("call") == "up" and usta:
             # each state's Home lists its own players (Shirin, 2026-12-02)
             area = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("area") or "NEVADA"
             code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "")
-            watch.append([usta, b.get("levels") or 1, v["p"]["name"], rec["page"], b.get("margin") or 0, code])
+            watch.append([usta, b.get("levels") or 1, _nc(v["p"]["name"]), rec["page"], b.get("margin") or 0, code])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
     home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
     years = {}
@@ -2725,7 +2732,7 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
         lv[it], lt[it] = r27.get("level"), r27.get("rating_type")
         bump = None if r27.get("level") is not None else (crawl_bumps.get(cpid) if cpid else None)
         w = wtn_tl.get(k)
-        rows.append([r["name"], r.get("gender"), round(float(sq), 4) if sq is not None else None,
+        rows.append([_nc(r["name"]), r.get("gender"), round(float(sq), 4) if sq is not None else None,
                      _page_href(page) if page else None, lv, lt,
                      _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
                      _bump_est_data(bump), [None] * len(DIR_YEARS)])
@@ -2803,7 +2810,7 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
             if ny in DIR_YEARS and ny <= YEAR_TO:
                 lv[DIR_YEARS.index(ny)], lt[DIR_YEARS.index(ny)] = r["level"], r.get("rating_type")
             w = wtn_tl.get(k)
-            rows.append([r["name"], r.get("gender"), None, None, lv, lt, None,
+            rows.append([_nc(r["name"]), r.get("gender"), None, None, lv, lt, None,
                          _wtn_cell_data({"wtn": w} if w else None), None, [None] * len(DIR_YEARS)])
     return rows
 
@@ -2986,7 +2993,7 @@ def build_directory() -> dict:
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
         if href and appeals[DIR_YEARS.index(info.get("cur_year") or YEAR_FROM)]:
             info["appeal"] = appeals[DIR_YEARS.index(info.get("cur_year") or YEAR_FROM)]
-        rows.append([r["name"], r.get("gender"), dyn, href,
+        rows.append([_nc(r["name"]), r.get("gender"), dyn, href,
                      [by_year[y].get("level") for y in DIR_YEARS],
                      [by_year[y].get("rating_type") for y in DIR_YEARS],
                      _bump_cell_data(bump), _wtn_cell_data({"wtn": w_tl} if w_tl else p),

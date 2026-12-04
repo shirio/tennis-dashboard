@@ -480,3 +480,15 @@ def normalize_all() -> None:
 
     print(f"  [normalize] Total: {total} lines, {unknown} unknown winners"
           f" ({100*unknown/total:.1f}%)" if total else "")
+
+
+_HYPHEN_LOWER = re.compile(r"(?<=[A-Za-z'])-([a-z])")
+
+
+def name_case(name: str) -> str:
+    """Display casing for a person's name: a capital after each hyphen, so TennisLink's
+    'Shelby Johnson-sapp' reads 'Shelby Johnson-Sapp' (Shirin, 2026-12-03). All-lowercase
+    names are left alone; nothing else in the name changes."""
+    if not name or name.islower():
+        return name
+    return _HYPHEN_LOWER.sub(lambda m: "-" + m.group(1).upper(), name)
