@@ -1,4 +1,4 @@
-name: Probe asset caching
+name: Probe live player page
 on:
   push:
     branches: [claude/project-thread-i92tse-probe]
@@ -8,15 +8,9 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Root page asset links and headers
+      - name: Kyle Knecht page
         run: |
-          UA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
-          echo "=== / script and css links"
-          curl -s -A "$UA" https://tennismenace.app/ | grep -oE '(src|href)="assets/site\.(js|css)[^"]*"' || true
-          for u in "assets/site.js" "assets/player.js" "assets/site.css" "assets/pview.js"; do
-            echo "=== $u"; curl -sI -A "$UA" "https://tennismenace.app/$u" | grep -iE '^(HTTP|cache-control|cf-cache-status|etag|last-modified)' || true
-          done
-          echo "=== live site.js md5 vs main"
-          curl -s https://tennismenace.app/assets/site.js | md5sum
-          curl -s https://raw.githubusercontent.com/shirio/tennis-dashboard/main/assets/site.js | md5sum
-          curl -s https://tennismenace.app/assets/site.js | grep -c 'XST' || true
+          curl -sI https://tennismenace.app/players/nv/kyle-knecht.html | grep -iE '^(HTTP|cache-control|cf-cache-status|etag|last-modified|age)' || true
+          curl -s https://tennismenace.app/players/nv/kyle-knecht.html > k.html
+          md5sum k.html; curl -s https://raw.githubusercontent.com/shirio/tennis-dashboard/main/players/nv/kyle-knecht.html | md5sum
+          grep -o '2hTmQpFW8tHKeIcxNDUFnQ==' k.html | wc -l; grep -o 'x:231c6b14a8aa' k.html | wc -l
