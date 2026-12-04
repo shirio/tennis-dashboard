@@ -480,3 +480,13 @@ def normalize_all() -> None:
 
     print(f"  [normalize] Total: {total} lines, {unknown} unknown winners"
           f" ({100*unknown/total:.1f}%)" if total else "")
+
+
+def city_case(city: str) -> str:
+    """Title-case a city registered in all caps or all lowercase ("HENDERSON" -> "Henderson",
+    "COEUR D'ALENE" -> "Coeur D'Alene", "MCCALL" -> "McCall"); mixed-case cities are left as typed."""
+    c = (city or "").strip()
+    if not c or not (c.isupper() or c.islower()):
+        return c
+    c = re.sub(r"[A-Za-z]+", lambda m: m.group(0).capitalize(), c.lower())
+    return re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), c)
