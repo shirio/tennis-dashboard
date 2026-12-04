@@ -2571,8 +2571,15 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     from engine.crawl_events import load_crawl, crawl_dir
     from engine.crawl_history import load_line_timelines
     info: dict[str, dict] = {}
+    def _num(x):
+        try:
+            return float(x)
+        except (TypeError, ValueError):
+            return None
     for cpid, v in crawl_shiq.items():
         info[cpid] = {"name": v.get("name"), "shiq": v.get("shiq")}
+        if _num(v.get("singles_matches")) and _num(v.get("shiq_singles")) is not None:
+            info[cpid]["ss"] = _num(v.get("shiq_singles"))  # singles shIQ, for the team page's Sharks lineup
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     watch = []
     for pg, v in pages.items():
@@ -2586,6 +2593,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         b = i.get("bump") or crawl_bumps.get(cpid)
         sq = v["p"].get("global_rating")
         rec = info.setdefault(cpid, {})
+        if v["p"].get("shiq_singles") not in (None, "", "None"):
+            rec["ss"] = float(v["p"]["shiq_singles"])
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))

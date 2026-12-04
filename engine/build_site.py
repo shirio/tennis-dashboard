@@ -967,6 +967,95 @@ def _bump_brief(b) -> list | None:
     return None
 
 
+def _lvl_num(text) -> float | None:
+    try:
+        return float(str(text or "").split()[0])
+    except (ValueError, IndexError):
+        return None
+
+
+def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict) -> dict:
+    """Team strength numbers for the team page (Shirin, 2026-12-04; tested on 2024-26 team matches):
+    ta  Team avg: mean shIQ of everyone on the roster or in its lines.
+    la  Lineup Avg: shIQ weighted by lines played for this team; only once the team has played
+        2 matches (before that the roster number predicts as well), else None. lan = matches played.
+    sk  Sharks: the lineup we think wins the most: singles spots filled by singles shIQ, doubles
+        spots by shIQ, each player once; the number is the mean over the spots.
+        skl = [[pid, "S1"|"D1"..., value], ...]. None for mixed, combo and Tri-Level flights
+        (their lineups have level rules we don't model)."""
+    lines_by: dict = defaultdict(int)
+    played = 0
+    n_s = n_d = 0
+    for m in matches.values():
+        side = "h" if m.get("h") == tid else "a" if m.get("a") == tid else None
+        if not side:
+            continue
+        for ln in m.get("lines") or []:
+            lab = ln.get("l") or ""
+            num = int(lab[1:]) if lab[1:].isdigit() else 0
+            if lab.startswith("S"):
+                n_s = max(n_s, num)
+            elif lab.startswith("D"):
+                n_d = max(n_d, num)
+            if ln.get("w") in ("h", "a"):
+                for p in ln.get(side) or []:
+                    if not str(p).startswith("~"):
+                        lines_by[p] += 1
+        if m.get("r"):
+            played += 1
+    pids = [p for p, _ in team.get("ro") or [] if p and not str(p).startswith("~")]
+    pids += [p for p in lines_by if p not in pids]
+    sq = {p: float((info.get(p) or {}).get("shiq")) for p in pids if (info.get(p) or {}).get("shiq") is not None}
+    out = {"ta": round(sum(sq.values()) / len(sq), 3) if sq else None, "la": None, "lan": played,
+           "sk": None, "skl": None}
+    tot = sum(lines_by[p] for p in sq)
+    if played >= 2 and tot:
+        out["la"] = round(sum(sq[p] * lines_by[p] for p in sq) / tot, 3)
+    lv = _lvl_num(league.get("level"))
+    if league.get("div") == "X" or lv is None or lv > 5.5 or "-" in str(league.get("level") or "") \
+            or "TRI" in str(league.get("tag") or "").upper():
+        return out
+    if not n_d and not n_s:
+        n_s, n_d = 2, 3
+    need = n_s + 2 * n_d
+    if len(sq) < need:
+        return out
+    ss = {p: float((info.get(p) or {}).get("ss") or sq[p]) for p in sq}
+    best = None
+    from itertools import combinations
+    for singles in combinations(sorted(sq), n_s):
+        rest = sorted((p for p in sq if p not in singles), key=lambda p: -sq[p])[:2 * n_d]
+        total = sum(ss[p] for p in singles) + sum(sq[p] for p in rest)
+        if best is None or total > best[0]:
+            best = (total, sorted(singles, key=lambda p: -ss[p]), rest)
+    total, singles, dbl = best
+    out["sk"] = round(total / need, 3)
+    out["skl"] = ([[f"S{i + 1}", [p], [round(ss[p], 2)]] for i, p in enumerate(singles)] +
+                  [[f"D{i + 1}", dbl[2 * i:2 * i + 2], [round(sq[x], 2) for x in dbl[2 * i:2 * i + 2]]]
+                   for i in range(n_d)])
+    return out
+
+
+def line_view(tid: str, matches: dict) -> dict:
+    """{line: [mean pre-match shIQ of this team's players on that line, wins, losses]} (team page by-line view)."""
+    acc: dict = {}
+    for m in matches.values():
+        side = "h" if m.get("h") == tid else "a" if m.get("a") == tid else None
+        if not side:
+            continue
+        for ln in m.get("lines") or []:
+            if ln.get("w") not in ("h", "a"):
+                continue
+            a = acc.setdefault(ln.get("l") or "", [0.0, 0, 0, 0])
+            for p in ln.get(side) or []:
+                q = (ln.get("q") or {}).get(p)
+                if q and q[0] is not None:
+                    a[0] += float(q[0]); a[1] += 1
+            a[2 if ln["w"] == side else 3] += 1
+    return {k: [round(v[0] / v[1], 2) if v[1] else None, v[2], v[3]] for k, v in
+            sorted(acc.items(), key=lambda kv: (kv[0][:1] != "S", kv[0]))}
+
+
 def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl: dict,
                bump_watch: list | None = None, home_panel: dict | None = None) -> dict:
     """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
@@ -1020,12 +1109,18 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 plist = sorted(p for p in pids if p in people)
                 ix = {p: i for i, p in enumerate(plist)}
                 rf = lambda x: ix.get(x, x if str(x).startswith("~") else "~" + str(x))  # noqa: E731
+                ma_raw = ma
                 ma = {k: dict(v, lines=[dict(ln, h=[rf(x) for x in ln["h"]], a=[rf(x) for x in ln["a"]],
                                              **({"q": {ix[p]: q for p, q in ln["q"].items() if p in ix}} if ln.get("q") else {}),
                                              **({"u": {ix[p]: u for p, u in ln["u"].items() if p in ix}} if ln.get("u") else {}),
                                              **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
                                         for ln in v["lines"]]) for k, v in ma.items()}
-                tm = {k: dict(v, ro=[[ix[p] if p in ix else p, n] for p, n in v["ro"]]) for k, v in tm.items()}
+                strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]]) for k, v in tm.items()}
+                for k, st_ in strength.items():
+                    if st_.get("skl"):
+                        st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
+                    st_["lv"] = line_view(k, ma_raw)
+                tm = {k: dict(v, ro=[[ix[p] if p in ix else p, n] for p, n in v["ro"]], **strength[k]) for k, v in tm.items()}
                 data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
                         "season": season, "leagues": lg, "teams": tm, "matches": ma, "champs": ch,
                         "P": [[p] + people[p] for p in plist]}
