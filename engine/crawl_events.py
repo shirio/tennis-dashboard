@@ -97,16 +97,26 @@ def merge_crawls(parts: list[dict]) -> dict:
     return out
 
 
-def load_crawl(year: int = 2026) -> Optional[dict]:
-    """The year's crawl: every data/crawl/<year>/*.json merged, else the old
-    combined data/tl_team_matches_<year>.json, else None."""
+def load_raw_crawl(year: int = 2026) -> Optional[dict]:
+    """The year's crawl files merged, as crawled (no alias folding or fixes)."""
     files = sorted(crawl_dir(year).glob("*.json")) if crawl_dir(year).is_dir() else []
     if files:
         crawl = merge_crawls([json.loads(f.read_text()) for f in files])
     else:
         p = crawl_path(year)
         crawl = json.loads(p.read_text()) if p.exists() else None
+    return crawl
+
+
+def load_crawl(year: int = 2026) -> Optional[dict]:
+    """The year's crawl: every data/crawl/<year>/*.json merged, else the old
+    combined data/tl_team_matches_<year>.json, else None. Crawl aliases with
+    team evidence are folded into their real player (engine/crawl_alias.py)."""
+    crawl = load_raw_crawl(year)
     if crawl:
+        from engine import crawl_alias
+        amap = crawl_alias.alias_map()
+        crawl_alias.fold(crawl, amap, crawl_alias.real_records())
         fix_tri_level_lines(crawl)
         tag_mixed_playoffs(crawl)
     return crawl
