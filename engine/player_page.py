@@ -686,8 +686,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                          "n": name, "pid": info.get("cpid")})
     # the follow star rides with the last word of the name, so it never wraps onto a line by itself
     # (Shirin, 2026-12-03)
-    name_head, _, name_last = name.rpartition(" ")
-    name_head = name_head + " " if name_head else ""
+    # (a hyphenated last name may still break after its last hyphen: "LaGrange-" / "Miranda ☆")
+    _cut = max(name.rfind(" "), name.rfind("-")) + 1
+    name_head, name_last = name[:_cut], name[_cut:]
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
             '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="#8E978B" stroke-width="1.4" stroke-linejoin="round"/></svg></button>')
     head = head_html("Tennis Menace", root)  # every tab reads Tennis Menace (Shirin, 2026-12-01)
