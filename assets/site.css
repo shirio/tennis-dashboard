@@ -932,6 +932,7 @@ table.pm th.c-date { color: var(--muted); }
 /* player name: the star follows the last word, so a name that wraps keeps it close (Shirin, 2026-12-02) */
 .phd h1.t { display: block; }
 .phd h1.t .star { display: inline-flex; vertical-align: middle; margin-left: 4px; position: relative; top: -2px; }
+.phd h1.t .nmw { white-space: nowrap; }
 /* phones: playoff stage cards stack, one per row, so names never crush the numbers (Shirin, 2026-12-02) */
 @media (max-width: 760px) { .stages { flex-direction: column; } .stages .stage { flex: none; } .stages .arrow { display: none; } }
 /* phone Matches columns have fixed widths, the same on every player's page (Shirin, 2026-12-02): Date and Score
