@@ -384,10 +384,11 @@
       var score = r ? (r[0] + '–' + r[1]) : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
       var tb = m.tb ? '<span class="tbw">games</span>' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
+      // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
-        return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>' +
-          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join(' ') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join(' / ') + '</span>';
+        return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plink(D, x, true); }).join('') + '</span>' +
+          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join('') + '</span>';
       }).join('');
       out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
@@ -409,6 +410,7 @@
     var b = e.target.closest && e.target.closest('.tabs button');
     if (!b) return;
     var card = b.closest('.card');
+    if (!card) return;
     card.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
     card.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== b.getAttribute('data-tab'); });
     liftHeads();
