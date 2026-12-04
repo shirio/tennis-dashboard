@@ -4,11 +4,11 @@ jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          for f in assets/pview.js assets/player.js assets/site.css players/nv/valerie-witherspoon.html; do
-            curl -s -D h.txt -o live.out "https://tennismenace.app/$f?probe=$RANDOM"
-            echo "== $f live $(md5sum < live.out) repo $(md5sum < $f 2>/dev/null)"; grep -i "cache-control\|last-modified\|cf-cache" h.txt
-          done
-          curl -s "https://tennismenace.app/players/nv/valerie-witherspoon.html" | grep -o 'pview.js[^"]*\|player.js[^"]*\|site.css[^"]*' | sort -u
-          curl -s "https://tennismenace.app/players/nv/valerie-witherspoon.html" | grep -o '"u":"[^"]*"' | sort | uniq -c | head
+          mkdir out && cd out
+          curl -s -o val.html "https://tennismenace.app/players/nv/valerie-witherspoon.html"
+          for f in pview.js player.js site.js site.css; do curl -s -D $f.h -o $f "https://tennismenace.app/assets/$f"; done
+          curl -s -D index.h -o index.html "https://tennismenace.app/"
+          md5sum *
+      - uses: actions/upload-artifact@v4
+        with: {name: live, path: out}
