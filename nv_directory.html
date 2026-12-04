@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=6f9710344e">
+<link rel="stylesheet" href="assets/site.css?v=ff4f91194c">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -710,7 +710,7 @@ function groupHead() {
     if (prev && prev.s === s) prev.n++; else runs.push(prev = { s: s, n: 1 });
   });
   // "Win power" carries the one explanation card for shIQ, Singles and Doubles; their titles only sort (Shirin, 2026-12-04)
-  var WTIP = '<span>sh<span class="iq">I</span>Q: our rating from every league match, on the NTRP scale. Singles / Doubles: World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span>';
+  var WTIP = '<span style="display:flex;flex-direction:column;gap:1px"><b>sh<span class="iq">I</span>Q</b><span>Our rating from every league match, on the NTRP scale.</span></span><span style="display:flex;flex-direction:column;gap:1px;margin-top:4px"><b>Singles · Doubles</b><span>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), mapped to the NTRP scale.</span></span>';
   gh.innerHTML = runs.map(function(r) {
     var lb = SECN[r.s];
     if (lb && r.s === 'w') lb = '<span class="tt" tabindex="0" role="button"><span class="tq">' + lb + '</span><span class="ttb" hidden>' + WTIP + '</span></span>';
@@ -857,6 +857,8 @@ function shortName(r) {
   r._fit = NFIT; r._sn = s;
   if (nameW(s) <= NFIT) return s;
   var p = s.split(/\s+/);
+  // a generational suffix isn't the surname: "Mercedes Renteria IV" -> M. Renteria (Shirin, 2026-12-04)
+  while (p.length > 2 && /^(jr|sr|ii|iii|iv|v|vi)\.?$/i.test(p[p.length - 1])) p.pop();
   if (p.length < 2) return s;
   // surname = last word plus any lowercase particles before it ("van der Enden")
   var k = p.length - 1;
@@ -960,5 +962,5 @@ function saveView() {
 })();
 </script>
 <script>window.TM_STATES=[["NV", "Nevada"]];</script>
-<script src="assets/site.js?v=5962f27c65"></script>
+<script src="assets/site.js?v=5c844b7b43"></script>
 </body></html>

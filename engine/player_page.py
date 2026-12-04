@@ -605,6 +605,23 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["p"] = side(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d"))
         if r.get("opps"):
             x["o"] = side(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d"))
+        if mixed and not r.get("wko"):
+            # mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their own gender's ink
+            # (Shirin, 2026-12-04)
+            from engine import build_site as _bs
+            yr = int(_year(r["date"]) or 0)
+
+            def usta_at(cp):
+                cp = _bs.ALIAS.get(cp, cp) if cp else cp
+                u = cp and (_bs.LINE_U.get((r.get("mid") or "", cp)) or _bs.SEASON_U.get((cp, yr)))
+                return [u, _bs.GENDER.get(cp) or ""] if u else 0
+            for key, ids in (("pu", r.get("partner_ids")), ("ou", r.get("opp_ids"))):
+                us = [usta_at(z) for z in (ids or [])]
+                if any(us):
+                    x[key] = us
+            mu = usta_at(info.get("cpid"))
+            if mu:
+                x["mu"] = mu
         x["mt"], x["mh"] = abbrev_team(r.get("my_team", "")), tix(r.get("my_tid"))
         x["ot"], x["oh"] = abbrev_team(r.get("opp_team", "")), tix(r.get("opp_tid"))
         mid = r.get("mid") or ""
@@ -615,8 +632,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         if mt and mid and mid in (SITE.get("matches") or {mid: 1}):
             x["u"], x["m"] = list(mt[:3]), mid
         x["pt"] = "|".join(z for z in canon_ids(r) if z) or ("S" if not r.get("partners") else "|".join(r.get("partners") or []))
-        if mixed and lg == "Tri-Level":
-            # a mixed Tri-Level line is the whole flight's range ("6.0–8.0"), like the Leagues page (Shirin, 2026-12-03)
+        if lg == "Tri-Level":
+            # a Tri-Level line shows the whole flight's range ("3.5–4.5", "6.0–8.0"), like the Leagues page
+            # (Shirin, 2026-12-03 for mixed; 2026-12-04 for women's and men's too)
             x["fn"] = sorted({z for z in re.findall(r"(?<![\d.])(\d\.\d)(?![\d.])", f'{r.get("flight", "")} {r.get("league_full", "")}')}, key=float)
         rows.append(x)
     cy, cur_season = _current_season()

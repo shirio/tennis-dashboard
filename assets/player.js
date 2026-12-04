@@ -310,9 +310,10 @@
   var card = document.querySelector('.mtp');
   if (!card) return;
   function fit() {
-    card.classList.remove('short', 'nort', 'stack');
+    card.classList.remove('short', 'nort', 'stack', 'trishort');
     if (!card.offsetParent) return;
     var over = function () { return card.scrollWidth > card.clientWidth + 1; };
+    if (over() && card.querySelector('.tlf')) card.classList.add('trishort');  // "Tri-Level" squeezes the names: "Tri"
     if (over()) card.classList.add('short');
     // still too wide side by side (long team names): Teams on top, Partners below, full names again
     if (over()) { card.classList.remove('short'); card.classList.add('stack'); }
@@ -388,6 +389,8 @@ document.addEventListener('click', function (e) {
     if (m) td.innerHTML = '<span class="dt">' + m[1] + (m[2] === yy ? '' : '<span class="yy">20' + m[2] + '</span>') +
       (lt ? '<span class="dlv">' + lt + '</span>' : '') + '</span>';  // older years: m/d over a centered yyyy
   });
+  // a Tri-Level range chip ("6.0–8.0") is wider than a level: the Date cell drops its inset to fit it (2026-12-04)
+  document.querySelectorAll('table.pm').forEach(function (t) { if (t.querySelector('td.c-date .lvt')) t.classList.add('rng'); });
 })();
 
 // partner and opponent cells: names from the top, the team line pinned to the bottom so both sides' team
@@ -402,8 +405,31 @@ document.addEventListener('click', function (e) {
   // Each side is a tight stack (names, then team) centered in the row. The shorter side gets padded on top
   // to the taller side's height so both team lines share a line; a stack is never stretched open.
   var busy = false;
+  // phones: each partner/opponent shows their full name when it fits on its line with the rating and change, else
+  // initial + last name; decided per name, from the column widths the short names give (Shirin, 2026-12-04)
+  var cv = document.createElement('canvas').getContext('2d'), phone = window.matchMedia('(max-width: 760px)');
+  function names() {
+    var pns = [].slice.call(document.querySelectorAll('table.pm .pn'));
+    if (!phone.matches) { pns.forEach(function (p) { p.classList.remove('full'); }); return; }
+    var todo = [], tdw = new Map(), fonts = new Map();
+    pns.forEach(function (p) {
+      var fn = p.querySelector('.fn'), sn = p.querySelector('.sn');
+      if (!fn || !sn || !p.offsetParent) return;
+      var td = p.closest('td'), avail = tdw.get(td);
+      if (avail == null) { var cs = getComputedStyle(td); avail = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); tdw.set(td, avail); }
+      var host = p.classList.contains('full') ? fn : sn, font = fonts.get(host.className + p.parentNode.className);
+      if (!font) { font = getComputedStyle(host).font; fonts.set(host.className + p.parentNode.className, font); }
+      cv.font = font;
+      var need = cv.measureText(fn.textContent).width, sp = cv.measureText(' ').width;
+      [p.querySelector('.rp'), p.querySelector('.dqt')].forEach(function (x) { if (x) need += sp + x.getBoundingClientRect().width; });
+      todo.push([p, need <= avail - 1]);
+    });
+    todo.forEach(function (t) { t[0].classList.toggle('full', t[1]); });
+  }
+  if (window.TM) window.TM.fitNames = names;
   function even() {
     busy = false;
+    names();
     document.querySelectorAll('table.pm tbody tr').forEach(function (tr) {
       if (!tr.offsetParent) return;
       var cs = tr.querySelectorAll('td.c-pt > .cw, td.c-op > .cw');

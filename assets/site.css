@@ -517,6 +517,8 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm td, table.pm th { padding-left: 5px; padding-right: 5px; }
   table.pm .fn { display: none; }
   table.pm .sn { display: inline; }
+  table.pm .pn.full .fn { display: inline; }
+  table.pm .pn.full .sn { display: none; }
   /* phones show the same ratings as desktop (Shirin, 2026-12-02) */
   /* rating + change stay together; they drop under the name only when the pair doesn't fit beside it */
   table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
@@ -574,6 +576,8 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .mtg a { color: var(--ink); }
   .mtg .le, .mtp.allt .mtg .lc { display: none; }
   .mtp.allt .mtg .le { display: inline; }
+  .mtg .tls, .mtp.trishort .mtg .tlf { display: none; }
+  .mtp.trishort .mtg .tls { display: inline; }
   .mtp:not(.allt) .xt { display: none; }
   .mpl { display: grid; grid-template-columns: max-content max-content; column-gap: 8px; row-gap: 4px; align-content: start; align-items: baseline; }
   .mpl .pn a { color: var(--ink); }
@@ -946,6 +950,10 @@ table.pm th.c-date { color: var(--muted); }
   table.pm { table-layout: fixed; width: 100%; }
   table.pm th { box-sizing: border-box; }
   table.pm th.c-date { width: 36px; }
+  /* a Tri-Level range chip ("6.0–8.0") under a date: a compact chip and a 1px cell inset keep the Date column at
+     36px, so the name columns keep their width (2026-12-04) */
+  table.pm.rng th.c-date, table.pm.rng td.c-date { padding-left: 1px; padding-right: 1px; }
+  table.pm td.c-date .lvx.lvt { font-size: 9px; padding: 1px; letter-spacing: -0.03em; }
   table.pm th.c-sc { width: 42px; } /* widest real score (chip or a 7-6 set) is 33.5px + 8px padding */
   table.pm th.c-pt, table.pm td.c-pt, table.pm td.c-op { width: auto; white-space: normal; }
   table.pm td.c-pt .pn { white-space: normal; }
