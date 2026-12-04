@@ -124,6 +124,8 @@ def short_team(raw: str, state: str = "") -> str:
 
 def club_from_facility(fac: str) -> str:
     """'Spanish Oaks Tennis Club' -> 'Spanish Oaks'."""
+    if re.match(r"\s*darling\b", fac or "", re.I):  # Darling (Memorial) Tennis Center is always DTC (Shirin, 2026-12-03)
+        return "DTC"
     x = re.sub(r"\s+(Tennis|Racquet|Country|Athletic|Swim|Sports)(\s*(&|and)\s*\w+)?\s+(Club|Center|Centre|Complex)$", "", fac.strip(), flags=re.I)
     return re.sub(r"\s+(Club|Center|Centre)$", "", x, flags=re.I)
 

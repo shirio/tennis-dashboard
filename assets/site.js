@@ -349,8 +349,9 @@
     var nm = esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     if (row.t && D.teams[row.t]) {
       var tn = D.teams[row.t].n, same = tn.replace(/[\s\u2009·]+/g, ' ').trim() === ((row.n || '') + ' ' + (row.cap || '')).trim();
-      // the club it came from sits as a small muted line under the state, no dot (Shirin, 2026-12-01 / 12-03)
-      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same ? '' : '<span class="clubl">' + esc(tn) + '</span>');
+      // the club it came from sits as a small muted line under the state, no dot (Shirin, 2026-12-01 / 12-03);
+      // a team renamed in place goes by its home club's short name (DTC for Darling, Shirin 2026-12-03)
+      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same ? '' : '<span class="clubl">' + esc(row.club || tn) + '</span>');
     }
     return nm;
   }
@@ -811,9 +812,9 @@
         if (!row) return '';
         if (C.stage !== 'Districts') {
           if (row.club) return esc(row.club);
-          // renamed in place (no separate club team): its home club, without "Tennis Club" and the like
-          var ft = row.t && D.teams[row.t], fac = ft && ft.fac ? ft.fac.replace(/\s+(Tennis|Racquet|Country|Athletic|Swim|Sports)(\s*(&|and)\s*\w+)?\s+(Club|Center|Centre|Complex)$/i, '').replace(/\s+(Club|Center|Centre)$/i, '') : '';
-          return fac ? esc(fac) : '';
+          // renamed in place (no separate club team): its home club's short name (DTC for Darling, Shirin 2026-12-03)
+          var ft = row.t && D.teams[row.t];
+          return ft && ft.raw && ft.raw.split('/').length > 2 && ft.n.indexOf('\u00b7') < 0 ? esc(ft.n) : '';
         }
         var tt = row.t && D.teams[row.t];
         return tt && tt.cap ? esc(tt.cap) : '';
