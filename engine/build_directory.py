@@ -2608,6 +2608,10 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     for cpid, rec in info.items():
         if cpid in _bs.GENDER:
             rec["g"] = _bs.GENDER[cpid]
+    # a crawl alias (x:...) with no page whose name belongs to exactly one player page is that player: point it at
+    # their page and rating, like player pages already do (Shirin, 2026-12-04: Kyle's follow card showed an unlinked,
+    # unrated "N. Reyes" for Nicole Reyes)
+    _bs.ALIAS = _crawl_aliases(years, pages, page_cpid, _bs.GENDER)
     codes = sorted(f.stem.upper() for f in crawl_dir(YEAR_FROM).glob("*.json")) if ALL_STATES else [STATE]
     codes = [c for c in codes if c in STATE_NAMES]
     for c in codes:
@@ -2623,6 +2627,29 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     print(f"  [site] sitedata/  {len(stats)} state-years: "
           + ", ".join(f"{s} {y} {n[0]} leagues {n[1]} teams" for (s, y), n in sorted(stats.items())))
     return info
+
+
+def _crawl_aliases(years: dict, pages: dict, page_cpid: dict, gender: dict) -> dict:
+    """{crawl alias pid: the crawl pid of the one player page with that name}. Only x: aliases (no TennisLink id)
+    with no page of their own; a name two pages share, or a known gender that differs, stays as it is."""
+    from collections import Counter
+    cnt = Counter(_nkey(v["p"]["name"]) for v in pages.values())
+    by_name = {_nkey(v["p"]["name"]): page_cpid[pg] for pg, v in pages.items()
+               if page_cpid.get(pg) and cnt[_nkey(v["p"]["name"])] == 1}
+    has_page = set(page_cpid.values())
+    out = {}
+    for c in years.values():
+        for pid, person in (c.get("people") or {}).items():
+            if not str(pid).startswith("x:") or pid in has_page or pid in out:
+                continue
+            real = by_name.get(_nkey(person.get("name") or ""))
+            if not real or real == pid:
+                continue
+            ga, gb = gender.get(pid), gender.get(real)
+            if ga and gb and ga != gb:
+                continue
+            out[pid] = real
+    return out
 
 
 def _people_genders(years: dict) -> dict:
