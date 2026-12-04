@@ -20,6 +20,7 @@ from __future__ import annotations
 from engine.season import bump_season
 import html as _html
 import json
+import math
 import re
 from collections import defaultdict
 
@@ -124,6 +125,13 @@ def rating_ink(usta: str, gender: str = "W") -> str:
     return _mix(GBG[g][_lv_ix(x)][1], "#0E1A2E" if g == "M" else "#2A0E1E", .18)
 
 
+def _sat(hex_, k):
+    """Saturation x k in HLS, clamped to 1 (same as site.js sat)."""
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(*(int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    return "#" + "".join(f"{math.floor(v * 255 + .5):02x}" for v in colorsys.hls_to_rgb(h, l, min(1.0, s * k)))
+
+
 def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: str | None = None) -> str:
     """Tri-Level flight pill, C2: the range on a soft blend of the levels' colors (same as the Leagues list)."""
     g = "M" if gender == "M" else "W"
@@ -138,10 +146,11 @@ def tri_chip(lo: str, hi: str, mid: str | None = None, gender: str = "W", href: 
         tag = f'a href="{_e(href)}"' if href else "span"
         return (f'<{tag} class="lv lvt" style="background:linear-gradient(90deg,{_mix(c[0], None, .45)} 0%,{_mix(c[1], None, .45)} 50%,{_mix(c[2], None, .45)} 100%);'
                 f'color:#3E2D58" >{_e(lo)}–{_e(hi)}</{"a" if href else "span"}>')
-    bg = (f"linear-gradient(90deg,{_mix(G[_lv_ix(a)][1], None, .65)} 0%,{_mix(G[_lv_ix(b)][1], None, .45)} 50%,"
-          f"{_mix(G[_lv_ix(c)][1], None, .42)} 100%)")
+    # "Brighter" (Shirin's pick B, 2026-12-03): less white, saturation x1.35, white text
+    bg = (f"linear-gradient(90deg,{_sat(_mix(G[_lv_ix(a)][1], None, .30), 1.35)} 0%,{_sat(_mix(G[_lv_ix(b)][1], None, .18), 1.35)} 50%,"
+          f"{_sat(_mix(G[_lv_ix(c)][1], None, .10), 1.35)} 100%)")
     tag = f'a href="{_e(href)}"' if href else "span"
-    return (f'<{tag} class="lv lvt" style="background:{bg};color:{"#14284A" if g == "M" else "#4A1232"}" '
+    return (f'<{tag} class="lv lvt" style="background:{bg};color:#fff" '
             f'>{_e(lo)}–{_e(hi)}</{"a" if href else "span"}>')
 
 
