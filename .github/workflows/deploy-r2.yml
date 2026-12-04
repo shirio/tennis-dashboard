@@ -77,8 +77,8 @@ jobs:
           RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
           RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
         run: |
-          # Pages and data: cached up to 5 minutes. assets/ (site.css, site.js, player.js) is linked at stable
-          # URLs with no ?v= tag, so a CSS/JS change rewrites only that file; it is served no-cache, so
+          # Pages and data: cached up to 5 minutes. assets/ (site.css, site.js, player.js) is linked from player
+          # pages at stable URLs with no ?v= tag (root pages add a content hash), so a CSS/JS change rewrites only that file; it is served no-cache, so
           # browsers revalidate (ETag -> 304) and pick up a deploy on the next load. Excluded files are left
           # alone by the first sync (no --delete-excluded), and the second sync owns assets/.
           rclone sync _site "r2:$R2_BUCKET" \
@@ -86,7 +86,9 @@ jobs:
             --checksum --fast-list --transfers 32 --checkers 64 \
             --header-upload "Cache-Control: public, max-age=300" \
             --stats 30s --stats-one-line
+          # assets/ is a handful of files: upload all of them every time, so every one carries no-cache
+          # (player.js still had the old max-age=300 because sync skips unchanged files).
           rclone sync _site/assets "r2:$R2_BUCKET/assets" \
-            --checksum --fast-list \
+            --ignore-times --fast-list \
             --header-upload "Cache-Control: no-cache" \
             --stats-one-line

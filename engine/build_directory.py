@@ -287,7 +287,7 @@ DIR_CHUNK = 2500  # rows inline in the page; the rest load right after in siteda
 
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: str = STATE,
                     state_name: str = "Nevada", states: list | None = None) -> str:
-    from engine.site_pages import icons_html, header_html
+    from engine.site_pages import icons_html, header_html, asset_v
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
     # ratings come out); the year and its change column come back once data exists.
@@ -432,7 +432,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
 {icons_html("")}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css{asset_v("site.css")}">
 <style>
 .dir {{ padding: 24px 24px 40px; }}
 .dir-top {{ display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }}
@@ -1313,7 +1313,7 @@ function saveView() {{
 }})();
 </script>
 <script>window.TM_STATES={states_js};</script>
-<script src="assets/site.js"></script>
+<script src="assets/site.js{asset_v("site.js")}"></script>
 </body></html>
 """
 

@@ -57,12 +57,22 @@ def icons_html(root: str = "") -> str:
             f'<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">')
 
 
-def head_html(title: str, root: str = "", extra: str = "") -> str:
+def asset_v(name: str) -> str:
+    """?v=<content hash> for an asset linked from the few root pages (Home, Leagues, League, Team, Match, Playoff,
+    FAQ, Players). Player pages link assets at stable URLs (no rewrite of 19k pages per CSS/JS change); the root
+    pages are rewritten every build anyway, so a hash costs nothing and a phone that kept an old site.js
+    still gets the new one on Home (Shirin, 2026-12-03: Home follow cards showed old colors on her iPhone)."""
+    import hashlib
+    f = ROOT / "assets" / name
+    return "?v=" + hashlib.md5(f.read_bytes()).hexdigest()[:10] if f.exists() else ""
+
+
+def head_html(title: str, root: str = "", extra: str = "", versioned: bool = False) -> str:
     return (f'<!DOCTYPE html>\n<html lang="en" data-root="{root}"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             # iOS Safari turns venue names / dates into Maps and Calendar links (Shirin, 2026-12-03)
             f'<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">\n'
-            f'<title>Tennis Menace</title>\n{icons_html(root)}\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css">{extra}\n</head>')
+            f'<title>Tennis Menace</title>\n{icons_html(root)}\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css{asset_v("site.css") if versioned else ""}">{extra}\n</head>')
 
 
 def shell(page: str, title: str, states: list, body_extra: str = "", home: bool = False) -> str:
@@ -70,8 +80,8 @@ def shell(page: str, title: str, states: list, body_extra: str = "", home: bool 
     # Home has its own big search, so no top bar search there (Shirin, 2026-12-02)
     hdr = header_html("", page if page in ("leagues", "faq") else "", search=not home, states=states)
     main = body_extra or '<div class="loading">Loading…</div>'
-    return (head_html(title) + f'\n<body data-page="{page}">{hdr}<main id="main">{main}</main>\n'
-            f'<script>{states_js}</script>\n<script src="assets/site.js"></script>\n</body></html>\n')
+    return (head_html(title, versioned=True) + f'\n<body data-page="{page}">{hdr}<main id="main">{main}</main>\n'
+            f'<script>{states_js}</script>\n<script src="assets/site.js{asset_v("site.js")}"></script>\n</body></html>\n')
 
 
 def write_shells(states: list) -> None:
