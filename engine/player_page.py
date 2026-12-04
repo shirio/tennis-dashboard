@@ -702,7 +702,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             f'<td class="c-date">{_e(md)}</td><td class="c-lv">{lv_html}</td><td class="c-lg">{lgh}</td>'
             f'<td class="c-line"><span class="ln ln-{_e(ls)}">{_e(ls)}</span></td>'
             f'<td class="c-pt">{partner}{myt_h}</td><td class="c-sc">{score}</td><td class="c-op">{opps}{opt_h}</td></tr>')
-    city_state = ", ".join(x for x in [info.get("city"), info.get("state")] if x) or p.get("state", "")
+    from engine.normalize import city_case
+    city_state = ", ".join(x for x in [city_case(info.get("city") or ""), info.get("state")] if x) or p.get("state", "")
     gword = {"F": "Woman", "M": "Man"}.get(gender, "")
     sub = " · ".join(x for x in (city_state, gword) if x)
     follow = json.dumps({"id": "p:" + p.get("id", ""), "type": "player", "page": info.get("page") or f'players/nv/{p.get("id", "")}.html',
