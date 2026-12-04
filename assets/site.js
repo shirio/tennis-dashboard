@@ -349,7 +349,9 @@
     var nm = esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     if (row.t && D.teams[row.t]) {
       var tn = D.teams[row.t].n, same = tn.replace(/[\s\u2009·]+/g, ' ').trim() === ((row.n || '') + ' ' + (row.cap || '')).trim();
-      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same ? '' : ' <span class="cap">· ' + esc(tn) + '</span>');
+      // the club it came from sits as a small muted line under the state, no dot (Shirin, 2026-12-01 / 12-03);
+      // a team renamed in place goes by its home club's short name (DTC for Darling, Shirin 2026-12-03)
+      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same ? '' : '<span class="clubl">' + esc(row.club || tn) + '</span>');
     }
     return nm;
   }
@@ -566,9 +568,28 @@
   // =====================================================================
   // Playoff stage page (Districts / Sectionals / Nationals)
   // =====================================================================
+  // Sectionals/Nationals sit in every playing state's file. When the saved state's team played, show that
+  // state's copy so the State pill stays on the saved pick (Shirin, 2026-12-03: Suzette's match opened Wyoming)
+  function homeCopy(D, C, find) {
+    var sv = (savedState() || '').toLowerCase();
+    if (!C || C.stage === 'Districts' || !sv || sv === ST) return;
+    load(sv + '/' + D.year + '-' + D.season).then(function (H) {
+      if (!H || !C.teams.some(function (t) { return t.n === H.stateName; })) return;
+      var q = find(H);
+      if (!q) return;
+      var u = new URL(location.href);
+      u.searchParams.set('st', sv);
+      Object.keys(q).forEach(function (k) { u.searchParams.set(k, q[k]); });
+      location.replace(u.toString());
+    });
+  }
   function renderPlayoff(D, IX) {
     var C = D.champs[Q.get('c')];
     if (!C) return notFound('That playoff isn’t in our data.');
+    homeCopy(D, C, function (H) {
+      var cid = Object.keys(H.champs || {}).find(function (k) { var x = H.champs[k]; return x.stage === C.stage && x.mids.some(function (m) { return C.mids.indexOf(m) >= 0; }); });
+      return cid ? { c: cid } : null;
+    });
     var L = D.leagues[C.lid], local = C.stage === 'Districts';
     var rows = C.teams.map(function (r, j) { return { place: j + 1, label: champLabel(D, r, local), st: r.st }; });
     var hasRounds = C.mids.some(function (x) { return D.matches[x] && D.matches[x].rd; });
@@ -768,6 +789,7 @@
     var mid = Q.get('m'), m = D.matches[mid];
     if (!m) return notFound('That match isn’t in our data.');
     var C = m.x ? D.champs[m.x] : null, L = C ? D.leagues[C.lid] : null, f = null;
+    homeCopy(D, C, function (H) { return H.matches && H.matches[mid] ? {} : null; });
     if (!L) {
       Object.keys(D.leagues).some(function (k) { var lg = D.leagues[k]; return lg.flights.some(function (fl) { if (fl.mids.indexOf(mid) >= 0) { L = lg; f = fl; return true; } }); });
     }
@@ -790,9 +812,9 @@
         if (!row) return '';
         if (C.stage !== 'Districts') {
           if (row.club) return esc(row.club);
-          // renamed in place (no separate club team): its home club, without "Tennis Club" and the like
-          var ft = row.t && D.teams[row.t], fac = ft && ft.fac ? ft.fac.replace(/\s+(Tennis|Racquet|Country|Athletic|Swim|Sports)(\s*(&|and)\s*\w+)?\s+(Club|Center|Centre|Complex)$/i, '').replace(/\s+(Club|Center|Centre)$/i, '') : '';
-          return fac ? esc(fac) : '';
+          // renamed in place (no separate club team): its home club's short name (DTC for Darling, Shirin 2026-12-03)
+          var ft = row.t && D.teams[row.t];
+          return ft && ft.raw && ft.raw.split('/').length > 2 && ft.n.indexOf('\u00b7') < 0 ? esc(ft.n) : '';
         }
         var tt = row.t && D.teams[row.t];
         return tt && tt.cap ? esc(tt.cap) : '';
@@ -913,7 +935,7 @@
           var wins = ks.map(function (k) {
             var x = lg[k], w = x.win;
             return (t === 'Tri-Level' ? '<span class="lvs">' + triChips(x.level, dv, leagueUrl(y, s, k)) + '</span>' : lvChip(x.level, dv, leagueUrl(y, s, k))) +
-              '<span class="nw" style="overflow:hidden;text-overflow:ellipsis">' + (w ? '<a href="' + esc(teamUrl(y, s, w[0])) + '">' + esc(w[1] || '') + '</a>' + (w[2] ? ' <span class="cap">' + esc(w[2]) + '</span>' : '') : '') + '</span>' +
+              '<span class="nw" style="overflow:hidden;text-overflow:ellipsis">' + (w ? '<a href="' + esc(teamUrl(y, s, w[0])) + '">' + esc(w[1] || '') + '</a>' + (w[2] && String(w[1] || '').indexOf('\u00b7') < 0 ? ' <span class="cap">' + esc(w[2]) + '</span>' : '') : '') + '</span>' +
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
@@ -1075,13 +1097,26 @@
   }
 
   function renderFollowing(IX, fol) {
-    var ys = Object.keys(IX.years).sort().reverse(), y = ys[0];
-    var seasons = SEAS.filter(function (s) { return IX.years[y][s]; });
+    // A followed player's card shows their latest 2 lines. Start with the newest year; for anyone with fewer
+    // than 2 lines there, step back a year at a time (Shirin, 2026-12-03: Tamara's last lines are from 2025
+    // and her card came up empty).
+    var ys = Object.keys(IX.years).sort().reverse();
+    function yearKeys(y) { return SEAS.filter(function (s) { return IX.years[y][s]; }).map(function (s) { return ST + '/' + y + '-' + s; }); }
     var needs = {};
     fol.forEach(function (f) { if (f.type === 'team') needs[(f.st || ST) + '/' + f.y + '-' + f.s] = 1; });
-    seasons.forEach(function (s) { needs[ST + '/' + y + '-' + s] = 1; });
-    Promise.all(Object.keys(needs).map(load)).then(function () {
-      var html = fol.map(function (f) { return f.type === 'team' ? teamCard(f) : playerCard(f, y, seasons); }).join('');
+    yearKeys(ys[0]).forEach(function (k) { needs[k] = 1; });
+    var upto = 1;  // years loaded so far: ys[0 .. upto-1]
+    function short() { return fol.some(function (f) { return f.type !== 'team' && playerRows(f, ys.slice(0, upto)).rows.length < 2; }); }
+    function more() {
+      if (upto >= ys.length || !short()) return Promise.resolve();
+      var keys = yearKeys(ys[upto++]);
+      return Promise.all(keys.map(load)).then(more);
+    }
+    Promise.all(Object.keys(needs).map(load)).then(more).then(function () {
+      var noP = fol.some(function (f) { var P = f.type !== 'team' && playerRows(f, ys.slice(0, upto)).P; return f.type !== 'team' && (!P || P.sq == null); });
+      return noP ? load(ST + '/people') : null;
+    }).then(function () {
+      var html = fol.map(function (f) { return f.type === 'team' ? teamCard(f) : playerCard(f, ys.slice(0, upto)); }).join('');
       var fe = document.getElementById('fol'); if (fe) fe.innerHTML = html;
     });
   }
@@ -1115,24 +1150,36 @@
       (rec ? '<span style="font-size:15px">' + wl(rec[1], rec[2]) + ' · ' + ord(place) + ' of ' + fl.teams.length + '</span>' : '') +
       '<div class="ms">' + rows + '</div></div>';
   }
-  function playerCard(f, y, seasons) {
-    // find the player's lines in this year's seasons
-    var rows = [], P = null, w = 0, l = 0;
-    seasons.forEach(function (s) {
-      var D = cache[ST + '/' + y + '-' + s]; if (!D) return;
-      var me = pidx(D, f.pid);
-      if (me == null) return;
-      if (!P) P = person(D, me);
-      Object.keys(D.matches).forEach(function (mid) {
-        var m = D.matches[mid];
-        m.lines.forEach(function (ln) {
-          var side = ln.h.indexOf(me) >= 0 ? 'h' : ln.a.indexOf(me) >= 0 ? 'a' : null;
-          if (!side || !ln.w) return;
-          if (ln.w === side) w++; else l++;
-          rows.push({ D: D, m: m, mid: mid, ln: ln, side: side, me: me });
+  // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
+  // newest year that has them
+  function playerRows(f, years) {
+    var rows = [], P = null;
+    years.forEach(function (y) {
+      if (rows.length >= 2) return;  // enough from the newer years
+      SEAS.forEach(function (s) {
+        var D = cache[ST + '/' + y + '-' + s]; if (!D) return;
+        var me = pidx(D, f.pid);
+        if (me == null) return;
+        if (!P) P = person(D, me);
+        Object.keys(D.matches).forEach(function (mid) {
+          var m = D.matches[mid];
+          m.lines.forEach(function (ln) {
+            var side = ln.h.indexOf(me) >= 0 ? 'h' : ln.a.indexOf(me) >= 0 ? 'a' : null;
+            if (!side || !ln.w) return;
+            rows.push({ D: D, m: m, mid: mid, ln: ln, side: side, me: me });
+          });
         });
       });
     });
+    return { rows: rows, P: P };
+  }
+  function playerCard(f, years) {
+    var got = playerRows(f, years), rows = got.rows, P = got.P;
+    if (!P || P.sq == null) {  // not in a loaded season, or no shIQ there: the people list has their current NTRP and shIQ
+      var pp = (cache._people || []).find(function (x) { return x[1] === f.page; });
+      if (pp && !P) P = { n: pp[0], usta: pp[2] || '', sq: pp[5] == null ? null : pp[5], g: pp[4] || '' };
+      else if (pp && pp[5] != null) P = Object.assign({}, P, { sq: pp[5] });
+    }
     rows.sort(function (a, b) { return dk(b.m.d) - dk(a.m.d); });
     var p = P || { n: f.n, usta: '', sq: null };
     // Follow card (Shirin, 2026-12-03, "side by side"): header = name, USTA now · shIQ; each row = date with the
