@@ -7,21 +7,16 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-        with: {ref: main}
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - name: Build all states
-        env: {ALL_STATES: "1"}
-        run: python3 -W ignore -c "from engine.build_directory import build_directory; build_directory()"
-      - name: Inspect Kyle
+      - name: Kyle live
         run: |
-          git status --short players/nv/kyle-knecht.html
-          md5sum players/nv/kyle-knecht.html
-          git diff --stat -- players/nv/kyle-knecht.html
-          grep -o '"pt":"[^"]*"' players/nv/kyle-knecht.html | sort | uniq -c | sort -rn | head
-          ls players/*/nicole-reyes* 
-          curl -s https://tennismenace.app/players/nv/kyle-knecht.html | md5sum
-          git status --short | wc -l
+          curl -sI https://tennismenace.app/players/nv/kyle-knecht.html | grep -iE '^(last-modified|cache-control|etag)'
+          curl -s https://tennismenace.app/players/nv/kyle-knecht.html > k.html; md5sum k.html
+          echo "alias refs: $(grep -o 'x:231c6b14a8aa' k.html | wc -l)"
+          echo "Nicole rows on real id: $(grep -o '"pt":"2hTmQpFW8tHKeIcxNDUFnQ=="' k.html | wc -l)"
+          python3 - <<'PY'
+          import json,re
+          s=open('k.html').read(); m=re.search(r'<script id="pd"[^>]*>(.*?)</script>',s,re.S)
+          pd=json.loads(m.group(1)) if m else {}
+          print("partners named Reyes:", [p for p in pd.get("P",[]) if "Reyes" in json.dumps(p)])
+          PY
