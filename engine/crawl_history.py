@@ -114,6 +114,8 @@ def league_sub(m: dict, crawl: dict) -> str:
 
 # State · Captain separator: thin space, middle dot, thin space
 CAP_SEP = "\u2009·\u2009"
+_ST_NAMES = {"NV": "Nevada", "UT": "Utah", "ID": "Idaho", "CO": "Colorado", "MT": "Montana", "WY": "Wyoming",
+             "AZ": "Arizona", "NM": "New Mexico", "CA": "California", "TX": "Texas", "OR": "Oregon", "WA": "Washington"}
 
 
 _CAPS: dict = {}
@@ -354,11 +356,18 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
         a = cnt.most_common(1)[0][0]
         return a.title() if a.isupper() else a
 
-    def team_name(team_id, raw, m=None, side=None):
+    def team_name(team_id, raw, m=None, side=None, opp=False):
         """Display name; renamed district/section winners show their club team's name.
         A section-wide name ('Intermountain/Kunz/...') reads as its state except at Nationals
         (Shirin, 2026-12-02: 'Idaho Kunz' at Sectionals)."""
         lbl = _team_name(team_id, raw)
+        # the other state's team at Sectionals/Nationals reads state + captain ("Utah · Hales"), not the club
+        # it came from (Shirin, 2026-12-03: Suzette's 11/6 row said "The Bagel Project")
+        if opp and m is not None and is_renamed(raw) and league_tag(m) in ("Sectionals", "Nationals"):
+            lbl = champ_team_label(raw)
+            area, _, rest = lbl.partition(CAP_SEP)
+            if rest and area.upper() in _ST_NAMES:
+                lbl = _ST_NAMES[area.upper()] + CAP_SEP + rest
         if m is not None and CAP_SEP in lbl and league_tag(m) != "Nationals":
             area, rest = lbl.split(CAP_SEP, 1)
             if area in SECTION_NAMES:
@@ -415,7 +424,7 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
                 "league_sub": league_sub(m, crawl) if league_tag(m) in POSTSEASON else "",
                 "league_full": m.get("league", ""), "flight": m.get("flight", ""), "mixed": _is_mixed(m),
                 "my_team": team_name(my_tid, m.get("home" if side == "home" else "away", ""), m, hi),
-                "opp_team": team_name(op_tid, m.get("away" if side == "home" else "home", ""), m, 1 - hi),
+                "opp_team": team_name(op_tid, m.get("away" if side == "home" else "home", ""), m, 1 - hi, opp=True),
                 "my_team_full": m.get("home" if side == "home" else "away", ""),
                 "opp_team_full": m.get("away" if side == "home" else "home", ""),
                 "my_tid": my_tid, "opp_tid": op_tid,

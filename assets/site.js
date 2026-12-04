@@ -349,7 +349,8 @@
     var nm = esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     if (row.t && D.teams[row.t]) {
       var tn = D.teams[row.t].n, same = tn.replace(/[\s\u2009·]+/g, ' ').trim() === ((row.n || '') + ' ' + (row.cap || '')).trim();
-      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same ? '' : ' <span class="cap">· ' + esc(tn) + '</span>');
+      // the club it came from sits as a small muted line under the state, no dot (Shirin, 2026-12-01 / 12-03)
+      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same ? '' : '<span class="clubl">' + esc(tn) + '</span>');
     }
     return nm;
   }
@@ -566,9 +567,28 @@
   // =====================================================================
   // Playoff stage page (Districts / Sectionals / Nationals)
   // =====================================================================
+  // Sectionals/Nationals sit in every playing state's file. When the saved state's team played, show that
+  // state's copy so the State pill stays on the saved pick (Shirin, 2026-12-03: Suzette's match opened Wyoming)
+  function homeCopy(D, C, find) {
+    var sv = (savedState() || '').toLowerCase();
+    if (!C || C.stage === 'Districts' || !sv || sv === ST) return;
+    load(sv + '/' + D.year + '-' + D.season).then(function (H) {
+      if (!H || !C.teams.some(function (t) { return t.n === H.stateName; })) return;
+      var q = find(H);
+      if (!q) return;
+      var u = new URL(location.href);
+      u.searchParams.set('st', sv);
+      Object.keys(q).forEach(function (k) { u.searchParams.set(k, q[k]); });
+      location.replace(u.toString());
+    });
+  }
   function renderPlayoff(D, IX) {
     var C = D.champs[Q.get('c')];
     if (!C) return notFound('That playoff isn’t in our data.');
+    homeCopy(D, C, function (H) {
+      var cid = Object.keys(H.champs || {}).find(function (k) { var x = H.champs[k]; return x.stage === C.stage && x.mids.some(function (m) { return C.mids.indexOf(m) >= 0; }); });
+      return cid ? { c: cid } : null;
+    });
     var L = D.leagues[C.lid], local = C.stage === 'Districts';
     var rows = C.teams.map(function (r, j) { return { place: j + 1, label: champLabel(D, r, local), st: r.st }; });
     var hasRounds = C.mids.some(function (x) { return D.matches[x] && D.matches[x].rd; });
@@ -768,6 +788,7 @@
     var mid = Q.get('m'), m = D.matches[mid];
     if (!m) return notFound('That match isn’t in our data.');
     var C = m.x ? D.champs[m.x] : null, L = C ? D.leagues[C.lid] : null, f = null;
+    homeCopy(D, C, function (H) { return H.matches && H.matches[mid] ? {} : null; });
     if (!L) {
       Object.keys(D.leagues).some(function (k) { var lg = D.leagues[k]; return lg.flights.some(function (fl) { if (fl.mids.indexOf(mid) >= 0) { L = lg; f = fl; return true; } }); });
     }
@@ -913,7 +934,7 @@
           var wins = ks.map(function (k) {
             var x = lg[k], w = x.win;
             return (t === 'Tri-Level' ? '<span class="lvs">' + triChips(x.level, dv, leagueUrl(y, s, k)) + '</span>' : lvChip(x.level, dv, leagueUrl(y, s, k))) +
-              '<span class="nw" style="overflow:hidden;text-overflow:ellipsis">' + (w ? '<a href="' + esc(teamUrl(y, s, w[0])) + '">' + esc(w[1] || '') + '</a>' + (w[2] ? ' <span class="cap">' + esc(w[2]) + '</span>' : '') : '') + '</span>' +
+              '<span class="nw" style="overflow:hidden;text-overflow:ellipsis">' + (w ? '<a href="' + esc(teamUrl(y, s, w[0])) + '">' + esc(w[1] || '') + '</a>' + (w[2] && String(w[1] || '').indexOf('\u00b7') < 0 ? ' <span class="cap">' + esc(w[2]) + '</span>' : '') : '') + '</span>' +
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');

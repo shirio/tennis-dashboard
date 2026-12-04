@@ -486,3 +486,12 @@ document.addEventListener('click', function (e) {
   window.addEventListener('resize', fit);
   fit();
 })();
+
+// desktop Teams / Partners cards: "All N" shows every row, "Show less" goes back (Shirin, 2026-12-03)
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.pc-list .seeall');
+  if (!b) return;
+  var card = b.closest('.pc-list'), cls = b.dataset.x === 't' ? 'allt' : 'allp', on = !card.classList.contains(cls);
+  card.classList.toggle(cls, on);
+  b.textContent = on ? 'Show less' : b.dataset.n;
+});

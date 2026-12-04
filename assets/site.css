@@ -201,7 +201,9 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 
 /* playoff cards */
 .stages { display: flex; gap: 10px; align-items: stretch; }
-.stage { flex: 1 1 300px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+/* playoff cards are as wide as their table, like the Standings card above, never the whole page (Shirin, 2026-12-03) */
+.clubl { display: block; font-size: 12px; line-height: 1.25; color: var(--muted); white-space: nowrap; }
+.stage { flex: 0 1 auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .stage .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .stage .hd .more { align-self: flex-start; margin: -6px -4px 0 0; }  /* tucked into the card's top-right corner (Shirin, 2026-12-02) */
 .stage .hd a.t { font-size: 16px; font-weight: 600; }
@@ -418,6 +420,9 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .info:hover { color: var(--accent); }
 .pc-list { display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; }
 .pc-list .ct { font-size: 14px; font-weight: 400; color: var(--muted); }
+/* desktop list cards: "All N" opens every team / partner (Shirin, 2026-12-03) */
+.pc-list:not(.allt) .xt, .pc-list:not(.allp) .xp { display: none; }
+.pc-list .seeall { border: 0; background: none; padding: 0 0 0 6px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
 .tg { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 8px; row-gap: 4px; align-items: baseline; font-size: 14px; }
 .tg .tl { text-align: right; color: #8E978B; }
 .lv.lvt { padding: 1px 6px; font-weight: 500; }  /* Tri-Level range pill (C2) */

@@ -2976,6 +2976,7 @@ def build_directory() -> dict:
     player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows)
     player_page.SITE["teams"] = build_site.TEAM_LINKS
     player_page.SITE["matches"] = build_site.MATCH_LINKS
+    player_page.SITE["match_states"] = build_site.MATCH_STATES
     player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)
 
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}

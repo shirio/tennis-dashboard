@@ -317,6 +317,10 @@ def _bump_html(bump: dict | None, level) -> tuple[str, str]:
     return f'<span class="bump {cls}">{_caret(up, n)} {to:.1f}</span>', ("likely" if sure else "maybe")
 
 
+_STATE_CODES = {"NV": "nv", "NEVADA": "nv", "UTAH": "ut", "UT": "ut", "IDAHO": "id", "ID": "id", "COLORADO": "co",
+                "CO": "co", "MONTANA": "mt", "MT": "mt", "WYOMING": "wy", "WY": "wy"}
+
+
 def _site_team(tid):
     return SITE["teams"].get(tid or "")
 
@@ -403,6 +407,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     gender = info.get("gender") or "F"
     g = "M" if gender == "M" else "W"
     name = p["name"]
+    _pg = str(info.get("page") or "").split("/")
+    home_st = _pg[1] if len(_pg) > 2 and len(_pg[1]) == 2 else _STATE_CODES.get(str(info.get("state") or p.get("state") or "").upper(), "")
     # ---- ratings
     from engine.ntrp_defs import parse_ntrp, RATING_TYPES
     lvl, letter = info.get("cur_level", info.get("level")), info.get("cur_type", info.get("rating_type"))
@@ -507,10 +513,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         c = " ".join(x for x in ("hr", cls) if x)
         return f'<div class="{c}"' + (f' data-href="{_e(href)}"' if href else "") + f'>{cells}</div>'
 
-    def _trow(x, lab):
+    def _trow(x, lab, cls=""):
         nm_h = f'<a href="{x["th"]}">{_e(x["nm"])}</a>' if x["th"] else _e(x["nm"])
         return _hr(f'<span class="tl">{_e(lab)}</span><span class="tc">{x["chip"]}</span>'
-                   f'<span>{nm_h}</span><span class="tr">{_wl(x["rec"]) if x["rec"] else ""}</span>', x["th"])
+                   f'<span>{nm_h}</span><span class="tr">{_wl(x["rec"]) if x["rec"] else ""}</span>', x["th"], cls)
     TOPN = 3
     cy, cur_season = _current_season()
     n_cur = sum(1 for x in trows if str(ly) == cy and x["season"] == cur_season)
@@ -535,10 +541,18 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         return "" if not (e["w"] + e["l"]) else NO_COUNT if not e["c"] else _delta(e["d"], 2)
     _pa_sorted = sorted(pa.items(), key=lambda kv: (-(kv[1]["w"] + kv[1]["l"]), -kv[1]["w"], kv[1]["n"]))
     # desktop cards follow the same rules: this season's teams only, best partners of all time (Shirin, 2026-12-02)
-    team_rows = "".join(_trow(x, x["l"]) for x in trows[:n_cur])
-    teams_card = (f'<div class="card pc-list"><div class="ct">{_e(cur_season.title())} teams</div><div class="tg">{team_rows}</div></div>') if team_rows else ""
+    # labels follow the phone card: this season's rows keep only what the heading doesn't say (Wkday),
+    # older rows say their season; "All N" opens every team and every partner (Shirin, 2026-12-03)
+    def _dlab(x, i):
+        return x["s"] if i >= n_cur else ("Wkday" if x["s"].endswith("Wkday") else "")
+
+    def _dtog(kind, n, shown):
+        return (f' <button type="button" class="seeall" data-x="{kind}" data-n="All {n}">All {n}</button>') if n > shown else ""
+    team_rows = "".join(_trow(x, _dlab(x, i), "xt" if i >= n_cur else "") for i, x in enumerate(trows)) if n_cur else ""
+    teams_card = (f'<div class="card pc-list"><div class="ct">{_e(cur_season.title())} teams{_dtog("t", len(trows), n_cur)}</div>'
+                  f'<div class="tg">{team_rows}</div></div>') if team_rows else ""
     prow = ""
-    for key, e in _pa_sorted[:p_top]:
+    for i_p, (key, e) in enumerate(_pa_sorted):
         href = (link_for(e["id"]) if e["id"] else None) or link_for(e["n"])
         pi = SITE["people"].get(e["id"] or "") or {}
         pu, psq = pi.get("usta") or "", (f'{pi["shiq"]:.2f}' if pi.get("shiq") is not None else "")
@@ -547,8 +561,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             f'{" · " if pu else ""}{psq}' if psq else "")
         label = (f'<span class="pn">' + (f'<a href="{_e(href)}">{_e(e["n"])}</a>' if href else _e(e["n"]))
                  + (f' <span class="rt">{meta}</span>' if meta else "") + '</span>')
-        prow += _hr(f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span class="pd">{_pdelta(e)}</span>', href)
-    partners_card = f'<div class="card pc-list"><div class="ct">Partners</div><div class="pg">{prow}</div></div>' if prow else ""
+        prow += _hr(f'{label}<span class="rv b">{e["w"]}–{e["l"]}</span><span class="pd">{_pdelta(e)}</span>', href,
+                    "xp" if i_p >= p_top else "")
+    partners_card = (f'<div class="card pc-list"><div class="ct">Partners{_dtog("p", len(_pa_sorted), p_top)}</div>'
+                     f'<div class="pg">{prow}</div></div>') if prow else ""
     # ---- phone header (one summary card + one Teams/Partners card; desktop cards hidden on phone)
     wtn_sd = ""
     if w:
@@ -672,6 +688,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             partner = me + '<span class="pn"><em class="dfm">default</em></span>'
         mid = r.get("mid") or ""
         mt = _site_team(r.get("my_tid")) or (SITE.get("matches") or {}).get(mid)  # playoff rows: by the match itself
+        # a Sectionals/Nationals match sits in every playing state's file: link the player's own state's copy,
+        # so the click keeps their state (Shirin, 2026-12-03: Suzette's 11/6 row opened Wyoming)
+        mt = ((SITE.get("match_states") or {}).get(mid) or {}).get(home_st) or mt
         mhref = f'{root}match.html?st={mt[0]}&y={mt[1]}&s={mt[2]}&m={_e(mid)}' if mt and mid and mid in (SITE.get("matches") or {mid: 1}) else None
         if mhref:
             score = f'<a class="scl" href="{mhref}">{score}</a>'
