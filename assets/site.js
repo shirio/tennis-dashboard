@@ -60,14 +60,28 @@
   var GBG = { W: [['#EDD4DF', '#E9C9D7'], ['#DB99B8', '#D27FA6'], ['#C66E9B', '#B84A82'], ['#A85685', '#922C67'], ['#8B4A73', '#6E1D50'], ['#6E415E', '#4A1236']],
               M: [['#D4DFEE', '#C9D7EA'], ['#99B5DD', '#7FA3D4'], ['#658FC8', '#3F73BA'], ['#5179AB', '#255796'], ['#48658F', '#1A3F73'], ['#405372', '#10284F']] };
   var GFG = { W: ['#6E2A4C', '#4A1232', '#FFF', '#FFF', '#FFF', '#FFF'], M: ['#23426A', '#0F2A4E', '#FFF', '#FFF', '#FFF', '#FFF'] };
-  var XBG = ['linear-gradient(90deg,#E9C9D7,#C9D7EA)', 'linear-gradient(90deg,#D27FA6,#7FA3D4)', 'linear-gradient(90deg,#B84A82,#3F73BA)', 'linear-gradient(90deg,#922C67,#255796)', 'linear-gradient(90deg,#6E1D50,#1A3F73)', 'linear-gradient(90deg,#4A1236,#10284F)'];
+  // mixed level chips (Shirin's pick B2, 2026-12-03): pink -> violet -> blue at every level, deepening from 5.5 to 9.5;
+  // whole levels sit between their neighbors, 5.0 and below take 5.5's colors; dark text through 6.5, white from 7.0
+  var XST = [['#F2C4D8', '#DCC6F0', '#C2D6F2'], ['#EE8DB8', '#B795EC', '#8DB3EE'], ['#E35E9C', '#9A68E0', '#5E8FE3'],
+             ['#C93D82', '#7D49CC', '#3D6FD0'], ['#A8286C', '#6330B0', '#2A55B4']];
+  function hexMix(a, b, t) {
+    var p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16);
+    return '#' + [16, 8, 0].map(function (s) { var v = Math.round(((p >> s) & 255) * (1 - t) + ((q >> s) & 255) * t).toString(16); return v.length < 2 ? '0' + v : v; }).join('');
+  }
+  function xStops(x) {
+    var f = Math.min(4, Math.max(0, x - 5.5)), i = Math.floor(f), t = f - i;
+    return t ? XST[i].map(function (c, k) { return hexMix(c, XST[i + 1][k], t); }) : XST[i].slice();
+  }
+  function xStyle(x) {
+    var c = xStops(x);
+    return 'background:linear-gradient(90deg,' + c[0] + ',' + c[1] + ',' + c[2] + ');color:' + (x < 7 ? '#3E2D58' : '#FFF');
+  }
   function lvStyle(level, div) {
     var x = parseFloat(level), i;
     if (isNaN(x)) return 'background:#ECE8DC;color:#3F4A40';  // unknown level ("?"): a plain chip, never a crash
-    if (div === 'X' || x > 5) {
-      i = Math.round((Math.min(9, Math.max(5, x)) - 5) * 5 / 4);
-      if (div === 'X') return 'background:' + XBG[i] + ';color:' + (i < 2 ? '#3E2D58' : '#FFF');
-    } else i = Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2);
+    if (div === 'X') return xStyle(x);
+    if (x > 5) i = Math.round((Math.min(9, Math.max(5, x)) - 5) * 5 / 4);
+    else i = Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2);
     var g = GBG[div === 'M' ? 'M' : 'W'][i];
     return 'background:linear-gradient(135deg,' + g[0] + ' 0%,' + g[1] + ' 100%);color:' + GFG[div === 'M' ? 'M' : 'W'][i];
   }
@@ -85,9 +99,9 @@
     var ls = String(level).split('/');
     if (ls.length < 2) return ls.map(function (l) { return lvChip(l, div, href); }).join('');
     if (div === 'X') {  // mixed Tri-Level: one pill on the mixed pink-to-blue ramp at the middle level, eased toward white
-      var xm = XBG[Math.round((Math.min(9, Math.max(5, parseFloat(ls[ls.length >> 1]))) - 5) * 5 / 4)].match(/#[0-9A-Fa-f]{6}/g);
+      var xm = xStops(parseFloat(ls[ls.length >> 1]));
       var xt = href ? 'a href="' + esc(href) + '"' : 'span';
-      return '<' + xt + ' class="lv lvt" style="background:linear-gradient(90deg,' + tint(xm[0], .45) + ' 0%,' + tint(xm[1], .45) + ' 100%);color:#3E2D58">' +
+      return '<' + xt + ' class="lv lvt" style="background:linear-gradient(90deg,' + tint(xm[0], .45) + ' 0%,' + tint(xm[1], .45) + ' 50%,' + tint(xm[2], .45) + ' 100%);color:#3E2D58">' +
         esc(ls[0]) + '\u2013' + esc(ls[ls.length - 1]) + '</' + (href ? 'a' : 'span') + '>';
     }
     var G = GBG[div === 'M' ? 'M' : 'W'];
