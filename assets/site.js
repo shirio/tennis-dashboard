@@ -41,7 +41,7 @@
   function md(d) { var m = /(\d+)\/(\d+)\//.exec(d || ''); return m ? (+m[1]) + '/' + (+m[2]) : (d || ''); }
   function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function wl(a, b) { return a + '–' + b; }
-  function initials(n) { var w = String(n || '').trim().split(/\s+/); return w.length > 1 ? w[0][0] + '. ' + w[w.length - 1] : n; }
+  function initials(n) { var w = String(n || '').trim().split(/\s+/); while (w.length > 2 && /^(jr|sr|ii|iii|iv|v|vi)\.?$/i.test(w[w.length - 1])) w.pop(); return w.length > 1 ? w[0][0] + '. ' + w[w.length - 1] : n; }
   function f3(x) { return Math.abs(x).toFixed(3).replace(/^0/, ''); }
   function f2(x) { return x == null ? '' : (+x).toFixed(2); }
   TM.esc = esc; TM.mdy = mdy; TM.md = md;
@@ -165,6 +165,47 @@
     document.querySelectorAll('.menu').forEach(function (m) { if (!p || m !== p.querySelector('.menu')) m.hidden = true; });
     if (p && !e.target.closest('.menu')) { var m = p.querySelector('.menu'); if (m) { m.hidden = !m.hidden; if (!m.hidden) fitMenu(m); } }
   });
+  // ---------- every dropdown and popover closes when the page scrolls (Shirin's drop-down rule, 2026-12-04): menus,
+  // the Section/State maps, search suggestions. Scrolling inside an open list doesn't; small nudges (a phone keyboard
+  // opening) don't either.
+  var openY = window.scrollY;
+  function markOpen() { openY = window.scrollY; }
+  document.addEventListener('click', markOpen, true);
+  document.addEventListener('focusin', markOpen, true);
+  document.addEventListener('input', markOpen, true);
+  function closeAll() {
+    document.querySelectorAll('.menu:not([hidden])').forEach(function (m) { m.hidden = true; });
+    document.querySelectorAll('[aria-expanded="true"]').forEach(function (b) {
+      b.setAttribute('aria-expanded', 'false');
+      if (/▴/.test(b.textContent) && !b.children.length) b.textContent = b.textContent.replace('▴', '▾');
+    });
+    var pp = document.querySelector('.mp-pop'); if (pp) pp.remove();
+    document.querySelectorAll('.tm-sugg:not([hidden])').forEach(function (g) { g.hidden = true; });
+  }
+  TM.closePopups = closeAll;
+  // one dropdown at a time: opening any menu (filter pills, Columns, the site menu, Section/State) closes the others.
+  // Capture phase, so a menu whose own handler stops the click still closes the rest (Shirin, 2026-12-04)
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || t.closest('.menu, .mp-pop, .tm-sugg')) return;  // a click inside an open list
+    var trig = t.closest('.pill[data-menu], .gpill, .tm-bm[data-menu], [aria-haspopup], .colbtn');
+    var own = trig ? (trig.querySelector('.menu') || (trig.parentNode && trig.parentNode.querySelector(':scope > .menu'))) : null;
+    document.querySelectorAll('.menu:not([hidden])').forEach(function (m) { if (m !== own) m.hidden = true; });
+    document.querySelectorAll('[aria-expanded="true"]').forEach(function (b) {
+      if (b === trig) return;
+      b.setAttribute('aria-expanded', 'false');
+      if (/▴/.test(b.textContent) && !b.children.length) b.textContent = b.textContent.replace('▴', '▾');
+    });
+    if (!(trig && trig.classList.contains('gpill'))) { var pp = document.querySelector('.mp-pop'); if (pp) pp.remove(); }
+    if (!t.closest('.tm-search-box, .tm-search, input')) document.querySelectorAll('.tm-sugg:not([hidden])').forEach(function (g) { g.hidden = true; });
+  }, true);
+  window.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (t && t.nodeType === 1 && t !== document.scrollingElement) return;  // a list or box scrolling inside the page
+    if (Math.abs(window.scrollY - openY) < 24) return;
+    closeAll();
+  }, { passive: true, capture: true });
+
   // ---------- Section / State map pickers (Shirin, 2026-11-27 board MapPickers; 2026-12-02 build)
   // The Section pill opens a US map of the USTA sections; a section with data opens its states' map.
   // Picking a state there is an explicit pick: it saves the state and goes to that state's Home.

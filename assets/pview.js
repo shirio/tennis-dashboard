@@ -228,7 +228,8 @@
       var nu = t.nu || [];
       var chip = nu.length > 1 ? triChip(nu[0], nu[nu.length - 1], nu[nu.length >> 1], g, href) : lvChip(lv, g, href);
       // mixed teams say Mixed: "Mixed Tri" with room, "Mixed" when collapsed (Shirin, 2026-12-03)
-      return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri', '', chip];
+      // women's/men's: "Tri-Level" where there's room (expanded, desktop), "Tri" otherwise (Shirin, 2026-12-04)
+      return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri-Level', '', chip];
     }
     var ch = lvChip(lv, g, href);
     if (g === 'X') {  // 18+ mixed is just "Mixed": spring is the .0s, summer/fall the .5s (Shirin, 2026-12-04)
@@ -249,7 +250,8 @@
     return '<div class="' + c + '"' + (href ? ' data-href="' + esc(href) + '"' : '') + '>' + cells + '</div>';
   }
   function person(i) { var p = D.pp[i] || ['']; return { n: p[0], h: p[1] || null }; }
-  function shortName(n) { var parts = n.split(/\s+/).filter(Boolean); return parts.length > 1 ? parts[0].charAt(0) + '. ' + parts[parts.length - 1] : n; }
+  var SUFFIX = /^(jr|sr|ii|iii|iv|v|vi)\.?$/i;  // "Mercedes Renteria IV" -> M. Renteria (Shirin, 2026-12-04)
+  function shortName(n) { var parts = n.split(/\s+/).filter(Boolean); while (parts.length > 2 && SUFFIX.test(parts[parts.length - 1])) parts.pop(); return parts.length > 1 ? parts[0].charAt(0) + '. ' + parts[parts.length - 1] : n; }
   var TRI = '<svg width="9" height="8" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2L11 10H1Z" fill="none" ' +
     'stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 
@@ -307,7 +309,8 @@
     var mtrows = T.map(function (x, i) {
       var hid = i >= nCur ? 'xt' : '';
       var short = hid ? x.s : x.l;  // the heading already says "Fall teams"; older rows say their season
-      var labH = '<span class="lc">' + esc(short) + '</span><span class="le">' + esc(x.s) + '</span>';
+      var tri = function (v) { return v === 'Tri-Level' ? '<span class="tlf">Tri-Level</span><span class="tls">Tri</span>' : esc(v); };
+      var labH = '<span class="lc">' + tri(short) + '</span><span class="le">' + tri(x.s) + '</span>';
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
       return hr('<span class="tl">' + labH + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, hid);
     }).join('');
@@ -323,7 +326,10 @@
       var wko = r.k, ls = lineShort(r.n), q = r.q, mixed = r.x, lg = r.l || '';
       var dlt = q && !wko ? delta(q[1] - q[0]) : '';
       var before = q && !wko ? fx(q[0], 2) : '';  // going in, like partners and opponents (Shirin, 2026-12-02)
-      if (mixed && !wko && r.qp != null) { before = fx(r.qp, 2); dlt = ''; }  // mixed: no change shown (Shirin, 2026-12-03)
+      // mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their gender's ink, no change
+      // (Shirin, 2026-12-04)
+      function uHtml(u) { if (!u) return ''; var ink = ratingInk(u[0], u[1]); return '<span class="rt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u[0]) + '</span>'; }
+      if (mixed && !wko) { before = r.mu ? uHtml(r.mu) : ''; dlt = ''; }
       var post = POSTSEASON[lg], lgh;
       if (post) {
         lgh = esc(lg) + (r.ls ? '<span class="lg2">' + esc(r.ls) + '</span>' : '');
@@ -338,23 +344,27 @@
         var lgt = sh ? '<span class="lgf">' + esc(lgd) + '</span><span class="lgs">' + esc(sh) + '</span>' : esc(lgd);
         lgh = lhref ? '<a href="' + lhref + '">' + lgt + '</a>' : lgt;
       }
-      function names(side) {
-        return (side || []).map(function (s) {
+      function names(side, us) {
+        return (side || []).map(function (s, i) {
           var p = person(s[0]), rt = s[1], d = rt ? s[2] : null;
-          var lab = '<span class="fn">' + esc(p.n) + '</span><span class="sn">' + esc(shortName(p.n)) + '</span>';
-          return '<span class="pn">' + (p.h ? '<a href="' + esc(p.h) + '">' + lab + '</a>' : lab) +
+          if (mixed && !wko) { var uh = uHtml((us || [])[i]); return '<span class="pn">' + nameLink(p) + (s[3] ? ' <span class="dqt">(DQ)</span>' : '') + (uh ? ' <span class="rp">' + uh + '</span>' : '') + '</span>'; }
+          return '<span class="pn">' + nameLink(p) +
             (s[3] ? ' <span class="dqt">(DQ)</span>' : '') +
             (rt ? ' <span class="rp"><span class="rt">' + esc(rt) + '</span>' + (mixed || wko || d == null ? '' : '<span class="pd">' + delta(d) + '</span>') + '</span>' : '') +
             '</span>';
         }).join('');
+      }
+      function nameLink(p) {
+        var lab = '<span class="fn">' + esc(p.n) + '</span><span class="sn">' + esc(shortName(p.n)) + '</span>';
+        return p.h ? '<a href="' + esc(p.h) + '">' + lab + '</a>' : lab;
       }
       // "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner
       var meDq = r.md ? ' <span class="dqt">(DQ)</span>' : '';
       var me = before ? '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq + ' <span class="rp"><span class="rt">' + before + '</span><span class="pd">' + dlt + '</span></span></span>'
         : (meDq ? '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq + '</span>' : '');
       if (!me && wko && !r.o) me = '<span class="pn me"><span class="mel">' + meLab + '</span></span>';  // the side that played a default (Shirin, 2026-12-03)
-      var partner = me + (names(r.p) || (me ? '' : '<span class="mut">—</span>'));
-      var opps = names(r.o);
+      var partner = me + (names(r.p, r.pu) || (me ? '' : '<span class="mut">—</span>'));
+      var opps = names(r.o, r.ou);
       var mth = teamHref(r.mh), oth = teamHref(r.oh);
       var mytH = mth ? '<a class="tm" href="' + mth + '">' + esc(r.mt) + '</a>' : '<span class="tm">' + esc(r.mt) + '</span>';
       var optH = oth ? '<a class="tm" href="' + oth + '">' + esc(r.ot) + '</a>' : '<span class="tm">' + esc(r.ot) + '</span>';

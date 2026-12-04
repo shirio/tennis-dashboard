@@ -605,6 +605,23 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["p"] = side(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d"))
         if r.get("opps"):
             x["o"] = side(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d"))
+        if mixed and not r.get("wko"):
+            # mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their own gender's ink
+            # (Shirin, 2026-12-04)
+            from engine import build_site as _bs
+            yr = int(_year(r["date"]) or 0)
+
+            def usta(cp):
+                cp = _bs.ALIAS.get(cp, cp) if cp else cp
+                u = cp and (_bs.LINE_U.get((r.get("mid") or "", cp)) or _bs.SEASON_U.get((cp, yr)))
+                return [u, _bs.GENDER.get(cp) or ""] if u else 0
+            for key, ids in (("pu", r.get("partner_ids")), ("ou", r.get("opp_ids"))):
+                us = [usta(z) for z in (ids or [])]
+                if any(us):
+                    x[key] = us
+            mu = usta(info.get("cpid"))
+            if mu:
+                x["mu"] = mu
         x["mt"], x["mh"] = abbrev_team(r.get("my_team", "")), tix(r.get("my_tid"))
         x["ot"], x["oh"] = abbrev_team(r.get("opp_team", "")), tix(r.get("opp_tid"))
         mid = r.get("mid") or ""

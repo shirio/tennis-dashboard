@@ -517,6 +517,8 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm td, table.pm th { padding-left: 5px; padding-right: 5px; }
   table.pm .fn { display: none; }
   table.pm .sn { display: inline; }
+  table.pm .pn.full .fn { display: inline; }
+  table.pm .pn.full .sn { display: none; }
   /* phones show the same ratings as desktop (Shirin, 2026-12-02) */
   /* rating + change stay together; they drop under the name only when the pair doesn't fit beside it */
   table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
@@ -574,6 +576,8 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   .mtg a { color: var(--ink); }
   .mtg .le, .mtp.allt .mtg .lc { display: none; }
   .mtp.allt .mtg .le { display: inline; }
+  .mtg .tls, .mtp.trishort .mtg .tlf { display: none; }
+  .mtp.trishort .mtg .tls { display: inline; }
   .mtp:not(.allt) .xt { display: none; }
   .mpl { display: grid; grid-template-columns: max-content max-content; column-gap: 8px; row-gap: 4px; align-content: start; align-items: baseline; }
   .mpl .pn a { color: var(--ink); }
