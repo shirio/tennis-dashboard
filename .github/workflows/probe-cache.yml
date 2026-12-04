@@ -1,0 +1,25 @@
+name: Probe asset caching
+on:
+  push:
+    branches: [claude/project-thread-i92tse-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Headers and content
+        run: |
+          for u in assets/site.js assets/site.css assets/player.js index.html "assets/site.js?probe=$RANDOM"; do
+            echo "=== $u"; curl -sI "https://tennismenace.app/$u" | grep -iE '^(HTTP|cache-control|cf-cache-status|age|etag|last-modified|content-length|expires|server|vary)'
+          done
+          echo "=== body checks"
+          curl -s https://tennismenace.app/assets/site.js | grep -c "XST" || true
+          curl -s "https://tennismenace.app/assets/site.js?x=$RANDOM" | grep -c "XST" || true
+          curl -s https://tennismenace.app/assets/site.js | md5sum
+          curl -s https://raw.githubusercontent.com/shirio/tennis-dashboard/main/assets/site.js | md5sum
+          echo "=== revalidate"
+          et=$(curl -sI https://tennismenace.app/assets/site.js | grep -i '^etag' | cut -d' ' -f2 | tr -d '\r')
+          curl -sI -H "If-None-Match: $et" https://tennismenace.app/assets/site.js | grep -iE '^(HTTP|cf-cache-status|cache-control)'
+          echo "=== index refs"
+          curl -s https://tennismenace.app/index.html | grep -o 'assets/[a-z.]*js[^"]*'
