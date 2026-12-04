@@ -95,6 +95,20 @@
     var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255];
     return '#' + c.map(function (v) { var x = Math.round(v + (255 - v) * t).toString(16); return x.length < 2 ? '0' + x : x; }).join('');
   }
+  // "Brighter" Tri pill (Shirin's pick B, 2026-12-03): less white, saturation x1.35, white text
+  function sat(hex, k) {
+    var n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+    if (d) {
+      s = l <= .5 ? d / (mx + mn) : d / (2 - mx - mn);
+      h = mx === r ? (g - b) / d : mx === g ? 2 + (b - r) / d : 4 + (r - g) / d;
+      h = (h / 6) % 1; if (h < 0) h += 1;
+    }
+    s = Math.min(1, s * k);
+    var q = l <= .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    var f = function (t) { t = ((t % 1) + 1) % 1; return t < 1 / 6 ? p + (q - p) * t * 6 : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    return '#' + [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(function (v) { var x = Math.floor(v * 255 + .5).toString(16); return x.length < 2 ? '0' + x : x; }).join('');
+  }
   function triChips(level, div, href) {
     var ls = String(level).split('/');
     if (ls.length < 2) return ls.map(function (l) { return lvChip(l, div, href); }).join('');
@@ -107,10 +121,10 @@
     var G = GBG[div === 'M' ? 'M' : 'W'];
     var ix = function (l) { return Math.round((Math.min(5, Math.max(2.5, parseFloat(l))) - 2.5) * 2); };
     var lo = ix(ls[0]), mid = ix(ls[ls.length >> 1]), hi = ix(ls[ls.length - 1]);
-    var bg = 'linear-gradient(90deg,' + tint(G[lo][1], .65) + ' 0%,' + tint(G[mid][1], .45) + ' 50%,' + tint(G[hi][1], .42) + ' 100%)';
+    var bg = 'linear-gradient(90deg,' + sat(tint(G[lo][1], .30), 1.35) + ' 0%,' + sat(tint(G[mid][1], .18), 1.35) + ' 50%,' + sat(tint(G[hi][1], .10), 1.35) + ' 100%)';
     var nums = esc(ls[0]) + '\u2013' + esc(ls[ls.length - 1]);  // range only, C2 (Shirin, 2026-12-01)
     var tag = href ? 'a href="' + esc(href) + '"' : 'span';
-    return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:' + (div === 'M' ? '#14284A' : '#4A1232') + '">' + nums + '</' + (href ? 'a' : 'span') + '>';
+    return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:#fff">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
   TM.lvChip = lvChip;
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
