@@ -2629,26 +2629,44 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     return info
 
 
+def _team_sig(key: str) -> tuple:
+    """A team's identity across stages and years: a renamed STATE/CAPTAIN/DIVISION team is its captain plus division
+    with punctuation ignored ("NV/KNECHT/MIXED18&OVER/8.0" = "INTERMOUNTAIN/KNECHT/MIXED18&OVER8.0"); others by key."""
+    last = key.rsplit("|", 1)[-1]
+    parts = last.split("/")
+    if len(parts) >= 3:
+        return ("R", parts[1].strip().upper(), re.sub(r"[^A-Z0-9]", "", "".join(parts[2:]).upper()))
+    return ("K", key)
+
+
 def _crawl_aliases(years: dict, pages: dict, page_cpid: dict, gender: dict) -> dict:
-    """{crawl alias pid: the crawl pid of the one player page with that name}. Only x: aliases (no TennisLink id)
-    with no page of their own; a name two pages share, or a known gender that differs, stays as it is."""
-    from collections import Counter
-    cnt = Counter(_nkey(v["p"]["name"]) for v in pages.values())
-    by_name = {_nkey(v["p"]["name"]): page_cpid[pg] for pg, v in pages.items()
-               if page_cpid.get(pg) and cnt[_nkey(v["p"]["name"])] == 1}
+    """{crawl alias pid: the crawl pid of the player page it is}. Only x: aliases (no TennisLink id) with no page
+    of their own, and only on team evidence (Shirin, 2026-12-04: certainty, not name guesses): the one player page
+    with that name that played on the same team (same captain + division, punctuation ignored), that season or
+    another. Several pages can share a name (the all-states build has four Nicole Reyes); the team decides.
+    A name-only match stays unlinked."""
+    from collections import Counter, defaultdict
+    by_name = defaultdict(list)  # name -> crawl pids of every page with that name (the all-states build has several)
+    for pg, v in pages.items():
+        if page_cpid.get(pg):
+            by_name[_nkey(v["p"]["name"])].append(page_cpid[pg])
     has_page = set(page_cpid.values())
+    sigs = defaultdict(set)
+    for c in years.values():
+        for pid, person in (c.get("people") or {}).items():
+            sigs[pid].update(_team_sig(t) for t in person.get("teams") or [])
     out = {}
     for c in years.values():
         for pid, person in (c.get("people") or {}).items():
             if not str(pid).startswith("x:") or pid in has_page or pid in out:
                 continue
-            real = by_name.get(_nkey(person.get("name") or ""))
-            if not real or real == pid:
-                continue
-            ga, gb = gender.get(pid), gender.get(real)
-            if ga and gb and ga != gb:
-                continue
-            out[pid] = real
+            # the one same-name page that shares a team with the alias; none or several stays unlinked
+            ga = gender.get(pid)
+            hits = [real for real in by_name.get(_nkey(person.get("name") or ""), ())
+                    if real != pid and not (ga and gender.get(real) and gender.get(real) != ga)
+                    and sigs[pid] & sigs[real]]
+            if len(hits) == 1:
+                out[pid] = hits[0]
     return out
 
 
@@ -3038,6 +3056,10 @@ def build_directory() -> dict:
 
     def link_for(key: str):
         """Page for a crawl person id, else for a (unique) name."""
+        from engine import build_site as _bs
+        # a crawl alias opens the real person's page; with every state's pages a name is often not unique, so the
+        # name fallback alone missed it (2026-12-04: Kyle's live page split Nicole Reyes in two)
+        key = _bs.ALIAS.get(key, key)
         if key in pid_page:
             return _rel(pid_page[key])
         return page_for_name.get(_nkey(key))
