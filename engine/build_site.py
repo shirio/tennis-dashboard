@@ -897,6 +897,40 @@ def _season_level(person: dict, year: int) -> str:
     return season_level(person, year)  # same text as P[3]
 
 
+ALIAS: dict = {}  # crawl alias pid -> the real person's crawl pid (build_directory._crawl_aliases)
+
+
+def _canon_match(m: dict) -> dict:
+    """A match with crawl aliases swapped for the real person, in sides, shIQ and DQ lists."""
+    c = lambda x: ALIAS.get(x, x)  # noqa: E731
+    lines = []
+    for ln in m["lines"]:
+        ln = dict(ln, h=[c(x) for x in ln["h"]], a=[c(x) for x in ln["a"]])
+        for k in ("q", "u"):
+            if ln.get(k):
+                ln[k] = {c(p): v for p, v in ln[k].items()}
+        if isinstance(ln.get("dq"), list):
+            ln["dq"] = [c(x) for x in ln["dq"]]
+        lines.append(ln)
+    return dict(m, lines=lines)
+
+
+def _playoff_done(c: dict, matches: dict) -> bool:
+    """Every match played, or the last scheduled date has passed (a settled round robin skips its last match)."""
+    import datetime as _dt
+    ms = [matches.get(x) or {} for x in c.get("mids") or []]
+    if all(m.get("r") for m in ms):
+        return True
+    dates = []
+    for m in ms:
+        try:
+            mo, da, yr = (int(z) for z in str(m.get("d") or "").split("/"))
+            dates.append(_dt.date(yr, mo, da))
+        except ValueError:
+            pass
+    return bool(dates) and max(dates) < _dt.date.today()
+
+
 def _people_table(pids: set, crawl: dict, info: dict, year: int) -> dict:
     out = {}
     for pid in pids:
@@ -947,6 +981,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             people = _people_table(res["people"] | {p for t in res["teams"].values() for p, _ in t["ro"]
                                                     if p and not str(p).startswith("~") and p in (crawl.get("people") or {})},
                                    crawl, people_info, year)
+            for a in [p for p in people if p in ALIAS]:  # aliases show as the real person (their page and rating)
+                real = ALIAS[a]
+                people.setdefault(real, _people_table({real}, crawl, people_info, year)[real])
+                del people[a]
             ys = index["years"].setdefault(str(year), {})
             for season in SEASONS:
                 lg = {k: v for k, v in res["leagues"].items() if v["season"] == season}
@@ -957,6 +995,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 mids = {x for v in lg.values() for f in v["flights"] for x in f["mids"]} | \
                        {x for v in ch.values() for x in v["mids"]}
                 ma = {k: v for k, v in res["matches"].items() if k in mids}
+                ma = {k: _canon_match(v) for k, v in ma.items()} if ALIAS else ma
+                tm = {k: dict(v, ro=[[ALIAS.get(p, p), n] for p, n in v["ro"]]) for k, v in tm.items()} if ALIAS else tm
                 pids = set()
                 for m in ma.values():
                     for ln in m["lines"]:
@@ -981,8 +1021,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 summ = {}
                 for k, v in lg.items():
                     w = None
+                    status = v["status"]
                     dcid = (v.get("champs") or {}).get("Districts")
-                    if dcid and ch.get(dcid, {}).get("teams"):
+                    if dcid and ch.get(dcid, {}).get("teams") and not _playoff_done(ch[dcid], ma):
+                        status = "progress"  # a Districts playoff still being played: no winner yet (Shirin, 2026-12-04)
+                    elif dcid and ch.get(dcid, {}).get("teams"):
                         r0 = ch[dcid]["teams"][0]
                         tt = tm.get(r0.get("t") or "")
                         w = [r0.get("t"), (tt or {}).get("n") or r0.get("n"), (tt or {}).get("cap") or r0.get("cap"),
@@ -993,7 +1036,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                             tt = tm[best[0]]
                             w = [best[0], tt["n"], tt.get("cap"), False]
                     summ[k] = {"tag": v["tag"], "div": v["div"], "level": v["level"], "n": v["n"],
-                               "status": v["status"], "win": w, "champs": v.get("champs") or {}}
+                               "status": status, "win": w, "champs": v.get("champs") or {}}
                 ys[season] = summ
                 for mid in ma:
                     MATCH_LINKS[mid] = [st.lower(), year, season]

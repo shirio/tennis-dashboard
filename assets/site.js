@@ -676,7 +676,9 @@
     // the sub-line links back to the league (Shirin, 2026-12-02); say the captain once
     // league link sits above the title, same as the playoff pages' back link (Shirin, 2026-12-02)
     var lgLink = '<a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>';
-    var sub = [t.fac && esc(t.fac), t.n.indexOf('\u00b7') < 0 && t.cap && esc(t.cap)].filter(Boolean).join(' · ');
+    // under the title: the captain; a renamed playoff team ("NV · Edge", the title already names the captain) shows
+    // its original team name instead, or its club when that's unknown (Shirin, 2026-12-04)
+    var sub = t.n.indexOf('\u00b7') >= 0 ? esc(t.og || t.fac || '') : t.cap ? esc(t.cap) : '';
     // Roster: sortable titles, whole row opens the player, USTA rating in its level's ink (Shirin, 2026-12-02)
     var div = L.div;
     // USTA column toggles between the rating they played on ("then") and their newest one ("now") (Shirin, 2026-12-02)
@@ -970,6 +972,11 @@
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
           // a tap on Wkday / Tri only opens the group: no full-name card over the rows below (Shirin, 2026-12-03)
+          // one level only, or any level still in progress: nothing to open (Shirin, 2026-12-04, "no expand until done");
+          // its chips already link to the leagues, the triangle's room stays so the
+          // rows line up (Shirin, 2026-12-04)
+          if (ks.length === 1 || ks.some(function (k) { return lg[k].status !== 'complete'; })) return '<div class="lrow"><span class="tri" aria-hidden="true" style="visibility:hidden">' + TRI(false) + '</span><span class="tg" style="cursor:default"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
+            '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span></div>';
           return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
@@ -1162,6 +1169,29 @@
     return hit;
   }
   TM.fcMatchRow = fcMatchRow;
+  // a team's grey captain (and its wrapped second line) opens the team, same as the name before it: standings,
+  // team lists, Leagues rows, schedules (Shirin, 2026-12-04: "even if I tap the captain's name")
+  function capTeamLink(el) {
+    if (!el.closest) return null;
+    var c = el.closest('.cap, .capn');
+    if (!c && el.children) {  // the gap between the name and the captain counts too
+      var k = [].filter.call(el.children, function (x) { return x.matches('.cap, .capn'); });
+      if (k.length === 1 && !el.closest('a')) c = k[0];
+    }
+    if (!c || c.closest('a')) return null;
+    for (var s = c.previousElementSibling; s; s = s.previousElementSibling) {
+      var a = s.matches('a[href]') ? s : s.querySelector('a[href]');
+      if (a) return /team\.html/.test(a.getAttribute('href')) ? a : null;
+    }
+    return null;
+  }
+  document.addEventListener('click', function (e) {
+    var a = capTeamLink(e.target);
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.metaKey || e.ctrlKey) window.open(a.href, '_blank'); else location.href = a.href;
+  }, true);
+  document.addEventListener('mouseover', function (e) { var a = capTeamLink(e.target); if (a) e.target.style.cursor = 'pointer'; });
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.fc[data-href]');
     if (!c || e.target.closest('a,button')) return;
