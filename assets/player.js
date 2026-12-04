@@ -472,3 +472,26 @@ document.addEventListener('click', function (e) {
   window.addEventListener('resize', size);
   size();
 })();
+// Desktop: the filter row is as wide as the match table's card, so Columns sits at the table's right edge
+// instead of the far right of a wide window (Shirin, 2026-12-03). The card is as wide as its table, and
+// turning columns on or off changes that, so it follows the card's size. Phones: full width as before.
+(function () {
+  var card = document.querySelector('.mcard'), row = document.querySelector('.mtop .mfil'), head = document.querySelector('.mtop .mtt');
+  if (!card || !row) return;
+  function fit() {
+    var w = window.innerWidth > 760 ? card.getBoundingClientRect().width + 'px' : '';
+    row.style.maxWidth = w; if (head) head.style.maxWidth = w;
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(card);
+  window.addEventListener('resize', fit);
+  fit();
+})();
+
+// desktop Teams / Partners cards: "All N" shows every row, "Show less" goes back (Shirin, 2026-12-03)
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.pc-list .seeall');
+  if (!b) return;
+  var card = b.closest('.pc-list'), cls = b.dataset.x === 't' ? 'allt' : 'allp', on = !card.classList.contains(cls);
+  card.classList.toggle(cls, on);
+  b.textContent = on ? 'Show less' : b.dataset.n;
+});

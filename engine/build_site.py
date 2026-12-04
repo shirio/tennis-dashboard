@@ -38,6 +38,7 @@ OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
 TEAM_LINKS: dict[str, list] = {}
 MATCH_LINKS: dict[str, list] = {}  # match key -> [st, year, season]: every match with a match page, playoffs too
+MATCH_STATES: dict[str, dict] = {}  # match key -> {st: [st, year, season]}: every state file that has the match
 
 SEASONS = ["winter", "spring", "summer", "fall"]
 SEASON_LABEL = {s: s.title() for s in SEASONS}
@@ -123,6 +124,8 @@ def short_team(raw: str, state: str = "") -> str:
 
 def club_from_facility(fac: str) -> str:
     """'Spanish Oaks Tennis Club' -> 'Spanish Oaks'."""
+    if re.match(r"\s*darling\b", fac or "", re.I):  # Darling (Memorial) Tennis Center is always DTC (Shirin, 2026-12-03)
+        return "DTC"
     x = re.sub(r"\s+(Tennis|Racquet|Country|Athletic|Swim|Sports)(\s*(&|and)\s*\w+)?\s+(Club|Center|Centre|Complex)$", "", fac.strip(), flags=re.I)
     return re.sub(r"\s+(Club|Center|Centre)$", "", x, flags=re.I)
 
@@ -180,7 +183,8 @@ def _division(text: str) -> str | None:
 
 
 def _level(text: str) -> str | None:
-    t = re.search(r"(\d\.\d)\s*/\s*(\d\.\d)\s*/\s*(\d\.\d)", text or "")
+    # Tri-Level flights spell the range "3.0/3.5/4.0", "3.0-3.5-4.0" or "3.0 - 3.5 - 4.0" (Wyoming's Jackson flight)
+    t = re.search(r"(\d\.\d)\s*[/-]\s*(\d\.\d)\s*[/-]\s*(\d\.\d)", text or "")
     if t:
         return "/".join(t.groups())
     lv = re.search(r"(\d\.\d)", text or "")
@@ -993,6 +997,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 ys[season] = summ
                 for mid in ma:
                     MATCH_LINKS[mid] = [st.lower(), year, season]
+                    MATCH_STATES.setdefault(mid, {})[st.lower()] = [st.lower(), year, season]
                 for t in tm.values():
                     rec = next((r[1:3] for f in lg[t["lid"]]["flights"] for r in f["st"] if r[0] == t["t"]), [0, 0])
                     for raw_tid in sb.raw_of.get(t["t"], []):
@@ -1008,10 +1013,12 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             index["home"] = hp
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
-        # [name, page, NTRP, registered city + state, gender]: search rows show the NTRP in the person's
-        # gender ink and the place on the right (Shirin, 2026-12-03)
-        plist = sorted({(name_case(v.get("name")), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "")
-                        for v in people_info.values() if v.get("page") and v.get("name")})
+        # [name, page, NTRP, registered city + state, gender, shIQ]: search rows show the NTRP in the person's
+        # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
+        # the newest year takes the header shIQ from here
+        plist = sorted({(name_case(v.get("name")), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "",
+                         round(v["shiq"], 2) if isinstance(v.get("shiq"), (int, float)) else None)
+                        for v in people_info.values() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
     from engine.site_pages import write_shells
