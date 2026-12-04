@@ -1796,7 +1796,8 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
     last = max((_dkey(r["date"]) for r in history), default=(0, 0, 0))
     shiq_sub = f"{last[1]}/{last[2]}/{last[0] % 100:02d}" if last[0] else "&nbsp;"
 
-    city_state = ", ".join(x for x in [info.get("city"), info.get("state")] if x) or p.get("state", "")
+    from engine.normalize import city_case
+    city_state = ", ".join(x for x in [city_case(info.get("city") or ""), info.get("state")] if x) or p.get("state", "")
     gender = {"F": "Female", "M": "Male"}.get(info.get("gender") or "F", "")
     lvl, letter = info.get("cur_level", info.get("level")), info.get("cur_type", info.get("rating_type"))
     if lvl is None:
@@ -2513,7 +2514,8 @@ def _search_place(i: dict, p: dict, page: str = "") -> str:
     if not st:
         parts = page.split("/")
         st = _SECTION_PLACE.get(parts[1], "") if len(parts) > 2 else ""
-    return ", ".join(x for x in ((i.get("city") or "").strip(), st) if x)
+    from engine.normalize import city_case
+    return ", ".join(x for x in (city_case(i.get("city") or ""), st) if x)
 
 
 def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:

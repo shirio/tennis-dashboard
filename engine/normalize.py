@@ -492,3 +492,13 @@ def name_case(name: str) -> str:
     if not name or name.islower():
         return name
     return _HYPHEN_LOWER.sub(lambda m: "-" + m.group(1).upper(), name)
+
+
+def city_case(city: str) -> str:
+    """Title-case a city registered in all caps or all lowercase ("HENDERSON" -> "Henderson",
+    "COEUR D'ALENE" -> "Coeur D'Alene", "MCCALL" -> "McCall"); mixed-case cities are left as typed."""
+    c = (city or "").strip()
+    if not c or not (c.isupper() or c.islower()):
+        return c
+    c = re.sub(r"[A-Za-z]+", lambda m: m.group(0).capitalize(), c.lower())
+    return re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), c)
