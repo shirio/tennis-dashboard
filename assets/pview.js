@@ -1,0 +1,399 @@
+// Player page view: draws the year-end chart, Teams / Partners cards and match table from the page's inline
+// data (<script id="pd">), into the <i data-pv> slots the page leaves for them. Runs before site.js and player.js,
+// which then work on the finished page. Template + data (Shirin, 2026-12-03): a UI change to these parts is an
+// edit here (or in site.css), with no page rebuild.
+(function () {
+  var D;
+  try { D = JSON.parse(document.getElementById('pd').textContent); } catch (e) { return; }
+  var ROOT = '../../';
+  var POSTSEASON = { Playoff: 1, Districts: 1, Sectionals: 1, Nationals: 1 };
+  var GBG = { W: [['#EDD4DF', '#E9C9D7'], ['#DB99B8', '#D27FA6'], ['#C66E9B', '#B84A82'], ['#A85685', '#922C67'], ['#8B4A73', '#6E1D50'], ['#6E415E', '#4A1236']],
+    M: [['#D4DFEE', '#C9D7EA'], ['#99B5DD', '#7FA3D4'], ['#658FC8', '#3F73BA'], ['#5179AB', '#255796'], ['#48658F', '#1A3F73'], ['#405372', '#10284F']] };
+  var GFG = { W: ['#6E2A4C', '#4A1232', '#FFF', '#FFF', '#FFF', '#FFF'], M: ['#23426A', '#0F2A4E', '#FFF', '#FFF', '#FFF', '#FFF'] };
+  // mixed level chips (Shirin's pick B2, 2026-12-03): pink -> violet -> blue, deepening from 5.5 to 9.5
+  var XST = [['#F2C4D8', '#DCC6F0', '#C2D6F2'], ['#EE8DB8', '#B795EC', '#8DB3EE'], ['#E35E9C', '#9A68E0', '#5E8FE3'],
+    ['#C93D82', '#7D49CC', '#3D6FD0'], ['#A8286C', '#6330B0', '#2A55B4']];
+  var SEASONS = { Fall: 1, Spring: 1, Summer: 1, Winter: 1, '18+': 1 };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+  }
+  // numbers print the way the old Python-built pages did: halves round to even
+  function pyRound(v) {
+    var f = Math.floor(v);
+    if (v - f === 0.5) return f % 2 === 0 ? f : f + 1;
+    return Math.round(v);
+  }
+  function fx(x, n) {
+    var s = x.toFixed(n), ex = Math.abs(x).toFixed(20), dot = ex.indexOf('.');
+    var tail = ex.slice(dot + 1 + n);
+    if (/^50*$/.test(tail)) {  // an exact tie: toFixed rounded away from zero, Python rounds to even
+      var dn = Math.floor(Math.abs(x) * Math.pow(10, n)) / Math.pow(10, n);
+      var d = dn.toFixed(n), last = +d.charAt(d.length - 1);
+      if (last % 2 === 0) s = (x < 0 ? '-' : '') + d;
+    }
+    return s;
+  }
+  function hx(n) { var s = n.toString(16); return s.length < 2 ? '0' + s : s; }
+  function hexMix(a, b, t) {
+    var p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16);
+    return '#' + [16, 8, 0].map(function (s) { return hx(pyRound(((p >> s) & 255) * (1 - t) + ((q >> s) & 255) * t)); }).join('');
+  }
+  function xStops(x) {
+    var f = Math.min(4, Math.max(0, x - 5.5)), i = Math.floor(f), t = f - i;
+    return t ? XST[i].map(function (c, k) { return hexMix(c, XST[i + 1][k], t); }) : XST[i].slice();
+  }
+  function lvIx(x) { return pyRound((Math.min(5, Math.max(2.5, x)) - 2.5) * 2); }
+  function mix(h, to, t) {
+    var a = [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
+    var b = to ? [1, 3, 5].map(function (i) { return parseInt(to.slice(i, i + 2), 16); }) : [255, 255, 255];
+    return '#' + a.map(function (x, k) { return hx(pyRound(x + (b[k] - x) * t)); }).join('');
+  }
+  // saturation x k in HLS, clamped to 1: the same steps as Python's colorsys, so colors match to the digit
+  function mod1(x) { var m = x % 1; return m && m < 0 ? m + 1 : m; }
+  function sat(h, k) {
+    var n = parseInt(h.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, hh = 0, s = 0, rg = mx - mn;
+    if (mn !== mx) {
+      s = l <= 0.5 ? rg / (mx + mn) : rg / (2.0 - mx - mn);
+      var rc = (mx - r) / rg, gc = (mx - g) / rg, bc = (mx - b) / rg;
+      hh = mod1((r === mx ? bc - gc : g === mx ? 2.0 + rc - bc : 4.0 + gc - rc) / 6.0);
+    }
+    s = Math.min(1.0, s * k);
+    var rgb;
+    if (s === 0) rgb = [l, l, l];
+    else {
+      var m2 = l <= 0.5 ? l * (1.0 + s) : l + s - (l * s), m1 = 2.0 * l - m2;
+      var v = function (u) {
+        u = mod1(u);
+        return u < 1 / 6 ? m1 + (m2 - m1) * u * 6.0 : u < 0.5 ? m2 : u < 2 / 3 ? m1 + (m2 - m1) * (2 / 3 - u) * 6.0 : m1;
+      };
+      rgb = [v(hh + 1 / 3), v(hh), v(hh - 1 / 3)];
+    }
+    return '#' + rgb.map(function (x) { return hx(Math.floor(x * 255 + .5)); }).join('');
+  }
+  function tag(href) { return href ? ['a href="' + esc(href) + '"', 'a'] : ['span', 'span']; }
+  function num(s) { var x = parseFloat(s); return isNaN(x) || !/^\s*[-+]?(\d+\.?\d*|\.\d+)\s*$/.test(String(s)) ? null : x; }
+  function lvChip(level, g, href) {
+    var x = num(level), t = tag(href);
+    if (x === null) return '<span class="lv" style="background:#ECE8DC;color:#3F4A40">' + esc(level) + '</span>';
+    if (g === 'X') {
+      var c = xStops(x);
+      return '<' + t[0] + ' class="lv" style="background:linear-gradient(90deg,' + c[0] + ',' + c[1] + ',' + c[2] + ');color:' + (x < 7 ? '#3E2D58' : '#FFF') + '">' + esc(level) + '</' + t[1] + '>';
+    }
+    var G = g === 'M' ? 'M' : 'W';
+    var i = x > 5 ? pyRound((Math.min(9, Math.max(5, x)) - 5) * 5 / 4) : pyRound((Math.min(5, Math.max(2.5, x)) - 2.5) * 2);
+    var ab = GBG[G][i];
+    return '<' + t[0] + ' class="lv" style="background:linear-gradient(135deg,' + ab[0] + ' 0%,' + ab[1] + ' 100%);color:' + GFG[G][i] + '">' + esc(level) + '</' + t[1] + '>';
+  }
+  function triChip(lo, hi, mid, g, href) {
+    var G = g === 'M' ? 'M' : 'W', P = GBG[G], a = num(lo), c = num(hi), b = mid ? num(mid) : (a + c) / 2, t = tag(href);
+    if (a === null || c === null || b === null) return lvChip(lo + '–' + hi, g);
+    if (g === 'X') {
+      var s = xStops(b);
+      return '<' + t[0] + ' class="lv lvt" style="background:linear-gradient(90deg,' + mix(s[0], null, .45) + ' 0%,' + mix(s[1], null, .45) + ' 50%,' + mix(s[2], null, .45) + ' 100%);color:#3E2D58">' +
+        esc(lo) + '–' + esc(hi) + '</' + t[1] + '>';
+    }
+    // "Brighter" (Shirin's pick B, 2026-12-03): less white, saturation x1.35, white text
+    var bg = 'linear-gradient(90deg,' + sat(mix(P[lvIx(a)][1], null, .30), 1.35) + ' 0%,' + sat(mix(P[lvIx(b)][1], null, .18), 1.35) + ' 50%,' + sat(mix(P[lvIx(c)][1], null, .10), 1.35) + ' 100%)';
+    return '<' + t[0] + ' class="lv lvt" style="background:' + bg + ';color:#fff">' + esc(lo) + '–' + esc(hi) + '</' + t[1] + '>';
+  }
+  // partner rating text color: the level's chip color, 18% deeper (Shirin's pick B, 2026-12-01)
+  function ratingInk(u, g) {
+    var x = num(String(u || '').slice(0, 3));
+    if (x === null) return '';
+    var G = g === 'M' ? 'M' : 'W';
+    return mix(GBG[G][lvIx(x)][1], G === 'M' ? '#0E1A2E' : '#2A0E1E', .18);
+  }
+  function lineShort(line) {
+    var m = /^(\d+)#\s*(Singles|Doubles)/.exec(line || '') || /^#(\d+)\s*(Singles|Doubles)/.exec(line || '');
+    return m ? m[2].charAt(0) + m[1] : (line || '');
+  }
+  // a shIQ change that doesn't exist because mixed doesn't count toward shIQ: a quiet dash, never "±0" (Shirin, 2026-12-03)
+  var NO_COUNT = '<span class="rt nd">–</span>';
+  function delta(d, nd) {
+    if (nd == null) nd = 3;
+    if (d == null) return '';
+    if (Math.abs(d) < 0.5 * Math.pow(10, -nd)) return '<span class="rt">±0</span>';
+    var up = d > 0, n = fx(Math.abs(d), nd);
+    if (n.slice(0, 2) === '0.') n = n.slice(1);
+    return '<span class="dl ' + (up ? 'up' : 'dn') + '"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true" ' +
+      'style="transform:rotate(' + (up ? 0 : 180) + 'deg)"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg>' + n + '</span>';
+  }
+  // sets from the player's side, one per line; sets she won on a win are green, sets she lost on a loss are red
+  function score(sc, won) {
+    var sets = String(sc || '').split(/\s+/).filter(Boolean);
+    var nums = sets.map(function (x) { return /^\d+-\d+$/.test(x) ? x.split('-').map(Number) : null; });
+    var a = 0, b = 0;
+    nums.forEach(function (n) { if (n && n[0] > n[1]) a++; if (n && n[1] > n[0]) b++; });
+    var flip = (a >= b) !== won;
+    return sets.map(function (x, i) {
+      var n = nums[i];
+      if (!n) return '<span class="set">' + esc(x) + '</span>';
+      var mine = flip ? n[1] : n[0], theirs = flip ? n[0] : n[1];
+      var cls = won && mine > theirs ? ' sw' : (!won && mine < theirs ? ' sl' : '');
+      return '<span class="set' + cls + '">' + mine + '-' + theirs + '</span>';
+    }).join('');
+  }
+  function wl(p) { return p[0] + '–' + p[1]; }
+  function year(d) { var m = /(\d{4})\s*$/.exec(d || ''); return m ? m[1] : ''; }
+  function mdy(d) {
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(d || '');
+    if (!m) return d || '';
+    var y = +m[3];
+    return +m[1] + '/' + +m[2] + '/' + hx0(y % 100);
+  }
+  function hx0(n) { return n < 10 ? '0' + n : '' + n; }
+  function title(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : ''; }
+  function team(i) { return i >= 0 ? D.tt[i] : null; }
+  function teamHref(i) { var t = team(i); return t ? ROOT + 'team.html?st=' + t[0] + '&y=' + t[1] + '&s=' + t[2] + '&t=' + esc(t[3]) : null; }
+  function leagueHref(i) { var t = team(i); return t ? ROOT + 'league.html?st=' + t[0] + '&y=' + t[1] + '&s=' + t[2] + '&l=' + esc(t[4]) : null; }
+
+  var HN = 0;
+  // Year-end level step graph (G2, Shirin 2026-12-01): the line blends through each year's level color,
+  // solid level-colored dots with a white ring, labels in the level color deepened toward ink. A move of k half levels
+  // is drawn as k stairs. A dashed green/red step leads to our estimate for next year when Bump calls a move.
+  function histSvg(yrsIn, bump, level, letter, gender) {
+    var g = gender === 'M' ? 'M' : 'W', ink = g === 'M' ? '#0E1A2E' : '#2A0E1E', cur = D.cy;
+    var known = [];
+    (yrsIn || []).forEach(function (t) { if (t[1] != null && (!cur || t[0] <= cur)) known.push([t[0], +t[1], String(t[2] || '').toLowerCase()]); });
+    var est = null;
+    if (bump && /^(up|lean_up|down|lean_down)$/.test(bump.call) && level != null) {
+      var n0 = bump.levels || 1;
+      est = level + (bump.call.indexOf('up') >= 0 ? 0.5 : -0.5) * n0;
+    }
+    if (!known.length && level != null) known = [[cur || 2026, level, String(letter || '').toLowerCase()]];
+    if (!known.length) return '';
+    var years = [];
+    for (var y = known[0][0]; y <= known[known.length - 1][0]; y++) years.push(y);
+    if (est != null) years.push(years[years.length - 1] + 1);
+    var w = Math.max(140, 44 * years.length);
+    var vals = known.map(function (k) { return k[1]; }).concat(est != null ? [est] : []);
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = Math.max(hi - lo, 0.5);
+    var top = 20, ph = 18, h = top + ph + 18, xs = {};
+    years.forEach(function (yy, i) { xs[yy] = 16 + i * (w - 32) / Math.max(1, years.length - 1); });
+    function yv(v) { return top + (hi - v) / span * ph; }
+    function yinv(yy) { return hi - (yy - top) / ph * span; }
+    function col(v) { return GBG[g][lvIx(v)][1]; }
+    function labCol(v) { return mix(col(v), ink, v <= 2.5 ? .45 : (v <= 3.0 ? .30 : .18)); }
+    function step(x0, y0, x1, y1) {
+      if (Math.abs(y1 - y0) < 0.01) return 'L' + fx(x1, 1) + ',' + fx(y1, 1);
+      var k = Math.max(1, pyRound(Math.abs(yinv(y1) - yinv(y0)) / 0.5));
+      // the last riser lands at least 26px before the next dot (Shirin, 2026-12-03)
+      var b = Math.min(k === 1 ? 0.75 : 0.8, Math.max(0.5, 1 - 26 / Math.max(1e-6, x1 - x0)));
+      var a = Math.max(b - 0.3, 0.35), fr = [];
+      if (k === 1) fr = [b]; else for (var i = 0; i < k; i++) fr.push(a + i * (b - a) / (k - 1));
+      var dy = (y1 - y0) / k, sg = dy > 0 ? 1 : -1;
+      var segW = (x1 - x0) * (k > 1 ? (b - a) / (k - 1) : 1 - b);
+      var r = Math.min(4, Math.abs(dy) / 2, segW / 2), out = [], yc = y0;
+      fr.forEach(function (f) {
+        var sx = x0 + (x1 - x0) * f, yn = yc + dy;
+        out.push('L' + fx(sx - r, 1) + ',' + fx(yc, 1) + ' Q' + fx(sx, 1) + ',' + fx(yc, 1) + ' ' + fx(sx, 1) + ',' + fx(yc + sg * r, 1) +
+          ' L' + fx(sx, 1) + ',' + fx(yn - sg * r, 1) + ' Q' + fx(sx, 1) + ',' + fx(yn, 1) + ' ' + fx(sx + r, 1) + ',' + fx(yn, 1));
+        yc = yn;
+      });
+      out.push('L' + fx(x1, 1) + ',' + fx(y1, 1));
+      return out.join(' ');
+    }
+    var last = known[known.length - 1], xFirst = xs[known[0][0]], xLast = xs[last[0]];
+    var d = 'M' + fx(xFirst, 1) + ',' + fx(yv(known[0][1]), 1);
+    for (var j = 1; j < known.length; j++) d += ' ' + step(xs[known[j - 1][0]], yv(known[j - 1][1]), xs[known[j][0]], yv(known[j][1]));
+    // unique per svg: the phone and desktop graphs share a page, and a gradient inside a hidden svg won't paint
+    var gid = 'hg' + (++HN), xspan = Math.max(1e-6, xLast - xFirst);
+    var stops = known.map(function (k) { return '<stop offset="' + fx((xs[k[0]] - xFirst) / xspan, 2) + '" stop-color="' + col(k[1]) + '"/>'; }).join('');
+    var out = '<defs><linearGradient id="' + gid + '" x1="' + fx(xFirst, 1) + '" x2="' + fx(xLast, 1) + '" y1="0" y2="0" gradientUnits="userSpaceOnUse">' + stops + '</linearGradient></defs>';
+    var stroke = known.length > 1 ? 'url(#' + gid + ')' : col(known[0][1]);
+    out += '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    if (est != null) {
+      var x0 = xs[last[0]], x1 = xs[years[years.length - 1]], c = est > last[1] ? '#1E7B3A' : '#A33A2E';
+      out += '<path d="M' + fx(x0, 1) + ',' + fx(yv(last[1]), 1) + ' ' + step(x0, yv(last[1]), x1, yv(est)) + '" fill="none" stroke="' + c + '" ' +
+        'stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>' +
+        '<circle cx="' + fx(x1, 1) + '" cy="' + fx(yv(est), 1) + '" r="3" fill="' + c + '" stroke="#FFFFFF" stroke-width="1.5"/>' +
+        '<text x="' + fx(x1, 1) + '" y="' + fx(yv(est) - 8, 1) + '" font-size="12" font-weight="500" text-anchor="middle" fill="' + c + '">' + fx(est, 1) + '</text>';
+    }
+    known.forEach(function (k) {
+      out += '<circle cx="' + fx(xs[k[0]], 1) + '" cy="' + fx(yv(k[1]), 1) + '" r="4" fill="' + col(k[1]) + '" stroke="#FFFFFF" stroke-width="1.5"/>' +
+        '<text x="' + fx(xs[k[0]], 1) + '" y="' + fx(yv(k[1]) - 8, 1) + '" font-size="12" font-weight="500" text-anchor="middle" fill="' + labCol(k[1]) + '">' + fx(k[1], 1) + k[2] + '</text>';
+    });
+    out += years.map(function (yy) { return '<text x="' + fx(xs[yy], 1) + '" y="' + (h - 3) + '" font-size="11" text-anchor="middle" fill="#8E978B">’' + String(yy).slice(2) + '</text>'; }).join('');
+    return '<svg class="hist-svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" font-family="Inter, sans-serif" ' +
+      'style="font-variant-numeric:tabular-nums" role="img" aria-label="Year-end USTA levels">' + out + '</svg>';
+  }
+
+  // (expanded label, collapsed label, level chip) for a team row (Teams list C2, 2026-12-01). The collapsed label
+  // shows under the "Fall teams" heading, so it only says what the heading doesn't
+  function teamLabels(t, g, href) {
+    var lv = t.v, lg = t.lg || '', season = t.s || '';
+    if (lg === 'Tri-Level') {
+      var nu = t.nu || [];
+      var chip = nu.length > 1 ? triChip(nu[0], nu[nu.length - 1], nu[nu.length >> 1], g, href) : lvChip(lv, g, href);
+      // mixed teams say Mixed: "Mixed Tri" with room, "Mixed" when collapsed (Shirin, 2026-12-03)
+      return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri', '', chip];
+    }
+    var ch = lvChip(lv, g, href);
+    if (g === 'X') {  // "Mixed 7.0" reads like "Women 3.0"; older seasons keep their season word
+      if (lg && !SEASONS[lg] && lg !== 'Mixed') return [lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg, 'Mixed', ch];
+      return [season ? title(season) + ' Mixed' : 'Mixed', 'Mixed', ch];
+    }
+    if (lg === 'Weekday') {
+      // full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
+      return [season ? title(season) + ' Wkday' : 'Wkday', 'Wkday', ch];
+    }
+    if (lg && !SEASONS[lg]) return [lg, '', ch];
+    return [title(season), '', ch];
+  }
+
+  function hr(cells, href, cls) {
+    // one row of a list card: subgrid wrapper so the whole line can take a hover wash and a click target
+    var c = ['hr', cls].filter(Boolean).join(' ');
+    return '<div class="' + c + '"' + (href ? ' data-href="' + esc(href) + '"' : '') + '>' + cells + '</div>';
+  }
+  function person(i) { var p = D.pp[i] || ['']; return { n: p[0], h: p[1] || null }; }
+  function shortName(n) { var parts = n.split(/\s+/).filter(Boolean); return parts.length > 1 ? parts[0].charAt(0) + '. ' + parts[parts.length - 1] : n; }
+  var TRI = '<svg width="9" height="8" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2L11 10H1Z" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+
+  function render() {
+    var g = D.g, out = {};
+    // ---- year-end chart: desktop one graph; phone one graph per length, shortest first; player.js shows the
+    // longest that fits beside the name (Shirin, 2026-12-02)
+    var hist = histSvg(D.yrs, D.bp, D.lv, D.lt, g);
+    var yrs = (D.yrs || []).filter(function (t) { return t[1] != null && (!D.cy || t[0] <= D.cy); });
+    var mHist = hist;
+    if (yrs.length) {
+      var base = Math.min(yrs.length, D.bv ? 2 : 3), vars = [];
+      for (var k = base; k <= yrs.length; k++) vars.push(histSvg(yrs.slice(-k), D.bp, D.lv, D.lt, g));
+      mHist = vars.map(function (v, i) { return v ? '<span class="mhv"' + (i === 0 ? '' : ' hidden') + '>' + v + '</span>' : ''; }).join('');
+    }
+    out.dh = hist ? '<div class="dhist">' + hist + '</div>' : '';
+    out.mh = mHist ? '<div class="mhist">' + mHist + '</div>' : '';
+
+    // ---- teams and partners
+    var T = D.T.map(function (t) {
+      var lh = leagueHref(t.t), L = teamLabels(t, t.x ? 'X' : g, lh);
+      return { season: t.s, s: L[0], l: L[1], chip: L[2], nm: t.nm, th: teamHref(t.t), rec: t.r };
+    });
+    var TOPN = 3, cy = D.cs[0], curSeason = D.cs[1];
+    var nCur = T.filter(function (x) { return String(D.ly) === cy && x.season === curSeason; }).length;
+    var pTop = Math.max(TOPN, nCur);
+    function pdelta(e) { return !(e.w + e.l) ? '' : !e.c ? NO_COUNT : delta(e.d, 2); }
+    function tog(kind, n, shown, sp) { return n > shown ? (sp ? ' ' : '') + '<button type="button" class="seeall" data-x="' + kind + '" data-n="All ' + n + '">All ' + n + '</button>' : ''; }
+    // desktop cards: this season's teams, best partners of all time; this season's rows keep only what the heading
+    // doesn't say (Wkday), older rows say their season; "All N" opens every team and partner (Shirin, 2026-12-03)
+    function dlab(x, i) {
+      if (i >= nCur) return x.s;
+      // desktop has room: this season's mixed rows say "Mixed Tri" / "Mixed 40+" (the heading already says the season)
+      return x.l === 'Mixed' ? x.s.replace(/^(Fall|Spring|Summer|Winter) /, '') : x.l;
+    }
+    function trow(x, lab, cls) {
+      var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
+      return hr('<span class="tl">' + esc(lab) + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, cls);
+    }
+    var teamRows = nCur ? T.map(function (x, i) { return trow(x, dlab(x, i), i >= nCur ? 'xt' : ''); }).join('') : '';
+    var teamsCard = teamRows ? '<div class="card pc-list"><div class="ct">' + esc(title(curSeason)) + ' teams' + tog('t', T.length, nCur, 1) + '</div><div class="tg">' + teamRows + '</div></div>' : '';
+    var prow = '', mprow = '';
+    D.P.forEach(function (e, i) {
+      var p = person(e.p), href = p.h, pu = e.u || '', psq = e.q != null ? fx(e.q, 2) : '', ink = ratingInk(pu, e.g);
+      var meta = (pu ? (ink ? '<span class="ru" style="color:' + ink + '">' + esc(pu) + '</span>' : esc(pu)) : '') + (psq ? (pu ? ' · ' : '') + psq : '');
+      var label = '<span class="pn">' + (href ? '<a href="' + esc(href) + '">' + esc(p.n) + '</a>' : esc(p.n)) + (meta ? ' <span class="rt">' + meta + '</span>' : '') + '</span>';
+      prow += hr(label + '<span class="rv b">' + e.w + '–' + e.l + '</span><span class="pd">' + pdelta(e) + '</span>', href, i >= pTop ? 'xp' : '');
+      var lab = '<span class="fn">' + esc(p.n) + '</span><span class="sn">' + esc(shortName(p.n)) + '</span>';
+      var nm = (href ? '<a href="' + esc(href) + '">' + lab + '</a>' : lab) + (pu ? ' <span class="rt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(pu) + '</span>' : '');
+      mprow += hr('<span class="pn">' + nm + '</span><span class="pr">' + e.w + '–' + e.l + '</span><span class="pd">' + pdelta(e) + '</span>', href, i + 1 > pTop ? 'xp' : '');
+    });
+    var partnersCard = prow ? '<div class="card pc-list"><div class="ct">Partners' + tog('p', D.P.length, pTop, 1) + '</div><div class="pg">' + prow + '</div></div>' : '';
+    out.dc = teamsCard + partnersCard;
+    // phone: one Teams | Partners card; collapsed teams = this season's only (Shirin, 2026-12-02)
+    var mtrows = T.map(function (x, i) {
+      var hid = i >= nCur ? 'xt' : '';
+      var short = hid ? x.s : x.l;  // the heading already says "Fall teams"; older rows say their season
+      var labH = '<span class="lc">' + esc(short) + '</span><span class="le">' + esc(x.s) + '</span>';
+      var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
+      return hr('<span class="tl">' + labH + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, hid);
+    }).join('');
+    var tTitle = '<span class="hd"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">Teams</span>' + tog('t', T.length, nCur) + '</span>';
+    var mTeams = nCur > 0 ? '<div class="mtg">' + tTitle + mtrows + '</div>' : '';
+    var pTitle = '<span class="hd">Partners' + tog('p', D.P.length, pTop) + '</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>' + TRI + '</span>';
+    var mParts = mprow ? '<div class="mpl">' + pTitle + mprow + '</div>' : '';
+    out.mc = (mTeams || mParts) ? '<div class="card mtp' + (mTeams && mParts ? '' : ' one') + '">' + mTeams + (mTeams && mParts ? '<span class="mdiv"></span>' : '') + mParts + '</div>' : '';
+
+    // ---- matches
+    var nm0 = D.nm || '', meLab = nm0.split(/\s+/).filter(Boolean).length ? esc(nm0.split(/\s+/).filter(Boolean)[0]) : 'Me';
+    out.tb = D.R.map(function (r) {
+      var wko = r.k, ls = lineShort(r.n), q = r.q, mixed = r.x, lg = r.l || '';
+      var dlt = q && !wko ? delta(q[1] - q[0]) : '';
+      var before = q && !wko ? fx(q[0], 2) : '';  // going in, like partners and opponents (Shirin, 2026-12-02)
+      if (mixed && !wko && r.qp != null) { before = fx(r.qp, 2); dlt = ''; }  // mixed: no change shown (Shirin, 2026-12-03)
+      var post = POSTSEASON[lg], lgh;
+      if (post) {
+        lgh = esc(lg) + (r.ls ? '<span class="lg2">' + esc(r.ls) + '</span>' : '');
+      } else {
+        var lhref = leagueHref(r.mh);
+        var sh = { Weekday: 'Wkday', 'Tri-Level': 'Tri' }[lg];  // phones show the short league word (Shirin, 2026-12-02)
+        var lgd = lg;
+        if (mixed) {  // mixed lines say Mixed: "Mixed Tri" / "Mixed 40+", "Mixed" on phones (Shirin, 2026-12-03)
+          lgd = lg === 'Tri-Level' ? 'Mixed Tri' : (!lg || SEASONS[lg] || lg === 'Mixed') ? 'Mixed' : lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg;
+          sh = lgd !== 'Mixed' ? 'Mixed' : null;
+        }
+        var lgt = sh ? '<span class="lgf">' + esc(lgd) + '</span><span class="lgs">' + esc(sh) + '</span>' : esc(lgd);
+        lgh = lhref ? '<a href="' + lhref + '">' + lgt + '</a>' : lgt;
+      }
+      function names(side) {
+        return (side || []).map(function (s) {
+          var p = person(s[0]), rt = s[1], d = rt ? s[2] : null;
+          var lab = '<span class="fn">' + esc(p.n) + '</span><span class="sn">' + esc(shortName(p.n)) + '</span>';
+          return '<span class="pn">' + (p.h ? '<a href="' + esc(p.h) + '">' + lab + '</a>' : lab) +
+            (s[3] ? ' <span class="dqt">(DQ)</span>' : '') +
+            (rt ? ' <span class="rp"><span class="rt">' + esc(rt) + '</span>' + (mixed || wko || d == null ? '' : '<span class="pd">' + delta(d) + '</span>') + '</span>' : '') +
+            '</span>';
+        }).join('');
+      }
+      // "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner
+      var meDq = r.md ? ' <span class="dqt">(DQ)</span>' : '';
+      var me = before ? '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq + ' <span class="rp"><span class="rt">' + before + '</span><span class="pd">' + dlt + '</span></span></span>'
+        : (meDq ? '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq + '</span>' : '');
+      if (!me && wko && !r.o) me = '<span class="pn me"><span class="mel">' + meLab + '</span></span>';  // the side that played a default (Shirin, 2026-12-03)
+      var partner = me + (names(r.p) || (me ? '' : '<span class="mut">—</span>'));
+      var opps = names(r.o);
+      var mth = teamHref(r.mh), oth = teamHref(r.oh);
+      var mytH = mth ? '<a class="tm" href="' + mth + '">' + esc(r.mt) + '</a>' : '<span class="tm">' + esc(r.mt) + '</span>';
+      var optH = oth ? '<a class="tm" href="' + oth + '">' + esc(r.ot) + '</a>' : '<span class="tm">' + esc(r.ot) + '</span>';
+      // a default line reads like the match page (Shirin, 2026-12-03): the real score, a grey italic "default"
+      var sc = r.s ? score(r.s, !!r.w) : '<em class="dfm">default</em>';
+      if (wko && !r.o) opps = '<span class="pn"><em class="dfm">default</em></span>';
+      else if (wko && !r.p && ls.charAt(0) === 'D') partner = me + '<span class="pn"><em class="dfm">default</em></span>';
+      var mhref = r.u ? ROOT + 'match.html?st=' + r.u[0] + '&y=' + r.u[1] + '&s=' + r.u[2] + '&m=' + esc(r.m) : null;
+      if (mhref) sc = '<a class="scl" href="' + mhref + '">' + sc + '</a>';
+      var cls = [post && 'post', r.dq && 'dq', wko && 'wko'].filter(Boolean).join(' ');
+      var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g);
+      if (mixed && lg === 'Tri-Level' && r.fn && r.fn.length > 1) {
+        // a mixed Tri-Level line is the whole flight's range ("6.0–8.0"), like the Leagues page (Shirin, 2026-12-03)
+        lvTxt = r.fn[0] + '–' + r.fn[r.fn.length - 1];
+        lvHtml = triChip(r.fn[0], r.fn[r.fn.length - 1], r.fn[r.fn.length >> 1], 'X');
+      }
+      return '<tr data-y="' + year(r.d) + '" data-lv="' + esc(lvTxt) + '" data-lg="' + esc(lg + (r.ls ? ' ' + r.ls : '')) + '" ' +
+        'data-ln="' + esc(ls) + '" data-pt="' + esc(r.pt) + '"' + (q && !wko ? ' data-d="' + fx(q[1] - q[0], 4) + '"' : '') +
+        ' data-w="' + (wko || r.dq ? '' : (r.w ? 1 : 0)) + '"' + (cls ? ' class="' + cls + '"' : '') + (mhref ? ' data-href="' + mhref + '"' : '') + '>' +
+        '<td class="c-date">' + esc(mdy(r.d)) + '</td><td class="c-lv">' + lvHtml + '</td><td class="c-lg">' + lgh + '</td>' +
+        '<td class="c-line"><span class="ln ln-' + esc(ls) + '">' + esc(ls) + '</span></td>' +
+        '<td class="c-pt">' + partner + mytH + '</td><td class="c-sc">' + sc + '</td><td class="c-op">' + opps + optH + '</td></tr>';
+    }).join('');
+    return out;
+  }
+
+  function fill(out) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pv]'), function (el) {
+      var k = el.getAttribute('data-pv');
+      if (k === 'tb') { el.removeAttribute('data-pv'); el.innerHTML = out.tb || ''; return; }
+      if (out[k]) el.insertAdjacentHTML('beforebegin', out[k]);
+      el.parentNode.removeChild(el);
+    });
+  }
+  try {
+    fill(render());
+  } catch (e) {
+    // a broken render still leaves the header and summary card; the table says so instead of sitting empty
+    try { fill({ tb: '<tr><td colspan="7" class="mut">Matches didn’t load. Try reloading the page.</td></tr>' }); } catch (e2) {}
+    if (window.console) console.error(e);
+  }
+})();
