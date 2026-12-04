@@ -611,15 +611,15 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             from engine import build_site as _bs
             yr = int(_year(r["date"]) or 0)
 
-            def usta(cp):
+            def usta_at(cp):
                 cp = _bs.ALIAS.get(cp, cp) if cp else cp
                 u = cp and (_bs.LINE_U.get((r.get("mid") or "", cp)) or _bs.SEASON_U.get((cp, yr)))
                 return [u, _bs.GENDER.get(cp) or ""] if u else 0
             for key, ids in (("pu", r.get("partner_ids")), ("ou", r.get("opp_ids"))):
-                us = [usta(z) for z in (ids or [])]
+                us = [usta_at(z) for z in (ids or [])]
                 if any(us):
                     x[key] = us
-            mu = usta(info.get("cpid"))
+            mu = usta_at(info.get("cpid"))
             if mu:
                 x["mu"] = mu
         x["mt"], x["mh"] = abbrev_team(r.get("my_team", "")), tix(r.get("my_tid"))
