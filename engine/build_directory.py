@@ -394,9 +394,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
-            # the one header tooltip here, same copy on Singles and Doubles (Shirin, 2026-12-02)
-            heads.append(f'<th data-k="{k}" class="c-{k} num ctr"><span class="tt" tabindex="0" role="button">'
-                         f'<span class="tq">{lbl}</span><span class="ttb" hidden>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span></span></th>')
+            # sort-only titles: the explanation sits on the "Win power" group title (Shirin, 2026-12-04: sorting
+            # matters more than the tooltip)
+            heads.append(f'<th data-k="{k}" class="c-{k} num ctr">{lbl}</th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
                          '<th data-k="e" class="c-e num">EoY</th>' if k == "e" else
@@ -1065,15 +1065,18 @@ function groupHead() {{
     var s = SEC[k] || '';
     if (prev && prev.s === s) prev.n++; else runs.push(prev = {{ s: s, n: 1 }});
   }});
+  // "Win power" carries the one explanation card for shIQ, Singles and Doubles; their titles only sort (Shirin, 2026-12-04)
+  var WTIP = '<span>sh<span class="iq">I</span>Q: our rating from every league match, on the NTRP scale. Singles / Doubles: World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), which we’ve mapped to the NTRP scale.</span>';
   gh.innerHTML = runs.map(function(r) {{
     var lb = SECN[r.s];
-    return '<th colspan="' + r.n + '"' + (lb ? ' class="lb"><span class="gl">' + lb + '</span>' : '>') + '</th>';
+    if (lb && r.s === 'w') lb = '<span class="tt" tabindex="0" role="button"><span class="tq">' + lb + '</span><span class="ttb" hidden>' + WTIP + '</span></span>';
+    return '<th colspan="' + r.n + '"' + (lb ? ' class="lb" data-s="' + r.s + '"><span class="gl">' + lb + '</span>' : '>') + '</th>';
   }}).join('');
   // a band is never narrower than its label + 10px each side: widen its end pads evenly
   gh.querySelectorAll('th.lb').forEach(function(th) {{
     var need = th.querySelector('.gl').getBoundingClientRect().width + 20 - th.getBoundingClientRect().width;
     if (need <= 0) return;
-    var n = {{ 'Rating history': '1', 'Win power': '2', 'Bump': '3' }}[th.textContent];
+    var n = {{ h: '1', w: '2', b: '3' }}[th.getAttribute('data-s')];
     tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(p) {{
       var w = (10 + need / 2) + 'px'; p.style.minWidth = p.style.width = w; }});
   }});
