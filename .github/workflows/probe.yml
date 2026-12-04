@@ -1,0 +1,14 @@
+name: probe-live
+on: push
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in assets/pview.js assets/player.js assets/site.css players/nv/valerie-witherspoon.html; do
+            curl -s -D h.txt -o live.out "https://tennismenace.app/$f?probe=$RANDOM"
+            echo "== $f live $(md5sum < live.out) repo $(md5sum < $f 2>/dev/null)"; grep -i "cache-control\|last-modified\|cf-cache" h.txt
+          done
+          curl -s "https://tennismenace.app/players/nv/valerie-witherspoon.html" | grep -o 'pview.js[^"]*\|player.js[^"]*\|site.css[^"]*' | sort -u
+          curl -s "https://tennismenace.app/players/nv/valerie-witherspoon.html" | grep -o '"u":"[^"]*"' | sort | uniq -c | head
