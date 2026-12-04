@@ -408,8 +408,8 @@ def _team_labels(st, t, season, g="W", href=None):
         return ("Mixed Tri", "Mixed", chip) if g == "X" else ("Tri", "", chip)
     chip = lv_chip(lv, g, href)
     if g == "X":  # "Mixed 7.0" reads like "Women 3.0"; older seasons keep their season word
-        if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+"):
-            return f"Mixed {lg}", "Mixed", chip
+        if lg and lg not in ("Fall", "Spring", "Summer", "Winter", "18+", "Mixed"):
+            return (lg if lg.startswith("Mixed") else f"Mixed {lg}"), "Mixed", chip
         return (f"{season.title()} Mixed" if season else "Mixed"), "Mixed", chip
     if lg == "Weekday":
         # full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
@@ -627,7 +627,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             # phones show the short league word (Shirin, 2026-12-02)
             sh = {"Weekday": "Wkday", "Tri-Level": "Tri"}.get(lg)
             if mixed:  # mixed lines say Mixed: "Mixed Tri" / "Mixed 40+", "Mixed" on phones (Shirin, 2026-12-03)
-                lgd = "Mixed Tri" if lg == "Tri-Level" else ("Mixed" if lg in ("", "18+", "Fall", "Spring", "Summer", "Winter") else f"Mixed {lg}")
+                lgd = "Mixed Tri" if lg == "Tri-Level" else ("Mixed" if lg in ("", "18+", "Fall", "Spring", "Summer", "Winter", "Mixed") else lg if lg.startswith("Mixed") else f"Mixed {lg}")
                 sh = "Mixed" if lgd != "Mixed" else None
             else:
                 lgd = lg
