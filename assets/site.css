@@ -950,8 +950,10 @@ table.pm th.c-date { color: var(--muted); }
   table.pm { table-layout: fixed; width: 100%; }
   table.pm th { box-sizing: border-box; }
   table.pm th.c-date { width: 36px; }
-  table.pm.rng th.c-date { width: 47px; }  /* pages with a Tri-Level range chip under a date */
-  table.pm td.c-date .lvx.lvt { padding: 1px 3px; }
+  /* a Tri-Level range chip ("6.0–8.0") under a date: a compact chip and a 1px cell inset keep the Date column at
+     36px, so the name columns keep their width (2026-12-04) */
+  table.pm.rng th.c-date, table.pm.rng td.c-date { padding-left: 1px; padding-right: 1px; }
+  table.pm td.c-date .lvx.lvt { font-size: 9px; padding: 1px; letter-spacing: -0.03em; }
   table.pm th.c-sc { width: 42px; } /* widest real score (chip or a 7-6 set) is 33.5px + 8px padding */
   table.pm th.c-pt, table.pm td.c-pt, table.pm td.c-op { width: auto; white-space: normal; }
   table.pm td.c-pt .pn { white-space: normal; }
