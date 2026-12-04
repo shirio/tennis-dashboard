@@ -1346,6 +1346,8 @@ def _record_strip(rec: dict) -> str:
 
 def _name_link(name: str, rating: str, link_for, key: str | None = None) -> str:
     href = (link_for(key) if key else None) or link_for(name)
+    from engine.normalize import name_case
+    name = name_case(name)
     parts = name.split()
     short = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else name
     label = f'<span class="fn">{_esc(name)}</span><span class="sn">{_esc(short)}</span>'

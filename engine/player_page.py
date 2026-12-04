@@ -402,7 +402,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     root = "../../"
     gender = info.get("gender") or "F"
     g = "M" if gender == "M" else "W"
-    name = p["name"]
+    from engine.normalize import name_case
+    name = name_case(p["name"])
     # ---- ratings
     from engine.ntrp_defs import parse_ntrp, RATING_TYPES
     lvl, letter = info.get("cur_level", info.get("level")), info.get("cur_type", info.get("rating_type"))
@@ -636,9 +637,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
                 h = (link_for(key) if key else None) or link_for(n)
                 rt = (rts or [None] * 9)[i]
                 d = (ds or [None] * 9)[i] if rt else None
-                parts = n.split()
-                short = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else n
-                lab = f'<span class="fn">{_e(n)}</span><span class="sn">{_e(short)}</span>'
+                nd = name_case(n)
+                parts = nd.split()
+                short = f"{parts[0][0]}. {parts[-1]}" if len(parts) > 1 else nd
+                lab = f'<span class="fn">{_e(nd)}</span><span class="sn">{_e(short)}</span>'
                 out.append(f'<span class="pn">' + (f'<a href="{_e(h)}">{lab}</a>' if h else lab)
                            + (' <span class="dqt">(DQ)</span>' if n in dqs else "")
                            + ((' <span class="rp"><span class="rt">' + _e(rt) + '</span>'

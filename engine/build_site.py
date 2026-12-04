@@ -127,6 +127,9 @@ def club_from_facility(fac: str) -> str:
     return re.sub(r"\s+(Club|Center|Centre)$", "", x, flags=re.I)
 
 
+from engine.normalize import name_case  # noqa: E402
+
+
 def captain_short(name: str) -> str:
     """'Thomas Cunningham' -> 'T. Cunningham' (local levels)."""
     w = [x for x in re.split(r"\s+", (name or "").strip()) if x]
@@ -895,7 +898,7 @@ def _people_table(pids: set, crawl: dict, info: dict, year: int) -> dict:
     for pid in pids:
         person = (crawl.get("people") or {}).get(pid) or {}
         i = info.get(pid) or {}
-        row = [person.get("name") or i.get("name") or "", i.get("page")]
+        row = [name_case(person.get("name") or i.get("name") or ""), i.get("page")]
         row.append(season_level(person, year))
         row.append(round(float(i["shiq"]), 2) if i.get("shiq") is not None else None)
         row.append(i.get("bump"))
@@ -1007,7 +1010,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                                     encoding="utf-8")
         # [name, page, NTRP, registered city + state, gender]: search rows show the NTRP in the person's
         # gender ink and the place on the right (Shirin, 2026-12-03)
-        plist = sorted({(v.get("name"), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "")
+        plist = sorted({(name_case(v.get("name")), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "")
                         for v in people_info.values() if v.get("page") and v.get("name")})
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
