@@ -2567,10 +2567,16 @@ def _search_place(i: dict, p: dict, page: str = "") -> str:
 
 def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
-    from engine.build_site import build_site, _bump_brief, STATE_NAMES
+    from engine.build_site import build_site, _bump_brief, STATE_NAMES, _dkey as _bs_dkey
     from engine.crawl_events import load_crawl, crawl_dir
     from engine.crawl_history import load_line_timelines
     info: dict[str, dict] = {}
+
+    def _shrunk_so(off, n):
+        """singles offset (singles shIQ - shIQ), shrunk toward 0 by n/(n+10) singles matches: 6 singles
+        matches shouldn't outweigh 50 (Shirin, 2026-12-04: Yari plays far more singles than Emmy)"""
+        return round(off * n / (n + 10.0), 4)
+
     def _num(x):
         try:
             return float(x)
@@ -2578,8 +2584,10 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             return None
     for cpid, v in crawl_shiq.items():
         info[cpid] = {"name": v.get("name"), "shiq": v.get("shiq")}
-        if _num(v.get("singles_matches")) and _num(v.get("shiq_singles")) is not None:
+        n_s = _num(v.get("singles_matches"))
+        if n_s and _num(v.get("shiq_singles")) is not None and _num(v.get("shiq")) is not None:
             info[cpid]["ss"] = _num(v.get("shiq_singles"))  # singles shIQ, for the team page's Sharks lineup
+            info[cpid]["so"] = _shrunk_so(_num(v.get("shiq_singles")) - _num(v.get("shiq")), n_s)
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     watch = []
     for pg, v in pages.items():
@@ -2595,6 +2603,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         rec = info.setdefault(cpid, {})
         if v["p"].get("shiq_singles") not in (None, "", "None"):
             rec["ss"] = float(v["p"]["shiq_singles"])
+            if _num(v["p"].get("global_rating")) is not None:
+                rec["so"] = _shrunk_so(float(v["p"]["shiq_singles"]) - float(v["p"]["global_rating"]),
+                                       _num(v["p"].get("shiq_singles_matches")) or 0)
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))
@@ -2614,22 +2625,68 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         years[y] = c
         for pid, d in load_line_timelines(players, c).items():
             line_tl.setdefault(pid, {}).update(d)
+    # partner chemistry: each doubles pair's game share vs what their ratings expected, per line, for the
+    # team page's Sharks lineup (Shirin, 2026-12-04: "take into account the partners they played with and
+    # those pairings' records")
+    from engine.ratings_v9 import games_won, expected_game_share, K as _GK
+    pair_res: dict = {}
+    for c in years.values():
+        sides: dict = {}
+        for cpid, person in (c.get("people") or {}).items():
+            for mid, line, side in person.get("matches") or []:
+                if "Doubles" in (line or ""):
+                    sides.setdefault((mid, line, side), []).append(cpid)
+        for (mid, line, side), ps in sides.items():
+            if len(ps) != 2:
+                continue
+            m = (c.get("matches") or {}).get(mid) or {}
+            ln = next((x for x in m.get("lines") or [] if x.get("line") == line), None)
+            opp = sides.get((mid, line, "away" if side == "home" else "home")) or []
+            dk = _bs_dkey(m.get("date"))
+            if not ln or len(opp) != 2 or not dk or ln.get("winner") not in ("home", "away"):
+                continue
+            w, l = games_won(ln.get("score") or "")
+            if w + l == 0:
+                continue
+            pre = [(line_tl.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]
+            if not all(v and v[0] is not None for v in pre):
+                continue
+            gap = (pre[0][0] + pre[1][0] - pre[2][0] - pre[3][0]) / 2.0
+            share = w / (w + l) if ln["winner"] == side else l / (w + l)
+            pair_res.setdefault(tuple(sorted(ps)), []).append((dk, round(share - expected_game_share(gap, _GK), 4)))
+    import engine.build_site as _bs0
+    _bs0.PAIR_RES = pair_res
+    _bs0.PAIR_SLOPE = 0.5 * _GK
     # last date each person played a singles line (any season we crawled): the team page's Sharks lineup only
     # puts recent singles players in singles spots (Shirin, 2026-12-04: Mary Lind hadn't played singles in a year)
     last_s: dict = {}
+    last_d: dict = {}  # and last doubles line, so a singles-only player isn't put in a doubles spot
+    sing_lv: dict = {}  # cpid -> {flight level: last date of a singles line at that level}
     for c in years.values():
         cm = c.get("matches") or {}
         for cpid, person in (c.get("people") or {}).items():
             for mid, line, _side in person.get("matches") or []:
                 d = (cm.get(mid) or {}).get("date")
-                if "Singles" in (line or "") and d:
-                    try:
-                        mo, dd, yy = (int(x) for x in d.split("/"))
-                    except ValueError:
-                        continue
-                    last_s[cpid] = max(last_s.get(cpid, (0, 0, 0)), (yy, mo, dd))
+                if not d or not line:
+                    continue
+                try:
+                    mo, dd, yy = (int(x) for x in d.split("/"))
+                except ValueError:
+                    continue
+                into = last_s if "Singles" in line else last_d if "Doubles" in line else None
+                if into is not None:
+                    into[cpid] = max(into.get(cpid, (0, 0, 0)), (yy, mo, dd))
+                if into is last_s:
+                    fl = re.search(r"\d\.\d", str((cm.get(mid) or {}).get("flight") or ""))
+                    if fl and float(fl.group()) <= 5.5:
+                        lvd = sing_lv.setdefault(cpid, {})
+                        lvd[float(fl.group())] = max(lvd.get(float(fl.group()), (0, 0, 0)), (yy, mo, dd))
     for cpid, k in last_s.items():
         info.setdefault(cpid, {})["ls"] = k
+    for cpid, lvd in sing_lv.items():
+        info.setdefault(cpid, {})["sl"] = max(lvd)  # highest level they've played singles at
+    for cpid, k in last_d.items():
+        info.setdefault(cpid, {})["ld"] = k
     # each person's own gender, so their rating takes the men's or women's ink wherever it shows, mixed flights
     # included (Shirin, 2026-12-03: Tyler on Rachel's page had the women's color). The year-end list says it;
     # otherwise the men's/women's teams they played on.
