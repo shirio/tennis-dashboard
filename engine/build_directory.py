@@ -2567,7 +2567,7 @@ def _search_place(i: dict, p: dict, page: str = "") -> str:
 
 def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
-    from engine.build_site import build_site, _bump_brief, STATE_NAMES
+    from engine.build_site import build_site, _bump_brief, STATE_NAMES, _dkey as _bs_dkey
     from engine.crawl_events import load_crawl, crawl_dir
     from engine.crawl_history import load_line_timelines
     info: dict[str, dict] = {}
@@ -2625,6 +2625,38 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         years[y] = c
         for pid, d in load_line_timelines(players, c).items():
             line_tl.setdefault(pid, {}).update(d)
+    # partner chemistry: each doubles pair's game share vs what their ratings expected, per line, for the
+    # team page's Sharks lineup (Shirin, 2026-12-04: "take into account the partners they played with and
+    # those pairings' records")
+    from engine.ratings_v9 import games_won, expected_game_share, K as _GK
+    pair_res: dict = {}
+    for c in years.values():
+        sides: dict = {}
+        for cpid, person in (c.get("people") or {}).items():
+            for mid, line, side in person.get("matches") or []:
+                if "Doubles" in (line or ""):
+                    sides.setdefault((mid, line, side), []).append(cpid)
+        for (mid, line, side), ps in sides.items():
+            if len(ps) != 2:
+                continue
+            m = (c.get("matches") or {}).get(mid) or {}
+            ln = next((x for x in m.get("lines") or [] if x.get("line") == line), None)
+            opp = sides.get((mid, line, "away" if side == "home" else "home")) or []
+            dk = _bs_dkey(m.get("date"))
+            if not ln or len(opp) != 2 or not dk or ln.get("winner") not in ("home", "away"):
+                continue
+            w, l = games_won(ln.get("score") or "")
+            if w + l == 0:
+                continue
+            pre = [(line_tl.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]
+            if not all(v and v[0] is not None for v in pre):
+                continue
+            gap = (pre[0][0] + pre[1][0] - pre[2][0] - pre[3][0]) / 2.0
+            share = w / (w + l) if ln["winner"] == side else l / (w + l)
+            pair_res.setdefault(tuple(sorted(ps)), []).append((dk, round(share - expected_game_share(gap, _GK), 4)))
+    import engine.build_site as _bs0
+    _bs0.PAIR_RES = pair_res
+    _bs0.PAIR_SLOPE = 0.5 * _GK
     # last date each person played a singles line (any season we crawled): the team page's Sharks lineup only
     # puts recent singles players in singles spots (Shirin, 2026-12-04: Mary Lind hadn't played singles in a year)
     last_s: dict = {}
