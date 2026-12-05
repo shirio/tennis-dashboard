@@ -1027,8 +1027,30 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     tri = "/" in lvtxt or "TRI" in str(league.get("tag") or "").upper()
     mixed = league.get("div") == "X"
     combo = lv is not None and lv > 5.5 and not tri
+    # singles spots: not for a player whose last singles line was over a year before the team's last
+    # match AND at a lower level than the team's (Shirin, 2026-12-04: Mary Lind's last singles was 3.5
+    # in 9/2025, so not on a fall 2026 4.0 team). A player who played only singles that year (no
+    # doubles line) doesn't get a doubles spot. Others fill in only when there aren't enough.
+    last = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+               default=None)
+
+    def within(k):
+        return bool(k and last and (last[0] - k[0]) * 372 + (last[1] - k[1]) * 31 + (last[2] - k[2]) <= 372)
+
+    def recent(p):
+        return within((info.get(p) or {}).get("ls"))
+
+    def singles_ok(p):
+        r = info.get(p) or {}
+        return recent(p) or (r.get("sl") is not None and lv is not None and r["sl"] >= lv - 1e-9)
+
+    def singles_only(p):
+        return recent(p) and not within((info.get(p) or {}).get("ld"))
+
     if tri or mixed or combo:
-        out.update(_sharks_ruled(sq, people or {}, n_d, lvtxt, lv, tri, mixed))
+        ok_d = {p: v for p, v in sq.items() if not singles_only(p)}
+        out.update(_sharks_ruled(ok_d, people or {}, n_d, lvtxt, lv, tri, mixed)
+                   or _sharks_ruled(sq, people or {}, n_d, lvtxt, lv, tri, mixed))
         return out
     if lv is None:
         return out
@@ -1036,20 +1058,13 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     if len(sq) < need:
         return out
     ss = {p: float((info.get(p) or {}).get("ss") or sq[p]) for p in sq}
-    # singles spots go to players with a singles line in the year before the team's last match;
-    # others only when there aren't enough of them (Shirin, 2026-12-04)
-    last = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
-               default=None)
-    def recent(p):
-        ls = (info.get(p) or {}).get("ls")
-        return bool(ls and last and (last[0] - ls[0]) * 372 + (last[1] - ls[1]) * 31 + (last[2] - ls[2]) <= 372)
-    cand = [p for p in sq if recent(p)]
+    cand = [p for p in sq if singles_ok(p)]
     if len(cand) < n_s:
         cand += sorted((p for p in sq if p not in cand), key=lambda p: -sq[p])[:n_s - len(cand)]
     best = None
     from itertools import combinations
     for singles in combinations(sorted(cand), n_s):
-        rest = sorted((p for p in sq if p not in singles), key=lambda p: -sq[p])[:2 * n_d]
+        rest = sorted((p for p in sq if p not in singles), key=lambda p: (singles_only(p), -sq[p]))[:2 * n_d]
         total = sum(ss[p] for p in singles) + sum(sq[p] for p in rest)
         if best is None or total > best[0]:
             best = (total, sorted(singles, key=lambda p: -ss[p]), rest)

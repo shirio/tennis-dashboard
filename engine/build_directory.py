@@ -2617,19 +2617,33 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     # last date each person played a singles line (any season we crawled): the team page's Sharks lineup only
     # puts recent singles players in singles spots (Shirin, 2026-12-04: Mary Lind hadn't played singles in a year)
     last_s: dict = {}
+    last_d: dict = {}  # and last doubles line, so a singles-only player isn't put in a doubles spot
+    sing_lv: dict = {}  # cpid -> {flight level: last date of a singles line at that level}
     for c in years.values():
         cm = c.get("matches") or {}
         for cpid, person in (c.get("people") or {}).items():
             for mid, line, _side in person.get("matches") or []:
                 d = (cm.get(mid) or {}).get("date")
-                if "Singles" in (line or "") and d:
-                    try:
-                        mo, dd, yy = (int(x) for x in d.split("/"))
-                    except ValueError:
-                        continue
-                    last_s[cpid] = max(last_s.get(cpid, (0, 0, 0)), (yy, mo, dd))
+                if not d or not line:
+                    continue
+                try:
+                    mo, dd, yy = (int(x) for x in d.split("/"))
+                except ValueError:
+                    continue
+                into = last_s if "Singles" in line else last_d if "Doubles" in line else None
+                if into is not None:
+                    into[cpid] = max(into.get(cpid, (0, 0, 0)), (yy, mo, dd))
+                if into is last_s:
+                    fl = re.search(r"\d\.\d", str((cm.get(mid) or {}).get("flight") or ""))
+                    if fl and float(fl.group()) <= 5.5:
+                        lvd = sing_lv.setdefault(cpid, {})
+                        lvd[float(fl.group())] = max(lvd.get(float(fl.group()), (0, 0, 0)), (yy, mo, dd))
     for cpid, k in last_s.items():
         info.setdefault(cpid, {})["ls"] = k
+    for cpid, lvd in sing_lv.items():
+        info.setdefault(cpid, {})["sl"] = max(lvd)  # highest level they've played singles at
+    for cpid, k in last_d.items():
+        info.setdefault(cpid, {})["ld"] = k
     # each person's own gender, so their rating takes the men's or women's ink wherever it shows, mixed flights
     # included (Shirin, 2026-12-03: Tyler on Rachel's page had the women's color). The year-end list says it;
     # otherwise the men's/women's teams they played on.
