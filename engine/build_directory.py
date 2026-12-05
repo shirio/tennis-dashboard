@@ -2571,6 +2571,12 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     from engine.crawl_events import load_crawl, crawl_dir
     from engine.crawl_history import load_line_timelines
     info: dict[str, dict] = {}
+
+    def _shrunk_so(off, n):
+        """singles offset (singles shIQ - shIQ), shrunk toward 0 by n/(n+10) singles matches: 6 singles
+        matches shouldn't outweigh 50 (Shirin, 2026-12-04: Yari plays far more singles than Emmy)"""
+        return round(off * n / (n + 10.0), 4)
+
     def _num(x):
         try:
             return float(x)
@@ -2578,8 +2584,10 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             return None
     for cpid, v in crawl_shiq.items():
         info[cpid] = {"name": v.get("name"), "shiq": v.get("shiq")}
-        if _num(v.get("singles_matches")) and _num(v.get("shiq_singles")) is not None:
+        n_s = _num(v.get("singles_matches"))
+        if n_s and _num(v.get("shiq_singles")) is not None and _num(v.get("shiq")) is not None:
             info[cpid]["ss"] = _num(v.get("shiq_singles"))  # singles shIQ, for the team page's Sharks lineup
+            info[cpid]["so"] = _shrunk_so(_num(v.get("shiq_singles")) - _num(v.get("shiq")), n_s)
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     watch = []
     for pg, v in pages.items():
@@ -2595,6 +2603,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         rec = info.setdefault(cpid, {})
         if v["p"].get("shiq_singles") not in (None, "", "None"):
             rec["ss"] = float(v["p"]["shiq_singles"])
+            if _num(v["p"].get("global_rating")) is not None:
+                rec["so"] = _shrunk_so(float(v["p"]["shiq_singles"]) - float(v["p"]["global_rating"]),
+                                       _num(v["p"].get("shiq_singles_matches")) or 0)
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))

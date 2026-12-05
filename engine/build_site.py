@@ -982,6 +982,19 @@ def _lvl_num(text) -> float | None:
         return None
 
 
+ASOF: dict = {}  # pid -> [(date key, shIQ after that line), ...] sorted (build_site fills it)
+
+
+def _asof(pid, when, fallback):
+    """pid's shIQ after their last line on or before `when` (a date key); fallback when none."""
+    from bisect import bisect_right
+    pts = ASOF.get(pid)
+    if not pts or not when:
+        return fallback
+    i = bisect_right(pts, (when, float("inf")))
+    return pts[i - 1][1] if i else fallback
+
+
 def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                   people: dict | None = None) -> dict:
     """Team strength numbers for the team page (Shirin, 2026-12-04; tested on 2024-26 team matches):
@@ -1020,6 +1033,9 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     tot = sum(lines_by[p] for p in sq)
     if played >= 2 and tot:
         out["la"] = round(sum(sq[p] * lines_by[p] for p in sq) / tot, 3)
+    last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+                default=None)
+    sq = {p: _asof(p, last_, v) for p, v in sq.items()}  # Sharks: ratings as of the team's last match
     if not n_d and not n_s:
         n_s, n_d = 2, 3
     lvtxt = str(league.get("level") or "")
@@ -1057,7 +1073,9 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     need = n_s + 2 * n_d
     if len(sq) < need:
         return out
-    ss = {p: float((info.get(p) or {}).get("ss") or sq[p]) for p in sq}
+    # singles strength = the (as-of) shIQ plus the player's singles offset, shrunk toward 0 when it rests on few
+    # singles matches, all on the display scale
+    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) for p in sq}
     cand = [p for p in sq if singles_ok(p)]
     if len(cand) < n_s:
         cand += sorted((p for p in sq if p not in cand), key=lambda p: -sq[p])[:n_s - len(cand)]
@@ -1170,6 +1188,17 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
     OUT.mkdir(exist_ok=True)
     stats = {}
+    # each person's shIQ after every crawled line, by date: a past season's Sharks lineup uses the ratings
+    # players had then, not today's (Shirin, 2026-12-04: Christine and Kim were rated lower in spring)
+    global ASOF
+    dates = {mid: _dkey(m.get("date")) for c in year_crawls.values() if c
+             for mid, m in (c.get("matches") or {}).items()}
+    ASOF = {}
+    for pid, tl in line_tl.items():
+        pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
+                     if v and v[1] is not None and dates.get(r.split("|")[0]))
+        if pts:
+            ASOF[pid] = pts
     for st in states:
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
