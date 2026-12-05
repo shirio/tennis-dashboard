@@ -2571,8 +2571,15 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     from engine.crawl_events import load_crawl, crawl_dir
     from engine.crawl_history import load_line_timelines
     info: dict[str, dict] = {}
+    def _num(x):
+        try:
+            return float(x)
+        except (TypeError, ValueError):
+            return None
     for cpid, v in crawl_shiq.items():
         info[cpid] = {"name": v.get("name"), "shiq": v.get("shiq")}
+        if _num(v.get("singles_matches")) and _num(v.get("shiq_singles")) is not None:
+            info[cpid]["ss"] = _num(v.get("shiq_singles"))  # singles shIQ, for the team page's Sharks lineup
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     watch = []
     for pg, v in pages.items():
@@ -2586,6 +2593,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         b = i.get("bump") or crawl_bumps.get(cpid)
         sq = v["p"].get("global_rating")
         rec = info.setdefault(cpid, {})
+        if v["p"].get("shiq_singles") not in (None, "", "None"):
+            rec["ss"] = float(v["p"]["shiq_singles"])
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))
@@ -2605,6 +2614,22 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         years[y] = c
         for pid, d in load_line_timelines(players, c).items():
             line_tl.setdefault(pid, {}).update(d)
+    # last date each person played a singles line (any season we crawled): the team page's Sharks lineup only
+    # puts recent singles players in singles spots (Shirin, 2026-12-04: Mary Lind hadn't played singles in a year)
+    last_s: dict = {}
+    for c in years.values():
+        cm = c.get("matches") or {}
+        for cpid, person in (c.get("people") or {}).items():
+            for mid, line, _side in person.get("matches") or []:
+                d = (cm.get(mid) or {}).get("date")
+                if "Singles" in (line or "") and d:
+                    try:
+                        mo, dd, yy = (int(x) for x in d.split("/"))
+                    except ValueError:
+                        continue
+                    last_s[cpid] = max(last_s.get(cpid, (0, 0, 0)), (yy, mo, dd))
+    for cpid, k in last_s.items():
+        info.setdefault(cpid, {})["ls"] = k
     # each person's own gender, so their rating takes the men's or women's ink wherever it shows, mixed flights
     # included (Shirin, 2026-12-03: Tyler on Rachel's page had the women's color). The year-end list says it;
     # otherwise the men's/women's teams they played on.
