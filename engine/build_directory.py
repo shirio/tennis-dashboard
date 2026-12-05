@@ -2666,6 +2666,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     # puts recent singles players in singles spots (Shirin, 2026-12-04: Mary Lind hadn't played singles in a year)
     last_s: dict = {}
     last_d: dict = {}  # and last doubles line, so a singles-only player isn't put in a doubles spot
+    sing_all: dict = {}  # cpid -> {(y, m, d, flight level)} of singles lines
     sing_lv: dict = {}  # cpid -> {flight level: last date of a singles line at that level}
     for c in years.values():
         cm = c.get("matches") or {}
@@ -2684,10 +2685,13 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
                 if into is last_s:
                     fl = re.search(r"\d\.\d", str((cm.get(mid) or {}).get("flight") or ""))
                     if fl and float(fl.group()) <= 5.5:
+                        sing_all.setdefault(cpid, set()).add((yy, mo, dd, float(fl.group())))
                         lvd = sing_lv.setdefault(cpid, {})
                         lvd[float(fl.group())] = max(lvd.get(float(fl.group()), (0, 0, 0)), (yy, mo, dd))
     for cpid, k in last_s.items():
         info.setdefault(cpid, {})["ls"] = k
+    for cpid, sx in sing_all.items():
+        info.setdefault(cpid, {})["sx"] = sorted(sx)
     for cpid, lvd in sing_lv.items():
         info.setdefault(cpid, {})["sl"] = max(lvd)  # highest level they've played singles at
     for cpid, k in last_d.items():

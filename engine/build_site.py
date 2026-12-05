@@ -28,6 +28,7 @@ the club name + captain locally and "State Captain" against other states.
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -987,7 +988,7 @@ ASOF: dict = {}  # pid -> [(date key, shIQ after that line), ...] sorted (build_
 
 PAIR_RES: dict = {}  # (pid, pid) sorted -> [(date key, game share minus expected), ...] (build_directory fills it)
 PAIR_SLOPE = 0.4     # game share per rating point near an even match (0.5 * K)
-PAIR_PRIOR = 5       # shrink: a pair's chemistry = sum of residuals / (n + PAIR_PRIOR)
+PAIR_PRIOR = 10      # shrink: a pair's chemistry = sum of residuals / (n + PAIR_PRIOR); 2-3 lines say little
 PAIR_CAP = 0.3       # rating points, either way
 
 
@@ -1001,6 +1002,20 @@ def pair_chem(a, b, when) -> float:
     if not r:
         return 0.0
     return max(-PAIR_CAP, min(PAIR_CAP, sum(r) / (len(r) + PAIR_PRIOR) / PAIR_SLOPE))
+
+
+FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
+FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
+                        # ratings by ~0.007 game share vs -0.002 for first-time pairs)
+MIXED_ORDER = 0.085   # mixed: pair sum + this per NTRP level the man is above the woman (2024-26 mixed
+                      # lines: man 1.0 above +0.022 game share, woman 1.0 above -0.012; Shirin, 2026-12-04:
+                      # "you want the man to be the higher rated player")
+
+
+def pair_count(a, b, when) -> int:
+    rs = PAIR_RES.get(tuple(sorted((a, b)))) or []
+    return sum(1 for d, _ in rs if when and d <= when and
+               (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= 372)
 
 
 def _asof(pid, when, fallback):
@@ -1126,7 +1141,25 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     # singles strength = the (as-of) shIQ plus the player's singles offset, shrunk toward 0 when it rests on few
     # singles matches, all on the display scale
     ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) for p in sq}
-    cand = [p for p in sq if singles_ok(p)]
+    # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
+    # singles on any other team (any level) within about a season (186 days) of this team's last match
+    # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
+    team_s = {p for m in matches.values() if tid in (m.get("h"), m.get("a"))
+              for ln in m.get("lines") or [] if (ln.get("l") or "").startswith("S")
+              for p in ln.get("h" if m.get("h") == tid else "a") or []}
+
+    def singles_now(p):
+        if p in team_s:
+            return True
+        for y, mo, d, fl in (info.get(p) or {}).get("sx") or []:
+            if last and (y, mo, d) <= last and \
+                    (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 186:
+                return True
+        return False
+
+    cand = [p for p in sq if singles_now(p)]
+    if len(cand) < n_s:
+        cand += [p for p in sq if p not in cand and singles_ok(p)]
     if len(cand) < n_s:
         cand += sorted((p for p in sq if p not in cand), key=lambda p: -sq[p])[:n_s - len(cand)]
     best = None
@@ -1198,7 +1231,14 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
         cap = line_lv[i]
         return lvl[a] + lvl[b] <= cap + 1e-9 and max(lvl[a], lvl[b]) <= cap / 2 + 0.5 + 1e-9
 
-    pairs = [[(sq[a] + sq[b] + 2 * pair_chem(a, b, when), a, b) for i_a, a in enumerate(pool) for b in pool[i_a + 1:] if ok(a, b, i)]
+    def fit(a, b):
+        v = 2 * pair_chem(a, b, when) + (FAMILIAR_BONUS if pair_count(a, b, when) >= FAMILIAR_N else 0.0)
+        if mixed and lvl.get(a) is not None and lvl.get(b) is not None:
+            man, wom = (a, b) if gen[a] == "M" else (b, a)
+            v += MIXED_ORDER * (lvl[man] - lvl[wom])
+        return v
+
+    pairs = [[(sq[a] + sq[b] + fit(a, b), a, b) for i_a, a in enumerate(pool) for b in pool[i_a + 1:] if ok(a, b, i)]
              for i in range(n_d)]
     for pl in pairs:
         pl.sort(reverse=True)
