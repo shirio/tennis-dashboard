@@ -1244,9 +1244,28 @@
       return noP ? load(ST + '/people') : null;
     }).then(function () {
       var html = fol.map(function (f) { return f.type === 'team' ? teamCard(f) : playerCard(f, ys.slice(0, upto)); }).join('');
-      var fe = document.getElementById('fol'); if (fe) fe.innerHTML = html;
+      var fe = document.getElementById('fol'); if (fe) { fe.innerHTML = html; fitNames(fe); }
     });
   }
+  // Follow cards: each name shows in full when it fits on its row with its rating, else initial + last (Shirin,
+  // 2026-12-05: "C. Vu" had room for "Chantel Vu"). Judged per name, again on resize.
+  function fitNames(root) {
+    root.querySelectorAll('.fc .fn').forEach(function (fn) {
+      var nf = fn.querySelector('.nf'), ni = fn.querySelector('.ni'); if (!nf || !ni) return;
+      nf.hidden = false; ni.hidden = true;
+    });
+    root.querySelectorAll('.fc .fn').forEach(function (fn) {
+      var nf = fn.querySelector('.nf'), ni = fn.querySelector('.ni'); if (!nf || !ni) return;
+      fn.style.whiteSpace = 'nowrap';
+      if (fn.scrollWidth > fn.clientWidth + 1) { nf.hidden = true; ni.hidden = false; }
+      fn.style.whiteSpace = '';
+    });
+  }
+  var fitT = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(fitT);
+    fitT = setTimeout(function () { var fe = document.getElementById('fol'); if (fe) fitNames(fe); }, 120);
+  });
   function cardLink(href) { return ' data-href="' + esc(href) + '"'; }
   function fcMatchRow(card, x, y) {
     var rows = [].slice.call(card.querySelectorAll('.frow[data-href]')), hit = null;
@@ -1349,7 +1368,9 @@
     // effect that season and the shIQ going into the match), and the level + line chips side by side
     function rate(D, ref, div, q) {
       var o = person(D, ref), u = o.usta || '', ink = ratingInk(u, ownDiv(o, div)), sq = q && q[ref] ? q[ref][0] : null;
-      return '<span class="fn">' + plink(D, ref, true) + (u || sq != null ? ' <span class="fr">' + (u ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u) + '</span>' : '') +
+      // the full name whenever it fits; only a name whose row would overflow shortens to initial + last (fitNames)
+      var fp = person(D, ref), fnm = '<span class="nf">' + esc(fp.n) + '</span><span class="ni" hidden>' + esc(initials(fp.n)) + '</span>';
+      return '<span class="fn">' + (fp.page ? '<a href="' + esc(ROOT + fp.page) + '" class="nw">' + fnm + '</a>' : '<span class="nw">' + fnm + '</span>') + (u || sq != null ? ' <span class="fr">' + (u ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u) + '</span>' : '') +
         (sq != null ? '<span class="lab">' + (u ? ' · ' : '') + f2(sq) + '</span>' : '') + '</span>' : '') + '</span>';
     }
     // Tri-Level shows its range ("3.5–4.5": the range says Tri, no word needed, Shirin 2026-12-03); a combo flight (7.0/8.0) keeps its combined label

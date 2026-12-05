@@ -289,6 +289,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .fc .ms .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fc .fn { line-height: 1.3; }  /* a rating that doesn't fit drops under its name, never cut off */
 .fc .fn > .nw, .fc .fr { white-space: nowrap; }
+.fc .fn .nf[hidden], .fc .fn .ni[hidden] { display: none; }
 .fc .fr { font-size: 12px; }
 .fc .fd i { font-style: normal; font-size: 9px; vertical-align: 1px; margin-right: 1px; }
 @media (max-width: 340px) { .fc .ms { column-gap: 8px; } .fc { padding: 14px 14px; } }
