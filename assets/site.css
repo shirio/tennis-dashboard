@@ -1055,3 +1055,54 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .hr[data-href]:hover > .pin, .hr[data-href]:focus-within > .pin { background: #F3EFE4 !important; }
 .scroll-x.sx .pin-e { box-shadow: 6px 0 6px -4px rgba(50,45,30,.16); }
 .ro > .h.pin { align-self: stretch; display: flex; align-items: center; }  /* covers the two-line USTA title */
+
+/* team page summary card, L4 (Shirin, 2026-12-04): like the player summary card; gold Lineup Avg and peach Sharks
+   buttons open their pane inside the card, no arrows */
+.tsumw { flex: 0 1 640px; min-width: 0; }
+.tsum { padding: 12px; max-width: 640px; box-sizing: border-box; }
+.tsum .tcols { display: grid; gap: 10px; align-items: stretch; }
+.tsum .tc { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; text-align: center; min-width: 0;
+  padding: 8px 4px; border-radius: 10px; font: inherit; color: inherit; border: 1px solid transparent; background: none; }
+.tsum .tc .l { font-size: 13px; color: var(--muted); }
+.tsum .tc .v { font-size: 28px; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+.tsum .tc .s { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.tsum .tb { position: relative; padding-right: 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
+.tsum .tb.gold { background: linear-gradient(160deg,#FBF6DF,#EFE0A6); border-color: rgba(156,127,34,.28);
+  box-shadow: 0 2px 6px rgba(90,60,20,.14), inset 0 1px 0 rgba(255,255,255,.8); }
+.tsum .tb.gold .l, .tsum .tb.gold .s { color: #6B5A2A; }
+.tsum .tb.gold[aria-expanded="true"] { background: linear-gradient(160deg,#E6D18C,#F2E6B8); box-shadow: inset 0 2px 6px rgba(90,60,20,.22); transform: translateY(1px); }
+.tsum .tb.peach { background: linear-gradient(160deg,#FCEFE6,#F2D3BF); border-color: rgba(160,120,60,.25);
+  box-shadow: 0 2px 6px rgba(90,60,20,.14), inset 0 1px 0 rgba(255,255,255,.8); }
+.tsum .tb.peach[aria-expanded="true"] { background: linear-gradient(160deg,#E9C3AA,#F4DCCB); box-shadow: inset 0 2px 6px rgba(90,60,20,.22); transform: translateY(1px); }
+.tsum .tar { position: absolute; right: 7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; display: flex; }
+.tsum .tar svg { transition: transform .12s; }
+.tsum .tb[aria-expanded="true"] .tar svg { transform: rotate(90deg); }
+.tsum .tb.gold .tar { color: #9C7F22; }
+.tsum .tb.peach .tar { color: #B5683F; }
+.tsum .tb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tsum .tdraw { border-top: 1px solid #ECE7DB; margin-top: 12px; padding-top: 12px; }
+.tsum .tdraw[hidden] { display: none; }
+.tsum .tstrip { display: grid; gap: 6px; }
+.tsum .tstrip .tl { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.tsum .tstrip .v { font-size: 17px; font-weight: 500; line-height: 1.2; }
+.tsum .tstrip .s { font-size: 13px; color: var(--muted); }
+.tsum .tlu { display: flex; flex-direction: column; gap: 8px; }
+.tsum .tlr { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tsum .tlr .ln { flex: 0 0 auto; width: 26px; padding: 0; text-align: center; }
+.tsum .tln { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 15px; }
+.tsum .tln a { color: inherit; text-decoration: none; }
+.tsum .tln .mut { color: var(--muted); }
+.tsum .ni[hidden], .tsum .nf[hidden] { display: none; }
+@media (max-width: 760px) {
+  .tsumw { flex: 1 1 auto; width: 100%; }
+  .tsum { padding: 10px; max-width: none; }
+  .tsum .tcols { gap: 8px; }
+  .tsum .tc { padding: 7px 2px; }
+  .tsum .tb { padding-right: 18px; }
+  .tsum .tc .l, .tsum .tc .s { font-size: 12px; }
+  .tsum .tc .v { font-size: 21px; }
+  .tsum .tstrip .v { font-size: 15px; }
+  .tsum .tstrip .s { font-size: 12px; }
+  .tsum .tln { font-size: 14px; }
+  .tsum .tlr { gap: 10px; }
+}
