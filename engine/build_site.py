@@ -967,6 +967,14 @@ def _bump_brief(b) -> list | None:
     return None
 
 
+def _dkey(d):
+    try:
+        mo, dd, yy = (int(x) for x in str(d or "").split("/"))
+        return (yy, mo, dd)
+    except ValueError:
+        return None
+
+
 def _lvl_num(text) -> float | None:
     try:
         return float(str(text or "").split()[0])
@@ -1028,9 +1036,19 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     if len(sq) < need:
         return out
     ss = {p: float((info.get(p) or {}).get("ss") or sq[p]) for p in sq}
+    # singles spots go to players with a singles line in the year before the team's last match;
+    # others only when there aren't enough of them (Shirin, 2026-12-04)
+    last = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+               default=None)
+    def recent(p):
+        ls = (info.get(p) or {}).get("ls")
+        return bool(ls and last and (last[0] - ls[0]) * 372 + (last[1] - ls[1]) * 31 + (last[2] - ls[2]) <= 372)
+    cand = [p for p in sq if recent(p)]
+    if len(cand) < n_s:
+        cand += sorted((p for p in sq if p not in cand), key=lambda p: -sq[p])[:n_s - len(cand)]
     best = None
     from itertools import combinations
-    for singles in combinations(sorted(sq), n_s):
+    for singles in combinations(sorted(cand), n_s):
         rest = sorted((p for p in sq if p not in singles), key=lambda p: -sq[p])[:2 * n_d]
         total = sum(ss[p] for p in singles) + sum(sq[p] for p in rest)
         if best is None or total > best[0]:

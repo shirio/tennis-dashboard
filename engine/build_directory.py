@@ -2614,6 +2614,22 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         years[y] = c
         for pid, d in load_line_timelines(players, c).items():
             line_tl.setdefault(pid, {}).update(d)
+    # last date each person played a singles line (any season we crawled): the team page's Sharks lineup only
+    # puts recent singles players in singles spots (Shirin, 2026-12-04: Mary Lind hadn't played singles in a year)
+    last_s: dict = {}
+    for c in years.values():
+        cm = c.get("matches") or {}
+        for cpid, person in (c.get("people") or {}).items():
+            for mid, line, _side in person.get("matches") or []:
+                d = (cm.get(mid) or {}).get("date")
+                if "Singles" in (line or "") and d:
+                    try:
+                        mo, dd, yy = (int(x) for x in d.split("/"))
+                    except ValueError:
+                        continue
+                    last_s[cpid] = max(last_s.get(cpid, (0, 0, 0)), (yy, mo, dd))
+    for cpid, k in last_s.items():
+        info.setdefault(cpid, {})["ls"] = k
     # each person's own gender, so their rating takes the men's or women's ink wherever it shows, mixed flights
     # included (Shirin, 2026-12-03: Tyler on Rachel's page had the women's color). The year-end list says it;
     # otherwise the men's/women's teams they played on.
