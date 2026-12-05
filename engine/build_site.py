@@ -1010,7 +1010,15 @@ def _asof(pid, when, fallback):
     if not pts or not when:
         return fallback
     i = bisect_right(pts, (when, float("inf")))
-    return pts[i - 1][1] if i else fallback
+    if not i or i == len(pts):
+        return fallback
+    # timelines are on the engine scale; the site shows the display scale. Move the current display number
+    # by the display-scale change since then.
+    from engine.shiq_display import to_display
+    try:
+        return fallback + float(to_display(pts[i - 1][1])) - float(to_display(pts[-1][1]))
+    except (TypeError, ValueError):
+        return fallback
 
 
 def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
@@ -1079,8 +1087,12 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         return within((info.get(p) or {}).get("ls"))
 
     def singles_ok(p):
+        # within a year at any level, or within 18 months at the team's level or higher (Shirin, 2026-12-04:
+        # Christina Drees' last singles was spring 2024, so not on the spring 2026 3.5 team)
         r = info.get(p) or {}
-        return recent(p) or (r.get("sl") is not None and lv is not None and r["sl"] >= lv - 1e-9)
+        k = r.get("ls")
+        grace = bool(k and last and (last[0] - k[0]) * 372 + (last[1] - k[1]) * 31 + (last[2] - k[2]) <= 558)
+        return recent(p) or (grace and r.get("sl") is not None and lv is not None and r["sl"] >= lv - 1e-9)
 
     def singles_only(p):
         return recent(p) and not within((info.get(p) or {}).get("ld"))
@@ -1212,7 +1224,8 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
         return {}
     order = list(range(n_d)) if tri else sorted(range(n_d), key=lambda i: -(sq[best[1][i][0]] + sq[best[1][i][1]]))
     lines = [best[1][i] for i in order]
-    return {"sk": round(best[0] / (2 * n_d), 3),
+    # the number is the plain mean shIQ of the chosen players; chemistry and mixed form only pick them
+    return {"sk": round(sum(sq[x] for pr in lines for x in pr) / (2 * n_d), 3),
             "skl": [[f"D{k + 1}", list(pr), [round(sq[x], 2) for x in pr]] for k, pr in enumerate(lines)]}
 
 

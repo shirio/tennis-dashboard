@@ -2650,10 +2650,15 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
                 continue
             pre = [(line_tl.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]
             if not all(v and v[0] is not None for v in pre):
-                continue
+                # mixed lines aren't rated, so no pre-match values: use everyone's current shIQ
+                cur = [(info.get(x) or {}).get("shiq") for x in ps + opp]
+                if None in cur:
+                    continue
+                pre = [[float(v)] for v in cur]
             gap = (pre[0][0] + pre[1][0] - pre[2][0] - pre[3][0]) / 2.0
             share = w / (w + l) if ln["winner"] == side else l / (w + l)
-            pair_res.setdefault(tuple(sorted(ps)), []).append((dk, round(share - expected_game_share(gap, _GK), 4)))
+            r_ = round(share - expected_game_share(gap, _GK), 4)
+            pair_res.setdefault(tuple(sorted(ps)), []).append((dk, r_))
     import engine.build_site as _bs0
     _bs0.PAIR_RES = pair_res
     _bs0.PAIR_SLOPE = 0.5 * _GK
