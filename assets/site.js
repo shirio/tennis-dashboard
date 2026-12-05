@@ -758,8 +758,9 @@
     people.sort(function (a, b) { return (b.sq || 0) - (a.sq || 0) || a.n.localeCompare(b.n); });
     var lw = rec[2], ll = rec[3];
     // one summary card like the player page's (Shirin, 2026-12-04, L4): Record, then a gold Lineup Avg button that
-    // opens the per-line strip, then a peach Sharks button that opens the lineup. No arrows: the tint and the raised
-    // look make them buttons. Opening one closes the other.
+    // opens the per-line strip, then a peach Sharks button that opens the lineup. One arrow per button, centered on
+    // its right edge (▸ closed, ▾ open). Opening one closes the other.
+    var TAR = '<span class="tar" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 10 10"><path d="M2.5 1.5L8.5 5 2.5 8.5Z" fill="currentColor"/></svg></span>';
     var lvKeys = Object.keys(t.lv || {}).sort(function (a, b) { return (a[0] === b[0] ? 0 : a[0] === 'S' ? -1 : 1) || a.localeCompare(b, undefined, { numeric: true }); });
     var useLa = t.la != null && (t.lan || 0) >= 3, avgV = useLa ? t.la : t.ta;
     var col1 = '<div class="tc"><div class="l">Record</div><div class="v">' + wl(rec[0], rec[1]) + '</div>' +
@@ -768,9 +769,9 @@
     var col2In = '<div class="l">' + (useLa ? 'Lineup Avg' : 'Team avg') + '</div><div class="v">' + (avgV != null ? f2(avgV) : '–') + '</div>' +
       (lw + ll ? '<div class="s">' + wl(lw, ll) + '</div>' : '');
     var col2 = avgV == null && !(lw + ll) ? '' : lvKeys.length
-      ? '<button type="button" class="tc tb gold" data-open="lv" aria-expanded="false">' + col2In + '</button>'
+      ? '<button type="button" class="tc tb gold" data-open="lv" aria-expanded="false">' + col2In + TAR + '</button>'
       : '<div class="tc">' + col2In + '</div>';
-    var col3 = t.sk != null ? '<button type="button" class="tc tb peach" data-open="sk" aria-expanded="false"><div class="l">Sharks</div><div class="v">' + f2(t.sk) + '</div></button>' : '';
+    var col3 = t.sk != null ? '<button type="button" class="tc tb peach" data-open="sk" aria-expanded="false"><div class="l">Sharks</div><div class="v">' + f2(t.sk) + '</div>' + TAR + '</button>' : '';
     var nCols = 1 + (col2 ? 1 : 0) + (col3 ? 1 : 0);
     var lvHtml = lvKeys.length ? '<div class="tdraw tstrip" data-pane="lv" hidden style="grid-template-columns:repeat(' + lvKeys.length + ',minmax(0,1fr))">' + lvKeys.map(function (k) {
       var v = t.lv[k];
