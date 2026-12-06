@@ -386,17 +386,19 @@
         grid.querySelectorAll('.pin').forEach(function (c) { c.classList.remove('pin', 'pin-e'); c.style.left = c.style.backgroundImage = c.style.backgroundSize = c.style.backgroundPosition = ''; });
         return;
       }
-      var gr = grid.getBoundingClientRect(), cr = card.getBoundingClientRect(), sl = scroller.scrollLeft, R = 0;
+      // offsets from the grid's own left edge: the grid moves with the scroll, so no scrollLeft here (Shirin, 2026-12-06:
+      // a repaint while scrolled sideways, e.g. iPhone Safari's toolbar resize, pinned the names at the scroll offset)
+      var gr = grid.getBoundingClientRect(), cr = card.getBoundingClientRect(), R = 0;
       grid.style.setProperty('--pg', getComputedStyle(grid).columnGap);
       grid.querySelectorAll('.pin').forEach(function (c) { c.classList.remove('pin', 'pin-e'); c.style.left = ''; });
-      names.forEach(function (n) { R = Math.max(R, n.getBoundingClientRect().right - gr.left + sl); });
+      names.forEach(function (n) { R = Math.max(R, n.getBoundingClientRect().right - gr.left); });
       var cells = [];
       Array.prototype.forEach.call(grid.children, function (k) {
         if (k.classList.contains('hr')) Array.prototype.push.apply(cells, k.children); else cells.push(k);
       });
       var bg = getComputedStyle(card).backgroundImage;
       cells.forEach(function (c) {
-        var r = c.getBoundingClientRect(), x0 = r.left - gr.left + sl, x1 = r.right - gr.left + sl;
+        var r = c.getBoundingClientRect(), x0 = r.left - gr.left, x1 = r.right - gr.left;
         if (!r.width && !r.height) return;
         if (x1 > R + 1) return;
         c.classList.add('pin');
