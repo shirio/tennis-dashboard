@@ -1157,7 +1157,11 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                 return True
         return False
 
-    cand = [p for p in sq if singles_now(p)]
+    # players who played singles for THIS team come first; singles elsewhere only fills in (Shirin,
+    # 2026-12-06: Stacia Walker at S1 on summer 4.0 DTC, where Samantha and Alex played the singles)
+    cand = [p for p in sq if p in team_s]
+    if len(cand) < n_s:
+        cand += [p for p in sq if p not in cand and singles_now(p)]
     if len(cand) < n_s:
         cand += [p for p in sq if p not in cand and singles_ok(p)]
     if len(cand) < n_s:
