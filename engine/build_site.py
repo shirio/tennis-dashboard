@@ -1166,11 +1166,13 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     from itertools import combinations
     for singles in combinations(sorted(cand), n_s):
         rest = sorted((p for p in sq if p not in singles), key=lambda p: (singles_only(p), -sq[p]))[:2 * n_d]
-        total = sum(ss[p] for p in singles) + sum(sq[p] for p in rest)
+        # every line is one point: a singles player carries a whole line, a doubles player half of one
+        # (Shirin, 2026-12-05: why Michelle Meert at S1 over Val, Megan or Chantel?)
+        total = sum(ss[p] for p in singles) + 0.5 * sum(sq[p] for p in rest)
         if best is None or total > best[0]:
             best = (total, sorted(singles, key=lambda p: -ss[p]), rest)
     total, singles, dbl = best
-    out["sk"] = round(total / need, 3)
+    out["sk"] = round((sum(ss[p] for p in singles) + sum(sq[p] for p in dbl)) / need, 3)
     # who plays with whom: the best pairing of the top doubles players plus a few more, counting each
     # pair's chemistry (their record together vs what their ratings expected)
     pool = sorted((p for p in sq if p not in singles), key=lambda p: (singles_only(p), -sq[p]))[:2 * n_d + 4]
