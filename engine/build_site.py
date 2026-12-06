@@ -1121,7 +1121,7 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
             return skl
         def spot(rank, ps):
             v = [sum(d_use[p]) / len(d_use[p]) if d_use.get(p) else rank + 1 for p in ps]
-            return sum(v) / len(v)
+            return 0.5 * sum(v) / len(v) + 0.5 * (rank + 1)  # where they played, and how strong the pair is
         d2 = sorted(enumerate(d), key=lambda t: (spot(t[0], t[1][1]), t[0]))
         d = [[f"D{i + 1}", x[1], x[2]] for i, (_, x) in enumerate(d2)]
         return [x for x in skl if not x[0].startswith("D")] + d
@@ -1235,6 +1235,8 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
 
     def fit(a, b):
         v = 2 * pair_chem(a, b, when) + (FAMILIAR_BONUS if pair_count(a, b, when) >= FAMILIAR_N else 0.0)
+        if plain:  # tie-break: partners of similar strength (Shirin, 2026-12-06: Val, the best, was paired
+            v -= 0.1 * abs(sq[a] - sq[b])  # with Melissa, one of the weakest, for no reason)
         if mixed and lvl.get(a) is not None and lvl.get(b) is not None:
             man, wom = (a, b) if gen[a] == "M" else (b, a)
             v += MIXED_ORDER * (lvl[man] - lvl[wom])
