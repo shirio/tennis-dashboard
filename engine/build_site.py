@@ -1160,6 +1160,10 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     # players who played singles for THIS team come first; singles elsewhere only fills in (Shirin,
     # 2026-12-06: Stacia Walker at S1 on summer 4.0 DTC, where Samantha and Alex played the singles)
     cand = [p for p in sq if p in team_s]
+    # ...unless someone on singles duty elsewhere is clearly the better singles player (Shirin, 2026-12-06:
+    # Megan Bell over Michelle Meert on fall 3.5 DTC2; but Samantha, not Stacia, on summer 4.0 DTC)
+    top_team = max((ss[p] for p in cand), default=None)
+    cand += [p for p in sq if p not in cand and singles_now(p) and top_team is not None and ss[p] >= top_team + 0.15]
     if len(cand) < n_s:
         cand += [p for p in sq if p not in cand and singles_now(p)]
     if len(cand) < n_s:
