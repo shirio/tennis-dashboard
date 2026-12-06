@@ -28,6 +28,7 @@ the club name + captain locally and "State Captain" against other states.
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -982,6 +983,59 @@ def _lvl_num(text) -> float | None:
         return None
 
 
+ASOF: dict = {}  # pid -> [(date key, shIQ after that line), ...] sorted (build_site fills it)
+
+
+PAIR_RES: dict = {}  # (pid, pid) sorted -> [(date key, game share minus expected), ...] (build_directory fills it)
+PAIR_SLOPE = 0.4     # game share per rating point near an even match (0.5 * K)
+PAIR_PRIOR = 10      # shrink: a pair's chemistry = sum of residuals / (n + PAIR_PRIOR); 2-3 lines say little
+PAIR_CAP = 0.3       # rating points, either way
+
+
+def pair_chem(a, b, when) -> float:
+    """How much better (+) or worse (-) a doubles pair has done together than their ratings expected, in
+    rating points, from their lines in the year up to `when`; shrunk toward 0 for few matches."""
+    rs = PAIR_RES.get(tuple(sorted((a, b))))
+    if not rs or not when:
+        return 0.0
+    r = [x for d, x in rs if d <= when and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= 372]
+    if not r:
+        return 0.0
+    return max(-PAIR_CAP, min(PAIR_CAP, sum(r) / (len(r) + PAIR_PRIOR) / PAIR_SLOPE))
+
+
+FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
+FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
+                        # ratings by ~0.007 game share vs -0.002 for first-time pairs)
+MIXED_ORDER = 0.085   # mixed: pair sum + this per NTRP level the man is above the woman (2024-26 mixed
+                      # lines: man 1.0 above +0.022 game share, woman 1.0 above -0.012; Shirin, 2026-12-04:
+                      # "you want the man to be the higher rated player")
+
+
+def pair_count(a, b, when) -> int:
+    rs = PAIR_RES.get(tuple(sorted((a, b)))) or []
+    return sum(1 for d, _ in rs if when and d <= when and
+               (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= 372)
+
+
+def _asof(pid, when, fallback):
+    """pid's shIQ after their last line on or before `when` (a date key); fallback when none."""
+    from bisect import bisect_right
+    pts = ASOF.get(pid)
+    if not pts or not when:
+        return fallback
+    i = bisect_right(pts, (when, float("inf")))
+    if not i or i == len(pts):
+        return fallback
+    # timelines are on the engine scale; the site shows the display scale. Move the current display number
+    # by the display-scale change since then.
+    from engine.shiq_display import to_display
+    try:
+        return fallback + float(to_display(pts[i - 1][1])) - float(to_display(pts[-1][1]))
+    except (TypeError, ValueError):
+        return fallback
+
+
 def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                   people: dict | None = None) -> dict:
     """Team strength numbers for the team page (Shirin, 2026-12-04; tested on 2024-26 team matches):
@@ -993,6 +1047,7 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         skl = [[line, [pids], [values]], ...]. Mixed, combo and Tri-Level flights use the
         strongest LEGAL lineup (_sharks_ruled)."""
     lines_by: dict = defaultdict(int)
+    d_use: dict = defaultdict(list)  # pid -> doubles line numbers played for this team
     played = 0
     n_s = n_d = 0
     for m in matches.values():
@@ -1006,6 +1061,9 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                 n_s = max(n_s, num)
             elif lab.startswith("D"):
                 n_d = max(n_d, num)
+                if num:
+                    for p in ln.get(side) or []:
+                        d_use[p].append(num)
             if ln.get("w") in ("h", "a"):
                 for p in ln.get(side) or []:
                     if not str(p).startswith("~"):
@@ -1020,6 +1078,9 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     tot = sum(lines_by[p] for p in sq)
     if played >= 2 and tot:
         out["la"] = round(sum(sq[p] * lines_by[p] for p in sq) / tot, 3)
+    last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+                default=None)
+    sq = {p: _asof(p, last_, v) for p, v in sq.items()}  # Sharks: ratings as of the team's last match
     if not n_d and not n_s:
         n_s, n_d = 2, 3
     lvtxt = str(league.get("level") or "")
@@ -1027,41 +1088,109 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     tri = "/" in lvtxt or "TRI" in str(league.get("tag") or "").upper()
     mixed = league.get("div") == "X"
     combo = lv is not None and lv > 5.5 and not tri
+    # singles spots: not for a player whose last singles line was over a year before the team's last
+    # match AND at a lower level than the team's (Shirin, 2026-12-04: Mary Lind's last singles was 3.5
+    # in 9/2025, so not on a fall 2026 4.0 team). A player who played only singles that year (no
+    # doubles line) doesn't get a doubles spot. Others fill in only when there aren't enough.
+    last = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+               default=None)
+
+    def within(k):
+        return bool(k and last and (last[0] - k[0]) * 372 + (last[1] - k[1]) * 31 + (last[2] - k[2]) <= 372)
+
+    def recent(p):
+        return within((info.get(p) or {}).get("ls"))
+
+    def singles_ok(p):
+        # within a year at any level, or within 18 months at the team's level or higher (Shirin, 2026-12-04:
+        # Christina Drees' last singles was spring 2024, so not on the spring 2026 3.5 team)
+        r = info.get(p) or {}
+        k = r.get("ls")
+        grace = bool(k and last and (last[0] - k[0]) * 372 + (last[1] - k[1]) * 31 + (last[2] - k[2]) <= 558)
+        return recent(p) or (grace and r.get("sl") is not None and lv is not None and r["sl"] >= lv - 1e-9)
+
+    def singles_only(p):
+        return recent(p) and not within((info.get(p) or {}).get("ld"))
+
+    def by_usage(skl):
+        """chosen doubles pairs onto the lines the team actually played them on most (Shirin, 2026-12-04:
+        Christine is a D3 player on a good team, not D1). A pair's spot = mean line of its players'
+        doubles lines for this team; a player with none counts at the pair's rating rank."""
+        d = [x for x in skl if x[0].startswith("D")]
+        if len(d) < 2:
+            return skl
+        def spot(rank, ps):
+            v = [sum(d_use[p]) / len(d_use[p]) if d_use.get(p) else rank + 1 for p in ps]
+            return sum(v) / len(v)
+        d2 = sorted(enumerate(d), key=lambda t: (spot(t[0], t[1][1]), t[0]))
+        d = [[f"D{i + 1}", x[1], x[2]] for i, (_, x) in enumerate(d2)]
+        return [x for x in skl if not x[0].startswith("D")] + d
+
     if tri or mixed or combo:
-        out.update(_sharks_ruled(sq, people or {}, n_d, lvtxt, lv, tri, mixed))
+        ok_d = {p: v for p, v in sq.items() if not singles_only(p)}
+        out.update(_sharks_ruled(ok_d, people or {}, n_d, lvtxt, lv, tri, mixed, last)
+                   or _sharks_ruled(sq, people or {}, n_d, lvtxt, lv, tri, mixed, last))
+        if out.get("skl") and not tri:  # Tri-Level lines are fixed by level
+            out["skl"] = by_usage(out["skl"])
         return out
     if lv is None:
         return out
     need = n_s + 2 * n_d
     if len(sq) < need:
         return out
-    ss = {p: float((info.get(p) or {}).get("ss") or sq[p]) for p in sq}
-    # singles spots go to players with a singles line in the year before the team's last match;
-    # others only when there aren't enough of them (Shirin, 2026-12-04)
-    last = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
-               default=None)
-    def recent(p):
-        ls = (info.get(p) or {}).get("ls")
-        return bool(ls and last and (last[0] - ls[0]) * 372 + (last[1] - ls[1]) * 31 + (last[2] - ls[2]) <= 372)
-    cand = [p for p in sq if recent(p)]
+    # singles strength = the (as-of) shIQ plus the player's singles offset, shrunk toward 0 when it rests on few
+    # singles matches, all on the display scale
+    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) for p in sq}
+    # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
+    # singles on any other team (any level) within about a season (186 days) of this team's last match
+    # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
+    team_s = {p for m in matches.values() if tid in (m.get("h"), m.get("a"))
+              for ln in m.get("lines") or [] if (ln.get("l") or "").startswith("S")
+              for p in ln.get("h" if m.get("h") == tid else "a") or []}
+
+    def singles_now(p):
+        if p in team_s:
+            return True
+        for y, mo, d, fl in (info.get(p) or {}).get("sx") or []:
+            if last and (y, mo, d) <= last and \
+                    (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 186:
+                return True
+        return False
+
+    cand = [p for p in sq if singles_now(p)]
+    if len(cand) < n_s:
+        cand += [p for p in sq if p not in cand and singles_ok(p)]
     if len(cand) < n_s:
         cand += sorted((p for p in sq if p not in cand), key=lambda p: -sq[p])[:n_s - len(cand)]
     best = None
     from itertools import combinations
     for singles in combinations(sorted(cand), n_s):
-        rest = sorted((p for p in sq if p not in singles), key=lambda p: -sq[p])[:2 * n_d]
-        total = sum(ss[p] for p in singles) + sum(sq[p] for p in rest)
+        rest = sorted((p for p in sq if p not in singles), key=lambda p: (singles_only(p), -sq[p]))[:2 * n_d]
+        # every line is one point: a singles player carries a whole line, a doubles player half of one
+        # (Shirin, 2026-12-05: why Michelle Meert at S1 over Val, Megan or Chantel?)
+        total = sum(ss[p] for p in singles) + 0.5 * sum(sq[p] for p in rest)
         if best is None or total > best[0]:
             best = (total, sorted(singles, key=lambda p: -ss[p]), rest)
     total, singles, dbl = best
-    out["sk"] = round(total / need, 3)
+    out["sk"] = round((sum(ss[p] for p in singles) + sum(sq[p] for p in dbl)) / need, 3)
+    # who plays with whom: the best pairing of the top doubles players plus a few more, counting each
+    # pair's chemistry (their record together vs what their ratings expected)
+    pool = sorted((p for p in sq if p not in singles), key=lambda p: (singles_only(p), -sq[p]))[:2 * n_d + 4]
+    dr = _sharks_ruled({p: sq[p] for p in pool}, people or {}, n_d, lvtxt, lv, False, False, last, plain=True)
+    if dr.get("skl"):
+        out["sk"] = round((sum(ss[p] for p in singles) + dr["sk"] * 2 * n_d) / need, 3)
+        out["skl"] = [[f"S{i + 1}", [p], [round(ss[p], 2)]] for i, p in enumerate(singles)] + dr["skl"]
+        out["skl"] = by_usage(out["skl"])
+        return out
     out["skl"] = ([[f"S{i + 1}", [p], [round(ss[p], 2)]] for i, p in enumerate(singles)] +
                   [[f"D{i + 1}", dbl[2 * i:2 * i + 2], [round(sq[x], 2) for x in dbl[2 * i:2 * i + 2]]]
                    for i in range(n_d)])
+    out["skl"] = by_usage(out["skl"])
     return out
 
 
-def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, mixed: bool) -> dict:
+def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, mixed: bool,
+                  when=None, plain: bool = False) -> dict:
     """Strongest legal doubles lineup for flights with level rules (Shirin, 2026-12-04), using each
     player's NTRP level for the season (people row [2]) and gender (row [6]):
       combo (e.g. 7.0): a pair's levels add up to at most the combo; no player above combo/2 + 0.5
@@ -1074,19 +1203,23 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
     for p in sq:
         row = people.get(p) or []
         x = _lvl_num(str(row[2] if len(row) > 2 else "")[:3])
-        if x is not None:
+        if x is not None or plain:
             lvl[p] = x
             gen[p] = (row[6] if len(row) > 6 else "") or ""
     pool = sorted(lvl, key=lambda p: -sq[p])
-    if tri:
+    if plain:  # no level rules: best pairing of these players (partner chemistry decides who plays with whom)
+        line_lv = [0.0] * n_d
+    elif tri:
         levels = sorted({float(x) for x in re.findall(r"\d\.\d", lvtxt)}, reverse=True)
         line_lv = (levels + [levels[-1]] * n_d)[:n_d] if levels else []
     else:
         line_lv = [lv] * n_d
-    if not line_lv or lv is None and not tri:
+    if not plain and (not line_lv or lv is None and not tri):
         return {}
 
     def ok(a, b, i):
+        if plain:
+            return True
         if mixed and ({gen[a], gen[b]} != {"M", "F"} or abs(lvl[a] - lvl[b]) > 1.0 + 1e-9):
             return False  # mixed pair: one man + one woman, at most 1.0 apart (Shirin, 2026-12-04)
         if tri and line_lv[i] > 5.5:
@@ -1100,7 +1233,14 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
         cap = line_lv[i]
         return lvl[a] + lvl[b] <= cap + 1e-9 and max(lvl[a], lvl[b]) <= cap / 2 + 0.5 + 1e-9
 
-    pairs = [[(sq[a] + sq[b], a, b) for i_a, a in enumerate(pool) for b in pool[i_a + 1:] if ok(a, b, i)]
+    def fit(a, b):
+        v = 2 * pair_chem(a, b, when) + (FAMILIAR_BONUS if pair_count(a, b, when) >= FAMILIAR_N else 0.0)
+        if mixed and lvl.get(a) is not None and lvl.get(b) is not None:
+            man, wom = (a, b) if gen[a] == "M" else (b, a)
+            v += MIXED_ORDER * (lvl[man] - lvl[wom])
+        return v
+
+    pairs = [[(sq[a] + sq[b] + fit(a, b), a, b) for i_a, a in enumerate(pool) for b in pool[i_a + 1:] if ok(a, b, i)]
              for i in range(n_d)]
     for pl in pairs:
         pl.sort(reverse=True)
@@ -1122,11 +1262,12 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
             go(i + 1, used, total + v, chosen)
             chosen.pop(); used.difference_update((a, b))
     go(0, set(), 0.0, [])
-    if best[1] is None:
+    if best[1] is None or not n_d:
         return {}
     order = list(range(n_d)) if tri else sorted(range(n_d), key=lambda i: -(sq[best[1][i][0]] + sq[best[1][i][1]]))
     lines = [best[1][i] for i in order]
-    return {"sk": round(best[0] / (2 * n_d), 3),
+    # the number is the plain mean shIQ of the chosen players; chemistry and mixed form only pick them
+    return {"sk": round(sum(sq[x] for pr in lines for x in pr) / (2 * n_d), 3),
             "skl": [[f"D{k + 1}", list(pr), [round(sq[x], 2) for x in pr]] for k, pr in enumerate(lines)]}
 
 
@@ -1155,6 +1296,17 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
     OUT.mkdir(exist_ok=True)
     stats = {}
+    # each person's shIQ after every crawled line, by date: a past season's Sharks lineup uses the ratings
+    # players had then, not today's (Shirin, 2026-12-04: Christine and Kim were rated lower in spring)
+    global ASOF
+    dates = {mid: _dkey(m.get("date")) for c in year_crawls.values() if c
+             for mid, m in (c.get("matches") or {}).items()}
+    ASOF = {}
+    for pid, tl in line_tl.items():
+        pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
+                     if v and v[1] is not None and dates.get(r.split("|")[0]))
+        if pts:
+            ASOF[pid] = pts
     for st in states:
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
