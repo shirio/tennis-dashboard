@@ -266,6 +266,8 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .fc .star { position: absolute; top: 12px; right: 12px; }
 .fc .kv { display: grid; grid-template-columns: max-content max-content; column-gap: 18px; }
 .fc .ms { display: grid; grid-template-columns: max-content max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 14px; align-items: center; }
+/* team cards: date | score or Next | vs | opponent (standing under it), the opponent right after vs (Shirin, 2026-12-07) */
+.fc .ms.tms { grid-template-columns: max-content max-content max-content minmax(0,1fr); }
 /* follow card rows (Shirin, 2026-12-03): date over the shIQ change, stacked sets, partner / vs / opponents, chips */
 .fc .fh { padding-right: 24px; font-size: 15px; }
 .fc .frow { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
