@@ -1318,19 +1318,21 @@
     var place = fl ? fl.st.findIndex(function (r) { return r[0] === f.t; }) + 1 : 0, rec = fl ? fl.st[place - 1] : null;
     var played = tm.mids.filter(function (x) { return D.matches[x].r; }), next = tm.mids.filter(function (x) { return !D.matches[x].r; });
     function oppInfo(opp) { var i = fl.st.findIndex(function (r) { return r[0] === opp; }); return i >= 0 ? wl(fl.st[i][1], fl.st[i][2]) + ' · ' + ord(i + 1) : ''; }
-    var rows = '';
-    var last = played[played.length - 1];
-    if (last) {
-      var m = D.matches[last], home = m.h === f.t, opp = home ? m.a : m.h, won = m.r[2] === (home ? 'h' : 'a');
-      rows += '<span class="mut dt">' + md(m.d) + '</span><span class="' + (won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span><span class="lab">vs</span><span>' + tlink(D, opp, home ? m.an : m.hn, { short: true }) + '<br><span class="cap">' + oppInfo(opp) + '</span></span>';
+    // option A (Shirin, 2026-12-07): name · record · place, a level chip + "Women · Fall Weekday", then one grid of
+    // single-line rows: the last two played matches (oldest first) and the next one, date | score or Next | vs | opponent
+    function row(mid, upcoming) {
+      var m = D.matches[mid], home = m.h === f.t, opp = home ? m.a : m.h, res;
+      if (upcoming) res = '<span class="mut">Next</span>';
+      else { var won = m.r[2] === (home ? 'h' : 'a'); res = '<span class="' + (won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span>'; }
+      var info = oppInfo(opp);
+      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + md(m.d) + '</span>' + res + '<span class="lab">vs</span>' +
+        '<span class="topp">' + tlink(D, opp, home ? m.an : m.hn, { both: true }) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
     }
-    if (next[0]) {
-      var n = D.matches[next[0]], h2 = n.h === f.t, o2 = h2 ? n.a : n.h;
-      rows += '<span class="mut dt">' + md(n.d) + '</span><span class="mut">Next</span><span class="lab">vs</span><span>' + tlink(D, o2, h2 ? n.an : n.hn, { short: true }) + '<br><span class="cap">' + oppInfo(o2) + '</span></span>';
-    }
-    return '<div class="card fc"' + cardLink(teamUrl(f.y, f.s, f.t)) + '>' + TM.starButton(f, 20) + '<a class="nm" href="' + esc(teamUrl(f.y, f.s, f.t)) + '">' + esc(t.n) + '</a>' +
-      '<span class="mut">' + esc(DIVN[L.div] + ' ' + L.level + ' · ' + cap(L.season) + (L.tag !== '18+' ? ' ' + L.tag : '')) + '</span>' +
-      (rec ? '<span style="font-size:15px">' + wl(rec[1], rec[2]) + ' · ' + ord(place) + ' of ' + fl.teams.length + '</span>' : '') +
+    var rows = played.slice(-2).map(function (x) { return row(x, false); }).join('') + (next[0] ? row(next[0], true) : '');
+    var url = teamUrl(f.y, f.s, f.t);
+    return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
+      '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> · ' + wl(rec[1], rec[2]) + ' · ' + ord(place) + '</span>' : '') + '</div>' +
+      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(DIVN[L.div] + ' · ' + cap(L.season) + (L.tag !== '18+' ? ' ' + L.tag : '')) + '</span></div>' +
       '<div class="ms tms">' + rows + '</div></div>';
   }
   // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
