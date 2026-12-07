@@ -356,8 +356,11 @@
   // full name, up to the cap; longer names wrap onto a second line at word breaks (never shortened)
   function capCol(root) {
     var cap = parseFloat(getComputedStyle(root).getPropertyValue('--namecap')) || 0;
+    // only a grid that caps its names (the roster) gets inline columns: the standings grid (.sg) carries its own
+    // inline grid-template-columns, which must stay (Shirin, 2026-12-07: standings collapsed into one column)
+    if (!cap) { if (root._capped) { root.style.gridTemplateColumns = ''; root._capped = 0; } return; }
     root.style.gridTemplateColumns = '';
-    if (!cap) return;
+    root._capped = 1;
     root.classList.add('measure');  // names on one line: the max-content column is the longest full name
     var want = parseFloat(getComputedStyle(root).gridTemplateColumns.split(' ')[0]) || 0;
     root.classList.remove('measure');
