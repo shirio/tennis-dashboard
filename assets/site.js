@@ -808,7 +808,7 @@
           var tip = md(g.d) + ' · ' + g.l + ' · ' + (g.dflt ? 'default' : g.opp.map(function (x) { return person(D, x).n; }).join(' / ')) + ' · ' + g.s + (g.fav != null ? ' · ' + xpFavText(g.fav) : '');
           return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(matchUrl(D.year, D.season, g.mid)) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
         }).join('') + '</span>';
-        h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + TRI(open) + names + '</span>' +
+        h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + names + '</span>' +
           '<span class="nw">' + (D.teams[r.tid] ? tlink(D, r.tid, '', { short: true }) : '') + '</span>' +
           (flights.length ? '<span class="lab">' + esc(r.flight.replace(/^Flight\s+/i, '')) + '</span>' : '') +
           '<span>' + f2(r.sq) + '</span><span>' + wl(r.w, r.lo) + '</span><span>' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span><span>' + f2(r.opp) + '</span>' +
@@ -876,7 +876,7 @@
     var f = xpHash();
     if (years.indexOf(f.y) < 0) f.y = years[0];
     if (f.v !== 'db') f.v = 'sg';
-    main().innerHTML = '<section class="sec col"><h1 class="t">Singles &amp; Doubles</h1></section><section class="sec"><p class="mut">Loading…</p></section>';
+    main().innerHTML = '<section class="sec"><p class="mut">Loading…</p></section>';
     load(ST + '/xp-' + f.y).then(function (X) {
       if (!X) return notFound('No match data for that year.');
       xpPaint(IX, X, f, years);
@@ -989,8 +989,9 @@
       l: function (r) { return r.games.length; },
       r: function (r) { return r.games.length; }
     };
-    main().innerHTML = '<section class="sec col">' + pills + '<h1 class="t">Singles &amp; Doubles</h1></section>' +
-      '<section class="sec ptabs-row"><span class="tabs ptabs" role="tablist"><a class="tb' + (kind === 'sg' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'sg', with: '' })) + '">Singles</a><a class="tb' + (kind === 'db' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'db' })) + '">Doubles</a></span></section>' +
+    // the tabs name the page; no title above them (Shirin, 2026-12-07)
+    main().innerHTML = '<section class="sec col">' + pills + '</section>' +
+      '<section class="sec ptabs-row"><span class="tabs ptabs" role="tablist"><a class="xtb' + (kind === 'sg' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'sg', with: '' })) + '">Singles</a><a class="xtb' + (kind === 'db' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'db' })) + '">Doubles</a></span></section>' +
       '<section class="sec row last"><div class="card col xp-card" style="flex:0 1 auto;gap:12px"><div class="xp-ctl">' +
       '<span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" placeholder="Filter players or teams" aria-label="Filter"><button type="button" class="qx" aria-label="Clear" hidden>×</button></span>' +
       pfs + '<span class="tabs" data-xm>' + [1, 2, 3].map(function (n) { return '<button data-v="' + n + '"' + (n === st.min ? ' class="on"' : '') + '>' + (n === 1 ? 'All' : n + '+ matches') + '</button>'; }).join('') + '</span>' +
@@ -1044,7 +1045,7 @@
           return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid })) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
         }).join('') + '</span>';
         var p0 = r.refs.length === 1 ? pref(r.refs[0]) : null, ink = p0 && r.usta ? ratingInk(r.usta, p0[5] === 'M' ? 'M' : 'W') : '';
-        h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + TRI(open) + names + '</span>' +
+        h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + names + '</span>' +
           '<span class="nw">' + (r.tid != null ? tlk(r.tid) + (r.nt > 1 ? ' <span class="lab">+' + (r.nt - 1) + '</span>' : '') : '') + '</span>' +
           (kind === 'sg' ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(r.usta) + '</span>' : '') +
           '<span>' + f2(r.sq) + '</span><span>' + wl(r.w, r.lo) + '</span><span>' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span><span>' + f2(r.opp) + '</span>' +

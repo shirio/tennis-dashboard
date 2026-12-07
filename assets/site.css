@@ -1073,7 +1073,6 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .ro.xp .hr > span:nth-child(n+3):not(.chipsrow):not(.xp-dots):not(.lab) { justify-self: end; text-align: right; }
 .xp-r { cursor: pointer; }
 @media (hover: hover) { .xp-r:hover { background: #F3EFE4; } }
-.xp-n svg { margin-right: 6px; vertical-align: -1px; }
 .xp-dots { display: flex; gap: 3px; flex-wrap: nowrap; }
 .xd { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex: none; }
 .xd.w { background: var(--win); color: var(--win-ink); }
@@ -1081,7 +1080,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xd:hover { filter: brightness(.95); color: inherit; }
 .xd.w:hover { color: var(--win-ink); } .xd.l:hover { color: var(--loss-ink); }
 .xp-det { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, max-content); column-gap: 12px; row-gap: 4px; align-items: center;
-          margin: 0 -12px 6px; padding: 6px 12px 8px 34px; font-size: 13px; background: #FAF7EF; border-radius: 0 0 8px 8px; }
+          margin: 0 -12px 6px; padding: 6px 12px 8px 12px; font-size: 13px; background: #FAF7EF; border-radius: 0 0 8px 8px; }
 .xp-det .wp, .xp-det .lp { font-size: 11px; padding: 0 7px; }
 .xp-sc { white-space: nowrap; }
 .xp-op { white-space: nowrap; }
@@ -1094,9 +1093,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .xp-det { padding-left: 12px; }
 }
 /* state-wide explorer */
-.tabs a.tb { padding: 6px 14px; border-radius: 999px; font-size: 14px; background: #ECE8DC; color: var(--ink2); }
-.tabs a.tb:hover { background: #E2DCCD; color: var(--ink2); }
-.tabs a.tb.on { background: #1E2A22; color: #FFFFFF; }
+.tabs a.xtb { padding: 6px 14px; border-radius: 999px; font-size: 14px; background: #ECE8DC; color: var(--ink2); }
+.tabs a.xtb:hover { background: #E2DCCD; color: var(--ink2); }
+.tabs a.xtb.on { background: #1E2A22; color: #FFFFFF; }
 .ro.xp.xps { grid-template-columns: repeat(8, max-content); }
 .ro.xp.xps.xpd { grid-template-columns: repeat(8, max-content); }
 .xp-det2 { grid-template-columns: repeat(8, max-content); }
