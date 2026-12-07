@@ -1143,10 +1143,10 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xp-rec:hover { filter: brightness(.97); }
 .xp-rec.on { background: #1E2A22; color: #FFFFFF; box-shadow: none; }
 /* each person is their own block: a wrapped name hangs under its first line, and rows breathe a little */
-.xp-n .xp-pr > a, .xp-n .xp-pr > span:not(.xp-sl) { padding-left: .9em; text-indent: -.9em; }
+.xp-u { font-size: 13px; white-space: nowrap; }
 .ro.xp .xp-r { padding-top: 5px; padding-bottom: 5px; }
 .ro.xp .xp-r + .xp-r, .ro.xp .xp-det + .xp-r { margin-top: 2px; }
 @media (max-width: 760px) {
-  .xp-n .xp-pr > a, .xp-n .xp-pr > span:not(.xp-sl) { display: block; white-space: normal; }
+  .xp-n .xp-pr > a, .xp-n .xp-pr > span:not(.xp-sl) { display: block; white-space: normal; padding-left: .9em; text-indent: -.9em; }
   .xp-pr { gap: 2px; }
 }

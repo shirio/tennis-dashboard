@@ -1050,7 +1050,9 @@
       var shown = st.all ? list : list.slice(0, CAP);
       shown.forEach(function (r) {
         var k = r.refs.join('|'), open = !!st.open[k];
-        var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(plk).join('<span class="xp-sl"> / </span>') + '</span>' : plk(r.refs[0]);
+        // each partner's NTRP for the year picked, in their level's ink, beside the name (Shirin, 2026-12-07)
+        var nt = function (x) { var p = pref(x); if (!p || !p[3]) return ''; var ik = ratingInk(p[3], p[5] === 'M' ? 'M' : 'W'); return ' <span class="xp-u"' + (ik ? ' style="color:' + ik + '"' : '') + '>' + esc(p[3]) + '</span>'; };
+        var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(function (x) { return '<span class="xp-pp">' + plk(x) + nt(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>' : plk(r.refs[0]);
         var chips = kind === 'db' ? '<span class="chipsrow">' + Object.keys(r.lines).sort(function (a, b) { return r.lines[b] - r.lines[a] || a.localeCompare(b); }).map(function (l) { return '<span class="ln ln-' + l + '">' + l + (r.lines[l] > 1 ? '×' + r.lines[l] : '') + '</span>'; }).join('') + '</span>' : '';
         var gs = r.games.length > DOTS ? r.games.slice(-DOTS) : r.games;
         var dots = '<span class="xp-dots">' + (r.games.length > DOTS ? '<span class="lab xs">+' + (r.games.length - DOTS) + '</span>' : '') + gs.map(function (g) {
