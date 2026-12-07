@@ -175,7 +175,7 @@
   document.addEventListener('input', markOpen, true);
   function closeAll() {
     document.querySelectorAll('.menu:not([hidden])').forEach(function (m) { m.hidden = true; });
-    document.querySelectorAll('[aria-expanded="true"]').forEach(function (b) {
+    document.querySelectorAll('[aria-expanded="true"]:not(.tb)').forEach(function (b) {  // in-card toggles (team summary buttons) aren't popups
       b.setAttribute('aria-expanded', 'false');
       if (/▴/.test(b.textContent) && !b.children.length) b.textContent = b.textContent.replace('▴', '▾');
     });
@@ -191,7 +191,7 @@
     var trig = t.closest('.pill[data-menu], .gpill, .tm-bm[data-menu], [aria-haspopup], .colbtn');
     var own = trig ? (trig.querySelector('.menu') || (trig.parentNode && trig.parentNode.querySelector(':scope > .menu'))) : null;
     document.querySelectorAll('.menu:not([hidden])').forEach(function (m) { if (m !== own) m.hidden = true; });
-    document.querySelectorAll('[aria-expanded="true"]').forEach(function (b) {
+    document.querySelectorAll('[aria-expanded="true"]:not(.tb)').forEach(function (b) {  // in-card toggles (team summary buttons) aren't popups
       if (b === trig) return;
       b.setAttribute('aria-expanded', 'false');
       if (/▴/.test(b.textContent) && !b.children.length) b.textContent = b.textContent.replace('▴', '▾');
