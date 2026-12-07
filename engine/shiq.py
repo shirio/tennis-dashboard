@@ -334,7 +334,7 @@ def _levels_played(res) -> dict[str, float]:
     return top
 
 
-FORM_DAYS = 372      # results at the top level played: lines in the year before the player's last line
+FORM_DAYS = 744      # results at the top level played: lines in the two years before the player's last line
 FORM_PRIOR = 5       # game share shrunk toward 50% by n / (n + FORM_PRIOR) lines
 FORM_SLOPE = 1.4     # display ceiling vs that game share: 50% -> level - 0.20, 60% -> level - 0.06, 75% -> level + 0.15
 FORM_AT_50 = -0.20
@@ -352,14 +352,16 @@ def _level_form(res, top: dict) -> dict[str, tuple[int, float]]:
             return y * 372 + m * 31 + dd
         except (ValueError, AttributeError):
             return None
+    st = getattr(res, "past_state", None)   # earlier seasons are a separate run: count their lines too
+    events = list(getattr(st, "pre_match", None) or []) + list(res.pre_match)
     last: dict[str, int] = {}
-    for e, _ in res.pre_match:
+    for e, _ in events:
         t = day(e.date)
         if t is not None:
             for k in e.winner_keys + e.loser_keys:
                 last[k] = max(last.get(k, t), t)
     acc: dict[str, list] = {}
-    for e, _ in res.pre_match:
+    for e, _ in events:
         lv, t = _level_num(e.division), day(e.date)
         if lv is None or t is None:
             continue
