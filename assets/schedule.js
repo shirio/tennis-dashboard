@@ -105,13 +105,17 @@
   var ORD = { reg: 0, start: 1, districts: 2, sectionals: 3 };
   var KIND = { reg: 'Registration closes', start: 'Starts', districts: 'Districts', sectionals: 'Sectionals' };
   var KINDS = { reg: 'Reg closes', start: 'Starts', districts: 'Districts', sectionals: 'Sectionals' };
-  function when(e) {  // "Sat 1/2", "Week of 1/25", "Mon 4/5–4/9"
-    if (e.kind === 'start' && e.lgs[0].wk) return 'Week of ' + md(e.d);
-    return dow(e.d) + ' ' + md(e.d) + (e.d2 && +e.d2 !== +e.d ? '–' + md(e.d2) : '');
+  function when(e) {  // "Sat 1/2", "Week of 1/25", "Mon 4/5–4/9"; phones break between the parts
+    if (e.kind === 'start' && e.lgs[0].wk) return '<span class="nw">Week of</span> <span class="nw">' + md(e.d) + '</span>';
+    return '<span class="nw">' + dow(e.d) + ' ' + md(e.d) + '</span>' + (e.d2 && +e.d2 !== +e.d ? '<wbr><span class="nw">–' + md(e.d2) + '</span>' : '');
   }
   function lgChips(lg) {
-    // Tri: one range chip per flight; otherwise level chips grouped by gender
-    return '<span class="sc-lvs">' + lg.flights.filter(function (f, i, a) { return a.findIndex(function (g) { return g.div === f.div && g.level === f.level; }) === i; }).map(chip).join('') + '</span>';
+    // one line of level chips per gender: women, then men on the next line (Shirin, 2026-12-07)
+    var seen = {};
+    return ['W', 'M', 'X'].map(function (dv) {
+      var fl = lg.flights.filter(function (f) { var k = f.div + f.level; if (f.div !== dv || seen[k]) return false; seen[k] = 1; return true; });
+      return fl.length ? '<span class="sc-lvs">' + fl.map(chip).join('') + '</span>' : '';
+    }).join('');
   }
   function keyDates(L, t, y) {
     var cur = '', out = '';
@@ -120,7 +124,7 @@
       if (mk !== cur) { cur = mk; out += '<div class="sc-mh">' + MON[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; }
       out += '<div class="sc-ev' + (e.d < t ? ' past' : '') + '"><span class="sc-dt">' + when(e) + '</span>' +
         '<span class="sc-k sc-k-' + e.kind + '">' + KIND[e.kind] + '</span><span class="sc-ls">' +
-        e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg)) + '</span>' + lgChips(lg) + '</span>'; }).join('') + '</span></div>';
+        e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg)) + '</span><span class="sc-lg">' + lgChips(lg) + '</span></span>'; }).join('') + '</span></div>';
     });
     return out || '<p class="mut">No dates match.</p>';
   }
@@ -136,7 +140,13 @@
       var w = (new Date(m.getFullYear(), m.getMonth() + 1, 1) - m) / DAY / span * 100;
       months += '<span style="left:' + pct(m) + '%;width:' + w + '%"><span class="mf">' + MON[m.getMonth()] + '</span><span class="ms">' + MON[m.getMonth()][0] + '</span>' + (m.getMonth() === 0 && m.getFullYear() !== +y ? ' ’' + String(m.getFullYear()).slice(2) : '') + '</span>';
     }
-    var now = t >= y0 && t <= y1 ? '<span class="sc-now" style="left:' + pct(t) + '%"></span>' : '';
+    // month grid behind the rows: alternate months shaded, this month tinted (no today line; Shirin, 2026-12-07)
+    var grid = '', mi = 0;
+    for (var g = new Date(y0); g <= y1; g = new Date(g.getFullYear(), g.getMonth() + 1, 1), mi++) {
+      var gw = (new Date(g.getFullYear(), g.getMonth() + 1, 1) - g) / DAY / span * 100;
+      var cur = t.getFullYear() === g.getFullYear() && t.getMonth() === g.getMonth();
+      grid += '<span class="' + (cur ? 'cur' : mi % 2 ? 'alt' : '') + '" style="left:' + pct(g) + '%;width:' + gw + '%"></span>';
+    }
     var groups = ['W', 'M', 'X'].map(function (dv) {
       var rows = L.map(function (lg) {
         var fl = lg.flights.filter(function (f) { return f.div === dv; });
@@ -147,12 +157,12 @@
         var play = s ? '<span class="sc-play sc-' + dv + (e ? '' : ' open') + '" style="left:' + pct(s) + '%;width:' + Math.max(0.8, pct(playEnd) - pct(s)) + '%"></span>' : '';
         var rng = s ? md(s) + (e ? '–' + md(e) : '') : '';
         var lab = s ? '<span class="sc-rng" style="left:calc(' + pct(playEnd) + '% + 6px)">' + rng + '</span>' : '';
-        return { s: s || r1, html: '<div class="sc-tr"><span class="sc-tn">' + tnName(lg) + '</span><span class="sc-tt">' + reg + play + lab + '</span></div>' };
+        return { s: s || r1, html: '<div class="sc-tr"><span class="sc-tn">' + tnName(lg) + (rng ? '<span class="sc-tnd">' + rng + '</span>' : '') + '</span><span class="sc-tt">' + reg + play + lab + '</span></div>' };
       }).filter(Boolean).sort(function (a, b) { return a.s - b.s; });
-      return rows.length ? '<div class="sc-tg"><div class="sc-tgh">' + DIVN[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
+      return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + dv + '">' + DIVN[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
     }).join('');
     return '<div class="sc-tl"><div class="sc-tr sc-mrow"><span class="sc-tn"></span><span class="sc-tt sc-months">' + months + '</span></div>' +
-      '<div class="sc-tbody">' + groups + '<span class="sc-nowwrap">' + now + '</span></div>' +
+      '<div class="sc-tbody"><span class="sc-grid">' + grid + '</span>' + groups + '</div>' +
       '<div class="sc-key"><span><span class="sc-reg"></span>Registration</span><span><span class="sc-dl"></span>Deadline</span><span><span class="sc-play sc-W"></span><span class="sc-play sc-M"></span><span class="sc-play sc-X"></span>Play</span></div></div>';
   }
 

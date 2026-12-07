@@ -1059,6 +1059,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 
 /* ---------- League schedule (schedule.html + Home card, assets/schedule.js; Shirin 2026-12-07) */
 .sc-top { display: flex; flex-direction: column; gap: 14px; }
+/* every number on the schedule is a date or a level: regular font, not the math digits (Shirin, 2026-12-02 rule) */
+.sc-card, .sc-home { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; }
+.sc-seg { margin-bottom: 12px; }
 .sc-card .ct + * { margin-top: 12px; }
 .sc-lvs { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
 .sc-n { white-space: nowrap; }
@@ -1091,15 +1094,23 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .sc-wl { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 8px; margin-top: 4px; }
   .sc-wl:first-of-type { margin-top: 0; }
 }
-/* season dates: registration window (light) then play (gender ink), today as a thin accent line */
+/* season dates: month grid (alternate months shaded, this month tinted), registration window (light),
+   deadline dot, play (gender ink). Phones put each name above its bar so the bar gets the full width. */
 .sc-tl { position: relative; font-size: 13px; }
-.sc-tr { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; min-height: 24px; }
+.sc-tr { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; min-height: 24px; position: relative; }
 .sc-tn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
 .sc-tt { position: relative; height: 24px; }
-.sc-months { height: 20px; color: var(--label); font-size: 12px; }
-.sc-months > span { position: absolute; top: 0; padding-left: 4px; white-space: nowrap; overflow: hidden; }
-.sc-tg { margin-top: 6px; }
-.sc-tgh { font-size: 13px; color: var(--muted); padding: 6px 0 2px; }
+.sc-months { height: 20px; color: var(--muted); font-size: 12px; }
+.sc-months > span { position: absolute; top: 0; text-align: center; white-space: nowrap; overflow: hidden; }
+.sc-months > span.cur { color: var(--accent); font-weight: 600; }
+.sc-tbody { position: relative; padding-bottom: 4px; }
+.sc-grid { position: absolute; top: 0; bottom: 0; left: 150px; right: 0; pointer-events: none; }
+.sc-grid > span { position: absolute; top: 0; bottom: 0; }
+.sc-grid > span.alt { background: rgba(120,110,80,.06); }
+.sc-grid > span.cur { background: rgba(228,154,76,.16); }
+.sc-tg { margin-top: 6px; position: relative; }
+.sc-tgh { font-size: 14px; font-weight: 600; padding: 8px 0 2px; }
+.sc-tgh.W { color: #922C67; } .sc-tgh.M { color: #255796; } .sc-tgh.X { color: #6330B0; }
 .sc-reg, .sc-dl, .sc-play { position: absolute; top: 50%; }
 .sc-reg { height: 6px; margin-top: -3px; border-radius: 3px 0 0 3px; background: linear-gradient(90deg, rgba(228,154,76,.15), rgba(228,154,76,.55)); }
 .sc-dl { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: linear-gradient(135deg, #E39A4C, #B4521F); box-shadow: 0 1px 2px rgba(120,50,10,.25); }
@@ -1109,20 +1120,21 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-play.sc-X { background: linear-gradient(90deg, #E35E9C, #9A68E0, #5E8FE3); }
 .sc-play.open { -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
 .sc-rng { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); white-space: nowrap; }
-.sc-tbody { position: relative; }
-.sc-nowwrap { position: absolute; top: 0; bottom: 0; left: 150px; right: 0; pointer-events: none; }
-.sc-now { position: absolute; top: -20px; bottom: 0; width: 2px; margin-left: -1px; border-radius: 1px; background: rgba(168,76,28,.5); }
+.sc-tnd { display: none; }
 .sc-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; padding-left: 150px; font-size: 12px; color: var(--muted); }
 .sc-key > span { display: inline-flex; align-items: center; gap: 6px; }
 .sc-key .sc-reg, .sc-key .sc-dl, .sc-key .sc-play { position: static; margin: 0; display: inline-block; }
 .sc-key .sc-reg { width: 22px; }
 .sc-key .sc-play { width: 14px; height: 10px; border-radius: 5px; margin-right: -3px; }
 @media (max-width: 760px) {
-  .sc-tr { grid-template-columns: 104px minmax(0, 1fr); }
-  .sc-tn { font-size: 12px; }
-  .sc-nowwrap { left: 104px; }
-  .sc-key { padding-left: 0; }
+  .sc-tr { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .sc-tn { font-size: 13px; padding: 6px 0 0 2px; position: relative; }
+  .sc-mrow .sc-tn { display: none; }
+  .sc-tt { height: 20px; }
+  .sc-grid { left: 0; }
   .sc-rng { display: none; }
+  .sc-tnd { display: inline; margin-left: 8px; color: var(--muted); font-size: 12px; }
+  .sc-key { padding-left: 0; }
 }
 /* key dates */
 .sc-mh { font-size: 13px; color: var(--muted); padding: 12px 0 4px; }
@@ -1132,11 +1144,15 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-dt { white-space: nowrap; }
 .sc-wk { display: block; font-size: 12px; color: var(--muted); }
 .sc-ls { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.sc-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.sc-l { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; }
+.sc-lg { display: flex; flex-direction: column; gap: 3px; }
+.sc-l > .sc-n { line-height: 20px; }
 .sc-foot { margin-top: 14px; font-size: 13px; }
 .sc-src { color: var(--accent); }
 @media (max-width: 760px) {
-  .sc-ev { grid-template-columns: 84px minmax(0, 1fr); }
+  .sc-ev { grid-template-columns: 76px minmax(0, 1fr); }
+  .sc-ev .sc-dt { white-space: normal; }
+  .sc-l { flex-direction: column; gap: 3px; }
   .sc-ev .sc-k { grid-column: 2; }
   .sc-ev .sc-dt { grid-row: 1 / span 2; }
   .sc-ev .sc-ls { grid-column: 2; margin-top: 2px; }
