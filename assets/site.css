@@ -391,12 +391,6 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
   .mt-title { font-size: 20px; gap: 10px; }
   .sch { column-gap: 8px; }
   .ro { column-gap: 12px; }
-  /* phones: a narrower Player column so more of Lines shows (Shirin, 2026-12-07); a full name that doesn't fit
-     wraps at word breaks (option B), the row stays centered on it */
-  .ro { --namecap: 112px; }
-  .ro .hr > .nw:first-child { min-width: 0; white-space: normal; overflow-wrap: break-word; align-self: stretch; display: flex; align-items: center; }
-  .ro .hr > .nw:first-child .nw { white-space: normal; }
-  .ro.measure .hr > .nw:first-child, .ro.measure .hr > .nw:first-child .nw { white-space: nowrap; }
   .hero { padding: 0 16px 18px; }
 }
 .faq-nav a { color: var(--accent); }
@@ -1063,4 +1057,13 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .scroll-x.sx .pin-e { box-shadow: 6px 0 6px -4px rgba(50,45,30,.16); }
 .ro > .h.pin { align-self: stretch; display: flex; align-items: center; }  /* covers the two-line USTA title */
 
+/* every phone width, iPhone Pro Max (430) included (Shirin, 2026-12-07) */
+@media (max-width: 760px) {
+  /* phones: a narrower Player column so more of Lines shows (Shirin, 2026-12-07); a full name that doesn't fit
+     wraps at word breaks (option B), the row stays centered on it */
+  .ro { --namecap: 112px; }
+  .ro .hr > .nw:first-child { min-width: 0; white-space: normal; overflow-wrap: break-word; align-self: stretch; display: flex; align-items: center; }
+  .ro .hr > .nw:first-child .nw { white-space: normal; }
+  .ro.measure .hr > .nw:first-child, .ro.measure .hr > .nw:first-child .nw { white-space: nowrap; }
+}
 @media (max-width: 360px) { .ro { --namecap: 96px; } }
