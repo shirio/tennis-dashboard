@@ -1004,6 +1004,21 @@ def pair_chem(a, b, when) -> float:
     return max(-PAIR_CAP, min(PAIR_CAP, sum(r) / (len(r) + PAIR_PRIOR) / PAIR_SLOPE))
 
 
+SING_RES: dict = {}; SING_PRIOR = 5; SING_CAP = 0.4; SING_DAYS = 744
+
+
+def singles_form(p, when) -> float:
+    """How much better (+) or worse (-) a player has done in singles than their rating expected, in rating
+    points, from their singles lines in the two years up to `when`; shrunk toward 0 for few lines."""
+    rs = SING_RES.get(p)
+    if not rs or not when:
+        return 0.0
+    r = [x for d, x in rs if d <= when and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= SING_DAYS]
+    if not r:
+        return 0.0
+    return max(-SING_CAP, min(SING_CAP, sum(r) / (len(r) + SING_PRIOR) / PAIR_SLOPE))
+
+
 FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
 FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
                         # ratings by ~0.007 game share vs -0.002 for first-time pairs)
@@ -1140,13 +1155,19 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         return out
     # singles strength = the (as-of) shIQ plus the player's singles offset, shrunk toward 0 when it rests on few
     # singles matches, all on the display scale
-    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) for p in sq}
+    # ...minus how much worse than expected they've done in singles lines lately (a penalty only: a few good
+    # singles results shouldn't jump a player ahead; Stacia Walker over Samantha on summer 4.0 DTC)
+    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) + min(0.0, singles_form(p, last)) for p in sq}
     # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
     # singles on any other team (any level) within about a season (186 days) of this team's last match
     # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
-    team_s = {p for m in matches.values() if tid in (m.get("h"), m.get("a"))
-              for ln in m.get("lines") or [] if (ln.get("l") or "").startswith("S")
-              for p in ln.get("h" if m.get("h") == tid else "a") or []}
+    team_sn = Counter(p for m in matches.values() if tid in (m.get("h"), m.get("a"))
+                      for ln in m.get("lines") or [] if (ln.get("l") or "").startswith("S")
+                      for p in ln.get("h" if m.get("h") == tid else "a") or [])
+    team_s = set(team_sn)
+    # the captain's own choices count too: +0.02 per singles line played for this team, up to 5 (Shirin,
+    # 2026-12-04: Yari plays way more singles than Emmy)
+    spick = {p: ss[p] + 0.02 * min(team_sn.get(p, 0), 5) for p in ss}
 
     def singles_now(p):
         if p in team_s:
@@ -1176,7 +1197,7 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         rest = sorted((p for p in sq if p not in singles), key=lambda p: (singles_only(p), -sq[p]))[:2 * n_d]
         # every line is one point: a singles player carries a whole line, a doubles player half of one
         # (Shirin, 2026-12-05: why Michelle Meert at S1 over Val, Megan or Chantel?)
-        total = sum(ss[p] for p in singles) + 0.5 * sum(sq[p] for p in rest)
+        total = sum(spick[p] for p in singles) + 0.5 * sum(sq[p] for p in rest)
         if best is None or total > best[0]:
             best = (total, sorted(singles, key=lambda p: -ss[p]), rest)
     total, singles, dbl = best

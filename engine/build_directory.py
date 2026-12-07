@@ -2659,7 +2659,35 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             share = w / (w + l) if ln["winner"] == side else l / (w + l)
             r_ = round(share - expected_game_share(gap, _GK), 4)
             pair_res.setdefault(tuple(sorted(ps)), []).append((dk, r_))
+    # singles form: each singles line's game share vs what the players' ratings expected, per player, so a
+    # player who keeps losing singles badly isn't put in a singles spot (Shirin, 2026-12-06: Kara Gaston at S2
+    # on spring 3.5 DTC3, 2-8 in singles). The engine's singles offset only takes a quarter of each miss.
+    sing_res: dict = {}
+    for c in years.values():
+        sides = {}
+        for cpid, person in (c.get("people") or {}).items():
+            for mid, line, side in person.get("matches") or []:
+                if "Singles" in (line or ""):
+                    sides.setdefault((mid, line, side), []).append(cpid)
+        for (mid, line, side), ps in sides.items():
+            opp = sides.get((mid, line, "away" if side == "home" else "home")) or []
+            if len(ps) != 1 or len(opp) != 1:
+                continue
+            m = (c.get("matches") or {}).get(mid) or {}
+            ln = next((x for x in m.get("lines") or [] if x.get("line") == line), None)
+            dk = _bs_dkey(m.get("date"))
+            if not ln or not dk or ln.get("winner") not in ("home", "away"):
+                continue
+            w, l = games_won(ln.get("score") or "")
+            if w + l == 0:
+                continue
+            pre = [(line_tl.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]
+            if not all(v and v[0] is not None for v in pre):
+                continue
+            share = w / (w + l) if ln["winner"] == side else l / (w + l)
+            sing_res.setdefault(ps[0], []).append((dk, round(share - expected_game_share(pre[0][0] - pre[1][0], _GK), 4)))
     import engine.build_site as _bs0
+    _bs0.SING_RES = sing_res
     _bs0.PAIR_RES = pair_res
     _bs0.PAIR_SLOPE = 0.5 * _GK
     # last date each person played a singles line (any season we crawled): the team page's Sharks lineup only
