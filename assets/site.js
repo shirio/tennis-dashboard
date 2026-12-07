@@ -622,7 +622,7 @@
     function show(k) {
       if (!bar.querySelector('[data-ptab="' + k + '"]')) k = dflt;
       bar.querySelectorAll('button').forEach(function (b) { var on = b.dataset.ptab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-      main().querySelectorAll('[data-psec]').forEach(function (s) { s.hidden = s.dataset.psec !== k; });
+      main().querySelectorAll('[data-psec]').forEach(function (s) { s.hidden = s.dataset.psec.split(' ').indexOf(k) < 0; });  // a section can serve several tabs
       main().querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== k; });
       if (window.TM && TM.fitPins) TM.fitPins();
       liftHeads();
@@ -659,8 +659,192 @@
       return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
         '<div data-panel="st">' + standings(rows) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
     }).join('');
-    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule']]) + '<section class="sec row">' + fl + '</section>' + playoffs(D, L) + '<div style="height:40px"></div>';
+    // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
+    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule'], ['sg', 'Singles'], ['db', 'Doubles']]) +
+      '<section class="sec row" data-psec="st sc">' + fl + '</section><div data-psec="st sc">' + playoffs(D, L) + '</div><div style="height:40px"></div>';
+    var xd = xpData(D, L), tail = main().lastElementChild;
+    main().insertBefore(xpSection(D, L, 'sg', xd.S), tail);
+    main().insertBefore(xpSection(D, L, 'db', xd.D), tail);
     wireTabs('st');
+  }
+
+  // ---------- Singles & Doubles explorer (league page tabs; brought back from the old dashboard, Shirin 2026-12-07)
+  // Every singles player and doubles pair of this league's teams: record, shIQ, average opponent and each result,
+  // regular season and playoffs. A row opens to list its matches.
+  function xpDate(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
+  function xpData(D, L) {
+    var mine = {}, flightOf = {};
+    Object.keys(D.teams).forEach(function (t) { if (D.teams[t].lid === L.lid) mine[t] = 1; });
+    L.flights.forEach(function (f) { f.teams.forEach(function (t) { flightOf[t] = f.name; }); });
+    var todo = [];
+    L.flights.forEach(function (f) { f.mids.forEach(function (x) { todo.push([x, null]); }); });
+    var ch = L.champs || {};
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { var C = ch[s] && D.champs[ch[s]]; if (C) C.mids.forEach(function (x) { todo.push([x, C]); }); });
+    var S = {}, P2 = {};
+    function teamOf(m, C, side) {
+      if (!C) return m[side];
+      var k = m[side + 'k'], r = k != null ? C.teams[k] : null;
+      return r && r.t;
+    }
+    function oppTeam(m, C, side) {
+      if (!C) return { t: m[side], n: side === 'h' ? m.hn : m.an };
+      var k = m[side + 'k'], r = k != null ? C.teams[k] : null;
+      return r ? { t: r.t, n: r.n, cap: r.cap } : {};
+    }
+    function score(l, won) {
+      return String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); return p.length === 2 && !won ? p[1] + '-' + p[0] : x; }).join(' ');
+    }
+    function key(r) { return typeof r === 'number' ? 'p' + r : 'n' + r; }
+    todo.forEach(function (it) {
+      var mid = it[0], C = it[1], m = D.matches[mid];
+      if (!m || !m.lines) return;
+      m.lines.forEach(function (l) {
+        if (l.w !== 'h' && l.w !== 'a') return;
+        var sing = l.l.charAt(0) === 'S', q = l.q || {};
+        ['h', 'a'].forEach(function (s) {
+          var o = s === 'h' ? 'a' : 'h', me = l[s] || [], op = l[o] || [], tid = teamOf(m, C, s);
+          if (!tid || !mine[tid] || !me.length) return;
+          if (sing ? me.length !== 1 : me.length !== 2) return;
+          var won = l.w === s;
+          var g = { mid: mid, d: m.d, dk: xpDate(m.d), l: l.l, won: won, s: score(l, won), opp: op, ot: oppTeam(m, C, o), stage: C ? C.stage : '',
+            dflt: !op.length, q: me.map(function (r) { return q[r] || null; }), oq: op.map(function (r) { return q[r] ? q[r][0] : null; }) };
+          var refs = sing ? me : me.slice().sort(function (a, b) { return person(D, a).n.localeCompare(person(D, b).n); });
+          var k = refs.map(key).join('|'), box = sing ? S : P2;
+          var row = box[k] || (box[k] = { refs: refs, teams: {}, games: [] });
+          row.games.push(g);
+          row.teams[tid] = (row.teams[tid] || 0) + (C ? 0.5 : 1);
+        });
+      });
+    });
+    function finish(box) {
+      return Object.keys(box).map(function (k) {
+        var r = box[k];
+        r.games.sort(function (a, b) { return a.dk - b.dk; });
+        r.tid = Object.keys(r.teams).sort(function (a, b) { return r.teams[b] - r.teams[a]; })[0];
+        r.flight = flightOf[r.tid] || '';
+        r.w = r.games.filter(function (g) { return g.won; }).length;
+        r.lo = r.games.length - r.w;
+        var oqs = [];
+        r.games.forEach(function (g) { if (g.oq.length && g.oq.every(function (x) { return x != null; })) oqs.push(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length); });
+        r.opp = oqs.length ? oqs.reduce(function (a, b) { return a + b; }, 0) / oqs.length : null;
+        var sq = r.refs.map(function (x) { return person(D, x).sq; });
+        r.sq = sq.every(function (x) { return x != null; }) ? sq.reduce(function (a, b) { return a + b; }, 0) / sq.length : null;
+        r.n = r.refs.map(function (x) { return person(D, x).n; }).join(' / ');
+        r.lines = {};
+        r.games.forEach(function (g) { r.lines[g.l] = (r.lines[g.l] || 0) + 1; });
+        return r;
+      });
+    }
+    return { S: finish(S), D: finish(P2) };
+  }
+  function xpSection(D, L, kind, rows) {
+    var flights = L.flights.length > 1 ? L.flights.map(function (f) { return f.name; }).filter(Boolean) : [];
+    var st = { key: 'q', desc: true, f: '', min: kind === 'db' ? 2 : 1, q: '', open: {} };
+    var mins = [1, 2, 3];
+    var sec = document.createElement('section');
+    sec.className = 'sec row last';
+    sec.dataset.psec = kind;
+    sec.hidden = true;
+    sec.innerHTML = '<div class="card col xp-card" style="flex:0 1 auto;gap:12px"><div class="xp-ctl">' +
+      '<span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" placeholder="' + 'Filter players or teams' + '" aria-label="Filter"><button type="button" class="qx" aria-label="Clear" hidden>×</button></span>' +
+      (flights.length ? '<span class="tabs" data-xf>' + [''].concat(flights).map(function (f) { return '<button data-v="' + esc(f) + '"' + (f === '' ? ' class="on"' : '') + '>' + (f === '' ? 'All flights' : esc(f)) + '</button>'; }).join('') + '</span>' : '') +
+      '<span class="tabs" data-xm>' + mins.map(function (n) { return '<button data-v="' + n + '"' + (n === st.min ? ' class="on"' : '') + '>' + (n === 1 ? 'All' : n + '+ matches') + '</button>'; }).join('') + '</span>' +
+      '</div><div class="scroll-x"><div class="ro xp' + (flights.length ? ' xpf' : '') + (kind === 'db' ? ' xpd' : '') + '"></div></div></div>';
+    var grid = sec.querySelector('.xp'), inp = sec.querySelector('input'), qx = sec.querySelector('.qx');
+    var heads = [['n', kind === 'db' ? 'Pair' : 'Player'], ['t', 'Team']].concat(flights.length ? [['f', 'Flight']] : [],
+      [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp sh<span class="iq">I</span>Q']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
+    var sv = {
+      n: function (r) { return r.n.toLowerCase(); },
+      t: function (r) { return teamName(D, r.tid, '', true).toLowerCase(); },
+      f: function (r) { return r.flight; },
+      q: function (r) { return r.sq; },
+      w: function (r) { return r.w - r.lo + (r.w + r.lo) / 1000; },
+      p: function (r) { return r.w / (r.w + r.lo) + (r.w + r.lo) / 1e4; },
+      o: function (r) { return r.opp; },
+      l: function (r) { return r.games.length; },
+      r: function (r) { return r.games.length; }
+    };
+    function detail(r) {
+      return '<div class="xp-det">' + r.games.map(function (g) {
+        var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(function (x) { return plink(D, x); }).join(' / ');
+        var oq = g.oq.length && g.oq.every(function (x) { return x != null; }) ? f2(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length) : '';
+        var ot = g.ot.t && D.teams[g.ot.t] ? teamName(D, g.ot.t, '', true) : (g.ot.n || '');
+        var dq = g.q.map(function (x) { return x ? x[1] - x[0] : null; }).filter(function (x) { return x != null; });
+        var mu = esc(matchUrl(D.year, D.season, g.mid));
+        return '<a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a>' + '<span>' + lnChip(g.l) + '</span>' +
+          '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
+          '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (ot ? ' <span class="lab">· ' + esc(ot) + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
+          '<span class="xp-sc">' + esc(g.s) + '</span>' +
+          '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span>';
+      }).join('') + '</div>';
+    }
+    function draw() {
+      var q = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+      var list = rows.filter(function (r) {
+        if (r.games.length < st.min) return false;
+        if (st.f && r.flight !== st.f) return false;
+        if (q.length) { var hay = (r.n + ' ' + teamName(D, r.tid, '') + ' ' + teamName(D, r.tid, '', true)).toLowerCase(); if (!q.every(function (w) { return hay.indexOf(w) >= 0; })) return false; }
+        return true;
+      });
+      var f = sv[st.key];
+      list.sort(function (a, b) {
+        var x = f(a), y = f(b);
+        if (x == null && y == null) return a.n.localeCompare(b.n);
+        if (x == null) return 1; if (y == null) return -1;
+        var c = x < y ? -1 : x > y ? 1 : 0;
+        return (st.desc ? -c : c) || a.n.localeCompare(b.n);
+      });
+      var h = heads.map(function (x) {
+        return '<span class="h rs' + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
+      }).join('');
+      list.forEach(function (r) {
+        var k = r.refs.join('|'), open = !!st.open[k];
+        var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(function (x) { return plink(D, x); }).join('<span class="xp-sl"> / </span>') + '</span>' : plink(D, r.refs[0]);
+        var chips = kind === 'db' ? '<span class="chipsrow">' + Object.keys(r.lines).sort(function (a, b) { return r.lines[b] - r.lines[a] || a.localeCompare(b); }).map(function (l) { return '<span class="ln ln-' + l + '">' + l + (r.lines[l] > 1 ? '×' + r.lines[l] : '') + '</span>'; }).join('') + '</span>' : '';
+        var dots = '<span class="xp-dots">' + r.games.map(function (g) {
+          var tip = md(g.d) + ' · ' + g.l + ' · ' + (g.dflt ? 'default' : g.opp.map(function (x) { return person(D, x).n; }).join(' / ')) + ' · ' + g.s;
+          return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(matchUrl(D.year, D.season, g.mid)) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
+        }).join('') + '</span>';
+        h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + TRI(open) + names + '</span>' +
+          '<span class="nw">' + (D.teams[r.tid] ? tlink(D, r.tid, '', { short: true }) : '') + '</span>' +
+          (flights.length ? '<span class="lab">' + esc(r.flight.replace(/^Flight\s+/i, '')) + '</span>' : '') +
+          '<span>' + f2(r.sq) + '</span><span>' + wl(r.w, r.lo) + '</span><span>' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span><span>' + f2(r.opp) + '</span>' +
+          chips + dots + '</div>' + (open ? detail(r) : '');
+      });
+      if (!list.length) h += '<span class="mut xp-none">' + (rows.length ? 'No one matches.' : kind === 'db' ? 'No doubles lines yet.' : 'No singles lines yet.') + '</span>';
+      grid.innerHTML = h;
+      if (grid.offsetParent) pinNames(grid.parentNode);
+    }
+    function resort(e) {
+      var hd = e.target.closest('.h[data-k]');
+      if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      var k = hd.dataset.k;
+      if (k === st.key) st.desc = !st.desc; else { st.key = k; st.desc = k !== 'n' && k !== 't' && k !== 'f'; }
+      draw();
+    }
+    grid.addEventListener('keydown', resort);
+    grid.addEventListener('click', function (e) {
+      if (e.target.closest('.h[data-k]')) return resort(e);
+      if (e.target.closest('a')) return;
+      var r = e.target.closest('.xp-r');
+      if (!r || (window.getSelection && String(window.getSelection()))) return;
+      var k = r.dataset.x;
+      if (st.open[k]) delete st.open[k]; else st.open[k] = 1;
+      draw();
+    });
+    inp.addEventListener('input', function () { st.q = inp.value; qx.hidden = !inp.value; draw(); });
+    qx.addEventListener('click', function () { inp.value = ''; st.q = ''; qx.hidden = true; draw(); inp.focus(); });
+    sec.querySelectorAll('.tabs[data-xf], .tabs[data-xm]').forEach(function (bar) {
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        bar.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        if (bar.hasAttribute('data-xf')) st.f = b.dataset.v; else st.min = +b.dataset.v;
+        draw();
+      });
+    });
+    draw();
+    return sec;
   }
 
   function playoffs(D, L) {

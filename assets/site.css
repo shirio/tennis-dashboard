@@ -1056,3 +1056,40 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .hr[data-href]:hover > .pin, .hr[data-href]:focus-within > .pin { background: #F3EFE4 !important; }
 .scroll-x.sx .pin-e { box-shadow: 6px 0 6px -4px rgba(50,45,30,.16); }
 .ro > .h.pin { align-self: stretch; display: flex; align-items: center; }  /* covers the two-line USTA title */
+
+/* Singles & Doubles explorer (league page tabs) */
+.xp-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.qwrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }
+.qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
+.qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
+.qx:hover { background: #E0DACB; color: var(--ink); }
+.qx[hidden] { display: none; }
+.ro.xp { grid-template-columns: repeat(7, max-content); }
+.ro.xp.xpf, .ro.xp.xpd { grid-template-columns: repeat(8, max-content); }
+.ro.xp.xpf.xpd { grid-template-columns: repeat(9, max-content); }
+.ro.xp .hr > span:nth-child(2) { justify-self: start; text-align: left; }
+.ro.xp .h[data-k="q"], .ro.xp .h[data-k="w"], .ro.xp .h[data-k="p"], .ro.xp .h[data-k="o"] { justify-self: end; text-align: right; }
+.ro.xp .hr > span:nth-child(n+3):not(.chipsrow):not(.xp-dots):not(.lab) { justify-self: end; text-align: right; }
+.xp-r { cursor: pointer; }
+@media (hover: hover) { .xp-r:hover { background: #F3EFE4; } }
+.xp-n svg { margin-right: 6px; vertical-align: -1px; }
+.xp-dots { display: flex; gap: 3px; flex-wrap: nowrap; }
+.xd { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex: none; }
+.xd.w { background: var(--win); color: var(--win-ink); }
+.xd.l { background: linear-gradient(180deg, #F8E9E7 0%, #F2DCD9 100%); color: var(--loss-ink); }
+.xd:hover { filter: brightness(.95); color: inherit; }
+.xd.w:hover { color: var(--win-ink); } .xd.l:hover { color: var(--loss-ink); }
+.xp-det { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, max-content); column-gap: 12px; row-gap: 4px; align-items: center;
+          margin: 0 -12px 6px; padding: 6px 12px 8px 34px; font-size: 13px; background: #FAF7EF; border-radius: 0 0 8px 8px; }
+.xp-det .wp, .xp-det .lp { font-size: 11px; padding: 0 7px; }
+.xp-sc { white-space: nowrap; }
+.xp-op { white-space: nowrap; }
+.xp-none { grid-column: 1 / -1; padding: 6px 0; }
+.xp-n { display: inline-flex; align-items: center; }
+@media (max-width: 760px) {
+  /* phones: a pair's two names stack, so the pinned column stays narrow */
+  .xpd .xp-sl { display: none; }
+  .xpd .xp-pr { display: inline-flex; flex-direction: column; line-height: 1.25; }
+  .xp-det { padding-left: 12px; }
+}
