@@ -541,6 +541,9 @@ class SeasonBuilder:
         o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
         if q:
             o["q"] = q
+            hp = line_win_pct(sides[0], sides[1], q)
+            if hp is not None:
+                o["p"] = hp
         # USTA rating on the match date, only where it differs from the season's roster level (P[3])
         u = {}
         names = [ln.get("players_home") or [], ln.get("players_away") or []]
@@ -905,6 +908,32 @@ def _season_level(person: dict, year: int) -> str:
 
 SEASON_U: dict = {}  # (crawl pid, year) -> that season's USTA level ("3.5c")
 LINE_U: dict = {}  # (match id, crawl pid) -> USTA rating in effect on the match date
+XP_SLOPE_S, XP_SLOPE_D = 3.5, 4.0
+LEVEL_PLAYED: dict = {}  # crawl pid -> highest NTRP level played (the display scale's evidence ceiling)
+
+
+def line_win_pct(home: list, away: list, q: dict) -> int | None:
+    """Home side's chance (whole %) to win a line, from everyone's pre-match shIQ: the display numbers go back to
+    the engine scale first, a pair is the mean of its two. Same curve as the old dashboard's explorer "fav %"
+    (Shirin, 2026-12-07: bring fav % back). None when anyone lacks a pre-match rating (mixed, unknowns)."""
+    from engine.shiq_display import from_display
+    from engine.ratings_v9 import win_probability
+    if not home or not away or len(home) != len(away):
+        return None
+    side = []
+    for ps in (home, away):
+        v = []
+        for p in ps:
+            pre = (q.get(p) or [None])[0]
+            if pre is None:
+                return None
+            v.append(from_display(pre, LEVEL_PLAYED.get(p)))
+        side.append(sum(v) / len(v))
+    # slope fit on NV 2024-26 lines (40,860; Brier): singles 3.5 (.1888 vs .1907 at the engine's settled 4.5),
+    # doubles 4.0 (.1853 vs .1858); the display->engine mapping flattens the gaps a little
+    return round(100 * win_probability(side[0] - side[1], XP_SLOPE_S if len(home) == 1 else XP_SLOPE_D))
+
+
 ALIAS: dict = {}  # crawl alias pid -> the real person's crawl pid (build_directory._crawl_aliases)
 
 
@@ -1322,6 +1351,68 @@ def line_view(tid: str, matches: dict) -> dict:
             sorted(acc.items(), key=lambda kv: (kv[0][:1] != "S", kv[0]))}
 
 
+class XpYear:
+    """One state's year of lines for the state-wide Singles & Doubles explorer (sitedata/<st>/xp-<year>.js).
+    Compact: P people [pid, name, page, season USTA, shIQ, gender]; T teams [season, tid, short name, lid];
+    L leagues [season, lid, tag, div, level]; M matches [date, league ix, home team ix or name, away ..., stage];
+    R lines [match ix, line, home P ixs, away P ixs (or "~name"), score, winner h/a, home fav % or null,
+    [pre, post] shIQ per player in home+away order (null when unknown)]."""
+
+    def __init__(self):
+        self.P, self.pix, self.T, self.tix, self.L, self.lix, self.M, self.R = [], {}, [], {}, [], {}, [], []
+
+    def _p(self, pid, people):
+        if str(pid).startswith("~"):
+            return pid
+        if pid not in self.pix:
+            r = people.get(pid)
+            if not r:
+                return "~" + str(pid)
+            self.pix[pid] = len(self.P)
+            self.P.append([pid, r[0], r[1], r[2], r[3], r[6] if len(r) > 6 else ""])
+        return self.pix[pid]
+
+    def add(self, season, lg, tm, ch, ma, people):
+        for lid, v in lg.items():
+            if lid not in self.lix:
+                self.lix[lid] = len(self.L)
+                self.L.append([season, lid, v["tag"], v["div"], v["level"]])
+        for tid, t in tm.items():
+            if tid not in self.tix:
+                self.tix[tid] = len(self.T)
+                self.T.append([season, tid, t.get("sh") or t["n"], t["lid"]])
+        where = {}
+        for v in lg.values():
+            for f in v["flights"]:
+                for x in f["mids"]:
+                    where[x] = (v["lid"], None)
+        for c in ch.values():
+            for x in c["mids"]:
+                where[x] = (c["lid"], c)
+        for mid, m in ma.items():
+            if mid not in where:
+                continue
+            lid, C = where[mid]
+
+            def side(k):
+                if not C:
+                    return self.tix.get(m.get(k), m.get(k + "n") or "")
+                r = C["teams"][m[k + "k"]] if m.get(k + "k") is not None and m[k + "k"] < len(C["teams"]) else {}
+                return self.tix[r["t"]] if r.get("t") in self.tix else "~" + (r.get("n") or "")
+            mi = len(self.M)
+            self.M.append([mid, m.get("d") or "", self.lix[lid], side("h"), side("a"), C["stage"] if C else ""])
+            for ln in m.get("lines") or []:
+                if ln.get("w") not in ("h", "a"):
+                    continue
+                q = ln.get("q") or {}
+                refs = ln["h"] + ln["a"]
+                self.R.append([mi, ln["l"], [self._p(x, people) for x in ln["h"]], [self._p(x, people) for x in ln["a"]],
+                               ln.get("s") or "", ln["w"], ln.get("p"), [q.get(x) for x in refs]])
+
+    def out(self, st, year):
+        return {"state": st.upper(), "year": year, "P": self.P, "T": self.T, "L": self.L, "M": self.M, "R": self.R}
+
+
 def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl: dict,
                bump_watch: list | None = None, home_panel: dict | None = None) -> dict:
     """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
@@ -1343,7 +1434,9 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         d.mkdir(parents=True, exist_ok=True)
         index = {"state": st.upper(), "name": STATE_NAMES.get(st.upper(), st), "section": "", "years": {}}
         search_teams = []
+        xp_years = []
         for year, crawl in sorted(year_crawls.items()):
+            xp = XpYear()
             if not crawl:
                 continue
             sb = SeasonBuilder(crawl, year, st, people_info, line_tl)
@@ -1401,6 +1494,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
                         "season": season, "leagues": lg, "teams": tm, "matches": ma, "champs": ch,
                         "P": [[p] + people[p] for p in plist]}
+                xp.add(season, lg, tm, ch, ma_raw, people)
                 (d / f"{year}-{season}.js").write_text(
                     "TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
                     encoding="utf-8")
@@ -1433,8 +1527,13 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                         TEAM_LINKS[raw_tid] = [st.lower(), year, season, t["t"], t["lid"], rec[0], rec[1]]
                     search_teams.append([t["n"], year, season, t["t"], v["div"] if False else lg[t["lid"]]["div"],
                                          lg[t["lid"]]["level"], lg[t["lid"]]["tag"], t.get("cap")])
+            if xp.L:
+                (d / f"xp-{year}.js").write_text("TM.xp(" + json.dumps(xp.out(st, year), ensure_ascii=False,
+                                                                   separators=(",", ":")) + ");\n", encoding="utf-8")
+                xp_years.append(year)
             stats[(st, year)] = (len(res["leagues"]), len(res["teams"]), len(res["matches"]))
         index["teams"] = search_teams
+        index["xp"] = xp_years  # years with a Singles & Doubles explorer file
         # Home is per state: its own Bump watch and Bumped lists (Shirin, 2026-12-02)
         index["bumpWatch"] = (bump_watch.get(st.upper(), []) if isinstance(bump_watch, dict) else bump_watch) or []
         hp = (home_panel or {}).get(st.upper()) if isinstance(home_panel, dict) and "bumped" not in home_panel else (home_panel if st == "NV" else None)

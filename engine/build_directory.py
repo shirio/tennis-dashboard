@@ -2690,6 +2690,20 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     _bs0.SING_RES = sing_res
     _bs0.PAIR_RES = pair_res
     _bs0.PAIR_SLOPE = 0.5 * _GK
+    # each person's evidence ceiling (highest level played), so a line's fav % can take the display shIQ back to
+    # the engine scale (Shirin, 2026-12-07: fav % in the Singles & Doubles explorer)
+    from engine.crawl_history import person_player_keys
+    lvp: dict = {}
+    _cpp = Path("data/shiq_crawl_people.json")
+    if _cpp.exists():
+        for _pid, _v in json.loads(_cpp.read_text()).items():
+            if _v.get("level_played") is not None:
+                lvp[_pid] = _v["level_played"]
+    for c in years.values():
+        for _pid, _pl in person_player_keys(players, c).items():
+            if _pl.get("shiq_level_played") is not None:
+                lvp[_pid] = _pl["shiq_level_played"]
+    _bs0.LEVEL_PLAYED = lvp
     # last date each person played a singles line (any season we crawled): the team page's Sharks lineup only
     # puts recent singles players in singles spots (Shirin, 2026-12-04: Mary Lind hadn't played singles in a year)
     last_s: dict = {}

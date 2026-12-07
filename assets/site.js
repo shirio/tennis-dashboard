@@ -14,6 +14,7 @@
   TM.season = function (d) { var k = d.state.toLowerCase() + '/' + d.year + '-' + d.season; cache[k] = d; };
   TM.index = function (d) { cache[d.state.toLowerCase() + '/index'] = d; };
   TM.people = function (d) { cache._people = d; };
+  TM.xp = function (d) { cache[d.state.toLowerCase() + '/xp-' + d.year] = d; };
   function load(path) {
     if (cache[path]) return Promise.resolve(cache[path]);
     if (waiting[path]) return waiting[path];
@@ -707,7 +708,7 @@
           if (sing ? me.length !== 1 : me.length !== 2) return;
           var won = l.w === s;
           var g = { mid: mid, d: m.d, dk: xpDate(m.d), l: l.l, won: won, s: score(l, won), opp: op, ot: oppTeam(m, C, o), stage: C ? C.stage : '',
-            dflt: !op.length, q: me.map(function (r) { return q[r] || null; }), oq: op.map(function (r) { return q[r] ? q[r][0] : null; }) };
+            dflt: !op.length, fav: l.p == null ? null : (s === 'h' ? l.p : 100 - l.p), q: me.map(function (r) { return q[r] || null; }), oq: op.map(function (r) { return q[r] ? q[r][0] : null; }) };
           var refs = sing ? me : me.slice().sort(function (a, b) { return person(D, a).n.localeCompare(person(D, b).n); });
           var k = refs.map(key).join('|'), box = sing ? S : P2;
           var row = box[k] || (box[k] = { refs: refs, teams: {}, games: [] });
@@ -745,10 +746,12 @@
     sec.className = 'sec row last';
     sec.dataset.psec = kind;
     sec.hidden = true;
+    var whole = u('explorer.html', {}) + xpHref({}, { y: D.year, v: kind, season: D.season, div: L.div, tag: L.tag, level: L.level });
     sec.innerHTML = '<div class="card col xp-card" style="flex:0 1 auto;gap:12px"><div class="xp-ctl">' +
       '<span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" placeholder="' + 'Filter players or teams' + '" aria-label="Filter"><button type="button" class="qx" aria-label="Clear" hidden>×</button></span>' +
       (flights.length ? '<span class="tabs" data-xf>' + [''].concat(flights).map(function (f) { return '<button data-v="' + esc(f) + '"' + (f === '' ? ' class="on"' : '') + '>' + (f === '' ? 'All flights' : esc(f)) + '</button>'; }).join('') + '</span>' : '') +
       '<span class="tabs" data-xm>' + mins.map(function (n) { return '<button data-v="' + n + '"' + (n === st.min ? ' class="on"' : '') + '>' + (n === 1 ? 'All' : n + '+ matches') + '</button>'; }).join('') + '</span>' +
+      '<a class="go xp-whole" href="' + esc(whole) + '">All of ' + esc(D.stateName) + ' ›</a>' +
       '</div><div class="scroll-x"><div class="ro xp' + (flights.length ? ' xpf' : '') + (kind === 'db' ? ' xpd' : '') + '"></div></div></div>';
     var grid = sec.querySelector('.xp'), inp = sec.querySelector('input'), qx = sec.querySelector('.qx');
     var heads = [['n', kind === 'db' ? 'Pair' : 'Player'], ['t', 'Team']].concat(flights.length ? [['f', 'Flight']] : [],
@@ -774,7 +777,7 @@
         return '<a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a>' + '<span>' + lnChip(g.l) + '</span>' +
           '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
           '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (ot ? ' <span class="lab">· ' + esc(ot) + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
-          '<span class="xp-sc">' + esc(g.s) + '</span>' +
+          '<span class="xp-sc">' + esc(g.s) + '</span><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
           '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span>';
       }).join('') + '</div>';
     }
@@ -802,7 +805,7 @@
         var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(function (x) { return plink(D, x); }).join('<span class="xp-sl"> / </span>') + '</span>' : plink(D, r.refs[0]);
         var chips = kind === 'db' ? '<span class="chipsrow">' + Object.keys(r.lines).sort(function (a, b) { return r.lines[b] - r.lines[a] || a.localeCompare(b); }).map(function (l) { return '<span class="ln ln-' + l + '">' + l + (r.lines[l] > 1 ? '×' + r.lines[l] : '') + '</span>'; }).join('') + '</span>' : '';
         var dots = '<span class="xp-dots">' + r.games.map(function (g) {
-          var tip = md(g.d) + ' · ' + g.l + ' · ' + (g.dflt ? 'default' : g.opp.map(function (x) { return person(D, x).n; }).join(' / ')) + ' · ' + g.s;
+          var tip = md(g.d) + ' · ' + g.l + ' · ' + (g.dflt ? 'default' : g.opp.map(function (x) { return person(D, x).n; }).join(' / ')) + ' · ' + g.s + (g.fav != null ? ' · ' + xpFavText(g.fav) : '');
           return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(matchUrl(D.year, D.season, g.mid)) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
         }).join('') + '</span>';
         h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + TRI(open) + names + '</span>' +
@@ -845,6 +848,263 @@
     });
     draw();
     return sec;
+  }
+
+
+  // =====================================================================
+  // Singles & Doubles explorer, a whole state (Shirin, 2026-12-07: "directory level for an entire state")
+  // =====================================================================
+  // Filters live in the hash (the staging viewer drops query strings): y, v (sg/db), season, div, tag, level,
+  // with (partner's id), vs (opponent's id). One year loads at a time (sitedata/<st>/xp-<year>.js).
+  function xpHash() { var o = {}; new URLSearchParams(location.hash.slice(1)).forEach(function (v, k) { o[k] = v; }); return o; }
+  function xpHref(f, o) {
+    var x = Object.assign({}, f, o), p = new URLSearchParams();
+    Object.keys(x).forEach(function (k) { if (x[k] !== '' && x[k] != null) p.set(k, x[k]); });
+    return '#' + p.toString();
+  }
+  // a Tri-Level line plays at one level of the set: D1 the top, D2 the middle, D3 the bottom (Shirin, 2026-12-04)
+  function xpLineLevel(lv, line) {
+    var ls = String(lv).split('/');
+    if (ls.length < 2) return lv;
+    ls.sort(function (a, b) { return parseFloat(b) - parseFloat(a); });
+    var i = /^D(\d)$/.exec(line); return i && ls[+i[1] - 1] ? ls[+i[1] - 1] : lv;
+  }
+  function xpFavText(p) { return p == null ? '' : p >= 50 ? p + '% fav' : p + '% underdog'; }
+  function renderExplorer(IX) {
+    var years = (IX.xp || []).map(String).sort().reverse();
+    if (!years.length) return notFound('No match data for this state yet.');
+    var f = xpHash();
+    if (years.indexOf(f.y) < 0) f.y = years[0];
+    if (f.v !== 'db') f.v = 'sg';
+    main().innerHTML = '<section class="sec col"><h1 class="t">Singles &amp; Doubles</h1></section><section class="sec"><p class="mut">Loading…</p></section>';
+    load(ST + '/xp-' + f.y).then(function (X) {
+      if (!X) return notFound('No match data for that year.');
+      xpPaint(IX, X, f, years);
+    });
+  }
+  function xpPaint(IX, X, f, years) {
+    var kind = f.v, P = X.P;
+    function pref(r) { return typeof r === 'number' ? P[r] : null; }
+    function pname(r) { var p = pref(r); return p ? p[1] : String(r).replace(/^~/, ''); }
+    function plk(r) { var p = pref(r); return p && p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="nw">' + esc(p[1]) + '</a>' : '<span class="nw">' + esc(pname(r)) + '</span>'; }
+    var pidIx = {}; P.forEach(function (p, i) { pidIx[p[0]] = i; });
+    var withIx = f.with != null ? pidIx[f.with] : null, vsIx = f.vs != null ? pidIx[f.vs] : null;
+    // ---- filter pills, built from what this year has
+    var Ls = X.L, seasons = [], divs = [], tags = [], lvls = [];
+    Ls.forEach(function (l) {
+      if (f.season && l[0] !== f.season) return;
+      if (seasons.indexOf(l[0]) < 0) seasons.push(l[0]);
+    });
+    seasons = SEAS.filter(function (s) { return Ls.some(function (l) { return l[0] === s; }); });
+    Ls.forEach(function (l) {
+      if (f.season && l[0] !== f.season) return;
+      if (divs.indexOf(l[3]) < 0) divs.push(l[3]);
+      if (f.div && l[3] !== f.div) return;
+      if (tags.indexOf(l[2]) < 0) tags.push(l[2]);
+      if (f.tag && l[2] !== f.tag) return;
+      l[4].split('/').forEach(function (v) { if (lvls.indexOf(v) < 0) lvls.push(v); });
+    });
+    divs = ['W', 'M', 'X'].filter(function (d) { return divs.indexOf(d) >= 0; });
+    tags.sort(tagCmp); lvls.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
+    function items(key, vals, lab) {
+      var o0 = {}; o0[key] = '';
+      return [{ label: 'All', href: xpHref(f, o0), on: !f[key] }].concat(vals.map(function (v) { var o = {}; o[key] = v; return { label: lab ? lab(v) : v, href: xpHref(f, o), on: f[key] === v }; }));
+    }
+    var pills = '<nav class="chips">' +
+      pill(f.y, true, years.map(function (y) { return { label: y, href: xpHref(f, { y: y, with: f.with, vs: f.vs }), on: y === f.y }; })) +
+      pill(f.season ? cap(f.season) : 'Season', !!f.season, items('season', seasons, cap)) +
+      pill(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', divs, function (d) { return DIVN[d]; })) +
+      pill(f.tag || 'League', !!f.tag, items('tag', tags)) +
+      pill(f.level || 'Level', !!f.level, items('level', lvls)) + '</nav>';
+    // ---- lines in scope
+    var want = kind === 'db' ? 'D' : 'S';
+    var box = {};
+    X.R.forEach(function (r) {
+      if (r[1].charAt(0) !== want) return;
+      var m = X.M[r[0]], l = Ls[m[2]];
+      if (f.season && l[0] !== f.season) return;
+      if (f.div && l[3] !== f.div) return;
+      if (f.tag && l[2] !== f.tag) return;
+      if (f.level && xpLineLevel(l[4], r[1]) !== f.level) return;
+      var n = r[2].length;
+      ['h', 'a'].forEach(function (s, si) {
+        var me = si ? r[3] : r[2], op = si ? r[2] : r[3];
+        if (!me.length || (want === 'S' ? me.length !== 1 : me.length !== 2)) return;
+        if (withIx != null && kind === 'db' && me.indexOf(withIx) < 0) return;
+        if (withIx != null && kind === 'sg') return;
+        if (vsIx != null && op.indexOf(vsIx) < 0) return;
+        var won = r[5] === s, tm = si ? m[4] : m[3], otm = si ? m[3] : m[4];
+        if (typeof tm !== 'number') return;  // only this state's teams get rows; other states' playoff teams are opponents
+        var q = r[7] || [], mq = me.map(function (_, i) { return q[si ? n + i : i] || null; }), oq = op.map(function (_, i) { var v = q[si ? i : n + i]; return v ? v[0] : null; });
+        var refs = me.length > 1 ? me.slice().sort(function (a, b) { return pname(a).localeCompare(pname(b)); }) : me;
+        var k = refs.join('|');
+        var row = box[k] || (box[k] = { refs: refs, teams: {}, games: [] });
+        if (typeof tm === 'number') row.teams[tm] = (row.teams[tm] || 0) + 1;
+        var sc = String(r[4] || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); return p.length === 2 && !won ? p[1] + '-' + p[0] : x; }).join(' ');
+        row.games.push({ mi: r[0], mid: m[0], d: m[1], dk: xpDate(m[1]), l: r[1], won: won, s: sc, opp: op, otm: otm, lg: l, stage: m[5],
+          fav: r[6] == null ? null : (s === 'h' ? r[6] : 100 - r[6]), q: mq, oq: oq, dflt: !op.length });
+      });
+    });
+    var rows = Object.keys(box).map(function (k) {
+      var r = box[k];
+      r.games.sort(function (a, b) { return a.dk - b.dk || a.mi - b.mi; });
+      var tk = Object.keys(r.teams).sort(function (a, b) { return r.teams[b] - r.teams[a]; });
+      r.tid = tk.length ? +tk[0] : null; r.nt = tk.length;
+      r.w = r.games.filter(function (g) { return g.won; }).length; r.lo = r.games.length - r.w;
+      var oqs = [];
+      r.games.forEach(function (g) { if (g.oq.length && g.oq.every(function (x) { return x != null; })) oqs.push(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length); });
+      r.opp = oqs.length ? oqs.reduce(function (a, b) { return a + b; }, 0) / oqs.length : null;
+      var sq = r.refs.map(function (x) { var p = pref(x); return p ? p[4] : null; });
+      r.sq = sq.every(function (x) { return x != null; }) ? sq.reduce(function (a, b) { return a + b; }, 0) / sq.length : null;
+      r.usta = r.refs.length === 1 && pref(r.refs[0]) ? pref(r.refs[0])[3] || '' : '';
+      r.n = r.refs.map(pname).join(' / ');
+      r.lines = {}; r.games.forEach(function (g) { r.lines[g.l] = (r.lines[g.l] || 0) + 1; });
+      return r;
+    });
+    function tname(ti) { var t = X.T[ti]; return t ? t[2] : ''; }
+    function tlk(ti) {
+      var t = X.T[ti]; if (!t) return '';
+      var lg = Ls.find(function (l) { return l[1] === t[3]; });
+      return '<a class="nw" href="' + esc(teamUrl(X.year, t[0], t[1])) + '">' + esc(t[2]) + '</a>' + (lg && !f.level ? ' <span class="lab">' + esc(lg[4]) + '</span>' : '');
+    }
+    var st = { key: 'q', desc: true, min: kind === 'db' ? 2 : 1, q: '', open: {}, all: false };
+    if (withIx != null || vsIx != null) st.min = 1;
+    // ---- person filters (partner / opponent): pick from everyone in this year
+    function chip(key, ix, label) {
+      var o = {}; o[key] = '';
+      return '<a class="xp-pf on" href="' + esc(xpHref(f, o)) + '" title="Clear">' + label + ' <b>' + esc(P[ix][1]) + '</b> <span class="x">×</span></a>';
+    }
+    var pfs = (kind === 'db' ? (withIx != null ? chip('with', withIx, 'With') : '<span class="xp-pick" data-pk="with"><input placeholder="Partner" aria-label="Partner"><span class="tm-sugg" hidden></span></span>') : '') +
+      (vsIx != null ? chip('vs', vsIx, 'Vs') : '<span class="xp-pick" data-pk="vs"><input placeholder="Opponent" aria-label="Opponent"><span class="tm-sugg" hidden></span></span>');
+    var heads = [['n', kind === 'db' ? 'Pair' : 'Player'], ['t', 'Team']].concat(kind === 'sg' ? [['u', 'USTA']] : [],
+      [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp sh<span class="iq">I</span>Q']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
+    var sv = {
+      n: function (r) { return r.n.toLowerCase(); },
+      t: function (r) { return r.tid == null ? null : tname(r.tid).toLowerCase(); },
+      u: function (r) { var x = parseFloat(r.usta); return isNaN(x) ? null : x; },
+      q: function (r) { return r.sq; },
+      w: function (r) { return r.w - r.lo + (r.w + r.lo) / 1000; },
+      p: function (r) { return r.w / (r.w + r.lo) + (r.w + r.lo) / 1e4; },
+      o: function (r) { return r.opp; },
+      l: function (r) { return r.games.length; },
+      r: function (r) { return r.games.length; }
+    };
+    main().innerHTML = '<section class="sec col">' + pills + '<h1 class="t">Singles &amp; Doubles</h1></section>' +
+      '<section class="sec ptabs-row"><span class="tabs ptabs" role="tablist"><a class="tb' + (kind === 'sg' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'sg', with: '' })) + '">Singles</a><a class="tb' + (kind === 'db' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'db' })) + '">Doubles</a></span></section>' +
+      '<section class="sec row last"><div class="card col xp-card" style="flex:0 1 auto;gap:12px"><div class="xp-ctl">' +
+      '<span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" placeholder="Filter players or teams" aria-label="Filter"><button type="button" class="qx" aria-label="Clear" hidden>×</button></span>' +
+      pfs + '<span class="tabs" data-xm>' + [1, 2, 3].map(function (n) { return '<button data-v="' + n + '"' + (n === st.min ? ' class="on"' : '') + '>' + (n === 1 ? 'All' : n + '+ matches') + '</button>'; }).join('') + '</span>' +
+      '</div><div class="scroll-x"><div class="ro xp xps' + (kind === 'db' ? ' xpd' : '') + '"></div></div></div></section><div style="height:40px"></div>';
+    var grid = main().querySelector('.xp'), inp = main().querySelector('.qwrap input'), qx = main().querySelector('.qx');
+    function detail(r) {
+      return '<div class="xp-det xp-det2">' + r.games.map(function (g) {
+        var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(plk).join(' / ');
+        var oq = g.oq.length && g.oq.every(function (x) { return x != null; }) ? f2(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length) : '';
+        var ot = typeof g.otm === 'number' ? tname(g.otm) : String(g.otm || '').replace(/^~/, '');
+        var dq = g.q.map(function (x) { return x ? x[1] - x[0] : null; }).filter(function (x) { return x != null; });
+        var mu = esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid }));
+        var lgl = (g.lg[2] && g.lg[2] !== '18+' ? g.lg[2] + ' ' : '') + xpLineLevel(g.lg[4], g.l);
+        return '<a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a><span class="lab nw">' + esc(lgl) + '</span><span>' + lnChip(g.l) + '</span>' +
+          '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
+          '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (ot ? ' <span class="lab">· ' + esc(ot) + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
+          '<span class="xp-sc">' + esc(g.s) + '</span><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
+          '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span>';
+      }).join('') + '</div>';
+    }
+    var CAP = 150, DOTS = 20;
+    function draw() {
+      var qw = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+      var list = rows.filter(function (r) {
+        if (r.games.length < st.min) return false;
+        if (qw.length) {
+          var hay = (r.n + ' ' + Object.keys(r.teams).map(tname).join(' ')).toLowerCase();
+          if (!qw.every(function (w) { return hay.indexOf(w) >= 0; })) return false;
+        }
+        return true;
+      });
+      var fn = sv[st.key];
+      list.sort(function (a, b) {
+        var x = fn(a), y = fn(b);
+        if (x == null && y == null) return a.n.localeCompare(b.n);
+        if (x == null) return 1; if (y == null) return -1;
+        var c = x < y ? -1 : x > y ? 1 : 0;
+        return (st.desc ? -c : c) || a.n.localeCompare(b.n);
+      });
+      var h = heads.map(function (x) {
+        return '<span class="h rs' + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
+      }).join('');
+      var shown = st.all ? list : list.slice(0, CAP);
+      shown.forEach(function (r) {
+        var k = r.refs.join('|'), open = !!st.open[k];
+        var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(plk).join('<span class="xp-sl"> / </span>') + '</span>' : plk(r.refs[0]);
+        var chips = kind === 'db' ? '<span class="chipsrow">' + Object.keys(r.lines).sort(function (a, b) { return r.lines[b] - r.lines[a] || a.localeCompare(b); }).map(function (l) { return '<span class="ln ln-' + l + '">' + l + (r.lines[l] > 1 ? '×' + r.lines[l] : '') + '</span>'; }).join('') + '</span>' : '';
+        var gs = r.games.length > DOTS ? r.games.slice(-DOTS) : r.games;
+        var dots = '<span class="xp-dots">' + (r.games.length > DOTS ? '<span class="lab xs">+' + (r.games.length - DOTS) + '</span>' : '') + gs.map(function (g) {
+          var tip = md(g.d) + ' · ' + g.l + ' · ' + (g.dflt ? 'default' : g.opp.map(pname).join(' / ')) + ' · ' + g.s + (g.fav != null ? ' · ' + xpFavText(g.fav) : '');
+          return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid })) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
+        }).join('') + '</span>';
+        var p0 = r.refs.length === 1 ? pref(r.refs[0]) : null, ink = p0 && r.usta ? ratingInk(r.usta, p0[5] === 'M' ? 'M' : 'W') : '';
+        h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + TRI(open) + names + '</span>' +
+          '<span class="nw">' + (r.tid != null ? tlk(r.tid) + (r.nt > 1 ? ' <span class="lab">+' + (r.nt - 1) + '</span>' : '') : '') + '</span>' +
+          (kind === 'sg' ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(r.usta) + '</span>' : '') +
+          '<span>' + f2(r.sq) + '</span><span>' + wl(r.w, r.lo) + '</span><span>' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span><span>' + f2(r.opp) + '</span>' +
+          chips + dots + '</div>' + (open ? detail(r) : '');
+      });
+      if (!list.length) h += '<span class="mut xp-none">' + (rows.length ? 'No one matches.' : 'No ' + (kind === 'db' ? 'doubles' : 'singles') + ' lines for these filters.') + '</span>';
+      if (list.length > shown.length) h += '<button type="button" class="xp-more" data-more>Show all ' + list.length + '</button>';
+      grid.innerHTML = h;
+      pinNames(grid.parentNode);
+    }
+    function resort(e) {
+      var hd = e.target.closest('.h[data-k]');
+      if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      var k = hd.dataset.k;
+      if (k === st.key) st.desc = !st.desc; else { st.key = k; st.desc = k !== 'n' && k !== 't'; }
+      draw();
+    }
+    grid.addEventListener('keydown', resort);
+    grid.addEventListener('click', function (e) {
+      if (e.target.closest('.h[data-k]')) return resort(e);
+      if (e.target.closest('[data-more]')) { st.all = true; return draw(); }
+      if (e.target.closest('a')) return;
+      var r = e.target.closest('.xp-r');
+      if (!r || (window.getSelection && String(window.getSelection()))) return;
+      var k = r.dataset.x;
+      if (st.open[k]) delete st.open[k]; else st.open[k] = 1;
+      draw();
+    });
+    inp.addEventListener('input', function () { st.q = inp.value; qx.hidden = !inp.value; st.all = false; draw(); });
+    qx.addEventListener('click', function () { inp.value = ''; st.q = ''; qx.hidden = true; draw(); inp.focus(); });
+    var mbar = main().querySelector('.tabs[data-xm]');
+    mbar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      mbar.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      st.min = +b.dataset.v; draw();
+    });
+    // partner / opponent pickers: type a name, pick a person (everyone who played a line this year)
+    var played = {};
+    X.R.forEach(function (r) { r[2].concat(r[3]).forEach(function (x) { if (typeof x === 'number') played[x] = 1; }); });
+    main().querySelectorAll('.xp-pick').forEach(function (pk) {
+      var pin = pk.querySelector('input'), sug = pk.querySelector('.tm-sugg');
+      pin.addEventListener('input', function () {
+        var q = TM.fold ? TM.fold(pin.value.trim()) : pin.value.trim().toLowerCase();
+        if (q.length < 2) { sug.hidden = true; return; }
+        var ws = q.split(/\s+/), out = [];
+        Object.keys(played).forEach(function (i) {
+          var nm = TM.fold ? TM.fold(P[i][1]) : P[i][1].toLowerCase();
+          if (ws.every(function (w) { return nm.indexOf(w) >= 0; })) out.push(+i);
+        });
+        out.sort(function (a, b) { return P[a][1].localeCompare(P[b][1]); });
+        sug.innerHTML = out.slice(0, 8).map(function (i) {
+          var o = {}; o[pk.dataset.pk] = P[i][0];
+          return '<a href="' + esc(xpHref(f, o)) + '"><span>' + esc(P[i][1]) + '</span>' + (P[i][3] ? '<span class="lab">' + esc(P[i][3]) + '</span>' : '') + '</a>';
+        }).join('') || '<span class="mut" style="padding:6px 10px">No one</span>';
+        sug.hidden = false;
+      });
+      pin.addEventListener('blur', function () { setTimeout(function () { sug.hidden = true; }, 200); });
+    });
+    draw();
   }
 
   function playoffs(D, L) {
@@ -1871,6 +2131,15 @@
     fitPins();
     var page = document.body.getAttribute('data-page');
     if (!page || page === 'player' || page === 'static') return;
+    if (page === 'explorer') {
+      load(ST + '/index').then(function (IX) {
+        if (!IX) return notFound('No data for this state yet.');
+        document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = IX.name + ' '; });
+        renderExplorer(IX);
+        window.addEventListener('hashchange', function () { renderExplorer(IX); });
+      });
+      return;
+    }
     if (page === 'home' || page === 'leagues') {
       load(ST + '/index').then(function (IX) {
         if (!IX) return notFound('No leagues for this state yet.');
