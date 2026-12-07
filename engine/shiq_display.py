@@ -16,8 +16,8 @@ shows about 3.25.
 Evidence ceiling (Shirin, 2026-11-30): a number like 4.21 tells users "plays
 like a 4.5", which needs evidence. So the display never goes more than one
 level above the highest level a player has played (or their own level, if
-higher): above that level L it eases smoothly toward L + 0.5 and never
-reaches it. Players at or below L are unchanged, and order within a ceiling
+higher): above that level L it eases smoothly toward L + 0.25 and never
+reaches it (a low number of the next level at most; Shirin 2026-12-07). Players at or below L are unchanged, and order within a ceiling
 is kept.
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ from typing import Iterable, Optional
 MAP_JSON = Path("data") / "shiq_display_map.json"
 KNOTS = 101            # stored quantiles (0%, 1%, ... 100%)
 TAIL_SLOPE = 0.5       # beyond the fitted range, move half as fast as the engine number
-CEILING_UP = 0.5       # display stays below (highest level played) + this
+CEILING_UP = 0.15      # display stays below its anchor + this (Shirin 2026-12-07: 0.5 let Arika Carrier, never at 4.0, show 3.98)
 MIN_PLAYERS = 50
 
 _knots: Optional[tuple[list[float], list[float]]] = None
