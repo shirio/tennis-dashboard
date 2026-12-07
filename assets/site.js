@@ -1324,7 +1324,7 @@
       return !m.r && d && new Date(+d[3] < 100 ? 2000 + +d[3] : +d[3], d[1] - 1, +d[2]) >= today;
     });
     function oppInfo(opp) { var i = fl.st.findIndex(function (r) { return r[0] === opp; }); return i >= 0 ? wl(fl.st[i][1], fl.st[i][2]) + ' · ' + ord(i + 1) : ''; }
-    // option A (Shirin, 2026-12-07): name · record · place, a level chip + "Women · 18+" (league names as the pills say them; fall needs no season word), then one grid of
+    // option A (Shirin, 2026-12-07): name · record · place, a level chip + "Women · Fall 18+" (the card has no season column, so every league keeps its season word; 18+ Mixed is just "Mixed"), then one grid of
     // single-line rows: the last two played matches (oldest first) and the next one, date | score or Next | vs | opponent
     function row(mid, upcoming) {
       // a 2–2 shows green or red by who won the match (r[2]: USTA tiebreak, sets then games, done in the build); neutral only when even on games too
@@ -1339,7 +1339,7 @@
     var url = teamUrl(f.y, f.s, f.t);
     return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
       '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + ord(place) + '</span>' : '') + '</div>' +
-      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(DIVN[L.div] + ' · ' + (L.season === 'fall' && L.tag !== 'Weekday' ? '' : cap(L.season) + ' ') + L.tag) + '</span></div>' +
+      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(L.div === 'X' && L.tag === '18+' ? DIVN.X : DIVN[L.div] + ' · ' + cap(L.season) + ' ' + L.tag) + '</span></div>' +
       '<div class="ms tms">' + rows + '</div></div>';
   }
   // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
