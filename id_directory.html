@@ -22,8 +22,7 @@ th.rec .rsw { position: absolute; bottom: 100%; margin-bottom: 2px; border: 0; b
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
 th.rec .rsw svg { flex: none; }
 #tbl thead tr.ch th.rec { padding-top: 22px; }
-#tbl th.c-rw, #tbl td.c-rw, #tbl th.c-rl, #tbl td.c-rl { text-align: right; font-variant-numeric: tabular-nums; }
-#tbl thead tr.ch th.c-rw, #tbl thead tr.ch th.c-rw.sorted { z-index: 6; }  /* its All time picker reaches over L */
+#tbl th.c-r, #tbl td.c-r { text-align: right; font-variant-numeric: tabular-nums; }
 
 .rmenu { z-index: 60; }
 .dmenu .mgh { display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }
@@ -87,13 +86,13 @@ th.rec .rsw svg { flex: none; }
 #tbl th.pad, #tbl td.pad { width: 10px; min-width: 10px; padding: 0; cursor: default; }
 #tb tr:last-child td.pa { border-bottom-left-radius: 10px; }
 #tb tr:last-child td.pb { border-bottom-right-radius: 10px; }
-#tbl td.c-p1a, #tbl td.c-y0, #tbl td.c-p1b, #tbl td.c-p2a, #tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd, #tbl td.c-rw, #tbl td.c-rl, #tbl td.c-p2b { background: var(--band); }
-#tbl tbody tr:hover td.c-p1a, #tbl tbody tr:hover td.c-y0, #tbl tbody tr:hover td.c-p1b, #tbl tbody tr:hover td.c-p2a, #tbl tbody tr:hover td.c-q, #tbl tbody tr:hover td.c-ws, #tbl tbody tr:hover td.c-wd, #tbl tbody tr:hover td.c-rw, #tbl tbody tr:hover td.c-rl, #tbl tbody tr:hover td.c-p2b { background: linear-gradient(var(--band), var(--band)), #F3EFE4; }
-#tbl thead tr.ch th.c-p1a, #tbl thead tr.ch th.c-y0, #tbl thead tr.ch th.c-p1b, #tbl thead tr.ch th.c-p2a, #tbl thead tr.ch th.c-q, #tbl thead tr.ch th.c-ws, #tbl thead tr.ch th.c-wd, #tbl thead tr.ch th.c-rw, #tbl thead tr.ch th.c-rl, #tbl thead tr.ch th.c-p2b { background: linear-gradient(var(--band), var(--band)), #FFFFFF !important; }
+#tbl td.c-p1a, #tbl td.c-y0, #tbl td.c-p1b, #tbl td.c-p2a, #tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd, #tbl td.c-r, #tbl td.c-p2b { background: var(--band); }
+#tbl tbody tr:hover td.c-p1a, #tbl tbody tr:hover td.c-y0, #tbl tbody tr:hover td.c-p1b, #tbl tbody tr:hover td.c-p2a, #tbl tbody tr:hover td.c-q, #tbl tbody tr:hover td.c-ws, #tbl tbody tr:hover td.c-wd, #tbl tbody tr:hover td.c-r, #tbl tbody tr:hover td.c-p2b { background: linear-gradient(var(--band), var(--band)), #F3EFE4; }
+#tbl thead tr.ch th.c-p1a, #tbl thead tr.ch th.c-y0, #tbl thead tr.ch th.c-p1b, #tbl thead tr.ch th.c-p2a, #tbl thead tr.ch th.c-q, #tbl thead tr.ch th.c-ws, #tbl thead tr.ch th.c-wd, #tbl thead tr.ch th.c-r, #tbl thead tr.ch th.c-p2b { background: linear-gradient(var(--band), var(--band)), #FFFFFF !important; }
 #tbl.stuck thead tr.gh th.lb { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; }
-#tbl.stuck thead tr.ch th.c-p1a, #tbl.stuck thead tr.ch th.c-y0, #tbl.stuck thead tr.ch th.c-p1b, #tbl.stuck thead tr.ch th.c-p2a, #tbl.stuck thead tr.ch th.c-q, #tbl.stuck thead tr.ch th.c-ws, #tbl.stuck thead tr.ch th.c-wd, #tbl.stuck thead tr.ch th.c-rw, #tbl.stuck thead tr.ch th.c-rl, #tbl.stuck thead tr.ch th.c-p2b { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
-#tbl.stuck thead tr.ch th.c-p1a::before, #tbl.stuck thead tr.ch th.c-y0::before, #tbl.stuck thead tr.ch th.c-p1b::before, #tbl.stuck thead tr.ch th.c-p2a::before, #tbl.stuck thead tr.ch th.c-q::before, #tbl.stuck thead tr.ch th.c-ws::before, #tbl.stuck thead tr.ch th.c-wd::before, #tbl.stuck thead tr.ch th.c-rw::before, #tbl.stuck thead tr.ch th.c-rl::before, #tbl.stuck thead tr.ch th.c-p2b::before { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
-#tbl.stuck thead tr.ch th.c-p1a.pin-l::before, #tbl.stuck thead tr.ch th.c-y0.pin-l::before, #tbl.stuck thead tr.ch th.c-p1b.pin-l::before, #tbl.stuck thead tr.ch th.c-p2a.pin-l::before, #tbl.stuck thead tr.ch th.c-q.pin-l::before, #tbl.stuck thead tr.ch th.c-ws.pin-l::before, #tbl.stuck thead tr.ch th.c-wd.pin-l::before, #tbl.stuck thead tr.ch th.c-rw.pin-l::before, #tbl.stuck thead tr.ch th.c-rl.pin-l::before, #tbl.stuck thead tr.ch th.c-p2b.pin-l::before { background: linear-gradient(90deg, transparent calc(100% - var(--cardpad, 12px)), var(--pinbg, #FFFFFF) 0), linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
+#tbl.stuck thead tr.ch th.c-p1a, #tbl.stuck thead tr.ch th.c-y0, #tbl.stuck thead tr.ch th.c-p1b, #tbl.stuck thead tr.ch th.c-p2a, #tbl.stuck thead tr.ch th.c-q, #tbl.stuck thead tr.ch th.c-ws, #tbl.stuck thead tr.ch th.c-wd, #tbl.stuck thead tr.ch th.c-r, #tbl.stuck thead tr.ch th.c-p2b { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
+#tbl.stuck thead tr.ch th.c-p1a::before, #tbl.stuck thead tr.ch th.c-y0::before, #tbl.stuck thead tr.ch th.c-p1b::before, #tbl.stuck thead tr.ch th.c-p2a::before, #tbl.stuck thead tr.ch th.c-q::before, #tbl.stuck thead tr.ch th.c-ws::before, #tbl.stuck thead tr.ch th.c-wd::before, #tbl.stuck thead tr.ch th.c-r::before, #tbl.stuck thead tr.ch th.c-p2b::before { background: linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
+#tbl.stuck thead tr.ch th.c-p1a.pin-l::before, #tbl.stuck thead tr.ch th.c-y0.pin-l::before, #tbl.stuck thead tr.ch th.c-p1b.pin-l::before, #tbl.stuck thead tr.ch th.c-p2a.pin-l::before, #tbl.stuck thead tr.ch th.c-q.pin-l::before, #tbl.stuck thead tr.ch th.c-ws.pin-l::before, #tbl.stuck thead tr.ch th.c-wd.pin-l::before, #tbl.stuck thead tr.ch th.c-r.pin-l::before, #tbl.stuck thead tr.ch th.c-p2b.pin-l::before { background: linear-gradient(90deg, transparent calc(100% - var(--cardpad, 12px)), var(--pinbg, #FFFFFF) 0), linear-gradient(var(--band), var(--band)), var(--pinbg, #FFFFFF) !important; }
 #tbl.stuck thead tr.gh th.lb::before { background: linear-gradient(var(--band-top), var(--band)), var(--pinbg, #FFFFFF) !important; border-radius: 10px 10px 0 0; }
 #tbl thead tr.gh th { font-size: 12px; color: #9A9F95; text-align: center; padding: 0; height: 41px; cursor: default; vertical-align: bottom; }  /* 14px from the band top to its label, 12px above the titles */
 /* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
@@ -125,8 +124,7 @@ th.rec .rsw svg { flex: none; }
 #tbl.fc-q tbody tr:hover td.c-q { border-radius: 8px 0 0 8px; }
 #tbl.fc-ws tbody tr:hover td.c-ws { border-radius: 8px 0 0 8px; }
 #tbl.fc-wd tbody tr:hover td.c-wd { border-radius: 8px 0 0 8px; }
-#tbl.fc-rw tbody tr:hover td.c-rw { border-radius: 8px 0 0 8px; }
-#tbl.fc-rl tbody tr:hover td.c-rl { border-radius: 8px 0 0 8px; }
+#tbl.fc-r tbody tr:hover td.c-r { border-radius: 8px 0 0 8px; }
 #tbl.fc-p2b tbody tr:hover td.c-p2b { border-radius: 8px 0 0 8px; }
 #tbl.lc-s tbody tr:hover td.c-s { border-radius: 0 8px 8px 0; }
 #tbl.lc-n tbody tr:hover td.c-n { border-radius: 0 8px 8px 0; }
@@ -141,8 +139,7 @@ th.rec .rsw svg { flex: none; }
 #tbl.lc-q tbody tr:hover td.c-q { border-radius: 0 8px 8px 0; }
 #tbl.lc-ws tbody tr:hover td.c-ws { border-radius: 0 8px 8px 0; }
 #tbl.lc-wd tbody tr:hover td.c-wd { border-radius: 0 8px 8px 0; }
-#tbl.lc-rw tbody tr:hover td.c-rw { border-radius: 0 8px 8px 0; }
-#tbl.lc-rl tbody tr:hover td.c-rl { border-radius: 0 8px 8px 0; }
+#tbl.lc-r tbody tr:hover td.c-r { border-radius: 0 8px 8px 0; }
 #tbl.lc-p2b tbody tr:hover td.c-p2b { border-radius: 0 8px 8px 0; }
 th .hl { position: relative; }
 th.sorted { z-index: 4; color: var(--ink) !important; }
@@ -197,8 +194,7 @@ table.h-p2a .c-p2a { display: none; }
 table.h-q .c-q { display: none; }
 table.h-ws .c-ws { display: none; }
 table.h-wd .c-wd { display: none; }
-table.h-rw .c-rw { display: none; }
-table.h-rl .c-rl { display: none; }
+table.h-r .c-r { display: none; }
 table.h-p2b .c-p2b { display: none; }
 @media (max-width: 760px) { table:not(.show-s) .c-s { display: none; } table:not(.show-w) .c-ws, table:not(.show-w) .c-wd { display: none; } .dir { padding: 16px 16px 32px; } .qwrap { flex: 1 1 220px; order: 9; } .controls .colwrap { order: 10; margin-left: 6px; } .dir-card { display: flex; padding: 10px 4px 8px; } #tbl th, #tbl td { padding-left: 6px; padding-right: 6px; } }
 /* Phones (Shirin, 2026-12-02): 'yy history years, a tight change column and section gaps so more
@@ -233,11 +229,11 @@ table.h-p2b .c-p2b { display: none; }
   <span class="dpill"><select id="fsp" aria-label="Special"><option value="">Special</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Filter players" aria-label="Filter players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
-  <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" class="vh" data-c="s"><span class="cl">Sex</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Rating history</div><label><input type="checkbox" class="vh" data-c="y1"><span class="cl">2027</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d1"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2026–27</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y0"><span class="cl">2026</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Win power</div><label><input type="checkbox" class="vh" data-c="q"><span class="cl">sh<span class="iq">I</span>Q</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="ws"><span class="cl">Singles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="wd"><span class="cl">Doubles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="rw"><span class="cl">Wins</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="rl"><span class="cl">Losses</span><span class="ck" aria-hidden="true">✓</span></label><div class="reset" id="colreset">Reset</div></div></span>
+  <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" class="vh" data-c="s"><span class="cl">Sex</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Rating history</div><label><input type="checkbox" class="vh" data-c="y1"><span class="cl">2027</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d1"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2026–27</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y0"><span class="cl">2026</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Win power</div><label><input type="checkbox" class="vh" data-c="q"><span class="cl">sh<span class="iq">I</span>Q</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="ws"><span class="cl">Singles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="wd"><span class="cl">Doubles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="r"><span class="cl">Record</span><span class="ck" aria-hidden="true">✓</span></label><div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl" class="pinhead">
-<thead><tr class="gh" id="gh"></tr><tr class="ch"><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y1" class="c-y1 num yr">2027</th><th data-k="d1" class="c-d1 delta" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th class="c-g1 gap" aria-hidden="true"></th><th class="c-p1a pad pa" aria-hidden="true"></th><th data-k="y0" class="c-y0 num yr">’26</th><th class="c-p1b pad pb" aria-hidden="true"></th><th class="c-g2 gap" aria-hidden="true"></th><th class="c-p2a pad pa" aria-hidden="true"></th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr">Singles</th><th data-k="wd" class="c-wd num ctr">Doubles</th><th data-k="rw" class="c-rw num rec" aria-label="Wins"><button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-label="Record season"><span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>W</th><th data-k="rl" class="c-rl num rec" aria-label="Losses">L</th><th class="c-p2b pad pb" aria-hidden="true"></th></tr></thead><tbody id="tb"></tbody></table></div>
+<thead><tr class="gh" id="gh"></tr><tr class="ch"><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y1" class="c-y1 num yr">2027</th><th data-k="d1" class="c-d1 delta" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th class="c-g1 gap" aria-hidden="true"></th><th class="c-p1a pad pa" aria-hidden="true"></th><th data-k="y0" class="c-y0 num yr">’26</th><th class="c-p1b pad pb" aria-hidden="true"></th><th class="c-g2 gap" aria-hidden="true"></th><th class="c-p2a pad pa" aria-hidden="true"></th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr">Singles</th><th data-k="wd" class="c-wd num ctr">Doubles</th><th data-k="r" class="c-r num rec"><button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-label="Record season"><span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>Record</th><th class="c-p2b pad pb" aria-hidden="true"></th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -248,11 +244,11 @@ var DIRMORE = [], DIRTOTAL = 2191, DIRGOT = 0;
 var YEARS = [2026, 2027];
 var IFROM = 0;
 var TYPES = {"S": "Self-rate or Medical Appeal", "A": "Appeal", "C": "Computer", "D": "Disqualification", "E": "Early Start League dynamic", "M": "Mixed Exclusive Year-end Rating", "T": "Tournament Exclusive Year End Rating"};
-var COLS = ["s", "y1", "d1", "y0", "q", "ws", "wd", "rw", "rl"];
-var ORDER = ["s", "y1", "d1", "g1", "p1a", "y0", "p1b", "g2", "p2a", "q", "ws", "wd", "rw", "rl", "p2b"];
-var SEC = {"s": "", "n": "", "y0": "h", "q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3", "rw": "w", "rl": "w", "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b", "y1": "", "d1": ""};
+var COLS = ["s", "y1", "d1", "y0", "q", "ws", "wd", "r"];
+var ORDER = ["s", "y1", "d1", "g1", "p1a", "y0", "p1b", "g2", "p2a", "q", "ws", "wd", "r", "p2b"];
+var SEC = {"s": "", "n": "", "y0": "h", "q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3", "r": "w", "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b", "y1": "", "d1": ""};
 var SECN = {"h": "Rating history", "w": "Win power", "b": "Bump"};
-var DEF = {"y1": 1, "d1": 1, "g1": 1, "p1a": 1, "y0": 1, "p1b": 1, "g2": 1, "p2a": 1, "q": 1, "ws": 1, "wd": 1, "rw": 1, "rl": 1, "p2b": 1};
+var DEF = {"y1": 1, "d1": 1, "g1": 1, "p1a": 1, "y0": 1, "p1b": 1, "g2": 1, "p2a": 1, "q": 1, "ws": 1, "wd": 1, "r": 1, "p2b": 1};
 var RYEARS = [2026], recY = '';  // Record column: '' = all time, else one season
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
@@ -299,9 +295,9 @@ function ntrp(l, t, cls, ap) {
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
 }
 // Record: r[10] = [wins, losses] per season in RYEARS (null: no lines); all time adds them up
-// "All time" sits centered over the W and L titles (it lives in W's title; the sort arrow follows only the letter)
+// "All time" sits centered over the Record title (out of the title's flow, so the sort arrow follows only "Record")
 function recW() {
-  var b = document.getElementById('rsw'), w = document.querySelector('#tbl tr.ch th.c-rw'), l = document.querySelector('#tbl tr.ch th.c-rl');
+  var b = document.getElementById('rsw'), w = document.querySelector('#tbl tr.ch th.c-r'), l = null;
   if (!b || !w) return;
   var par = b.offsetParent; if (!par) return;
   var wr = w.getBoundingClientRect(), lr = (l && l.offsetParent) ? l.getBoundingClientRect() : wr, pr = par.getBoundingClientRect();
@@ -496,8 +492,7 @@ function val(r, k) {
   if (k === 'q') return r[2];
   if (k === 'b') return r[6] ? r[6][2] : null;
   if (k === 'e') return r[8] ? r[8][0] : null;
-  if (k === 'rw') { var w = rec(r); return w ? w[0] - w[1] / 10000 : null; }  // most wins, then fewest losses
-  if (k === 'rl') { var w2 = rec(r); return w2 ? w2[1] - w2[0] / 10000 : null; }  // most losses, then fewest wins
+  if (k === 'r') { var w = rec(r); return w ? (w[0] - w[1]) + w[0] / 10000 : null; }  // wins minus losses, then most wins
   if (k === 'ws') return r[7] ? r[7][0] : null;
   if (k === 'wd') return r[7] ? r[7][3] : null;
   if (k[0] === 'y') {
@@ -580,8 +575,8 @@ function render() {
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       } else if (k === 'q') {
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
-      } else if (k === 'rw' || k === 'rl') { var w = rec(r);
-        h += '<td class="c-' + k + ' num">' + (w ? w[k === 'rw' ? 0 : 1] : '') + '</td>';
+      } else if (k === 'r') { var w = rec(r);
+        h += '<td class="c-r num">' + (w ? w[0] + '–' + w[1] : '') + '</td>';
       } else if (k === 'ws') { h += wtnCell(r, 0, 'ws', 'singles');
       } else if (k === 'wd') { h += wtnCell(r, 3, 'wd', 'doubles');
       } else if (k === 'b') {
@@ -838,7 +833,7 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {
       recY = b.dataset.y; label(); close();
       try { localStorage.setItem(RKEY, recY); } catch (x) {}
       e.stopPropagation();
-      if (sortK === 'rw' || sortK === 'rl') apply(); else render();
+      if (sortK === 'r') apply(); else render();
     }
   }, true);  // capture: ahead of the site's close-every-menu click (and the title's sort); site.js also closes it on scroll
   document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !menu.hidden) close(); });
