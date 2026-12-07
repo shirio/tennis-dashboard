@@ -1071,8 +1071,6 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-k-reg { color: var(--accent); }
 .sc-k-start { color: var(--win-ink); }
 .sc-k-districts, .sc-k-sectionals { color: #6E4BB0; }
-.sc-tr2 { display: flex; align-items: center; gap: 6px; }
-.sc-tr2 .sc-tm { margin: 0; min-width: 40px; }
 /* weekly: seven day columns on wide screens, one row per day on phones */
 .sc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .sc-week.has-tbd { grid-template-columns: repeat(8, minmax(0, 1fr)); }
@@ -1081,8 +1079,11 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-dh { font-size: 13px; color: var(--ink2); margin-bottom: 6px; }
 .sc-dh .ds { display: none; }
 .sc-day.empty .sc-dh { color: var(--label); }
-.sc-wl { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: 13px; }
-.sc-wl:first-of-type { margin-top: 0; }
+.sc-wl { margin-top: 8px; font-size: 13px; }
+.sc-cell .sc-wl:first-child { margin-top: 0; }
+.sc-wb { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sc-cell.has-tm .sc-wl { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 6px; align-items: baseline; }
+.sc-cell.has-tm .sc-wl > .sc-tm { margin: 0; white-space: nowrap; }
 @media (max-width: 1100px) and (min-width: 761px) { .sc-dh .dl { display: none; } .sc-dh .ds { display: inline; } }
 @media (max-width: 760px) {
   .sc-week, .sc-week.has-tbd { grid-template-columns: 1fr; gap: 6px; }
@@ -1091,8 +1092,8 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .sc-dh { grid-row: 1 / span 9; margin: 0; padding-top: 1px; }
   .sc-dh .dl { display: none; } .sc-dh .ds { display: inline; }
   .sc-day.tbd .sc-dh .ds { white-space: normal; font-size: 12px; }
-  .sc-wl { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 8px; margin-top: 4px; }
-  .sc-wl:first-of-type { margin-top: 0; }
+  .sc-wl { margin-top: 6px; }
+  .sc-wb { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 8px; }
 }
 /* season dates: month grid (alternate months shaded, this month tinted), registration window (light),
    deadline dot, play (gender ink). Phones put each name above its bar so the bar gets the full width. */

@@ -178,20 +178,23 @@
       lg.flights.forEach(function (f) { var it = { lg: lg, f: f }; if (f.day) (by[f.day] = by[f.day] || []).push(it); else tbd.push(it); });
     });
     function cell(items) {
-      // one line per league on that day: name, then its level chips (with match times when they differ)
-      var g = {}, order = [];
-      items.forEach(function (it) { var k = lgName(it.lg, { season: false }); if (!g[k]) { g[k] = []; order.push(k); } g[k].push(it.f); });
-      return order.map(function (k) {
-        var fl = g[k].sort(sortFl), tk = [];
-        fl.forEach(function (f) { if (f.time && tk.indexOf(f.time) < 0) tk.push(f.time); });
-        if (tk.length < 2)
-          return '<div class="sc-wl"><span class="sc-n">' + esc(k) + (tk[0] ? ' <span class="sc-tm">' + esc(tk[0]) + '</span>' : '') + '</span><span class="sc-lvs">' + fl.map(chip).join('') + '</span></div>';
-        // several start times (e.g. Mixed at 12 and 3): one row of chips per time, earliest first
-        tk.sort(function (a, b) { return mins(a) - mins(b); });
-        return '<div class="sc-wl"><span class="sc-n">' + esc(k) + '</span>' + tk.map(function (tm) {
-          return '<span class="sc-tr2"><span class="sc-tm">' + esc(tm) + '</span><span class="sc-lvs">' + fl.filter(function (f) { return f.time === tm; }).map(chip).join('') + '</span></span>';
-        }).join('') + '</div>';
-      }).join('');
+      // one row per league and start time. Clock times go in their own column on the left, rows earliest first, so a
+      // day's times line up (Shirin, 2026-12-07); a time like "evenings" stays next to the league name.
+      var rows = {}, order = [];
+      items.forEach(function (it) {
+        var clock = mins(it.f.time) < 9999 ? it.f.time : '', name = lgName(it.lg, { season: false }), k = clock + '|' + name;
+        if (!rows[k]) { rows[k] = { clock: clock, name: name, note: '', fl: [] }; order.push(k); }
+        if (!clock && it.f.time) rows[k].note = it.f.time;
+        rows[k].fl.push(it.f);
+      });
+      var anyClock = order.some(function (k) { return rows[k].clock; });
+      order.sort(function (a, b) { return mins(rows[a].clock) - mins(rows[b].clock); });  // stable: untimed rows keep their order, last
+      return '<div class="sc-cell' + (anyClock ? ' has-tm' : '') + '">' + order.map(function (k) {
+        var r = rows[k];
+        return '<div class="sc-wl">' + (anyClock ? '<span class="sc-tm">' + esc(r.clock) + '</span>' : '') +
+          '<span class="sc-wb"><span class="sc-n">' + esc(r.name) + (r.note ? ' <span class="sc-tm">' + esc(r.note) + '</span>' : '') + '</span>' +
+          '<span class="sc-lvs">' + r.fl.sort(sortFl).map(chip).join('') + '</span></span></div>';
+      }).join('') + '</div>';
     }
     var cols = DAYS.map(function (d) { return '<div class="sc-day' + (by[d] ? '' : ' empty') + '"><div class="sc-dh"><span class="dl">' + DAYL[d] + '</span><span class="ds">' + d + '</span></div>' + (by[d] ? cell(by[d]) : '') + '</div>'; }).join('');
     if (tbd.length) cols += '<div class="sc-day tbd"><div class="sc-dh"><span class="dl">Day not set</span><span class="ds">Day not set</span></div>' + cell(tbd) + '</div>';
