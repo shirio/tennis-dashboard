@@ -1327,9 +1327,10 @@
     // option A (Shirin, 2026-12-07): name · record · place, a level chip + "Women · 18+" (league names as the pills say them; fall needs no season word), then one grid of
     // single-line rows: the last two played matches (oldest first) and the next one, date | score or Next | vs | opponent
     function row(mid, upcoming) {
+      // a 2–2 shows green or red by who won the match (r[2]: USTA tiebreak, sets then games, done in the build); neutral only when even on games too
       var m = D.matches[mid], home = m.h === f.t, opp = home ? m.a : m.h, res;
       if (upcoming) res = '<span class="mut">Next</span>';
-      else { var won = m.r[2] === (home ? 'h' : 'a'), tie = m.r[0] === m.r[1]; res = '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span>'; }
+      else { var won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2]; res = '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span>'; }
       var info = oppInfo(opp);
       return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + md(m.d) + '</span>' + res + '<span class="lab">vs</span>' +
         '<span class="topp">' + tlink(D, opp, home ? m.an : m.hn, { both: true }) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
