@@ -223,10 +223,19 @@
       var rows = E.slice(0, 5).map(function (e) {
         return '<span class="mut dt">' + md(e.d) + '</span><span class="sc-k sc-k-' + e.kind + '">' + KINDS[e.kind] + '</span><span class="sc-hl">' + e.lgs.map(function (lg) { return esc(lgName(lg)); }).join(', ') + '</span>';
       }).join('');
-      return '<div class="card watch sc-home"><div class="ct">' + esc(y) + ' schedule</div><div class="sc-hg">' + rows + '</div>' +
+      return '<div class="card watch sc-home" data-href="' + esc(link({ y: y })) + '"><div class="ct">' + esc(y) + ' Upcoming Deadlines</div><div class="sc-hg">' + rows + '</div>' +
         '<a class="hmore" href="' + esc(link({ y: y })) + '">Full schedule</a></div>';
     });
   };
+
+  // the whole Home card opens the schedule (Shirin, 2026-12-07); its own link still works as a link
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('.sc-home[data-href]');
+    if (!c || e.target.closest('a')) return;
+    if (window.getSelection && String(window.getSelection())) return;
+    var h = c.getAttribute('data-href');
+    if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
+  });
 
   function boot() {
     if (document.body.getAttribute('data-page') !== 'schedule') return;

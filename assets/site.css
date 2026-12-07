@@ -1144,6 +1144,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 /* Home card */
 .sc-hg { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: baseline; font-size: 14px; margin-top: 10px; }
 .sc-hl { min-width: 0; }
+.sc-home[data-href] { cursor: pointer; }
 .sc-home .hmore { display: inline-block; margin-top: 12px; font-size: 13px; color: #A84C1C; }
 .sc-tl .ms { display: none; }
 @media (max-width: 760px) { .sc-tl .mf { display: none; } .sc-tl .ms { display: inline; } }
