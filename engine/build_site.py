@@ -992,16 +992,28 @@ PAIR_PRIOR = 10      # shrink: a pair's chemistry = sum of residuals / (n + PAIR
 PAIR_CAP = 0.3       # rating points, either way
 
 
+PAIR_HALF = 120   # days: a line together counts half as much this long before `when` (Shirin, 2026-12-07:
+                  # "there should be a fall off")
+
+
+def _pair_w(d, when):
+    age = (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2])
+    return 0.5 ** (age / PAIR_HALF) if 0 <= age <= 372 else 0.0
+
+
 def pair_chem(a, b, when) -> float:
     """How much better (+) or worse (-) a doubles pair has done together than their ratings expected, in
-    rating points, from their lines in the year up to `when`; shrunk toward 0 for few matches."""
+    rating points, from their lines in the year up to `when`, recent lines weighing more; shrunk toward 0
+    for few (or old) matches."""
     rs = PAIR_RES.get(tuple(sorted((a, b))))
     if not rs or not when:
         return 0.0
-    r = [x for d, x in rs if d <= when and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= 372]
+    r = [(_pair_w(d, when), x) for d, x in rs if d <= when]
+    r = [(w, x) for w, x in r if w]
     if len(r) < FAMILIAR_N:  # one or two lines together shouldn't push a weaker player in (Shirin, 2026-12-06:
         return 0.0          # Val + Melissa Hicks on a 6-1 6-0 win last July)
-    return max(-PAIR_CAP, min(PAIR_CAP, sum(r) / (len(r) + PAIR_PRIOR) / PAIR_SLOPE))
+    sw = sum(w for w, _ in r)
+    return max(-PAIR_CAP, min(PAIR_CAP, sum(w * x for w, x in r) / (sw + PAIR_PRIOR) / PAIR_SLOPE))
 
 
 SING_RES: dict = {}; SING_PRIOR = 5; SING_CAP = 0.4; SING_DAYS = 744
@@ -1019,6 +1031,7 @@ def singles_form(p, when) -> float:
     return max(-SING_CAP, min(SING_CAP, sum(r) / (len(r) + SING_PRIOR) / PAIR_SLOPE))
 
 
+FAMILIAR_W = 2.0  # familiar pair: recency-weighted lines together (3 recent, or more spread out)
 FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
 FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
                         # ratings by ~0.007 game share vs -0.002 for first-time pairs)
@@ -1027,10 +1040,10 @@ MIXED_ORDER = 0.085   # mixed: pair sum + this per NTRP level the man is above t
                       # "you want the man to be the higher rated player")
 
 
-def pair_count(a, b, when) -> int:
+def pair_count(a, b, when) -> float:
+    """Lines together in the year up to `when`, recent ones counting more (see PAIR_HALF)."""
     rs = PAIR_RES.get(tuple(sorted((a, b)))) or []
-    return sum(1 for d, _ in rs if when and d <= when and
-               (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= 372)
+    return sum(_pair_w(d, when) for d, _ in rs if when and d <= when)
 
 
 def _asof(pid, when, fallback):
@@ -1263,7 +1276,7 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
         return lvl[a] + lvl[b] <= cap + 1e-9 and max(lvl[a], lvl[b]) <= cap / 2 + 0.5 + 1e-9
 
     def fit(a, b):
-        v = 2 * pair_chem(a, b, when) + (FAMILIAR_BONUS if pair_count(a, b, when) >= FAMILIAR_N else 0.0)
+        v = 2 * pair_chem(a, b, when) + (FAMILIAR_BONUS if pair_count(a, b, when) >= FAMILIAR_W else 0.0)
         if plain:  # tie-break: partners of similar strength (Shirin, 2026-12-06: Val, the best, was paired
             v -= 0.1 * abs(sq[a] - sq[b])  # with Melissa, one of the weakest, for no reason)
         if mixed and lvl.get(a) is not None and lvl.get(b) is not None:
