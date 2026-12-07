@@ -278,6 +278,7 @@ def _write_crawl_people(res) -> int:
     """ShiQ for crawled players who aren't in players.json."""
     out = {}
     top = _levels_played(res)
+    form = _level_form(res, top)
     for k, person in getattr(res, "crawl_people", {}).items():
         if k not in res.matches:
             continue
@@ -289,7 +290,7 @@ def _write_crawl_people(res) -> int:
                       "singles_matches": sm,
                       "timeline": _all_levels_timeline(res, k),
                       "lines": _line_timeline(res, k),
-                      "level_played": _level_played(top, k, person.get("level"))}
+                      "level_played": _level_played(top, k, person.get("level"), form)}
     st = getattr(res, "past_state", None)
     for k, (pid, person) in (getattr(st, "past_people", None) or {}).items():
         # this season's run carries the earlier seasons' state, so their numbers are in res as well
@@ -304,7 +305,7 @@ def _write_crawl_people(res) -> int:
                     "singles_matches": sm,
                     "timeline": _all_levels_timeline(res, k),
                     "lines": _line_timeline(res, k),
-                    "level_played": _level_played(top, k, person.get("level")),
+                    "level_played": _level_played(top, k, person.get("level"), form),
                     "past": True}
     (R.PLAYERS_JSON.parent / "shiq_crawl_people.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False))
@@ -333,11 +334,63 @@ def _levels_played(res) -> dict[str, float]:
     return top
 
 
-def _level_played(top: dict, k: str, own) -> Optional[float]:
-    """Display ceiling anchor: the higher of the player's own level and the
-    highest level they've played. shIQ shows at most one level above it."""
+FORM_DAYS = 372      # results at the top level played: lines in the year before the player's last line
+FORM_PRIOR = 5       # game share shrunk toward 50% by n / (n + FORM_PRIOR) lines
+FORM_SLOPE = 1.4     # display ceiling vs that game share: 50% -> level - 0.20, 60% -> level - 0.06, 75% -> level + 0.15
+FORM_AT_50 = -0.20
+
+
+def _level_form(res, top: dict) -> dict[str, tuple[int, float]]:
+    """{player: (lines, game share)} at their top level played, over the FORM_DAYS
+    before their last line (Shirin, 2026-12-07: showing 3.5-4.0 says "a 4.0
+    player", which needs results at 3.5 to back it, not just a high engine number)."""
+    from engine.ratings_v9 import games_won
+
+    def day(d):
+        try:
+            m, dd, y = (int(x) for x in d.split("/"))
+            return y * 372 + m * 31 + dd
+        except (ValueError, AttributeError):
+            return None
+    last: dict[str, int] = {}
+    for e, _ in res.pre_match:
+        t = day(e.date)
+        if t is not None:
+            for k in e.winner_keys + e.loser_keys:
+                last[k] = max(last.get(k, t), t)
+    acc: dict[str, list] = {}
+    for e, _ in res.pre_match:
+        lv, t = _level_num(e.division), day(e.date)
+        if lv is None or t is None:
+            continue
+        w, l = games_won(e.score or "")
+        if w + l == 0:
+            continue
+        for k, g in [(k, w) for k in e.winner_keys] + [(k, l) for k in e.loser_keys]:
+            if top.get(k) == lv and last[k] - t <= FORM_DAYS:
+                a = acc.setdefault(k, [0, 0, 0])
+                a[0] += 1; a[1] += g; a[2] += w + l
+    return {k: (n, g / tot) for k, (n, g, tot) in acc.items() if tot}
+
+
+def _level_played(top: dict, k: str, own, form: Optional[dict] = None) -> Optional[float]:
+    """Display ceiling anchor (shiq_display eases anything above it toward
+    anchor + CEILING_UP). Starts from the higher of the player's own level and
+    the highest level they've played; when that is the level they've played,
+    their game share there over the last year moves it: about 50% keeps them
+    inside that level's band, about 75% lets them show as a low next level."""
     vals = [v for v in (top.get(k), _level_num(own)) if v]
-    return max(vals) if vals else None
+    if not vals:
+        return None
+    lv = max(vals)
+    f = (form or {}).get(k)
+    if not f or top.get(k) != lv:
+        return lv
+    from engine.shiq_display import CEILING_UP
+    n, share = f
+    s = 0.5 + (share - 0.5) * n / (n + FORM_PRIOR)
+    cap = lv + max(-0.45, min(CEILING_UP, FORM_AT_50 + FORM_SLOPE * (s - 0.5)))
+    return round(cap - CEILING_UP, 4)
 
 
 def _c_level(ntrp: Optional[str]) -> Optional[float]:
@@ -374,6 +427,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
         players = R._load(R.PLAYERS_JSON, [])
     pbn, res = compute(players)
     top = _levels_played(res)
+    form = _level_form(res, top)
     n = 0
     for k, p in pbn.items():
         # Call right after run_ratings(), while global_rating is still v8's.
@@ -392,7 +446,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
                     p[f"rating_timeline_{div}"] = {}
                     p[f"rating_post_timeline_{div}"] = {}
             continue
-        p["shiq_level_played"] = _level_played(top, k, p.get("ntrp_rating"))
+        p["shiq_level_played"] = _level_played(top, k, p.get("ntrp_rating"), form)
         r = round(res.rating[k], 4)
         for f in ("global_rating", "current_division_rating", "rating_30", "rating_35"):
             p[f] = r
