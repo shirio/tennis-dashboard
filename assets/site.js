@@ -126,7 +126,7 @@
     var tag = href ? 'a href="' + esc(href) + '"' : 'span';
     return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:#fff">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
-  TM.lvChip = lvChip;
+  TM.lvChip = lvChip; TM.triChips = triChips;
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
   TM.lnChip = lnChip;
 
@@ -1222,7 +1222,23 @@
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'index.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
     wireSearch(document.querySelector('.hero-s'), IX);
     wireHomePanel(IX);
+    homeSchedule();
     if (fol.length) renderFollowing(IX, fol);
+  }
+
+  // Schedule card next to the ratings panel: the next registration deadlines and league starts (Shirin, 2026-12-07).
+  // assets/schedule.js draws it; Home loads that file only here.
+  function homeSchedule() {
+    var go = function () {
+      if (!TM.scheduleCard) return;
+      TM.scheduleCard(ST).then(function (html) {
+        var row = document.querySelector('.hero + .sec.row');
+        if (!html || !row || row.querySelector('.sc-home')) return;
+        row.insertAdjacentHTML('beforeend', html);
+      });
+    };
+    if (TM.scheduleCard) return go();
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/schedule.js'; sc.onload = go; document.head.appendChild(sc);
   }
 
   function renderFollowing(IX, fol) {
@@ -1686,7 +1702,7 @@
     })();
     fitPins();
     var page = document.body.getAttribute('data-page');
-    if (!page || page === 'player' || page === 'static') return;
+    if (!page || page === 'player' || page === 'static' || page === 'schedule') return;  // schedule.html: assets/schedule.js
     if (page === 'home' || page === 'leagues') {
       load(ST + '/index').then(function (IX) {
         if (!IX) return notFound('No leagues for this state yet.');

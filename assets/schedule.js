@@ -1,0 +1,222 @@
+/* Tennis Menace: league calendar (schedule.html) and the Home "schedule" card.
+   Data: sitedata/<st>/schedule.js -> TM.schedule({state, years: {2027: {leagues: [...]}}}), built by
+   engine/schedule.py from the state's published schedule (Shirin, 2026-12-07). Needs site.js first. */
+(function () {
+  'use strict';
+  var TM = window.TM = window.TM || {};
+  var SCH = {};
+  TM.schedule = function (d) { SCH[d.state.toLowerCase()] = d; };
+  var ROOT = document.documentElement.getAttribute('data-root') || '';
+  var SEAS = ['winter', 'spring', 'summer', 'fall'];
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var DAYL = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DIVN = { W: 'Women', M: 'Men', X: 'Mixed' };
+  function esc(s) { return TM.esc ? TM.esc(s) : String(s == null ? '' : s); }
+  function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+  function st() { return (new URLSearchParams(location.search).get('st') || document.documentElement.getAttribute('data-st') || (function () { try { return localStorage.getItem('tmState'); } catch (e) { return null; } })() || 'nv').toLowerCase(); }
+
+  // ---------- dates (m/d/yyyy in sitedata)
+  function pd(s) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(s || ''); return m ? new Date(+m[3], +m[1] - 1, +m[2]) : null; }
+  function today() { var q = new URLSearchParams(location.search).get('today'), t = q ? pd(q) : null; if (t) return t; var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }  // ?today=m/d/yyyy previews another day
+  function md(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function dow(d) { return DAYS[(d.getDay() + 6) % 7]; }
+  var DAY = 864e5;
+
+  // ---------- names (league naming rule: 18+, 40+, Weekday, Tri-Level; never "NTA")
+  function divs(lg) { var o = {}; lg.flights.forEach(function (f) { o[f.div] = 1; }); return o; }
+  function isMixed(lg) { var d = divs(lg); return d.X && !d.W && !d.M; }
+  function lgName(lg, opt) {
+    opt = opt || {};
+    var x = isMixed(lg), t = lg.tag, n;
+    if (x) n = t === '18+' ? 'Mixed' : t === 'Tri-Level' ? 'Mixed Tri' : 'Mixed ' + t;  // 18+ Mixed never gets a season word (Shirin, 2026-12-03)
+    else n = t;
+    if (opt.season === false || (x && t === '18+')) return n;
+    return cap(lg.season) + ' ' + n;
+  }
+  function tnName(lg) {  // phones: "Summer Tri" where "Summer Tri-Level" won't fit
+    var n = lgName(lg);
+    return /Tri-Level$/.test(n) ? '<span class="mf">' + esc(n) + '</span><span class="ms">' + esc(n.replace(/-Level$/, '')) + '</span>' : esc(n);
+  }
+  function chip(f) { return TM.triChips && f.level.indexOf('/') > 0 ? triChip(f) : (TM.lvChip ? TM.lvChip(f.level, f.div) : esc(f.level)); }
+  function triChip(f) { return TM.triChips(f.level, f.div); }
+  function mins(t) { var m = /(\d+)(?::(\d+))?\s*(AM|PM)/i.exec(t || ''); if (!m) return 9999; return (+m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + (+m[2] || 0); }
+  function sortFl(a, b) { return 'WMX'.indexOf(a.div) - 'WMX'.indexOf(b.div) || parseFloat(a.level) - parseFloat(b.level); }
+
+  // ---------- filters (?season= &div= &tag= &level=), same pills as Leagues: Year, Season, Gender, League, Level
+  function filt() { var q = new URLSearchParams(location.search), f = {}; ['season', 'div', 'tag', 'level'].forEach(function (k) { if (q.get(k)) f[k] = q.get(k); }); return f; }
+  function flightOk(lg, fl, f) {
+    if (f.season && lg.season !== f.season) return false;
+    if (f.tag && lg.tag !== f.tag) return false;
+    if (f.div && fl.div !== f.div) return false;
+    if (f.level && fl.level.split('/').indexOf(f.level) < 0) return false;
+    return true;
+  }
+  function view(Y, f) {  // leagues with only their matching flights
+    return Y.leagues.map(function (lg) {
+      var fl = lg.flights.filter(function (x) { return flightOk(lg, x, f); });
+      return fl.length ? Object.assign({}, lg, { flights: fl.slice().sort(sortFl) }) : null;
+    }).filter(Boolean);
+  }
+  function link(o) { var p = new URLSearchParams(Object.assign({ st: st() }, o)); Object.keys(o).forEach(function (k) { if (!o[k]) p.delete(k); }); return ROOT + 'schedule.html?' + p.toString(); }
+  function pills(D, y, f) {
+    var Y = D.years[y], ys = Object.keys(D.years).sort().reverse();
+    var tags = [], lvls = [], dv = {};
+    Y.leagues.forEach(function (lg) { if (tags.indexOf(lg.tag) < 0) tags.push(lg.tag); lg.flights.forEach(function (x) { dv[x.div] = 1; x.level.split('/').forEach(function (l) { if (lvls.indexOf(l) < 0) lvls.push(l); }); }); });
+    lvls.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
+    var base = Object.assign({ y: y }, f);
+    function items(k, vals, lab) {
+      return [{ label: 'All', href: link(Object.assign({}, base, obj(k, ''))), on: !f[k] }].concat(vals.map(function (v) { return { label: lab ? lab(v) : esc(v), href: link(Object.assign({}, base, obj(k, v))), on: f[k] === v }; }));
+    }
+    function obj(k, v) { var o = {}; o[k] = v; return o; }
+    var P = TM.pill;
+    return '<nav class="chips">' + (ys.length > 1 ? P(y, true, ys.map(function (yy) { return { label: yy, href: link(Object.assign({}, f, { y: yy })), on: yy === y }; })) : '') +
+      P(f.season ? cap(f.season) : 'Season', !!f.season, items('season', SEAS.filter(function (s) { return Y.leagues.some(function (lg) { return lg.season === s; }); }), cap)) +
+      P(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', ['W', 'M', 'X'].filter(function (d) { return dv[d]; }), function (d) { return DIVN[d]; })) +
+      P(f.tag || 'League', !!f.tag, items('tag', tags)) +
+      P(f.level || 'Level', !!f.level, items('level', lvls)) + '</nav>';
+  }
+
+  // ---------- key dates: registration deadlines and first match days, in date order
+  function events(L) {
+    var ev = {};
+    function add(d, kind, lg) {
+      if (!d) return;
+      var k = +d + kind;
+      (ev[k] = ev[k] || { d: d, kind: kind, lgs: [] }).lgs.push(lg);
+    }
+    L.forEach(function (lg) { add(pd(lg.deadline), 'reg', lg); add(pd(lg.start), 'start', lg); });
+    return Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d - b.d || (a.kind === 'reg' ? -1 : 1); });
+  }
+  var KIND = { reg: 'Registration closes', start: 'Starts' };
+  var KINDS = { reg: 'Reg closes', start: 'Starts' };
+  function lgChips(lg) {
+    // Tri: one range chip per flight; otherwise level chips grouped by gender
+    return '<span class="sc-lvs">' + lg.flights.filter(function (f, i, a) { return a.findIndex(function (g) { return g.div === f.div && g.level === f.level; }) === i; }).map(chip).join('') + '</span>';
+  }
+  function keyDates(L, t, y) {
+    var cur = '', out = '';
+    events(L).forEach(function (e) {
+      var mk = e.d.getFullYear() + '-' + e.d.getMonth();
+      if (mk !== cur) { cur = mk; out += '<div class="sc-mh">' + MON[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; }
+      out += '<div class="sc-ev' + (e.d < t ? ' past' : '') + '"><span class="sc-dt">' + dow(e.d) + ' ' + md(e.d) + (e.lgs[0].wk && e.kind === 'start' ? '<span class="sc-wk">week of</span>' : '') + '</span>' +
+        '<span class="sc-k sc-k-' + e.kind + '">' + KIND[e.kind] + '</span><span class="sc-ls">' +
+        e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg)) + '</span>' + lgChips(lg) + '</span>'; }).join('') + '</span></div>';
+    });
+    return out || '<p class="mut">No dates match.</p>';
+  }
+
+  // ---------- timeline: registration window + play dates, one row per league and gender
+  function timeline(L, y, t) {
+    var y0 = new Date(+y, 0, 1), y1 = new Date(+y, 11, 31);
+    L.forEach(function (lg) { [lg.numbers, lg.deadline].forEach(function (s) { var d = pd(s); if (d && d < y0) y0 = new Date(d.getFullYear(), d.getMonth(), 1); }); var e = pd(lg.end); if (e && e > y1) y1 = new Date(e.getFullYear(), e.getMonth() + 1, 0); });
+    var span = (y1 - y0) / DAY + 1;
+    function pct(d) { return Math.max(0, Math.min(100, ((d - y0) / DAY) / span * 100)); }
+    var months = '';
+    for (var m = new Date(y0); m <= y1; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+      var w = (new Date(m.getFullYear(), m.getMonth() + 1, 1) - m) / DAY / span * 100;
+      months += '<span style="left:' + pct(m) + '%;width:' + w + '%"><span class="mf">' + MON[m.getMonth()] + '</span><span class="ms">' + MON[m.getMonth()][0] + '</span>' + (m.getMonth() === 0 && m.getFullYear() !== +y ? ' ’' + String(m.getFullYear()).slice(2) : '') + '</span>';
+    }
+    var now = t >= y0 && t <= y1 ? '<span class="sc-now" style="left:' + pct(t) + '%"></span>' : '';
+    var groups = ['W', 'M', 'X'].map(function (dv) {
+      var rows = L.map(function (lg) {
+        var fl = lg.flights.filter(function (f) { return f.div === dv; });
+        if (!fl.length) return '';
+        var s = pd(lg.start), e = pd(lg.end), r0 = pd(lg.numbers), r1 = pd(lg.deadline);
+        var reg = r1 ? '<span class="sc-reg" style="left:' + pct(r0 || new Date(+r1 - 14 * DAY)) + '%;width:' + Math.max(0.6, pct(r1) - pct(r0 || new Date(+r1 - 14 * DAY))) + '%"></span><span class="sc-dl" style="left:' + pct(r1) + '%"></span>' : '';
+        var playEnd = e || new Date(+s + 56 * DAY);
+        var play = s ? '<span class="sc-play sc-' + dv + (e ? '' : ' open') + '" style="left:' + pct(s) + '%;width:' + Math.max(0.8, pct(playEnd) - pct(s)) + '%"></span>' : '';
+        var rng = s ? md(s) + (e ? '–' + md(e) : '') : '';
+        var lab = s ? '<span class="sc-rng" style="left:calc(' + pct(playEnd) + '% + 6px)">' + rng + '</span>' : '';
+        return { s: s || r1, html: '<div class="sc-tr"><span class="sc-tn">' + tnName(lg) + '</span><span class="sc-tt">' + reg + play + lab + '</span></div>' };
+      }).filter(Boolean).sort(function (a, b) { return a.s - b.s; });
+      return rows.length ? '<div class="sc-tg"><div class="sc-tgh">' + DIVN[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
+    }).join('');
+    return '<div class="sc-tl"><div class="sc-tr sc-mrow"><span class="sc-tn"></span><span class="sc-tt sc-months">' + months + '</span></div>' +
+      '<div class="sc-tbody">' + groups + '<span class="sc-nowwrap">' + now + '</span></div>' +
+      '<div class="sc-key"><span><span class="sc-reg"></span>Registration</span><span><span class="sc-dl"></span>Deadline</span><span><span class="sc-play sc-W"></span><span class="sc-play sc-M"></span><span class="sc-play sc-X"></span>Play</span></div></div>';
+  }
+
+  // ---------- weekly: which flights play on each day of the week, one season at a time
+  function curSeason(L, t) {
+    var best = null;
+    L.forEach(function (lg) { var e = pd(lg.end) || new Date(+pd(lg.start) + 70 * DAY); if (e >= t && (!best || pd(lg.start) < pd(best.start))) best = lg; });
+    return best ? best.season : (L[0] && L[0].season);
+  }
+  function weekly(L, s) {
+    var by = {}, tbd = [];
+    L.filter(function (lg) { return lg.season === s; }).forEach(function (lg) {
+      lg.flights.forEach(function (f) { var it = { lg: lg, f: f }; if (f.day) (by[f.day] = by[f.day] || []).push(it); else tbd.push(it); });
+    });
+    function cell(items) {
+      // one line per league on that day: name, then its level chips (with match times when they differ)
+      var g = {}, order = [];
+      items.forEach(function (it) { var k = lgName(it.lg, { season: false }); if (!g[k]) { g[k] = []; order.push(k); } g[k].push(it.f); });
+      return order.map(function (k) {
+        var fl = g[k].sort(sortFl), tk = [];
+        fl.forEach(function (f) { if (f.time && tk.indexOf(f.time) < 0) tk.push(f.time); });
+        if (tk.length < 2)
+          return '<div class="sc-wl"><span class="sc-n">' + esc(k) + (tk[0] ? ' <span class="sc-tm">' + esc(tk[0]) + '</span>' : '') + '</span><span class="sc-lvs">' + fl.map(chip).join('') + '</span></div>';
+        // several start times (e.g. Mixed at 12 and 3): one row of chips per time, earliest first
+        tk.sort(function (a, b) { return mins(a) - mins(b); });
+        return '<div class="sc-wl"><span class="sc-n">' + esc(k) + '</span>' + tk.map(function (tm) {
+          return '<span class="sc-tr2"><span class="sc-tm">' + esc(tm) + '</span><span class="sc-lvs">' + fl.filter(function (f) { return f.time === tm; }).map(chip).join('') + '</span></span>';
+        }).join('') + '</div>';
+      }).join('');
+    }
+    var cols = DAYS.map(function (d) { return '<div class="sc-day' + (by[d] ? '' : ' empty') + '"><div class="sc-dh"><span class="dl">' + DAYL[d] + '</span><span class="ds">' + d + '</span></div>' + (by[d] ? cell(by[d]) : '') + '</div>'; }).join('');
+    if (tbd.length) cols += '<div class="sc-day tbd"><div class="sc-dh"><span class="dl">Day not set</span><span class="ds">Day not set</span></div>' + cell(tbd) + '</div>';
+    return '<div class="sc-week' + (tbd.length ? ' has-tbd' : '') + '">' + cols + '</div>';
+  }
+
+  // ---------- page
+  function render(D) {
+    var mainEl = document.getElementById('main');
+    var q = new URLSearchParams(location.search), ys = Object.keys(D.years).sort(), t = today();
+    var y = q.get('y') && D.years[q.get('y')] ? q.get('y') : (ys.filter(function (x) { return +x >= t.getFullYear(); })[0] || ys[ys.length - 1]);
+    var Y = D.years[y], f = filt(), L = view(Y, f);
+    var seas = SEAS.filter(function (s) { return L.some(function (lg) { return lg.season === s; }); });
+    var ws = q.get('wk') && seas.indexOf(q.get('wk')) >= 0 ? q.get('wk') : (f.season || (seas.indexOf(curSeason(L, t)) >= 0 ? curSeason(L, t) : seas[0]));
+    var src = Y.source ? '<a class="sc-src" href="' + esc(Y.source) + '" target="_blank" rel="noopener">USTA schedule</a>' : '';
+    mainEl.innerHTML = '<section class="sec col sc-top"><h1 class="t">' + esc(y) + ' schedule</h1>' + pills(D, y, f) + '</section>' +
+      (L.length ? '<section class="sec"><div class="card sc-card"><div class="ct">Weekly</div>' +
+        (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' +
+        '<section class="sec"><div class="card sc-card"><div class="ct">Season dates</div>' + timeline(L, y, t) + '</div></section>' +
+        '<section class="sec last"><div class="card sc-card"><div class="ct">Key dates</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
+        : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
+    var seg = mainEl.querySelector('.sc-seg');
+    if (seg) seg.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-wk]'); if (!b) return;
+      seg.querySelectorAll('button').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+      mainEl.querySelector('.sc-wbody').innerHTML = weekly(L, b.getAttribute('data-wk'));
+      var u = new URL(location.href); u.searchParams.set('wk', b.getAttribute('data-wk')); history.replaceState(null, '', u);
+    });
+  }
+
+  // ---------- Home card: the next registration deadlines and league starts, linking to the full schedule
+  TM.scheduleCard = function (code) {
+    return TM.load((code || st()) + '/schedule').then(function () {
+      var D = SCH[code || st()]; if (!D) return '';
+      var t = today(), ys = Object.keys(D.years).sort(), E = [], y = null;
+      ys.forEach(function (yy) { if (!y) { var e = events(D.years[yy].leagues).filter(function (x) { return x.d >= t; }); if (e.length) { E = e; y = yy; } } });
+      if (!E.length) return '';
+      var rows = E.slice(0, 5).map(function (e) {
+        return '<span class="mut dt">' + md(e.d) + '</span><span class="sc-k sc-k-' + e.kind + '">' + KINDS[e.kind] + '</span><span class="sc-hl">' + e.lgs.map(function (lg) { return esc(lgName(lg)); }).join(', ') + '</span>';
+      }).join('');
+      return '<div class="card watch sc-home"><div class="ct">' + esc(y) + ' schedule</div><div class="sc-hg">' + rows + '</div>' +
+        '<a class="hmore" href="' + esc(link({ y: y })) + '">Full schedule</a></div>';
+    });
+  };
+
+  function boot() {
+    if (document.body.getAttribute('data-page') !== 'schedule') return;
+    var code = st();
+    TM.load(code + '/schedule').then(function () {
+      var D = SCH[code];
+      if (!D) { document.getElementById('main').innerHTML = '<div class="wrap"><p class="mut">No schedule for this state yet. <a href="' + ROOT + 'index.html">Home</a></p></div>'; return; }
+      render(D);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
