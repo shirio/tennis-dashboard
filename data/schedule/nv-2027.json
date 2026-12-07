@@ -5,7 +5,7 @@
  "_notes": [
   "2027 TENTATIVE USTA Nevada adult league schedule (10.1.27), transcribed 2026-12-07 from Shirin's screenshot.",
   "Levels: from the schedule's days-of-play / match-time lines where given; otherwise the levels Nevada ran in 2026 (40+, 70+, Fall 18+).",
-  "No end dates are published. Days only where the schedule names them."
+  "No end dates are published. Days from the schedule; 40+ and 18+ on Saturdays and non-Tri Mixed on Sundays (Shirin, 2026-12-07); 2.5 flights on Wednesday, their published start day."
  ],
  "leagues": [
   {
@@ -26,39 +26,48 @@
     {
      "div": "W",
      "level": "2.5",
-     "start": "2027-01-06"
+     "start": "2027-01-06",
+     "day": "Wed"
     },
     {
      "div": "W",
-     "level": "3.0"
+     "level": "3.0",
+     "day": "Sat"
     },
     {
      "div": "W",
-     "level": "3.5"
+     "level": "3.5",
+     "day": "Sat"
     },
     {
      "div": "W",
-     "level": "4.0"
+     "level": "4.0",
+     "day": "Sat"
     },
     {
      "div": "W",
-     "level": "4.5"
+     "level": "4.5",
+     "day": "Sat"
     },
     {
      "div": "M",
-     "level": "3.0"
+     "level": "3.0",
+     "day": "Sat"
     },
     {
      "div": "M",
-     "level": "3.5"
+     "level": "3.5",
+     "day": "Sat"
     },
     {
      "div": "M",
-     "level": "4.0"
+     "level": "4.0",
+     "day": "Sat"
     },
     {
      "div": "M",
-     "level": "4.5"
+     "level": "4.5",
+     "day": "Sat"
     }
    ]
   },
@@ -517,39 +526,48 @@
     {
      "div": "W",
      "level": "2.5",
-     "start": "2027-09-15"
+     "start": "2027-09-15",
+     "day": "Wed"
     },
     {
      "div": "W",
-     "level": "3.0"
+     "level": "3.0",
+     "day": "Sat"
     },
     {
      "div": "W",
-     "level": "3.5"
+     "level": "3.5",
+     "day": "Sat"
     },
     {
      "div": "W",
-     "level": "4.0"
+     "level": "4.0",
+     "day": "Sat"
     },
     {
      "div": "W",
-     "level": "4.5"
+     "level": "4.5",
+     "day": "Sat"
     },
     {
      "div": "M",
-     "level": "3.0"
+     "level": "3.0",
+     "day": "Sat"
     },
     {
      "div": "M",
-     "level": "3.5"
+     "level": "3.5",
+     "day": "Sat"
     },
     {
      "div": "M",
-     "level": "4.0"
+     "level": "4.0",
+     "day": "Sat"
     },
     {
      "div": "M",
-     "level": "4.5"
+     "level": "4.5",
+     "day": "Sat"
     }
    ]
   },
