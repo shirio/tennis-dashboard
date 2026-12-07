@@ -1061,7 +1061,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 @media (max-width: 760px) {
   /* phones: a narrower Player column so more of Lines shows (Shirin, 2026-12-07); a full name that doesn't fit
      wraps at word breaks (option B), the row stays centered on it */
-  .ro { --namecap: 112px; }
+  .ro { --namecap: 112px; column-gap: 12px; }  /* tighter gaps so the Lines chips fit beside the capped names (Shirin, 2026-12-07) */
   .ro .hr > .nw:first-child { min-width: 0; white-space: normal; overflow-wrap: break-word; align-self: stretch; display: flex; align-items: center; }
   .ro .hr > .nw:first-child .nw { white-space: normal; }
   .ro.measure .hr > .nw:first-child, .ro.measure .hr > .nw:first-child .nw { white-space: nowrap; }

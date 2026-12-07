@@ -127,6 +127,11 @@
     return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:#fff">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
   TM.lvChip = lvChip;
+  // line chips always go S1, S2, D1, D2, D3 (then D4, D5), whatever the counts (Shirin, 2026-12-07)
+  function lineOrder(a, b) {
+    var ka = (/^S/i.test(a) ? 0 : 1) * 100 + (parseInt(String(a).replace(/\D/g, ''), 10) || 0), kb = (/^S/i.test(b) ? 0 : 1) * 100 + (parseInt(String(b).replace(/\D/g, ''), 10) || 0);
+    return ka - kb || (a < b ? -1 : a > b ? 1 : 0);
+  }
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
   TM.lnChip = lnChip;
 
@@ -364,7 +369,9 @@
     root.classList.add('measure');  // names on one line: the max-content column is the longest full name
     var want = parseFloat(getComputedStyle(root).gridTemplateColumns.split(' ')[0]) || 0;
     root.classList.remove('measure');
-    root.style.gridTemplateColumns = getComputedStyle(root).gridTemplateColumns.split(' ').map(function (w, k) { return k ? 'max-content' : Math.ceil(Math.min(cap, want)) + 'px'; }).join(' ');
+    // the last column (Lines) may shrink so its chips wrap instead of running past the card (Shirin, 2026-12-07)
+    var cols = getComputedStyle(root).gridTemplateColumns.split(' ');
+    root.style.gridTemplateColumns = cols.map(function (w, k) { return !k ? Math.ceil(Math.min(cap, want)) + 'px' : k === cols.length - 1 ? 'minmax(0, max-content)' : 'max-content'; }).join(' ');
   }
   function plink(D, ref, short) {
     var p = person(D, ref), n = short ? initials(p.n) : p.n;
@@ -811,7 +818,7 @@
       }).join('');
       ps.forEach(function (p) {
         var s = p.st, chips = '';
-        if (s) chips = Object.keys(s.lines).sort(function (a, b) { return s.lines[b] - s.lines[a]; }).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
+        if (s) chips = Object.keys(s.lines).sort(lineOrder).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
         var ink = ratingInk(uOf(p), ownDiv(person(D, p.ref), div));
         h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
       });
