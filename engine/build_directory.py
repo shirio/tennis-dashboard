@@ -225,6 +225,35 @@ def compute_records(history: list[dict]) -> dict:
     return rec
 
 
+def rec_years(code: str = STATE) -> list[int]:
+    """Seasons the directory's Record column can switch to (Shirin, 2026-12-07): Nevada back to 2024 (its crawls
+    start then), other states only the current season."""
+    return list(range(CRAWL_FIRST_YEAR, YEAR_FROM + 1)) if code.upper() == STATE else [YEAR_FROM]
+
+
+def record_by_year(history: list[dict], years: list[int]) -> list | None:
+    """[wins, losses] for each of `years` (None when no lines that year) from a player page's history, counted
+    like the page itself: calendar year of the match date, defaults and DQs left out. None when no lines at all."""
+    out = {y: [0, 0] for y in years}
+    for r in history or []:
+        if r.get("wko") or r.get("dq"):
+            continue
+        y = _year(r.get("date") or "")
+        if y.isdigit() and int(y) in out:
+            out[int(y)][0 if r.get("won") else 1] += 1
+    rec = [v if v[0] or v[1] else None for v in (out[y] for y in years)]
+    return rec if any(rec) else None
+
+
+def add_records(rows: list[list], pages: dict, code: str = STATE) -> None:
+    """Append each directory row's W-L by season (index 10), matched to its player page by link."""
+    ys = rec_years(code)
+    by_href = {_page_href(pid): record_by_year(v.get("hist"), ys) for pid, v in pages.items()}
+    for r in rows:
+        del r[10:]
+        r.append(by_href.get(r[3]) if r[3] else None)
+
+
 def _wl(pair) -> str:
     return f"{pair[0]}–{pair[1]}"
 
@@ -300,7 +329,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
     hi = len(years)
     years = years[lo:]
     n = len(years)
-    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] for r in rows]
+    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] + (r[10:11] or [None]) for r in rows]
+    ryears = rec_years(code)
     # Rows sorted by name, so the rows in the page are the first ones the default sort shows.
     # A big state (Colorado: 13,603) loads the rest in chunks after the first paint (Shirin, 2026-12-02);
     # every state uses the same loader, Nevada just fits in one chunk.
@@ -340,14 +370,17 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
             sec[f"d{i}"] = "h"
     cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("p2b", "")]
+    # Record: one W-L column whose title switches between Overall and each season (Shirin, 2026-12-07)
+    cols += [("g4", ""), ("p4a", ""), ("r", "Record"), ("p4b", "")]
     if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
         cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
     sec.update({"q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
+                "r": "r", "g4": "g4", "p4a": "r", "p4b": "r",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
                 "y%d" % L: "", f"d{L}": ""})
-    SECS = {"h": "Rating history", "w": "Win power", "b": "Bump"}
+    SECS = {"h": "Rating history", "w": "Win power", "r": "Record", "b": "Bump"}
     # g = white gaps between sections; p = 10px shaded padding at each end of a section's band
-    gaps = ("g1", "g2", "g3", "p1a", "p1b", "p2a", "p2b", "p3a", "p3b")
+    gaps = ("g1", "g2", "g3", "g4", "p1a", "p1b", "p2a", "p2b", "p3a", "p3b", "p4a", "p4b")
     default_on = {k: 1 for k, _ in cols
                   if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s"))}
     # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
@@ -357,7 +390,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
                 + "\n".join(f"#tbl.lc-{k} tbody tr:hover td.c-{k} {{ border-radius: 0 8px 8px 0; }}" for k in _ks))
     hide_css = "\n".join(f"table.h-{k} .c-{k} {{ display: none; }}" for k, _ in cols)
     # Every data section is one shaded band through the titles and all rows (Shirin, 2026-12-01)
-    band = [k for k, _ in cols if sec.get(k) in ("h", "w", "b")]
+    band = [k for k, _ in cols if sec.get(k) in ("h", "w", "r", "b")]
     band_css = (", ".join(f"#tbl td.c-{k}" for k in band) + " { background: var(--band); }\n"
                 # hover: one continuous strip, the hover color mixed under the band tint
                 + ", ".join(f"#tbl tbody tr:hover td.c-{k}" for k in band)
@@ -392,6 +425,11 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             # keeps its full year (Shirin, 2026-12-02)
             yl = lbl if k == "y%d" % L else f'’{lbl[-2:]}'
             heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
+        elif k == "r":
+            # the title word is the season picker; the rest of the title sorts (Shirin, 2026-12-07)
+            heads.append('<th data-k="r" class="c-r num ctr rec"><button type="button" class="rsw" id="rsw" aria-haspopup="listbox" '
+                         'aria-label="Record season"><span id="rlab">Overall</span><svg width="9" height="6" viewBox="0 0 10 6" '
+                         'aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button></th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
             # sort-only titles: the explanation sits on the "Win power" group title (Shirin, 2026-12-04: sorting
@@ -444,6 +482,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
   padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }}
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
+th.rec .rsw {{ border: 0; background: none; font: inherit; color: inherit; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }}
+th.rec .rsw svg {{ flex: none; }}
+.rmenu {{ z-index: 60; }}
 .dmenu .mgh {{ display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }}
 /* Special: compact rows so the whole list fits on one screen, a check on the chosen one */
 .dmenu.dsp {{ padding: 4px; }}
@@ -619,6 +660,7 @@ var ORDER = {json.dumps([k for k, _ in cols])};
 var SEC = {json.dumps(sec)};
 var SECN = {json.dumps(SECS)};
 var DEF = {json.dumps(default_on)};
+var RYEARS = {json.dumps(ryears)}, recY = '';  // Record column: '' = Overall, else one season
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
 var LAST = YEARS.length - 1;
@@ -662,6 +704,13 @@ function ntrp(l, t, cls, ap) {{
     + (ap ? '<span class="ap' + (ap[1] ? ' apc' : '') + '">' + ap[0] + '</span>' : '') + '</span>'
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
+}}
+// Record: r[10] = [wins, losses] per season in RYEARS (null: no lines); Overall adds them up
+function rec(r) {{
+  var a = r[10]; if (!a) return null;
+  if (recY) {{ var x = a[RYEARS.indexOf(+recY)]; return x || null; }}
+  var w = 0, l = 0; a.forEach(function(x) {{ if (x) {{ w += x[0]; l += x[1]; }} }});
+  return (w || l) ? [w, l] : null;
 }}
 // WTN columns: r[7] = [singles NTRP, WTN, confidence, doubles NTRP, WTN, confidence]
 function wtnCell(r, o, k, f) {{
@@ -845,6 +894,7 @@ function val(r, k) {{
   if (k === 'q') return r[2];
   if (k === 'b') return r[6] ? r[6][2] : null;
   if (k === 'e') return r[8] ? r[8][0] : null;
+  if (k === 'r') {{ var w = rec(r); return w ? (w[0] - w[1]) + w[0] / 10000 : null; }}  // wins minus losses, then most wins
   if (k === 'ws') return r[7] ? r[7][0] : null;
   if (k === 'wd') return r[7] ? r[7][3] : null;
   if (k[0] === 'y') {{
@@ -927,6 +977,8 @@ function render() {{
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       }} else if (k === 'q') {{
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
+      }} else if (k === 'r') {{ var w = rec(r);
+        h += '<td class="c-r num ctr">' + (w ? w[0] + '–' + w[1] : '') + '</td>';
       }} else if (k === 'ws') {{ h += wtnCell(r, 0, 'ws', 'singles');
       }} else if (k === 'wd') {{ h += wtnCell(r, 3, 'wd', 'doubles');
       }} else if (k === 'b') {{
@@ -1053,7 +1105,7 @@ function centerCarets(again) {{
 function groupHead() {{
   var tbl = document.getElementById('tbl'), gh = document.getElementById('gh');
   function vis(k) {{ var th = tbl.querySelector('tr.ch th.c-' + k); return th && getComputedStyle(th).display !== 'none'; }}
-  ['1', '2', '3'].forEach(function(n) {{
+  ['1', '2', '3', '4'].forEach(function(n) {{
     var i = ORDER.indexOf('g' + n), any = false;
     for (var j = i + 1; j < ORDER.length && ORDER[j][0] !== 'g'; j++) if (ORDER[j][0] !== 'p' && vis(ORDER[j])) any = true;
     ['g', 'p', 'p'].forEach(function(x, m) {{ tbl.classList.toggle('h-' + x + n + (m ? 'ab'[m - 1] : ''), !any); }});
@@ -1076,7 +1128,7 @@ function groupHead() {{
   gh.querySelectorAll('th.lb').forEach(function(th) {{
     var need = th.querySelector('.gl').getBoundingClientRect().width + 20 - th.getBoundingClientRect().width;
     if (need <= 0) return;
-    var n = {{ h: '1', w: '2', b: '3' }}[th.getAttribute('data-s')];
+    var n = {{ h: '1', w: '2', b: '3', r: '4' }}[th.getAttribute('data-s')];
     tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(p) {{
       var w = (10 + need / 2) + 'px'; p.style.minWidth = p.style.width = w; }});
   }});
@@ -1143,14 +1195,50 @@ document.getElementById('fgs').addEventListener('change', function() {{ sex = th
 document.getElementById('fr').addEventListener('change', pillOn);
 document.getElementById('fsp').addEventListener('change', pillOn);
 document.querySelectorAll('th[data-k]').forEach(function(th) {{
-  th.onclick = function() {{
+  th.onclick = function(e) {{
+    if (e && e.target.closest && e.target.closest('.rsw')) return;  // the Record title's season picker
     var k = th.dataset.k;
-    if (sortK === k) sortDir = -sortDir; else {{ sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w') ? -1 : 1; }}
+    if (sortK === k) sortDir = -sortDir; else {{ sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w' || k === 'r') ? -1 : 1; }}
     document.querySelectorAll('th').forEach(function(x) {{ x.classList.remove('sorted', 'desc'); }});
     th.classList.add('sorted'); if (sortDir < 0) th.classList.add('desc');
     apply();
   }};
 }});
+// Record title: tap the word (Overall or a season) for a menu of Overall + each season with data in this
+// state; the rest of the title sorts as usual. The pick is remembered per browser.
+(function() {{
+  var RKEY = '{code.lower()}DirRecY', menu = document.createElement('span');
+  menu.className = 'menu dmenu dsp rmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
+  document.body.appendChild(menu);
+  try {{ var sv = localStorage.getItem(RKEY); if (sv && RYEARS.indexOf(+sv) >= 0) recY = sv; }} catch (e) {{}}
+  function label() {{ var l = document.getElementById('rlab'); if (l) l.textContent = recY || 'Overall'; }}
+  label();
+  function close() {{ menu.hidden = true; }}
+  function open(btn) {{
+    document.querySelectorAll('.menu').forEach(function(m) {{ if (m !== menu) m.hidden = true; }});
+    menu.innerHTML = [''].concat(RYEARS.slice().reverse().map(String)).map(function(y) {{
+      var on = y === recY;
+      return '<button type="button" role="option" data-y="' + y + '"' + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (y || 'Overall') + '</span></button>';
+    }}).join('');
+    menu.hidden = false;
+    var b = btn.getBoundingClientRect();
+    menu.style.position = 'fixed'; menu.style.top = (b.bottom + 6) + 'px';
+    menu.style.left = Math.max(8, Math.min(b.left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+    (menu.querySelector('button.on') || menu.querySelector('button')).focus({{ preventScroll: true }});
+  }}
+  document.addEventListener('click', function(e) {{
+    var btn = e.target.closest && e.target.closest('#rsw');
+    if (btn) {{ e.stopPropagation(); var was = !menu.hidden; setTimeout(function() {{ if (was) close(); else open(btn); }}, 0); return; }}  // after the site's close-other-menus click
+    var b = e.target.closest && e.target.closest('.rmenu button[data-y]');
+    if (b) {{
+      recY = b.dataset.y; label(); close();
+      try {{ localStorage.setItem(RKEY, recY); }} catch (x) {{}}
+      e.stopPropagation();
+      if (sortK === 'r') apply(); else render();
+    }}
+  }}, true);  // capture: ahead of the site's close-every-menu click (and the title's sort); site.js also closes it on scroll
+  document.addEventListener('keydown', function(e) {{ if (e.key === 'Escape' && !menu.hidden) close(); }});
+}})();
 // Lock column widths: measure every column over ALL rows once (all columns on;
 // the sort arrow is drawn outside the layout), then pin those as min-widths so sorting,
 // filtering or paging never moves the columns. On a narrow screen the Name
@@ -3220,9 +3308,11 @@ def build_directory() -> dict:
     # The header's state menu lists the states the site has data for (all six on the live site)
     from engine.build_site import STATE_NAMES
     site_states = [(c, STATE_NAMES.get(c, c)) for c in _site_state_codes()]
+    add_records(rows, pages)
     DIRECTORY_HTML.write_text(_directory_html(rows, placeholder, n_linked, states=site_states), encoding="utf-8")
     for code, nm in _dir_states()[1:]:
         srows = _state_dir_rows(code, players, pid_page, crawl_shiq, crawl_bumps, wtn_tl, pages)
+        add_records(srows, pages, code)
         out = Path(f"{code.lower()}_directory.html")
         out.write_text(_directory_html(srows, False, sum(1 for r in srows if r[3]), code=code, state_name=nm,
                                        states=site_states), encoding="utf-8")
