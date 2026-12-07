@@ -769,7 +769,7 @@
     };
     function detail(r) {
       return '<div class="xp-det">' + r.games.map(function (g) {
-        var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(function (x) { return plink(D, x); }).join(' / ');
+        var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(function (x) { return plink(D, x).replace('class="nw"', 'class="xp-l"'); }).join(' / ');
         var oq = g.oq.length && g.oq.every(function (x) { return x != null; }) ? f2(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length) : '';
         var ot = g.ot.t && D.teams[g.ot.t] ? teamName(D, g.ot.t, '', true) : (g.ot.n || '');
         var dq = g.q.map(function (x) { return x ? x[1] - x[0] : null; }).filter(function (x) { return x != null; });
@@ -800,6 +800,7 @@
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
       }).join('');
+      h = '<div class="hr xp-hh">' + h + '</div>';
       list.forEach(function (r) {
         var k = r.refs.join('|'), open = !!st.open[k];
         var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(function (x) { return plink(D, x); }).join('<span class="xp-sl"> / </span>') + '</span>' : plink(D, r.refs[0]);
@@ -809,7 +810,7 @@
           return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(matchUrl(D.year, D.season, g.mid)) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
         }).join('') + '</span>';
         h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + names + '</span>' +
-          '<span class="nw">' + (D.teams[r.tid] ? tlink(D, r.tid, '', { short: true }) : '') + '</span>' +
+          '<span>' + (D.teams[r.tid] ? tlink(D, r.tid, '', { short: true }).replace('class="nw"', 'class="xp-tm"') : '') + '</span>' +
           (flights.length ? '<span class="lab">' + esc(r.flight.replace(/^Flight\s+/i, '')) + '</span>' : '') +
           '<span>' + f2(r.sq) + '</span><span>' + wl(r.w, r.lo) + '</span><span>' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span><span>' + f2(r.opp) + '</span>' +
           chips + dots + '</div>' + (open ? detail(r) : '');
@@ -886,7 +887,7 @@
     var kind = f.v, P = X.P;
     function pref(r) { return typeof r === 'number' ? P[r] : null; }
     function pname(r) { var p = pref(r); return p ? p[1] : String(r).replace(/^~/, ''); }
-    function plk(r) { var p = pref(r); return p && p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="nw">' + esc(p[1]) + '</a>' : '<span class="nw">' + esc(pname(r)) + '</span>'; }
+    function plk(r, cls) { var p = pref(r), c = cls == null ? 'nw' : cls; return p && p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="' + c + '">' + esc(p[1]) + '</a>' : '<span class="' + c + '">' + esc(pname(r)) + '</span>'; }
     var pidIx = {}; P.forEach(function (p, i) { pidIx[p[0]] = i; });
     var withIx = f.with != null ? pidIx[f.with] : null, vsIx = f.vs != null ? pidIx[f.vs] : null;
     // ---- filter pills, built from what this year has
@@ -959,13 +960,15 @@
       r.usta = r.refs.length === 1 && pref(r.refs[0]) ? pref(r.refs[0])[3] || '' : '';
       r.n = r.refs.map(pname).join(' / ');
       r.lines = {}; r.games.forEach(function (g) { r.lines[g.l] = (r.lines[g.l] || 0) + 1; });
+      var lv = {}; r.games.forEach(function (g) { var k = xpLineLevel(g.lg[4], g.l) + '|' + g.lg[3]; lv[k] = (lv[k] || 0) + 1; });
+      r.lvls = Object.keys(lv).sort(function (a, b) { return parseFloat(a) - parseFloat(b); }).map(function (k) { return k.split('|'); });
+      r.lvl = r.lvls.length ? parseFloat(r.lvls[r.lvls.length - 1][0]) : null;
       return r;
     });
     function tname(ti) { var t = X.T[ti]; return t ? t[2] : ''; }
     function tlk(ti) {
       var t = X.T[ti]; if (!t) return '';
-      var lg = Ls.find(function (l) { return l[1] === t[3]; });
-      return '<a class="nw" href="' + esc(teamUrl(X.year, t[0], t[1])) + '">' + esc(t[2]) + '</a>' + (lg && !f.level ? ' <span class="lab">' + esc(lg[4]) + '</span>' : '');
+      return '<a class="xp-tm" href="' + esc(teamUrl(X.year, t[0], t[1])) + '">' + esc(t[2]) + '</a>';
     }
     var st = { key: 'q', desc: true, min: kind === 'db' ? 2 : 1, q: '', open: {}, all: false };
     if (withIx != null || vsIx != null) st.min = 1;
@@ -974,14 +977,19 @@
       var o = {}; o[key] = '';
       return '<a class="xp-pf on" href="' + esc(xpHref(f, o)) + '" title="Clear">' + label + ' <b>' + esc(P[ix][1]) + '</b> <span class="x">×</span></a>';
     }
-    var pfs = (kind === 'db' ? (withIx != null ? chip('with', withIx, 'With') : '<span class="xp-pick" data-pk="with"><input placeholder="Partner" aria-label="Partner"><span class="tm-sugg" hidden></span></span>') : '') +
-      (vsIx != null ? chip('vs', vsIx, 'Vs') : '<span class="xp-pick" data-pk="vs"><input placeholder="Opponent" aria-label="Opponent"><span class="tm-sugg" hidden></span></span>');
-    var heads = [['n', kind === 'db' ? 'Pair' : 'Player'], ['t', 'Team']].concat(kind === 'sg' ? [['u', 'USTA']] : [],
+    var pfs = (kind === 'db' ? (withIx != null ? chip('with', withIx, 'With') : '<span class="qwrap xp-pick" data-pk="with"><input placeholder="Partner" aria-label="Partner"><span class="tm-sugg" hidden></span></span>') : '') +
+      (vsIx != null ? chip('vs', vsIx, 'Vs') : '<span class="qwrap xp-pick" data-pk="vs"><input placeholder="Opponent" aria-label="Opponent"><span class="tm-sugg" hidden></span></span>');
+    // Columns menu (like Players'): Team and Level start hidden (Shirin, 2026-12-07)
+    var ALLC = [['t', 'Team'], ['v', 'Level']].concat(kind === 'sg' ? [['u', 'USTA']] : [],
       [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp sh<span class="iq">I</span>Q']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
+    var CKEY = 'tmXpCols1' + kind, OFF = { t: 1, v: 1 };
+    try { var sav = JSON.parse(localStorage.getItem(CKEY)); if (sav && typeof sav === 'object') OFF = sav; } catch (e) {}
+    function heads() { return [['n', kind === 'db' ? 'Pair' : 'Player']].concat(ALLC.filter(function (c) { return !OFF[c[0]]; })); }
     var sv = {
       n: function (r) { return r.n.toLowerCase(); },
       t: function (r) { return r.tid == null ? null : tname(r.tid).toLowerCase(); },
       u: function (r) { var x = parseFloat(r.usta); return isNaN(x) ? null : x; },
+      v: function (r) { return r.lvl; },
       q: function (r) { return r.sq; },
       w: function (r) { return r.w - r.lo + (r.w + r.lo) / 1000; },
       p: function (r) { return r.w / (r.w + r.lo) + (r.w + r.lo) / 1e4; },
@@ -989,17 +997,19 @@
       l: function (r) { return r.games.length; },
       r: function (r) { return r.games.length; }
     };
-    // the tabs name the page; no title above them (Shirin, 2026-12-07)
+    var srch = '<span class="qwrap xp-q"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" placeholder="Filter players or teams" aria-label="Filter"><button type="button" class="qx" aria-label="Clear" hidden>×</button></span>';
+    var cols = '<span class="colwrap xp-cw"><button type="button" class="colbtn" aria-haspopup="true" aria-expanded="false">Columns</button><span class="colmenu" hidden>' +
+      ALLC.map(function (c) { return '<label><span class="cl">' + c[1] + '</span><input type="checkbox" class="vh" data-c="' + c[0] + '"' + (OFF[c[0]] ? '' : ' checked') + '><span class="ck">✓</span></label>'; }).join('') + '</span></span>';
+    // the tabs name the page (no title); the search sits beside them; partner, opponent, matches and Columns share one row (Shirin, 2026-12-07)
     main().innerHTML = '<section class="sec col">' + pills + '</section>' +
-      '<section class="sec ptabs-row"><span class="tabs ptabs" role="tablist"><a class="xtb' + (kind === 'sg' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'sg', with: '' })) + '">Singles</a><a class="xtb' + (kind === 'db' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'db' })) + '">Doubles</a></span></section>' +
-      '<section class="sec row last"><div class="card col xp-card" style="flex:0 1 auto;gap:12px"><div class="xp-ctl">' +
-      '<span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" placeholder="Filter players or teams" aria-label="Filter"><button type="button" class="qx" aria-label="Clear" hidden>×</button></span>' +
-      pfs + '<span class="tabs" data-xm>' + [1, 2, 3].map(function (n) { return '<button data-v="' + n + '"' + (n === st.min ? ' class="on"' : '') + '>' + (n === 1 ? 'All' : n + '+ matches') + '</button>'; }).join('') + '</span>' +
+      '<section class="sec ptabs-row xp-top"><span class="tabs ptabs" role="tablist"><a class="xtb' + (kind === 'sg' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'sg', with: '' })) + '">Singles</a><a class="xtb' + (kind === 'db' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'db' })) + '">Doubles</a></span>' + srch + '</section>' +
+      '<section class="sec row last"><div class="card col xp-card" style="flex:0 1 auto;gap:12px"><div class="xp-ctl">' + pfs +
+      '<span class="tabs" data-xm>' + [1, 2, 3].map(function (n) { return '<button data-v="' + n + '"' + (n === st.min ? ' class="on"' : '') + '>' + (n === 1 ? 'All' : n + '+') + '</button>'; }).join('') + '</span>' + cols +
       '</div><div class="scroll-x"><div class="ro xp xps' + (kind === 'db' ? ' xpd' : '') + '"></div></div></div></section><div style="height:40px"></div>';
-    var grid = main().querySelector('.xp'), inp = main().querySelector('.qwrap input'), qx = main().querySelector('.qx');
+    var grid = main().querySelector('.xp'), inp = main().querySelector('.xp-q input'), qx = main().querySelector('.xp-q .qx');
     function detail(r) {
       return '<div class="xp-det xp-det2">' + r.games.map(function (g) {
-        var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(plk).join(' / ');
+        var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(function (x) { return plk(x, 'xp-l'); }).join(' / ');
         var oq = g.oq.length && g.oq.every(function (x) { return x != null; }) ? f2(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length) : '';
         var ot = typeof g.otm === 'number' ? tname(g.otm) : String(g.otm || '').replace(/^~/, '');
         var dq = g.q.map(function (x) { return x ? x[1] - x[0] : null; }).filter(function (x) { return x != null; });
@@ -1031,9 +1041,12 @@
         var c = x < y ? -1 : x > y ? 1 : 0;
         return (st.desc ? -c : c) || a.n.localeCompare(b.n);
       });
-      var h = heads.map(function (x) {
-        return '<span class="h rs' + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
+      var hs = heads();
+      grid.style.gridTemplateColumns = 'repeat(' + hs.length + ', max-content)';
+      var h = hs.map(function (x) {
+        return '<span class="h rs h-' + x[0] + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
       }).join('');
+      h = '<div class="hr xp-hh">' + h + '</div>';  // header cells share the rows' overhang, so a pinned name title keeps up with the names
       var shown = st.all ? list : list.slice(0, CAP);
       shown.forEach(function (r) {
         var k = r.refs.join('|'), open = !!st.open[k];
@@ -1045,11 +1058,17 @@
           return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid })) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
         }).join('') + '</span>';
         var p0 = r.refs.length === 1 ? pref(r.refs[0]) : null, ink = p0 && r.usta ? ratingInk(r.usta, p0[5] === 'M' ? 'M' : 'W') : '';
+        var cell = {
+          t: '<span class="c-t">' + (r.tid != null ? tlk(r.tid) + (r.nt > 1 ? ' <span class="lab">+' + (r.nt - 1) + '</span>' : '') : '') + '</span>',
+          v: '<span class="chipsrow c-v">' + r.lvls.map(function (x) { return lvChip(x[0], x[1]); }).join('') + '</span>',
+          u: '<span class="c-n"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(r.usta) + '</span>',
+          q: '<span class="c-n">' + f2(r.sq) + '</span>', w: '<span class="c-n">' + wl(r.w, r.lo) + '</span>',
+          p: '<span class="c-n">' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span>', o: '<span class="c-n">' + f2(r.opp) + '</span>',
+          l: chips, r: dots
+        };
         h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + names + '</span>' +
-          '<span class="nw">' + (r.tid != null ? tlk(r.tid) + (r.nt > 1 ? ' <span class="lab">+' + (r.nt - 1) + '</span>' : '') : '') + '</span>' +
-          (kind === 'sg' ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(r.usta) + '</span>' : '') +
-          '<span>' + f2(r.sq) + '</span><span>' + wl(r.w, r.lo) + '</span><span>' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span><span>' + f2(r.opp) + '</span>' +
-          chips + dots + '</div>' + (open ? detail(r) : '');
+          hs.slice(1).map(function (c) { return cell[c[0]]; }).join('') + '</div>' + (open ? detail(r) : '');
+
       });
       if (!list.length) h += '<span class="mut xp-none">' + (rows.length ? 'No one matches.' : 'No ' + (kind === 'db' ? 'doubles' : 'singles') + ' lines for these filters.') + '</span>';
       if (list.length > shown.length) h += '<button type="button" class="xp-more" data-more>Show all ' + list.length + '</button>';
@@ -1077,6 +1096,22 @@
     });
     inp.addEventListener('input', function () { st.q = inp.value; qx.hidden = !inp.value; st.all = false; draw(); });
     qx.addEventListener('click', function () { inp.value = ''; st.q = ''; qx.hidden = true; draw(); inp.focus(); });
+    var cw = main().querySelector('.xp-cw'), cb = cw.querySelector('.colbtn'), cm = cw.querySelector('.colmenu');
+    cb.addEventListener('click', function (e) { e.stopPropagation(); cm.hidden = !cm.hidden; cb.setAttribute('aria-expanded', !cm.hidden); });
+    TM._xpcw = cw;  // one outside-click closer for whichever Columns menu is on the page now
+    if (!TM._xpcwOn) {
+      TM._xpcwOn = 1;
+      document.addEventListener('click', function (e) {
+        var w = TM._xpcw; if (!w || w.contains(e.target)) return;
+        w.querySelector('.colmenu').hidden = true; w.querySelector('.colbtn').setAttribute('aria-expanded', 'false');
+      });
+    }
+    cm.addEventListener('change', function (e) {
+      var c = e.target.dataset.c; if (!c) return;
+      if (e.target.checked) delete OFF[c]; else OFF[c] = 1;
+      try { localStorage.setItem(CKEY, JSON.stringify(OFF)); } catch (err) {}
+      draw();
+    });
     var mbar = main().querySelector('.tabs[data-xm]');
     mbar.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;

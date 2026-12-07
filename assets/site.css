@@ -1069,8 +1069,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .ro.xp.xpf, .ro.xp.xpd { grid-template-columns: repeat(8, max-content); }
 .ro.xp.xpf.xpd { grid-template-columns: repeat(9, max-content); }
 .ro.xp .hr > span:nth-child(2) { justify-self: start; text-align: left; }
+.ro.xp .hr > span.c-n { justify-self: end; text-align: right; }
 .ro.xp .h[data-k="q"], .ro.xp .h[data-k="w"], .ro.xp .h[data-k="p"], .ro.xp .h[data-k="o"] { justify-self: end; text-align: right; }
-.ro.xp .hr > span:nth-child(n+3):not(.chipsrow):not(.xp-dots):not(.lab) { justify-self: end; text-align: right; }
+.ro.xp:not(.xps) .hr:not(.xp-hh) > span:nth-child(n+3):not(.chipsrow):not(.xp-dots):not(.lab) { justify-self: end; text-align: right; }
 .xp-r { cursor: pointer; }
 @media (hover: hover) { .xp-r:hover { background: #F3EFE4; } }
 .xp-dots { display: flex; gap: 3px; flex-wrap: nowrap; }
@@ -1112,3 +1113,27 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xp-more { grid-column: 1 / -1; justify-self: start; margin-top: 8px; border: 0; padding: 6px 14px; border-radius: 999px; background: #ECE8DC; cursor: pointer; font-size: 13px; }
 .xp-more:hover { background: #E2DCCD; }
 .xp-whole { margin: 0 0 0 auto; }
+/* explorer: search beside the Singles/Doubles tabs; one control row; Columns menu like Players' */
+.xp-top { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
+.xp-top .xp-q { flex: 0 1 260px; }
+.xp-ctl .xp-pick { flex: 0 1 170px; }
+.xp-ctl .xp-pick input { padding: 0; box-shadow: none; width: 100%; background: transparent; }
+.xp-pick .tm-sugg { top: calc(100% + 4px); left: 0; right: auto; min-width: 220px; }
+.xp-cw { position: relative; display: inline-flex; margin-left: auto; }
+.xp-cw .colbtn { border: 0; background: none; font: inherit; font-size: 13px; color: var(--accent); cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.xp-cw .colbtn:hover { background: #F1ECE0; }
+.xp-cw .colmenu { position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content; box-shadow: 0 10px 30px rgba(50,45,30,.18); }
+.xp-cw .colmenu[hidden] { display: none; }
+.xp-cw .colmenu label { display: flex; gap: 16px; justify-content: space-between; align-items: center; min-height: 30px; padding: 0 8px 0 12px; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+@media (hover: hover) { .xp-cw .colmenu label:hover { background: #F3EFE4; } }
+.xp-cw .colmenu .vh { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.xp-cw .colmenu .ck { visibility: hidden; color: var(--accent); font-size: 13px; }
+.xp-cw .colmenu input:checked ~ .ck { visibility: visible; }
+.xp-tm, .xp-l { white-space: nowrap; }
+.ro.xp .c-n { justify-self: end; text-align: right; }
+.ro.xp .h-u, .ro.xp .h-q, .ro.xp .h-w, .ro.xp .h-p, .ro.xp .h-o { justify-self: end; text-align: right; }
+@media (max-width: 760px) {
+  .xp-top .xp-q { flex: 1 1 auto; min-width: 0; }
+  .xp-ctl .xp-pick { flex: 1 1 120px; }
+}
+.xp-hh { align-items: end; cursor: default; } .xp-hh:hover { background: none; }
