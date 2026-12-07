@@ -1,0 +1,14 @@
+name: wkprobe
+on:
+  push:
+    branches: [claude/project-thread-i92tse-wkprobe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "assets\nsitedata/nv\nprobe\nteam.html\nindex.html", sparse-checkout-cone-mode: false }
+      - run: npm i playwright@1.63.0 && npx playwright install --with-deps webkit
+      - run: (python3 -m http.server 8000 &) && sleep 2 && node probe/wk.js
+      - uses: actions/upload-artifact@v4
+        with: { name: shots, path: probe/*.png }
