@@ -812,7 +812,7 @@
         h += '<div class="hr xp-r' + (open ? ' open' : '') + '" data-x="' + esc(k) + '"><span class="nw xp-n">' + names + '</span>' +
           '<span>' + (D.teams[r.tid] ? tlink(D, r.tid, '', { short: true }).replace('class="nw"', 'class="xp-tm"') : '') + '</span>' +
           (flights.length ? '<span class="lab">' + esc(r.flight.replace(/^Flight\s+/i, '')) + '</span>' : '') +
-          '<span>' + f2(r.sq) + '</span><span>' + wl(r.w, r.lo) + '</span><span>' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span><span>' + f2(r.opp) + '</span>' +
+          '<span>' + f2(r.sq) + '</span><span><button type="button" class="xp-rec' + (open ? ' on' : '') + '" aria-expanded="' + open + '">' + wl(r.w, r.lo) + '</button></span><span>' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span><span>' + f2(r.opp) + '</span>' +
           chips + dots + '</div>' + (open ? detail(r) : '');
       });
       if (!list.length) h += '<span class="mut xp-none">' + (rows.length ? 'No one matches.' : kind === 'db' ? 'No doubles lines yet.' : 'No singles lines yet.') + '</span>';
@@ -982,7 +982,7 @@
     // Columns menu (like Players'): Team and Level start hidden (Shirin, 2026-12-07)
     var ALLC = [['t', 'Team'], ['v', 'Level']].concat(kind === 'sg' ? [['u', 'USTA']] : [],
       [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp sh<span class="iq">I</span>Q']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
-    var CKEY = 'tmXpCols1' + kind, OFF = { t: 1, v: 1 };
+    var CKEY = 'tmXpCols2' + kind, OFF = { t: 1, v: 1, p: 1 };  // Win % hidden too: it only restates the record (Shirin, 2026-12-07)
     try { var sav = JSON.parse(localStorage.getItem(CKEY)); if (sav && typeof sav === 'object') OFF = sav; } catch (e) {}
     function heads() { return [['n', kind === 'db' ? 'Pair' : 'Player']].concat(ALLC.filter(function (c) { return !OFF[c[0]]; })); }
     var sv = {
@@ -1062,7 +1062,7 @@
           t: '<span class="c-t">' + (r.tid != null ? tlk(r.tid) + (r.nt > 1 ? ' <span class="lab">+' + (r.nt - 1) + '</span>' : '') : '') + '</span>',
           v: '<span class="chipsrow c-v">' + r.lvls.map(function (x) { return lvChip(x[0], x[1]); }).join('') + '</span>',
           u: '<span class="c-n"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(r.usta) + '</span>',
-          q: '<span class="c-n">' + f2(r.sq) + '</span>', w: '<span class="c-n">' + wl(r.w, r.lo) + '</span>',
+          q: '<span class="c-n">' + f2(r.sq) + '</span>', w: '<span class="c-n"><button type="button" class="xp-rec' + (open ? ' on' : '') + '" aria-expanded="' + open + '">' + wl(r.w, r.lo) + '</button></span>',
           p: '<span class="c-n">' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span>', o: '<span class="c-n">' + f2(r.opp) + '</span>',
           l: chips, r: dots
         };
