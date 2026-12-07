@@ -999,8 +999,8 @@ def pair_chem(a, b, when) -> float:
     if not rs or not when:
         return 0.0
     r = [x for d, x in rs if d <= when and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= 372]
-    if not r:
-        return 0.0
+    if len(r) < FAMILIAR_N:  # one or two lines together shouldn't push a weaker player in (Shirin, 2026-12-06:
+        return 0.0          # Val + Melissa Hicks on a 6-1 6-0 win last July)
     return max(-PAIR_CAP, min(PAIR_CAP, sum(r) / (len(r) + PAIR_PRIOR) / PAIR_SLOPE))
 
 
