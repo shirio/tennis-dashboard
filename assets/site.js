@@ -352,6 +352,32 @@
     if (!D._pix) { D._pix = {}; D.P.forEach(function (p, i) { D._pix[p[0]] = i; }); }
     return D._pix[pid];
   }
+  // a name that shows in full and swaps to initial + last only when its cell is too narrow (fitCells)
+  function plinkFit(D, ref) {
+    var p = person(D, ref), nm = '<span class="nf">' + esc(p.n) + '</span><span class="ni" hidden>' + esc(initials(p.n)) + '</span>';
+    return p.page ? '<a href="' + esc(ROOT + p.page) + '">' + nm + '</a>' : nm;
+  }
+  function fitCells(root) {
+    var cells = root.querySelectorAll('.nw');
+    cells.forEach(function (c) { var f = c.querySelector('.nf'), i = c.querySelector('.ni'); if (f && i) { f.hidden = false; i.hidden = true; } });
+    // phones cap the roster's name column (--namecap): the column is as wide as the longest full name, up to the cap
+    var cap = parseFloat(getComputedStyle(root).getPropertyValue('--namecap')) || 0;
+    root.style.gridTemplateColumns = '';
+    if (cap) {
+      var want = 0;
+      root.querySelectorAll('.hr > .nw:first-child .nf, .hr > .nw:first-child:not(:has(.nf)), :scope > .h:first-child').forEach(function (e) {
+        want = Math.max(want, e.getBoundingClientRect().width);
+      });
+      var cols = getComputedStyle(root).gridTemplateColumns.split(' ');
+      cols[0] = Math.ceil(Math.min(cap, want)) + 'px';
+      root.style.gridTemplateColumns = cols.join(' ');
+    }
+    cells.forEach(function (c) {
+      var f = c.querySelector('.nf'), i = c.querySelector('.ni');
+      if (f && i && c.scrollWidth > c.clientWidth + 1) { f.hidden = true; i.hidden = false; }
+    });
+    if (cap) root.style.gridTemplateColumns = getComputedStyle(root).gridTemplateColumns.split(' ').map(function (w, k) { return k ? 'max-content' : w; }).join(' ');
+  }
   function plink(D, ref, short) {
     var p = person(D, ref), n = short ? initials(p.n) : p.n;
     return p.page ? '<a href="' + esc(ROOT + p.page) + '" class="nw">' + esc(n) + '</a>' : '<span class="nw">' + esc(n) + '</span>';
@@ -381,6 +407,7 @@
     var grid = scroller && scroller.firstElementChild, card = scroller && scroller.closest('.card');
     if (!grid || !card) return;
     function paint() {
+      fitCells(grid);  // phones cap the roster name column: shorten only the names that don't fit it
       var names = grid.querySelectorAll('.nw, .wrapn');
       if (!names.length || scroller.scrollWidth <= scroller.clientWidth + 1) {  // fits: nothing to pin
         grid.querySelectorAll('.pin').forEach(function (c) { c.classList.remove('pin', 'pin-e'); c.style.left = c.style.backgroundImage = c.style.backgroundSize = c.style.backgroundPosition = ''; });
@@ -798,7 +825,7 @@
         var s = p.st, chips = '';
         if (s) chips = Object.keys(s.lines).sort(function (a, b) { return s.lines[b] - s.lines[a]; }).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
         var ink = ratingInk(uOf(p), ownDiv(person(D, p.ref), div));
-        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
+        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plinkFit(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
       });
       return h;
     }
