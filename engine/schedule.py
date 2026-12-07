@@ -14,6 +14,8 @@ Source files (hand-entered from the published schedule, one per state and year):
             "deadline": "2027-06-18",                 # team registration deadline
             "start": "2027-07-05", "start_week": true, # start date; start_week = "week of" (flights play their own day that week)
             "end": "2027-08-27",                      # optional
+            "playoffs": [{"kind": "districts" | "sectionals", "start": "...", "end": "...", "where": "Las Vegas",
+                          "levels": ["3.5/4.0/4.5"]}],   # levels optional: which flights (default all)
             "flights": [{"div": "W", "level": "3.0", "day": "Mon", "time": "6 PM", "start": "..."}]}]}
 
 Output: sitedata/<st>/schedule.js   TM.schedule({"state": "NV", "years": {"2027": {...}}})
@@ -64,6 +66,14 @@ def check(doc: dict) -> list[str]:
             errs.append(f"{at}: ends before it starts")
         if lg.get("deadline") and lg.get("start") and lg["deadline"] > lg["start"]:
             errs.append(f"{at}: deadline after start")
+        for po in lg.get("playoffs", []):
+            if po.get("kind") not in ("districts", "sectionals"):
+                errs.append(f"{at}: playoff kind must be districts or sectionals")
+            for k in ("start", "end"):
+                try:
+                    date.fromisoformat(po.get(k) or "")
+                except ValueError:
+                    errs.append(f"{at}: playoff {k} is not YYYY-MM-DD")
         if not lg.get("flights"):
             errs.append(f"{at}: no flights")
         for f in lg.get("flights", []):
@@ -88,6 +98,9 @@ def compact(doc: dict) -> dict:
             row["wk"] = 1
         if lg.get("note"):
             row["note"] = lg["note"]
+        if lg.get("playoffs"):
+            row["po"] = [dict({"kind": p["kind"], "start": _mdy(p["start"]), "end": _mdy(p["end"])},
+                              **({"levels": p["levels"]} if p.get("levels") else {})) for p in lg["playoffs"]]
         fl = []
         for f in lg["flights"]:
             x = {"div": f.get("div", lg.get("div")), "level": f["level"]}

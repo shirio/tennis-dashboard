@@ -1067,6 +1067,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-k { white-space: nowrap; }
 .sc-k-reg { color: var(--accent); }
 .sc-k-start { color: var(--win-ink); }
+.sc-k-districts, .sc-k-sectionals { color: #6E4BB0; }
 .sc-tr2 { display: flex; align-items: center; gap: 6px; }
 .sc-tr2 .sc-tm { margin: 0; min-width: 40px; }
 /* weekly: seven day columns on wide screens, one row per day on phones */
@@ -1126,7 +1127,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 /* key dates */
 .sc-mh { font-size: 13px; color: var(--muted); padding: 12px 0 4px; }
 .sc-mh:first-child { padding-top: 0; }
-.sc-ev { display: grid; grid-template-columns: 92px 150px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 4px 0; }
+.sc-ev { display: grid; grid-template-columns: 124px 150px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 4px 0; }
 .sc-ev.past { opacity: .5; }
 .sc-dt { white-space: nowrap; }
 .sc-wk { display: block; font-size: 12px; color: var(--muted); }
@@ -1135,7 +1136,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-foot { margin-top: 14px; font-size: 13px; }
 .sc-src { color: var(--accent); }
 @media (max-width: 760px) {
-  .sc-ev { grid-template-columns: 70px minmax(0, 1fr); }
+  .sc-ev { grid-template-columns: 84px minmax(0, 1fr); }
   .sc-ev .sc-k { grid-column: 2; }
   .sc-ev .sc-dt { grid-row: 1 / span 2; }
   .sc-ev .sc-ls { grid-column: 2; margin-top: 2px; }

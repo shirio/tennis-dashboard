@@ -36,6 +36,10 @@
   }
   function tnName(lg) {  // phones: "Summer Tri" where "Summer Tri-Level" won't fit
     var n = lgName(lg);
+    if (n === 'Mixed') {  // two 18+ Mixed rows (spring .0 levels, summer .5): the level range tells them apart, no season word
+      var ls = lg.flights.map(function (f) { return parseFloat(f.level); }).sort(function (a, b) { return a - b; });
+      return 'Mixed <span class="mut">' + ls[0].toFixed(1) + '–' + ls[ls.length - 1].toFixed(1) + '</span>';
+    }
     return /Tri-Level$/.test(n) ? '<span class="mf">' + esc(n) + '</span><span class="ms">' + esc(n.replace(/-Level$/, '')) + '</span>' : esc(n);
   }
   function chip(f) { return TM.triChips && f.level.indexOf('/') > 0 ? triChip(f) : (TM.lvChip ? TM.lvChip(f.level, f.div) : esc(f.level)); }
@@ -80,16 +84,31 @@
   // ---------- key dates: registration deadlines and first match days, in date order
   function events(L) {
     var ev = {};
-    function add(d, kind, lg) {
+    function add(d, kind, lg, d2) {
       if (!d) return;
       var k = +d + kind;
-      (ev[k] = ev[k] || { d: d, kind: kind, lgs: [] }).lgs.push(lg);
+      (ev[k] = ev[k] || { d: d, d2: d2, kind: kind, lgs: [] }).lgs.push(lg);
     }
-    L.forEach(function (lg) { add(pd(lg.deadline), 'reg', lg); add(pd(lg.start), 'start', lg); });
-    return Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d - b.d || (a.kind === 'reg' ? -1 : 1); });
+    L.forEach(function (lg) {
+      add(pd(lg.deadline), 'reg', lg);
+      // flights with their own first day (2.5 on a Wednesday, Tri nights) get their own start
+      var st = {};
+      lg.flights.forEach(function (f) { var s = f.start || lg.start; (st[s] = st[s] || []).push(f); });
+      Object.keys(st).forEach(function (s) { add(pd(s), 'start', Object.assign({}, lg, { flights: st[s], start: s })); });
+      (lg.po || []).forEach(function (p) {
+        var fl = lg.flights.filter(function (f) { return !p.levels || p.levels.indexOf(f.level) >= 0; });
+        if (fl.length) add(pd(p.start), p.kind, Object.assign({}, lg, { flights: fl }), pd(p.end));
+      });
+    });
+    return Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d - b.d || ORD[a.kind] - ORD[b.kind]; });
   }
-  var KIND = { reg: 'Registration closes', start: 'Starts' };
-  var KINDS = { reg: 'Reg closes', start: 'Starts' };
+  var ORD = { reg: 0, start: 1, districts: 2, sectionals: 3 };
+  var KIND = { reg: 'Registration closes', start: 'Starts', districts: 'Districts', sectionals: 'Sectionals' };
+  var KINDS = { reg: 'Reg closes', start: 'Starts', districts: 'Districts', sectionals: 'Sectionals' };
+  function when(e) {  // "Sat 1/2", "Week of 1/25", "Mon 4/5–4/9"
+    if (e.kind === 'start' && e.lgs[0].wk) return 'Week of ' + md(e.d);
+    return dow(e.d) + ' ' + md(e.d) + (e.d2 && +e.d2 !== +e.d ? '–' + md(e.d2) : '');
+  }
   function lgChips(lg) {
     // Tri: one range chip per flight; otherwise level chips grouped by gender
     return '<span class="sc-lvs">' + lg.flights.filter(function (f, i, a) { return a.findIndex(function (g) { return g.div === f.div && g.level === f.level; }) === i; }).map(chip).join('') + '</span>';
@@ -99,7 +118,7 @@
     events(L).forEach(function (e) {
       var mk = e.d.getFullYear() + '-' + e.d.getMonth();
       if (mk !== cur) { cur = mk; out += '<div class="sc-mh">' + MON[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; }
-      out += '<div class="sc-ev' + (e.d < t ? ' past' : '') + '"><span class="sc-dt">' + dow(e.d) + ' ' + md(e.d) + (e.lgs[0].wk && e.kind === 'start' ? '<span class="sc-wk">week of</span>' : '') + '</span>' +
+      out += '<div class="sc-ev' + (e.d < t ? ' past' : '') + '"><span class="sc-dt">' + when(e) + '</span>' +
         '<span class="sc-k sc-k-' + e.kind + '">' + KIND[e.kind] + '</span><span class="sc-ls">' +
         e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg)) + '</span>' + lgChips(lg) + '</span>'; }).join('') + '</span></div>';
     });
@@ -124,7 +143,7 @@
         if (!fl.length) return '';
         var s = pd(lg.start), e = pd(lg.end), r0 = pd(lg.numbers), r1 = pd(lg.deadline);
         var reg = r1 ? '<span class="sc-reg" style="left:' + pct(r0 || new Date(+r1 - 14 * DAY)) + '%;width:' + Math.max(0.6, pct(r1) - pct(r0 || new Date(+r1 - 14 * DAY))) + '%"></span><span class="sc-dl" style="left:' + pct(r1) + '%"></span>' : '';
-        var playEnd = e || new Date(+s + 56 * DAY);
+        var playEnd = e || new Date(+s + 42 * DAY);  // no published end: a short bar that fades out
         var play = s ? '<span class="sc-play sc-' + dv + (e ? '' : ' open') + '" style="left:' + pct(s) + '%;width:' + Math.max(0.8, pct(playEnd) - pct(s)) + '%"></span>' : '';
         var rng = s ? md(s) + (e ? '–' + md(e) : '') : '';
         var lab = s ? '<span class="sc-rng" style="left:calc(' + pct(playEnd) + '% + 6px)">' + rng + '</span>' : '';
