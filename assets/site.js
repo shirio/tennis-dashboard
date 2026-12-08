@@ -479,6 +479,25 @@
     });
     return (opts.wrap ? '<div>' : '<div class="scroll-x">') + '<div class="sg" style="grid-template-columns:' + cols + '">' + h + '</div></div>';
   }
+  // players disqualified while on this team (the line's dq refs on the team's side), and whether the team had one
+  // (Shirin, 2026-12-08: Mia Hatfield was DQ'd off DTC1)
+  function dqPlayers(D, tid) {
+    var out = {};
+    Object.keys(D.matches).forEach(function (x) {
+      var m = D.matches[x], side = m.h === tid ? 'h' : m.a === tid ? 'a' : null;
+      if (!side) return;
+      (m.lines || []).forEach(function (l) {
+        if (l.dq && l.dq.forEach) l.dq.forEach(function (p) { if ((l[side] || []).indexOf(p) >= 0) out[p] = 1; });
+      });
+    });
+    return out;
+  }
+  var _dqT = {};
+  function dqTag(D, tid) {
+    var k = D.year + D.season + tid;
+    if (!(k in _dqT)) _dqT[k] = Object.keys(dqPlayers(D, tid)).length > 0;
+    return _dqT[k] ? ' <span class="dqt">(DQ)</span>' : '';
+  }
   function tagHtml(far) { return far ? '<span class="tag tag-' + far[0] + '">' + far[0] + ' <i>' + (far[0] === 'Nationals' && far[1] === 1 ? 'Won' : ord(far[1])) + '</i></span>' : ''; }
 
   // a club name's trailing level that just repeats the flight's ("The Volley Vixens 3.5" in a 3.5 flight) is
@@ -682,7 +701,7 @@
     var fl = L.flights.map(function (f, i) {
       var rows = f.st.map(function (r, j) {
         var t = D.teams[r[0]];
-        return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }), tag: tagHtml(t && t.far), st: r.slice(1) };
+        return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(t && t.far), st: r.slice(1) };
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
@@ -786,7 +805,13 @@
     var roster = (t.ro || []).map(function (r) { return r[0]; });
     var sqThen = {}; (t.ro || []).forEach(function (r) { if (r[2] != null) sqThen[r[0]] = r[2]; });
     Object.keys(stats).forEach(function (p) { var r = /^\d+$/.test(p) ? +p : p; if (roster.indexOf(r) < 0) roster.push(r); });
-    var people = roster.map(function (ref) { var p = person(D, ref); p.ref = ref; p.st = stats[ref]; p.sqt = sqThen[ref] != null ? sqThen[ref] : null; return p; });
+    var dqp = dqPlayers(D, tid);
+    var people = roster.map(function (ref) {
+      var p = person(D, ref); p.ref = ref; p.st = stats[ref]; p.sqt = sqThen[ref] != null ? sqThen[ref] : null;
+      // disqualified off this team: USTA "then" carries the D (disqualification) letter, and the row gets the DQ look
+      if (dqp[ref]) { p = Object.assign({}, p, { dq: true }); if (p.usta) p.usta = String(p.usta).replace(/[a-z]$/i, '') + 'd'; }
+      return p;
+    });
     people.sort(function (a, b) { return (b.sq || 0) - (a.sq || 0) || a.n.localeCompare(b.n); });
     var sqs = people.filter(function (p) { return p.sq != null; }).map(function (p) { return p.sq; });
     var avg = sqs.length ? sqs.reduce(function (a, b) { return a + b; }, 0) / sqs.length : null;
@@ -831,12 +856,13 @@
         var s = p.st, chips = '';
         if (s) chips = Object.keys(s.lines).sort(lineOrder).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
         var ink = ratingInk(uOf(p), ownDiv(person(D, p.ref), div));
-        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(qOf(p)) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
+        h += '<div class="hr' + (p.dq ? ' dq' : '') + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + (p.dq ? ' <span class="dqt">(DQ)</span>' : '') + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(qOf(p)) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
       });
       return h;
     }
     var roKey = 'q', roDesc = true, rh = roHtml(roKey, roDesc);
-    var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
+    // the team page's Standings tab carries the same DQ mark and playoff tags as the league page (Shirin, 2026-12-08)
+    var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(D.teams[r[0]] && D.teams[r[0]].far), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
     var played = tm.mids.filter(function (x) { return D.matches[x].r; });
     var mlist = played.map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h, r = m.r;
