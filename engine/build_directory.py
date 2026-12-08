@@ -510,7 +510,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
 /* a section label is centered over its section's visible columns and may spill evenly into the gaps (Shirin, 2026-12-01) */
 #tbl thead tr.gh th.lb {{ z-index: 4; background: linear-gradient(var(--band-top), var(--band)), #FFFFFF !important; border-radius: 10px 10px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }}
 #tbl.stuck thead tr.gh th {{ box-shadow: none; }}
-#tbl thead tr.gh th .gl {{ position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }}
+#tbl thead tr.gh th .gl {{ position: absolute; left: 50%; top: calc(50% + 1px); transform: translate(-50%, -50%); white-space: nowrap; }}  /* centered in its shade; a wrapped title grows the row (Shirin, 2026-12-08) */
 #tbl thead tr.ch th {{ top: calc(var(--pin-top, 0px) + var(--gh, 0px)); }}
 #tbl.pin-js thead tr th {{ top: auto; }}
 .colmenu .mh {{ font-size: 12px; color: var(--label); padding: 10px 8px 4px; }}
@@ -581,14 +581,14 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   #tbl th.pad, #tbl td.pad {{ width: 4px !important; min-width: 4px !important; padding: 0 !important; }}
   #tbl th.c-n, #tbl td.c-n {{ position: sticky; left: 0; z-index: 3; background: #FFFFFF; }}
   /* narrow bands: section titles wrap onto two lines instead of running into the next band */
-  #tbl thead tr.gh th .gl {{ left: 0; right: 0; transform: none; white-space: normal; line-height: 1.15; }}
+  #tbl thead tr.gh th .gl {{ left: 0; right: 0; transform: translateY(-50%); white-space: normal; line-height: 1.15; }}
   #tbl thead th {{ z-index: 5; }} #tbl thead th.c-n {{ z-index: 6; }}  /* titles stay above the frozen names */
   #tbl tbody tr:hover td.c-n {{ background: #F3EFE4; }}
   .tbl-wrap.xs #tbl td.c-n {{ box-shadow: 1px 0 0 #E4DFD2; }}
   /* the frozen Name title also covers the section-title row above it, so bands slide under it cleanly */
-  #tbl thead tr.ch th.c-n {{ background: #FFFFFF !important; box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF; }}
-  .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
-  #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
+  #tbl thead tr.ch th.c-n {{ background: #FFFFFF !important; box-shadow: 0 -20px 0 #FFFFFF, 0 calc(-1 * var(--gh, 41px)) 0 #FFFFFF; }}
+  .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -20px 0 #FFFFFF, 0 calc(-1 * var(--gh, 41px)) 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
+  #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 calc(-1 * var(--gh, 41px)) 0 var(--pinbg); }}
 }}
 </style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name)}<main class="dir">
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
@@ -1080,6 +1080,11 @@ function groupHead() {{
     tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(p) {{
       var w = (10 + need / 2) + 'px'; p.style.minWidth = p.style.width = w; }});
   }});
+  // a title that wraps makes the whole title row taller, keeping 14px above and 12px below the tallest title
+  var gmax = 0;
+  gh.querySelectorAll('.gl').forEach(function(g) {{ gmax = Math.max(gmax, g.getBoundingClientRect().height); }});
+  var gH = Math.max(41, Math.ceil(gmax) + 26) + 'px';
+  gh.querySelectorAll('th').forEach(function(th) {{ th.style.height = gH; }});
   tbl.style.setProperty('--gh', gh.getBoundingClientRect().height + 'px');
 }}
 window.addEventListener('resize', centerCarets);
