@@ -1473,8 +1473,15 @@ class XpYear:
             for ln in m.get("lines") or []:
                 if ln.get("w") not in ("h", "a"):
                     continue
-                q = ln.get("q") or {}
+                q = dict(ln.get("q") or {})
                 refs = ln["h"] + ln["a"]
+                # mixed lines don't feed shIQ, so they carry none: use each player's shIQ just before the match
+                # (their last line before that day), never a year-end number (Shirin, 2026-12-08)
+                dk = _dkey(m.get("d"))
+                for x in refs:
+                    if q.get(x) is None and dk and isinstance((people.get(x) or [None] * 4)[3], (int, float)):
+                        pre = round(_asof(x, (dk[0], dk[1], dk[2] - 1), people[x][3]), 3)
+                        q[x] = [pre, pre]
                 self.R.append([mi, ln["l"], [self._p(x, people) for x in ln["h"]], [self._p(x, people) for x in ln["a"]],
                                ln.get("s") or "", ln["w"], ln.get("p"), [q.get(x) for x in refs]])
 

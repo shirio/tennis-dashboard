@@ -963,7 +963,7 @@
         if (vsIx != null && op.indexOf(vsIx) < 0) return;
         var won = r[5] === s, tm = si ? m[4] : m[3], otm = si ? m[3] : m[4];
         if (typeof tm !== 'number') return;  // only this state's teams get rows; other states' playoff teams are opponents
-        var q = r[7] || [], mq = me.map(function (_, i) { return q[si ? n + i : i] || null; }), oq = op.map(function (x, i) { var v = q[si ? i : n + i], p = pref(x); return v ? v[0] : p ? (p[6] != null ? p[6] : p[4]) : null; });  // mixed lines carry no per-match shIQ: use the opponent's shIQ for that year (Shirin, 2026-12-08)
+        var q = r[7] || [], mq = me.map(function (_, i) { return q[si ? n + i : i] || null; }), oq = op.map(function (_, i) { var v = q[si ? i : n + i]; return v ? v[0] : null; });
         var refs = me.length > 1 ? me.slice().sort(function (a, b) { return pname(a).localeCompare(pname(b)); }) : me;
         var k = refs.join('|');
         var row = box[k] || (box[k] = { refs: refs, teams: {}, games: [] });
@@ -997,7 +997,7 @@
       var t = X.T[ti]; if (!t) return '';
       return '<a class="xp-tm" href="' + esc(teamUrl(X.year, t[0], t[1])) + '">' + esc(t[2]) + '</a>';
     }
-    var st = { key: 'w', desc: true, min: kind === 'db' ? 2 : 1, q: '', open: {}, all: false };
+    var st = { key: 'w', desc: true, min: 3,  /* 3+ matches by default (Shirin, 2026-12-08) */ q: '', open: {}, all: false };
     if (withIx != null || vsIx != null) st.min = 1;
     // ---- person filters (partner / opponent): pick from everyone in this year
     function chip(key, ix, label) {
