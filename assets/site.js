@@ -991,12 +991,23 @@
     var SEP = ' <span class="crumb">·</span> ';
     var trail = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '')
       : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' + SEP : '') + esc(mdy(m.d)) + ' at ' + esc(sideName(D, m, 'h'));
-    var dateH = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '') : esc(mdy(m.d));
+    // the league / playoff link lives above the title now; the date (and round) stays under the card (Shirin, 2026-12-08)
+    var dateH = esc(mdy(m.d)) + (C && m.rd ? SEP + esc(m.rd) : '');
+    var upLink = L ? '<a class="go" style="margin:0" href="' + esc(C ? playoffUrl(D.year, D.season, C.cid) : leagueUrl(D.year, D.season, L.lid)) + '">‹ ' +
+      esc(cap(D.season) + ' ' + leagueTitle(L) + (C ? ' ' + C.stage : '')) + '</a>' : '';
     var subH = C ? subOf(m.hk) : subOf(null, m.h), subA = C ? subOf(m.ak) : subOf(null, m.a);
     // each side's captain / club line sits right under its own name, inside the side, so both sides share one
     // structure and neither reserves an empty row (Shirin, 2026-12-07)
     function withSub(side, sub) { return sub ? side.replace(/<\/span>$/, '<span class="tl-sub">' + sub + '</span></span>') : side; }
     hl = withSub(hl, subH); al = withSub(al, subA);
+    // the whole side ("Nevada J. Edge" + "Spanish Oaks") opens the team page, not just the state (Shirin, 2026-12-08)
+    function sideTid(k, tid) { var row = C ? C.teams[k] : null; var t = C ? row && row.t : tid; return t && D.teams[t] ? t : null; }
+    function wholeLink(side, t) {
+      if (!t) return side;
+      side = side.replace(/<a href="[^"]*">([\s\S]*?)<\/a>/g, '$1');
+      return side.replace(/^<span class="tl">/, '<a class="tl" href="' + esc(teamUrl(D.year, D.season, t)) + '">').replace(/<\/span>$/, '</a>');
+    }
+    hl = wholeLink(hl, sideTid(m.hk, m.h)); al = wholeLink(al, sideTid(m.ak, m.a));
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
@@ -1025,7 +1036,7 @@
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
-    main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + '</section>' : '') +
+    main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + upLink + '</section>' : '') +
       '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
       (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
