@@ -193,7 +193,7 @@
         var r = rows[k];
         return '<div class="sc-wl">' + (anyClock ? '<span class="sc-tm">' + esc(r.clock) + '</span>' : '') +
           '<span class="sc-wb"><span class="sc-n">' + esc(r.name) + (r.note ? ' <span class="sc-tm">' + esc(r.note) + '</span>' : '') + '</span>' +
-          '<span class="sc-lvs">' + r.fl.sort(sortFl).map(chip).join('') + '</span></span></div>';
+          '<span class="sc-lg">' + lgChips({ flights: r.fl.sort(sortFl) }) + '</span></span></div>';  // women, then men on the next line (Shirin, 2026-12-07)
       }).join('') + '</div>';
     }
     var cols = DAYS.map(function (d) { return '<div class="sc-day' + (by[d] ? '' : ' empty') + '"><div class="sc-dh"><span class="dl">' + DAYL[d] + '</span><span class="ds">' + d + '</span></div>' + (by[d] ? cell(by[d]) : '') + '</div>'; }).join('');
