@@ -249,6 +249,20 @@ def crawl_team(page, d, tid, row) -> None:
     t0 = time.time()
     click(page, f"#{row['el_id']}")
     _check_blocked(page)
+    def on_team_page():  # a team page's Share link is StatsAndStandings.aspx?t=3&...
+        sh = page.query_selector("#ctl00_mainContent_lnkShare")
+        return bool(sh) and "t=3&" in (sh.get_attribute("href") or "")
+    for attempt in range(2):  # the team page can load after the click returns
+        for _ in range(15):
+            if on_team_page():
+                break
+            page.wait_for_timeout(1500)
+        if on_team_page():
+            break
+        if attempt == 0 and page.query_selector(f"#{row['el_id']}"):
+            click(page, f"#{row['el_id']}")
+    else:
+        raise ValueError(f"team page did not open (still at {page.url})")
     info = parse_team_page(page)
     team = {"name": info["name"] or row["team"], "section": info["section"] or row["section"],
             "district": info["district"] or row["district"], "league": info["league"] or row["league"],
