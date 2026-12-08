@@ -80,8 +80,10 @@
     var x = parseFloat(level), i;
     if (isNaN(x)) return 'background:#ECE8DC;color:#3F4A40';  // unknown level ("?"): a plain chip, never a crash
     if (div === 'X') return xStyle(x);
-    if (x > 5) i = Math.round((Math.min(9, Math.max(5, x)) - 5) * 5 / 4);
-    else i = Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2);
+    // combo levels (6.0-10.0) sit on the same ramp as their average single level: 9.0 = 4.5's shade, so the darkest
+    // (5.0) stays for the rare 10.0 (Shirin, 2026-12-08: 9.0 was too dark)
+    if (x > 5) x = x / 2;
+    i = Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2);
     var g = GBG[div === 'M' ? 'M' : 'W'][i];
     return 'background:linear-gradient(135deg,' + g[0] + ' 0%,' + g[1] + ' 100%);color:' + GFG[div === 'M' ? 'M' : 'W'][i];
   }
@@ -127,6 +129,11 @@
     return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:#fff">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
   TM.lvChip = lvChip; TM.triChips = triChips;
+  // line chips always go S1, S2, D1, D2, D3 (then D4, D5), whatever the counts (Shirin, 2026-12-07)
+  function lineOrder(a, b) {
+    var ka = (/^S/i.test(a) ? 0 : 1) * 100 + (parseInt(String(a).replace(/\D/g, ''), 10) || 0), kb = (/^S/i.test(b) ? 0 : 1) * 100 + (parseInt(String(b).replace(/\D/g, ''), 10) || 0);
+    return ka - kb || (a < b ? -1 : a > b ? 1 : 0);
+  }
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
   TM.lnChip = lnChip;
 
@@ -188,8 +195,9 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest || t.closest('.menu, .mp-pop, .tm-sugg')) return;  // a click inside an open list
-    var trig = t.closest('.pill[data-menu], .gpill, .tm-bm[data-menu], [aria-haspopup], .colbtn');
-    var own = trig ? (trig.querySelector('.menu') || (trig.parentNode && trig.parentNode.querySelector(':scope > .menu'))) : null;
+    var trig = t.closest('.pill[data-menu], .gpill, .tm-bm[data-menu], [aria-haspopup], .colbtn, .dpill');  // .dpill: the directory's Gender/Rating/Special pills
+    var ac = trig && trig.getAttribute('aria-controls');  // a trigger whose menu sits elsewhere names it (e.g. the directory's All time picker)
+    var own = trig ? ((ac && document.getElementById(ac)) || trig.querySelector('.menu') || (trig.parentNode && trig.parentNode.querySelector(':scope > .menu'))) : null;
     document.querySelectorAll('.menu:not([hidden])').forEach(function (m) { if (m !== own) m.hidden = true; });
     document.querySelectorAll('[aria-expanded="true"]').forEach(function (b) {
       if (b === trig) return;
@@ -352,6 +360,20 @@
     if (!D._pix) { D._pix = {}; D.P.forEach(function (p, i) { D._pix[p[0]] = i; }); }
     return D._pix[pid];
   }
+  // phones cap the roster's name column (--namecap, Shirin 2026-12-07 option B): the column is as wide as the longest
+  // full name, up to the cap; longer names wrap onto a second line at word breaks (never shortened)
+  function capCol(root) {
+    var cap = parseFloat(getComputedStyle(root).getPropertyValue('--namecap')) || 0;
+    // only a grid that caps its names (the roster) gets inline columns: the standings grid (.sg) carries its own
+    // inline grid-template-columns, which must stay (Shirin, 2026-12-07: standings collapsed into one column)
+    if (!cap) { if (root._capped) { root.style.gridTemplateColumns = ''; root._capped = 0; } return; }
+    root.style.gridTemplateColumns = '';
+    root._capped = 1;
+    root.classList.add('measure');  // names on one line: the max-content column is the longest full name
+    var want = parseFloat(getComputedStyle(root).gridTemplateColumns.split(' ')[0]) || 0;
+    root.classList.remove('measure');
+    root.style.gridTemplateColumns = getComputedStyle(root).gridTemplateColumns.split(' ').map(function (w, k) { return k ? 'max-content' : Math.ceil(Math.min(cap, want)) + 'px'; }).join(' ');
+  }
   function plink(D, ref, short) {
     var p = person(D, ref), n = short ? initials(p.n) : p.n;
     return p.page ? '<a href="' + esc(ROOT + p.page) + '" class="nw">' + esc(n) + '</a>' : '<span class="nw">' + esc(n) + '</span>';
@@ -381,6 +403,7 @@
     var grid = scroller && scroller.firstElementChild, card = scroller && scroller.closest('.card');
     if (!grid || !card) return;
     function paint() {
+      capCol(grid);  // phones cap the roster name column; longer names wrap
       var names = grid.querySelectorAll('.nw, .wrapn');
       if (!names.length || scroller.scrollWidth <= scroller.clientWidth + 1) {  // fits: nothing to pin
         grid.querySelectorAll('.pin').forEach(function (c) { c.classList.remove('pin', 'pin-e'); c.style.left = c.style.backgroundImage = c.style.backgroundSize = c.style.backgroundPosition = ''; });
@@ -458,15 +481,21 @@
   }
   function tagHtml(far) { return far ? '<span class="tag tag-' + far[0] + '">' + far[0] + ' <i>' + (far[0] === 'Nationals' && far[1] === 1 ? 'Won' : ord(far[1])) + '</i></span>' : ''; }
 
+  // a club name's trailing level that just repeats the flight's ("The Volley Vixens 3.5" in a 3.5 flight) is
+  // dropped; only a final token equal to the level goes, so "Team 4 Love" stays (Shirin, 2026-12-07)
+  function clubName(n, lv) {
+    n = String(n || ''); lv = String(lv || '');
+    return lv && n.length > lv.length + 1 && n.slice(-(lv.length + 1)) === ' ' + lv ? n.slice(0, -(lv.length + 1)) : n;
+  }
   // champ team row label: our team (alias) / renamed name + captain
-  function champLabel(D, row, local) {
+  function champLabel(D, row, local, lv) {
     if (row.t && D.teams[row.t] && (local || !row.n)) return tlink(D, row.t, '', { cap: true });
     var nm = esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     if (row.t && D.teams[row.t]) {
       var tn = D.teams[row.t].n, same = tn.replace(/[\s\u2009·]+/g, ' ').trim() === ((row.n || '') + ' ' + (row.cap || '')).trim();
       // the club it came from sits as a small muted line under the state, no dot (Shirin, 2026-12-01 / 12-03);
       // a team renamed in place goes by its home club's short name (DTC for Darling, Shirin 2026-12-03)
-      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same ? '' : '<span class="clubl">' + esc(row.club || tn) + '</span>');
+      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same || (!row.club && tn.indexOf('\u00b7') >= 0) ? '' : '<span class="clubl">' + esc(clubName(row.club || tn, lv)) + '</span>');
     }
     return nm;
   }
@@ -675,7 +704,7 @@
         if (sect && sect.teams[0]) ours = rows.findIndex(function (r) { return r.cap && r.cap === sect.teams[0].cap; });
         show = [0, 1, 2, 3]; if (ours > 3) { show.push(ours); sep = 4; }
       }
-      var srows = show.map(function (j) { var r = rows[j]; return { place: j + 1, label: champLabel(D, r, local), st: r.st }; });
+      var srows = show.map(function (j) { var r = rows[j]; return { place: j + 1, label: champLabel(D, r, local, (D.leagues[C.lid] || {}).level), st: r.st }; });
       var pu = esc(playoffUrl(D.year, D.season, C.cid));
       return (i ? '<span class="arrow">›</span>' : '') + '<div class="card stage">' +
         standings(srows, { dot: true, sepAfter: sep, wrap: true,
@@ -712,7 +741,7 @@
       return cid ? { c: cid } : null;
     });
     var L = D.leagues[C.lid], local = C.stage === 'Districts';
-    var rows = C.teams.map(function (r, j) { return { place: j + 1, label: champLabel(D, r, local), st: r.st }; });
+    var rows = C.teams.map(function (r, j) { return { place: j + 1, label: champLabel(D, r, local, L && L.level), st: r.st }; });
     var hasRounds = C.mids.some(function (x) { return D.matches[x] && D.matches[x].rd; });
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L) +
       '<div class="col" style="gap:4px"><a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>' +
@@ -755,8 +784,9 @@
       });
     });
     var roster = (t.ro || []).map(function (r) { return r[0]; });
+    var sqThen = {}; (t.ro || []).forEach(function (r) { if (r[2] != null) sqThen[r[0]] = r[2]; });
     Object.keys(stats).forEach(function (p) { var r = /^\d+$/.test(p) ? +p : p; if (roster.indexOf(r) < 0) roster.push(r); });
-    var people = roster.map(function (ref) { var p = person(D, ref); p.ref = ref; p.st = stats[ref]; return p; });
+    var people = roster.map(function (ref) { var p = person(D, ref); p.ref = ref; p.st = stats[ref]; p.sqt = sqThen[ref] != null ? sqThen[ref] : null; return p; });
     people.sort(function (a, b) { return (b.sq || 0) - (a.sq || 0) || a.n.localeCompare(b.n); });
     var sqs = people.filter(function (p) { return p.sq != null; }).map(function (p) { return p.sq; });
     var avg = sqs.length ? sqs.reduce(function (a, b) { return a + b; }, 0) / sqs.length : null;
@@ -775,11 +805,14 @@
     // USTA column toggles between the rating they played on ("then") and their newest one ("now") (Shirin, 2026-12-02)
     var roNow = false;
     function uOf(p) { return roNow ? p.now : p.usta; }
+    // shIQ column: same then/now toggle, "then" = as of the team's last match (Shirin, 2026-12-07)
+    var sqNow = false;
+    function qOf(p) { return sqNow || p.sqt == null ? p.sq : p.sqt; }
     function roHtml(key, desc) {
       var ps = people.slice(), sv = {
         n: function (p) { return p.n.toLowerCase(); },
         u: function (p) { var x = parseFloat(uOf(p)); return isNaN(x) ? null : x; },
-        q: function (p) { return p.sq == null ? null : p.sq; },
+        q: function (p) { var v = qOf(p); return v == null ? null : v; },
         w: function (p) { return p.st ? p.st.w - p.st.l + (p.st.w + p.st.l) / 1000 : null; },
         l: function (p) { return p.st ? p.st.w + p.st.l : null; }
       }[key];
@@ -790,15 +823,15 @@
         var c = x < y ? -1 : x > y ? 1 : 0;
         return (desc ? -c : c) || a.n.localeCompare(b.n);
       });
-      var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['l', 'Lines']];
+      var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', 'sh<span class="iq">I</span>Q<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>'], ['w', 'W–L'], ['l', 'Lines']];
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === key ? ' sorted' + (desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
       }).join('');
       ps.forEach(function (p) {
         var s = p.st, chips = '';
-        if (s) chips = Object.keys(s.lines).sort(function (a, b) { return s.lines[b] - s.lines[a]; }).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
+        if (s) chips = Object.keys(s.lines).sort(lineOrder).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
         var ink = ratingInk(uOf(p), ownDiv(person(D, p.ref), div));
-        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
+        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(qOf(p)) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
       });
       return h;
     }
@@ -850,6 +883,7 @@
       if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       if (e.target.closest('[data-now]')) { roNow = !roNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
+      if (e.target.closest('[data-sqnow]')) { sqNow = !sqNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
       var k = hd.dataset.k;
       if (k === roKey) roDesc = !roDesc; else { roKey = k; roDesc = k !== 'n'; }
       ro.innerHTML = roHtml(roKey, roDesc);
@@ -935,7 +969,7 @@
         var row = C.teams[k];
         if (!row) return '';
         if (C.stage !== 'Districts') {
-          if (row.club) return esc(row.club);
+          if (row.club) return esc(clubName(row.club, L && L.level));
           // renamed in place (no separate club team): its home club's short name (DTC for Darling, Shirin 2026-12-03)
           var ft = row.t && D.teams[row.t];
           return ft && ft.raw && ft.raw.split('/').length > 2 && ft.n.indexOf('\u00b7') < 0 ? esc(ft.n) : '';
@@ -959,6 +993,10 @@
       : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' + SEP : '') + esc(mdy(m.d)) + ' at ' + esc(sideName(D, m, 'h'));
     var dateH = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '') : esc(mdy(m.d));
     var subH = C ? subOf(m.hk) : subOf(null, m.h), subA = C ? subOf(m.ak) : subOf(null, m.a);
+    // each side's captain / club line sits right under its own name, inside the side, so both sides share one
+    // structure and neither reserves an empty row (Shirin, 2026-12-07)
+    function withSub(side, sub) { return sub ? side.replace(/<\/span>$/, '<span class="tl-sub">' + sub + '</span></span>') : side; }
+    hl = withSub(hl, subH); al = withSub(al, subA);
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
@@ -988,8 +1026,7 @@
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
     main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + '</section>' : '') +
-      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb +
-      '<span class="ms ms-l">' + (homeLeft ? subH : subA) + '</span><span class="ms ms-r">' + (homeLeft ? subA : subH) + '</span></div>' +
+      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
       (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
     alignMatchHead();
@@ -1332,22 +1369,31 @@
     if (!t) return '';
     var L = D.leagues[t.lid], tm = teamMatches(D, f.t), fl = tm.f;
     var place = fl ? fl.st.findIndex(function (r) { return r[0] === f.t; }) + 1 : 0, rec = fl ? fl.st[place - 1] : null;
-    var played = tm.mids.filter(function (x) { return D.matches[x].r; }), next = tm.mids.filter(function (x) { return !D.matches[x].r; });
+    var played = tm.mids.filter(function (x) { return D.matches[x].r; });
+    // Next = the first unscored match on or after today; a past match with no score yet is skipped (Shirin, 2026-12-07)
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var next = tm.mids.filter(function (x) {
+      var m = D.matches[x], d = /(\d+)\/(\d+)\/(\d+)/.exec(m.d || '');
+      return !m.r && d && new Date(+d[3] < 100 ? 2000 + +d[3] : +d[3], d[1] - 1, +d[2]) >= today;
+    });
     function oppInfo(opp) { var i = fl.st.findIndex(function (r) { return r[0] === opp; }); return i >= 0 ? wl(fl.st[i][1], fl.st[i][2]) + ' · ' + ord(i + 1) : ''; }
-    var rows = '';
-    var last = played[played.length - 1];
-    if (last) {
-      var m = D.matches[last], home = m.h === f.t, opp = home ? m.a : m.h, won = m.r[2] === (home ? 'h' : 'a');
-      rows += '<span class="mut dt">' + md(m.d) + '</span><span class="' + (won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span><span class="lab">vs</span><span>' + tlink(D, opp, home ? m.an : m.hn, { short: true }) + '<br><span class="cap">' + oppInfo(opp) + '</span></span><span></span>';
+    // option A (Shirin, 2026-12-07): name · record · place, a level chip + "Women · Fall 18+" (the card has no season column, so every league keeps its season word; 18+ Mixed is just "Mixed"), then one grid of
+    // single-line rows: the last two played matches (oldest first) and the next one, date | score or Next | vs | opponent
+    function row(mid, upcoming) {
+      // a 2–2 shows green or red by who won the match (r[2]: USTA tiebreak, sets then games, done in the build); neutral only when even on games too
+      var m = D.matches[mid], home = m.h === f.t, opp = home ? m.a : m.h, res;
+      if (upcoming) res = '<span class="mut">Next</span>';
+      else { var won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2]; res = '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span>'; }
+      var info = oppInfo(opp);
+      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + md(m.d) + '</span>' + res + '<span class="lab">vs</span>' +
+        '<span class="topp">' + tlink(D, opp, home ? m.an : m.hn, { both: true }) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
     }
-    if (next[0]) {
-      var n = D.matches[next[0]], h2 = n.h === f.t, o2 = h2 ? n.a : n.h;
-      rows += '<span class="mut dt">' + md(n.d) + '</span><span class="mut">Next</span><span class="lab">vs</span><span>' + tlink(D, o2, h2 ? n.an : n.hn, { short: true }) + '<br><span class="cap">' + oppInfo(o2) + '</span></span><span></span>';
-    }
-    return '<div class="card fc"' + cardLink(teamUrl(f.y, f.s, f.t)) + '>' + TM.starButton(f, 20) + '<a class="nm" href="' + esc(teamUrl(f.y, f.s, f.t)) + '">' + esc(t.n) + '</a>' +
-      '<span class="mut">' + esc(DIVN[L.div] + ' ' + L.level + ' · ' + cap(L.season) + (L.tag !== '18+' ? ' ' + L.tag : '')) + '</span>' +
-      (rec ? '<span style="font-size:15px">' + wl(rec[1], rec[2]) + ' · ' + ord(place) + ' of ' + fl.teams.length + '</span>' : '') +
-      '<div class="ms">' + rows + '</div></div>';
+    var rows = played.slice(-2).map(function (x) { return row(x, false); }).join('') + (next[0] ? row(next[0], true) : '');
+    var url = teamUrl(f.y, f.s, f.t);
+    return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
+      '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + ord(place) + '</span>' : '') + '</div>' +
+      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(L.div === 'X' && L.tag === '18+' ? DIVN.X : DIVN[L.div] + ' · ' + cap(L.season) + ' ' + L.tag) + '</span></div>' +
+      '<div class="ms tms">' + rows + '</div></div>';
   }
   // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
   // newest year that has them
@@ -1408,9 +1454,10 @@
       var lhref = L.level ? leagueUrl(r.D.year, r.D.season, lid) : null;
       if (!lvl && r.m.x) { var mx = /-([mwx])-(\d\.\d(?:-\d\.\d)*)(?:-|$)/.exec(r.m.x); if (mx) { div = mx[1].toUpperCase(); lvl = mx[2].replace(/-/g, '/'); } }
       var qq = ln.q || {}, mq = qq[r.me], dl = '';
-      if (mq && mq[1] != null && mq[0] != null) {
+      if (div !== 'X' && mq && mq[1] != null && mq[0] != null) {  // mixed never moves shIQ: no delta at all
         var d = Math.round((mq[1] - mq[0]) * 1000) / 1000;
-        if (d) dl = '<span class="fd ' + (d > 0 ? 'up' : 'dn') + '">' + '<i>' + (d > 0 ? '\u25B2' : '\u25BC') + '</i>' + String(Math.abs(d).toFixed(3)).replace(/^0/, '') + '</span>';
+        // a zero change shows ±0, same as the player page (Shirin, 2026-12-08); only mixed / unrated rows stay blank
+        dl = !d ? '<span class="fd z">±0</span>' : '<span class="fd ' + (d > 0 ? 'up' : 'dn') + '">' + '<i>' + (d > 0 ? '\u25B2' : '\u25BC') + '</i>' + String(Math.abs(d).toFixed(3)).replace(/^0/, '') + '</span>';
       }
       var partner = mine.filter(function (x) { return x !== r.me; });
       return '<div class="frow" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +

@@ -29,7 +29,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DISTRICTS = {"nv": "NEVADA", "ut": "UTAH", "id": "IDAHO", "co": "COLORADO",
-             "mt": "MONTANA", "wy": "WYOMING", "nm": "NEW MEXICO"}
+             "mt": "MONTANA", "wy": "WYOMING", "nm": "NEW MEXICO",
+             "sf": "NO. CALIFORNIA"}  # San Francisco list: its NorCal teams
 
 
 def area_of_district(raw: str) -> str:

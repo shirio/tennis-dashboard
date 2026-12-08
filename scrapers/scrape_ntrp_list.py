@@ -81,7 +81,7 @@ def _settle(page):
     try:
         page.wait_for_load_state("networkidle", timeout=60_000)
     except Exception:
-        page.wait_for_load_state("load", timeout=120_000)
+        page.wait_for_load_state("load", timeout=600_000)
         print("  (network still busy after 60 s; page loaded, going on)")
     time.sleep(2)
 
@@ -148,7 +148,7 @@ def _search_year(page, year, args, out, tag, area=None) -> None:
         btn = page.locator("#ctl00_mainContent_btnSearchNTRP")
     if btn.count() == 0:
         btn = page.locator("input[type=submit][value='Search']:visible").first
-    btn.click(timeout=15_000)
+    btn.click(timeout=15_000, no_wait_after=True)  # huge results pages load for minutes
     _settle(page)
 
     n = 1

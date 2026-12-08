@@ -82,7 +82,7 @@
       return '<' + t[0] + ' class="lv" style="background:linear-gradient(90deg,' + c[0] + ',' + c[1] + ',' + c[2] + ');color:' + (x < 7 ? '#3E2D58' : '#FFF') + '">' + esc(level) + '</' + t[1] + '>';
     }
     var G = g === 'M' ? 'M' : 'W';
-    var i = x > 5 ? pyRound((Math.min(9, Math.max(5, x)) - 5) * 5 / 4) : pyRound((Math.min(5, Math.max(2.5, x)) - 2.5) * 2);
+    var i = lvIx(x > 5 ? x / 2 : x);  // combo 6.0-10.0 = same shade as its average single level (9.0 = 4.5; Shirin, 2026-12-08)
     var ab = GBG[G][i];
     return '<' + t[0] + ' class="lv" style="background:linear-gradient(135deg,' + ab[0] + ' 0%,' + ab[1] + ' 100%);color:' + GFG[G][i] + '">' + esc(level) + '</' + t[1] + '>';
   }
@@ -360,9 +360,10 @@
       }
       // "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner
       var meDq = r.md ? ' <span class="dqt">(DQ)</span>' : '';
-      var me = before ? '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq + ' <span class="rp"><span class="rt">' + before + '</span><span class="pd">' + dlt + '</span></span></span>'
-        : (meDq ? '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq + '</span>' : '');
-      if (!me && wko && !r.o) me = '<span class="pn me"><span class="mel">' + meLab + '</span></span>';  // the side that played a default (Shirin, 2026-12-03)
+      // it always shows, rating and change only when known: a match newer than the last ratings run has neither
+      // (Shirin, 2026-12-08); on a default, only the side that showed up gets it (2026-12-03)
+      var me = (wko && r.o && !before && !meDq) ? '' : '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq +
+        (before ? ' <span class="rp"><span class="rt">' + before + '</span>' + (dlt ? '<span class="pd">' + dlt + '</span>' : '') + '</span>' : '') + '</span>';
       var partner = me + (names(r.p, r.pu) || (me ? '' : '<span class="mut">—</span>'));
       var opps = names(r.o, r.ou);
       var mth = teamHref(r.mh), oth = teamHref(r.oh);
