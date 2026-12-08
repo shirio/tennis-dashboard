@@ -910,6 +910,7 @@
     });
   }
   function xpPaint(IX, X, f, years) {
+    var OLD = f.y !== years[0];  // a past year: NTRP and shIQ headers say "then" (Shirin, 2026-12-08)
     var kind = f.v, P = X.P;
     function pref(r) { return typeof r === 'number' ? P[r] : null; }
     function pname(r) { var p = pref(r); return p ? p[1] : String(r).replace(/^~/, ''); }
@@ -1076,7 +1077,7 @@
       var hs = heads();
       grid.style.gridTemplateColumns = 'repeat(' + hs.length + ', max-content)';
       var h = hs.map(function (x) {
-        return '<span class="h rs h-' + x[0] + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + (x[0] === 'o' ? 'Opp<br>avg' : x[1]) + '</span></span>';
+        return '<span class="h rs h-' + x[0] + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + (x[0] === 'o' ? 'Opp<br>avg' : OLD && (x[0] === 'u' || x[0] === 'q') ? x[1] + '<br>then' : x[1]) + '</span></span>';
       }).join('');
       h = '<div class="hr xp-hh">' + h + '</div>';  // header cells share the rows' overhang, so a pinned name title keeps up with the names
       var shown = st.all ? list : list.slice(0, CAP);
