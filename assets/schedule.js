@@ -115,8 +115,8 @@
     return Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d - b.d || ORD[a.kind] - ORD[b.kind]; });
   }
   var ORD = { reg: 0, start: 1, districts: 2, sectionals: 3 };
-  var KIND = { reg: 'Registration closes', start: 'Starts', districts: 'Districts', sectionals: 'Sectionals' };
-  var KINDS = { reg: 'Reg closes', start: 'Starts', districts: 'Districts', sectionals: 'Sectionals' };
+  var KIND = { reg: 'Registration closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals' };
+  var KINDS = { reg: 'Reg closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals' };
   function when(e) {  // "Sat 1/2", "Week of 1/25", "Mon 4/5–4/9"; phones break between the parts
     if (e.kind === 'start' && e.lgs[0].wk) return '<span class="nw">Week of</span> <span class="nw">' + md(e.d) + '</span>';
     return '<span class="nw">' + dow(e.d) + ' ' + md(e.d) + '</span>' + (e.d2 && +e.d2 !== +e.d ? '<wbr><span class="nw">–' + md(e.d2) + '</span>' : '');
