@@ -1041,6 +1041,7 @@ def _lvl_num(text) -> float | None:
         return None
 
 
+_ENGINE = False  # True while team_strength picks Sharks on engine-scale numbers
 ASOF: dict = {}  # pid -> [(date key, shIQ after that line), ...] sorted (build_site fills it)
 
 
@@ -1113,6 +1114,8 @@ def _asof(pid, when, fallback):
     i = bisect_right(pts, (when, float("inf")))
     if not i or i == len(pts):
         return fallback
+    if _ENGINE:
+        return pts[i - 1][1]
     # timelines are on the engine scale; the site shows the display scale. Move the current display number
     # by the display-scale change since then.
     from engine.shiq_display import to_display
@@ -1122,7 +1125,50 @@ def _asof(pid, when, fallback):
         return fallback
 
 
+_INFO_E: dict = {"src": None, "view": None}
+
+
+def _engine_info(info: dict) -> dict:
+    """info with engine-scale shIQ and singles offset in place of the display ones (built once per info)."""
+    if _INFO_E["src"] is not info:
+        _INFO_E["view"] = {p: ({**v, "shiq": v["eq"], "so": v.get("eso", 0.0)} if v.get("eq") is not None else v)
+                           for p, v in info.items()}
+        _INFO_E["src"] = info
+    return _INFO_E["view"]
+
+
 def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
+                  people: dict | None = None) -> dict:
+    """See _team_strength. Sharks picks the lineup on engine-scale shIQ (Shirin, 2026-12-08: "the display
+    number is ONLY for display; models and decisions use our internal numbers"); the averages, roster
+    "then" numbers and the numbers shown beside each Sharks player stay on the display scale."""
+    global _ENGINE
+    out = _team_strength(tid, team, matches, info, league, people)
+    _ENGINE = True
+    try:
+        eng = _team_strength(tid, team, matches, _engine_info(info), league, people)
+    finally:
+        _ENGINE = False
+    if not eng.get("skl"):
+        out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
+        return out
+    last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+                default=None)
+
+    def shown(p, singles):
+        i = info.get(p) or {}
+        v = _asof(p, last_, float(i["shiq"])) if i.get("shiq") is not None else None
+        if v is None:
+            return None
+        return round(v + (float(i.get("so") or 0.0) if singles else 0.0), 2)
+    skl = [[ln, ps, [shown(p, ln.startswith("S")) for p in ps]] for ln, ps, _ in eng["skl"]]
+    vals = [x for _, _, vs in skl for x in vs if x is not None]
+    out["skl"] = skl
+    out["sk"] = round(sum(vals) / len(vals), 3) if vals else None
+    return out
+
+
+def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                   people: dict | None = None) -> dict:
     """Team strength numbers for the team page (Shirin, 2026-12-04; tested on 2024-26 team matches):
     ta  Team avg: mean shIQ of everyone on the roster or in its lines.

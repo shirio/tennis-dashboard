@@ -2750,6 +2750,10 @@ def _search_place(i: dict, p: dict, page: str = "") -> str:
     return ", ".join(x for x in (city_case(i.get("city") or ""), st) if x)
 
 
+_RAW_SHIQ: dict = {}
+_RAW_PLAYERS: dict = {}  # player id -> engine-scale record
+
+
 def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
     from engine.build_site import build_site, _bump_brief, STATE_NAMES, _dkey as _bs_dkey
@@ -2773,6 +2777,13 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         if n_s and _num(v.get("shiq_singles")) is not None and _num(v.get("shiq")) is not None:
             info[cpid]["ss"] = _num(v.get("shiq_singles"))  # singles shIQ, for the team page's Sharks lineup
             info[cpid]["so"] = _shrunk_so(_num(v.get("shiq_singles")) - _num(v.get("shiq")), n_s)
+        # engine-scale numbers: Sharks picks lineups on these; the display scale is only for showing (Shirin,
+        # 2026-12-08: Darian McCauley shows 2.94 but rates 3.12, so Shi/Darian looked weaker than they are)
+        raw = _RAW_SHIQ.get(cpid) or {}
+        if _num(raw.get("shiq")) is not None:
+            info[cpid]["eq"] = _num(raw.get("shiq"))
+            if n_s and _num(raw.get("shiq_singles")) is not None:
+                info[cpid]["eso"] = _shrunk_so(_num(raw.get("shiq_singles")) - _num(raw.get("shiq")), n_s)
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     watch = []
     for pg, v in pages.items():
@@ -2791,6 +2802,13 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             if _num(v["p"].get("global_rating")) is not None:
                 rec["so"] = _shrunk_so(float(v["p"]["shiq_singles"]) - float(v["p"]["global_rating"]),
                                        _num(v["p"].get("shiq_singles_matches")) or 0)
+        rp = _RAW_PLAYERS.get(v["p"].get("id"))  # engine scale, for Sharks decisions
+        if rp and _num(rp.get("global_rating")) is not None:
+            rec["eq"] = _num(rp["global_rating"])
+            if _num(rp.get("shiq_singles")) is not None:
+                rec["eso"] = _shrunk_so(_num(rp["shiq_singles"]) - rec["eq"], _num(rp.get("shiq_singles_matches")) or 0)
+            else:
+                rec.pop("eso", None)
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))
@@ -3183,7 +3201,10 @@ def _dir_states() -> list[tuple[str, str]]:
 
 
 def build_directory() -> dict:
-    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
+    global _RAW_PLAYERS
+    _raw_players = _load(PLAYERS_JSON, [])
+    players = display_players(_raw_players)   # shIQ on the display scale
+    _RAW_PLAYERS = {r["id"]: r for r in _raw_players if r.get("id")}  # player id -> engine-scale record
     db = [p for p in players if p.get("state") == STATE and p.get("id")]
 
     s30 = _load(DATA_DIR / f"standings_{STATE.lower()}_30.json", {"subflights": []})
@@ -3194,7 +3215,9 @@ def build_directory() -> dict:
     pages, pid_page = _plan_pages(players, db, histories, pit)
     with_hist = {k: v["p"] for k, v in pages.items()}
     person_by_url = {}
-    crawl_shiq = display_crawl_people(_load(DATA_DIR / "shiq_crawl_people.json", {}))
+    global _RAW_SHIQ
+    _RAW_SHIQ = _load(DATA_DIR / "shiq_crawl_people.json", {})  # engine scale, for Sharks decisions
+    crawl_shiq = display_crawl_people(_RAW_SHIQ)
     for cpid, person in (_CRAWL.get("people") or {}).items():
         if person.get("history_url") and cpid in pid_page:
             person_by_url.setdefault(person["history_url"], cpid)
