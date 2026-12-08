@@ -1038,7 +1038,7 @@
       '</div><div class="scroll-x"><div class="ro xp xps' + (kind === 'db' ? ' xpd' : '') + '"></div></div></div></section><div style="height:40px"></div>';
     var grid = main().querySelector('.xp'), inp = main().querySelector('.xp-q input'), qx = main().querySelector('.xp-q .qx');
     function detail(r) {
-      return '<div class="xp-det xp-det2' + (OFF.ln ? ' noln' : '') + '">' + r.games.map(function (g, gi) {
+      return '<div class="xp-dw"><div class="xp-det xp-det2' + (OFF.ln ? ' noln' : '') + '">' + r.games.map(function (g, gi) {
         // playoff rows sit on lavender like a player's postseason run; the run's outer corners round (Shirin, 2026-12-08)
         var pp = gi > 0 && !!r.games[gi - 1].stage, pn = gi < r.games.length - 1 && !!r.games[gi + 1].stage;
         var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(function (x) { return plk(x, 'xp-l'); }).join(' / ');
@@ -1052,7 +1052,7 @@
           '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
           '<span class="xp-sc">' + esc(g.s) + '</span><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
           '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div>';
     }
     var CAP = 150, DOTS = 20;
     function draw() {
@@ -1110,6 +1110,11 @@
       if (!list.length) h += '<span class="mut xp-none">' + (rows.length ? 'No one matches.' : 'No ' + (kind === 'db' ? 'doubles' : 'singles') + ' lines for these filters.') + '</span>';
       if (list.length > shown.length) h += '<button type="button" class="xp-more" data-more>Show all ' + list.length + '</button>';
       grid.innerHTML = h;
+      // open rows add no column width (.xp-dw); on wider screens the card still grows to fit them, columns unchanged
+      grid.style.minWidth = '';
+      var dws = grid.querySelectorAll('.xp-dw > .xp-det'), dmax = 0;
+      dws.forEach(function (d) { dmax = Math.max(dmax, d.scrollWidth); });
+      if (dmax && !(window.matchMedia && window.matchMedia('(max-width: 760px)').matches)) grid.style.minWidth = dmax + 'px';
       fitNames();
       pinNames(grid.parentNode);
     }

@@ -1153,7 +1153,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 /* each person is their own block: a wrapped name hangs under its first line, and rows breathe a little */
 .xp-u { font-size: 13px; white-space: nowrap; }
 .ro.xp .xp-r { padding-top: 5px; padding-bottom: 5px; }
-.ro.xp .xp-r + .xp-r, .ro.xp .xp-det + .xp-r { margin-top: 2px; }
+.ro.xp .xp-r + .xp-r, .ro.xp .xp-det + .xp-r, .ro.xp .xp-dw + .xp-r { margin-top: 2px; }
 @media (max-width: 760px) {
   .xp-n .xp-pr > a, .xp-n .xp-pr > span:not(.xp-sl) { display: block; white-space: normal; padding-left: .9em; text-indent: -.9em; }
   .xp-pr { gap: 2px; }
@@ -1211,7 +1211,10 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 @media (max-width: 760px) { .ro.xp { column-gap: 12px; } .ro.xp .pin-e { padding-right: 12px; } }
 .ro.xp .h[data-k="o"] { justify-self: stretch; text-align: center; }  /* Opp avg title centered over its column (Shirin, 2026-12-08) */
 @media (max-width: 760px) { .xp-det { margin-left: 0; margin-right: 0; border-radius: 8px; } }  /* phones: the open rows stay inside the scroller, so the left edge and corners show (Shirin, 2026-12-08) */
-@media (max-width: 760px) { .xp-det { contain: inline-size; overflow-x: auto; } }  /* an open player's rows never stretch the table's columns; they scroll inside their panel */
+/* an open player's rows never stretch the table's columns (the wrapper adds no width), and they scroll with the
+   table itself, not in a scroller of their own (Shirin, 2026-12-08: nested scrolling stopped short on a flick) */
+.xp-dw { grid-column: 1 / -1; width: 0; min-width: 100%; }
+.xp-dw > .xp-det { width: max-content; min-width: 100%; box-sizing: border-box; }  /* an open player's rows never stretch the table's columns; they scroll inside their panel */
 .ro.xp .hr > .xp-n .nw { white-space: nowrap; } .ro.xp .hr > .xp-n .xwrap { white-space: normal; }  /* a name still too long after shortening wraps (Shirin, 2026-12-08) */
 /* phones: record pills tighter and centered in their column, so the space is even on both sides (Shirin, 2026-12-08) */
 @media (max-width: 760px) {
