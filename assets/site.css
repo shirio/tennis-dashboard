@@ -1199,3 +1199,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .ro.xp { --namecap: 0px; }
   .ro.xp .hr > .nw:first-child, .ro.xp .hr > .nw:first-child .xp-pp { white-space: nowrap; }
 }
+/* explorer match rows: each row spans the detail grid; playoff rows on lavender, the run's outer corners round (Shirin, 2026-12-08) */
+.xp-det2 { row-gap: 0; }
+.xp-det2 .xg { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 3px 8px; margin: 0 -8px; }
+.xp-det2 .xg.post { background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
+.xp-det2 .xg.post.pf { border-top-left-radius: 8px; border-top-right-radius: 8px; }
+.xp-det2 .xg.post.pl { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }

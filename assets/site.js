@@ -1035,18 +1035,20 @@
       '</div><div class="scroll-x"><div class="ro xp xps' + (kind === 'db' ? ' xpd' : '') + '"></div></div></div></section><div style="height:40px"></div>';
     var grid = main().querySelector('.xp'), inp = main().querySelector('.xp-q input'), qx = main().querySelector('.xp-q .qx');
     function detail(r) {
-      return '<div class="xp-det xp-det2">' + r.games.map(function (g) {
+      return '<div class="xp-det xp-det2">' + r.games.map(function (g, gi) {
+        // playoff rows sit on lavender like a player's postseason run; the run's outer corners round (Shirin, 2026-12-08)
+        var pp = gi > 0 && !!r.games[gi - 1].stage, pn = gi < r.games.length - 1 && !!r.games[gi + 1].stage;
         var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(function (x) { return plk(x, 'xp-l'); }).join(' / ');
         var oq = g.oq.length && g.oq.every(function (x) { return x != null; }) ? f2(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length) : '';
         var ot = typeof g.otm === 'number' ? tname(g.otm) : String(g.otm || '').replace(/^~/, '');
         var dq = g.q.map(function (x) { return x ? x[1] - x[0] : null; }).filter(function (x) { return x != null; });
         var mu = esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid }));
-        var lgl = (g.lg[2] && g.lg[2] !== '18+' ? g.lg[2] + ' ' : '') + xpLineLevel(g.lg[4], g.l);
-        return '<a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a><span class="lab nw">' + esc(lgl) + '</span><span>' + lnChip(g.l) + '</span>' +
+        var lgl = (g.lg[2] && g.lg[2] !== '18+' ? '<span class="lab">' + esc(g.lg[2]) + '</span> ' : '') + lvChip(xpLineLevel(g.lg[4], g.l), g.lg[3]);  // the level's colored chip (Shirin, 2026-12-08)
+        return '<div class="xg' + (g.stage ? ' post' + (pp ? '' : ' pf') + (pn ? '' : ' pl') : '') + '"><a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a><span class="nw xp-lv">' + lgl + '</span><span>' + lnChip(g.l) + '</span>' +
           '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
-          '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (ot ? ' <span class="lab">· ' + esc(ot) + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
+          '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
           '<span class="xp-sc">' + esc(g.s) + '</span><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
-          '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span>';
+          '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span></div>';
       }).join('') + '</div>';
     }
     var CAP = 150, DOTS = 20;
