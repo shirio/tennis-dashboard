@@ -1067,6 +1067,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .sc-ptabs { display: block; }
   #main[data-sct="w"] .sc-sec:not([data-scp="w"]), #main[data-sct="d"] .sc-sec:not([data-scp="d"]), #main[data-sct="k"] .sc-sec:not([data-scp="k"]) { display: none; }
   .sc-sec { padding-bottom: 40px; }
+  .sc-sec .sc-card > .ct, .sc-sec .sc-wh > .ct { display: none; }  /* the tabs above name the section (Shirin, 2026-12-08: don't repeat titles) */
 }
 .sc-wh { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
 .sc-card .sc-wh .ct + * { margin-top: 0; }

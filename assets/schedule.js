@@ -259,12 +259,12 @@
     var src = Y.source ? '<a class="sc-src" href="' + esc(Y.source) + '" target="_blank" rel="noopener">USTA schedule</a>' : '';
     mainEl.innerHTML = '<section class="sec col sc-top"><h1 class="t">' + esc(y) + ' schedule</h1>' + pills(D, y, f) + '</section>' +
       (L.length ? '<section class="sec ptabs-row sc-ptabs"><span class="tabs ptabs" role="tablist">' +
-        [['w', 'Weekly'], ['d', 'Season dates'], ['k', 'Key dates']].map(function (x) { return '<button role="tab" data-sct="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span></section>' +
-        '<section class="sec sc-sec" data-scp="w"><div class="card sc-card"><div class="sc-wh"><div class="ct">Weekly</div>' +
+        [['w', 'Match days'], ['d', 'Calendar'], ['k', 'Key dates']].map(function (x) { return '<button role="tab" data-sct="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span></section>' +
+        '<section class="sec sc-sec" data-scp="w"><div class="card sc-card"><div class="sc-wh"><div class="ct">Weekly match schedule</div>' +
         (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') + '</div>' +  // season picker sits right of the title (Shirin, 2026-12-08)
         '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' +
-        '<section class="sec sc-sec" data-scp="d"><div class="card sc-card"><div class="ct">Season dates</div>' + timeline(L, y, t) + '</div></section>' +
-        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
+        '<section class="sec sc-sec" data-scp="d"><div class="card sc-card"><div class="ct">League year calendar</div>' + timeline(L, y, t) + '</div></section>' +
+        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Registration, starts &amp; playoffs</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
     stickTop();
     fitRng();
