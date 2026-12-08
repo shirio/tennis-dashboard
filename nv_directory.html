@@ -216,7 +216,8 @@ table.h-p2b .c-p2b { display: none; }
 @media (max-width: 760px) {
   #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] { padding-left: 0 !important; padding-right: 0 !important; width: 10px; min-width: 10px; max-width: 10px; }
   /* history-year carets get 2px on each side; the 2027 change column stays tight (Shirin, 2026-12-02) */
-  #tbl td.delta:not(.c-d5), #tbl th[data-k^="d"]:not([data-k="d5"]) { padding-left: 2px !important; padding-right: 2px !important; }
+  #tbl td.delta:not(.c-d5), #tbl th[data-k^="d"]:not([data-k="d5"]) { padding-left: 2px !important; padding-right: 2px !important; box-sizing: border-box; width: 14px; min-width: 14px; max-width: 14px; }  /* 10px of room for the Δ title, so it never spills out of its column (Shirin, 2026-12-08) */
+  #tbl td.delta:not(.c-d5) svg.caret { margin-left: -2px; margin-right: -2px; }  /* the 14px caret box centers in that 10px, under its title */
   /* the letter slot after each rating only needs room for one narrow letter */
   td.num .lt { width: .75em; }
   /* ...unless it also holds an appeal arrow: room for the arrow; the cell's own 2px padding is the gap before the change caret */
@@ -227,7 +228,7 @@ table.h-p2b .c-p2b { display: none; }
   /* narrow bands: section titles wrap onto two lines instead of running into the next band */
   #tbl thead tr.gh th .gl { left: 0; right: 0; bottom: 6px; transform: none; line-height: 1.15; }
   /* only a title too wide for its band wraps ("Win power" never does), inside the same 41px shade, bottom-aligned (Shirin, 2026-12-08) */
-  #tbl thead tr.gh th .gl.wr { white-space: normal; }
+  #tbl thead tr.gh th .gl.wr { white-space: normal; box-sizing: border-box; padding: 0 6px; }  /* a wrapped title keeps 6px from its band's edges */
   table.pin-copy thead tr.gh th { padding-bottom: 6px !important; }
   table.pin-copy thead tr.gh th .gl.wr { display: block; width: auto; }
   #tbl thead th { z-index: 5; } #tbl thead th.c-n { z-index: 6; }  /* titles stay above the frozen names */
@@ -628,7 +629,14 @@ function centerCarets(again) {
   // room added below for appeal arrows is worked out afresh for each view
   var grow = document.getElementById('dgrow');
   if (!grow) { grow = document.createElement('style'); grow.id = 'dgrow'; document.head.appendChild(grow); }
-  if (again !== true) grow.textContent = '';
+  if (again !== true) {
+    grow.textContent = '';
+    // start each view from scratch: offsets left over from another column choice put carets and Δ titles
+    // under the wrong column (Shirin, 2026-12-08: only the Δ columns picked)
+    document.querySelectorAll('#tb td.delta svg').forEach(function(svg) { svg.style.left = ''; });
+    document.querySelectorAll('#tbl th.delta').forEach(function(th) { th.style.removeProperty('--dx'); });
+    document.querySelectorAll('#tbl th.yr').forEach(function(th) { th.style.removeProperty('--cx'); });
+  }
   document.querySelectorAll('#tb td.delta svg').forEach(function(svg) {
     var td = svg.parentNode, a = td.previousElementSibling, b = td.nextElementSibling;
     var an = a && a.querySelector('.nw'), bn = b && b.querySelector('.nv');
@@ -720,15 +728,26 @@ function groupHead() {
     if (lb && r.s === 'w') lb = '<span class="tt" tabindex="0" role="button"><span class="tq">' + lb + '</span><span class="ttb" hidden>' + WTIP + '</span></span>';
     return '<th colspan="' + r.n + '"' + (lb ? ' class="lb" data-s="' + r.s + '"><span class="gl">' + lb + '</span>' : '>') + '</th>';
   }).join('');
-  // phones: a title wraps only if it can't fit its band on one line
-  if (window.matchMedia('(max-width: 760px)').matches) gh.querySelectorAll('.gl').forEach(function(g) { if (g.scrollWidth > g.clientWidth + 1) g.classList.add('wr'); });
-  // a band is never narrower than its label + 10px each side: widen its end pads evenly
+  // a band is never narrower than its label + 10px each side (phones: 6px): widen its end pads evenly.
+  // Phones: "Win power" always stays on one line; another title wraps only if it can't fit its band on one
+  // line, and its band is never narrower than its longest word (Shirin, 2026-12-08)
+  var phone = window.matchMedia('(max-width: 760px)').matches;
   gh.querySelectorAll('th.lb').forEach(function(th) {
-    var need = th.querySelector('.gl').getBoundingClientRect().width + 20 - th.getBoundingClientRect().width;
+    var g = th.querySelector('.gl'), tw = th.getBoundingClientRect().width, need;
+    if (phone) {
+      var rg = document.createRange(); rg.selectNodeContents(g.querySelector('.tq') || g);
+      var want = rg.getBoundingClientRect().width + 12;
+      if (want > tw && th.getAttribute('data-s') !== 'w') {
+        g.classList.add('wr');
+        want = Math.max.apply(null, Array.prototype.map.call(rg.getClientRects(), function(r) { return r.width; })) + 12;
+      }
+      need = want - tw;
+    } else need = g.getBoundingClientRect().width + 20 - tw;
     if (need <= 0) return;
     var n = { h: '1', w: '2', b: '3' }[th.getAttribute('data-s')];
     tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(p) {
-      var w = (10 + need / 2) + 'px'; p.style.minWidth = p.style.width = w; });
+      var w = (p.getBoundingClientRect().width + need / 2).toFixed(1) + 'px';
+      p.style.setProperty('min-width', w, 'important'); p.style.setProperty('width', w, 'important'); });
   });
   tbl.style.setProperty('--gh', gh.getBoundingClientRect().height + 'px');
 }
@@ -968,5 +987,5 @@ function saveView() {
 })();
 </script>
 <script>window.TM_STATES=[["NV", "Nevada"]];</script>
-<script src="assets/site.js?v=08864a23b0"></script>
+<script src="assets/site.js?v=b544378fb3"></script>
 </body></html>

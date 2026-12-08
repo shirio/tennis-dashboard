@@ -782,8 +782,9 @@
       });
     });
     var roster = (t.ro || []).map(function (r) { return r[0]; });
+    var sqThen = {}; (t.ro || []).forEach(function (r) { if (r[2] != null) sqThen[r[0]] = r[2]; });
     Object.keys(stats).forEach(function (p) { var r = /^\d+$/.test(p) ? +p : p; if (roster.indexOf(r) < 0) roster.push(r); });
-    var people = roster.map(function (ref) { var p = person(D, ref); p.ref = ref; p.st = stats[ref]; return p; });
+    var people = roster.map(function (ref) { var p = person(D, ref); p.ref = ref; p.st = stats[ref]; p.sqt = sqThen[ref] != null ? sqThen[ref] : null; return p; });
     people.sort(function (a, b) { return (b.sq || 0) - (a.sq || 0) || a.n.localeCompare(b.n); });
     var sqs = people.filter(function (p) { return p.sq != null; }).map(function (p) { return p.sq; });
     var avg = sqs.length ? sqs.reduce(function (a, b) { return a + b; }, 0) / sqs.length : null;
@@ -802,11 +803,14 @@
     // USTA column toggles between the rating they played on ("then") and their newest one ("now") (Shirin, 2026-12-02)
     var roNow = false;
     function uOf(p) { return roNow ? p.now : p.usta; }
+    // shIQ column: same then/now toggle, "then" = as of the team's last match (Shirin, 2026-12-07)
+    var sqNow = false;
+    function qOf(p) { return sqNow || p.sqt == null ? p.sq : p.sqt; }
     function roHtml(key, desc) {
       var ps = people.slice(), sv = {
         n: function (p) { return p.n.toLowerCase(); },
         u: function (p) { var x = parseFloat(uOf(p)); return isNaN(x) ? null : x; },
-        q: function (p) { return p.sq == null ? null : p.sq; },
+        q: function (p) { var v = qOf(p); return v == null ? null : v; },
         w: function (p) { return p.st ? p.st.w - p.st.l + (p.st.w + p.st.l) / 1000 : null; },
         l: function (p) { return p.st ? p.st.w + p.st.l : null; }
       }[key];
@@ -817,7 +821,7 @@
         var c = x < y ? -1 : x > y ? 1 : 0;
         return (desc ? -c : c) || a.n.localeCompare(b.n);
       });
-      var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['l', 'Lines']];
+      var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', 'sh<span class="iq">I</span>Q<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>'], ['w', 'W–L'], ['l', 'Lines']];
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === key ? ' sorted' + (desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
       }).join('');
@@ -825,7 +829,7 @@
         var s = p.st, chips = '';
         if (s) chips = Object.keys(s.lines).sort(lineOrder).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
         var ink = ratingInk(uOf(p), ownDiv(person(D, p.ref), div));
-        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
+        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(qOf(p)) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
       });
       return h;
     }
@@ -877,6 +881,7 @@
       if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       if (e.target.closest('[data-now]')) { roNow = !roNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
+      if (e.target.closest('[data-sqnow]')) { sqNow = !sqNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
       var k = hd.dataset.k;
       if (k === roKey) roDesc = !roDesc; else { roKey = k; roDesc = k !== 'n'; }
       ro.innerHTML = roHtml(roKey, roDesc);
