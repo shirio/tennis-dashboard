@@ -1094,7 +1094,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .xp-det { padding-left: 12px; }
 }
 /* state-wide explorer */
-.tabs a.xtb { padding: 6px 14px; border-radius: 999px; font-size: 14px; background: #ECE8DC; color: var(--ink2); }
+.tabs a.xtb { white-space: nowrap; padding: 6px 14px; border-radius: 999px; font-size: 14px; background: #ECE8DC; color: var(--ink2); }
 .tabs a.xtb:hover { background: #E2DCCD; color: var(--ink2); }
 .tabs a.xtb.on { background: #1E2A22; color: #FFFFFF; }
 .ro.xp.xps { grid-template-columns: repeat(8, max-content); }
@@ -1149,4 +1149,14 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 @media (max-width: 760px) {
   .xp-n .xp-pr > a, .xp-n .xp-pr > span:not(.xp-sl) { display: block; white-space: normal; padding-left: .9em; text-indent: -.9em; }
   .xp-pr { gap: 2px; }
+}
+/* Players menu in the top bar: All players, Singles, Doubles (Shirin, 2026-12-07) */
+.tm-pm { position: relative; display: inline-flex; align-items: center; gap: 4px; color: #3F5244; cursor: pointer; }
+.tm-pm:hover, .tm-pm.on { color: var(--accent); }
+.tm-pm > .menu { position: absolute; top: calc(100% + 8px); left: -10px; z-index: 40; }
+.dir-top .dir-tabs { flex: none; }
+@media (max-width: 760px) {
+  .dir-top .dir-tabs ~ .count { display: none; }
+  .dir-tabs .xtb, .xp-top .xtb { padding-left: 11px !important; padding-right: 11px !important; }
+  .xp-top .tabs { flex: none; }
 }

@@ -591,7 +591,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
 </style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name)}<main class="dir">
-<div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
+<div class="dir-top"><span class="tabs ptabs dir-tabs"><a class="xtb on" href="{code.lower()}_directory.html">All players</a><a class="xtb" href="explorer.html?st={code.lower()}#v=sg">Singles</a><a class="xtb" href="explorer.html?st={code.lower()}#v=db">Doubles</a></span><span class="count" id="count"></span></div>
 {note}
 <div class="controls pinrow">
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
