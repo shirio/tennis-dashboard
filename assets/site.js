@@ -1006,15 +1006,15 @@
     var pfs = (kind === 'db' ? (withIx != null ? chip('with', withIx, 'With') : '<span class="qwrap xp-pick" data-pk="with"><input placeholder="Partner" aria-label="Partner"><span class="tm-sugg" hidden></span></span>') : '') +
       (vsIx != null ? chip('vs', vsIx, 'Vs') : '<span class="qwrap xp-pick" data-pk="vs"><input placeholder="Opponent" aria-label="Opponent"><span class="tm-sugg" hidden></span></span>');
     // Columns menu (like Players'): Team and Level start hidden (Shirin, 2026-12-07)
-    var ALLC = [['t', 'Team'], ['v', 'Level']].concat(kind === 'sg' ? [['u', 'USTA']] : [],
+    var ALLC = [['t', 'Team'], ['v', 'Level'], ['u', 'NTRP']].concat(  // NTRP its own column for pairs too (Shirin, 2026-12-08)
       [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp avg']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
-    var CKEY = 'tmXpCols3' + kind, OFF = { t: 1, v: 1, p: 1, r: 1 };  // Results hidden by default too (Shirin, 2026-12-08)  // Win % hidden too: it only restates the record (Shirin, 2026-12-07)
+    var CKEY = 'tmXpCols4' + kind, OFF = { t: 1, v: 1, p: 1, r: 1 };  // Results hidden by default too (Shirin, 2026-12-08)  // Win % hidden too: it only restates the record (Shirin, 2026-12-07)
     try { var sav = JSON.parse(localStorage.getItem(CKEY)); if (sav && typeof sav === 'object') OFF = sav; } catch (e) {}
     function heads() { return [['n', kind === 'db' ? 'Pair' : 'Player']].concat(ALLC.filter(function (c) { return !OFF[c[0]]; })); }
     var sv = {
       n: function (r) { return r.n.toLowerCase(); },
       t: function (r) { return r.tid == null ? null : tname(r.tid).toLowerCase(); },
-      u: function (r) { var x = parseFloat(r.usta); return isNaN(x) ? null : x; },
+      u: function (r) { var xs = r.refs.map(function (x) { var p = pref(x); return p ? parseFloat(p[3]) : NaN; }); if (xs.some(isNaN)) return null; return xs.reduce(function (a, b) { return a + b; }, 0) / xs.length; },
       v: function (r) { return r.lvl; },
       q: function (r) { return r.sq; },
       w: function (r) { return r.w - r.lo + (r.w + r.lo) / 1000; },
@@ -1080,8 +1080,8 @@
       shown.forEach(function (r) {
         var k = r.refs.join('|'), open = !!st.open[k];
         // each partner's NTRP for the year picked, in their level's ink, beside the name (Shirin, 2026-12-07)
-        var nt = function (x) { var p = pref(x); if (!p || !p[3]) return ''; var ik = ratingInk(p[3], p[5] === 'M' ? 'M' : 'W'); return ' <span class="xp-u"' + (ik ? ' style="color:' + ik + '"' : '') + '>' + esc(p[3]) + '</span>'; };
-        var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(function (x) { return '<span class="xp-pp">' + plk(x) + nt(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>' : plk(r.refs[0]);
+        var nt = function (x) { var p = pref(x); if (!p || !p[3]) return ''; var ik = ratingInk(p[3], p[5] === 'M' ? 'M' : 'W'); return '<span class="xp-u"' + (ik ? ' style="color:' + ik + '"' : '') + '>' + esc(p[3]) + '</span>'; };
+        var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(function (x) { return '<span class="xp-pp">' + plk(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>' : plk(r.refs[0]);
         var chips = kind === 'db' ? '<span class="chipsrow">' + Object.keys(r.lines).sort(function (a, b) { return r.lines[b] - r.lines[a] || a.localeCompare(b); }).map(function (l) { return '<span class="ln ln-' + l + '">' + l + (r.lines[l] > 1 ? '×' + r.lines[l] : '') + '</span>'; }).join('') + '</span>' : '';
         var gs = r.games.length > DOTS ? r.games.slice(-DOTS) : r.games;
         var dots = '<span class="xp-dots">' + (r.games.length > DOTS ? '<span class="lab xs">+' + (r.games.length - DOTS) + '</span>' : '') + gs.map(function (g) {
@@ -1092,7 +1092,8 @@
         var cell = {
           t: '<span class="c-t">' + (r.tid != null ? tlk(r.tid) + (r.nt > 1 ? ' <span class="lab">+' + (r.nt - 1) + '</span>' : '') : '') + '</span>',
           v: '<span class="chipsrow c-v">' + r.lvls.map(function (x) { return lvChip(x[0], x[1]); }).join('') + '</span>',
-          u: '<span class="c-n"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(r.usta) + '</span>',
+          u: r.refs.length > 1 ? '<span class="c-n xp-pr xp-uc">' + r.refs.map(function (x) { return '<span class="xp-pp">' + nt(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>'
+            : '<span class="c-n"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(r.usta) + '</span>',
           q: '<span class="c-n">' + f2(r.sq) + '</span>', w: '<span class="c-n"><button type="button" class="xp-rec' + (open ? ' on' : '') + '" aria-expanded="' + open + '">' + wl(r.w, r.lo) + '</button></span>',
           p: '<span class="c-n">' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span>', o: '<span class="c-n">' + f2(r.opp) + '</span>',
           l: chips, r: dots
@@ -1104,7 +1105,20 @@
       if (!list.length) h += '<span class="mut xp-none">' + (rows.length ? 'No one matches.' : 'No ' + (kind === 'db' ? 'doubles' : 'singles') + ' lines for these filters.') + '</span>';
       if (list.length > shown.length) h += '<button type="button" class="xp-more" data-more>Show all ' + list.length + '</button>';
       grid.innerHTML = h;
+      fitNames();
       pinNames(grid.parentNode);
+    }
+    // phones: a name that doesn't fit on one line shows as first initial + last name (Shirin, 2026-12-08)
+    function fitNames() {
+      if (!window.matchMedia || !window.matchMedia('(max-width: 760px)').matches) return;
+      var sc = grid.parentNode, cells = grid.querySelectorAll('.xp-r > .xp-n');
+      if (!cells.length) return;
+      var nameW = cells[0].getBoundingClientRect().width, rest = grid.scrollWidth - nameW;
+      var room = Math.max(120, sc.clientWidth - rest - 2);
+      if (nameW <= room) return;
+      grid.querySelectorAll('.xp-r > .xp-n a, .xp-r > .xp-n span.nw').forEach(function (a) {
+        if (a.getBoundingClientRect().width > room) { var n = a.textContent, s = initials(n); if (s !== n) { a.textContent = s; a.setAttribute('data-full', n); } }
+      });
     }
     function resort(e) {
       var hd = e.target.closest('.h[data-k]');
