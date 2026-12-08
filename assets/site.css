@@ -1218,3 +1218,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .ro.xp .hr > .c-n:has(> .xp-rec), .ro.xp .h[data-k="w"] { justify-self: center; text-align: center; }
 }
 .xlt { display: inline-block; width: .75em; text-align: left; }  /* NTRP letter slot, as on Players */
+/* phones: less air around W–L (Shirin, 2026-12-08): narrower gaps, and the Win % title doesn't widen its column
+   (it hangs left over the gap from the column's right edge) */
+@media (max-width: 760px) {
+  .ro.xp { column-gap: 9px; }
+  .ro.xp .xp-hh > .h-p .hl { display: block; width: 0; margin-left: auto; direction: rtl; white-space: nowrap; }
+}
