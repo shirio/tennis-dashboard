@@ -1066,6 +1066,136 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .scroll-x.sx .pin-e { box-shadow: 6px 0 6px -4px rgba(50,45,30,.16); }
 .ro > .h.pin { align-self: stretch; display: flex; align-items: center; }  /* covers the two-line USTA title */
 
+/* ---------- League schedule (schedule.html + Home card, assets/schedule.js; Shirin 2026-12-07) */
+.sc-top { display: flex; flex-direction: column; gap: 14px; }
+/* every number on the schedule is a date or a level: regular font, not the math digits (Shirin, 2026-12-02 rule) */
+.sc-card, .sc-home { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; }
+.sc-xr { color: #6E4BB0; font-family: TMNum, Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.sc-ptabs { display: none; }
+@media (max-width: 760px) {
+  .sc-ptabs { display: block; }
+  #main[data-sct="w"] .sc-sec:not([data-scp="w"]), #main[data-sct="d"] .sc-sec:not([data-scp="d"]), #main[data-sct="k"] .sc-sec:not([data-scp="k"]) { display: none; }
+  .sc-sec { padding-bottom: 40px; }
+  .sc-sec .sc-card > .ct, .sc-sec .sc-wh > .ct { display: none; }  /* the tabs above name the section (Shirin, 2026-12-08: don't repeat titles) */
+}
+.sc-wh { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+.sc-card .sc-wh .ct + * { margin-top: 0; }
+.sc-wh .sc-seg { margin: 0; }
+.sc-card .ct + * { margin-top: 12px; }
+.sc-lvs { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.sc-n { white-space: nowrap; }
+.sc-tm { color: var(--muted); font-size: 12px; margin: 0 6px 0 3px; white-space: nowrap; }
+.sc-n .sc-tm { margin: 0; }
+.sc-k { white-space: nowrap; }
+.sc-k-reg { color: var(--accent); }
+.sc-k-start { color: var(--win-ink); }
+.sc-k-districts, .sc-k-sectionals { color: #6E4BB0; }
+/* weekly: seven day columns on wide screens, one row per day on phones */
+.sc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.sc-week.has-tbd { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.sc-day { border-radius: 12px; background: linear-gradient(180deg, #EEF0E8 0%, #E7EADF 100%); padding: 10px; min-width: 0; min-height: 64px; }
+.sc-day.empty { background: linear-gradient(180deg, #F4F3EC 0%, #EFEEE6 100%); }
+.sc-dh { font-size: 13px; color: var(--ink2); margin-bottom: 6px; }
+.sc-dh .ds { display: none; }
+.sc-day.empty .sc-dh { color: var(--label); }
+.sc-wl { margin-top: 8px; font-size: 13px; }
+.sc-cell .sc-wl:first-child { margin-top: 0; }
+.sc-wb { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sc-cell.has-tm .sc-wl { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 6px; align-items: baseline; }
+.sc-cell.has-tm .sc-wl > .sc-tm { margin: 0; white-space: nowrap; }
+@media (max-width: 1100px) and (min-width: 761px) { .sc-dh .dl { display: none; } .sc-dh .ds { display: inline; } }
+@media (max-width: 760px) {
+  .sc-week, .sc-week.has-tbd { grid-template-columns: 1fr; gap: 6px; }
+  .sc-day { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; min-height: 0; padding: 8px 10px; }
+  .sc-day.empty { display: none; }
+  .sc-dh { grid-row: 1 / span 9; margin: 0; padding-top: 1px; }
+  .sc-dh .dl { display: none; } .sc-dh .ds { display: inline; }
+  .sc-day.tbd .sc-dh .ds { white-space: normal; font-size: 12px; }
+  .sc-wl { margin-top: 6px; }
+  .sc-wb { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+}
+/* season dates: month grid (alternate months shaded, this month tinted), registration window (light),
+   deadline dot, play (gender ink). Phones put each name above its bar so the bar gets the full width. */
+.sc-tl { position: relative; font-size: 13px; }
+.sc-tr { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; min-height: 24px; position: relative; }
+.sc-tn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+.sc-tt { position: relative; height: 24px; }
+.sc-months { height: 20px; color: var(--muted); font-size: 12px; }
+.sc-mrow { position: sticky; top: var(--sc-top, 56px); z-index: 6; background: #FDFBF6; box-shadow: 0 6px 8px -6px rgba(50,45,30,.12); margin: 0 -6px; padding: 4px 6px 2px; border-radius: 8px; }
+.sc-months > span { position: absolute; top: 0; text-align: center; white-space: nowrap; overflow: hidden; }
+.sc-months > span.cur { color: var(--accent); font-weight: 600; }
+.sc-tbody { position: relative; padding-bottom: 4px; }
+.sc-grid { position: absolute; top: 0; bottom: 0; left: 150px; right: 0; pointer-events: none; }
+.sc-grid > span { position: absolute; top: 0; bottom: 0; }
+.sc-grid > span.alt { background: rgba(120,110,80,.06); }
+.sc-grid > span.cur { background: rgba(228,154,76,.16); }
+.sc-tg { margin-top: 6px; position: relative; }
+.sc-tgh { font-size: 14px; font-weight: 600; padding: 8px 0 2px; }
+.sc-tgh.W { color: #922C67; } .sc-tgh.M { color: #255796; } .sc-tgh.X { color: #6330B0; }
+.sc-reg, .sc-dl, .sc-play { position: absolute; top: 50%; }
+.sc-reg { height: 6px; margin-top: -3px; border-radius: 3px 0 0 3px; background: linear-gradient(90deg, rgba(228,154,76,.15), rgba(228,154,76,.55)); }
+.sc-dl { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: linear-gradient(135deg, #E39A4C, #B4521F); box-shadow: 0 1px 2px rgba(120,50,10,.25); }
+.sc-play { height: 14px; margin-top: -7px; border-radius: 7px; box-shadow: 0 1px 2px rgba(40,30,20,.12); }
+.sc-play.sc-W { background: linear-gradient(180deg, #D89AB8 0%, #B84A82 100%); }
+.sc-play.sc-M { background: linear-gradient(180deg, #8DB0DD 0%, #3F73BA 100%); }
+.sc-grid > span { transition: background-color .12s; }
+.sc-grid > span.hov { background: linear-gradient(180deg, rgba(34,44,36,.20), rgba(34,44,36,.13)); }
+.sc-tl.hovm .sc-tr .sc-tn { color: var(--muted); transition: color .12s; }
+.sc-tl.hovm .sc-tr.live .sc-tn { color: var(--ink, #1E2620); font-weight: 600; }
+.sc-tl.hovm .sc-tr:not(.live) .sc-play { opacity: .45; }
+/* hovered month name: a dark pill like the selected tab, so it's obvious what's highlighted (Shirin, 2026-12-08) */
+.sc-months > span.hov { overflow: visible; z-index: 1; }
+.sc-months > span.hov > span { line-height: 16px; background: #212A23; color: #FFFFFF; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+.sc-tgh.WM .W { color: #922C67; } .sc-tgh.WM .M { color: #255796; }
+.sc-play.sc-WM { background: linear-gradient(180deg, #DDA3BF 0%, #C0588D 50%, #6F94CC 50%, #3F73BA 100%); }
+.sc-play.sc-X { background: linear-gradient(90deg, #E35E9C, #9A68E0, #5E8FE3); }
+.sc-play.open { -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
+.sc-rng { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.sc-rng.in { color: #FFFFFF; font-size: 11px; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+.sc-tnd { display: none; }
+.sc-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; padding-left: 150px; font-size: 12px; color: var(--muted); }
+.sc-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.sc-key .sc-reg, .sc-key .sc-dl, .sc-key .sc-play { position: static; margin: 0; display: inline-block; }
+.sc-key .sc-reg { width: 22px; }
+.sc-key .sc-play { width: 14px; height: 10px; border-radius: 5px; margin-right: -3px; }
+@media (max-width: 760px) {
+  .sc-tr { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .sc-tn { font-size: 13px; padding: 6px 0 0 2px; position: relative; }
+  .sc-mrow .sc-tn { display: none; }
+  .sc-tt { height: 20px; }
+  .sc-grid { left: 0; }
+  .sc-rng { display: none; }
+  .sc-tnd { display: inline; margin-left: 8px; color: var(--muted); font-size: 12px; }
+  .sc-key { padding-left: 0; }
+}
+/* key dates */
+.sc-mh { font-size: 13px; color: var(--muted); padding: 12px 0 4px; }
+.sc-mh:first-child { padding-top: 0; }
+.sc-ev { display: grid; grid-template-columns: 124px 150px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 4px 0; }
+.sc-ev.past { opacity: .5; }
+.sc-dt { white-space: nowrap; }
+.sc-wk { display: block; font-size: 12px; color: var(--muted); }
+.sc-ls { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sc-l { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; }
+.sc-lg { display: flex; flex-direction: column; gap: 3px; }
+.sc-l > .sc-n { line-height: 20px; }
+.sc-foot { margin-top: 14px; font-size: 13px; }
+.sc-src { color: var(--accent); }
+@media (max-width: 760px) {
+  .sc-ev { grid-template-columns: 76px minmax(0, 1fr); }
+  .sc-ev .sc-dt { white-space: normal; }
+  .sc-l { flex-direction: column; gap: 3px; }
+  .sc-ev .sc-k { grid-column: 2; }
+  .sc-ev .sc-dt { grid-row: 1 / span 2; }
+  .sc-ev .sc-ls { grid-column: 2; margin-top: 2px; }
+}
+/* Home card */
+.sc-hg { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: baseline; font-size: 14px; margin-top: 10px; }
+.sc-hl { min-width: 0; }
+.sc-home[data-href] { cursor: pointer; }
+.sc-home .hmore { display: inline-block; margin-top: 12px; font-size: 13px; color: #A84C1C; }
+.sc-tl .ms { display: none; }
+@media (max-width: 760px) { .sc-tl .mf { display: none; } .sc-tl .ms { display: inline; } }
 /* every phone width, iPhone Pro Max (430) included (Shirin, 2026-12-07) */
 @media (max-width: 760px) {
   /* phones: a narrower Player column so more of Lines shows (Shirin, 2026-12-07); a full name that doesn't fit
