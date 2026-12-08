@@ -963,7 +963,7 @@
         if (vsIx != null && op.indexOf(vsIx) < 0) return;
         var won = r[5] === s, tm = si ? m[4] : m[3], otm = si ? m[3] : m[4];
         if (typeof tm !== 'number') return;  // only this state's teams get rows; other states' playoff teams are opponents
-        var q = r[7] || [], mq = me.map(function (_, i) { return q[si ? n + i : i] || null; }), oq = op.map(function (_, i) { var v = q[si ? i : n + i]; return v ? v[0] : null; });
+        var q = r[7] || [], mq = me.map(function (_, i) { return q[si ? n + i : i] || null; }), oq = op.map(function (x, i) { var v = q[si ? i : n + i], p = pref(x); return v ? v[0] : p ? (p[6] != null ? p[6] : p[4]) : null; });  // mixed lines carry no per-match shIQ: use the opponent's shIQ for that year (Shirin, 2026-12-08)
         var refs = me.length > 1 ? me.slice().sort(function (a, b) { return pname(a).localeCompare(pname(b)); }) : me;
         var k = refs.join('|');
         var row = box[k] || (box[k] = { refs: refs, teams: {}, games: [] });
