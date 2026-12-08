@@ -458,15 +458,21 @@
   }
   function tagHtml(far) { return far ? '<span class="tag tag-' + far[0] + '">' + far[0] + ' <i>' + (far[0] === 'Nationals' && far[1] === 1 ? 'Won' : ord(far[1])) + '</i></span>' : ''; }
 
+  // a club name's trailing level that just repeats the flight's ("The Volley Vixens 3.5" in a 3.5 flight) is
+  // dropped; only a final token equal to the level goes, so "Team 4 Love" stays (Shirin, 2026-12-07)
+  function clubName(n, lv) {
+    n = String(n || ''); lv = String(lv || '');
+    return lv && n.length > lv.length + 1 && n.slice(-(lv.length + 1)) === ' ' + lv ? n.slice(0, -(lv.length + 1)) : n;
+  }
   // champ team row label: our team (alias) / renamed name + captain
-  function champLabel(D, row, local) {
+  function champLabel(D, row, local, lv) {
     if (row.t && D.teams[row.t] && (local || !row.n)) return tlink(D, row.t, '', { cap: true });
     var nm = esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     if (row.t && D.teams[row.t]) {
       var tn = D.teams[row.t].n, same = tn.replace(/[\s\u2009·]+/g, ' ').trim() === ((row.n || '') + ' ' + (row.cap || '')).trim();
       // the club it came from sits as a small muted line under the state, no dot (Shirin, 2026-12-01 / 12-03);
       // a team renamed in place goes by its home club's short name (DTC for Darling, Shirin 2026-12-03)
-      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same ? '' : '<span class="clubl">' + esc(row.club || tn) + '</span>');
+      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same || (!row.club && tn.indexOf('\u00b7') >= 0) ? '' : '<span class="clubl">' + esc(clubName(row.club || tn, lv)) + '</span>');
     }
     return nm;
   }
@@ -675,7 +681,7 @@
         if (sect && sect.teams[0]) ours = rows.findIndex(function (r) { return r.cap && r.cap === sect.teams[0].cap; });
         show = [0, 1, 2, 3]; if (ours > 3) { show.push(ours); sep = 4; }
       }
-      var srows = show.map(function (j) { var r = rows[j]; return { place: j + 1, label: champLabel(D, r, local), st: r.st }; });
+      var srows = show.map(function (j) { var r = rows[j]; return { place: j + 1, label: champLabel(D, r, local, (D.leagues[C.lid] || {}).level), st: r.st }; });
       var pu = esc(playoffUrl(D.year, D.season, C.cid));
       return (i ? '<span class="arrow">›</span>' : '') + '<div class="card stage">' +
         standings(srows, { dot: true, sepAfter: sep, wrap: true,
@@ -712,7 +718,7 @@
       return cid ? { c: cid } : null;
     });
     var L = D.leagues[C.lid], local = C.stage === 'Districts';
-    var rows = C.teams.map(function (r, j) { return { place: j + 1, label: champLabel(D, r, local), st: r.st }; });
+    var rows = C.teams.map(function (r, j) { return { place: j + 1, label: champLabel(D, r, local, L && L.level), st: r.st }; });
     var hasRounds = C.mids.some(function (x) { return D.matches[x] && D.matches[x].rd; });
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L) +
       '<div class="col" style="gap:4px"><a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>' +
@@ -935,7 +941,7 @@
         var row = C.teams[k];
         if (!row) return '';
         if (C.stage !== 'Districts') {
-          if (row.club) return esc(row.club);
+          if (row.club) return esc(clubName(row.club, L && L.level));
           // renamed in place (no separate club team): its home club's short name (DTC for Darling, Shirin 2026-12-03)
           var ft = row.t && D.teams[row.t];
           return ft && ft.raw && ft.raw.split('/').length > 2 && ft.n.indexOf('\u00b7') < 0 ? esc(ft.n) : '';
@@ -959,6 +965,10 @@
       : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' + SEP : '') + esc(mdy(m.d)) + ' at ' + esc(sideName(D, m, 'h'));
     var dateH = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '') : esc(mdy(m.d));
     var subH = C ? subOf(m.hk) : subOf(null, m.h), subA = C ? subOf(m.ak) : subOf(null, m.a);
+    // each side's captain / club line sits right under its own name, inside the side, so both sides share one
+    // structure and neither reserves an empty row (Shirin, 2026-12-07)
+    function withSub(side, sub) { return sub ? side.replace(/<\/span>$/, '<span class="tl-sub">' + sub + '</span></span>') : side; }
+    hl = withSub(hl, subH); al = withSub(al, subA);
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
@@ -988,8 +998,7 @@
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
     main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + '</section>' : '') +
-      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb +
-      '<span class="ms ms-l">' + (homeLeft ? subH : subA) + '</span><span class="ms ms-r">' + (homeLeft ? subA : subH) + '</span></div>' +
+      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
       (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
     alignMatchHead();
