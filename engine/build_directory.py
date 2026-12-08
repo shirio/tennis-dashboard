@@ -380,8 +380,10 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
     SECS = {"h": "Rating history", "w": "Win power", "b": "Bump"}
     # g = white gaps between sections; p = 10px shaded padding at each end of a section's band
     gaps = ("g1", "g2", "g3", "p1a", "p1b", "p2a", "p2b", "p3a", "p3b")
+    # past years are one Columns row now, so they're all on or all off: on for desktop, off on phones (set in the
+    # page, like Sex); past changes off (Shirin, 2026-12-08)
     default_on = {k: 1 for k, _ in cols
-                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s", "rp"))}
+                  if not ((k[0] == "y" and int(k[1:]) < L) or (k[0] == "d" and int(k[1:]) < L) or k in ("b", "e", "s", "rp"))}
     # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
     ckeys = [k for k, _ in cols if k not in gaps]
     _ks = ["s", "n"] + [k for k, _ in cols if k not in ("s", "n")]  # pads count: the hover strip's ends are the row's ends
@@ -429,7 +431,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             pick = ('<button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-label="Record season">'
                     '<span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true">'
                     '<path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>')
-            heads.append(f'<th data-k="r" class="c-r num ctr rec">{pick}Record</th>')
+            heads.append(f'<th data-k="r" class="c-r num rec">{pick}Record</th>')
         elif k == "rp":
             # Win % for the same season pick; off by default (Shirin, 2026-12-08)
             heads.append('<th data-k="rp" class="c-rp num">Win %</th>')
@@ -449,8 +451,25 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
     morder = [c for c in cols if msec.get(c[0]) == "u"] + [c for c in cols if msec.get(c[0]) == "h"] \
         + [c for c in cols if msec.get(c[0]) not in ("u", "h")]
     menu, last = [], None
+    # Every past year is one row, and every past change one row; the latest year and its change keep their own
+    # rows (Shirin, 2026-12-08)
+    hist_y = [f"y{i}" for i in range(L - 1, -1, -1)]
+    hist_d = [f"d{i}" for i in range(L - 1, 0, -1)]
+    span = f"’{str(years[0])[-2:]}–’{str(years[L - 1])[-2:]}" if L > 1 else (f"’{str(years[0])[-2:]}" if L else "")
+    grouped = False
     for k, lbl in morder:
         if k in gaps:
+            continue
+        if k in hist_y or k in hist_d:
+            if grouped:
+                continue
+            grouped = True
+            menu.append(f'<label><input type="checkbox" class="vh" data-c="{",".join(hist_y)}"><span class="cl">{span}</span>'
+                        '<span class="ck" aria-hidden="true">✓</span></label>')
+            if hist_d:
+                menu.append(f'<label><input type="checkbox" class="vh" data-c="{",".join(hist_d)}"><span class="cl">'
+                            '<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> '
+                            f'{span}</span><span class="ck" aria-hidden="true">✓</span></label>')
             continue
         s = msec.get(k, "")
         if s != last and s in MSECS:
@@ -485,7 +504,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
   padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }}
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
-th.rec .rsw {{ position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 2px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); padding: 0; cursor: pointer;
+th.rec .rsw {{ position: absolute; bottom: 100%; right: 0; margin-bottom: 2px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); padding: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }}
 th.rec .rsw svg {{ flex: none; }}
 /* years are labels, not math: the regular font, not the fixed-width number font (Shirin, 2026-12-08) */
@@ -494,7 +513,6 @@ th.rec .rsw svg {{ flex: none; }}
 /* phones: more room between the "All time" picker and "Record" (sort) so taps don't hit the wrong one (Shirin, 2026-12-08) */
 @media (max-width: 760px) {{ th.rec .rsw {{ margin-bottom: 9px; padding: 4px 0; }} #tbl thead tr.ch th.rec {{ padding-top: 40px; }} }}
 #tbl th.c-r, #tbl td.c-r, #tbl th.c-rp, #tbl td.c-rp {{ text-align: right; font-variant-numeric: tabular-nums; }}
-#tbl th.c-r {{ text-align: center; }}  /* both title lines centered over the column; numbers stay right-aligned (Shirin, 2026-12-08) */
 
 .rmenu {{ z-index: 60; }}
 .dmenu .mgh {{ display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }}
@@ -523,6 +541,7 @@ th.rec .rsw svg {{ flex: none; }}
 .colmenu {{ position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
   box-shadow: 0 10px 30px rgba(50,45,30,.18); }}
 .colmenu[hidden] {{ display: none; }}
+.colmenu {{ overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }}
 .colmenu label {{ display: flex; gap: 16px; justify-content: space-between; align-items: center; box-sizing: border-box; min-height: 30px; padding: 0 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
 /* rows like the player page Columns menu: label left, ✓ right, plain UI font (Shirin, 2026-12-02) */
 @media (hover: hover) {{ .colmenu label:hover {{ background: #F3EFE4; }} }}
@@ -1159,8 +1178,8 @@ window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {{
   // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
-  if (window.matchMedia('(min-width: 761px)').matches) DEF.s = 1;
-  var KEY = '{code.lower()}DirCols6', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  if (window.matchMedia('(min-width: 761px)').matches) {{ DEF.s = 1; COLS.forEach(function(k) {{ if (k[0] === 'y' && +k.slice(1) < LAST) DEF[k] = 1; }}); }}
+  var KEY = '{code.lower()}DirCols7', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
@@ -1174,7 +1193,7 @@ window.addEventListener('resize', centerCarets);
     COLS.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
     tbl.classList.toggle('show-s', !!on.s);
     tbl.classList.toggle('show-w', on._w === 1);
-    menu.querySelectorAll('input').forEach(function(i) {{ i.checked = !!on[i.dataset.c]; }});
+    menu.querySelectorAll('input').forEach(function(i) {{ i.checked = i.dataset.c.split(',').every(function(c) {{ return !!on[c]; }}); }});
     ends();
   }};
   // first / last column actually showing (desktop shows them all), for the
@@ -1190,13 +1209,15 @@ window.addEventListener('resize', centerCarets);
   }}
   window.addEventListener('resize', ends);
   function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(on)); }} catch (e) {{}} }}
-  function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && window.TM && TM.fitMenu) TM.fitMenu(menu); }}
+  function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && window.TM && TM.fitMenu) TM.fitMenu(menu);
+    // a long menu scrolls inside itself instead of running off the screen; scrolling it never moves the page (Shirin, 2026-12-08)
+    if (v) menu.style.maxHeight = Math.max(220, window.innerHeight - menu.getBoundingClientRect().top - 12) + 'px'; }}
   btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); openY = window.scrollY; }};
   // closes when the page scrolls, like every other dropdown; the pinned titles would cover it (Shirin, 2026-12-08)
   var openY = 0;
   window.addEventListener('scroll', function() {{ if (!menu.hidden && Math.abs(window.scrollY - openY) > 24) setOpen(false); }}, {{ passive: true }});
   menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
-    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); }});
+    c.split(',').forEach(function(x) {{ on[x] = e.target.checked ? 1 : 0; }}); if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); }});
   document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths();
     try {{ localStorage.removeItem(KEY); }} catch (e) {{}} }};
   document.addEventListener('click', function(e) {{ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); }});
