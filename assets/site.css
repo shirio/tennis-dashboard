@@ -1129,6 +1129,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-play { height: 14px; margin-top: -7px; border-radius: 7px; box-shadow: 0 1px 2px rgba(40,30,20,.12); }
 .sc-play.sc-W { background: linear-gradient(180deg, #D89AB8 0%, #B84A82 100%); }
 .sc-play.sc-M { background: linear-gradient(180deg, #8DB0DD 0%, #3F73BA 100%); }
+.sc-grid > span { transition: background-color .12s; }
+.sc-grid > span.hov { background: rgba(70,58,36,.11); }
+.sc-months > span.hov { color: var(--ink, #1E2620); font-weight: 600; }
 .sc-tgh.WM .W { color: #922C67; } .sc-tgh.WM .M { color: #255796; }
 .sc-play.sc-WM { background: linear-gradient(180deg, #DDA3BF 0%, #C0588D 50%, #6F94CC 50%, #3F73BA 100%); }
 .sc-play.sc-X { background: linear-gradient(90deg, #E35E9C, #9A68E0, #5E8FE3); }

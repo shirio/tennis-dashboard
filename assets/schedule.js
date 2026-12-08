@@ -264,11 +264,28 @@
         '<section class="sec sc-sec" data-scp="w"><div class="card sc-card"><div class="sc-wh"><div class="ct">Weekly match schedule</div>' +
         (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') + '</div>' +  // season picker sits right of the title (Shirin, 2026-12-08)
         '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' +
-        '<section class="sec sc-sec" data-scp="d"><div class="card sc-card"><div class="ct">League year calendar</div>' + timeline(L, y, t) + '</div></section>' +
-        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Registration, starts &amp; playoffs</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
+        '<section class="sec sc-sec" data-scp="d"><div class="card sc-card"><div class="ct">League seasonal calendar</div>' + timeline(L, y, t) + '</div></section>' +
+        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates: registration, playoffs, etc.</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
     stickTop();
     fitRng();
+    // calendar hover: the month under the pointer lights up top to bottom, so bars line up with their month (Shirin, 2026-12-08)
+    var tl = mainEl.querySelector('.sc-tl');
+    if (tl) {
+      var gs = [].slice.call(tl.querySelectorAll('.sc-grid > span')), ms = [].slice.call(tl.querySelectorAll('.sc-months > span')), hi = -1;
+      var setHi = function (i) {
+        if (i === hi) return;
+        if (hi >= 0) { gs[hi].classList.remove('hov'); if (ms[hi]) ms[hi].classList.remove('hov'); }
+        hi = i;
+        if (hi >= 0) { gs[hi].classList.add('hov'); if (ms[hi]) ms[hi].classList.add('hov'); }
+      };
+      tl.addEventListener('pointermove', function (e) {
+        var i = -1;
+        gs.forEach(function (g, k) { var r = g.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX < r.right) i = k; });
+        setHi(i);
+      });
+      tl.addEventListener('pointerleave', function () { setHi(-1); });
+    }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRng);  // label widths change once Inter loads
     window.addEventListener('resize', fitRng);
     // phones: one section at a time, picked like the team and league page tabs and kept in the URL hash
