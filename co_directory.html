@@ -78,7 +78,6 @@ th.rec .rsw svg { flex: none; }
 .dir-card { display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07); }
 .tbl-wrap { overflow-x: auto; }
-.dir-card:not(.ready) { visibility: hidden; }
 #tbl { border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.35; }
 #tbl th, #tbl td { padding: 0 10px; text-align: left; white-space: nowrap; }
 #tbl td { height: 30px; vertical-align: middle; }
@@ -242,11 +241,23 @@ table.h-p2b .c-p2b { display: none; }
   <span class="dpill"><select id="fsp" aria-label="Special"><option value="">Special</option></select><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg></span>
   <span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="q" placeholder="Filter players" aria-label="Filter players"><button type="button" id="qx" class="qx" aria-label="Clear search" hidden>×</button></span>
   <span class="colwrap"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true" aria-expanded="false">Columns ▾</button>
-  <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" class="vh" data-c="s"><span class="cl">Sex</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Rating history</div><label><input type="checkbox" class="vh" data-c="y1"><span class="cl">2027</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d1"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> 2026–27</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y0"><span class="cl">’26</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Win power</div><label><input type="checkbox" class="vh" data-c="q"><span class="cl">sh<span class="iq">I</span>Q</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="ws"><span class="cl">Singles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="wd"><span class="cl">Doubles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="r"><span class="cl">W–L</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="rp"><span class="cl">Win %</span><span class="ck" aria-hidden="true">✓</span></label><div class="reset" id="colreset">Reset</div></div></span>
+  <div class="colmenu" id="colmenu" hidden><div class="mh">USTA</div><label><input type="checkbox" class="vh" data-c="s"><span class="cl">Sex</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="y1"><span class="cl">NTRP</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="d1"><span class="cl"><span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> NTRP</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Rating history</div><label><input type="checkbox" class="vh" data-c="y0"><span class="cl">2026</span><span class="ck" aria-hidden="true">✓</span></label><div class="mh">Win power</div><label><input type="checkbox" class="vh" data-c="q"><span class="cl">sh<span class="iq">I</span>Q</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="ws"><span class="cl">Singles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="wd"><span class="cl">Doubles</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="r"><span class="cl">W–L</span><span class="ck" aria-hidden="true">✓</span></label><label><input type="checkbox" class="vh" data-c="rp"><span class="cl">Win %</span><span class="ck" aria-hidden="true">✓</span></label><div class="reset" id="colreset">Reset</div></div></span>
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl" class="pinhead">
 <thead><tr class="gh" id="gh"></tr><tr class="ch"><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y1" class="c-y1 num yr">2027</th><th data-k="d1" class="c-d1 delta" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th class="c-g1 gap" aria-hidden="true"></th><th class="c-p1a pad pa" aria-hidden="true"></th><th data-k="y0" class="c-y0 num yr">’26</th><th class="c-p1b pad pb" aria-hidden="true"></th><th class="c-g2 gap" aria-hidden="true"></th><th class="c-p2a pad pa" aria-hidden="true"></th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr">Singles</th><th data-k="wd" class="c-wd num ctr">Doubles</th><th data-k="r" class="c-r num rec"><button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-controls="rmenu" aria-label="Record season"><span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>W–L</th><th data-k="rp" class="c-rp num">Win %</th><th class="c-p2b pad pb" aria-hidden="true"></th></tr></thead><tbody id="tb"></tbody></table></div>
+<script>
+// Hide the columns that aren't chosen right away, before the page's data and main script arrive, so the first paint
+// already shows the right titles and no column flashes (Shirin, 2026-12-08). The main script re-applies the same choice.
+(function() {
+  var t = document.getElementById('tbl'), C = ["s", "y1", "d1", "y0", "q", "ws", "wd", "r", "rp"], D = {"y1": 1, "d1": 1, "g1": 1, "p1a": 1, "p1b": 1, "g2": 1, "p2a": 1, "q": 1, "ws": 1, "wd": 1, "r": 1, "p2b": 1}, L = 1, on = null;
+  if (window.matchMedia('(min-width: 761px)').matches) { D.s = 1; C.forEach(function(k) { if (k[0] === 'y' && +k.slice(1) < L) D[k] = 1; }); }
+  try { on = JSON.parse(localStorage.getItem('coDirCols7')); } catch (e) {}
+  if (!on || typeof on !== 'object') on = D;
+  C.forEach(function(k) { t.classList.toggle('h-' + k, !(k in on ? on[k] : D[k])); });
+  t.classList.toggle('show-s', !!on.s); t.classList.toggle('show-w', on._w === 1);
+})();
+</script>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -1030,8 +1041,6 @@ function saveView() {
   window.addEventListener('resize', stick);
   stick();
 })();
-// the table shows only once columns, widths and the saved view are applied: no flash of every column on load (Shirin, 2026-12-08)
-document.querySelector('.dir-card').classList.add('ready');
 </script>
 <script>window.TM_STATES=[["NV", "Nevada"]];</script>
 <script src="assets/site.js?v=98bcf2b29a"></script>

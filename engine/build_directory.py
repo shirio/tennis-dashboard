@@ -446,7 +446,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
                          '<th data-k="b" class="c-b bump">forecast</th>')
     # Columns menu grouped by section: USTA (Sex), Rating history (every year and change,
     # newest first, though the latest year sits by Name in the table), Win power, Bump
-    msec = dict(sec, s="u", **{"y%d" % L: "h", f"d{L}": "h"})
+    # the latest year-end level and its change are USTA's own numbers: listed there as NTRP and Δ NTRP (Shirin, 2026-12-08)
+    msec = dict(sec, s="u", **{"y%d" % L: "u", f"d{L}": "u"})
     MSECS = dict(SECS, u="USTA")
     morder = [c for c in cols if msec.get(c[0]) == "u"] + [c for c in cols if msec.get(c[0]) == "h"] \
         + [c for c in cols if msec.get(c[0]) not in ("u", "h")]
@@ -455,7 +456,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
     # rows (Shirin, 2026-12-08)
     hist_y = [f"y{i}" for i in range(L - 1, -1, -1)]
     hist_d = [f"d{i}" for i in range(L - 1, 0, -1)]
-    span = f"’{str(years[0])[-2:]}–’{str(years[L - 1])[-2:]}" if L > 1 else (f"’{str(years[0])[-2:]}" if L else "")
+    span = f"{years[0]}–{str(years[L - 1])[-2:]}" if L > 1 else (str(years[0]) if L else "")
     grouped = False
     for k, lbl in morder:
         if k in gaps:
@@ -464,6 +465,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             if grouped:
                 continue
             grouped = True
+            if last != "h":
+                menu.append(f'<div class="mh">{MSECS["h"]}</div>')
+                last = "h"
             menu.append(f'<label><input type="checkbox" class="vh" data-c="{",".join(hist_y)}"><span class="cl">{span}</span>'
                         '<span class="ck" aria-hidden="true">✓</span></label>')
             if hist_d:
@@ -476,6 +480,10 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             menu.append(f'<div class="mh">{MSECS[s]}</div>')
         last = s
         # Δ rows use the site's small triangle, in muted ink (Shirin, 2026-12-02)
+        if k == "y%d" % L:
+            lbl = "NTRP"
+        elif k == f"d{L}":
+            lbl = "Δ NTRP"
         _lab = ('sh<span class="iq">I</span>Q' if k == "q" else
                 ('<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> '
                  + _esc(lbl[2:]) if lbl.startswith("Δ ") else _esc(lbl)))
@@ -564,7 +572,6 @@ th.rec .rsw svg {{ flex: none; }}
 .dir-card {{ display: inline-flex; flex-direction: column; max-width: 100%; padding: 14px 12px 10px; border-radius: 16px;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 1px 2px rgba(50,45,30,.06), 0 8px 24px rgba(50,45,30,.07); }}
 .tbl-wrap {{ overflow-x: auto; }}
-.dir-card:not(.ready) {{ visibility: hidden; }}
 #tbl {{ border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.35; }}
 #tbl th, #tbl td {{ padding: 0 10px; text-align: left; white-space: nowrap; }}
 #tbl td {{ height: 30px; vertical-align: middle; }}
@@ -681,6 +688,18 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl" class="pinhead">
 <thead><tr class="gh" id="gh"></tr><tr class="ch">{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
+<script>
+// Hide the columns that aren't chosen right away, before the page's data and main script arrive, so the first paint
+// already shows the right titles and no column flashes (Shirin, 2026-12-08). The main script re-applies the same choice.
+(function() {{
+  var t = document.getElementById('tbl'), C = {json.dumps(ckeys)}, D = {json.dumps(default_on)}, L = {L}, on = null;
+  if (window.matchMedia('(min-width: 761px)').matches) {{ D.s = 1; C.forEach(function(k) {{ if (k[0] === 'y' && +k.slice(1) < L) D[k] = 1; }}); }}
+  try {{ on = JSON.parse(localStorage.getItem('{code.lower()}DirCols7')); }} catch (e) {{}}
+  if (!on || typeof on !== 'object') on = D;
+  C.forEach(function(k) {{ t.classList.toggle('h-' + k, !(k in on ? on[k] : D[k])); }});
+  t.classList.toggle('show-s', !!on.s); t.classList.toggle('show-w', on._w === 1);
+}})();
+</script>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -1464,8 +1483,6 @@ function saveView() {{
   window.addEventListener('resize', stick);
   stick();
 }})();
-// the table shows only once columns, widths and the saved view are applied: no flash of every column on load (Shirin, 2026-12-08)
-document.querySelector('.dir-card').classList.add('ready');
 </script>
 <script>window.TM_STATES={states_js};</script>
 <script src="assets/site.js{asset_v("site.js")}"></script>
