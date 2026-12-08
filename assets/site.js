@@ -781,7 +781,7 @@
       '</div><div class="scroll-x"><div class="ro xp' + (flights.length ? ' xpf' : '') + (kind === 'db' ? ' xpd' : '') + '"></div></div></div>';
     var grid = sec.querySelector('.xp'), inp = sec.querySelector('input'), qx = sec.querySelector('.qx');
     var heads = [['n', kind === 'db' ? 'Pair' : 'Player'], ['t', 'Team']].concat(flights.length ? [['f', 'Flight']] : [],
-      [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp sh<span class="iq">I</span>Q']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
+      [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp<br>avg']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
     var sv = {
       n: function (r) { return r.n.toLowerCase(); },
       t: function (r) { return teamName(D, r.tid, '', true).toLowerCase(); },
@@ -1007,8 +1007,8 @@
       (vsIx != null ? chip('vs', vsIx, 'Vs') : '<span class="qwrap xp-pick" data-pk="vs"><input placeholder="Opponent" aria-label="Opponent"><span class="tm-sugg" hidden></span></span>');
     // Columns menu (like Players'): Team and Level start hidden (Shirin, 2026-12-07)
     var ALLC = [['t', 'Team'], ['v', 'Level']].concat(kind === 'sg' ? [['u', 'USTA']] : [],
-      [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp sh<span class="iq">I</span>Q']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
-    var CKEY = 'tmXpCols2' + kind, OFF = { t: 1, v: 1, p: 1 };  // Win % hidden too: it only restates the record (Shirin, 2026-12-07)
+      [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp avg']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
+    var CKEY = 'tmXpCols3' + kind, OFF = { t: 1, v: 1, p: 1, r: 1 };  // Results hidden by default too (Shirin, 2026-12-08)  // Win % hidden too: it only restates the record (Shirin, 2026-12-07)
     try { var sav = JSON.parse(localStorage.getItem(CKEY)); if (sav && typeof sav === 'object') OFF = sav; } catch (e) {}
     function heads() { return [['n', kind === 'db' ? 'Pair' : 'Player']].concat(ALLC.filter(function (c) { return !OFF[c[0]]; })); }
     var sv = {
@@ -1028,7 +1028,7 @@
       ALLC.map(function (c) { return '<label><span class="cl">' + c[1] + '</span><input type="checkbox" class="vh" data-c="' + c[0] + '"' + (OFF[c[0]] ? '' : ' checked') + '><span class="ck">✓</span></label>'; }).join('') + '</span></span>';
     // the tabs name the page (no title); the search sits beside them; partner, opponent, matches and Columns share one row (Shirin, 2026-12-07)
     // tabs first, then the filter pills, as on All players (Shirin, 2026-12-08)
-    main().innerHTML = '<section class="sec ptabs-row xp-top"><span class="tabs ptabs" role="tablist"><a class="xtb" href="' + esc(ROOT + dirFile(ST)) + '">All players</a><a class="xtb' + (kind === 'sg' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'sg', with: '' })) + '">Singles</a><a class="xtb' + (kind === 'db' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'db' })) + '">Doubles</a></span>' + srch + '</section>' +
+    main().innerHTML = '<section class="sec ptabs-row xp-top"><span class="tabs ptabs" role="tablist"><a class="xtb" href="' + esc(ROOT + dirFile(ST)) + '">All<span class="xtb-pl"> players</span></a><a class="xtb' + (kind === 'sg' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'sg', with: '' })) + '">Singles</a><a class="xtb' + (kind === 'db' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'db' })) + '">Doubles</a></span>' + srch + '</section>' +
       '<section class="sec col">' + pills + '</section>' +
       '<section class="sec row last"><div class="card col xp-card" style="flex:0 1 auto;gap:12px"><div class="xp-ctl">' + pfs +
       '<span class="tabs" data-xm>' + [1, 2, 3].map(function (n) { return '<button data-v="' + n + '"' + (n === st.min ? ' class="on"' : '') + '>' + (n === 1 ? 'All' : n + '+') + '</button>'; }).join('') + '</span>' + cols +
@@ -1071,7 +1071,7 @@
       var hs = heads();
       grid.style.gridTemplateColumns = 'repeat(' + hs.length + ', max-content)';
       var h = hs.map(function (x) {
-        return '<span class="h rs h-' + x[0] + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
+        return '<span class="h rs h-' + x[0] + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + (x[0] === 'o' ? 'Opp<br>avg' : x[1]) + '</span></span>';
       }).join('');
       h = '<div class="hr xp-hh">' + h + '</div>';  // header cells share the rows' overhang, so a pinned name title keeps up with the names
       var shown = st.all ? list : list.slice(0, CAP);
