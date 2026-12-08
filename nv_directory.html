@@ -225,7 +225,11 @@ table.h-p2b .c-p2b { display: none; }
   #tbl th.pad, #tbl td.pad { width: 4px !important; min-width: 4px !important; padding: 0 !important; }
   #tbl th.c-n, #tbl td.c-n { position: sticky; left: 0; z-index: 3; background: #FFFFFF; }
   /* narrow bands: section titles wrap onto two lines instead of running into the next band */
-  #tbl thead tr.gh th .gl { left: 0; right: 0; transform: none; white-space: normal; line-height: 1.15; }
+  #tbl thead tr.gh th .gl { left: 0; right: 0; bottom: 6px; transform: none; line-height: 1.15; }
+  /* only a title too wide for its band wraps ("Win power" never does), inside the same 41px shade, bottom-aligned (Shirin, 2026-12-08) */
+  #tbl thead tr.gh th .gl.wr { white-space: normal; }
+  table.pin-copy thead tr.gh th { padding-bottom: 6px !important; }
+  table.pin-copy thead tr.gh th .gl.wr { display: block; width: auto; }
   #tbl thead th { z-index: 5; } #tbl thead th.c-n { z-index: 6; }  /* titles stay above the frozen names */
   #tbl tbody tr:hover td.c-n { background: #F3EFE4; }
   .tbl-wrap.xs #tbl td.c-n { box-shadow: 1px 0 0 #E4DFD2; }
@@ -716,6 +720,8 @@ function groupHead() {
     if (lb && r.s === 'w') lb = '<span class="tt" tabindex="0" role="button"><span class="tq">' + lb + '</span><span class="ttb" hidden>' + WTIP + '</span></span>';
     return '<th colspan="' + r.n + '"' + (lb ? ' class="lb" data-s="' + r.s + '"><span class="gl">' + lb + '</span>' : '>') + '</th>';
   }).join('');
+  // phones: a title wraps only if it can't fit its band on one line
+  if (window.matchMedia('(max-width: 760px)').matches) gh.querySelectorAll('.gl').forEach(function(g) { if (g.scrollWidth > g.clientWidth + 1) g.classList.add('wr'); });
   // a band is never narrower than its label + 10px each side: widen its end pads evenly
   gh.querySelectorAll('th.lb').forEach(function(th) {
     var need = th.querySelector('.gl').getBoundingClientRect().width + 20 - th.getBoundingClientRect().width;
