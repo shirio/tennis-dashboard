@@ -516,7 +516,7 @@ function val(r, k) {
   if (k === 'q') return r[2];
   if (k === 'b') return r[6] ? r[6][2] : null;
   if (k === 'e') return r[8] ? r[8][0] : null;
-  if (k === 'r') { var w = rec(r); return w ? (w[0] - w[1]) + w[0] / 10000 : null; }  // wins minus losses, then most wins
+  if (k === 'r') { var w = rec(r); return w ? w[0] * 10000 - w[1] : null; }  // most wins, then fewest losses (Shirin, 2026-12-07)
   if (k === 'ws') return r[7] ? r[7][0] : null;
   if (k === 'wd') return r[7] ? r[7][3] : null;
   if (k[0] === 'y') {
