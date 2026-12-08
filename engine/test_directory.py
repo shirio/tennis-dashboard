@@ -12,7 +12,7 @@ from __future__ import annotations
 import unittest
 
 from engine.build_directory import (
-    compute_records, first_last_key, link_usta_to_db, link_years, match_key,
+    compute_records, first_last_key, link_usta_to_db, link_years, match_key, rec_years, record_by_year,
 )
 from engine.ntrp_defs import RATING_TYPES, format_ntrp, parse_ntrp
 from scrapers.ntrp_list import display_name, parse_results_html
@@ -100,6 +100,20 @@ class RecordsTest(unittest.TestCase):
         self.assertEqual(r["singles"], [1, 1])
         self.assertEqual(r["doubles_by_div"]["3.5"], [1, 0])
 
+
+
+class RecordColumnTest(unittest.TestCase):
+    def test_seasons_per_state(self):
+        self.assertEqual(rec_years("NV"), [2024, 2025, 2026])
+        self.assertEqual(rec_years("CO"), [2026])
+
+    def test_record_by_year(self):
+        hist = [{"date": "3/1/2024", "won": True}, {"date": "4/1/2024", "won": False},
+                {"date": "5/1/2026", "won": True}, {"date": "6/1/2026", "won": True, "wko": True},
+                {"date": "7/1/2023", "won": True}]
+        self.assertEqual(record_by_year(hist, [2024, 2025, 2026]), [[1, 1], None, [1, 0]])
+        self.assertEqual(record_by_year(hist, [2026]), [[1, 0]])
+        self.assertIsNone(record_by_year(hist[4:], [2026]))
 
 if __name__ == "__main__":
     unittest.main()
