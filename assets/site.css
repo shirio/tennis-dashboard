@@ -1222,5 +1222,5 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
    (it hangs left over the gap from the column's right edge) */
 @media (max-width: 760px) {
   .ro.xp { column-gap: 9px; }
-  .ro.xp .xp-hh > .h-p .hl { display: block; width: 0; margin-left: auto; direction: rtl; white-space: nowrap; }
+  .ro.xp .xp-hh > .h-p .hl { display: flex; justify-content: flex-end; width: 0; margin-left: auto; white-space: nowrap; }
 }
