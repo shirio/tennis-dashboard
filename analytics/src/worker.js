@@ -3,6 +3,7 @@
 //   GET  stats.tennismenace.app/  private dashboard (asks for the dashboard key once)
 //   GET  .../api/stats            numbers for the dashboard (Authorization: Bearer <key>)
 import DASHBOARD from './dashboard.html';
+import FAVICON from './favicon.svg';
 import { dayOf, addDays, daysBetween, isBot, device, browser, os, source, pageInfo, rolling, clean } from './lib.js';
 
 const ORIGINS = new Set(['https://tennismenace.app', 'https://www.tennismenace.app']);
@@ -17,6 +18,8 @@ export default {
     if (url.pathname === '/' || url.pathname === '/index.html') {
       return new Response(DASHBOARD, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' } });
     }
+    // racket favicon (an inline data: icon broke on the '#' in its colors)
+    if (url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') return new Response(FAVICON, { headers: { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' } });
     if (url.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n');
     return new Response('Not found', { status: 404 });
   },
