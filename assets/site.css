@@ -1160,3 +1160,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .dir-tabs .xtb, .xp-top .xtb { padding-left: 11px !important; padding-right: 11px !important; }
   .xp-top .tabs { flex: none; }
 }
+/* phones' ball menu: Players heading with All / Singles / Doubles indented under it (Shirin, 2026-12-08) */
+.tm-bm .menu .tm-bmh { padding: 6px 10px; font-size: 14px; color: var(--ink); background: none; font-weight: 400; cursor: default; }
+.tm-bm .menu .tm-bmh.on { color: var(--accent); }
+.tm-bm .menu a.tm-bms { padding-left: 26px; }

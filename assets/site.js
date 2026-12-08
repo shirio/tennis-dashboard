@@ -2110,7 +2110,7 @@
     document.querySelectorAll('.tm-nav a[href$="_directory.html"]').forEach(function (a) {
       var base = a.getAttribute('href').replace(/[a-z]{2}_directory\.html$/, ''), pg = document.body.getAttribute('data-page');
       var here = a.classList.contains('on') || pg === 'explorer', xv = pg === 'explorer' ? (xpHash().v === 'db' ? 'db' : 'sg') : '';
-      var it = [['All players', base + dirFile(ST), a.classList.contains('on')], ['Singles', base + 'explorer.html?st=' + ST + '#v=sg', xv === 'sg'], ['Doubles', base + 'explorer.html?st=' + ST + '#v=db', xv === 'db']];
+      var it = [['All', base + dirFile(ST), a.classList.contains('on')], ['Singles', base + 'explorer.html?st=' + ST + '#v=sg', xv === 'sg'], ['Doubles', base + 'explorer.html?st=' + ST + '#v=db', xv === 'db']];
       var pm = document.createElement('span');
       pm.className = 'tm-pm' + (here ? ' on' : ''); pm.setAttribute('data-menu', '1'); pm.setAttribute('role', 'button'); pm.setAttribute('tabindex', '0'); pm.setAttribute('aria-haspopup', 'true');
       pm.innerHTML = 'Players ' + CHEV(here ? '#A84C1C' : '#3F5244') + '<span class="menu" hidden>' + it.map(function (x) { return '<a' + (x[2] ? ' class="on"' : '') + ' href="' + esc(x[1]) + '"><span>' + x[0] + '</span></a>'; }).join('') + '</span>';
@@ -2146,8 +2146,11 @@
       bm.setAttribute('aria-label', 'Menu'); bm.setAttribute('aria-haspopup', 'true');
       bm.appendChild(ball);
       bm.insertAdjacentHTML('beforeend', '<svg class="tm-car" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#1F2E22" stroke-width="1.5" fill="none"/></svg>'
-        + '<span class="menu" hidden>' + Array.prototype.map.call(nav.querySelectorAll('a'), function (a) {
-          return '<a' + (a.classList.contains('on') ? ' class="on"' : '') + ' href="' + a.getAttribute('href') + '"><span>' + a.textContent + '</span></a>';
+        + '<span class="menu" hidden>' + Array.prototype.map.call(nav.children, function (el) {
+          // Players is a sub menu: a Players heading over All / Singles / Doubles (Shirin, 2026-12-08)
+          var sub = el.classList.contains('tm-pm'), as = el.tagName === 'A' ? [el] : Array.prototype.slice.call(el.querySelectorAll('a'));
+          return (sub ? '<span class="tm-bmh' + (el.classList.contains('on') ? ' on' : '') + '">' + el.firstChild.textContent.trim() + '</span>' : '')
+            + as.map(function (a) { return '<a class="' + (sub ? 'tm-bms' : '') + (a.classList.contains('on') ? ' on' : '') + '" href="' + a.getAttribute('href') + '"><span>' + a.textContent + '</span></a>'; }).join('');
         }).join('') + '</span>');
       logo.parentNode.insertBefore(bm, logo);
       var home = logo.getAttribute('href');
