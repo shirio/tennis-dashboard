@@ -1208,3 +1208,4 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xp-det2.noln { grid-template-columns: repeat(7, max-content); }
 /* phones: tighter column gaps in the explorer (Shirin, 2026-12-08) */
 @media (max-width: 760px) { .ro.xp { column-gap: 12px; } .ro.xp .pin-e { padding-right: 12px; } }
+.ro.xp .h[data-k="o"] { justify-self: stretch; text-align: center; }  /* Opp avg title centered over its column (Shirin, 2026-12-08) */
