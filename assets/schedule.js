@@ -38,8 +38,8 @@
     var n = lgName(lg);
     if (n === 'Mixed') {  // two 18+ Mixed rows (spring .0 levels, summer .5): the level range tells them apart, no season word
       var ls = lg.flights.map(function (f) { return parseFloat(f.level); }).sort(function (a, b) { return a - b; });
-      // as a mixed range pill, so the levels read as levels, not dates (Shirin, 2026-12-08)
-      return 'Mixed ' + (TM.triChips ? TM.triChips(ls[0].toFixed(1) + '/' + ls[ls.length - 1].toFixed(1), 'X') : ls[0].toFixed(1) + '–' + ls[ls.length - 1].toFixed(1));
+      // colored rating numbers (math font), so the levels don't read as dates (Shirin, 2026-12-08: numbers, not pills)
+      return 'Mixed <span class="sc-xr">' + ls[0].toFixed(1) + '–' + ls[ls.length - 1].toFixed(1) + '</span>';
     }
     return /Tri-Level$/.test(n) ? '<span class="mf">' + esc(n) + '</span><span class="ms">' + esc(n.replace(/-Level$/, '')) + '</span>' : esc(n);
   }
@@ -55,8 +55,17 @@
     if (f.season && lg.season !== f.season) return false;
     if (f.tag && lg.tag !== f.tag) return false;
     if (f.div && fl.div !== f.div) return false;
-    if (f.level && fl.level.split('/').indexOf(f.level) < 0) return false;
+    if (f.level && !levelOk(fl.level, f.level)) return false;
     return true;
+  }
+  // Level pill: a combined level (5.5 and up: mixed, 55+, 65+, Senior, Mixed Tri) takes a player rated up to half of
+  // it plus 0.5, so picking 3.5 also shows Mixed 6.0 to 10.0 and the 6.0+ combo flights (Shirin, 2026-12-08: "if I put
+  // in 3.5 mixed, I should see all the mixed leagues I'd qualify for"). A combined level picked itself matches exactly.
+  function levelOk(flLevel, pick) {
+    var p = parseFloat(pick), ls = flLevel.split('/');
+    if (ls.indexOf(pick) >= 0) return true;
+    if (p >= 5.5) return false;
+    return ls.some(function (l) { var x = parseFloat(l); return x >= 5.5 && p <= x / 2 + 0.5 + 1e-9; });
   }
   function view(Y, f) {  // leagues with only their matching flights
     return Y.leagues.map(function (lg) {
@@ -149,13 +158,18 @@
       var cur = t.getFullYear() === g.getFullYear() && t.getMonth() === g.getMonth();
       grid += '<span class="' + (cur ? 'cur' : mi % 2 ? 'alt' : '') + '" style="left:' + pct(g) + '%;width:' + gw + '%"></span>';
     }
-    var groups = ['W', 'M', 'X'].map(function (dv) {
+    // a league that both women and men play shares its registration and start dates, so it gets ONE row under
+    // "Women and men" (Shirin, 2026-12-08: collapse them when only the end differs); its bar runs to the later end.
+    // Women-only (Weekday) and men-only leagues keep their own groups.
+    function has(lg, d) { return lg.flights.some(function (f) { return f.div === d; }); }
+    function grp(lg, dv) { return dv === 'X' ? has(lg, 'X') : dv === 'WM' ? has(lg, 'W') && has(lg, 'M') : has(lg, dv) && !has(lg, dv === 'W' ? 'M' : 'W'); }
+    var GH = { WM: '<span class="W">Women</span> and <span class="M">men</span>', W: 'Women', M: 'Men', X: 'Mixed' };
+    var groups = ['WM', 'W', 'M', 'X'].map(function (dv) {
       var rows = L.map(function (lg) {
-        var fl = lg.flights.filter(function (f) { return f.div === dv; });
-        if (!fl.length) return '';
+        if (!grp(lg, dv)) return '';
         // no published end: last year's typical last match for this league and gender, noted once in the key (Shirin, 2026-12-07:
         // fall play runs into December)
-        var s = pd(lg.start), e = pd(lg.end), est = !e && lg.ee && pd(lg.ee[dv]), r0 = pd(lg.numbers), r1 = pd(lg.deadline);
+        var s = pd(lg.start), e = pd(lg.end), est = !e && lg.ee && (dv === 'WM' ? [pd(lg.ee.W), pd(lg.ee.M)].filter(Boolean).sort(function (a, b) { return b - a; })[0] : pd(lg.ee[dv])), r0 = pd(lg.numbers), r1 = pd(lg.deadline);
         if (est) e = est;
         var reg = r1 ? '<span class="sc-reg" style="left:' + pct(r0 || new Date(+r1 - 14 * DAY)) + '%;width:' + Math.max(0.6, pct(r1) - pct(r0 || new Date(+r1 - 14 * DAY))) + '%"></span><span class="sc-dl" style="left:' + pct(r1) + '%"></span>' : '';
         var playEnd = e || new Date(+s + 42 * DAY);  // no published end: a short bar that fades out
@@ -166,7 +180,7 @@
           : '<span class="sc-rng" style="left:calc(' + pct(playEnd) + '% + 6px)">' + rng + '</span>';
         return { s: s || r1, html: '<div class="sc-tr"><span class="sc-tn">' + tnName(lg) + (rng ? '<span class="sc-tnd">' + rng + '</span>' : '') + '</span><span class="sc-tt">' + reg + play + lab + '</span></div>' };
       }).filter(Boolean).sort(function (a, b) { return a.s - b.s; });
-      return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + dv + '">' + DIVN[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
+      return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + dv + '">' + GH[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
     }).join('');
     return '<div class="sc-tl"><div class="sc-tr sc-mrow"><span class="sc-tn"></span><span class="sc-tt sc-months">' + months + '</span></div>' +
       '<div class="sc-tbody"><span class="sc-grid">' + grid + '</span>' + groups + '</div>' +
@@ -225,13 +239,30 @@
     var ws = q.get('wk') && seas.indexOf(q.get('wk')) >= 0 ? q.get('wk') : (f.season || (seas.indexOf(curSeason(L, t)) >= 0 ? curSeason(L, t) : seas[0]));
     var src = Y.source ? '<a class="sc-src" href="' + esc(Y.source) + '" target="_blank" rel="noopener">USTA schedule</a>' : '';
     mainEl.innerHTML = '<section class="sec col sc-top"><h1 class="t">' + esc(y) + ' schedule</h1>' + pills(D, y, f) + '</section>' +
-      (L.length ? '<section class="sec"><div class="card sc-card"><div class="sc-wh"><div class="ct">Weekly</div>' +
+      (L.length ? '<section class="sec ptabs-row sc-ptabs"><span class="tabs ptabs" role="tablist">' +
+        [['w', 'Weekly'], ['d', 'Season dates'], ['k', 'Key dates']].map(function (x) { return '<button role="tab" data-sct="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span></section>' +
+        '<section class="sec sc-sec" data-scp="w"><div class="card sc-card"><div class="sc-wh"><div class="ct">Weekly</div>' +
         (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') + '</div>' +  // season picker sits right of the title (Shirin, 2026-12-08)
         '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' +
-        '<section class="sec"><div class="card sc-card"><div class="ct">Season dates</div>' + timeline(L, y, t) + '</div></section>' +
-        '<section class="sec last"><div class="card sc-card"><div class="ct">Key dates</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
+        '<section class="sec sc-sec" data-scp="d"><div class="card sc-card"><div class="ct">Season dates</div>' + timeline(L, y, t) + '</div></section>' +
+        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
     stickTop();
+    // phones: one section at a time, picked like the team and league page tabs and kept in the URL hash
+    // (Shirin, 2026-12-08); wider screens show all three and no tabs
+    var tabs = mainEl.querySelector('.sc-ptabs');
+    function showSec(k) {
+      if (!tabs) return;
+      if (!tabs.querySelector('[data-sct="' + k + '"]')) k = 'w';
+      mainEl.setAttribute('data-sct', k);
+      tabs.querySelectorAll('button').forEach(function (b) { var on = b.dataset.sct === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    }
+    showSec((location.hash || '').slice(1));
+    if (tabs) tabs.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-sct]'); if (!b) return;
+      showSec(b.dataset.sct);
+      try { history.replaceState(null, '', location.pathname + location.search + '#' + b.dataset.sct); } catch (err) { location.hash = b.dataset.sct; }
+    });
     var seg = mainEl.querySelector('.sc-seg');
     if (seg) seg.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-wk]'); if (!b) return;
