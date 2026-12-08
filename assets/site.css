@@ -1232,3 +1232,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xp-ctl .tabs[data-xm] button.on { background: var(--pill-on); color: #FFFFFF; }
 .tabs a.xtb.on { background: var(--pill-on); color: #FFFFFF; }
 @media (max-width: 760px) { .pill.on.xp-vp { background: var(--pill-on); } }
+/* explorer rows: the hover wash reaches past the text with rounded ends (the scroller makes room for the row's
+   12px overhang), and the frozen name cell takes the wash too instead of staying white (Shirin, 2026-12-08) */
+.xp-card > .scroll-x { margin: 0 -12px; padding: 0 12px; }
+@media (hover: hover) { .xp-r:hover > .pin { background: #F3EFE4 !important; } }
