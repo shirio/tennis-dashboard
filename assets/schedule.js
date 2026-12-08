@@ -278,6 +278,13 @@
         if (hi >= 0) { gs[hi].classList.remove('hov'); if (ms[hi]) ms[hi].classList.remove('hov'); }
         hi = i;
         if (hi >= 0) { gs[hi].classList.add('hov'); if (ms[hi]) ms[hi].classList.add('hov'); }
+        // leagues playing that month: names go bold, the rest fade (Shirin, 2026-12-08)
+        var g = hi >= 0 && gs[hi].getBoundingClientRect();
+        tl.classList.toggle('hovm', !!g);
+        tl.querySelectorAll('.sc-tbody .sc-tr').forEach(function (row) {
+          var bar = row.querySelector('.sc-play'), r = bar && bar.getBoundingClientRect();
+          row.classList.toggle('live', !!(g && r && r.left < g.right && r.right > g.left));
+        });
       };
       tl.addEventListener('pointermove', function (e) {
         var i = -1;
