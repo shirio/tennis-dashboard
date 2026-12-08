@@ -761,17 +761,19 @@ class SeasonBuilder:
         div = next((p.upper() for p in parts if p in ("w", "m", "x")), None)
         lv = set(re.findall(r"\d\.\d", lid))
         age = "18" if "tri" in parts else next((p for p in parts if p.isdigit()), None)
+        # One side that fits is enough: TennisLink typos a team's name now and then (WY/FOSTER/TRILEVEL/3.5/4.0/4.5M
+        # played the women's Tri-Level Sectionals, Shirin 2026-12-08: Seda's 11/15 match was missing); an event
+        # collision has both sides from the other event.
+        fit = miss = False
         for nm in (m.get("home"), m.get("away")):
             if not is_renamed(nm or ""):
                 continue
             a, tri, lvs, d = _sig(nm)
-            if d and div and d != div:
-                return False
-            if lvs and lv and not (set(lvs) & lv):
-                return False
-            if a and age and a != age:
-                return False
-        return True
+            if (d and div and d != div) or (lvs and lv and not (set(lvs) & lv)) or (a and age and a != age):
+                miss = True
+            elif (d and div) or (lvs and lv) or (a and age):  # a name with nothing to compare proves nothing
+                fit = True
+        return fit or not miss
 
     def attach_champs(self, lid, g, league, teams, tid_short, matches, champs, people):
         keys = self.champ_keys_for(g)
