@@ -1209,3 +1209,5 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 /* phones: tighter column gaps in the explorer (Shirin, 2026-12-08) */
 @media (max-width: 760px) { .ro.xp { column-gap: 12px; } .ro.xp .pin-e { padding-right: 12px; } }
 .ro.xp .h[data-k="o"] { justify-self: stretch; text-align: center; }  /* Opp avg title centered over its column (Shirin, 2026-12-08) */
+@media (max-width: 760px) { .xp-det { margin-left: 0; margin-right: 0; border-radius: 8px; } }  /* phones: the open rows stay inside the scroller, so the left edge and corners show (Shirin, 2026-12-08) */
+@media (max-width: 760px) { .xp-det { contain: inline-size; overflow-x: auto; } }  /* an open player's rows never stretch the table's columns; they scroll inside their panel */
