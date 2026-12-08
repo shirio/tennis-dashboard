@@ -1316,13 +1316,13 @@ function fitWidths() {{
   var pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   // Name column fits the 98th-percentile name, not the longest (Shirin, 2026-12-01);
   // longer names are shortened by shortName() to fit
-  var nw = Math.max(110, Math.min(ncap() + pad, lockW.n, room));
+  var nw = Math.max(110, Math.min(ncap() + pad, room));
   thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px';
   // then true it up against the real layout (gap/pad columns and the phone's own font metrics aren't in the
   // estimate): any room left in the card goes to names, up to the longest; an overflow takes it back
   // (Shirin, 2026-12-08: Witherspoon cut off with space to spare)
   var diff = Math.floor(tbl.parentNode.clientWidth - tbl.offsetWidth);
-  if (diff) {{ nw = Math.max(110, Math.min(lockW.n, nw + diff)); thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px'; }}
+  if (diff) {{ nw = Math.max(110, Math.min(nmax() + pad, nw + diff)); thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px'; }}
   document.getElementById('nmcap').textContent =
     '#tbl td.c-n {{ max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }}';
   var fit = Math.floor(nw - pad) - 3;  // a little slack: the canvas measure can run narrower than the page's text
@@ -1340,6 +1340,9 @@ function nameW(s) {{
   }}
   return NCTX.measureText(s).width;
 }}
+// the longest name: the Name column never needs more (a narrow screen measures the column itself squeezed)
+var NMAX = null;
+function nmax() {{ if (NMAX == null) NMAX = Math.ceil(Math.max.apply(null, ROWS.map(function(r) {{ return nameW(r[0]); }}).concat([0]))); return NMAX; }}
 function ncap() {{
   if (NCAP == null) {{
     var w = ROWS.map(function(r) {{ return nameW(r[0]); }}).sort(function(a, b) {{ return a - b; }});
@@ -1370,7 +1373,7 @@ function shortName(r) {{
   }}
   return (r._sn = p[0][0] + '. ' + last);
 }}
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() {{ NCTX = null; NCAP = null; NFIT = -1; ROWS.forEach(function(r) {{ r._fit = null; }}); fitWidths(); }});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() {{ NCTX = null; NCAP = null; NMAX = null; NFIT = -1; ROWS.forEach(function(r) {{ r._fit = null; }}); fitWidths(); }});
 document.querySelectorAll('#tbl th[data-k]').forEach(function(th) {{ th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>';
  }});
 // the All time picker hangs from the W–L title's top right corner, outside the part that slides over for the sort arrow,
@@ -1429,7 +1432,7 @@ function saveView() {{
       Array.prototype.push.apply(ROWS, more);
       if (++DIRGOT < DIRMORE.length) return;
       var keepShown = shown, keepY = window.scrollY;
-      fillLevels(); fillSpecial(); NCAP = null; lockW = null; NFIT = -1;
+      fillLevels(); fillSpecial(); NCAP = null; NMAX = null; lockW = null; NFIT = -1;
       fitWidths(); apply();
       var want = Math.max(keepShown, (v && v.shown) || 0);
       if (want > shown) {{ shown = want; render(); }}
