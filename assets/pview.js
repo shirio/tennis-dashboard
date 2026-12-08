@@ -82,7 +82,7 @@
       return '<' + t[0] + ' class="lv" style="background:linear-gradient(90deg,' + c[0] + ',' + c[1] + ',' + c[2] + ');color:' + (x < 7 ? '#3E2D58' : '#FFF') + '">' + esc(level) + '</' + t[1] + '>';
     }
     var G = g === 'M' ? 'M' : 'W';
-    var i = x > 5 ? pyRound((Math.min(9, Math.max(5, x)) - 5) * 5 / 4) : pyRound((Math.min(5, Math.max(2.5, x)) - 2.5) * 2);
+    var i = lvIx(x > 5 ? x / 2 : x);  // combo 6.0-10.0 = same shade as its average single level (9.0 = 4.5; Shirin, 2026-12-08)
     var ab = GBG[G][i];
     return '<' + t[0] + ' class="lv" style="background:linear-gradient(135deg,' + ab[0] + ' 0%,' + ab[1] + ' 100%);color:' + GFG[G][i] + '">' + esc(level) + '</' + t[1] + '>';
   }
