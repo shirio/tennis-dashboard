@@ -163,7 +163,7 @@
     var on = toggleFollow(item);
     b.innerHTML = starSvg(on, b.querySelector('svg') ? +b.querySelector('svg').getAttribute('width') : 22);
     b.setAttribute('aria-label', on ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage');
-    if (b.closest('.fc') && !on) b.closest('.fc').remove();
+    if (b.closest('.fc') && !on) { var fe = b.closest('#fol'); b.closest('.fc').remove(); if (fe) capFol(fe); }
   });
 
   // ---------- menus (filter pills)
@@ -1288,7 +1288,26 @@
   }
   // Follow cards: each name shows in full when it fits on its row with its rating, else initial + last (Shirin,
   // 2026-12-05: "C. Vu" had room for "Chantel Vu"). Judged per name, again on resize.
+  // The follow block grows only as wide as its cards can get, so a lone card doesn't leave an empty column
+  // before Bumped (Shirin, 2026-12-08: "why is there a gap between these follow cards"). Phones: no cap.
+  function capFol(fe) {
+    var cs = fe.querySelectorAll('.fc'), w = 0;
+    fe.style.maxWidth = '';
+    for (var i = 0; i < cs.length; i++) {
+      var mw = getComputedStyle(cs[i]).maxWidth;
+      if (mw === 'none') return;  // phones: cards take the full width
+      // team cards stretch up to a px max; player cards on wider screens are exactly as wide as their names (max-content)
+      w += /px$/.test(mw) ? parseFloat(mw) : cs[i].getBoundingClientRect().width;
+    }
+    if (!cs.length) return;
+    fe.style.maxWidth = Math.ceil(w + 14 * (cs.length - 1) + cs.length) + 'px';
+    // when the cards wrap, shrink to the widest row so Bumped sits right after the cards, not past an empty strip
+    var l = fe.getBoundingClientRect().left, r = 0;
+    for (i = 0; i < cs.length; i++) r = Math.max(r, cs[i].getBoundingClientRect().right - l);
+    fe.style.maxWidth = Math.ceil(r + 1) + 'px';
+  }
   function fitNames(root) {
+    if (root.id === 'fol') capFol(root);
     root.querySelectorAll('.fc .fn').forEach(function (fn) {
       var nf = fn.querySelector('.nf'), ni = fn.querySelector('.ni'); if (!nf || !ni) return;
       nf.hidden = false; ni.hidden = true;
