@@ -1,23 +1,24 @@
-import json, re, urllib.request, hashlib
+import re, urllib.request, hashlib
 B = "https://tennismenace.app/"
 def get(p):
     r = urllib.request.urlopen(urllib.request.Request(B + p, headers={"Cache-Control": "no-cache", "User-Agent": "probe"}), timeout=60)
     return r.read().decode("utf-8")
-s = get("sitedata/nv/2024-spring.js")
-D = json.loads(s[s.index("{"):s.rindex("}") + 1])
-C = D["champs"]["spring-18-w-3.5-nationals"]
-print("217 nationals teams[3]:", C["teams"][3])
-for x in C["mids"][-4:]:
-    m = D["matches"][x]; print("217", x, m.get("x"), m.get("hk"), m.get("ak"), m.get("r"), m.get("rd"))
-print("217 far:", D["teams"]["spring-18-w-3.5-nevada-v.-witherspoon"].get("far"))
-print("217 districts row0:", D["champs"]["spring-18-w-3.5-districts"]["teams"][0])
-bad = sum(1 for cid, C2 in D["champs"].items() for x in C2["mids"] if D["matches"].get(x, {}).get("x") not in (None, cid))
-print("217 misfiled in 2024-spring:", bad)
-js = get("assets/site.js"); css = get("assets/site.css")
-print("site.js md5", hashlib.md5(js.encode()).hexdigest()[:10], "css md5", hashlib.md5(css.encode()).hexdigest()[:10])
-for k in ["function clubName", "tl-sub", "function lineOrder", "L.div === 'X' && L.tag === '18+'", "tie = !m.r[2]", "lab tnum\"> ' + wl"]:
-    print("site.js has", repr(k), k in js)
-for k in [".ro .chipsrow { flex-wrap: nowrap; }", ".ro { --namecap: 112px; }", ".mt-title .tl-sub"]:
-    print("site.css has", repr(k), k in css)
-idx = get("index.html")
-print("index tags", re.findall(r"site\.(?:js|css)\?v=[0-9a-f]+", idx))
+md5 = lambda s: hashlib.md5(s.encode()).hexdigest()[:10]
+js, css, pv = get("assets/site.js"), get("assets/site.css"), get("assets/pview.js")
+print("main 934193bb expects site.js a626534b92 css 186c053172 pview 3e8116d67c")
+print("live site.js", md5(js), "css", md5(css), "pview", md5(pv))
+d = get("nv_directory.html")
+checks = {
+  "221/222 wrapped title rule": ".gl.wr { white-space: normal; box-sizing: border-box; padding: 0 6px; }" in d,
+  "222 caret centered": "svg.caret { margin-left: -2px; margin-right: -2px; }" in d,
+  "222 caret reset": "svg.style.left = '';" in d,
+  "223 .dpill trigger": ".colbtn, .dpill')" in js,
+  "224 me line always": "always shows, rating and change only when known" in pv,
+  "210 W–L + All time picker": "aria-controls=\"rmenu\"" in d,
+  "226 combo shade (site.js)": "lvIx(x > 5 ? x / 2 : x)" in js,
+  "226 combo shade (pview)": "if (x > 5) x = x / 2;" in pv,
+  "225 site menu on phones": "Gender and Rating too: the phone's own picker" in d and "menu dmenu dsp'" in d,
+}
+for k, v in checks.items(): print(k, v)
+for p in ["index.html", "nv_directory.html", "leagues.html"]:
+    print(p, "tags", re.findall(r"site\.(?:js|css)\?v=[0-9a-f]*", get(p)))
