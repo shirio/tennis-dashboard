@@ -369,19 +369,19 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         if i:
             cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
             sec[f"d{i}"] = "h"
-    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "Record"), ("p2b", "")]
+    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "Record"), ("rp", "Win %"), ("p2b", "")]
     # Record (W-L) sits in Win power, one plain right-aligned column; "All time" picker over "Record" (Shirin, 2026-12-07)
     if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
         cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
     sec.update({"q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
-                "r": "w",
+                "r": "w", "rp": "w",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
                 "y%d" % L: "", f"d{L}": ""})
     SECS = {"h": "Rating history", "w": "Win power", "b": "Bump"}
     # g = white gaps between sections; p = 10px shaded padding at each end of a section's band
     gaps = ("g1", "g2", "g3", "p1a", "p1b", "p2a", "p2b", "p3a", "p3b")
     default_on = {k: 1 for k, _ in cols
-                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s"))}
+                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s", "rp"))}
     # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
     ckeys = [k for k, _ in cols if k not in gaps]
     _ks = ["s", "n"] + [k for k, _ in cols if k not in ("s", "n")]  # pads count: the hover strip's ends are the row's ends
@@ -430,6 +430,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
                     '<span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true">'
                     '<path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>')
             heads.append(f'<th data-k="r" class="c-r num rec">{pick}Record</th>')
+        elif k == "rp":
+            # Win % for the same season pick; off by default (Shirin, 2026-12-08)
+            heads.append('<th data-k="rp" class="c-rp num">Win %</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
             # sort-only titles: the explanation sits on the "Win power" group title (Shirin, 2026-12-04: sorting
@@ -486,7 +489,7 @@ th.rec .rsw {{ position: absolute; bottom: 100%; margin-bottom: 2px; border: 0; 
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }}
 th.rec .rsw svg {{ flex: none; }}
 #tbl thead tr.ch th.rec {{ padding-top: 22px; }}
-#tbl th.c-r, #tbl td.c-r {{ text-align: right; font-variant-numeric: tabular-nums; }}
+#tbl th.c-r, #tbl td.c-r, #tbl th.c-rp, #tbl td.c-rp {{ text-align: right; font-variant-numeric: tabular-nums; }}
 
 .rmenu {{ z-index: 60; }}
 .dmenu .mgh {{ display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }}
@@ -908,6 +911,7 @@ function val(r, k) {{
   if (k === 'b') return r[6] ? r[6][2] : null;
   if (k === 'e') return r[8] ? r[8][0] : null;
   if (k === 'r') {{ var w = rec(r); return w ? w[0] * 10000 - w[1] : null; }}  // most wins, then fewest losses (Shirin, 2026-12-07)
+  if (k === 'rp') {{ var p = rec(r); return p ? p[0] / (p[0] + p[1]) + p[0] / 1e7 : null; }}  // win %, then most wins (Shirin, 2026-12-08)
   if (k === 'ws') return r[7] ? r[7][0] : null;
   if (k === 'wd') return r[7] ? r[7][3] : null;
   if (k[0] === 'y') {{
@@ -992,6 +996,8 @@ function render() {{
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
       }} else if (k === 'r') {{ var w = rec(r);
         h += '<td class="c-r num">' + (w ? w[0] + '–' + w[1] : '') + '</td>';
+      }} else if (k === 'rp') {{ var wp = rec(r);
+        h += '<td class="c-rp num">' + (wp ? Math.round(100 * wp[0] / (wp[0] + wp[1])) + '%' : '') + '</td>';
       }} else if (k === 'ws') {{ h += wtnCell(r, 0, 'ws', 'singles');
       }} else if (k === 'wd') {{ h += wtnCell(r, 3, 'wd', 'doubles');
       }} else if (k === 'b') {{
@@ -1248,7 +1254,7 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {{
       recY = b.dataset.y; label(); close();
       try {{ localStorage.setItem(RKEY, recY); }} catch (x) {{}}
       e.stopPropagation();
-      if (sortK === 'r') apply(); else render();
+      if (sortK === 'r' || sortK === 'rp') apply(); else render();
     }}
   }}, true);  // capture: ahead of the site's close-every-menu click (and the title's sort); site.js also closes it on scroll
   document.addEventListener('keydown', function(e) {{ if (e.key === 'Escape' && !menu.hidden) close(); }});
