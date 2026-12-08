@@ -592,6 +592,7 @@ class SeasonBuilder:
         groups = self.groups()
         people: set = set()
         leagues, teams, matches, champs = {}, {}, {}, {}
+        self.po_raw = []
         tid_short = self.tid_short = {}
         for lid, g in sorted(groups.items()):
             self.fold_strays(g)
@@ -638,6 +639,9 @@ class SeasonBuilder:
         self.raw_of = defaultdict(list)
         for raw, site in tid_short.items():
             self.raw_of[site].append(raw)
+        for raw, site in self.po_raw:
+            if raw not in tid_short and raw not in self.raw_of[site]:
+                self.raw_of[site].append(raw)
         return {"leagues": leagues, "teams": teams, "matches": matches, "champs": champs, "people": people}
 
     # -- playoffs
@@ -757,17 +761,19 @@ class SeasonBuilder:
         div = next((p.upper() for p in parts if p in ("w", "m", "x")), None)
         lv = set(re.findall(r"\d\.\d", lid))
         age = "18" if "tri" in parts else next((p for p in parts if p.isdigit()), None)
+        # One side that fits is enough: TennisLink typos a team's name now and then (WY/FOSTER/TRILEVEL/3.5/4.0/4.5M
+        # played the women's Tri-Level Sectionals, Shirin 2026-12-08: Seda's 11/15 match was missing); an event
+        # collision has both sides from the other event.
+        fit = miss = False
         for nm in (m.get("home"), m.get("away")):
             if not is_renamed(nm or ""):
                 continue
             a, tri, lvs, d = _sig(nm)
-            if d and div and d != div:
-                return False
-            if lvs and lv and not (set(lvs) & lv):
-                return False
-            if a and age and a != age:
-                return False
-        return True
+            if (d and div and d != div) or (lvs and lv and not (set(lvs) & lv)) or (a and age and a != age):
+                miss = True
+            elif (d and div) or (lvs and lv) or (a and age):  # a name with nothing to compare proves nothing
+                fit = True
+        return fit or not miss
 
     def attach_champs(self, lid, g, league, teams, tid_short, matches, champs, people):
         keys = self.champ_keys_for(g)
@@ -801,6 +807,11 @@ class SeasonBuilder:
                     nm = m.get(side, "")
                     if nm not in names:
                         names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
+                        disp, _cap, alias = names[nm][1]
+                        # our own team's playoff entry links its league team from player pages too (Shirin, 2026-12-08:
+                        # playoff rows' team names weren't clickable); other states' teams never borrow a local page
+                        if ct and alias and (local or disp in (self.state_name, self.section, "Intermountain")):
+                            self.po_raw.append((ct, alias))
             ms = [dict(self.matches[x], _id=x) for x in mids]
             key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
             st = tally(ms, key)
