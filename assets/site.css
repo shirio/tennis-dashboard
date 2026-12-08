@@ -1148,7 +1148,8 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xp-rec { border: 0; font: inherit; font-variant-numeric: tabular-nums; padding: 1px 9px; border-radius: 999px; cursor: pointer; color: var(--ink);
   background: var(--pill-off); box-shadow: 0 1px 1px rgba(50,45,30,.10), inset 0 0 0 1px rgba(50,45,30,.06); white-space: nowrap; }
 .xp-rec:hover { filter: brightness(.97); }
-.xp-rec.on { background: #1E2A22; color: #FFFFFF; box-shadow: none; }
+/* open = a pressed button in the same warm tone, never black (Shirin, 2026-12-08) */
+.xp-rec.on { background: linear-gradient(160deg, #E4DCC9 0%, #EFE9DB 100%); color: var(--ink); box-shadow: inset 0 1px 3px rgba(50,45,30,.28); transform: translateY(1px); }
 /* each person is their own block: a wrapped name hangs under its first line, and rows breathe a little */
 .xp-u { font-size: 13px; white-space: nowrap; }
 .ro.xp .xp-r { padding-top: 5px; padding-bottom: 5px; }
@@ -1224,3 +1225,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .ro.xp { column-gap: 9px; }
   .ro.xp .xp-hh > .h-p .hl { display: flex; justify-content: flex-end; width: 0; margin-left: auto; white-space: nowrap; }
 }
+/* explorer: picked states use the site's selected-pill color, like the Year pill (Shirin, 2026-12-08) */
+.xp-ctl .tabs[data-xm] button.on { background: var(--pill-on); color: #FFFFFF; }
+.tabs a.xtb.on { background: var(--pill-on); color: #FFFFFF; }
+@media (max-width: 760px) { .pill.on.xp-vp { background: var(--pill-on); } }

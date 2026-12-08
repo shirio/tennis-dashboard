@@ -678,14 +678,17 @@ class SeasonBuilder:
             return clean_team(name, self.state), None, self.roster_match(champ_tid, group_tids, tid_short)
         area, cap = renamed_parts(name)
         alias = None
-        for tid in group_tids:
+        # only our own state's or section's renamed teams can be one of our league teams: Southwest/Martinez at
+        # Nationals is not LTF just because LTF's captain is also a Martinez (Hector Montalvo, Shirin 2026-12-08)
+        ours = not area or area in (self.state_name, self.section, "Intermountain")
+        for tid in (group_tids if ours else []):
             for c in (self.teams[tid].get("captain") or "", self.teams[tid].get("co_captain") or ""):
                 if c and cap and c.split()[-1].lower() == cap.split()[-1].lower():
                     alias = tid_short[tid]
                     break
             if alias:
                 break
-        if not alias and champ_tid in self.origins:  # club team most of its players came from
+        if not alias and ours and champ_tid in self.origins:  # club team most of its players came from
             club = self.origins[champ_tid].upper()
             alias = next((tid_short[t] for t in group_tids if (self.teams[t].get("name") or "").upper() == club), None)
         if not alias and area in (self.state_name, self.section, "Intermountain") and cap:
