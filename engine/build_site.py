@@ -1414,13 +1414,14 @@ def line_view(tid: str, matches: dict) -> dict:
 
 class XpYear:
     """One state's year of lines for the state-wide Singles & Doubles explorer (sitedata/<st>/xp-<year>.js).
-    Compact: P people [pid, name, page, season USTA, shIQ, gender]; T teams [season, tid, short name, lid];
+    Compact: P people [pid, name, page, season USTA, shIQ, gender, shIQ at that year's end]; T teams [season, tid, short name, lid];
     L leagues [season, lid, tag, div, level]; M matches [date, league ix, home team ix or name, away ..., stage];
     R lines [match ix, line, home P ixs, away P ixs (or "~name"), score, winner h/a, home fav % or null,
     [pre, post] shIQ per player in home+away order (null when unknown)]."""
 
-    def __init__(self, crawl=None):
+    def __init__(self, crawl=None, year=None):
         self.crawl = crawl or {}
+        self.year = year
         self.P, self.pix, self.T, self.tix, self.L, self.lix, self.M, self.R = [], {}, [], {}, [], {}, [], []
 
     def _p(self, pid, people):
@@ -1433,7 +1434,11 @@ class XpYear:
             self.pix[pid] = len(self.P)
             # no rating of their own that year (Erin Wilson 2026): the roster's level, no letter (Shirin, 2026-12-03)
             lvl = r[2] or roster_level((self.crawl.get("people") or {}).get(pid) or {})
-            self.P.append([pid, r[0], r[1], lvl, r[3], r[6] if len(r) > 6 else ""])
+            # P[6]: shIQ at the end of this year, so a past year shows the rating then (Shirin, 2026-12-08)
+            then = r[3]
+            if self.year and isinstance(r[3], (int, float)):
+                then = round(_asof(pid, (int(self.year), 12, 31), r[3]), 2)
+            self.P.append([pid, r[0], r[1], lvl, r[3], r[6] if len(r) > 6 else "", then])
         return self.pix[pid]
 
     def add(self, season, lg, tm, ch, ma, people):
@@ -1500,7 +1505,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         search_teams = []
         xp_years = []
         for year, crawl in sorted(year_crawls.items()):
-            xp = XpYear(crawl)
+            xp = XpYear(crawl, year)
             if not crawl:
                 continue
             sb = SeasonBuilder(crawl, year, st, people_info, line_tl)
