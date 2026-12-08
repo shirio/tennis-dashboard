@@ -223,6 +223,10 @@
     'Midwest': 'Illinois, Indiana, Michigan, Ohio, Wisconsin', 'Northern': 'Minnesota, North Dakota, South Dakota', 'Missouri Valley': 'Iowa, Kansas, Missouri, Nebraska, Oklahoma',
     'Texas': 'Texas', 'Southwest': 'Arizona, New Mexico', 'Intermountain': 'Colorado, Idaho, Montana, Nevada, Utah, Wyoming',
     'Pacific Northwest': 'Washington, Oregon, Alaska', 'Hawaii Pacific': 'Hawaii', 'Northern California': 'Northern California', 'Southern California': 'Southern California' };
+  // areas outside Intermountain and the USTA section each sits in (Shirin, 2026-12-08: NorCal on the site)
+  var AREA_SEC = { SF: 'Northern California' }, SEC_SHORT = { 'Northern California': 'NorCal' };
+  function secOf(st) { return AREA_SEC[String(st || '').toUpperCase()] || 'Intermountain'; }
+  function secHasData(k) { return (window.TM_STATES || [['NV', 'Nevada']]).some(function (s) { return secOf(s[0]) === k; }); }
   var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>';
   function loadMaps(cb) {
     if (window.TM_MAPS) return cb();
@@ -234,11 +238,11 @@
     var defs = '<defs>' + MAP_GRAD + '<clipPath id="mpnc"><polygon points="0,0 400,0 400,' + c[2][1] + ' ' + c[2][0] + ',' + c[2][1] + ' ' + c[1][0] + ',' + c[1][1] + ' ' + c[0][0] + ',' + c[0][1] + ' 0,' + c[0][1] + '"/></clipPath>' +
       '<clipPath id="mpsc"><polygon points="0,' + c[0][1] + ' ' + c[0][0] + ',' + c[0][1] + ' ' + c[1][0] + ',' + c[1][1] + ' ' + c[2][0] + ',' + c[2][1] + ' 400,' + c[2][1] + ' 400,520 0,520"/></clipPath></defs>';
     Object.keys(M.sec).forEach(function (s) {
-      var on = s === MAP_SEC, clip = s === 'Northern California' ? ' clip-path="url(#mpnc)"' : s === 'Southern California' ? ' clip-path="url(#mpsc)"' : '';
+      var on = secHasData(s), clip = s === 'Northern California' ? ' clip-path="url(#mpnc)"' : s === 'Southern California' ? ' clip-path="url(#mpsc)"' : '';
       sh += '<path class="mp-a' + (on ? ' on' : ' nd') + '" data-sec="' + esc(s) + '" d="' + M.sec[s].d + '"' + clip + '/>';
     });
     Object.keys(M.sec).forEach(function (s) {
-      var x = M.sec[s].c[0], y = M.sec[s].c[1], on = s === MAP_SEC;
+      var x = M.sec[s].c[0], y = M.sec[s].c[1], on = secHasData(s);
       if (M.east[s]) {
         var e = M.east[s];
         lb += '<path d="M' + (x + 8) + ' ' + y + 'L' + (e[0] - 6) + ' ' + (e[1] - 4) + '" stroke="#AEB8A8" stroke-width="1" fill="none"/><text class="mp-t mp-e" data-sec="' + esc(s) + '" x="' + e[0] + '" y="' + e[1] + '">' + esc(s) + '</text>';
@@ -283,7 +287,7 @@
         if (!t) { h.textContent = ''; return; }
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
         pop.querySelectorAll(k ? '[data-sec="' + k + '"]' : '[data-st="' + st + '"]').forEach(function (x) { x.classList.add('hov'); });
-        if (k) h.textContent = k + (k === MAP_SEC ? '' : ' · no data yet') + (SEC_STATES[k] && SEC_STATES[k] !== k ? ' · ' + SEC_STATES[k] : '');
+        if (k) h.textContent = k + (secHasData(k) ? '' : ' · no data yet') + (SEC_STATES[k] && SEC_STATES[k] !== k ? ' · ' + SEC_STATES[k] : '');
         else h.textContent = (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
       });
       pop.addEventListener('click', function (e) {
@@ -292,6 +296,10 @@
         var t = e.target.closest('[data-sec], [data-st]'); if (!t) return;
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
         if (k === MAP_SEC) { show('st'); return; }
+        if (k && secHasData(k)) {  // a section with one area (NorCal: San Francisco) goes straight to it
+          var a = (window.TM_STATES || []).filter(function (x) { return secOf(x[0]) === k; })[0];
+          if (a) st = a[0];
+        }
         if (st && mapStates()[st]) {
           try { localStorage.setItem('tmState', st.toLowerCase()); } catch (err) {}
           location.href = ROOT + 'index.html?st=' + st.toLowerCase();
@@ -304,7 +312,7 @@
     if (!g) { var pp = document.querySelector('.mp-pop'); if (pp && !pp.contains(e.target)) pp.remove(); return; }
     e.preventDefault(); e.stopPropagation();
     document.querySelectorAll('.menu').forEach(function (m) { m.hidden = true; });
-    openMap(g, g.hasAttribute('data-statename') ? 'st' : 'sec');
+    openMap(g, g.hasAttribute('data-statename') && secOf(ST) === MAP_SEC ? 'st' : 'sec');
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var pp = document.querySelector('.mp-pop'); if (pp) pp.remove(); } });
   // keep an open menu inside the window: flip it to right-align when it would run off the edge
@@ -625,7 +633,7 @@
       pill(L.level, true, lvls) + (extra || '') + '</nav>';
   }
   function stateItems(IX) {
-    var sts = (window.TM_STATES || [[IX.state, IX.name]]);
+    var sts = (window.TM_STATES || [[IX.state, IX.name]]).filter(function (s) { return secOf(s[0]) === secOf(IX.state); });
     return sts.map(function (s) { return { label: s[1], href: ROOT + 'index.html?st=' + s[0].toLowerCase(), on: s[0] === IX.state }; });
   }
 
@@ -1489,7 +1497,7 @@
   // Search (header + home hero)
   // =====================================================================
   // player-page folders of the section the site covers (the Intermountain pill)
-  var SECTION_FOLDERS = ['nv', 'ut', 'id', 'co', 'mt', 'wy'];
+  var SECTION_FOLDERS = secOf(ST) === 'Northern California' ? ['norcal'] : ['nv', 'ut', 'id', 'co', 'mt', 'wy'];
   function wireSearch(box, IX) {
     if (!box) return;
     var inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), sel = -1;
@@ -1673,6 +1681,15 @@
   // =====================================================================
   // boot
   // =====================================================================
+  // the Section pill names the current area's section, and the State menu lists only that section's areas
+  function secPill(st) {
+    var k = secOf(st);
+    document.querySelectorAll('.tm-gold .gpill:not([data-statename])').forEach(function (el) { el.firstChild.textContent = (SEC_SHORT[k] || k) + ' '; });
+    document.querySelectorAll('[data-statename] .menu a[href*="st="]').forEach(function (a) {
+      var m = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href'));
+      a.hidden = !!m && secOf(m[1]) !== k;
+    });
+  }
   function boot() {
     // only an explicit pick in the State pill changes the saved state; visiting another state's page
     // (e.g. a Sectionals opponent) shows that state there but Home keeps the saved pick (Shirin, 2026-12-02)
@@ -1682,6 +1699,7 @@
       var m = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href'));
       try { if (m) localStorage.setItem('tmState', m[1].toLowerCase()); } catch (err) {}
     }, true);
+    secPill(ST);
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
     // the Players tab opens the current state's directory
     document.querySelectorAll('.tm-nav a[href$="_directory.html"]').forEach(function (a) {
@@ -1754,6 +1772,7 @@
       load(ST + '/index').then(function (IX) {
         if (!IX) return notFound('No leagues for this state yet.');
         document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = IX.name + ' '; });
+        secPill(IX.state);
         (page === 'home' ? renderHome : renderLeagues)(IX);
       });
       return;
@@ -1763,6 +1782,7 @@
       if (!D || !IX) return notFound('That season isn’t in our data.');
       // the State pill names the state this page is about (e.g. an Idaho team), not the saved pick
       if (IX.name) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = IX.name + ' '; });
+      if (IX.state) secPill(IX.state);
       ({ league: renderLeague, playoff: renderPlayoff, team: renderTeam, match: renderMatch })[page](D, IX);
     });
   }

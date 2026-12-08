@@ -55,7 +55,13 @@ STATE_NAMES = {
     "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas",
     "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia",
     "WI": "Wisconsin", "WY": "Wyoming",
+    # site areas outside Intermountain: USTA NorCal's San Francisco list (Shirin, 2026-12-08: NorCal on the site)
+    "SF": "San Francisco",
 }
+# an area's crawled teams are keyed by their TennisLink district (NEVADA|..., NO. CALIFORNIA|...): areas that
+# aren't a state name theirs here, with the USTA section they sit in
+AREA_DISTRICT = {"SF": "NO. CALIFORNIA"}
+AREA_SECTION = {"SF": "NorCal"}
 # Section spellings in renamed team names (NorCal/Chen/..., PacificNorthwest/Tong/...)
 SECTION_ALIASES = {
     "PACIFICNORTHWEST": "Pacific NW", "PACIFICNW": "Pacific NW", "MOVALLEY": "Missouri Valley",
@@ -378,7 +384,7 @@ class SeasonBuilder:
         self.year = year
         self.state = state.upper()                     # NV
         self.state_name = STATE_NAMES.get(self.state, self.state.title())
-        self.prefix = self.state_name.upper() + "|"
+        self.prefix = AREA_DISTRICT.get(self.state, self.state_name.upper()) + "|"
         self.people_info = people_info                 # pid -> {page, usta, shiq, bump}
         self.line_tl = line_tl                         # pid -> {"mid|line": [b, a]}
         self.ident = crawl.get("identity_person", {})
