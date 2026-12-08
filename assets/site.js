@@ -1007,10 +1007,10 @@
       (vsIx != null ? chip('vs', vsIx, 'Vs') : '<span class="qwrap xp-pick" data-pk="vs"><input placeholder="Opponent" aria-label="Opponent"><span class="tm-sugg" hidden></span></span>');
     // Columns menu (like Players'): Team and Level start hidden (Shirin, 2026-12-07)
     var ALLC = [['t', 'Team'], ['v', 'Level'], ['u', 'NTRP']].concat(  // NTRP its own column for pairs too (Shirin, 2026-12-08)
-      [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp avg']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
-    var CKEY = 'tmXpCols4' + kind, OFF = { t: 1, v: 1, p: 1, r: 1 };  // Results hidden by default too (Shirin, 2026-12-08)  // Win % hidden too: it only restates the record (Shirin, 2026-12-07)
+      [['q', 'sh<span class="iq">I</span>Q'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp avg']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results'], ['ln', 'Line']]);  // Line: the line chip in a player's open match rows only (Shirin, 2026-12-08)
+    var CKEY = 'tmXpCols5' + kind, OFF = { t: 1, v: 1, p: 1, r: 1, ln: 1 };  // Results hidden by default too (Shirin, 2026-12-08)  // Win % hidden too: it only restates the record (Shirin, 2026-12-07)
     try { var sav = JSON.parse(localStorage.getItem(CKEY)); if (sav && typeof sav === 'object') OFF = sav; } catch (e) {}
-    function heads() { return [['n', kind === 'db' ? 'Pair' : 'Player']].concat(ALLC.filter(function (c) { return !OFF[c[0]]; })); }
+    function heads() { return [['n', kind === 'db' ? 'Pair' : 'Player']].concat(ALLC.filter(function (c) { return !OFF[c[0]] && c[0] !== 'ln'; })); }
     var sv = {
       n: function (r) { return r.n.toLowerCase(); },
       t: function (r) { return r.tid == null ? null : tname(r.tid).toLowerCase(); },
@@ -1035,7 +1035,7 @@
       '</div><div class="scroll-x"><div class="ro xp xps' + (kind === 'db' ? ' xpd' : '') + '"></div></div></div></section><div style="height:40px"></div>';
     var grid = main().querySelector('.xp'), inp = main().querySelector('.xp-q input'), qx = main().querySelector('.xp-q .qx');
     function detail(r) {
-      return '<div class="xp-det xp-det2">' + r.games.map(function (g, gi) {
+      return '<div class="xp-det xp-det2' + (OFF.ln ? ' noln' : '') + '">' + r.games.map(function (g, gi) {
         // playoff rows sit on lavender like a player's postseason run; the run's outer corners round (Shirin, 2026-12-08)
         var pp = gi > 0 && !!r.games[gi - 1].stage, pn = gi < r.games.length - 1 && !!r.games[gi + 1].stage;
         var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(function (x) { return plk(x, 'xp-l'); }).join(' / ');
@@ -1043,8 +1043,8 @@
         var ot = typeof g.otm === 'number' ? tname(g.otm) : String(g.otm || '').replace(/^~/, '');
         var dq = g.q.map(function (x) { return x ? x[1] - x[0] : null; }).filter(function (x) { return x != null; });
         var mu = esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid }));
-        var lgl = (g.lg[2] && g.lg[2] !== '18+' ? '<span class="lab">' + esc(g.lg[2]) + '</span> ' : '') + lvChip(xpLineLevel(g.lg[4], g.l), g.lg[3]);  // the level's colored chip (Shirin, 2026-12-08)
-        return '<div class="xg' + (g.stage ? ' post' + (pp ? '' : ' pf') + (pn ? '' : ' pl') : '') + '"><a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a><span class="nw xp-lv">' + lgl + '</span><span>' + lnChip(g.l) + '</span>' +
+        var lgl = lvChip(xpLineLevel(g.lg[4], g.l), g.lg[3]);  // the level's colored chip (Shirin, 2026-12-08)
+        return '<div class="xg' + (g.stage ? ' post' + (pp ? '' : ' pf') + (pn ? '' : ' pl') : '') + '"><a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a><span class="nw xp-lv">' + lgl + '</span>' + (OFF.ln ? '' : '<span>' + lnChip(g.l) + '</span>') +
           '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
           '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
           '<span class="xp-sc">' + esc(g.s) + '</span><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +

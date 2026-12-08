@@ -1205,3 +1205,4 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xp-det2 .xg.post { background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
 .xp-det2 .xg.post.pf { border-top-left-radius: 8px; border-top-right-radius: 8px; }
 .xp-det2 .xg.post.pl { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+.xp-det2.noln { grid-template-columns: repeat(7, max-content); }
