@@ -89,10 +89,7 @@ def lv_chip(level: str, gender: str = "W", href: str | None = None) -> str:
         return (f'<{tag} class="lv" style="background:linear-gradient(90deg,{c[0]},{c[1]},{c[2]});color:{"#3E2D58" if x < 7 else "#FFF"}">{_e(level)}'
                 f'</{"a" if href else "span"}>')
     g = "M" if gender == "M" else "W"
-    if x > 5:
-        i = round((min(9, max(5, x)) - 5) * 5 / 4)
-    else:
-        i = round((min(5, max(2.5, x)) - 2.5) * 2)
+    i = _lv_ix(x / 2 if x > 5 else x)  # combo 6.0-10.0 = its average single level's shade (9.0 = 4.5; Shirin, 2026-12-08)
     a, b = GBG[g][i]
     tag = f'a href="{_e(href)}"' if href else "span"
     return (f'<{tag} class="lv" style="background:linear-gradient(135deg,{a} 0%,{b} 100%);color:{GFG[g][i]}">{_e(level)}'
