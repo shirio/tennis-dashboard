@@ -1134,6 +1134,7 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         strongest LEGAL lineup (_sharks_ruled)."""
     lines_by: dict = defaultdict(int)
     d_use: dict = defaultdict(list)  # pid -> doubles line numbers played for this team
+    pair_use: dict = defaultdict(list)  # sorted pair -> doubles line numbers they played together for this team
     played = 0
     n_s = n_d = 0
     for m in matches.values():
@@ -1150,6 +1151,8 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                 if num:
                     for p in ln.get(side) or []:
                         d_use[p].append(num)
+                    if len(ln.get(side) or []) == 2:
+                        pair_use[tuple(sorted(ln[side]))].append(num)
             if ln.get("w") in ("h", "a"):
                 for p in ln.get(side) or []:
                     if not str(p).startswith("~"):
@@ -1211,8 +1214,16 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         if len(d) < 2:
             return skl
         def spot(rank, ps):
-            v = [sum(d_use[p]) / len(d_use[p]) if d_use.get(p) else rank + 1 for p in ps]
-            return 0.5 * sum(v) / len(v) + 0.5 * (rank + 1)  # where they played, and how strong the pair is
+            # a pair the captain has played together 2+ times for this team goes where the captain put them
+            # (Shirin, 2026-12-08: Shi/Darian played D1 3 of 4 times on spring 3.0 DTC3, so they're D1, not
+            # behind a new pair rated 0.05 higher)
+            pu = pair_use.get(tuple(sorted(ps))) or []
+            if len(pu) >= 2:
+                return sum(pu) / len(pu)
+            # otherwise: where each player played (only players with doubles lines for this team), and how
+            # strong the pair is
+            v = [sum(d_use[p]) / len(d_use[p]) for p in ps if d_use.get(p)]
+            return 0.5 * (sum(v) / len(v) if v else rank + 1) + 0.5 * (rank + 1)
         d2 = sorted(enumerate(d), key=lambda t: (spot(t[0], t[1][1]), t[0]))
         d = [[f"D{i + 1}", x[1], x[2]] for i, (_, x) in enumerate(d2)]
         return [x for x in skl if not x[0].startswith("D")] + d
