@@ -80,8 +80,10 @@
     var x = parseFloat(level), i;
     if (isNaN(x)) return 'background:#ECE8DC;color:#3F4A40';  // unknown level ("?"): a plain chip, never a crash
     if (div === 'X') return xStyle(x);
-    if (x > 5) i = Math.round((Math.min(9, Math.max(5, x)) - 5) * 5 / 4);
-    else i = Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2);
+    // combo levels (6.0-10.0) sit on the same ramp as their average single level: 9.0 = 4.5's shade, so the darkest
+    // (5.0) stays for the rare 10.0 (Shirin, 2026-12-08: 9.0 was too dark)
+    if (x > 5) x = x / 2;
+    i = Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2);
     var g = GBG[div === 'M' ? 'M' : 'W'][i];
     return 'background:linear-gradient(135deg,' + g[0] + ' 0%,' + g[1] + ' 100%);color:' + GFG[div === 'M' ? 'M' : 'W'][i];
   }
