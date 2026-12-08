@@ -127,6 +127,11 @@
     return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:#fff">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
   TM.lvChip = lvChip;
+  // line chips always go S1, S2, D1, D2, D3 (then D4, D5), whatever the counts (Shirin, 2026-12-07)
+  function lineOrder(a, b) {
+    var ka = (/^S/i.test(a) ? 0 : 1) * 100 + (parseInt(String(a).replace(/\D/g, ''), 10) || 0), kb = (/^S/i.test(b) ? 0 : 1) * 100 + (parseInt(String(b).replace(/\D/g, ''), 10) || 0);
+    return ka - kb || (a < b ? -1 : a > b ? 1 : 0);
+  }
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
   TM.lnChip = lnChip;
 
@@ -352,6 +357,20 @@
     if (!D._pix) { D._pix = {}; D.P.forEach(function (p, i) { D._pix[p[0]] = i; }); }
     return D._pix[pid];
   }
+  // phones cap the roster's name column (--namecap, Shirin 2026-12-07 option B): the column is as wide as the longest
+  // full name, up to the cap; longer names wrap onto a second line at word breaks (never shortened)
+  function capCol(root) {
+    var cap = parseFloat(getComputedStyle(root).getPropertyValue('--namecap')) || 0;
+    // only a grid that caps its names (the roster) gets inline columns: the standings grid (.sg) carries its own
+    // inline grid-template-columns, which must stay (Shirin, 2026-12-07: standings collapsed into one column)
+    if (!cap) { if (root._capped) { root.style.gridTemplateColumns = ''; root._capped = 0; } return; }
+    root.style.gridTemplateColumns = '';
+    root._capped = 1;
+    root.classList.add('measure');  // names on one line: the max-content column is the longest full name
+    var want = parseFloat(getComputedStyle(root).gridTemplateColumns.split(' ')[0]) || 0;
+    root.classList.remove('measure');
+    root.style.gridTemplateColumns = getComputedStyle(root).gridTemplateColumns.split(' ').map(function (w, k) { return k ? 'max-content' : Math.ceil(Math.min(cap, want)) + 'px'; }).join(' ');
+  }
   function plink(D, ref, short) {
     var p = person(D, ref), n = short ? initials(p.n) : p.n;
     return p.page ? '<a href="' + esc(ROOT + p.page) + '" class="nw">' + esc(n) + '</a>' : '<span class="nw">' + esc(n) + '</span>';
@@ -381,6 +400,7 @@
     var grid = scroller && scroller.firstElementChild, card = scroller && scroller.closest('.card');
     if (!grid || !card) return;
     function paint() {
+      capCol(grid);  // phones cap the roster name column; longer names wrap
       var names = grid.querySelectorAll('.nw, .wrapn');
       if (!names.length || scroller.scrollWidth <= scroller.clientWidth + 1) {  // fits: nothing to pin
         grid.querySelectorAll('.pin').forEach(function (c) { c.classList.remove('pin', 'pin-e'); c.style.left = c.style.backgroundImage = c.style.backgroundSize = c.style.backgroundPosition = ''; });
@@ -802,7 +822,7 @@
       }).join('');
       ps.forEach(function (p) {
         var s = p.st, chips = '';
-        if (s) chips = Object.keys(s.lines).sort(function (a, b) { return s.lines[b] - s.lines[a]; }).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
+        if (s) chips = Object.keys(s.lines).sort(lineOrder).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
         var ink = ratingInk(uOf(p), ownDiv(person(D, p.ref), div));
         h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(p.sq) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
       });
