@@ -14,6 +14,7 @@ Source files (hand-entered from the published schedule, one per state and year):
             "deadline": "2027-06-18",                 # team registration deadline
             "start": "2027-07-05", "start_week": true, # start date; start_week = "week of" (flights play their own day that week)
             "end": "2027-08-27",                      # optional
+            "est_end": {"W": "2027-09-08"},           # optional: estimated last match per gender when no end is published
             "playoffs": [{"kind": "districts" | "sectionals", "start": "...", "end": "...", "where": "Las Vegas",
                           "levels": ["3.5/4.0/4.5"]}],   # levels optional: which flights (default all)
             "flights": [{"div": "W", "level": "3.0", "day": "Mon", "time": "6 PM", "start": "..."}]}]}
@@ -96,6 +97,8 @@ def compact(doc: dict) -> dict:
                 row[k] = _mdy(lg[k])
         if lg.get("start_week"):
             row["wk"] = 1
+        if lg.get("est_end"):
+            row["ee"] = {k: _mdy(v) for k, v in lg["est_end"].items()}
         if lg.get("note"):
             row["note"] = lg["note"]
         if lg.get("playoffs"):

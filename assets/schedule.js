@@ -151,19 +151,24 @@
       var rows = L.map(function (lg) {
         var fl = lg.flights.filter(function (f) { return f.div === dv; });
         if (!fl.length) return '';
-        var s = pd(lg.start), e = pd(lg.end), r0 = pd(lg.numbers), r1 = pd(lg.deadline);
+        // no published end: last year's typical last match for this league and gender, marked est. (Shirin, 2026-12-07:
+        // fall play runs into December)
+        var s = pd(lg.start), e = pd(lg.end), est = !e && lg.ee && pd(lg.ee[dv]), r0 = pd(lg.numbers), r1 = pd(lg.deadline);
+        if (est) e = est;
         var reg = r1 ? '<span class="sc-reg" style="left:' + pct(r0 || new Date(+r1 - 14 * DAY)) + '%;width:' + Math.max(0.6, pct(r1) - pct(r0 || new Date(+r1 - 14 * DAY))) + '%"></span><span class="sc-dl" style="left:' + pct(r1) + '%"></span>' : '';
         var playEnd = e || new Date(+s + 42 * DAY);  // no published end: a short bar that fades out
-        var play = s ? '<span class="sc-play sc-' + dv + (e ? '' : ' open') + '" style="left:' + pct(s) + '%;width:' + Math.max(0.8, pct(playEnd) - pct(s)) + '%"></span>' : '';
-        var rng = s ? md(s) + (e ? '–' + md(e) : '') : '';
-        var lab = s ? '<span class="sc-rng" style="left:calc(' + pct(playEnd) + '% + 6px)">' + rng + '</span>' : '';
+        var play = s ? '<span class="sc-play sc-' + dv + (e ? '' : ' open') + (est ? ' est' : '') + '" style="left:' + pct(s) + '%;width:' + Math.max(0.8, pct(playEnd) - pct(s)) + '%"></span>' : '';
+        var rng = s ? md(s) + (e ? '–' + md(e) + (est ? ' est.' : '') : '') : '';
+        // dates after the bar; bars that end near the right edge carry them inside, in white
+        var lab = !s ? '' : pct(playEnd) > 80 ? '<span class="sc-rng in" style="right:calc(' + (100 - pct(playEnd)) + '% + 8px)">' + rng + '</span>'
+          : '<span class="sc-rng" style="left:calc(' + pct(playEnd) + '% + 6px)">' + rng + '</span>';
         return { s: s || r1, html: '<div class="sc-tr"><span class="sc-tn">' + tnName(lg) + (rng ? '<span class="sc-tnd">' + rng + '</span>' : '') + '</span><span class="sc-tt">' + reg + play + lab + '</span></div>' };
       }).filter(Boolean).sort(function (a, b) { return a.s - b.s; });
       return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + dv + '">' + DIVN[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
     }).join('');
     return '<div class="sc-tl"><div class="sc-tr sc-mrow"><span class="sc-tn"></span><span class="sc-tt sc-months">' + months + '</span></div>' +
       '<div class="sc-tbody"><span class="sc-grid">' + grid + '</span>' + groups + '</div>' +
-      '<div class="sc-key"><span><span class="sc-reg"></span>Registration</span><span><span class="sc-dl"></span>Deadline</span><span><span class="sc-play sc-W"></span><span class="sc-play sc-M"></span><span class="sc-play sc-X"></span>Play</span></div></div>';
+      '<div class="sc-key"><span><span class="sc-reg"></span>Registration</span><span><span class="sc-dl"></span>Deadline</span><span><span class="sc-play sc-W"></span><span class="sc-play sc-M"></span><span class="sc-play sc-X"></span>Play</span><span>est. = end estimated from 2026</span></div></div>';
   }
 
   // ---------- weekly: which flights play on each day of the week, one season at a time
