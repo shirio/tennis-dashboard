@@ -38,7 +38,8 @@
     var n = lgName(lg);
     if (n === 'Mixed') {  // two 18+ Mixed rows (spring .0 levels, summer .5): the level range tells them apart, no season word
       var ls = lg.flights.map(function (f) { return parseFloat(f.level); }).sort(function (a, b) { return a - b; });
-      return 'Mixed <span class="mut">' + ls[0].toFixed(1) + '–' + ls[ls.length - 1].toFixed(1) + '</span>';
+      // as a mixed range pill, so the levels read as levels, not dates (Shirin, 2026-12-08)
+      return 'Mixed ' + (TM.triChips ? TM.triChips(ls[0].toFixed(1) + '/' + ls[ls.length - 1].toFixed(1), 'X') : ls[0].toFixed(1) + '–' + ls[ls.length - 1].toFixed(1));
     }
     return /Tri-Level$/.test(n) ? '<span class="mf">' + esc(n) + '</span><span class="ms">' + esc(n.replace(/-Level$/, '')) + '</span>' : esc(n);
   }
