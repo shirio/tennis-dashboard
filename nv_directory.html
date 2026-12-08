@@ -421,14 +421,13 @@ var fillSpecial;
   document.addEventListener('touchstart', function(e) { if (document.activeElement === el && e.target !== el) { el.blur(); shut(); } }, { passive: true });
 });
 // Mouse and trackpad: the pills open the site's own menu right under the pill instead of the
-// browser's native list, which covers the pill on a Mac (Shirin, 2026-12-01). Phones keep
-// their native picker.
+// browser's native list, which covers the pill on a Mac (Shirin, 2026-12-01), and on phones too.
 // Special uses this menu on phones too: the native picker's rows are far too tall (Shirin, 2026-12-02)
 Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function(el) {
-  return el.id === 'fsp' || window.matchMedia('(pointer: fine)').matches;
+  return true;  // Gender and Rating too: the phone's own picker covered the pill and ran too wide (Shirin, 2026-12-08)
 }).forEach(function(el) {
   var wrap = el.parentNode, menu = document.createElement('span');
-  menu.className = 'menu dmenu' + (el.id === 'fsp' ? ' dsp' : ''); menu.hidden = true; menu.setAttribute('role', 'listbox');
+  menu.className = 'menu dmenu dsp'; menu.hidden = true; menu.setAttribute('role', 'listbox');
   // touch: keep the native picker from opening; a tap on the pill opens this menu instead
   if (!window.matchMedia('(pointer: fine)').matches) {
     el.style.pointerEvents = 'none';
