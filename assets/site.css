@@ -266,6 +266,12 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .fc .star { position: absolute; top: 12px; right: 12px; }
 .fc .kv { display: grid; grid-template-columns: max-content max-content; column-gap: 18px; }
 .fc .ms { display: grid; grid-template-columns: max-content max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 14px; align-items: center; }
+/* team cards, option A (Shirin, 2026-12-07): date | score or Next | vs | opponent + their record · place on one line */
+.fc .ms.tms { grid-template-columns: max-content max-content max-content minmax(0,1fr); row-gap: 10px; }
+.fc .tsub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fc .fh .tnum { font-weight: 400; font-variant-numeric: tabular-nums; }
+.fc .tms .topp { min-width: 0; }
+.fc .tms .tie { font-weight: 600; }  /* a tied match: neutral ink */
 /* follow card rows (Shirin, 2026-12-03): date over the shIQ change, stacked sets, partner / vs / opponents, chips */
 .fc .fh { padding-right: 24px; font-size: 15px; }
 .fc .frow { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
@@ -762,10 +768,10 @@ td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
   /* league Schedule on phones (Shirin, 2026-12-02): short team names on one line, score centered,
      and the games note on its own line under the score instead of a fifth column */
   .sch { column-gap: 12px; }
-  .sch .snf, .sg .snf { display: none; }
+  .sch .snf, .sg .snf, .tms .snf { display: none; }
 }
-.sch .sns, .sg .sns { display: none; }
-@media (max-width: 760px) { .sch .sns, .sg .sns { display: inline; } }
+.sch .sns, .sg .sns, .tms .sns { display: none; }
+@media (max-width: 760px) { .sch .sns, .sg .sns, .tms .sns { display: inline; } }
 /* phone summary card: USTA takes only what its rating needs; the record and shIQ sections share the rest
    (Shirin, 2026-12-02) */
 @media (max-width: 760px) {
