@@ -369,9 +369,7 @@
     root.classList.add('measure');  // names on one line: the max-content column is the longest full name
     var want = parseFloat(getComputedStyle(root).gridTemplateColumns.split(' ')[0]) || 0;
     root.classList.remove('measure');
-    // the last column (Lines) may shrink so its chips wrap instead of running past the card (Shirin, 2026-12-07)
-    var cols = getComputedStyle(root).gridTemplateColumns.split(' ');
-    root.style.gridTemplateColumns = cols.map(function (w, k) { return !k ? Math.ceil(Math.min(cap, want)) + 'px' : k === cols.length - 1 ? 'minmax(0, max-content)' : 'max-content'; }).join(' ');
+    root.style.gridTemplateColumns = getComputedStyle(root).gridTemplateColumns.split(' ').map(function (w, k) { return k ? 'max-content' : Math.ceil(Math.min(cap, want)) + 'px'; }).join(' ');
   }
   function plink(D, ref, short) {
     var p = person(D, ref), n = short ? initials(p.n) : p.n;

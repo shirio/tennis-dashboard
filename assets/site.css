@@ -233,6 +233,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
       row-gap: 9px; align-items: center; font-size: 14px; }
 .ro .h { font-size: 13px; color: var(--muted); }
 .chipsrow { display: flex; gap: 4px; flex-wrap: wrap; }
+.ro .chipsrow { flex-wrap: nowrap; }  /* roster line chips stay one row; the card scrolls sideways to the end (Shirin, 2026-12-07) */
 .tm-list { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 16px; row-gap: 8px; align-items: center; font-size: 14px; }
 .grp { font-size: 15px; font-weight: 600; margin-top: 10px; }
 .grp .n { font-weight: 400; font-size: 13px; color: var(--muted); }
@@ -1061,7 +1062,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 @media (max-width: 760px) {
   /* phones: a narrower Player column so more of Lines shows (Shirin, 2026-12-07); a full name that doesn't fit
      wraps at word breaks (option B), the row stays centered on it */
-  .ro { --namecap: 112px; column-gap: 12px; }  /* tighter gaps so the Lines chips fit beside the capped names (Shirin, 2026-12-07) */
+  .ro { --namecap: 112px; }
   .ro .hr > .nw:first-child { min-width: 0; white-space: normal; overflow-wrap: break-word; align-self: stretch; display: flex; align-items: center; }
   .ro .hr > .nw:first-child .nw { white-space: normal; }
   .ro.measure .hr > .nw:first-child, .ro.measure .hr > .nw:first-child .nw { white-space: nowrap; }
