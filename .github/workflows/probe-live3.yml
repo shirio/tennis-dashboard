@@ -1,0 +1,10 @@
+name: probe live 3
+on:
+  push:
+    branches: ['claude/project-thread-i92tse-liveprobe3']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 probe/live.py
