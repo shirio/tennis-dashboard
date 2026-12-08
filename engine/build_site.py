@@ -1531,4 +1531,6 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
     from engine.site_pages import write_shells
     write_shells([(st.upper(), STATE_NAMES.get(st.upper(), st)) for st in states])
+    from engine.schedule import write_all as write_schedules
+    write_schedules()  # sitedata/<st>/schedule.js from data/schedule/ (league calendar)
     return stats
