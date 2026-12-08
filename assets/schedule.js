@@ -39,7 +39,7 @@
     if (n === 'Mixed') {  // two 18+ Mixed rows (spring .0 levels, summer .5): the level range tells them apart, no season word
       var ls = lg.flights.map(function (f) { return parseFloat(f.level); }).sort(function (a, b) { return a - b; });
       // colored rating numbers (math font), so the levels don't read as dates (Shirin, 2026-12-08: numbers, not pills)
-      return 'Mixed <span class="sc-xr">' + ls[0].toFixed(1) + '–' + ls[ls.length - 1].toFixed(1) + '</span>';
+      return 'Mixed <span class="sc-xr">' + ls[0].toFixed(1) + (ls[ls.length - 1] > ls[0] ? '–' + ls[ls.length - 1].toFixed(1) : '') + '</span>';
     }
     return /Tri-Level$/.test(n) ? '<span class="mf">' + esc(n) + '</span><span class="ms">' + esc(n.replace(/-Level$/, '')) + '</span>' : esc(n);
   }
@@ -59,13 +59,14 @@
     return true;
   }
   // Level pill: a combined level (5.5 and up: mixed, 55+, 65+, Senior, Mixed Tri) takes a player rated up to half of
-  // it plus 0.5, so picking 3.5 also shows Mixed 6.0 to 10.0 and the 6.0+ combo flights (Shirin, 2026-12-08: "if I put
+  // it plus 0.5, and a partner is at most 1.0 above, so the level tops out at 2 x rating + 1: 3.5 sees 6.0 to 8.0, 2.5 only 6.0
+  // (Shirin, 2026-12-08) (Shirin, 2026-12-08: "if I put
   // in 3.5 mixed, I should see all the mixed leagues I'd qualify for"). A combined level picked itself matches exactly.
   function levelOk(flLevel, pick) {
     var p = parseFloat(pick), ls = flLevel.split('/');
     if (ls.indexOf(pick) >= 0) return true;
     if (p >= 5.5) return false;
-    return ls.some(function (l) { var x = parseFloat(l); return x >= 5.5 && p <= x / 2 + 0.5 + 1e-9; });
+    return ls.some(function (l) { var x = parseFloat(l); return x >= 5.5 && p <= x / 2 + 0.5 + 1e-9 && x <= 2 * p + 1 + 1e-9; });
   }
   function view(Y, f) {  // leagues with only their matching flights
     return Y.leagues.map(function (lg) {
