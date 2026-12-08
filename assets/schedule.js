@@ -231,15 +231,16 @@
     document.querySelectorAll('#main .sc-tt').forEach(function (tt) {
       var bar = tt.querySelector('.sc-play'), dl = tt.querySelector('.sc-dl'), rs = tt.querySelector('.sc-rs'), re = tt.querySelector('.sc-re');
       if (!bar) return;
-      var b = bar.getBoundingClientRect(), T = tt.getBoundingClientRect();
+      var b = bar.getBoundingClientRect(), T = tt.getBoundingClientRect(), edge = tt.closest('.sc-card').getBoundingClientRect().right - 6;  // end dates may use the card's padding
       if (rs) {
-        rs.classList.remove('in'); rs.style.left = ''; rs.style.right = (T.right - b.left + 6) + 'px';
+        rs.classList.remove('in'); rs.style.left = ''; rs.style.right = (T.right - b.left + 3) + 'px'; rs.style.letterSpacing = '';
         var r = rs.getBoundingClientRect(), d = dl && dl.getBoundingClientRect();
-        if (r.left < T.left || (d && r.left < d.right + 4)) { rs.classList.add('in'); rs.style.right = ''; rs.style.left = (b.left - T.left + 8) + 'px'; }
+        if (d && r.left < d.right + 2 && r.left >= d.right - 8) { rs.style.letterSpacing = '-0.6px'; r = rs.getBoundingClientRect(); }  // a hair tighter beats going inside
+        if (r.left < T.left || (d && r.left < d.right)) { rs.classList.add('in'); rs.style.right = ''; rs.style.left = (b.left - T.left + 8) + 'px'; }
       }
       if (re) {
-        re.classList.remove('in'); re.style.right = ''; re.style.left = (b.right - T.left + 6) + 'px';
-        if (re.getBoundingClientRect().right > T.right) { re.classList.add('in'); re.style.left = ''; re.style.right = (T.right - b.right + 8) + 'px'; }
+        re.classList.remove('in'); re.style.right = ''; re.style.left = (b.right - T.left + 4) + 'px';
+        if (re.getBoundingClientRect().right > edge) { re.classList.add('in'); re.style.left = ''; re.style.right = (T.right - b.right + 8) + 'px'; }
       }
     });
   }
@@ -267,6 +268,7 @@
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
     stickTop();
     fitRng();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRng);  // label widths change once Inter loads
     window.addEventListener('resize', fitRng);
     // phones: one section at a time, picked like the team and league page tabs and kept in the URL hash
     // (Shirin, 2026-12-08); wider screens show all three and no tabs
