@@ -485,10 +485,14 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
   padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }}
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
-th.rec .rsw {{ position: absolute; bottom: 100%; margin-bottom: 2px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); padding: 0; cursor: pointer;
+th.rec .rsw {{ position: absolute; bottom: 100%; right: 0; margin-bottom: 2px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); padding: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }}
 th.rec .rsw svg {{ flex: none; }}
+/* years are labels, not math: the regular font, not the fixed-width number font (Shirin, 2026-12-08) */
+#tbl th.yr, #rlab, .rmenu button {{ font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; font-feature-settings: normal; }}
 #tbl thead tr.ch th.rec {{ padding-top: 22px; }}
+/* phones: more room between the "All time" picker and "Record" (sort) so taps don't hit the wrong one (Shirin, 2026-12-08) */
+@media (max-width: 760px) {{ th.rec .rsw {{ margin-bottom: 9px; padding: 4px 0; }} #tbl thead tr.ch th.rec {{ padding-top: 40px; }} }}
 #tbl th.c-r, #tbl td.c-r, #tbl th.c-rp, #tbl td.c-rp {{ text-align: right; font-variant-numeric: tabular-nums; }}
 
 .rmenu {{ z-index: 60; }}
@@ -713,15 +717,6 @@ function ntrp(l, t, cls, ap) {{
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
 }}
 // Record: r[10] = [wins, losses] per season in RYEARS (null: no lines); all time adds them up
-// "All time" sits centered over the Record title (out of the title's flow, so the sort arrow follows only "Record")
-function recW() {{
-  var b = document.getElementById('rsw'), w = document.querySelector('#tbl tr.ch th.c-r'), l = null;
-  if (!b || !w) return;
-  var par = b.offsetParent; if (!par) return;
-  var wr = w.getBoundingClientRect(), lr = (l && l.offsetParent) ? l.getBoundingClientRect() : wr, pr = par.getBoundingClientRect();
-  var mid = (wr.left + lr.right) / 2, bw = b.getBoundingClientRect().width;
-  b.style.left = (mid - bw / 2 - pr.left) + 'px';
-}}
 function rec(r) {{
   var a = r[10]; if (!a) return null;
   if (recY) {{ var x = a[RYEARS.indexOf(+recY)]; return x || null; }}
@@ -1152,7 +1147,6 @@ function groupHead() {{
       var w = (10 + need / 2) + 'px'; p.style.minWidth = p.style.width = w; }});
   }});
   tbl.style.setProperty('--gh', gh.getBoundingClientRect().height + 'px');
-  recW();
 }}
 window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
@@ -1190,7 +1184,10 @@ window.addEventListener('resize', centerCarets);
   window.addEventListener('resize', ends);
   function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(on)); }} catch (e) {{}} }}
   function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && window.TM && TM.fitMenu) TM.fitMenu(menu); }}
-  btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); }};
+  btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); openY = window.scrollY; }};
+  // closes when the page scrolls, like every other dropdown; the pinned titles would cover it (Shirin, 2026-12-08)
+  var openY = 0;
+  window.addEventListener('scroll', function() {{ if (!menu.hidden && Math.abs(window.scrollY - openY) > 24) setOpen(false); }}, {{ passive: true }});
   menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
     on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); }});
   document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths();
@@ -1231,7 +1228,7 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {{
   menu.className = 'menu dmenu dsp rmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
   document.body.appendChild(menu);
   try {{ var sv = localStorage.getItem(RKEY); if (sv && RYEARS.indexOf(+sv) >= 0) recY = sv; }} catch (e) {{}}
-  function label() {{ var l = document.getElementById('rlab'); if (l) l.textContent = recY || 'All time'; recW(); }}
+  function label() {{ var l = document.getElementById('rlab'); if (l) l.textContent = recY || 'All time'; }}
   label();
   function close() {{ menu.hidden = true; }}
   function open(btn) {{
