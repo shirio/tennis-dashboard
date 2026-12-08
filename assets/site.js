@@ -1345,7 +1345,20 @@
     if (!t) return '';
     var L = D.leagues[t.lid], tm = teamMatches(D, f.t), fl = tm.f;
     var place = fl ? fl.st.findIndex(function (r) { return r[0] === f.t; }) + 1 : 0, rec = fl ? fl.st[place - 1] : null;
-    var played = tm.mids.filter(function (x) { return D.matches[x].r; });
+    // the last two played matches, playoffs included (Districts, Sectionals, Nationals), by date (Shirin, 2026-12-07)
+    function dk(m) { var d = /(\d+)\/(\d+)\/(\d+)/.exec(m.d || ''); return d ? (+d[3] < 100 ? 2000 + +d[3] : +d[3]) * 10000 + d[1] * 100 + +d[2] : 0; }
+    var played = tm.mids.filter(function (x) { return D.matches[x].r; }).map(function (x) { return { mid: x }; });
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+      var C = D.champs[(L.champs || {})[s]];
+      if (!C) return;
+      var k = C.teams.findIndex(function (r) { return r.t === f.t; });
+      if (k < 0) return;
+      C.mids.forEach(function (x) { var m = D.matches[x]; if (m && m.r && (m.hk === k || m.ak === k)) played.push({ mid: x, C: C, k: k }); });
+    });
+    played.sort(function (a, b) { return dk(D.matches[a.mid]) - dk(D.matches[b.mid]) || (a.mid < b.mid ? -1 : 1); });
+    // a past year's dates carry their year on one line, "10/27/24"; this year's stay m/d (Shirin, 2026-12-07)
+    var thisYear = new Date().getFullYear();
+    function fdate(m) { var y = Math.floor(dk(m) / 10000); return md(m.d) + (y && y !== thisYear ? '/' + String(y).slice(-2) : ''); }
     // Next = the first unscored match on or after today; a past match with no score yet is skipped (Shirin, 2026-12-07)
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var next = tm.mids.filter(function (x) {
@@ -1355,20 +1368,33 @@
     function oppInfo(opp) { var i = fl.st.findIndex(function (r) { return r[0] === opp; }); return i >= 0 ? wl(fl.st[i][1], fl.st[i][2]) + ' · ' + ord(i + 1) : ''; }
     // option A (Shirin, 2026-12-07): name · record · place, a level chip + "Women · Fall 18+" (the card has no season column, so every league keeps its season word; 18+ Mixed is just "Mixed"), then one grid of
     // single-line rows: the last two played matches (oldest first) and the next one, date | score or Next | vs | opponent
+    function prow(p) {
+      // a playoff match: the opponent as the playoff names it (state + captain), with its playoff record and place
+      var m = D.matches[p.mid], C = p.C, home = m.hk === p.k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2];
+      var o = C.teams[ok], info = o && o.st ? wl(o.st[0], o.st[1]) + ' · ' + ord(ok + 1) : '';
+      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, p.mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' +
+        '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span><span class="lab">vs</span>' +
+        '<span class="topp">' + champSide(D, C, ok, C.stage === 'Districts', true) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
+    }
     function row(mid, upcoming) {
       // a 2–2 shows green or red by who won the match (r[2]: USTA tiebreak, sets then games, done in the build); neutral only when even on games too
       var m = D.matches[mid], home = m.h === f.t, opp = home ? m.a : m.h, res;
       if (upcoming) res = '<span class="mut">Next</span>';
       else { var won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2]; res = '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span>'; }
       var info = oppInfo(opp);
-      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + md(m.d) + '</span>' + res + '<span class="lab">vs</span>' +
+      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' + res + '<span class="lab">vs</span>' +
         '<span class="topp">' + tlink(D, opp, home ? m.an : m.hn, { both: true }) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
     }
-    var rows = played.slice(-2).map(function (x) { return row(x, false); }).join('') + (next[0] ? row(next[0], true) : '');
+    var rows = played.slice(-2).map(function (p) { return p.C ? prow(p) : row(p.mid, false); }).join('') + (next[0] ? row(next[0], true) : '');
+    // a past year's card names its year in the league line: "Women · Spring 2024 18+" (Shirin, 2026-12-07)
+    function lgLine() {
+      var yr = +D.year !== thisYear ? ' ' + D.year : '';
+      return L.div === 'X' && L.tag === '18+' ? DIVN.X + (yr ? ' · ' + cap(L.season) + yr : '') : DIVN[L.div] + ' · ' + cap(L.season) + yr + ' ' + L.tag;
+    }
     var url = teamUrl(f.y, f.s, f.t);
     return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
       '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + ord(place) + '</span>' : '') + '</div>' +
-      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(L.div === 'X' && L.tag === '18+' ? DIVN.X : DIVN[L.div] + ' · ' + cap(L.season) + ' ' + L.tag) + '</span></div>' +
+      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(lgLine()) + '</span></div>' +
       '<div class="ms tms">' + rows + '</div></div>';
   }
   // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
