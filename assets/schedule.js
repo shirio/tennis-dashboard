@@ -176,8 +176,10 @@
         var play = s ? '<span class="sc-play sc-' + dv + (e ? '' : ' open') + (est ? ' est' : '') + '" style="left:' + pct(s) + '%;width:' + Math.max(0.8, pct(playEnd) - pct(s)) + '%"></span>' : '';
         var rng = s ? md(s) + (e ? '–' + md(e) : '') : '';
         // dates after the bar; bars that end near the right edge carry them inside, in white
-        var lab = !s ? '' : pct(playEnd) > 80 ? '<span class="sc-rng in" style="right:calc(' + (100 - pct(playEnd)) + '% + 8px)">' + rng + '</span>'
-          : '<span class="sc-rng" style="left:calc(' + pct(playEnd) + '% + 6px)">' + rng + '</span>';
+        // start date just before the bar, end date just after it (Shirin, 2026-12-08). fitRng() moves a label inside
+        // the bar, in white, when it would hit the deadline dot or run off the right edge.
+        var lab = !s ? '' : '<span class="sc-rng sc-rs" style="right:calc(' + (100 - pct(s)) + '% + 6px)">' + md(s) + '</span>' +
+          (e ? '<span class="sc-rng sc-re" style="left:calc(' + pct(playEnd) + '% + 6px)">' + md(e) + '</span>' : '');
         return { s: s || r1, html: '<div class="sc-tr"><span class="sc-tn">' + tnName(lg) + (rng ? '<span class="sc-tnd">' + rng + '</span>' : '') + '</span><span class="sc-tt">' + reg + play + lab + '</span></div>' };
       }).filter(Boolean).sort(function (a, b) { return a.s - b.s; });
       return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + dv + '">' + GH[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
@@ -225,6 +227,22 @@
   // ---------- page
   // Season dates: the month row sticks under the top bar while the card scrolls (Shirin, 2026-12-07), so the Men and
   // Mixed rows still show their months. It sits just under the bar's faded bottom, which would hide it.
+  function fitRng() {
+    document.querySelectorAll('#main .sc-tt').forEach(function (tt) {
+      var bar = tt.querySelector('.sc-play'), dl = tt.querySelector('.sc-dl'), rs = tt.querySelector('.sc-rs'), re = tt.querySelector('.sc-re');
+      if (!bar) return;
+      var b = bar.getBoundingClientRect(), T = tt.getBoundingClientRect();
+      if (rs) {
+        rs.classList.remove('in'); rs.style.left = ''; rs.style.right = (T.right - b.left + 6) + 'px';
+        var r = rs.getBoundingClientRect(), d = dl && dl.getBoundingClientRect();
+        if (r.left < T.left || (d && r.left < d.right + 4)) { rs.classList.add('in'); rs.style.right = ''; rs.style.left = (b.left - T.left + 8) + 'px'; }
+      }
+      if (re) {
+        re.classList.remove('in'); re.style.right = ''; re.style.left = (b.right - T.left + 6) + 'px';
+        if (re.getBoundingClientRect().right > T.right) { re.classList.add('in'); re.style.left = ''; re.style.right = (T.right - b.right + 8) + 'px'; }
+      }
+    });
+  }
   function stickTop() {
     var bar = document.querySelector('.tm-hdr');
     document.documentElement.style.setProperty('--sc-top', Math.max(0, (bar ? bar.offsetHeight : 0) - 6) + 'px');
@@ -248,6 +266,8 @@
         '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
     stickTop();
+    fitRng();
+    window.addEventListener('resize', fitRng);
     // phones: one section at a time, picked like the team and league page tabs and kept in the URL hash
     // (Shirin, 2026-12-08); wider screens show all three and no tabs
     var tabs = mainEl.querySelector('.sc-ptabs');
