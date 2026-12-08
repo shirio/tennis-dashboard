@@ -360,9 +360,10 @@
       }
       // "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner
       var meDq = r.md ? ' <span class="dqt">(DQ)</span>' : '';
-      var me = before ? '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq + ' <span class="rp"><span class="rt">' + before + '</span><span class="pd">' + dlt + '</span></span></span>'
-        : (meDq ? '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq + '</span>' : '');
-      if (!me && wko && !r.o) me = '<span class="pn me"><span class="mel">' + meLab + '</span></span>';  // the side that played a default (Shirin, 2026-12-03)
+      // it always shows, rating and change only when known: a match newer than the last ratings run has neither
+      // (Shirin, 2026-12-08); on a default, only the side that showed up gets it (2026-12-03)
+      var me = (wko && r.o && !before && !meDq) ? '' : '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq +
+        (before ? ' <span class="rp"><span class="rt">' + before + '</span>' + (dlt ? '<span class="pd">' + dlt + '</span>' : '') + '</span>' : '') + '</span>';
       var partner = me + (names(r.p, r.pu) || (me ? '' : '<span class="mut">—</span>'));
       var opps = names(r.o, r.ou);
       var mth = teamHref(r.mh), oth = teamHref(r.oh);
