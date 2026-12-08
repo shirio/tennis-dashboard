@@ -369,7 +369,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         if i:
             cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
             sec[f"d{i}"] = "h"
-    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "Record"), ("rp", "Win %"), ("p2b", "")]
+    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
     # Record (W-L) sits in Win power, one plain right-aligned column; "All time" picker over "Record" (Shirin, 2026-12-07)
     if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
         cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
@@ -431,7 +431,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             pick = ('<button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-controls="rmenu" aria-label="Record season">'
                     '<span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true">'
                     '<path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>')
-            heads.append(f'<th data-k="r" class="c-r num rec">{pick}Record</th>')
+            heads.append(f'<th data-k="r" class="c-r num rec">{pick}W–L</th>')
         elif k == "rp":
             # Win % for the same season pick; off by default (Shirin, 2026-12-08)
             heads.append('<th data-k="rp" class="c-rp num">Win %</th>')
@@ -504,14 +504,14 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
   padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }}
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
-th.rec .rsw {{ position: absolute; bottom: 100%; right: 0; margin-bottom: 2px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); padding: 0; cursor: pointer;
+th.rec .rsw {{ position: absolute; top: 4px; right: 10px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); padding: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }}
 th.rec .rsw svg {{ flex: none; }}
 /* years are labels, not math: the regular font, not the fixed-width number font (Shirin, 2026-12-08) */
 #tbl th.yr, #rlab, .rmenu button {{ font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; font-feature-settings: normal; }}
 #tbl thead tr.ch th.rec {{ padding-top: 22px; }}
 /* phones: more room between the "All time" picker and "Record" (sort) so taps don't hit the wrong one (Shirin, 2026-12-08) */
-@media (max-width: 760px) {{ th.rec .rsw {{ margin-bottom: 9px; padding: 4px 0; }} #tbl thead tr.ch th.rec {{ padding-top: 40px; }} }}
+@media (max-width: 760px) {{ th.rec .rsw {{ top: 8px; right: 6px; padding: 4px 0; }} #tbl thead tr.ch th.rec {{ padding-top: 40px; }} }}
 #tbl th.c-r, #tbl td.c-r, #tbl th.c-rp, #tbl td.c-rp {{ text-align: right; font-variant-numeric: tabular-nums; }}
 
 .rmenu {{ z-index: 60; }}
@@ -1317,9 +1317,14 @@ function fitWidths() {{
   // longer names are shortened by shortName() to fit
   var nw = Math.max(110, Math.min(ncap() + pad, lockW.n, room));
   thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px';
+  // then true it up against the real layout (gap/pad columns and the phone's own font metrics aren't in the
+  // estimate): any room left in the card goes to names, up to the longest; an overflow takes it back
+  // (Shirin, 2026-12-08: Witherspoon cut off with space to spare)
+  var diff = Math.floor(tbl.parentNode.clientWidth - tbl.offsetWidth);
+  if (diff) {{ nw = Math.max(110, Math.min(lockW.n, nw + diff)); thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px'; }}
   document.getElementById('nmcap').textContent =
     '#tbl td.c-n {{ max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }}';
-  var fit = Math.floor(nw - pad);
+  var fit = Math.floor(nw - pad) - 3;  // a little slack: the canvas measure can run narrower than the page's text
   if (fit !== NFIT) {{ NFIT = fit; render(); }}
   centerCarets();
   if (window.TM && TM.fitPins) TM.fitPins();
@@ -1367,6 +1372,9 @@ function shortName(r) {{
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() {{ NCTX = null; NCAP = null; NFIT = -1; ROWS.forEach(function(r) {{ r._fit = null; }}); fitWidths(); }});
 document.querySelectorAll('#tbl th[data-k]').forEach(function(th) {{ th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>';
  }});
+// the All time picker hangs from the W–L title's top right corner, outside the part that slides over for the sort arrow,
+// so sorting never moves it (Shirin, 2026-12-08)
+(function() {{ var rs = document.getElementById('rsw'); if (rs && rs.parentNode.classList.contains('hl')) rs.parentNode.parentNode.insertBefore(rs, rs.parentNode); }})();
 var nmcap = document.createElement('style'); nmcap.id = 'nmcap'; document.head.appendChild(nmcap);
 fitWidths();
 window.addEventListener('resize', fitWidths);
