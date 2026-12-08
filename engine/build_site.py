@@ -670,7 +670,9 @@ class SeasonBuilder:
                 if (self.teams[tid].get("name") or "").upper() == name.upper():
                     e = tid_short[tid]
                     return clean_team(name, self.state), None, e
-            return clean_team(name, self.state), None, None
+            # renamed after winning Districts (Red Rock 2 became NV/WITHERSPOON/...): the league team whose roster
+            # its Districts players share (Shirin, 2026-12-07: team pages show their own postseason)
+            return clean_team(name, self.state), None, self.roster_match(champ_tid, group_tids, tid_short)
         area, cap = renamed_parts(name)
         alias = None
         for tid in group_tids:
@@ -683,11 +685,46 @@ class SeasonBuilder:
         if not alias and champ_tid in self.origins:  # club team most of its players came from
             club = self.origins[champ_tid].upper()
             alias = next((tid_short[t] for t in group_tids if (self.teams[t].get("name") or "").upper() == club), None)
+        if not alias and area in (self.state_name, self.section, "Intermountain") and cap:
+            # our own renamed team with no captain on record (NV/WITHERSPOON/... at Sectionals, INTERMOUNTAIN/WITHERSPOON/...
+            # at Nationals): same captain in its renamed name, so the headline links its team page (Shirin, 2026-12-07)
+            for tid in group_tids:
+                tn = self.teams[tid].get("name") or ""
+                if is_renamed(tn) and (renamed_parts(tn)[1] or "").lower().split()[-1:] == cap.lower().split()[-1:] and renamed_parts(tn)[1]:
+                    alias = tid_short[tid]
+                    break
         if (area in ("Intermountain",) or area == self.section) and stage != "Nationals":  # the section's name only at Nationals
             area = self.area_of(champ_tid) or area
         if local and alias:
             return None, None, alias
         return area, cap, alias
+
+    def roster_match(self, champ_tid, group_tids, tid_short, need=3):
+        """Site id of the league team sharing the most players with a playoff team (at least `need`), else None."""
+        if not champ_tid:
+            return None
+        have = set()
+        for m in self.matches.values():
+            ts = m.get("teams") or []
+            if champ_tid not in ts:
+                continue
+            side = ts.index(champ_tid)
+            for ln in m.get("lines") or []:
+                for n in ln.get("players_home" if side == 0 else "players_away") or []:
+                    pid = self.pid(n, champ_tid)
+                    if pid:
+                        have.add(pid)
+        if len(have) < need:
+            return None
+        best, bn, tie = None, 0, False
+        for tid in group_tids:
+            ro = {self.pid(r.get("name", ""), tid) for r in self.teams[tid].get("roster") or []} - {None}
+            n = len(have & ro)
+            if n > bn:
+                best, bn, tie = tid, n, False
+            elif n == bn and n:
+                tie = True
+        return tid_short.get(best) if best and bn >= need and not tie else None
 
     def area_of(self, champ_tid):
         if not champ_tid:
@@ -711,6 +748,27 @@ class SeasonBuilder:
         a = cnt.most_common(1)[0][0]
         return a.title() if a.isupper() else a
 
+    @staticmethod
+    def match_fits_league(m, lid):
+        """False when a playoff match's team names (NorCal/Yang/18&Over3.5W) name another age, level or division
+        than the league. Knockout flights carry generic names ("- National Semifinals/Final|10/27/2024") that
+        collide across events, so a flight key alone can pull in another event's matches (Shirin, 2026-12-07)."""
+        parts = lid.split("-")
+        div = next((p.upper() for p in parts if p in ("w", "m", "x")), None)
+        lv = set(re.findall(r"\d\.\d", lid))
+        age = "18" if "tri" in parts else next((p for p in parts if p.isdigit()), None)
+        for nm in (m.get("home"), m.get("away")):
+            if not is_renamed(nm or ""):
+                continue
+            a, tri, lvs, d = _sig(nm)
+            if d and div and d != div:
+                return False
+            if lvs and lv and not (set(lvs) & lv):
+                return False
+            if a and age and a != age:
+                return False
+        return True
+
     def attach_champs(self, lid, g, league, teams, tid_short, matches, champs, people):
         keys = self.champ_keys_for(g)
         by_stage = defaultdict(list)
@@ -728,7 +786,7 @@ class SeasonBuilder:
             mids = []
             for k in sorted(ks, key=lambda k: _dk(self.champs[k]["date"])):
                 for i in self.champs[k].get("match_ids") or []:
-                    if "C" + i in self.matches and "C" + i not in mids:
+                    if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid):
                         mids.append("C" + i)
             if not mids:
                 continue
