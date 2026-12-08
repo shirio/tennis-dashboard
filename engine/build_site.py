@@ -181,9 +181,11 @@ def _division(text: str) -> str | None:
     u = (text or "").upper()
     if "MIXED" in u:
         return "X"
-    if re.search(r"WOMEN|LADIES|\bW\b|\d\.\dW\b|\bF\b", u):
+    # Utah writes the division before the levels ("W3.5/4.0/4.5", "M3.0"): its Tri-Level teams were left off
+    # the site (Shirin, 2026-12-08: Utah Leikin had no team page to link)
+    if re.search(r"WOMEN|LADIES|\bW\b|\d\.\dW\b|\bF\b|\bW(?=\d\.\d)", u):
         return "W"
-    if re.search(r"\bMEN|\bM\b|\d\.\dM\b", u):
+    if re.search(r"\bMEN|\bM\b|\d\.\dM\b|\bM(?=\d\.\d)", u):
         return "M"
     return None
 
