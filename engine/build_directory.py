@@ -511,7 +511,7 @@ th.rec .rsw svg {{ flex: none; }}
 #tbl th.yr, #rlab, .rmenu button {{ font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; font-feature-settings: normal; }}
 #tbl thead tr.ch th.rec {{ padding-top: 22px; }}
 /* phones: more room between the "All time" picker and "Record" (sort) so taps don't hit the wrong one (Shirin, 2026-12-08) */
-@media (max-width: 760px) {{ th.rec .rsw {{ top: 8px; right: 6px; padding: 4px 0; }} #tbl thead tr.ch th.rec {{ padding-top: 40px; }} }}
+@media (max-width: 760px) {{ th.rec .rsw {{ top: 8px; right: 6px; padding: 4px 0 2px; }} #tbl thead tr.ch th.rec {{ padding-top: 33px; }} }}
 #tbl th.c-r, #tbl td.c-r, #tbl th.c-rp, #tbl td.c-rp {{ text-align: right; font-variant-numeric: tabular-nums; }}
 
 .rmenu {{ z-index: 60; }}
