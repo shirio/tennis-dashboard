@@ -1117,6 +1117,7 @@
       dws.forEach(function (d) { dmax = Math.max(dmax, d.scrollWidth); });
       if (dmax && !(window.matchMedia && window.matchMedia('(max-width: 760px)').matches)) grid.style.minWidth = dmax + 'px';
       fitNames();
+      if (st.q.trim()) grid.querySelectorAll('.xp-r > .xp-n, .xp-r .xp-tm').forEach(function (c) { TM.hlWords(c, st.q); });  // the filter's matched letters (Shirin, 2026-12-08)
       pinNames(grid.parentNode);
     }
     // phones: a name that doesn't fit on one line shows as first initial + last name (Shirin, 2026-12-08)
@@ -2297,15 +2298,26 @@
     clear(el);
     q = fold(q || '').trim();
     if (!q) return false;
+    return mark(el, q);
+  };
+  // TM.hlWords(el, 'mary l'): marks each word on its own (filters that match words in any order)
+  TM.hlWords = function (el, q) {
+    if (!el) return false;
+    clear(el);
+    var ws = fold(q || '').split(/\s+/).filter(Boolean).sort(function (x, y) { return y.length - x.length; }), any = false;
+    ws.forEach(function (w) { if (mark(el, w, true) || mark(el, w)) any = true; });  // word starts first ("l" marks Lind, not every l)
+    return any;
+  };
+  function mark(el, q, starts) {
     var found = false, walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [];
-    while (walk.nextNode()) nodes.push(walk.currentNode);
+    while (walk.nextNode()) if (!(walk.currentNode.parentNode.closest && walk.currentNode.parentNode.closest('mark.hit'))) nodes.push(walk.currentNode);
     nodes.forEach(function (n) {
       var t = n.nodeValue, map = [], f = '';
       for (var i = 0; i < t.length; i++) { var c = fold(t[i]); for (var j = 0; j < c.length; j++) map.push(i); f += c; }
       var parts = [], last = 0, k = f.indexOf(q);
       while (k >= 0) {
         var a = map[k], b = map[k + q.length - 1] + 1;
-        if (a >= last) { parts.push([a, b]); last = b; }
+        if (a >= last && (!starts || !a || !/[a-z0-9]/i.test(t[a - 1]))) { parts.push([a, b]); last = b; }
         k = f.indexOf(q, k + q.length);
       }
       if (!parts.length) return;
@@ -2320,7 +2332,7 @@
       n.parentNode.replaceChild(frag, n);
     });
     return found;
-  };
+  }
 })();
 
 // Tooltips, one shared component (Shirin, 2026-12-02: our own card, instant, never the slow native title).
