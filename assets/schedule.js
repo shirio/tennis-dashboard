@@ -138,7 +138,7 @@
     var months = '';
     for (var m = new Date(y0); m <= y1; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
       var w = (new Date(m.getFullYear(), m.getMonth() + 1, 1) - m) / DAY / span * 100;
-      months += '<span style="left:' + pct(m) + '%;width:' + w + '%"><span class="mf">' + MON[m.getMonth()] + '</span><span class="ms">' + MON[m.getMonth()][0] + '</span>' + (m.getMonth() === 0 && m.getFullYear() !== +y ? ' ’' + String(m.getFullYear()).slice(2) : '') + '</span>';
+      months += '<span class="' + (t.getFullYear() === m.getFullYear() && t.getMonth() === m.getMonth() ? 'cur' : '') + '" style="left:' + pct(m) + '%;width:' + w + '%"><span class="mf">' + MON[m.getMonth()] + '</span><span class="ms">' + MON[m.getMonth()][0] + '</span>' + (m.getMonth() === 0 && m.getFullYear() !== +y ? ' ’' + String(m.getFullYear()).slice(2) : '') + '</span>';
     }
     // month grid behind the rows: alternate months shaded, this month tinted (no today line; Shirin, 2026-12-07)
     var grid = '', mi = 0;
@@ -202,6 +202,13 @@
   }
 
   // ---------- page
+  // Season dates: the month row sticks under the top bar while the card scrolls (Shirin, 2026-12-07), so the Men and
+  // Mixed rows still show their months. It sits just under the bar's faded bottom, which would hide it.
+  function stickTop() {
+    var bar = document.querySelector('.tm-hdr');
+    document.documentElement.style.setProperty('--sc-top', Math.max(0, (bar ? bar.offsetHeight : 0) - 6) + 'px');
+  }
+  window.addEventListener('resize', stickTop);
   function render(D) {
     var mainEl = document.getElementById('main');
     var q = new URLSearchParams(location.search), ys = Object.keys(D.years).sort(), t = today();
@@ -217,6 +224,7 @@
         '<section class="sec"><div class="card sc-card"><div class="ct">Season dates</div>' + timeline(L, y, t) + '</div></section>' +
         '<section class="sec last"><div class="card sc-card"><div class="ct">Key dates</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
+    stickTop();
     var seg = mainEl.querySelector('.sc-seg');
     if (seg) seg.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-wk]'); if (!b) return;
