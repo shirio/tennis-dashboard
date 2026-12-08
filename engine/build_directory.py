@@ -429,7 +429,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             pick = ('<button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-label="Record season">'
                     '<span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true">'
                     '<path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>')
-            heads.append(f'<th data-k="r" class="c-r num rec">{pick}Record</th>')
+            heads.append(f'<th data-k="r" class="c-r num ctr rec">{pick}Record</th>')
         elif k == "rp":
             # Win % for the same season pick; off by default (Shirin, 2026-12-08)
             heads.append('<th data-k="rp" class="c-rp num">Win %</th>')
@@ -485,7 +485,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
   padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }}
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
-th.rec .rsw {{ position: absolute; bottom: 100%; right: 0; margin-bottom: 2px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); padding: 0; cursor: pointer;
+th.rec .rsw {{ position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 2px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); padding: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }}
 th.rec .rsw svg {{ flex: none; }}
 /* years are labels, not math: the regular font, not the fixed-width number font (Shirin, 2026-12-08) */
@@ -494,6 +494,7 @@ th.rec .rsw svg {{ flex: none; }}
 /* phones: more room between the "All time" picker and "Record" (sort) so taps don't hit the wrong one (Shirin, 2026-12-08) */
 @media (max-width: 760px) {{ th.rec .rsw {{ margin-bottom: 9px; padding: 4px 0; }} #tbl thead tr.ch th.rec {{ padding-top: 40px; }} }}
 #tbl th.c-r, #tbl td.c-r, #tbl th.c-rp, #tbl td.c-rp {{ text-align: right; font-variant-numeric: tabular-nums; }}
+#tbl th.c-r {{ text-align: center; }}  /* both title lines centered over the column; numbers stay right-aligned (Shirin, 2026-12-08) */
 
 .rmenu {{ z-index: 60; }}
 .dmenu .mgh {{ display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }}
