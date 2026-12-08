@@ -1187,12 +1187,12 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .mt-title .tl-sub { display: block; margin: 0; font-size: 13px; font-weight: 400; font-style: normal; color: var(--muted); line-height: 1.3; }
 .mt-title.mt-c > span.sm { grid-row: 2; }
 @media (max-width: 760px) { .mt-title .tl-sub { font-size: 12px; } .mt-title.mt-c > span.sm { grid-row: 2; } }
-/* phones: All · Singles · Doubles as one small joined control (option B, Shirin 2026-12-08) */
+/* phones: All players / Singles / Doubles is one dark dropdown pill leading the row (option A, Shirin 2026-12-08) */
+.xp-vp { display: none; }
 @media (max-width: 760px) {
-  .dir-top .dir-tabs, .xp-top .tabs { background: #ECE8DC; border-radius: 999px; padding: 3px; gap: 0; }
-  .tabs a.xtb, .dir-tabs .xtb, .xp-top .xtb { background: none; padding: 5px 10px !important; font-size: 13px; }
-  .tabs a.xtb.on { background: #1E2A22; }
-  .xtb .xtb-pl { display: none; }
+  .pill.on.xp-vp { display: inline-flex; flex: none; background: #1E2A22; box-shadow: none; color: #FFFFFF; font-size: 14px; padding: 7px 14px; }
+  .xp-vp:hover { color: #FFFFFF; }
+  .dir-top .dir-tabs, .xp-top .tabs { display: none; }
 }
 /* explorer keeps each player on one line: the roster's phone name cap doesn't apply here */
 @media (max-width: 760px) {
@@ -1206,3 +1206,5 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xp-det2 .xg.post.pf { border-top-left-radius: 8px; border-top-right-radius: 8px; }
 .xp-det2 .xg.post.pl { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
 .xp-det2.noln { grid-template-columns: repeat(7, max-content); }
+/* phones: tighter column gaps in the explorer (Shirin, 2026-12-08) */
+@media (max-width: 760px) { .ro.xp { column-gap: 12px; } .ro.xp .pin-e { padding-right: 12px; } }

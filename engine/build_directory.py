@@ -595,7 +595,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
 </style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name)}<main class="dir">
-<div class="dir-top"><span class="tabs ptabs dir-tabs"><a class="xtb on" href="{code.lower()}_directory.html">All<span class="xtb-pl"> players</span></a><a class="xtb" href="explorer.html?st={code.lower()}#v=sg">Singles</a><a class="xtb" href="explorer.html?st={code.lower()}#v=db">Doubles</a></span><span class="count" id="count"></span></div>
+<div class="dir-top"><span class="pill on xp-vp" data-menu="1" role="button" tabindex="0" aria-haspopup="true">All players <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#FFFFFF" stroke-width="1.5" fill="none"/></svg><span class="menu" hidden><a class="on" href="{code.lower()}_directory.html"><span>All players</span></a><a href="explorer.html?st={code.lower()}#v=sg"><span>Singles</span></a><a href="explorer.html?st={code.lower()}#v=db"><span>Doubles</span></a></span></span><span class="tabs ptabs dir-tabs"><a class="xtb on" href="{code.lower()}_directory.html">All<span class="xtb-pl"> players</span></a><a class="xtb" href="explorer.html?st={code.lower()}#v=sg">Singles</a><a class="xtb" href="explorer.html?st={code.lower()}#v=db">Doubles</a></span><span class="count" id="count"></span></div>
 {note}
 <div class="controls pinrow">
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
