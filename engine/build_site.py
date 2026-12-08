@@ -1154,6 +1154,11 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
                 default=None)
     sq = {p: _asof(p, last_, v) for p, v in sq.items()}  # Sharks: ratings as of the team's last match
+    # roster "then" shIQ (Shirin, 2026-12-07: shIQ then and now on rosters, like USTA): the as-of number, or
+    # None for players with no rated line on or before the team's last match
+    from bisect import bisect_right
+    out["_then"] = {p: (round(v, 2) if last_ and bisect_right(ASOF.get(p) or [], (last_, float("inf"))) else None)
+                    for p, v in sq.items()}
     if not n_d and not n_s:
         n_s, n_d = 2, 3
     lvtxt = str(league.get("level") or "")
@@ -1455,7 +1460,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     if st_.get("skl"):
                         st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
                     st_["lv"] = line_view(k, ma_raw)
-                tm = {k: dict(v, ro=[[ix[p] if p in ix else p, n] for p, n in v["ro"]], **strength[k]) for k, v in tm.items()}
+                for k, st_ in strength.items():
+                    then = st_.pop("_then", None) or {}
+                    tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)] for p, n in tm[k]["ro"]])
+                tm = {k: dict(v, **strength[k]) for k, v in tm.items()}
                 data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
                         "season": season, "leagues": lg, "teams": tm, "matches": ma, "champs": ch,
                         "P": [[p] + people[p] for p in plist]}
