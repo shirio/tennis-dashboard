@@ -45,6 +45,7 @@
   function chip(f) { return TM.triChips && f.level.indexOf('/') > 0 ? triChip(f) : (TM.lvChip ? TM.lvChip(f.level, f.div) : esc(f.level)); }
   function triChip(f) { return TM.triChips(f.level, f.div); }
   function mins(t) { var m = /(\d+)(?::(\d+))?\s*(AM|PM)/i.exec(t || ''); if (!m) return 9999; return (+m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + (+m[2] || 0); }
+  function tfmt(t) { return String(t || '').replace(/\s*(AM|PM)\b/gi, function (m) { return m.trim().toLowerCase(); }); }  // 12pm, 10am (Shirin, 2026-12-08)
   function sortFl(a, b) { return 'WMX'.indexOf(a.div) - 'WMX'.indexOf(b.div) || parseFloat(a.level) - parseFloat(b.level); }
 
   // ---------- filters (?season= &div= &tag= &level=), same pills as Leagues: Year, Season, Gender, League, Level
@@ -196,7 +197,7 @@
       order.sort(function (a, b) { return mins(rows[a].clock) - mins(rows[b].clock); });  // stable: untimed rows keep their order, last
       return '<div class="sc-cell' + (anyClock ? ' has-tm' : '') + '">' + order.map(function (k) {
         var r = rows[k];
-        return '<div class="sc-wl">' + (anyClock ? '<span class="sc-tm">' + esc(r.clock) + '</span>' : '') +
+        return '<div class="sc-wl">' + (anyClock ? '<span class="sc-tm">' + esc(tfmt(r.clock)) + '</span>' : '') +
           '<span class="sc-wb"><span class="sc-n">' + esc(r.name) + (r.note ? ' <span class="sc-tm">' + esc(r.note) + '</span>' : '') + '</span>' +
           '<span class="sc-lg">' + lgChips({ flights: r.fl.sort(sortFl) }) + '</span></span></div>';  // women, then men on the next line (Shirin, 2026-12-07)
       }).join('') + '</div>';
@@ -223,8 +224,8 @@
     var ws = q.get('wk') && seas.indexOf(q.get('wk')) >= 0 ? q.get('wk') : (f.season || (seas.indexOf(curSeason(L, t)) >= 0 ? curSeason(L, t) : seas[0]));
     var src = Y.source ? '<a class="sc-src" href="' + esc(Y.source) + '" target="_blank" rel="noopener">USTA schedule</a>' : '';
     mainEl.innerHTML = '<section class="sec col sc-top"><h1 class="t">' + esc(y) + ' schedule</h1>' + pills(D, y, f) + '</section>' +
-      (L.length ? '<section class="sec"><div class="card sc-card"><div class="ct">Weekly</div>' +
-        (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') +
+      (L.length ? '<section class="sec"><div class="card sc-card"><div class="sc-wh"><div class="ct">Weekly</div>' +
+        (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') + '</div>' +  // season picker sits right of the title (Shirin, 2026-12-08)
         '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' +
         '<section class="sec"><div class="card sc-card"><div class="ct">Season dates</div>' + timeline(L, y, t) + '</div></section>' +
         '<section class="sec last"><div class="card sc-card"><div class="ct">Key dates</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'

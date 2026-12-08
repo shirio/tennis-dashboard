@@ -1061,7 +1061,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-top { display: flex; flex-direction: column; gap: 14px; }
 /* every number on the schedule is a date or a level: regular font, not the math digits (Shirin, 2026-12-02 rule) */
 .sc-card, .sc-home { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; }
-.sc-seg { margin-bottom: 12px; }
+.sc-wh { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+.sc-card .sc-wh .ct + * { margin-top: 0; }
+.sc-wh .sc-seg { margin: 0; }
 .sc-card .ct + * { margin-top: 12px; }
 .sc-lvs { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
 .sc-n { white-space: nowrap; }
