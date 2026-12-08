@@ -1135,7 +1135,8 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-tl.hovm .sc-tr.live .sc-tn { color: var(--ink, #1E2620); font-weight: 600; }
 .sc-tl.hovm .sc-tr:not(.live) .sc-play { opacity: .45; }
 /* hovered month name: a dark pill like the selected tab, so it's obvious what's highlighted (Shirin, 2026-12-08) */
-.sc-months > span.hov > span { background: #212A23; color: #FFFFFF; font-weight: 600; border-radius: 999px; padding: 2px 7px; }
+.sc-months > span.hov { overflow: visible; z-index: 1; }
+.sc-months > span.hov > span { line-height: 16px; background: #212A23; color: #FFFFFF; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
 .sc-tgh.WM .W { color: #922C67; } .sc-tgh.WM .M { color: #255796; }
 .sc-play.sc-WM { background: linear-gradient(180deg, #DDA3BF 0%, #C0588D 50%, #6F94CC 50%, #3F73BA 100%); }
 .sc-play.sc-X { background: linear-gradient(90deg, #E35E9C, #9A68E0, #5E8FE3); }
