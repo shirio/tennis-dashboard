@@ -970,7 +970,7 @@
       var t = X.T[ti]; if (!t) return '';
       return '<a class="xp-tm" href="' + esc(teamUrl(X.year, t[0], t[1])) + '">' + esc(t[2]) + '</a>';
     }
-    var st = { key: 'q', desc: true, min: kind === 'db' ? 2 : 1, q: '', open: {}, all: false };
+    var st = { key: 'w', desc: true, min: kind === 'db' ? 2 : 1, q: '', open: {}, all: false };
     if (withIx != null || vsIx != null) st.min = 1;
     // ---- person filters (partner / opponent): pick from everyone in this year
     function chip(key, ix, label) {
@@ -1001,8 +1001,9 @@
     var cols = '<span class="colwrap xp-cw"><button type="button" class="colbtn" aria-haspopup="true" aria-expanded="false">Columns</button><span class="colmenu" hidden>' +
       ALLC.map(function (c) { return '<label><span class="cl">' + c[1] + '</span><input type="checkbox" class="vh" data-c="' + c[0] + '"' + (OFF[c[0]] ? '' : ' checked') + '><span class="ck">✓</span></label>'; }).join('') + '</span></span>';
     // the tabs name the page (no title); the search sits beside them; partner, opponent, matches and Columns share one row (Shirin, 2026-12-07)
-    main().innerHTML = '<section class="sec col">' + pills + '</section>' +
-      '<section class="sec ptabs-row xp-top"><span class="tabs ptabs" role="tablist"><a class="xtb" href="' + esc(ROOT + dirFile(ST)) + '">All players</a><a class="xtb' + (kind === 'sg' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'sg', with: '' })) + '">Singles</a><a class="xtb' + (kind === 'db' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'db' })) + '">Doubles</a></span>' + srch + '</section>' +
+    // tabs first, then the filter pills, as on All players (Shirin, 2026-12-08)
+    main().innerHTML = '<section class="sec ptabs-row xp-top"><span class="tabs ptabs" role="tablist"><a class="xtb" href="' + esc(ROOT + dirFile(ST)) + '">All players</a><a class="xtb' + (kind === 'sg' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'sg', with: '' })) + '">Singles</a><a class="xtb' + (kind === 'db' ? ' on' : '') + '" href="' + esc(xpHref(f, { v: 'db' })) + '">Doubles</a></span>' + srch + '</section>' +
+      '<section class="sec col">' + pills + '</section>' +
       '<section class="sec row last"><div class="card col xp-card" style="flex:0 1 auto;gap:12px"><div class="xp-ctl">' + pfs +
       '<span class="tabs" data-xm>' + [1, 2, 3].map(function (n) { return '<button data-v="' + n + '"' + (n === st.min ? ' class="on"' : '') + '>' + (n === 1 ? 'All' : n + '+') + '</button>'; }).join('') + '</span>' + cols +
       '</div><div class="scroll-x"><div class="ro xp xps' + (kind === 'db' ? ' xpd' : '') + '"></div></div></div></section><div style="height:40px"></div>';

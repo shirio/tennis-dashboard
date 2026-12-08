@@ -1358,7 +1358,8 @@ class XpYear:
     R lines [match ix, line, home P ixs, away P ixs (or "~name"), score, winner h/a, home fav % or null,
     [pre, post] shIQ per player in home+away order (null when unknown)]."""
 
-    def __init__(self):
+    def __init__(self, crawl=None):
+        self.crawl = crawl or {}
         self.P, self.pix, self.T, self.tix, self.L, self.lix, self.M, self.R = [], {}, [], {}, [], {}, [], []
 
     def _p(self, pid, people):
@@ -1369,7 +1370,9 @@ class XpYear:
             if not r:
                 return "~" + str(pid)
             self.pix[pid] = len(self.P)
-            self.P.append([pid, r[0], r[1], r[2], r[3], r[6] if len(r) > 6 else ""])
+            # no rating of their own that year (Erin Wilson 2026): the roster's level, no letter (Shirin, 2026-12-03)
+            lvl = r[2] or roster_level((self.crawl.get("people") or {}).get(pid) or {})
+            self.P.append([pid, r[0], r[1], lvl, r[3], r[6] if len(r) > 6 else ""])
         return self.pix[pid]
 
     def add(self, season, lg, tm, ch, ma, people):
@@ -1436,7 +1439,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         search_teams = []
         xp_years = []
         for year, crawl in sorted(year_crawls.items()):
-            xp = XpYear()
+            xp = XpYear(crawl)
             if not crawl:
                 continue
             sb = SeasonBuilder(crawl, year, st, people_info, line_tl)

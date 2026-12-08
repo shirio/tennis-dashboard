@@ -1164,3 +1164,5 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .tm-bm .menu .tm-bmh { padding: 6px 10px; font-size: 14px; color: var(--ink); background: none; font-weight: 400; cursor: default; }
 .tm-bm .menu .tm-bmh.on { color: var(--accent); }
 .tm-bm .menu a.tm-bms { padding-left: 26px; }
+/* explorer: room for the sort arrow when the last column is the sorted one */
+.ro.xp .xp-hh > .h.sorted { padding-right: 12px; }
