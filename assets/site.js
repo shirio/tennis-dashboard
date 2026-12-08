@@ -1083,7 +1083,9 @@
       shown.forEach(function (r) {
         var k = r.refs.join('|'), open = !!st.open[k];
         // each partner's NTRP for the year picked, in their level's ink, beside the name (Shirin, 2026-12-07)
-        var nt = function (x) { var p = pref(x); if (!p || !p[3]) return ''; var ik = ratingInk(p[3], p[5] === 'M' ? 'M' : 'W'); return '<span class="xp-u"' + (ik ? ' style="color:' + ik + '"' : '') + '>' + esc(p[3]) + '</span>'; };
+        var nt = function (x) { var p = pref(x); if (!p || !p[3]) return ''; var ik = ratingInk(p[3], p[5] === 'M' ? 'M' : 'W'); return '<span class="xp-u"' + (ik ? ' style="color:' + ik + '"' : '') + '>' + ntrpSlot(p[3]) + '</span>'; };
+        // number and letter each line up: the letter sits in a fixed slot, empty when there's none (as on Players; Shirin, 2026-12-08)
+        function ntrpSlot(v) { var m = String(v || '').match(/^(\d\.\d)(.*)$/); return m ? esc(m[1]) + '<span class="xlt">' + esc(m[2]) + '</span>' : esc(v); }
         var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(function (x) { return '<span class="xp-pp">' + plk(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>' : plk(r.refs[0]);
         var chips = kind === 'db' ? '<span class="chipsrow">' + Object.keys(r.lines).sort(function (a, b) { return r.lines[b] - r.lines[a] || a.localeCompare(b); }).map(function (l) { return '<span class="ln ln-' + l + '">' + l + (r.lines[l] > 1 ? '×' + r.lines[l] : '') + '</span>'; }).join('') + '</span>' : '';
         var gs = r.games.length > DOTS ? r.games.slice(-DOTS) : r.games;
@@ -1096,7 +1098,7 @@
           t: '<span class="c-t">' + (r.tid != null ? tlk(r.tid) + (r.nt > 1 ? ' <span class="lab">+' + (r.nt - 1) + '</span>' : '') : '') + '</span>',
           v: '<span class="chipsrow c-v">' + r.lvls.map(function (x) { return lvChip(x[0], x[1]); }).join('') + '</span>',
           u: r.refs.length > 1 ? '<span class="c-n xp-pr xp-uc">' + r.refs.map(function (x) { return '<span class="xp-pp">' + nt(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>'
-            : '<span class="c-n"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(r.usta) + '</span>',
+            : '<span class="c-n"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + ntrpSlot(r.usta) + '</span>',
           q: '<span class="c-n">' + f2(r.sq) + '</span>', w: '<span class="c-n"><button type="button" class="xp-rec' + (open ? ' on' : '') + '" aria-expanded="' + open + '">' + wl(r.w, r.lo) + '</button></span>',
           p: '<span class="c-n">' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span>', o: '<span class="c-n">' + f2(r.opp) + '</span>',
           l: chips, r: dots
@@ -1122,6 +1124,12 @@
       grid.querySelectorAll('.xp-r > .xp-n a, .xp-r > .xp-n span.nw').forEach(function (a) {
         if (a.getBoundingClientRect().width > room) { var n = a.textContent, s = initials(n); if (s !== n) { a.textContent = s; a.setAttribute('data-full', n); } }
       });
+      // still too long (S. LaGrange-Miranda): cap the column and let that name wrap
+      var over = Array.prototype.filter.call(grid.querySelectorAll('.xp-r > .xp-n a, .xp-r > .xp-n span.nw'), function (a) { return a.getBoundingClientRect().width > room; });
+      if (over.length) {
+        over.forEach(function (a) { a.classList.add('xwrap'); });
+        grid.querySelectorAll('.xp-r > .xp-n').forEach(function (c) { c.style.maxWidth = Math.ceil(room) + 14 + 'px'; /* + the pinned edge's 12px padding, added after this runs */ });
+      }
     }
     function resort(e) {
       var hd = e.target.closest('.h[data-k]');

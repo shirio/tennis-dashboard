@@ -1172,7 +1172,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .tm-bm .menu .tm-bmh.on { color: var(--accent); }
 .tm-bm .menu a.tm-bms { padding-left: 26px; }
 /* explorer: room for the sort arrow when the last column is the sorted one */
-.ro.xp .xp-hh > .h.sorted { padding-right: 12px; }
+.ro.xp .xp-hh > .h.sorted:last-child { padding-right: 12px; }  /* only the last column needs room for its arrow; others use the gap */
 /* every phone width, iPhone Pro Max (430) included (Shirin, 2026-12-07) */
 @media (max-width: 760px) {
   /* phones: a narrower Player column so more of Lines shows (Shirin, 2026-12-07); a full name that doesn't fit
@@ -1211,3 +1211,10 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .ro.xp .h[data-k="o"] { justify-self: stretch; text-align: center; }  /* Opp avg title centered over its column (Shirin, 2026-12-08) */
 @media (max-width: 760px) { .xp-det { margin-left: 0; margin-right: 0; border-radius: 8px; } }  /* phones: the open rows stay inside the scroller, so the left edge and corners show (Shirin, 2026-12-08) */
 @media (max-width: 760px) { .xp-det { contain: inline-size; overflow-x: auto; } }  /* an open player's rows never stretch the table's columns; they scroll inside their panel */
+.ro.xp .hr > .xp-n .nw { white-space: nowrap; } .ro.xp .hr > .xp-n .xwrap { white-space: normal; }  /* a name still too long after shortening wraps (Shirin, 2026-12-08) */
+/* phones: record pills tighter and centered in their column, so the space is even on both sides (Shirin, 2026-12-08) */
+@media (max-width: 760px) {
+  .xp-rec { padding: 1px 6px; }
+  .ro.xp .hr > .c-n:has(> .xp-rec), .ro.xp .h[data-k="w"] { justify-self: center; text-align: center; }
+}
+.xlt { display: inline-block; width: .75em; text-align: left; }  /* NTRP letter slot, as on Players */
