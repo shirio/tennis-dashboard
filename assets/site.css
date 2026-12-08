@@ -1090,7 +1090,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xp-det { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, max-content); column-gap: 12px; row-gap: 4px; align-items: center;
           margin: 0 -12px 6px; padding: 6px 12px 8px 12px; font-size: 13px; background: #FAF7EF; border-radius: 0 0 8px 8px; }
 .xp-det .wp, .xp-det .lp { font-size: 11px; padding: 0 7px; }
-.xp-sc { white-space: nowrap; }
+.xp-sc { white-space: nowrap; color: inherit; }  a.xp-sc:hover { color: var(--accent); }
 .xp-op { white-space: nowrap; }
 .xp-none { grid-column: 1 / -1; padding: 6px 0; }
 .xp-n { display: inline-flex; align-items: center; }
@@ -1242,3 +1242,5 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 }
 .xp-det2 { grid-template-columns: repeat(8, max-content) 1fr; }
 .xp-det2.noln { grid-template-columns: repeat(7, max-content) 1fr; }  /* spare width goes to an empty last column, so a row's hover wash spans the whole panel */
+/* the profile's S / D records and WTN open the explorer (Shirin, 2026-12-08): same look, accent on hover */
+a.sdl { color: inherit; text-decoration: none; } a.sdl:hover { color: var(--accent); }

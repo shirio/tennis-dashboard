@@ -919,6 +919,12 @@
     function pname(r) { var p = pref(r); return p ? p[1] : String(r).replace(/^~/, ''); }
     function plk(r, cls) { var p = pref(r), c = cls == null ? 'nw' : cls; return p && p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="' + c + '">' + esc(p[1]) + '</a>' : '<span class="' + c + '">' + esc(pname(r)) + '</span>'; }
     var pidIx = {}; P.forEach(function (p, i) { pidIx[p[0]] = i; });
+    // a pair lists the higher NTRP first, then the higher shIQ, then by name (Shirin, 2026-12-08)
+    function pairOrder(a, b) {
+      var pa = pref(a), pb = pref(b), na = pa ? parseFloat(pa[3]) || 0 : 0, nb = pb ? parseFloat(pb[3]) || 0 : 0;
+      var qa = pa ? (pa[6] != null ? pa[6] : pa[4]) || 0 : 0, qb = pb ? (pb[6] != null ? pb[6] : pb[4]) || 0 : 0;
+      return nb - na || qb - qa || pname(a).localeCompare(pname(b));
+    }
     var withIx = f.with != null ? pidIx[f.with] : null, vsIx = f.vs != null ? pidIx[f.vs] : null;
     // ---- filter pills, built from what this year has
     var Ls = X.L, seasons = [], divs = [], tags = [], lvls = [];
@@ -962,12 +968,12 @@
         var me = si ? r[3] : r[2], op = si ? r[2] : r[3];
         if (!me.length || (want === 'S' ? me.length !== 1 : me.length !== 2)) return;
         if (withIx != null && kind === 'db' && me.indexOf(withIx) < 0) return;
-        if (withIx != null && kind === 'sg') return;
+        if (withIx != null && kind === 'sg' && me[0] !== withIx) return;  // singles: one player's lines (from their profile, Shirin 2026-12-08)
         if (vsIx != null && op.indexOf(vsIx) < 0) return;
         var won = r[5] === s, tm = si ? m[4] : m[3], otm = si ? m[3] : m[4];
         if (typeof tm !== 'number') return;  // only this state's teams get rows; other states' playoff teams are opponents
         var q = r[7] || [], mq = me.map(function (_, i) { return q[si ? n + i : i] || null; }), oq = op.map(function (_, i) { var v = q[si ? i : n + i]; return v ? v[0] : null; });
-        var refs = me.length > 1 ? me.slice().sort(function (a, b) { return pname(a).localeCompare(pname(b)); }) : me;
+        var refs = me.length > 1 ? me.slice().sort(pairOrder) : me;
         var k = refs.join('|');
         var row = box[k] || (box[k] = { refs: refs, teams: {}, games: [] });
         if (typeof tm === 'number') row.teams[tm] = (row.teams[tm] || 0) + 1;
@@ -1007,7 +1013,7 @@
       var o = {}; o[key] = '';
       return '<a class="xp-pf on" href="' + esc(xpHref(f, o)) + '" title="Clear">' + label + ' <b>' + esc(P[ix][1]) + '</b> <span class="x">×</span></a>';
     }
-    var pfs = (kind === 'db' ? (withIx != null ? chip('with', withIx, 'With') : '<span class="qwrap xp-pick" data-pk="with"><input placeholder="Partner" aria-label="Partner"><span class="tm-sugg" hidden></span></span>') : '') +
+    var pfs = (kind === 'sg' && withIx != null ? chip('with', withIx, 'Player') : '') + (kind === 'db' ? (withIx != null ? chip('with', withIx, 'With') : '<span class="qwrap xp-pick" data-pk="with"><input placeholder="Partner" aria-label="Partner"><span class="tm-sugg" hidden></span></span>') : '') +
       (vsIx != null ? chip('vs', vsIx, 'Vs') : '<span class="qwrap xp-pick" data-pk="vs"><input placeholder="Opponent" aria-label="Opponent"><span class="tm-sugg" hidden></span></span>');
     // Columns menu (like Players'): Team and Level start hidden (Shirin, 2026-12-07)
     var ALLC = [['t', 'Team'], ['v', 'Level'], ['u', 'NTRP']].concat(  // NTRP its own column for pairs too (Shirin, 2026-12-08)
@@ -1045,7 +1051,7 @@
       return '<div class="xp-dw"><div class="xp-det xp-det2">' + r.games.map(function (g, gi) {
         // playoff rows sit on lavender like a player's postseason run; the run's outer corners round (Shirin, 2026-12-08)
         var pp = gi > 0 && !!r.games[gi - 1].stage, pn = gi < r.games.length - 1 && !!r.games[gi + 1].stage;
-        var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(function (x) { return plk(x, 'xp-l'); }).join(' / ');
+        var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.slice().sort(pairOrder).map(function (x) { return plk(x, 'xp-l'); }).join(' / ');
         var oq = g.oq.length && g.oq.every(function (x) { return x != null; }) ? f2(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length) : '';
         var ot = typeof g.otm === 'number' ? tname(g.otm) : String(g.otm || '').replace(/^~/, '');
         var dq = g.q.map(function (x) { return x ? x[1] - x[0] : null; }).filter(function (x) { return x != null; });
@@ -1054,7 +1060,7 @@
         return '<div class="xg' + (g.stage ? ' post' + (pp ? '' : ' pf') + (pn ? '' : ' pl') : '') + '"><a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a><span class="nw xp-lv">' + lgl + '</span>' +
           '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
           '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
-          '<span class="xp-sc">' + esc(g.s) + '</span><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
+          '<a class="xp-sc" href="' + mu + '">' + esc(g.s) + '</a><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
           '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span><span class="xp-lc">' + lnChip(g.l) + '</span></div>';  // the line, always, as the last column (Shirin, 2026-12-08)
       }).join('') + '</div></div>';
     }

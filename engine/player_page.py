@@ -181,9 +181,11 @@ def _caret(up: bool, n: int = 1) -> str:
             + "".join(f'<polyline points="{q}"/>' for q in pts) + '</g></svg>')
 
 
-def _sd_pair(lab: str, val: str) -> str:
-    """[S] 4-5 / [D] 17-3: a small line-style chip (S1's dark chip, D2's light one) before the value (Shirin, 2026-12-03)."""
-    return f'<span class="sdp"><span class="ln sdc ln-{"S1" if lab == "S" else "D2"}">{lab}</span>{val}</span>'
+def _sd_pair(lab: str, val: str, href: str = "") -> str:
+    """[S] 4-5 / [D] 17-3: a small line-style chip (S1's dark chip, D2's light one) before the value (Shirin, 2026-12-03).
+    With href it links to the Singles / Doubles explorer for this player (Shirin, 2026-12-08)."""
+    inner = f'<span class="ln sdc ln-{"S1" if lab == "S" else "D2"}">{lab}</span>{val}'
+    return f'<a class="sdp sdl" href="{href}">{inner}</a>' if href else f'<span class="sdp">{inner}</span>'
 
 
 def _score(score: str, won: bool) -> str:
@@ -642,12 +644,22 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
           "tt": tt, "pp": pp, "T": [z[3] for z in trows], "P": partners, "R": rows}
 
     # ---- summary card (plain HTML; phone and desktop show the same card, Shirin 2026-12-03)
+    # S / D records and WTN open the explorer on this player's singles lines or doubles pairs (Shirin, 2026-12-08)
+    from urllib.parse import urlencode
+    _xcp = info.get("cpid")
+    def _xp(lab):
+        if not (_xcp and home_st):
+            return ""
+        h = {"v": "sg" if lab == "S" else "db", "with": _xcp}
+        if ly:
+            h = {"y": ly, **h}
+        return _e(f"{root}explorer.html?st={home_st.lower()}#" + urlencode(h))
     wtn_sd = ""
     if w:
         _ws = [(lab, w[f]["ntrp"]) for f, lab in (("singles", "S"), ("doubles", "D")) if w.get(f) and w[f].get("ntrp") is not None]
         # "WTN [S] 4.12 [D] 3.94": the S / D chips are the site's singles / doubles standard (Shirin, 2026-12-03)
-        wtn_sd = ('<span class="sdw">WTN</span>' + "".join(_sd_pair(lab, f"{float(v):.2f}") for lab, v in _ws)) if _ws else ""
-    sd = ("No singles" if has_d else "No doubles") if only_one else "".join(x for x in ((_sd_pair("S", _wl(s_tot)) if (s_tot[0] or s_tot[1]) else ""), (_sd_pair("D", _wl(d_tot)) if (d_tot[0] or d_tot[1]) else "")) if x)
+        wtn_sd = ('<span class="sdw">WTN</span>' + "".join(_sd_pair(lab, f"{float(v):.2f}", _xp(lab)) for lab, v in _ws)) if _ws else ""
+    sd = ("No singles" if has_d else "No doubles") if only_one else "".join(x for x in ((_sd_pair("S", _wl(s_tot), _xp("S")) if (s_tot[0] or s_tot[1]) else ""), (_sd_pair("D", _wl(d_tot), _xp("D")) if (d_tot[0] or d_tot[1]) else "")) if x)
     m_cols = (f'<div class="mc"><span class="l">USTA</span><span class="v">{_e(usta)}</span>'
               f'<span class="s">{(bval + " " + _e(bconf)) if bval else "&nbsp;"}</span></div>')
     if cur:
