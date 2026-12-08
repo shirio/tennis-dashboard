@@ -245,7 +245,7 @@ table.h-p2b .c-p2b { display: none; }
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl" class="pinhead">
-<thead><tr class="gh" id="gh"></tr><tr class="ch"><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y1" class="c-y1 num yr">2027</th><th data-k="d1" class="c-d1 delta" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th class="c-g1 gap" aria-hidden="true"></th><th class="c-p1a pad pa" aria-hidden="true"></th><th data-k="y0" class="c-y0 num yr">’26</th><th class="c-p1b pad pb" aria-hidden="true"></th><th class="c-g2 gap" aria-hidden="true"></th><th class="c-p2a pad pa" aria-hidden="true"></th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr">Singles</th><th data-k="wd" class="c-wd num ctr">Doubles</th><th data-k="r" class="c-r num rec"><button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-label="Record season"><span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>Record</th><th data-k="rp" class="c-rp num">Win %</th><th class="c-p2b pad pb" aria-hidden="true"></th></tr></thead><tbody id="tb"></tbody></table></div>
+<thead><tr class="gh" id="gh"></tr><tr class="ch"><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y1" class="c-y1 num yr">2027</th><th data-k="d1" class="c-d1 delta" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th class="c-g1 gap" aria-hidden="true"></th><th class="c-p1a pad pa" aria-hidden="true"></th><th data-k="y0" class="c-y0 num yr">’26</th><th class="c-p1b pad pb" aria-hidden="true"></th><th class="c-g2 gap" aria-hidden="true"></th><th class="c-p2a pad pa" aria-hidden="true"></th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr">Singles</th><th data-k="wd" class="c-wd num ctr">Doubles</th><th data-k="r" class="c-r num rec"><button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-controls="rmenu" aria-label="Record season"><span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>Record</th><th data-k="rp" class="c-rp num">Win %</th><th class="c-p2b pad pb" aria-hidden="true"></th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -819,7 +819,10 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {
 // state; "Record" under it sorts as usual. The pick is remembered per browser.
 (function() {
   var RKEY = 'wyDirRecY', menu = document.createElement('span');
-  menu.className = 'menu dmenu dsp rmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
+  menu.className = 'menu dmenu dsp rmenu'; menu.id = 'rmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
+  // was it open when the tap began? the site's close-other-menus click can hide it before ours runs, so a second tap would reopen it
+  var openAtDown = false;
+  document.addEventListener('pointerdown', function(e) { if (e.target.closest && e.target.closest('#rsw')) openAtDown = !menu.hidden; }, true);
   document.body.appendChild(menu);
   try { var sv = localStorage.getItem(RKEY); if (sv && RYEARS.indexOf(+sv) >= 0) recY = sv; } catch (e) {}
   function label() { var l = document.getElementById('rlab'); if (l) l.textContent = recY || 'All time'; }
@@ -839,7 +842,7 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {
   }
   document.addEventListener('click', function(e) {
     var btn = e.target.closest && e.target.closest('#rsw');
-    if (btn) { e.stopPropagation(); var was = !menu.hidden; setTimeout(function() { if (was) close(); else open(btn); }, 0); return; }  // after the site's close-other-menus click
+    if (btn) { e.stopPropagation(); var was = openAtDown || !menu.hidden; openAtDown = false; setTimeout(function() { if (was) close(); else open(btn); }, 0); return; }  // after the site's close-other-menus click
     var b = e.target.closest && e.target.closest('.rmenu button[data-y]');
     if (b) {
       recY = b.dataset.y; label(); close();

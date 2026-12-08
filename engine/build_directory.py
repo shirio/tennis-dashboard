@@ -428,7 +428,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k == "r":
             # "All time" season picker (placed by JS over the column) above "Record", which sorts (Shirin, 2026-12-07)
-            pick = ('<button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-label="Record season">'
+            pick = ('<button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-controls="rmenu" aria-label="Record season">'
                     '<span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true">'
                     '<path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>')
             heads.append(f'<th data-k="r" class="c-r num rec">{pick}Record</th>')
@@ -1253,7 +1253,10 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {{
 // state; "Record" under it sorts as usual. The pick is remembered per browser.
 (function() {{
   var RKEY = '{code.lower()}DirRecY', menu = document.createElement('span');
-  menu.className = 'menu dmenu dsp rmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
+  menu.className = 'menu dmenu dsp rmenu'; menu.id = 'rmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
+  // was it open when the tap began? the site's close-other-menus click can hide it before ours runs, so a second tap would reopen it
+  var openAtDown = false;
+  document.addEventListener('pointerdown', function(e) {{ if (e.target.closest && e.target.closest('#rsw')) openAtDown = !menu.hidden; }}, true);
   document.body.appendChild(menu);
   try {{ var sv = localStorage.getItem(RKEY); if (sv && RYEARS.indexOf(+sv) >= 0) recY = sv; }} catch (e) {{}}
   function label() {{ var l = document.getElementById('rlab'); if (l) l.textContent = recY || 'All time'; }}
@@ -1273,7 +1276,7 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {{
   }}
   document.addEventListener('click', function(e) {{
     var btn = e.target.closest && e.target.closest('#rsw');
-    if (btn) {{ e.stopPropagation(); var was = !menu.hidden; setTimeout(function() {{ if (was) close(); else open(btn); }}, 0); return; }}  // after the site's close-other-menus click
+    if (btn) {{ e.stopPropagation(); var was = openAtDown || !menu.hidden; openAtDown = false; setTimeout(function() {{ if (was) close(); else open(btn); }}, 0); return; }}  // after the site's close-other-menus click
     var b = e.target.closest && e.target.closest('.rmenu button[data-y]');
     if (b) {{
       recY = b.dataset.y; label(); close();
