@@ -4,17 +4,19 @@ def get(p):
     r = urllib.request.urlopen(urllib.request.Request(B + p, headers={"Cache-Control": "no-cache", "User-Agent": "probe"}), timeout=60)
     return r.status, r.read().decode("utf-8")
 md5 = lambda s: hashlib.md5(s.encode()).hexdigest()[:10]
-_, js = get("assets/site.js"); _, css = get("assets/site.css")
-print("live site.js", md5(js), "css", md5(css))
-print("NorCal in site.js", "AREA_SEC = { SF: 'Northern California' }" in js)
-for p in ["sitedata/sf/index.js", "sf_directory.html", "sitedata/sf/2026-spring.js", "sitedata/sf/people.js"]:
+for a, want in [("site.js", "5be28b3441"), ("site.css", "987d2bba17"), ("pview.js", "efc5f39d36"), ("schedule.js", "3d52d52559")]:
+    try:
+        _, b = get("assets/" + a); print(a, md5(b), "main" if md5(b) == want else "DIFF (main %s)" % want)
+    except Exception as e: print(a, "ERR", e)
+for p in ["explorer.html?st=nv", "explorer.html", "sitedata/nv/xp-2026.js", "sitedata/sf/people.js", "sitedata/id/schedule.js", "schedule.html"]:
     try:
         s, b = get(p); print(p, s, len(b))
     except Exception as e: print(p, "ERR", e)
-_, ix = get("index.html"); print("index TM_STATES", re.findall(r"TM_STATES=[^;<]*", ix)[:1])
+_, ix = get("index.html"); print("index site.js tag", re.findall(r"site\.js\?v=\w+", ix)[:1], "css", re.findall(r"site\.css\?v=\w+", ix)[:1])
 try:
-    _, sx = get("sitedata/sf/index.js"); m = re.search(r'"winter-40-m-3.0":\{[^}]*"win":\[[^\]]*\]', sx); print("SF 40+ M 3.0 win", m.group(0)[-90:] if m else None)
-except Exception as e: print("sf idx", e)
+    _, t = get("players/norcal/tim-bavaro.html"); print("tim sub:", re.search(r'class="sub">([^<]*)', t).group(1), "| usta:", re.search(r'<span class="l">USTA</span><span class="v">([^<]*)', t).group(1))
+except Exception as e: print("tim", e)
 try:
-    s, b = get("players/sf/"); print("players/sf dir", s)
-except Exception as e: print("players/sf", e)
+    _, t = get("players/socal/aaron-robles.html"); print("aaron sub:", re.search(r'class="sub">([^<]*)', t).group(1))
+except Exception as e: print("aaron", e)
+print("pview teamsort (261)", "sameLg" in get("assets/pview.js")[1] or "same league" in get("assets/pview.js")[1])
