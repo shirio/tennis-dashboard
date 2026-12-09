@@ -524,7 +524,8 @@
       var tn = D.teams[row.t].n, same = tn.replace(/[\s\u2009·]+/g, ' ').trim() === ((row.n || '') + ' ' + (row.cap || '')).trim();
       // the club it came from sits as a small muted line under the state, no dot (Shirin, 2026-12-01 / 12-03);
       // a team renamed in place goes by its home club's short name (DTC for Darling, Shirin 2026-12-03)
-      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same || (!row.club && tn.indexOf('\u00b7') >= 0) ? '' : '<span class="clubl">' + esc(clubName(row.club || tn, lv)) + '</span>');
+      // the whole label (state, captain, club line) is one link and lights up as one (Shirin, 2026-12-08)
+      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + (same || (!row.club && tn.indexOf('\u00b7') >= 0) ? '' : '<span class="clubl">' + esc(clubName(row.club || tn, lv)) + '</span>') + '</a>';
     }
     if (row.x) return '<a href="' + esc(xTeamUrl(row.x)) + '">' + nm + '</a>';  // other state's team page
     return nm;
