@@ -1264,7 +1264,11 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-months > span.hov { overflow: visible; z-index: 1; }
 .sc-months > span.hov > span { line-height: 16px; background: linear-gradient(180deg, #D9772F, #B4521F); color: #FFFFFF; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
 .sc-tgh.WM .W { color: #922C67; } .sc-tgh.WM .M { color: #255796; }
-.sc-play.sc-WM { background: linear-gradient(180deg, #DDA3BF 0%, #C0588D 50%, #6F94CC 50%, #3F73BA 100%); }
+/* women and men: two thin bars stacked in one bar's height, with a gap, so it reads as two leagues, not mixed (Shirin's pick WM-B, 2026-12-09) */
+.sc-play.sc-WM { background: none; box-shadow: none; }
+.sc-play.sc-WM::before, .sc-play.sc-WM::after { content: ""; position: absolute; left: 0; right: 0; height: 6px; border-radius: 3px; box-shadow: 0 1px 1px rgba(40,30,20,.12); }
+.sc-play.sc-WM::before { top: 0; background: linear-gradient(180deg, #D89AB8 0%, #B84A82 100%); }
+.sc-play.sc-WM::after { bottom: 0; background: linear-gradient(180deg, #8DB0DD 0%, #3F73BA 100%); }
 .sc-play.sc-X { background: linear-gradient(90deg, #E35E9C, #9A68E0, #5E8FE3); }
 .sc-play.open { -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
 .sc-rng { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); white-space: nowrap; }
