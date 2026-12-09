@@ -1256,3 +1256,6 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
    regions you can open (Shirin, 2026-12-09: SoCal 500 vs NorCal 600 looked like a bug) */
 .mp-t:not(.on):not(.ond), .mp-s.nd { font-weight: 400; fill: #9AA394; }
 .mp-t.mp-e.ond { font-weight: 600; }
+/* Home follows on desktop: masonry columns (site.js capFol) */
+.fol .fcol { display: flex; flex-direction: column; gap: 14px; align-items: stretch; min-width: 0; }
+.fol .fcol .fc { flex: 0 0 auto; max-width: none; width: auto; }

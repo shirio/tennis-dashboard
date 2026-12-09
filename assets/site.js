@@ -1413,21 +1413,30 @@
   // 2026-12-05: "C. Vu" had room for "Chantel Vu"). Judged per name, again on resize.
   // The follow block grows only as wide as its cards can get, so a lone card doesn't leave an empty column
   // before Bumped (Shirin, 2026-12-08: "why is there a gap between these follow cards"). Phones: no cap.
+  // Desktop: the cards stack in as many columns as fit beside the right-hand panels, each card going to the
+  // shortest column (masonry), so a tall card never leaves an empty strip beside it (Shirin, 2026-12-09: "this is not
+  // optimal layout"). The block is only as wide as its columns, so Bumped sits right after it. Phones: one column.
   function capFol(fe) {
-    var cs = fe.querySelectorAll('.fc'), w = 0;
-    fe.style.maxWidth = '';
-    for (var i = 0; i < cs.length; i++) {
-      var mw = getComputedStyle(cs[i]).maxWidth;
-      if (mw === 'none') return;  // phones: cards take the full width
-      // team cards stretch up to a px max; player cards on wider screens are exactly as wide as their names (max-content)
-      w += /px$/.test(mw) ? parseFloat(mw) : cs[i].getBoundingClientRect().width;
-    }
-    if (!cs.length) return;
-    fe.style.maxWidth = Math.ceil(w + 14 * (cs.length - 1) + cs.length) + 'px';
-    // when the cards wrap, shrink to the widest row so Bumped sits right after the cards, not past an empty strip
-    var l = fe.getBoundingClientRect().left, r = 0;
-    for (i = 0; i < cs.length; i++) r = Math.max(r, cs[i].getBoundingClientRect().right - l);
-    fe.style.maxWidth = Math.ceil(r + 1) + 'px';
+    var cs = [].slice.call(fe.querySelectorAll('.fc'));
+    cs.sort(function (x, y) { return (+x.getAttribute('data-i') || 0) - (+y.getAttribute('data-i') || 0); });
+    cs.forEach(function (c, i) { if (!c.hasAttribute('data-i')) c.setAttribute('data-i', i); fe.appendChild(c); });
+    [].slice.call(fe.querySelectorAll('.fcol')).forEach(function (c) { c.remove(); });
+    fe.style.maxWidth = ''; fe.style.flex = '';
+    if (!cs.length || getComputedStyle(cs[0]).maxWidth === 'none') return;  // phones: cards take the full width
+    var G = 14, row = fe.parentElement, rg = parseFloat(getComputedStyle(row).columnGap) || 20;
+    // the room left of the panels, with each panel at its preferred width
+    var avail = row.clientWidth - parseFloat(getComputedStyle(row).paddingLeft) - parseFloat(getComputedStyle(row).paddingRight);
+    [].slice.call(row.children).forEach(function (el) { if (el !== fe) avail -= (parseFloat(getComputedStyle(el).flexBasis) || el.getBoundingClientRect().width) + rg; });
+    var W = 0; cs.forEach(function (c) { W = Math.max(W, c.getBoundingClientRect().width); });
+    var n = Math.max(1, Math.min(cs.length, Math.floor((avail + G) / (W + G))));
+    var cols = [], hs = [];
+    for (var i = 0; i < n; i++) { var d = document.createElement('div'); d.className = 'fcol'; fe.appendChild(d); cols.push(d); hs.push(0); }
+    cs.forEach(function (c) {
+      var k = hs.indexOf(Math.min.apply(null, hs));
+      cols[k].appendChild(c); hs[k] += c.getBoundingClientRect().height + G;
+    });
+    var w = 0; cols.forEach(function (c) { w += c.getBoundingClientRect().width; });
+    fe.style.flex = '0 0 auto'; fe.style.maxWidth = Math.ceil(w + G * (n - 1) + 1) + 'px';
   }
   function fitNames(root) {
     if (root.id === 'fol') capFol(root);
