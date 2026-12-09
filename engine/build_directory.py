@@ -677,7 +677,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
 </style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name, section=_AREA_SECTION.get(code, "Intermountain"))}<main class="dir">
-<div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
+<div class="dir-top"><span class="pill on xp-vp" data-menu="1" role="button" tabindex="0" aria-haspopup="true">All players <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#FFFFFF" stroke-width="1.5" fill="none"/></svg><span class="menu" hidden><a class="on" href="{code.lower()}_directory.html"><span>All players</span></a><a href="explorer.html?st={code.lower()}#v=sg"><span>Singles</span></a><a href="explorer.html?st={code.lower()}#v=db"><span>Doubles</span></a></span></span><span class="tabs ptabs dir-tabs"><a class="xtb on" href="{code.lower()}_directory.html">All<span class="xtb-pl"> players</span></a><a class="xtb" href="explorer.html?st={code.lower()}#v=sg">Singles</a><a class="xtb" href="explorer.html?st={code.lower()}#v=db">Doubles</a></span><span class="count" id="count"></span></div>
 {note}
 <div class="controls pinrow">
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
@@ -2878,6 +2878,20 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     _bs0.SING_RES = sing_res
     _bs0.PAIR_RES = pair_res
     _bs0.PAIR_SLOPE = 0.5 * _GK
+    # each person's evidence ceiling (highest level played), so a line's fav % can take the display shIQ back to
+    # the engine scale (Shirin, 2026-12-07: fav % in the Singles & Doubles explorer)
+    from engine.crawl_history import person_player_keys
+    lvp: dict = {}
+    _cpp = Path("data/shiq_crawl_people.json")
+    if _cpp.exists():
+        for _pid, _v in json.loads(_cpp.read_text()).items():
+            if _v.get("level_played") is not None:
+                lvp[_pid] = _v["level_played"]
+    for c in years.values():
+        for _pid, _pl in person_player_keys(players, c).items():
+            if _pl.get("shiq_level_played") is not None:
+                lvp[_pid] = _pl["shiq_level_played"]
+    _bs0.LEVEL_PLAYED = lvp
     # last date each person played a singles line (any season we crawled): the team page's Sharks lineup only
     # puts recent singles players in singles spots (Shirin, 2026-12-04: Mary Lind hadn't played singles in a year)
     last_s: dict = {}
