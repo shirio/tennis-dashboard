@@ -672,7 +672,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div></div>'
     from engine.normalize import city_case
     city_state = ", ".join(x for x in [city_case(info.get("city") or ""), info.get("state")] if x) or p.get("state", "")
-    gword = {"F": "Woman", "M": "Man"}.get(gender, "")
+    gword = {"F": "Woman", "M": "Man"}.get(info.get("gender") or "", "")  # unknown (mixed only, no list row): say nothing
     sub = " · ".join(x for x in (city_state, gword) if x)
     follow = json.dumps({"id": "p:" + p.get("id", ""), "type": "player", "page": info.get("page") or f'players/nv/{p.get("id", "")}.html',
                          "n": name, "pid": info.get("cpid")})

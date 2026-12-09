@@ -2398,6 +2398,7 @@ def _slug(s: str) -> str:
 
 
 def _guess_gender(hist: list[dict]):
+    """F/M from the player's women's or men's leagues; None when they only play mixed (no guess)."""
     txt = " ".join(r.get("league_full", "") + " " + r.get("flight", "") for r in hist).upper()
     w = len(re.findall(r"WOMEN|LADIES|\d\.\dW\b|- W\d", txt))
     m = len(re.findall(r"(?<!WO)MEN\b|\d\.\dM\b|- M\d", txt))
@@ -2529,6 +2530,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         nl = newest.get(person.get("tl_pid") or cpid)
         if nl:
             info.update(level=nl["level"], rating_type=nl.get("rating_type"), rating_date=nl.get("rating_date"))
+            if nl.get("gender") in ("F", "M"):
+                info["gender"] = nl["gender"]  # the year-end list knows; team names only hint (Tim Bavaro, mixed-only, showed Woman)
         by_year = _crawl_page_years(_par1(person.get("history_url")) or person.get("tl_pid"), nl, nm)
         if any(v.get("level") is not None for v in by_year.values()):
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
