@@ -39,6 +39,7 @@ OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
 TEAM_LINKS: dict[str, list] = {}
 MATCH_LINKS: dict[str, list] = {}  # match key -> [st, year, season]: every match with a match page, playoffs too
+TEAM_STATES: dict[str, dict] = {}  # playoff team key -> {st: [st, year, season, roster-only team, league]}: its pages per state file
 MATCH_STATES: dict[str, dict] = {}  # match key -> {st: [st, year, season]}: every state file that has the match
 
 SEASONS = ["winter", "spring", "summer", "fall"]
@@ -738,11 +739,16 @@ class SeasonBuilder:
             if not any(f"{c.get('name')}|{c.get('date')}" == key for c in t.get("champs") or []):
                 continue
             cands.append(tid)
-        if len(cands) > 1:
+        if len(cands) > 1 or (cands and cap):  # a renamed team must match by name or captain, even as the only candidate
             nm = (name or "").upper()
             same = [x for x in cands if (self.c["teams"][x].get("name") or "").upper() == nm]
             if not same and cap:
                 same = [x for x in cands if cap[0].upper() in (self.c["teams"][x].get("name") or "").upper().replace("-", "/").split("/")]
+            if not same and cap:
+                # a renamed Nationals team ("NORCAL/WANG/18&OVER4.5W") is its league team with that captain
+                # (Shirin, 2026-12-09: NorCal's Nationals team opened a roster-only page with no USTA levels)
+                same = [x for x in cands if any((self.c["teams"][x].get(f) or "").upper().split()[-1:] == [cap[0].upper()]
+                                                for f in ("captain", "co_captain"))]
             cands = same
         return cands[0] if len(cands) == 1 else None
 
@@ -1821,6 +1827,10 @@ def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str)
     data.setdefault("teams", {})[tid] = {"n": nm, "sh": nm, "lid": C.get("lid"),
                                           "ro": ro, "po": cid}
     row["r"] = tid
+    # player-page rows link this page too, the player's own state's copy first (Shirin, 2026-12-09: Elaine's
+    # Nationals opponents were plain text)
+    st = str(data.get("state") or "").lower()
+    TEAM_STATES.setdefault(ct, {})[st] = [st, data.get("year"), data.get("season"), tid, C.get("lid")]
 
 
 _OPPR: dict | None = None
