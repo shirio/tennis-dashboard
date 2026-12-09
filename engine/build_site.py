@@ -964,7 +964,9 @@ def season_level(person: dict, year: int) -> str:
         n = float(person.get("ntrp") or 0)
     except ValueError:
         n = 0
-    if not lv or not (1.0 <= n <= 7.0) or abs(float(lv[:3]) - n) < 0.01:
+    if not lv:  # no rating on the list: the season's roster level (Shirin, 2026-12-09: Michele Kreuzberger)
+        return roster_level(person)
+    if not (1.0 <= n <= 7.0) or abs(float(lv[:3]) - n) < 0.01:
         return lv
     year_end_levels()
     dt = _LEVEL_DATE.get((person.get("tl_pid") or "", lv))
