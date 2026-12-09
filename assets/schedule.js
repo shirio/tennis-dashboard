@@ -31,7 +31,8 @@
     var x = isMixed(lg), t = lg.tag, n;
     if (x) n = t === '18+' ? 'Mixed' : t === 'Tri-Level' ? 'Mixed Tri' : 'Mixed ' + t;  // 18+ Mixed never gets a season word (Shirin, 2026-12-03)
     else n = t;
-    if (opt.season === false || (x && t === '18+')) return n;
+    if (lg.sub) n = lg.sub + ' ' + n;  // same-season leagues apart: "Fall Indoor 18+", "Spring 2.5 18+"
+    if (opt.season === false || (x && t === '18+' && !lg.sub)) return n;
     return cap(lg.season) + ' ' + n;
   }
   function tnName(lg) {  // phones: "Summer Tri" where "Summer Tri-Level" won't fit
@@ -50,8 +51,20 @@
   function sortFl(a, b) { return 'WMX'.indexOf(a.div) - 'WMX'.indexOf(b.div) || parseFloat(a.level) - parseFloat(b.level); }
 
   // ---------- filters (?season= &div= &tag= &level=), same pills as Leagues: Year, Season, Gender, League, Level
-  function filt() { var q = new URLSearchParams(location.search), f = {}; ['season', 'div', 'tag', 'level'].forEach(function (k) { if (q.get(k)) f[k] = q.get(k); }); return f; }
+  function filt() { var q = new URLSearchParams(location.search), f = {}; ['area', 'season', 'div', 'tag', 'level'].forEach(function (k) { if (q.get(k)) f[k] = q.get(k); }); return f; }
+  // Colorado runs five areas with their own dates and days (Shirin, 2026-12-09: Area picker): always one area,
+  // the one picked last on this device, else the first listed
+  function areas(Y) { var a = []; Y.leagues.forEach(function (lg) { if (lg.area && a.indexOf(lg.area) < 0) a.push(lg.area); }); return a; }
+  function pickArea(Y, want, code) {
+    var a = areas(Y), k = 'tmArea_' + (code || st()), saved = null;
+    if (!a.length) return null;
+    try { saved = localStorage.getItem(k); } catch (e) {}
+    var v = a.indexOf(want) >= 0 ? want : a.indexOf(saved) >= 0 ? saved : a[0];
+    try { localStorage.setItem(k, v); } catch (e) {}
+    return v;
+  }
   function flightOk(lg, fl, f) {
+    if (f.area && lg.area && lg.area !== f.area) return false;
     if (f.season && lg.season !== f.season) return false;
     if (f.tag && lg.tag !== f.tag) return false;
     if (f.div && fl.div !== f.div) return false;
@@ -86,7 +99,9 @@
     }
     function obj(k, v) { var o = {}; o[k] = v; return o; }
     var P = TM.pill;
+    var ar = areas(Y);
     return '<nav class="chips">' + (ys.length > 1 ? P(y, true, ys.map(function (yy) { return { label: yy, href: link(Object.assign({}, f, { y: yy })), on: yy === y }; })) : '') +
+      (ar.length ? P(f.area, true, ar.map(function (a) { return { label: esc(a), href: link(Object.assign({}, base, { area: a })), on: f.area === a }; })) : '') +
       P(f.season ? cap(f.season) : 'Season', !!f.season, items('season', SEAS.filter(function (s) { return Y.leagues.some(function (lg) { return lg.season === s; }); }), cap)) +
       P(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', ['W', 'M', 'X'].filter(function (d) { return dv[d]; }), function (d) { return DIVN[d]; })) +
       P(f.tag || 'League', !!f.tag, items('tag', tags)) +
@@ -94,7 +109,7 @@
   }
 
   // ---------- key dates: registration deadlines and first match days, in date order
-  function events(L) {
+  function events(L, E) {
     var ev = {};
     function add(d, kind, lg, d2) {
       if (!d) return;
@@ -112,11 +127,17 @@
         if (fl.length) add(pd(p.start), p.kind, Object.assign({}, lg, { flights: fl }), pd(p.end));
       });
     });
+    // Sectionals and Nationals every state shares (data/schedule/events-<year>.json; Shirin, 2026-12-09)
+    (E || []).forEach(function (x) {
+      var lg = Object.assign({}, x, { ev: 1 });
+      add(pd(x.start), x.kind, lg, pd(x.end));
+      if (x.deadline) add(pd(x.deadline), 'poreg', lg);
+    });
     return Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d - b.d || ORD[a.kind] - ORD[b.kind]; });
   }
-  var ORD = { reg: 0, start: 1, districts: 2, sectionals: 3 };
-  var KIND = { reg: 'Registration closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals' };
-  var KINDS = { reg: 'Reg closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals' };
+  var ORD = { reg: 0, poreg: 1, start: 2, districts: 3, sectionals: 4, nationals: 5 };
+  var KIND = { reg: 'Registration closes', poreg: 'Sectionals entry closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals', nationals: 'Nationals' };
+  var KINDS = { reg: 'Reg closes', poreg: 'Entry closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals', nationals: 'Nationals' };
   function when(e) {  // "Sat 1/2", "Week of 1/25", "Mon 4/5–4/9"; phones break between the parts
     if (e.kind === 'start' && e.lgs[0].wk) return '<span class="nw">Week of</span> <span class="nw">' + md(e.d) + '</span>';
     return '<span class="nw">' + dow(e.d) + ' ' + md(e.d) + '</span>' + (e.d2 && +e.d2 !== +e.d ? '<wbr><span class="nw">–' + md(e.d2) + '</span>' : '');
@@ -129,17 +150,20 @@
       return fl.length ? '<span class="sc-lvs">' + fl.map(chip).join('') + '</span>' : '';
     }).join('');
   }
-  function keyDates(L, t, y) {
-    var cur = '', out = '';
-    events(L).forEach(function (e) {
+  function keyDates(L, t, y, E) {
+    // each month is its own block, every other one shaded like the calendar's month bands, with a bold full month
+    // name, so months don't blend together (Shirin, 2026-12-09)
+    var cur = '', out = '', n = 0;
+    events(L, E).forEach(function (e) {
       var mk = e.d.getFullYear() + '-' + e.d.getMonth();
-      if (mk !== cur) { cur = mk; out += '<div class="sc-mh">' + MON[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; }
+      if (mk !== cur) { out += (cur ? '</div>' : '') + '<div class="sc-mo' + (n++ % 2 ? ' alt' : '') + '"><div class="sc-mh">' + MONF[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; cur = mk; }
       out += '<div class="sc-ev' + (e.d < t ? ' past' : '') + '"><span class="sc-dt">' + when(e) + '</span>' +
         '<span class="sc-k sc-k-' + e.kind + '">' + KIND[e.kind] + '</span><span class="sc-ls">' +
-        e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg)) + '</span><span class="sc-lg">' + lgChips(lg) + '</span></span>'; }).join('') + '</span></div>';
+        e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg, lg.ev ? { season: false } : null)) + '</span><span class="sc-lg">' + lgChips(lg) + '</span>' + (lg.ev && lg.where ? '<span class="sc-at">' + esc(lg.where) + '</span>' : '') + '</span>'; }).join('') + '</span></div>';
     });
-    return out || '<p class="mut">No dates match.</p>';
+    return out ? out + '</div>' : '<p class="mut">No dates match.</p>';
   }
+  var MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   // ---------- timeline: registration window + play dates, one row per league and gender
   function timeline(L, y, t) {
@@ -152,22 +176,28 @@
       var w = (new Date(m.getFullYear(), m.getMonth() + 1, 1) - m) / DAY / span * 100;
       months += '<span class="' + (t.getFullYear() === m.getFullYear() && t.getMonth() === m.getMonth() ? 'cur' : '') + '" style="left:' + pct(m) + '%;width:' + w + '%"><span class="mf">' + MON[m.getMonth()] + '</span><span class="ms">' + MON[m.getMonth()][0] + '</span>' + (m.getMonth() === 0 && m.getFullYear() !== +y ? ' ’' + String(m.getFullYear()).slice(2) : '') + '</span>';
     }
-    // month grid behind the rows: alternate months shaded, this month tinted (no today line; Shirin, 2026-12-07)
+    // month grid behind the rows: alternate months shaded. Today is a dark orange line, so the orange tint is free for
+    // the hovered month (Shirin, 2026-12-09)
     var grid = '', mi = 0;
     for (var g = new Date(y0); g <= y1; g = new Date(g.getFullYear(), g.getMonth() + 1, 1), mi++) {
       var gw = (new Date(g.getFullYear(), g.getMonth() + 1, 1) - g) / DAY / span * 100;
       var cur = t.getFullYear() === g.getFullYear() && t.getMonth() === g.getMonth();
-      grid += '<span class="' + (cur ? 'cur' : mi % 2 ? 'alt' : '') + '" style="left:' + pct(g) + '%;width:' + gw + '%"></span>';
+      grid += '<span class="' + (mi % 2 ? 'alt' : '') + '" style="left:' + pct(g) + '%;width:' + gw + '%"></span>';
     }
     // a league that both women and men play shares its registration and start dates, so it gets ONE row under
     // "Women and men" (Shirin, 2026-12-08: collapse them when only the end differs); its bar runs to the later end.
-    // Women-only (Weekday) and men-only leagues keep their own groups.
+    // Women-only (Weekday, 70+) and men-only leagues sit in the same group, sorted by date with the rest, their single
+    // pink or blue bar telling them apart (Shirin, 2026-12-09). The heading names only the genders actually shown.
     function has(lg, d) { return lg.flights.some(function (f) { return f.div === d; }); }
-    function grp(lg, dv) { return dv === 'X' ? has(lg, 'X') : dv === 'WM' ? has(lg, 'W') && has(lg, 'M') : has(lg, dv) && !has(lg, dv === 'W' ? 'M' : 'W'); }
+    function grp(lg, dv) { return dv === 'X' ? has(lg, 'X') : has(lg, 'W') || has(lg, 'M'); }
     var GH = { WM: '<span class="W">Women</span> and <span class="M">men</span>', W: 'Women', M: 'Men', X: 'Mixed' };
-    var groups = ['WM', 'W', 'M', 'X'].map(function (dv) {
+    if (t >= y0 && t <= y1) grid += '<i class="sc-today" style="left:' + pct(t) + '%"></i>';
+    var groups = ['WM', 'X'].map(function (grpK) {
+      var seen = {};
       var rows = L.map(function (lg) {
-        if (!grp(lg, dv)) return '';
+        if (!grp(lg, grpK)) return '';
+        var dv = grpK === 'X' ? 'X' : has(lg, 'W') && has(lg, 'M') ? 'WM' : has(lg, 'W') ? 'W' : 'M';
+        if (dv === 'WM') { seen.W = seen.M = 1; } else seen[dv] = 1;
         // no published end: last year's typical last match for this league and gender, noted once in the key (Shirin, 2026-12-07:
         // fall play runs into December)
         var s = pd(lg.start), e = pd(lg.end), est = !e && lg.ee && (dv === 'WM' ? [pd(lg.ee.W), pd(lg.ee.M)].filter(Boolean).sort(function (a, b) { return b - a; })[0] : pd(lg.ee[dv])), r0 = pd(lg.numbers), r1 = pd(lg.deadline);
@@ -183,7 +213,8 @@
           (e ? '<span class="sc-rng sc-re" style="left:calc(' + pct(playEnd) + '% + 6px)">' + md(e) + '</span>' : '');
         return { s: s || r1, html: '<div class="sc-tr"><span class="sc-tn">' + tnName(lg) + (rng ? '<span class="sc-tnd">' + rng + '</span>' : '') + '</span><span class="sc-tt">' + reg + play + lab + '</span></div>' };
       }).filter(Boolean).sort(function (a, b) { return a.s - b.s; });
-      return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + dv + '">' + GH[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
+      var hk = grpK === 'X' ? 'X' : seen.W && seen.M ? 'WM' : seen.W ? 'W' : 'M';
+      return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + hk + '">' + GH[hk] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
     }).join('');
     return '<div class="sc-tl"><div class="sc-tr sc-mrow"><span class="sc-tn"></span><span class="sc-tt sc-months">' + months + '</span></div>' +
       '<div class="sc-tbody"><span class="sc-grid">' + grid + '</span>' + groups + '</div>' +
@@ -254,7 +285,10 @@
     var mainEl = document.getElementById('main');
     var q = new URLSearchParams(location.search), ys = Object.keys(D.years).sort(), t = today();
     var y = q.get('y') && D.years[q.get('y')] ? q.get('y') : (ys.filter(function (x) { return +x >= t.getFullYear(); })[0] || ys[ys.length - 1]);
-    var Y = D.years[y], f = filt(), L = view(Y, f);
+    var Y = D.years[y], f = filt();
+    var A = pickArea(Y, f.area);
+    if (A) f.area = A; else delete f.area;
+    var L = view(Y, f), E = view({ leagues: Y.events || [] }, f);
     var seas = SEAS.filter(function (s) { return L.some(function (lg) { return lg.season === s; }); });
     var ws = q.get('wk') && seas.indexOf(q.get('wk')) >= 0 ? q.get('wk') : (f.season || (seas.indexOf(curSeason(L, t)) >= 0 ? curSeason(L, t) : seas[0]));
     var src = Y.source ? '<a class="sc-src" href="' + esc(Y.source) + '" target="_blank" rel="noopener">USTA schedule</a>' : '';
@@ -265,14 +299,14 @@
         (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') + '</div>' +  // season picker sits right of the title (Shirin, 2026-12-08)
         '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' +
         '<section class="sec sc-sec" data-scp="d"><div class="card sc-card"><div class="ct">League seasonal calendar</div>' + timeline(L, y, t) + '</div></section>' +
-        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates: registration, playoffs, etc.</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
+        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates: registration, playoffs, etc.</div><div class="sc-kd">' + keyDates(L, t, y, E) + '</div>' + (src || Y.est ? '<div class="sc-foot">' + (Y.est ? '<span class="mut">Dates estimated from ' + (y - 1) + '</span>' + (src ? ' · ' : '') : '') + src + '</div>' : '') + '</div></section>'
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
     stickTop();
     fitRng();
     // calendar hover: the month under the pointer lights up top to bottom, so bars line up with their month (Shirin, 2026-12-08)
     var tl = mainEl.querySelector('.sc-tl');
     if (tl) {
-      var gs = [].slice.call(tl.querySelectorAll('.sc-grid > span')), ms = [].slice.call(tl.querySelectorAll('.sc-months > span')), hi = -1;
+      var gs = [].slice.call(tl.querySelectorAll('.sc-grid > span:not(.sc-today)')), ms = [].slice.call(tl.querySelectorAll('.sc-months > span')), hi = -1;
       var setHi = function (i) {
         if (i === hi) return;
         if (hi >= 0) { gs[hi].classList.remove('hov'); if (ms[hi]) ms[hi].classList.remove('hov'); }
@@ -320,11 +354,12 @@
   }
 
   // ---------- Home card: the next registration deadlines and league starts, linking to the full schedule
+  function inArea(Y, code) { var a = pickArea(Y, null, code); return a ? Y.leagues.filter(function (lg) { return !lg.area || lg.area === a; }) : Y.leagues; }
   TM.scheduleCard = function (code) {
     return TM.load((code || st()) + '/schedule').then(function () {
       var D = SCH[code || st()]; if (!D) return '';
       var t = today(), ys = Object.keys(D.years).sort(), E = [], y = null;
-      ys.forEach(function (yy) { if (!y) { var e = events(D.years[yy].leagues).filter(function (x) { return x.d >= t; }); if (e.length) { E = e; y = yy; } } });
+      ys.forEach(function (yy) { if (!y) { var e = events(inArea(D.years[yy], code)).filter(function (x) { return x.d >= t; }); if (e.length) { E = e; y = yy; } } });
       if (!E.length) return '';
       var rows = E.slice(0, 5).map(function (e) {
         return '<span class="mut dt">' + md(e.d) + '</span><span class="sc-k sc-k-' + e.kind + '">' + KINDS[e.kind] + '</span><span class="sc-hl">' + e.lgs.map(function (lg) { return esc(lgName(lg)); }).join(', ') + '</span>';

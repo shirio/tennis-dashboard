@@ -22,7 +22,8 @@ SEARCH_ICON = ('<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="tru
                '<path d="M16.5 16.5L21 21" stroke="#1F2E22" stroke-width="2"/></svg>')
 CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#4A3914" stroke-width="1.5" fill="none"/></svg>'
 
-NAV = [("Leagues", "leagues.html", "leagues"), ("Players", "nv_directory.html", "players"), ("FAQ", "faq.html", "faq")]
+NAV = [("Leagues", "leagues.html", "leagues"), ("Players", "nv_directory.html", "players"), ("Schedule", "schedule.html", "schedule"),
+       ("FAQ", "faq.html", "faq")]  # Schedule added (Shirin, 2026-12-09)
 
 
 # Pages link assets/*.css and *.js at stable URLs (no ?v= tag), so a CSS or JS change only rewrites that
@@ -78,14 +79,25 @@ def head_html(title: str, root: str = "", extra: str = "", versioned: bool = Fal
 def shell(page: str, title: str, states: list, body_extra: str = "", home: bool = False) -> str:
     states_js = "window.TM_STATES=" + __import__("json").dumps([[c, n] for c, n in states]) + ";"
     # Home has its own big search, so no top bar search there (Shirin, 2026-12-02)
-    hdr = header_html("", page if page in ("leagues", "faq") else "", search=not home, states=states)
+    hdr = header_html("", page if page in ("leagues", "faq", "schedule") else "", search=not home, states=states)
     main = body_extra or '<div class="loading">Loading…</div>'
     return (head_html(title, versioned=True) + f'\n<body data-page="{page}">{hdr}<main id="main">{main}</main>\n'
             f'<script>{states_js}</script>\n<script src="assets/site.js{asset_v("site.js")}"></script>\n</body></html>\n')
 
 
+def write_states_js(states: list) -> None:
+    """sitedata/states.js: the areas with site data, for player pages. They load it instead of an inline list, so
+    a new region shows up in every player page's State menu and map without rewriting ~100k pages (2026-12-09:
+    live player pages had NV baked in, so the map said "no data yet" for UT/ID/CO/MT/WY)."""
+    import json
+    d = ROOT / "sitedata"
+    d.mkdir(exist_ok=True)
+    (d / "states.js").write_text("window.TM_STATES=" + json.dumps([[c, n] for c, n in states]) + ";\n", encoding="utf-8")
+
+
 def write_shells(states: list) -> None:
     """states: [(code, name)] with site data."""
+    write_states_js(states)
     pages = {
         "index.html": ("home", "Tennis Menace", True),
         "leagues.html": ("leagues", "Leagues · Tennis Menace", False),
@@ -93,6 +105,7 @@ def write_shells(states: list) -> None:
         "team.html": ("team", "Team · Tennis Menace", False),
         "match.html": ("match", "Match · Tennis Menace", False),
         "playoff.html": ("playoff", "Playoffs · Tennis Menace", False),
+        "explorer.html": ("explorer", "Singles & Doubles · Tennis Menace", False),
         "schedule.html": ("schedule", "Schedule · Tennis Menace", False),
     }
     for fn, (page, title, home) in pages.items():

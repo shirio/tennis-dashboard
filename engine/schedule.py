@@ -7,8 +7,11 @@ league a state runs in a year, from the state's published schedule (e.g. USTA Ne
 Source files (hand-entered from the published schedule, one per state and year):
     data/schedule/<st>-<year>.json
         {"state": "NV", "year": 2027, "source": "<url of the published schedule>",
+         "estimated": true,                  # optional: dates guessed from last year's until the state posts its own
          "leagues": [
            {"season": "summer", "tag": "18+",          # tag as on the Leagues page: 18+, 40+, Weekday, Tri-Level, Senior ...
+            "area": "Denver Metro",                   # optional: states that run areas with their own dates (Colorado); the page gets an Area picker
+            "sub": "Indoor",                          # optional: tells same-season leagues apart ("Fall Indoor 18+")
             "div": "X",                               # optional: league-wide gender (X = mixed); flights carry their own
             "numbers": "2027-06-04",                  # team numbers available (optional)
             "deadline": "2027-06-18",                 # team registration deadline
@@ -18,6 +21,14 @@ Source files (hand-entered from the published schedule, one per state and year):
             "playoffs": [{"kind": "districts" | "sectionals", "start": "...", "end": "...", "where": "Las Vegas",
                           "levels": ["3.5/4.0/4.5"]}],   # levels optional: which flights (default all)
             "flights": [{"div": "W", "level": "3.0", "day": "Mon", "time": "6 PM", "start": "..."}]}]}
+
+Section and national playoffs every state shares (Sectionals, Nationals), one file per year:
+    data/schedule/events-<year>.json
+        {"year": 2027, "events": [
+           {"kind": "sectionals" | "nationals", "tag": "55+", "div": "X",   # div only for mixed rows
+            "levels": ["6.0", "8.0"], "start": "2027-01-07", "end": "2027-01-08", "where": "Missoula, MT",
+            "deadline": "2026-12-18", "season": "fall"}]}            # deadline, season optional
+    A non-mixed row takes its genders from the state's own leagues with that tag and level (men, women or both).
 
 Output: sitedata/<st>/schedule.js   TM.schedule({"state": "NV", "years": {"2027": {...}}})
 Dates go out as m/d/yyyy like every other sitedata date.
@@ -92,6 +103,10 @@ def compact(doc: dict) -> dict:
     out = []
     for lg in doc["leagues"]:
         row = {"season": lg["season"], "tag": lg["tag"]}
+        if lg.get("sub"):
+            row["sub"] = lg["sub"]
+        if lg.get("area"):
+            row["area"] = lg["area"]
         for k in DATE_KEYS:
             if lg.get(k):
                 row[k] = _mdy(lg[k])
@@ -118,19 +133,88 @@ def compact(doc: dict) -> dict:
     y = {"leagues": out}
     if doc.get("source"):
         y["source"] = doc["source"]
+    if doc.get("estimated"):  # dates guessed from last year's until the state posts its schedule
+        y["est"] = 1
     return y
+
+
+EVENT_KINDS = ("sectionals", "nationals")
+
+
+def check_events(doc: dict) -> list[str]:
+    errs = []
+    for i, ev in enumerate(doc.get("events", [])):
+        at = f"event {i} ({ev.get('kind')} {ev.get('tag')} {ev.get('start')})"
+        if ev.get("kind") not in EVENT_KINDS:
+            errs.append(f"{at}: kind must be one of {EVENT_KINDS}")
+        if not ev.get("tag") or not ev.get("levels"):
+            errs.append(f"{at}: needs tag and levels")
+        if ev.get("div") not in (None, "X"):
+            errs.append(f"{at}: div is only for mixed (X)")
+        if ev.get("season") not in (None,) + SEASONS:
+            errs.append(f"{at}: season must be one of {SEASONS}")
+        for k in ("start", "end", "deadline"):
+            if k in ("start", "end") or ev.get(k):
+                try:
+                    date.fromisoformat(ev.get(k) or "")
+                except ValueError:
+                    errs.append(f"{at}: {k} is not YYYY-MM-DD")
+    return errs
+
+
+def compact_events(doc: dict, leagues: list[dict]) -> list[dict]:
+    """Shared Sectionals/Nationals rows for one state's year, flights resolved against its leagues."""
+    out = []
+    for ev in doc.get("events", []):
+        fl, season = [], ev.get("season")
+        for lv in ev["levels"]:
+            if ev.get("div") == "X":
+                fl.append({"div": "X", "level": lv})
+                continue
+            divs = []
+            for lg in leagues:
+                if lg["tag"] != ev["tag"]:
+                    continue
+                for f in lg["flights"]:
+                    d = f.get("div", lg.get("div"))
+                    if f["level"] == lv and d in ("W", "M") and d not in divs:
+                        divs.append(d)
+                        season = season or lg["season"]
+            fl += [{"div": d, "level": lv} for d in sorted(divs or ["W", "M"], key="WM".index)]
+        row = {"kind": ev["kind"], "tag": ev["tag"], "start": _mdy(ev["start"]), "end": _mdy(ev["end"]), "flights": fl}
+        for k in ("where",):
+            if ev.get(k):
+                row[k] = ev[k]
+        if ev.get("deadline"):
+            row["deadline"] = _mdy(ev["deadline"])
+        if season:
+            row["season"] = season
+        out.append(row)
+    return out
 
 
 def write_all(src: Path = SRC, out: Path = OUT) -> dict:
     """Writes sitedata/<st>/schedule.js for every state with a source file. Returns {st: [years]}."""
     by_state: dict[str, dict] = {}
+    events: dict[str, dict] = {}
+    for fp in sorted(src.glob("events-*.json")):
+        doc = json.loads(fp.read_text(encoding="utf-8"))
+        errs = check_events(doc)
+        if errs:
+            raise ValueError(f"{fp}:\n  " + "\n  ".join(errs))
+        events[str(doc["year"])] = doc
     for fp in sorted(src.glob("*-*.json")):
+        if fp.name.startswith("events-"):
+            continue
         doc = json.loads(fp.read_text(encoding="utf-8"))
         errs = check(doc)
         if errs:
             raise ValueError(f"{fp}:\n  " + "\n  ".join(errs))
         st = doc["state"].lower()
-        by_state.setdefault(st, {})[str(doc["year"])] = compact(doc)
+        y = compact(doc)
+        if str(doc["year"]) in events:
+            y["events"] = compact_events(events[str(doc["year"])], doc["leagues"])
+        by_state.setdefault(st, {})[str(doc["year"])] = y
     for st, years in by_state.items():
         (out / st).mkdir(parents=True, exist_ok=True)
         body = json.dumps({"state": st.upper(), "years": years}, separators=(",", ":"), ensure_ascii=False)

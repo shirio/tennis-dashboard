@@ -229,7 +229,7 @@
       var chip = nu.length > 1 ? triChip(nu[0], nu[nu.length - 1], nu[nu.length >> 1], g, href) : lvChip(lv, g, href);
       // mixed teams say Mixed: "Mixed Tri" with room, "Mixed" when collapsed (Shirin, 2026-12-03)
       // women's/men's: "Tri-Level" where there's room (expanded, desktop), "Tri" otherwise (Shirin, 2026-12-04)
-      return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri-Level', '', chip];
+      return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri-Level', 'Tri-Level', chip];
     }
     var ch = lvChip(lv, g, href);
     if (g === 'X') {  // 18+ mixed is just "Mixed": spring is the .0s, summer/fall the .5s (Shirin, 2026-12-04)
@@ -240,8 +240,9 @@
       // full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
       return [season ? title(season) + ' Wkday' : 'Wkday', 'Wkday', ch];
     }
-    if (lg && !SEASONS[lg]) return [lg, '', ch];
-    return [title(season), '', ch];
+    // collapsed rows never go blank: a blank reads like a sub-group of the row above (Shirin, 2026-12-09)
+    if (lg && !SEASONS[lg]) return [lg, lg, ch];
+    return [title(season), '18+', ch];
   }
 
   function hr(cells, href, cls) {
@@ -273,26 +274,41 @@
     // ---- teams and partners
     var T = D.T.map(function (t) {
       var lh = leagueHref(t.t), L = teamLabels(t, t.x ? 'X' : g, lh);
-      return { season: t.s, s: L[0], l: L[1], chip: L[2], nm: t.nm, th: teamHref(t.t), rec: t.r };
+      return { season: t.s, s: L[0], l: L[1], chip: L[2], nm: t.nm, th: teamHref(t.t), rec: t.r, mx: !!t.x, lk: t.s + '|' + (t.lg || '') + '|' + L[0] };
     });
+    // one league at several levels sits together (both Fall Wkday teams next to each other), at the spot of its
+    // newest team (Shirin, 2026-12-09)
+    var lgAt = {};
+    T.forEach(function (x, i) { if (!(x.lk in lgAt)) lgAt[x.lk] = i; x.i0 = i; });
+    T.sort(function (a, b) { return lgAt[a.lk] - lgAt[b.lk] || a.i0 - b.i0; });
     var TOPN = 3, cy = D.cs[0], curSeason = D.cs[1];
-    var nCur = T.filter(function (x) { return String(D.ly) === cy && x.season === curSeason; }).length;
+    T.forEach(function (x) { x.cur = String(D.ly) === cy && x.season === curSeason; });
+    // women's/men's teams first, then mixed, each newest first; collapsed shows this season's of each
+    // (Shirin, 2026-12-09)
+    T = T.filter(function (x) { return !x.mx; }).concat(T.filter(function (x) { return x.mx; }));
+    var firstMx = T.some(function (x) { return !x.mx; }) ? T.findIndex(function (x) { return x.mx; }) : -1;
+    var firstMxCur = T.some(function (x) { return !x.mx && x.cur; }) ? T.findIndex(function (x) { return x.mx && x.cur; }) : -1;
+    var nCur = T.filter(function (x) { return x.cur; }).length;
     var pTop = Math.max(TOPN, nCur);
     function pdelta(e) { return !(e.w + e.l) ? '' : !e.c ? NO_COUNT : delta(e.d, 2); }
     function tog(kind, n, shown, sp) { return n > shown ? (sp ? ' ' : '') + '<button type="button" class="seeall" data-x="' + kind + '" data-n="All ' + n + '">All ' + n + '</button>' : ''; }
     // desktop cards: this season's teams, best partners of all time; this season's rows keep only what the heading
     // doesn't say (Wkday), older rows say their season; "All N" opens every team and partner (Shirin, 2026-12-03)
-    function dlab(x, i) {
-      if (i >= nCur) return x.s;
+    function dlab(x) {
+      if (!x.cur) return x.s;
       // desktop has room: this season's mixed rows say "Mixed Tri" / "Mixed 40+" (the heading already says the season)
       return x.l === 'Mixed' ? x.s.replace(/^(Fall|Spring|Summer|Winter) /, '') : x.l;
     }
     function trow(x, lab, cls) {
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
-      return hr('<span class="tl">' + esc(lab) + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, cls);
+      // collapsed rows say only what the "Fall teams" heading doesn't; expanded ("2026 teams") every row says its
+      // season, "Fall Wkday" like "Spring Wkday" (Shirin, 2026-12-09)
+      var lh = lab === x.s ? esc(lab) : '<span class="lc">' + esc(lab) + '</span><span class="le">' + esc(x.s) + '</span>';
+      return hr('<span class="tl">' + lh + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, cls);
     }
-    var teamRows = nCur ? T.map(function (x, i) { return trow(x, dlab(x, i), i >= nCur ? 'xt' : ''); }).join('') : '';
-    var teamsCard = teamRows ? '<div class="card pc-list"><div class="ct">' + esc(title(curSeason)) + ' teams' + tog('t', T.length, nCur, 1) + '</div><div class="tg">' + teamRows + '</div></div>' : '';
+    function gcls(x, i) { return [x.cur ? '' : 'xt', i === firstMx ? 'mxg' : '', i === firstMxCur ? 'mxgc' : ''].filter(Boolean).join(' '); }
+    var teamRows = nCur ? T.map(function (x, i) { return trow(x, dlab(x), gcls(x, i)); }).join('') : '';
+    var teamsCard = teamRows ? '<div class="card pc-list"><div class="ct"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur, 1) + '</div><div class="tg">' + teamRows + '</div></div>' : '';
     var prow = '', mprow = '';
     D.P.forEach(function (e, i) {
       var p = person(e.p), href = p.h, pu = e.u || '', psq = e.q != null ? fx(e.q, 2) : '', ink = ratingInk(pu, e.g);
@@ -307,14 +323,15 @@
     out.dc = teamsCard + partnersCard;
     // phone: one Teams | Partners card; collapsed teams = this season's only (Shirin, 2026-12-02)
     var mtrows = T.map(function (x, i) {
-      var hid = i >= nCur ? 'xt' : '';
-      var short = hid ? x.s : x.l;  // the heading already says "Fall teams"; older rows say their season
+      var hid = gcls(x, i);
+      var short = x.cur ? x.l : x.s;  // the heading already says "Fall teams"; older rows say their season
       var tri = function (v) { return v === 'Tri-Level' ? '<span class="tlf">Tri-Level</span><span class="tls">Tri</span>' : esc(v); };
       var labH = '<span class="lc">' + tri(short) + '</span><span class="le">' + tri(x.s) + '</span>';
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
       return hr('<span class="tl">' + labH + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, hid);
     }).join('');
-    var tTitle = '<span class="hd"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">Teams</span>' + tog('t', T.length, nCur) + '</span>';
+    // expanded, the list is every team of the year, so the title names the year: "2026 teams" (Shirin, 2026-12-08)
+    var tTitle = '<span class="hd"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur) + '</span>';
     var mTeams = nCur > 0 ? '<div class="mtg">' + tTitle + mtrows + '</div>' : '';
     var pTitle = '<span class="hd">Partners' + tog('p', D.P.length, pTop) + '</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>' + TRI + '</span>';
     var mParts = mprow ? '<div class="mpl">' + pTitle + mprow + '</div>' : '';
@@ -323,7 +340,7 @@
     // ---- matches
     var nm0 = D.nm || '', meLab = nm0.split(/\s+/).filter(Boolean).length ? esc(nm0.split(/\s+/).filter(Boolean)[0]) : 'Me';
     out.tb = D.R.map(function (r) {
-      var wko = r.k, ls = lineShort(r.n), q = r.q, mixed = r.x, lg = r.l || '';
+      var wko = r.k && !r.nw, ls = lineShort(r.n), q = r.q, mixed = r.x, lg = r.l || '';
       var dlt = q && !wko ? delta(q[1] - q[0]) : '';
       var before = q && !wko ? fx(q[0], 2) : '';  // going in, like partners and opponents (Shirin, 2026-12-02)
       // mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their gender's ink, no change
@@ -371,6 +388,8 @@
       var optH = oth ? '<a class="tm" href="' + oth + '">' + esc(r.ot) + '</a>' : '<span class="tm">' + esc(r.ot) + '</span>';
       // a default line reads like the match page (Shirin, 2026-12-03): the real score, a grey italic "default"
       var sc = r.s ? score(r.s, !!r.w) : '<em class="dfm">default</em>';
+      // winner missing on the scorecard (NorCal area playoffs): the sets as printed, no win/loss color
+      if (r.nw) sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { return '<span class="set">' + esc(x) + '</span>'; }).join('');
       if (wko && !r.o) opps = '<span class="pn"><em class="dfm">default</em></span>';
       else if (wko && !r.p && ls.charAt(0) === 'D') partner = me + '<span class="pn"><em class="dfm">default</em></span>';
       var mhref = r.u ? ROOT + 'match.html?st=' + r.u[0] + '&y=' + r.u[1] + '&s=' + r.u[2] + '&m=' + esc(r.m) : null;
@@ -385,7 +404,7 @@
       }
       return '<tr data-y="' + year(r.d) + '" data-lv="' + esc(lvTxt) + '" data-lg="' + esc(lg + (r.ls ? ' ' + r.ls : '')) + '" ' +
         'data-ln="' + esc(ls) + '" data-pt="' + esc(r.pt) + '"' + (q && !wko ? ' data-d="' + fx(q[1] - q[0], 4) + '"' : '') +
-        ' data-w="' + (wko || r.dq ? '' : (r.w ? 1 : 0)) + '"' + (cls ? ' class="' + cls + '"' : '') + (mhref ? ' data-href="' + mhref + '"' : '') + '>' +
+        ' data-w="' + (wko || r.dq || r.nw ? '' : (r.w ? 1 : 0)) + '"' + (cls ? ' class="' + cls + '"' : '') + (mhref ? ' data-href="' + mhref + '"' : '') + '>' +
         '<td class="c-date">' + esc(mdy(r.d)) + '</td><td class="c-lv">' + lvHtml + '</td><td class="c-lg">' + lgh + '</td>' +
         '<td class="c-line"><span class="ln ln-' + esc(ls) + '">' + esc(ls) + '</span></td>' +
         '<td class="c-pt">' + partner + mytH + '</td><td class="c-sc">' + sc + '</td><td class="c-op">' + opps + optH + '</td></tr>';
