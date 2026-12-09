@@ -22,7 +22,8 @@ SEARCH_ICON = ('<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="tru
                '<path d="M16.5 16.5L21 21" stroke="#1F2E22" stroke-width="2"/></svg>')
 CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#4A3914" stroke-width="1.5" fill="none"/></svg>'
 
-NAV = [("Leagues", "leagues.html", "leagues"), ("Players", "nv_directory.html", "players"), ("FAQ", "faq.html", "faq")]
+NAV = [("Leagues", "leagues.html", "leagues"), ("Players", "nv_directory.html", "players"), ("Schedule", "schedule.html", "schedule"),
+       ("FAQ", "faq.html", "faq")]  # Schedule added (Shirin, 2026-12-09)
 
 
 # Pages link assets/*.css and *.js at stable URLs (no ?v= tag), so a CSS or JS change only rewrites that
@@ -78,7 +79,7 @@ def head_html(title: str, root: str = "", extra: str = "", versioned: bool = Fal
 def shell(page: str, title: str, states: list, body_extra: str = "", home: bool = False) -> str:
     states_js = "window.TM_STATES=" + __import__("json").dumps([[c, n] for c, n in states]) + ";"
     # Home has its own big search, so no top bar search there (Shirin, 2026-12-02)
-    hdr = header_html("", page if page in ("leagues", "faq") else "", search=not home, states=states)
+    hdr = header_html("", page if page in ("leagues", "faq", "schedule") else "", search=not home, states=states)
     main = body_extra or '<div class="loading">Loading…</div>'
     return (head_html(title, versioned=True) + f'\n<body data-page="{page}">{hdr}<main id="main">{main}</main>\n'
             f'<script>{states_js}</script>\n<script src="assets/site.js{asset_v("site.js")}"></script>\n</body></html>\n')
