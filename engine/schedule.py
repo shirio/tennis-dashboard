@@ -7,6 +7,7 @@ league a state runs in a year, from the state's published schedule (e.g. USTA Ne
 Source files (hand-entered from the published schedule, one per state and year):
     data/schedule/<st>-<year>.json
         {"state": "NV", "year": 2027, "source": "<url of the published schedule>",
+         "estimated": true,                  # optional: dates guessed from last year's until the state posts its own
          "leagues": [
            {"season": "summer", "tag": "18+",          # tag as on the Leagues page: 18+, 40+, Weekday, Tri-Level, Senior ...
             "div": "X",                               # optional: league-wide gender (X = mixed); flights carry their own
@@ -118,6 +119,8 @@ def compact(doc: dict) -> dict:
     y = {"leagues": out}
     if doc.get("source"):
         y["source"] = doc["source"]
+    if doc.get("estimated"):  # dates guessed from last year's until the state posts its schedule
+        y["est"] = 1
     return y
 
 

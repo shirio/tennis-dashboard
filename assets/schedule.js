@@ -270,7 +270,7 @@
         (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') + '</div>' +  // season picker sits right of the title (Shirin, 2026-12-08)
         '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' +
         '<section class="sec sc-sec" data-scp="d"><div class="card sc-card"><div class="ct">League seasonal calendar</div>' + timeline(L, y, t) + '</div></section>' +
-        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates: registration, playoffs, etc.</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src ? '<div class="sc-foot">' + src + '</div>' : '') + '</div></section>'
+        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates: registration, playoffs, etc.</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src || Y.est ? '<div class="sc-foot">' + (Y.est ? '<span class="mut">Dates estimated from ' + (y - 1) + '</span>' + (src ? ' · ' : '') : '') + src + '</div>' : '') + '</div></section>'
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
     stickTop();
     fitRng();

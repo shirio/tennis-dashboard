@@ -24,3 +24,7 @@ def test_bad_rows_are_caught():
     errs = " | ".join(check(bad))
     for frag in ("season", "NTA", "deadline after start", "needs div", "day"):
         assert frag in errs, frag
+
+
+def test_estimated_flag():
+    assert compact(dict(GOOD, estimated=True)).get("est") == 1 and "est" not in compact(GOOD)
