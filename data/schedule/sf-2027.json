@@ -1,0 +1,626 @@
+{
+ "state": "SF",
+ "year": 2027,
+ "source": "https://www.ustanorcal.com/adults/leagues/",
+ "_notes": [
+  "From USTA NorCal's '2027 Leagues At-A-Glance' published Google Sheet (Shirin, 2026-12-09). Deadline = end of team registration.",
+  "Playoffs R1-R3 are NorCal's area playoffs (shown as districts, R1 start to last round end); Sectionals dates from the sheet. Combo Sectionals 'Early 2028' left out.",
+  "Early Start Reno/Tahoe 40+ and Mixed 18+ (play Aug-Nov 2026, area playoffs Dec 3-13, 2026) left out so the calendar stays on 2027. Levels 2.5+/5.0+/5.5+/10.0+ shown as 2.5/5.0/5.5/10.0. No play days in the sheet."
+ ],
+ "leagues": [
+  {
+   "season": "winter",
+   "tag": "40+",
+   "deadline": "2026-11-30",
+   "start": "2027-01-04",
+   "end": "2027-03-14",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-04-01",
+     "end": "2027-04-18"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-05-07",
+     "end": "2027-05-16"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5"
+    },
+    {
+     "div": "W",
+     "level": "3.0"
+    },
+    {
+     "div": "W",
+     "level": "3.5"
+    },
+    {
+     "div": "W",
+     "level": "4.0"
+    },
+    {
+     "div": "W",
+     "level": "4.5"
+    },
+    {
+     "div": "W",
+     "level": "5.0"
+    },
+    {
+     "div": "M",
+     "level": "2.5"
+    },
+    {
+     "div": "M",
+     "level": "3.0"
+    },
+    {
+     "div": "M",
+     "level": "3.5"
+    },
+    {
+     "div": "M",
+     "level": "4.0"
+    },
+    {
+     "div": "M",
+     "level": "4.5"
+    },
+    {
+     "div": "M",
+     "level": "5.0"
+    }
+   ]
+  },
+  {
+   "season": "winter",
+   "tag": "40+",
+   "sub": "Daytime",
+   "deadline": "2026-11-30",
+   "start": "2027-01-04",
+   "end": "2027-03-12",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-03-22",
+     "end": "2027-04-09"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-04-27",
+     "end": "2027-04-29"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5"
+    },
+    {
+     "div": "W",
+     "level": "3.5"
+    },
+    {
+     "div": "W",
+     "level": "4.0"
+    },
+    {
+     "div": "M",
+     "level": "2.5"
+    },
+    {
+     "div": "M",
+     "level": "3.5"
+    },
+    {
+     "div": "M",
+     "level": "4.0"
+    }
+   ]
+  },
+  {
+   "season": "winter",
+   "tag": "18+",
+   "div": "X",
+   "deadline": "2026-11-30",
+   "start": "2027-01-04",
+   "end": "2027-03-14",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-03-18",
+     "end": "2027-04-11"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-04-23",
+     "end": "2027-04-25"
+    }
+   ],
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0"
+    },
+    {
+     "div": "X",
+     "level": "7.0"
+    },
+    {
+     "div": "X",
+     "level": "8.0"
+    },
+    {
+     "div": "X",
+     "level": "9.0"
+    },
+    {
+     "div": "X",
+     "level": "10.0"
+    }
+   ]
+  },
+  {
+   "season": "winter",
+   "tag": "65+",
+   "sub": "Daytime",
+   "deadline": "2027-01-04",
+   "start": "2027-02-01",
+   "end": "2027-04-09",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-04-19",
+     "end": "2027-04-30"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-05-18",
+     "end": "2027-05-20"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0"
+    },
+    {
+     "div": "W",
+     "level": "7.0"
+    },
+    {
+     "div": "W",
+     "level": "8.0"
+    },
+    {
+     "div": "W",
+     "level": "9.0"
+    },
+    {
+     "div": "M",
+     "level": "6.0"
+    },
+    {
+     "div": "M",
+     "level": "7.0"
+    },
+    {
+     "div": "M",
+     "level": "8.0"
+    },
+    {
+     "div": "M",
+     "level": "9.0"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "55+",
+   "deadline": "2027-02-16",
+   "start": "2027-03-15",
+   "end": "2027-05-23",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-06-10",
+     "end": "2027-06-27"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-07-09",
+     "end": "2027-07-11"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0"
+    },
+    {
+     "div": "W",
+     "level": "7.0"
+    },
+    {
+     "div": "W",
+     "level": "8.0"
+    },
+    {
+     "div": "W",
+     "level": "9.0"
+    },
+    {
+     "div": "M",
+     "level": "6.0"
+    },
+    {
+     "div": "M",
+     "level": "7.0"
+    },
+    {
+     "div": "M",
+     "level": "8.0"
+    },
+    {
+     "div": "M",
+     "level": "9.0"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "18+",
+   "deadline": "2027-02-16",
+   "start": "2027-04-05",
+   "end": "2027-06-13",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-06-24",
+     "end": "2027-07-18"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-08-06",
+     "end": "2027-08-15"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5"
+    },
+    {
+     "div": "W",
+     "level": "3.0"
+    },
+    {
+     "div": "W",
+     "level": "3.5"
+    },
+    {
+     "div": "W",
+     "level": "4.0"
+    },
+    {
+     "div": "W",
+     "level": "4.5"
+    },
+    {
+     "div": "W",
+     "level": "5.0"
+    },
+    {
+     "div": "W",
+     "level": "5.5"
+    },
+    {
+     "div": "M",
+     "level": "2.5"
+    },
+    {
+     "div": "M",
+     "level": "3.0"
+    },
+    {
+     "div": "M",
+     "level": "3.5"
+    },
+    {
+     "div": "M",
+     "level": "4.0"
+    },
+    {
+     "div": "M",
+     "level": "4.5"
+    },
+    {
+     "div": "M",
+     "level": "5.0"
+    },
+    {
+     "div": "M",
+     "level": "5.5"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "18+",
+   "sub": "Daytime",
+   "deadline": "2027-02-16",
+   "start": "2027-04-05",
+   "end": "2027-06-11",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-06-21",
+     "end": "2027-07-16"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-08-24",
+     "end": "2027-08-26"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5"
+    },
+    {
+     "div": "W",
+     "level": "3.5"
+    },
+    {
+     "div": "W",
+     "level": "4.0"
+    },
+    {
+     "div": "M",
+     "level": "2.5"
+    },
+    {
+     "div": "M",
+     "level": "3.5"
+    },
+    {
+     "div": "M",
+     "level": "4.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "40+",
+   "div": "X",
+   "deadline": "2027-05-17",
+   "start": "2027-06-07",
+   "end": "2027-08-15",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-08-19",
+     "end": "2027-09-12"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-09-24",
+     "end": "2027-09-26"
+    }
+   ],
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0"
+    },
+    {
+     "div": "X",
+     "level": "7.0"
+    },
+    {
+     "div": "X",
+     "level": "8.0"
+    },
+    {
+     "div": "X",
+     "level": "9.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "70+",
+   "sub": "Daytime",
+   "deadline": "2027-06-21",
+   "start": "2027-07-19",
+   "end": "2027-09-23",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-10-04",
+     "end": "2027-10-15"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-11-16",
+     "end": "2027-11-18"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0"
+    },
+    {
+     "div": "W",
+     "level": "7.0"
+    },
+    {
+     "div": "W",
+     "level": "8.0"
+    },
+    {
+     "div": "M",
+     "level": "6.0"
+    },
+    {
+     "div": "M",
+     "level": "7.0"
+    },
+    {
+     "div": "M",
+     "level": "8.0"
+    }
+   ]
+  },
+  {
+   "season": "fall",
+   "tag": "55+",
+   "div": "X",
+   "deadline": "2027-07-26",
+   "start": "2027-08-23",
+   "end": "2027-10-31",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-11-04",
+     "end": "2027-11-21"
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-12-03",
+     "end": "2027-12-05"
+    }
+   ],
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0"
+    },
+    {
+     "div": "X",
+     "level": "7.0"
+    },
+    {
+     "div": "X",
+     "level": "8.0"
+    },
+    {
+     "div": "X",
+     "level": "9.0"
+    }
+   ]
+  },
+  {
+   "season": "fall",
+   "tag": "Combo",
+   "deadline": "2027-07-26",
+   "start": "2027-08-23",
+   "end": "2027-10-31",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-11-11",
+     "end": "2027-12-05"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "5.5"
+    },
+    {
+     "div": "W",
+     "level": "6.5"
+    },
+    {
+     "div": "W",
+     "level": "7.5"
+    },
+    {
+     "div": "W",
+     "level": "8.5"
+    },
+    {
+     "div": "W",
+     "level": "9.5"
+    },
+    {
+     "div": "W",
+     "level": "10.0"
+    },
+    {
+     "div": "M",
+     "level": "5.5"
+    },
+    {
+     "div": "M",
+     "level": "6.5"
+    },
+    {
+     "div": "M",
+     "level": "7.5"
+    },
+    {
+     "div": "M",
+     "level": "8.5"
+    },
+    {
+     "div": "M",
+     "level": "9.5"
+    },
+    {
+     "div": "M",
+     "level": "10.0"
+    }
+   ]
+  },
+  {
+   "season": "fall",
+   "tag": "Combo",
+   "sub": "Daytime",
+   "deadline": "2027-07-26",
+   "start": "2027-08-23",
+   "end": "2027-10-29",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-11-08",
+     "end": "2027-12-03"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "5.5"
+    },
+    {
+     "div": "W",
+     "level": "6.5"
+    },
+    {
+     "div": "W",
+     "level": "7.5"
+    },
+    {
+     "div": "M",
+     "level": "5.5"
+    },
+    {
+     "div": "M",
+     "level": "6.5"
+    },
+    {
+     "div": "M",
+     "level": "7.5"
+    }
+   ]
+  }
+ ]
+}

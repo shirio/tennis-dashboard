@@ -39,6 +39,7 @@ OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
 TEAM_LINKS: dict[str, list] = {}
 MATCH_LINKS: dict[str, list] = {}  # match key -> [st, year, season]: every match with a match page, playoffs too
+TEAM_STATES: dict[str, dict] = {}  # playoff team key -> {st: [st, year, season, roster-only team, league]}: its pages per state file
 MATCH_STATES: dict[str, dict] = {}  # match key -> {st: [st, year, season]}: every state file that has the match
 
 SEASONS = ["winter", "spring", "summer", "fall"]
@@ -738,11 +739,16 @@ class SeasonBuilder:
             if not any(f"{c.get('name')}|{c.get('date')}" == key for c in t.get("champs") or []):
                 continue
             cands.append(tid)
-        if len(cands) > 1:
+        if len(cands) > 1 or (cands and cap):  # a renamed team must match by name or captain, even as the only candidate
             nm = (name or "").upper()
             same = [x for x in cands if (self.c["teams"][x].get("name") or "").upper() == nm]
             if not same and cap:
                 same = [x for x in cands if cap[0].upper() in (self.c["teams"][x].get("name") or "").upper().replace("-", "/").split("/")]
+            if not same and cap:
+                # a renamed Nationals team ("NORCAL/WANG/18&OVER4.5W") is its league team with that captain
+                # (Shirin, 2026-12-09: NorCal's Nationals team opened a roster-only page with no USTA levels)
+                same = [x for x in cands if any((self.c["teams"][x].get(f) or "").upper().split()[-1:] == [cap[0].upper()]
+                                                for f in ("captain", "co_captain"))]
             cands = same
         return cands[0] if len(cands) == 1 else None
 
@@ -869,9 +875,9 @@ class SeasonBuilder:
                 row = {"k": j, "st": st[nm]}
                 if alias:
                     row["t"] = alias
-                elif not local and ct:
+                elif ct:
                     row["ct"] = ct  # popped at write time: a roster-only page when no team page resolves
-                    xr = self.xstate_team(ct, nm)
+                    xr = None if local else self.xstate_team(ct, nm)
                     if xr:
                         row["xr"] = xr  # resolved to [st, year, season, team] once every state is built
                         self.po_xraw.append((ct, xr))
@@ -1796,9 +1802,6 @@ def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str)
     roster-only team from the opponent rosters (data/opponent_rosters), so its name still opens a page with its
     players and levels (Shirin, 2026-12-09: Montana Taylor at 2024 Sectionals). Players who played us link by
     the season's people table; the rest show their name and roster level."""
-    opp = _opp_rosters().get(ct)
-    if not opp or not opp.get("roster"):
-        return
     from engine.crawl_history import norm_name
     P = data.get("P") or []
     played = set()
@@ -1808,19 +1811,31 @@ def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str)
         if side:
             for ln in m.get("lines") or []:
                 played.update(x for x in ln.get(side) or [] if isinstance(x, int))
-    by_name = {norm_name(P[i][1]): i for i in played if i < len(P)}
+    opp = _opp_rosters().get(ct)
     ro = []
-    for r in opp["roster"]:
-        nm = name_case(r.get("name") or "")
-        if not nm:
-            continue
-        ref = by_name.get(norm_name(nm), "~" + nm)
-        ro.append([ref, roster_level({"ntrp": r.get("level")}), None])
+    if opp and opp.get("roster"):
+        by_name = {norm_name(P[i][1]): i for i in played if i < len(P)}
+        for r in opp["roster"]:
+            nm = name_case(r.get("name") or "")
+            if not nm:
+                continue
+            ref = by_name.get(norm_name(nm), "~" + nm)
+            ro.append([ref, roster_level({"ntrp": r.get("level")}), None])
+    else:
+        # no roster crawled: every team we have matches for still gets a page, listing the players who played for
+        # it here (Shirin, 2026-12-09: "any team we've seen in matches should have a roster page")
+        ro = [[i, None, None] for i in sorted((i for i in played if i < len(P)), key=lambda i: str(P[i][1]))]
+    if not ro:
+        return
     tid = f"{cid}-t{k}"
     nm = "\u2009·\u2009".join(x for x in (row.get("n"), row.get("cap")) if x)  # "Montana · Taylor", like renamed teams
     data.setdefault("teams", {})[tid] = {"n": nm, "sh": nm, "lid": C.get("lid"),
                                           "ro": ro, "po": cid}
     row["r"] = tid
+    # player-page rows link this page too, the player's own state's copy first (Shirin, 2026-12-09: Elaine's
+    # Nationals opponents were plain text)
+    st = str(data.get("state") or "").lower()
+    TEAM_STATES.setdefault(ct, {})[st] = [st, data.get("year"), data.get("season"), tid, C.get("lid")]
 
 
 _OPPR: dict | None = None
