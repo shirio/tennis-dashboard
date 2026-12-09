@@ -27,7 +27,7 @@ Section and national playoffs every state shares (Sectionals, Nationals), one fi
         {"year": 2027, "events": [
            {"kind": "sectionals" | "nationals", "tag": "55+", "div": "X",   # div only for mixed rows
             "levels": ["6.0", "8.0"], "start": "2027-01-07", "end": "2027-01-08", "where": "Missoula, MT",
-            "deadline": "2026-12-18", "season": "fall"}]}            # deadline, season optional
+            "deadline": "2026-12-18", "season": "fall", "section": "Intermountain"}]}  # deadline, season, section optional
     A non-mixed row takes its genders from the state's own leagues with that tag and level (men, women or both).
 
 Output: sitedata/<st>/schedule.js   TM.schedule({"state": "NV", "years": {"2027": {...}}})
@@ -162,10 +162,13 @@ def check_events(doc: dict) -> list[str]:
     return errs
 
 
-def compact_events(doc: dict, leagues: list[dict]) -> list[dict]:
-    """Shared Sectionals/Nationals rows for one state's year, flights resolved against its leagues."""
+def compact_events(doc: dict, leagues: list[dict], section: str = "Intermountain") -> list[dict]:
+    """Shared Sectionals/Nationals rows for one state's year, flights resolved against its leagues. A row with a
+    "section" goes only to that section's states (Intermountain Sectionals are not NorCal's, Shirin 2026-12-09)."""
     out = []
     for ev in doc.get("events", []):
+        if ev.get("section") and ev["section"] != section:
+            continue
         fl, season = [], ev.get("season")
         for lv in ev["levels"]:
             if ev.get("div") == "X":
@@ -193,6 +196,9 @@ def compact_events(doc: dict, leagues: list[dict]) -> list[dict]:
     return out
 
 
+_SECTION_OF = {"SF": "NorCal"}  # areas outside Intermountain (build_site.AREA_SECTION)
+
+
 def write_all(src: Path = SRC, out: Path = OUT) -> dict:
     """Writes sitedata/<st>/schedule.js for every state with a source file. Returns {st: [years]}."""
     by_state: dict[str, dict] = {}
@@ -213,7 +219,7 @@ def write_all(src: Path = SRC, out: Path = OUT) -> dict:
         st = doc["state"].lower()
         y = compact(doc)
         if str(doc["year"]) in events:
-            y["events"] = compact_events(events[str(doc["year"])], doc["leagues"])
+            y["events"] = compact_events(events[str(doc["year"])], doc["leagues"], _SECTION_OF.get(st.upper(), "Intermountain"))
         by_state.setdefault(st, {})[str(doc["year"])] = y
     for st, years in by_state.items():
         (out / st).mkdir(parents=True, exist_ok=True)
