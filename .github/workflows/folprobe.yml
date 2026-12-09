@@ -1,0 +1,14 @@
+name: folprobe
+on: push
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s https://tennismenace.app/sitedata/nv/2024-spring.js -o d.js; ls -l d.js
+          python3 - <<'P'
+          import json
+          s=open('d.js').read(); j=json.loads(s[s.index('{'):s.rindex('}')+1])
+          for k,v in j['teams'].items():
+              if 'witherspoon' in k.lower() or 'Witherspoon' in (v.get('n') or ''): print('TEAM',k,v.get('n'),v.get('po'),v.get('lid'))
+          P
