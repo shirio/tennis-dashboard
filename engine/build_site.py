@@ -536,6 +536,8 @@ class SeasonBuilder:
                     refs.append("~" + n)
                 if n in dqn:
                     dqr.append(refs[-1])
+                    if pid:
+                        self.dq_pids.add(pid)
             sides.append(refs)
         w = {"home": "h", "away": "a"}.get(ln.get("winner"), "")
         o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
@@ -593,6 +595,7 @@ class SeasonBuilder:
         people: set = set()
         leagues, teams, matches, champs = {}, {}, {}, {}
         self.po_raw = []
+        self.dq_pids = set()
         tid_short = self.tid_short = {}
         for lid, g in sorted(groups.items()):
             self.fold_strays(g)
@@ -1441,6 +1444,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             people = _people_table(res["people"] | {p for t in res["teams"].values() for p, _ in t["ro"]
                                                     if p and not str(p).startswith("~") and p in (crawl.get("people") or {})},
                                    crawl, people_info, year)
+            # disqualified that year: her "then" rating carries the D (disqualification) letter on every team
+            # she played that year (Shirin, 2026-12-08)
+            for p in sb.dq_pids:
+                if p in people and people[p][2]:
+                    people[p][2] = re.sub(r"[A-Za-z]$", "", str(people[p][2])).strip() + "d"
             for a in [p for p in people if p in ALIAS]:  # aliases show as the real person (their page and rating)
                 real = ALIAS[a]
                 people.setdefault(real, _people_table({real}, crawl, people_info, year)[real])
