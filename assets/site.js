@@ -1806,6 +1806,16 @@
     }, true);
     secPill(ST);
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
+    // pages built before Schedule joined the nav (player pages are only rebuilt by a full build) get it here, before the
+    // phone ball menu copies the nav (Shirin, 2026-12-09: Leagues Players Schedule FAQ)
+    (function () {
+      var nav = document.querySelector('.tm-hdr .tm-nav'), faq = nav && nav.querySelector('a[href$="faq.html"]');
+      if (!faq || nav.querySelector('a[href*="schedule.html"]')) return;
+      var a = document.createElement('a');
+      a.href = faq.getAttribute('href').replace(/faq\.html$/, 'schedule.html');
+      a.textContent = 'Schedule';
+      nav.insertBefore(a, faq);
+    })();
     // the Players tab opens the current state's directory
     document.querySelectorAll('.tm-nav a[href$="_directory.html"]').forEach(function (a) {
       a.setAttribute('href', a.getAttribute('href').replace(/[a-z]{2}_directory\.html$/, dirFile(ST)));
