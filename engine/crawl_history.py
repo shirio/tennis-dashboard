@@ -267,8 +267,9 @@ def load_timelines(players: list[dict], crawl: dict, crawl_people_path: Path | N
 
 
 def load_line_timelines(players: list[dict], crawl: dict,
-                        crawl_people_path: Path | None = None) -> dict[str, dict]:
-    """{crawl person id: {"match id|line": [before, after]}}: each line's own change."""
+                        crawl_people_path: Path | None = None, raw: bool = False) -> dict[str, dict]:
+    """{crawl person id: {"match id|line": [before, after]}}: each line's own change. raw=True keeps crawl
+    people on the engine scale (pass raw players.json records too)."""
     from engine import ratings as R
     from engine.crawl_events import person_keys
     pbn = R._build_players_by_name(players)
@@ -281,7 +282,8 @@ def load_line_timelines(players: list[dict], crawl: dict,
     if path.exists():
         for pid, v in json.loads(path.read_text()).items():
             if pid not in out and v.get("lines"):
-                out[pid] = _disp(_js(v["lines"]), v.get("level_played"))
+                tl = _js(v["lines"])
+                out[pid] = tl if raw else _disp(tl, v.get("level_played"))
     return out
 
 

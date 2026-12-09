@@ -1132,6 +1132,9 @@ def _lvl_num(text) -> float | None:
         return None
 
 
+_ENGINE = False  # True while team_strength picks Sharks on engine-scale numbers
+LINE_TL_E: dict = {}  # line_tl on the engine scale (build_directory fills it)
+ASOF_E: dict = {}  # ASOF on the engine scale, for Sharks picks
 ASOF: dict = {}  # pid -> [(date key, shIQ after that line), ...] sorted (build_site fills it)
 
 
@@ -1198,12 +1201,14 @@ def pair_count(a, b, when) -> float:
 def _asof(pid, when, fallback):
     """pid's shIQ after their last line on or before `when` (a date key); fallback when none."""
     from bisect import bisect_right
-    pts = ASOF.get(pid)
+    pts = (ASOF_E if _ENGINE else ASOF).get(pid)
     if not pts or not when:
         return fallback
     i = bisect_right(pts, (when, float("inf")))
     if not i or i == len(pts):
         return fallback
+    if _ENGINE:
+        return pts[i - 1][1]
     # timelines are on the engine scale; the site shows the display scale. Move the current display number
     # by the display-scale change since then.
     from engine.shiq_display import to_display
@@ -1213,7 +1218,50 @@ def _asof(pid, when, fallback):
         return fallback
 
 
+_INFO_E: dict = {"src": None, "view": None}
+
+
+def _engine_info(info: dict) -> dict:
+    """info with engine-scale shIQ and singles offset in place of the display ones (built once per info)."""
+    if _INFO_E["src"] is not info:
+        _INFO_E["view"] = {p: ({**v, "shiq": v["eq"], "so": v.get("eso", 0.0)} if v.get("eq") is not None else v)
+                           for p, v in info.items()}
+        _INFO_E["src"] = info
+    return _INFO_E["view"]
+
+
 def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
+                  people: dict | None = None) -> dict:
+    """See _team_strength. Sharks picks the lineup on engine-scale shIQ (Shirin, 2026-12-08: "the display
+    number is ONLY for display; models and decisions use our internal numbers"); the averages, roster
+    "then" numbers and the numbers shown beside each Sharks player stay on the display scale."""
+    global _ENGINE
+    out = _team_strength(tid, team, matches, info, league, people)
+    _ENGINE = True
+    try:
+        eng = _team_strength(tid, team, matches, _engine_info(info), league, people)
+    finally:
+        _ENGINE = False
+    if not eng.get("skl"):
+        out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
+        return out
+    last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+                default=None)
+
+    def shown(p, singles):
+        i = info.get(p) or {}
+        v = _asof(p, last_, float(i["shiq"])) if i.get("shiq") is not None else None
+        if v is None:
+            return None
+        return round(v + (float(i.get("so") or 0.0) if singles else 0.0), 2)
+    skl = [[ln, ps, [shown(p, ln.startswith("S")) for p in ps]] for ln, ps, _ in eng["skl"]]
+    vals = [x for _, _, vs in skl for x in vs if x is not None]
+    out["skl"] = skl
+    out["sk"] = round(sum(vals) / len(vals), 3) if vals else None
+    return out
+
+
+def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                   people: dict | None = None) -> dict:
     """Team strength numbers for the team page (Shirin, 2026-12-04; tested on 2024-26 team matches):
     ta  Team avg: mean shIQ of everyone on the roster or in its lines.
@@ -1225,6 +1273,7 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         strongest LEGAL lineup (_sharks_ruled)."""
     lines_by: dict = defaultdict(int)
     d_use: dict = defaultdict(list)  # pid -> doubles line numbers played for this team
+    pair_use: dict = defaultdict(list)  # sorted pair -> doubles line numbers they played together for this team
     played = 0
     n_s = n_d = 0
     for m in matches.values():
@@ -1241,6 +1290,8 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                 if num:
                     for p in ln.get(side) or []:
                         d_use[p].append(num)
+                    if len(ln.get(side) or []) == 2:
+                        pair_use[tuple(sorted(ln[side]))].append(num)
             if ln.get("w") in ("h", "a"):
                 for p in ln.get(side) or []:
                     if not str(p).startswith("~"):
@@ -1302,8 +1353,16 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         if len(d) < 2:
             return skl
         def spot(rank, ps):
-            v = [sum(d_use[p]) / len(d_use[p]) if d_use.get(p) else rank + 1 for p in ps]
-            return 0.5 * sum(v) / len(v) + 0.5 * (rank + 1)  # where they played, and how strong the pair is
+            # a pair the captain has played together 2+ times for this team goes where the captain put them
+            # (Shirin, 2026-12-08: Shi/Darian played D1 3 of 4 times on spring 3.0 DTC3, so they're D1, not
+            # behind a new pair rated 0.05 higher)
+            pu = pair_use.get(tuple(sorted(ps))) or []
+            if len(pu) >= 2:
+                return sum(pu) / len(pu)
+            # otherwise: where each player played (only players with doubles lines for this team), and how
+            # strong the pair is
+            v = [sum(d_use[p]) / len(d_use[p]) for p in ps if d_use.get(p)]
+            return 0.5 * (sum(v) / len(v) if v else rank + 1) + 0.5 * (rank + 1)
         d2 = sorted(enumerate(d), key=lambda t: (spot(t[0], t[1][1]), t[0]))
         d = [[f"D{i + 1}", x[1], x[2]] for i, (_, x) in enumerate(d2)]
         return [x for x in skl if not x[0].startswith("D")] + d
@@ -1573,15 +1632,16 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     stats = {}
     # each person's shIQ after every crawled line, by date: a past season's Sharks lineup uses the ratings
     # players had then, not today's (Shirin, 2026-12-04: Christine and Kim were rated lower in spring)
-    global ASOF
+    global ASOF, ASOF_E
     dates = {mid: _dkey(m.get("date")) for c in year_crawls.values() if c
              for mid, m in (c.get("matches") or {}).items()}
-    ASOF = {}
-    for pid, tl in line_tl.items():
-        pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
-                     if v and v[1] is not None and dates.get(r.split("|")[0]))
-        if pts:
-            ASOF[pid] = pts
+    ASOF, ASOF_E = {}, {}
+    for dst, src in ((ASOF, line_tl), (ASOF_E, LINE_TL_E)):
+        for pid, tl in src.items():
+            pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
+                         if v and v[1] is not None and dates.get(r.split("|")[0]))
+            if pts:
+                dst[pid] = pts
     pending, xraw = [], []
     for st in states:
         d = OUT / st.lower()
