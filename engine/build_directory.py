@@ -2069,6 +2069,12 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
         return _TL_YEAR[year]
     from engine.crawl_events import load_crawl
     crawl = load_crawl(year) or {}
+    if not crawl.get("people"):
+        # years we never crawled match by match (2022, 2023): the team rosters TennisLink kept, with each player's
+        # NTRP when the roster formed (Shirin, 2026-12-09: "pull the 2022 and 2023 NTRP list ... follow each player
+        # to a roster from that year and grab the rating")
+        _TL_YEAR[year] = _roster_year_levels(year)
+        return _TL_YEAR[year]
     first: dict[str, tuple] = {}
     for m in crawl.get("matches", {}).values():
         k = _mdy_key(m.get("date"))
@@ -2099,6 +2105,54 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
             rec["rating_type"] = "D"
         out[pid] = rec
     _TL_YEAR[year] = out
+    return out
+
+
+def _name_to_par1() -> dict[str, str]:
+    """{name key: TennisLink par1} for NV people whose name names exactly one TennisLink id, from the NV year-end
+    lists and the crawls. Roster files carry names only, so a name two people share is left out."""
+    from engine.crawl_events import load_crawl
+    seen: dict[str, set] = defaultdict(set)
+    for f in sorted(DATA_DIR.glob("ntrp_nv_20[0-9][0-9].json")):
+        for r in _load(f, []) or []:
+            pid = _par1(r.get("history_url"))
+            if pid and r.get("name"):
+                seen[_nkey(r["name"])].add(pid)
+    for y in range(CRAWL_FIRST_YEAR, YEAR_FROM + 1):
+        for person in ((load_crawl(y) or {}).get("people") or {}).values():
+            pid = _par1(person.get("history_url"))
+            if pid and person.get("name"):
+                seen[_nkey(person["name"])].add(pid)
+    return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+
+
+def _roster_year_levels(year: int) -> dict[str, dict]:
+    """{par1: {"level", "rating_type"?}} from data/tl_rosters_<year>_nv.json (every NV team's roster that year,
+    each player's NTRP at roster time). Latest roster of the year wins; a lower level on an earlier roster that
+    year = moved up mid-year, a D, as in the crawled years."""
+    data = _load(DATA_DIR / f"tl_rosters_{year}_nv.json", None)
+    if not data:
+        return {}
+    n2p = _name_to_par1()
+    seqs: dict[str, list] = defaultdict(list)
+    for t in (data.get("teams") or {}).values():
+        dates = re.findall(r"(\d+)/(\d+)/(\d{4})", t.get("league_dates") or "")
+        end = tuple(int(x) for x in (dates[-1][2], dates[-1][0], dates[-1][1])) if dates else (year, 12, 31)
+        for x in t.get("roster") or []:
+            pid = n2p.get(_nkey(x.get("name") or ""))
+            try:
+                lv = float(x.get("ntrp"))
+            except (TypeError, ValueError):
+                continue
+            if pid and 1.0 <= lv <= 7.0:
+                seqs[pid].append((end, lv))
+    out = {}
+    for pid, seq in seqs.items():
+        seq.sort()
+        rec = {"level": seq[-1][1]}
+        if any(lv < seq[-1][1] for _, lv in seq[:-1]) and seq[0][1] < seq[-1][1]:
+            rec["rating_type"] = "D"
+        out[pid] = rec
     return out
 
 
