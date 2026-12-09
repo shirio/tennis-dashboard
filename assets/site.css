@@ -1247,3 +1247,5 @@ a.sdl { color: inherit; text-decoration: none; } a.sdl:hover { color: var(--acce
 /* the explorer card's scroller keeps a 12px gutter left of the pinned names; fill it with the name cell's own
    background so scrolled columns can't peek through there (Shirin, 2026-12-08) */
 .xp-card > .scroll-x .pin::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 12px; background: inherit; }
+/* typed text in the Partner / Opponent boxes: a little room so a glyph's top-left (the W in "With") isn't clipped (Shirin, 2026-12-08) */
+.xp-ctl .xp-pick input { padding: 2px 0 2px 2px; margin: -2px 0 -2px -2px; }
