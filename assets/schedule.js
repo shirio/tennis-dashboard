@@ -109,7 +109,7 @@
   }
 
   // ---------- key dates: registration deadlines and first match days, in date order
-  function events(L) {
+  function events(L, E) {
     var ev = {};
     function add(d, kind, lg, d2) {
       if (!d) return;
@@ -127,11 +127,17 @@
         if (fl.length) add(pd(p.start), p.kind, Object.assign({}, lg, { flights: fl }), pd(p.end));
       });
     });
+    // Sectionals and Nationals every state shares (data/schedule/events-<year>.json; Shirin, 2026-12-09)
+    (E || []).forEach(function (x) {
+      var lg = Object.assign({}, x, { ev: 1 });
+      add(pd(x.start), x.kind, lg, pd(x.end));
+      if (x.deadline) add(pd(x.deadline), 'poreg', lg);
+    });
     return Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d - b.d || ORD[a.kind] - ORD[b.kind]; });
   }
-  var ORD = { reg: 0, start: 1, districts: 2, sectionals: 3 };
-  var KIND = { reg: 'Registration closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals' };
-  var KINDS = { reg: 'Reg closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals' };
+  var ORD = { reg: 0, poreg: 1, start: 2, districts: 3, sectionals: 4, nationals: 5 };
+  var KIND = { reg: 'Registration closes', poreg: 'Sectionals entry closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals', nationals: 'Nationals' };
+  var KINDS = { reg: 'Reg closes', poreg: 'Entry closes', start: 'First match', districts: 'Districts', sectionals: 'Sectionals', nationals: 'Nationals' };
   function when(e) {  // "Sat 1/2", "Week of 1/25", "Mon 4/5–4/9"; phones break between the parts
     if (e.kind === 'start' && e.lgs[0].wk) return '<span class="nw">Week of</span> <span class="nw">' + md(e.d) + '</span>';
     return '<span class="nw">' + dow(e.d) + ' ' + md(e.d) + '</span>' + (e.d2 && +e.d2 !== +e.d ? '<wbr><span class="nw">–' + md(e.d2) + '</span>' : '');
@@ -144,16 +150,16 @@
       return fl.length ? '<span class="sc-lvs">' + fl.map(chip).join('') + '</span>' : '';
     }).join('');
   }
-  function keyDates(L, t, y) {
+  function keyDates(L, t, y, E) {
     // each month is its own block, every other one shaded like the calendar's month bands, with a bold full month
     // name, so months don't blend together (Shirin, 2026-12-09)
     var cur = '', out = '', n = 0;
-    events(L).forEach(function (e) {
+    events(L, E).forEach(function (e) {
       var mk = e.d.getFullYear() + '-' + e.d.getMonth();
       if (mk !== cur) { out += (cur ? '</div>' : '') + '<div class="sc-mo' + (n++ % 2 ? ' alt' : '') + '"><div class="sc-mh">' + MONF[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; cur = mk; }
       out += '<div class="sc-ev' + (e.d < t ? ' past' : '') + '"><span class="sc-dt">' + when(e) + '</span>' +
         '<span class="sc-k sc-k-' + e.kind + '">' + KIND[e.kind] + '</span><span class="sc-ls">' +
-        e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg)) + '</span><span class="sc-lg">' + lgChips(lg) + '</span></span>'; }).join('') + '</span></div>';
+        e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg, lg.ev ? { season: false } : null)) + '</span><span class="sc-lg">' + lgChips(lg) + '</span>' + (lg.ev && lg.where ? '<span class="sc-at">' + esc(lg.where) + '</span>' : '') + '</span>'; }).join('') + '</span></div>';
     });
     return out ? out + '</div>' : '<p class="mut">No dates match.</p>';
   }
@@ -180,14 +186,18 @@
     }
     // a league that both women and men play shares its registration and start dates, so it gets ONE row under
     // "Women and men" (Shirin, 2026-12-08: collapse them when only the end differs); its bar runs to the later end.
-    // Women-only (Weekday) and men-only leagues keep their own groups.
+    // Women-only (Weekday, 70+) and men-only leagues sit in the same group, sorted by date with the rest, their single
+    // pink or blue bar telling them apart (Shirin, 2026-12-09). The heading names only the genders actually shown.
     function has(lg, d) { return lg.flights.some(function (f) { return f.div === d; }); }
-    function grp(lg, dv) { return dv === 'X' ? has(lg, 'X') : dv === 'WM' ? has(lg, 'W') && has(lg, 'M') : has(lg, dv) && !has(lg, dv === 'W' ? 'M' : 'W'); }
+    function grp(lg, dv) { return dv === 'X' ? has(lg, 'X') : has(lg, 'W') || has(lg, 'M'); }
     var GH = { WM: '<span class="W">Women</span> and <span class="M">men</span>', W: 'Women', M: 'Men', X: 'Mixed' };
     if (t >= y0 && t <= y1) grid += '<i class="sc-today" style="left:' + pct(t) + '%"></i>';
-    var groups = ['WM', 'W', 'M', 'X'].map(function (dv) {
+    var groups = ['WM', 'X'].map(function (grpK) {
+      var seen = {};
       var rows = L.map(function (lg) {
-        if (!grp(lg, dv)) return '';
+        if (!grp(lg, grpK)) return '';
+        var dv = grpK === 'X' ? 'X' : has(lg, 'W') && has(lg, 'M') ? 'WM' : has(lg, 'W') ? 'W' : 'M';
+        if (dv === 'WM') { seen.W = seen.M = 1; } else seen[dv] = 1;
         // no published end: last year's typical last match for this league and gender, noted once in the key (Shirin, 2026-12-07:
         // fall play runs into December)
         var s = pd(lg.start), e = pd(lg.end), est = !e && lg.ee && (dv === 'WM' ? [pd(lg.ee.W), pd(lg.ee.M)].filter(Boolean).sort(function (a, b) { return b - a; })[0] : pd(lg.ee[dv])), r0 = pd(lg.numbers), r1 = pd(lg.deadline);
@@ -203,7 +213,8 @@
           (e ? '<span class="sc-rng sc-re" style="left:calc(' + pct(playEnd) + '% + 6px)">' + md(e) + '</span>' : '');
         return { s: s || r1, html: '<div class="sc-tr"><span class="sc-tn">' + tnName(lg) + (rng ? '<span class="sc-tnd">' + rng + '</span>' : '') + '</span><span class="sc-tt">' + reg + play + lab + '</span></div>' };
       }).filter(Boolean).sort(function (a, b) { return a.s - b.s; });
-      return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + dv + '">' + GH[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
+      var hk = grpK === 'X' ? 'X' : seen.W && seen.M ? 'WM' : seen.W ? 'W' : 'M';
+      return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + hk + '">' + GH[hk] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
     }).join('');
     return '<div class="sc-tl"><div class="sc-tr sc-mrow"><span class="sc-tn"></span><span class="sc-tt sc-months">' + months + '</span></div>' +
       '<div class="sc-tbody"><span class="sc-grid">' + grid + '</span>' + groups + '</div>' +
@@ -277,7 +288,7 @@
     var Y = D.years[y], f = filt();
     var A = pickArea(Y, f.area);
     if (A) f.area = A; else delete f.area;
-    var L = view(Y, f);
+    var L = view(Y, f), E = view({ leagues: Y.events || [] }, f);
     var seas = SEAS.filter(function (s) { return L.some(function (lg) { return lg.season === s; }); });
     var ws = q.get('wk') && seas.indexOf(q.get('wk')) >= 0 ? q.get('wk') : (f.season || (seas.indexOf(curSeason(L, t)) >= 0 ? curSeason(L, t) : seas[0]));
     var src = Y.source ? '<a class="sc-src" href="' + esc(Y.source) + '" target="_blank" rel="noopener">USTA schedule</a>' : '';
@@ -288,7 +299,7 @@
         (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') + '</div>' +  // season picker sits right of the title (Shirin, 2026-12-08)
         '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' +
         '<section class="sec sc-sec" data-scp="d"><div class="card sc-card"><div class="ct">League seasonal calendar</div>' + timeline(L, y, t) + '</div></section>' +
-        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates: registration, playoffs, etc.</div><div class="sc-kd">' + keyDates(L, t, y) + '</div>' + (src || Y.est ? '<div class="sc-foot">' + (Y.est ? '<span class="mut">Dates estimated from ' + (y - 1) + '</span>' + (src ? ' · ' : '') : '') + src + '</div>' : '') + '</div></section>'
+        '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates: registration, playoffs, etc.</div><div class="sc-kd">' + keyDates(L, t, y, E) + '</div>' + (src || Y.est ? '<div class="sc-foot">' + (Y.est ? '<span class="mut">Dates estimated from ' + (y - 1) + '</span>' + (src ? ' · ' : '') : '') + src + '</div>' : '') + '</div></section>'
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
     stickTop();
     fitRng();

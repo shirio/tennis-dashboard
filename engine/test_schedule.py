@@ -33,3 +33,17 @@ def test_estimated_flag():
 def test_area_passes_through():
     doc = dict(GOOD, leagues=[dict(GOOD["leagues"][0], area="Mountains")])
     assert compact(doc)["leagues"][0]["area"] == "Mountains"
+
+
+def test_events_take_genders_from_state_leagues():
+    from engine.schedule import check_events, compact_events
+    ev = {"year": 2027, "events": [
+        {"kind": "nationals", "tag": "18+", "levels": ["3.0", "5.0"], "start": "2027-10-22", "end": "2027-10-24", "where": "Mobile, AL"},
+        {"kind": "sectionals", "tag": "55+", "div": "X", "levels": ["6.0"], "start": "2027-01-07", "end": "2027-01-08",
+         "deadline": "2026-12-18", "season": "fall"}]}
+    assert check_events(ev) == []
+    out = compact_events(ev, GOOD["leagues"])
+    assert out[0]["flights"] == [{"div": "W", "level": "3.0"}, {"div": "W", "level": "5.0"}, {"div": "M", "level": "5.0"}] \
+        and out[0]["season"] == "summer" and out[0]["where"] == "Mobile, AL"
+    assert out[1]["flights"] == [{"div": "X", "level": "6.0"}] and out[1]["deadline"] == "12/18/2026"
+    assert check_events({"events": [{"kind": "worlds", "tag": "18+", "levels": ["3.0"], "start": "x", "end": "2027-01-01"}]})
