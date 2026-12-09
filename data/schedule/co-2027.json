@@ -1,0 +1,765 @@
+{
+ "state": "CO",
+ "year": 2027,
+ "source": "https://ustacolorado.com/adults/adult-league-resources/calendar-days-times/denver-calendar/",
+ "estimated": true,
+ "_notes": [
+  "ESTIMATE (2026-12-09): USTA Colorado's calendar page still shows 2026 (check again end of January 2027). Dates are 2026's moved 52 weeks later (same weekday).",
+  "Denver Metro area only. Colorado runs five areas (Denver Metro, Northern, Southern, Mountains, Western Slope) with their own dates and days; the other four are not in this file yet.",
+  "Days, times and levels from the Denver Metro 'Day of Week and Time of Day by NTRP Level' table (Open levels left out). USTA Flex seasons left out.",
+  "CTA local leagues: Trio, Women's Daytime Doubles and Summer Daytime (sub Daytime), Women's 2.5, Twilight, Adult 18-39 and Mixed 18-39 (tag 18-39).",
+  "Not modeled: 18+ and 40+ Flight Playoffs before Districts (2026: June 13 and August 1)."
+ ],
+ "leagues": [
+  {
+   "season": "spring",
+   "tag": "18+",
+   "sub": "Trio",
+   "deadline": "2027-02-26",
+   "start": "2027-03-20",
+   "end": "2027-05-01",
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Sat",
+     "time": "1 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Sat",
+     "time": "1 PM"
+    },
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Sat",
+     "time": "3 PM"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Sat",
+     "time": "3 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Sat",
+     "time": "3 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.0",
+     "day": "Sat",
+     "time": "3 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.5",
+     "day": "Sat",
+     "time": "3 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.0",
+     "day": "Sat",
+     "time": "3 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.5",
+     "day": "Sat",
+     "time": "3 PM"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "18+",
+   "deadline": "2027-03-05",
+   "start": "2027-04-04",
+   "end": "2027-05-16",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-06-04",
+     "end": "2027-06-06"
+    }
+   ],
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "8.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "10.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "7.0",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "9.0",
+     "day": "Sun",
+     "time": "3 PM"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "18+",
+   "deadline": "2027-03-12",
+   "start": "2027-04-12",
+   "end": "2027-05-27",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-06-18",
+     "end": "2027-06-20"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Mon",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.0",
+     "day": "Mon",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.5",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Wed",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "5.0",
+     "day": "Wed",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.0",
+     "day": "Wed",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Thu",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.5",
+     "day": "Thu",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "5.0",
+     "day": "Thu",
+     "time": "6 PM"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "55+",
+   "deadline": "2027-03-26",
+   "start": "2027-04-28",
+   "end": "2027-06-11",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-07-09",
+     "end": "2027-07-11"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "7.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "9.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "M",
+     "level": "6.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "M",
+     "level": "9.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "6.0",
+     "day": "Thu",
+     "time": "9 AM"
+    },
+    {
+     "div": "M",
+     "level": "7.0",
+     "day": "Thu",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "8.0",
+     "day": "Fri",
+     "time": "9 AM"
+    },
+    {
+     "div": "M",
+     "level": "8.0",
+     "day": "Fri",
+     "time": "9 AM"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "18+",
+   "sub": "Daytime",
+   "deadline": "2027-03-26",
+   "start": "2027-05-04",
+   "end": "2027-06-17",
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Tue",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Tue",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Thu",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Thu",
+     "time": "9 AM"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "40+",
+   "deadline": "2027-04-23",
+   "start": "2027-05-23",
+   "end": "2027-07-04",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-07-23",
+     "end": "2027-07-25"
+    }
+   ],
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "8.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "7.0",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "9.0",
+     "day": "Sun",
+     "time": "3 PM"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "18-39",
+   "deadline": "2027-04-30",
+   "start": "2027-05-23",
+   "end": "2027-07-04",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "8.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "10.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "7.0",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "9.0",
+     "day": "Sun",
+     "time": "3 PM"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "18-39",
+   "deadline": "2027-04-30",
+   "start": "2027-05-31",
+   "end": "2027-07-15",
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Mon",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.0",
+     "day": "Mon",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.5",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.0",
+     "day": "Wed",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Thu",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.5",
+     "day": "Thu",
+     "time": "6 PM"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "40+",
+   "deadline": "2027-04-30",
+   "start": "2027-05-31",
+   "end": "2027-07-15",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-08-13",
+     "end": "2027-08-15"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Mon",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.0",
+     "day": "Mon",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.5",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "5.0",
+     "day": "Wed",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.0",
+     "day": "Wed",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Thu",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.5",
+     "day": "Thu",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "5.0",
+     "day": "Thu",
+     "time": "6 PM"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "18+",
+   "sub": "2.5",
+   "deadline": "2027-04-30",
+   "start": "2027-06-02",
+   "end": "2027-07-14",
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Wed",
+     "time": "6 PM"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "65+",
+   "deadline": "2027-05-21",
+   "start": "2027-06-22",
+   "end": "2027-08-05",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-09-07",
+     "end": "2027-09-09"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "9.0",
+     "day": "Tue",
+     "time": "9 AM"
+    },
+    {
+     "div": "M",
+     "level": "8.0",
+     "day": "Tue",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "7.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "8.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "M",
+     "level": "6.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "M",
+     "level": "9.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "6.0",
+     "day": "Thu",
+     "time": "9 AM"
+    },
+    {
+     "div": "M",
+     "level": "7.0",
+     "day": "Thu",
+     "time": "9 AM"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "18+",
+   "sub": "Daytime",
+   "deadline": "2027-05-21",
+   "start": "2027-06-22",
+   "end": "2027-08-05",
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Tue",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Tue",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Wed",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Thu",
+     "time": "9 AM"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Thu",
+     "time": "9 AM"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "18+",
+   "deadline": "2027-06-11",
+   "start": "2027-07-11",
+   "end": "2027-08-22",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-09-17",
+     "end": "2027-09-19"
+    }
+   ],
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.5",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "8.5",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "5.5",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "7.5",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "9.5",
+     "day": "Sun",
+     "time": "3 PM"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "18+",
+   "sub": "Twilight",
+   "deadline": "2027-06-11",
+   "start": "2027-07-19",
+   "end": "2027-09-02",
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Mon",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.0",
+     "day": "Mon",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "3.5",
+     "day": "Tue",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Wed",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "5.0",
+     "day": "Wed",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.0",
+     "day": "Wed",
+     "time": "6 PM"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Thu",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "4.5",
+     "day": "Thu",
+     "time": "6 PM"
+    },
+    {
+     "div": "M",
+     "level": "5.0",
+     "day": "Thu",
+     "time": "6 PM"
+    }
+   ]
+  }
+ ]
+}
