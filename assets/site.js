@@ -1886,13 +1886,10 @@
   // =====================================================================
   function renderHome(IX) {
     var ys = Object.keys(IX.years).sort().reverse(), y = Q.get('y') || ys[0], f = filtersFromQuery();
-    // only follows from the area's own section: Intermountain follows have nothing to show under NorCal, and
-    // came up as blank cards (Shirin, 2026-12-08: "if my follows aren't in the region I selected maybe they shouldn't show")
-    var fol = follows().filter(function (f) {
-      if (f.type === 'team') return secOf(f.st || ST) === secOf(ST);
-      var fo = String(f.page || '').split('/')[1];
-      return !fo || SECTION_FOLDERS.indexOf(fo) >= 0;
-    });
+    // followed players show in every region, their cards drawn from their own state's data (Shirin, 2026-12-09:
+    // "show followed players always on the homepage, no matter what region": a friend in California is the best use).
+    // Teams still show only in their own section (2026-12-08).
+    var fol = follows().filter(function (f) { return f.type !== 'team' || secOf(f.st || ST) === secOf(ST); });
     var watch = homePanel(IX);
     main().innerHTML = '<div class="hero"><div class="hero-s tm-search-box"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#C4622D" stroke-width="2.2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#C4622D" stroke-width="2.2"/></svg>' +
       '<input id="hero-q" placeholder="Search players, teams, leagues" autocomplete="off" aria-label="Search"><div class="tm-sugg" hidden></div></div></div>' +
@@ -1920,27 +1917,44 @@
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/schedule.js'; sc.onload = go; document.head.appendChild(sc);
   }
 
+  // the state whose data has a followed player's matches: their page's folder (players/norcal/... = San Francisco)
+  // when the site has that state, else the selected one
+  function folSt(f) {
+    var fo = String(f.page || '').split('/')[1], st = fo && ({ norcal: 'sf' }[fo] || fo);
+    return st && (window.TM_STATES || []).some(function (s) { return s[0].toLowerCase() === st; }) ? st : ST;
+  }
   function renderFollowing(IX, fol) {
     // A followed player's card shows their latest 2 lines. Start with the newest year; for anyone with fewer
     // than 2 lines there, step back a year at a time (Shirin, 2026-12-03: Tamara's last lines are from 2025
-    // and her card came up empty).
-    var ys = Object.keys(IX.years).sort().reverse();
-    function yearKeys(y) { return SEAS.filter(function (s) { return IX.years[y][s]; }).map(function (s) { return ST + '/' + y + '-' + s; }); }
-    var needs = {};
-    fol.forEach(function (f) { if (f.type === 'team') needs[(f.st || ST) + '/' + f.y + '-' + f.s] = 1; });
-    yearKeys(ys[0]).forEach(function (k) { needs[k] = 1; });
-    var upto = 1;  // years loaded so far: ys[0 .. upto-1]
-    function short() { return fol.some(function (f) { return f.type !== 'team' && playerRows(f, ys.slice(0, upto)).rows.length < 2; }); }
-    function more() {
-      if (upto >= ys.length || !short()) return Promise.resolve();
-      var keys = yearKeys(ys[upto++]);
-      return Promise.all(keys.map(load)).then(more);
-    }
-    Promise.all(Object.keys(needs).map(load)).then(more).then(function () {
-      var noP = fol.some(function (f) { var P = f.type !== 'team' && playerRows(f, ys.slice(0, upto)).P; return f.type !== 'team' && (!P || P.sq == null); });
-      return noP ? load(ST + '/people') : null;
-    }).then(function () {
-      var html = fol.map(function (f) { return f.type === 'team' ? teamCard(f) : playerCard(f, ys.slice(0, upto)); }).join('');
+    // and her card came up empty). Each player's lines come from their own state's files.
+    var sts = {}; sts[ST] = 1;
+    fol.forEach(function (f) { if (f.type !== 'team') sts[folSt(f)] = 1; });
+    var IXS = {}, YS = {}, upto = {}, PEOPLE = {};
+    IXS[ST] = IX;
+    function yearKeys(st, y) { return SEAS.filter(function (s) { return IXS[st].years[y][s]; }).map(function (s) { return st + '/' + y + '-' + s; }); }
+    function yrs(st) { return (YS[st] || []).slice(0, upto[st] || 0); }
+    function rowsOf(f) { var st = folSt(f); return playerRows(f, yrs(st), st); }
+    Promise.all(Object.keys(sts).map(function (st) {
+      return (IXS[st] ? Promise.resolve(IXS[st]) : load(st + '/index')).then(function (ix) {
+        if (!ix || !ix.years) return null;
+        IXS[st] = ix; YS[st] = Object.keys(ix.years).sort().reverse(); upto[st] = 1;
+        var needs = {};
+        if (st === ST) fol.forEach(function (f) { if (f.type === 'team') needs[(f.st || ST) + '/' + f.y + '-' + f.s] = 1; });
+        yearKeys(st, YS[st][0]).forEach(function (k) { needs[k] = 1; });
+        var mine = fol.filter(function (f) { return f.type !== 'team' && folSt(f) === st; });
+        function more() {
+          if (upto[st] >= YS[st].length || !mine.some(function (f) { return rowsOf(f).rows.length < 2; })) return Promise.resolve();
+          var keys = yearKeys(st, YS[st][upto[st]++]);
+          return Promise.all(keys.map(load)).then(more);
+        }
+        return Promise.all(Object.keys(needs).map(load)).then(more).then(function () {
+          var noP = mine.some(function (f) { var P = rowsOf(f).P; return !P || P.sq == null; });
+          // each state's people list arrives through the one TM.people hook: keep it per state
+          return noP ? load(st + '/people').then(function (pp) { PEOPLE[st] = pp || []; }) : null;
+        });
+      });
+    })).then(function () {
+      var html = fol.map(function (f) { return f.type === 'team' ? teamCard(f) : playerCard(f, yrs(folSt(f)), folSt(f), PEOPLE[folSt(f)]); }).join('');
       var fe = document.getElementById('fol'); if (fe) { fe.innerHTML = html; fitNames(fe); }
     });
   }
@@ -2100,13 +2114,17 @@
   }
   // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
   // newest year that has them
-  function playerRows(f, years) {
-    var rows = [], P = null;
+  function playerRows(f, years, st) {
+    var rows = [], P = null; st = st || ST;
     years.forEach(function (y) {
       if (rows.length >= 2) return;  // enough from the newer years
       SEAS.forEach(function (s) {
-        var D = cache[ST + '/' + y + '-' + s]; if (!D) return;
+        var D = cache[st + '/' + y + '-' + s]; if (!D) return;
         var me = pidx(D, f.pid);
+        if (me == null && f.page) {  // a follow saved before the player's id changed (alias -> TennisLink id): find them by page
+          if (!D._pgx) { D._pgx = {}; D.P.forEach(function (p, i) { if (p[2]) D._pgx[p[2]] = i; }); }
+          me = D._pgx[f.page];
+        }
         if (me == null) return;
         if (!P) P = person(D, me);
         Object.keys(D.matches).forEach(function (mid) {
@@ -2121,10 +2139,14 @@
     });
     return { rows: rows, P: P };
   }
-  function playerCard(f, years) {
-    var got = playerRows(f, years), rows = got.rows, P = got.P;
+  function playerCard(f, years, st, people) {
+    st = st || ST;
+    var got = playerRows(f, years, st), rows = got.rows, P = got.P;
+    // links on another state's card open that state's league and match pages
+    var lUrl = function (y, s, l) { return u('league.html', { st: st, y: y, s: s, l: l }); };
+    var mUrl = function (y, s, m) { return u('match.html', { st: st, y: y, s: s, m: m }); };
     if (!P || P.sq == null) {  // not in a loaded season, or no shIQ there: the people list has their current NTRP and shIQ
-      var pp = (cache._people || []).find(function (x) { return x[1] === f.page; });
+      var pp = (people || cache._people || []).find(function (x) { return x[1] === f.page; });
       if (pp && !P) P = { n: pp[0], usta: pp[2] || '', sq: pp[5] == null ? null : pp[5], g: pp[4] || '' };
       else if (pp && pp[5] != null) P = Object.assign({}, P, { sq: pp[5] });
     }
@@ -2154,7 +2176,7 @@
       // Sectionals rows had no level chip); a championship from another season's file falls back to its id (winter-40-m-3.0-nationals)
       var T = r.D.teams[r.m.h] || r.D.teams[r.m.a] || {}, C = (r.D.champs || {})[r.m.x] || {};
       var lid = T.lid || C.lid, L = r.D.leagues[lid] || {}, div = L.div, lvl = L.level;
-      var lhref = L.level ? leagueUrl(r.D.year, r.D.season, lid) : null;
+      var lhref = L.level ? lUrl(r.D.year, r.D.season, lid) : null;
       if (!lvl && r.m.x) { var mx = /-([mwx])-(\d\.\d(?:-\d\.\d)*)(?:-|$)/.exec(r.m.x); if (mx) { div = mx[1].toUpperCase(); lvl = mx[2].replace(/-/g, '/'); } }
       var qq = ln.q || {}, mq = qq[r.me], dl = '';
       if (div !== 'X' && mq && mq[1] != null && mq[0] != null) {  // mixed never moves shIQ: no delta at all
@@ -2167,7 +2189,7 @@
       // (Shirin's pick, 2026-12-09)
       var stg = /-(districts|sectionals|nationals)$/.exec(String(r.m.x || ''));
       stg = stg ? stg[1].charAt(0).toUpperCase() + stg[1].slice(1) : '';
-      return '<div class="frow' + (stg ? ' post' : '') + '" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
+      return '<div class="frow' + (stg ? ' post' : '') + '" data-href="' + esc(mUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
         '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') : '<em class="dfm">default</em>') + '</span>' +
         '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div, lhref) : '') + (stg ? '<span class="fstg">' + stg + '</span>' : lnChip(ln.l)) + '</span></div>';
