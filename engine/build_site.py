@@ -181,9 +181,11 @@ def _division(text: str) -> str | None:
     u = (text or "").upper()
     if "MIXED" in u:
         return "X"
-    if re.search(r"WOMEN|LADIES|\bW\b|\d\.\dW\b|\bF\b", u):
+    # Utah writes the division before the levels ("W3.5/4.0/4.5", "M3.0"): its Tri-Level teams were left off
+    # the site (Shirin, 2026-12-08: Utah Leikin had no team page to link)
+    if re.search(r"WOMEN|LADIES|\bW\b|\d\.\dW\b|\bF\b|\bW(?=\d\.\d)", u):
         return "W"
-    if re.search(r"\bMEN|\bM\b|\d\.\dM\b", u):
+    if re.search(r"\bMEN|\bM\b|\d\.\dM\b|\bM(?=\d\.\d)", u):
         return "M"
     return None
 
@@ -592,6 +594,8 @@ class SeasonBuilder:
         groups = self.groups()
         people: set = set()
         leagues, teams, matches, champs = {}, {}, {}, {}
+        self.po_raw = []
+        self.po_xraw = []
         tid_short = self.tid_short = {}
         for lid, g in sorted(groups.items()):
             self.fold_strays(g)
@@ -638,6 +642,9 @@ class SeasonBuilder:
         self.raw_of = defaultdict(list)
         for raw, site in tid_short.items():
             self.raw_of[site].append(raw)
+        for raw, site in self.po_raw:
+            if raw not in tid_short and raw not in self.raw_of[site]:
+                self.raw_of[site].append(raw)
         return {"leagues": leagues, "teams": teams, "matches": matches, "champs": champs, "people": people}
 
     # -- playoffs
@@ -699,6 +706,30 @@ class SeasonBuilder:
             return None, None, alias
         return area, cap, alias
 
+    def xstate_team(self, champ_tid, name):
+        """Raw id of the other state's league team behind a playoff entry: the league team (not ours) that
+        TennisLink lists as advancing to this event, by the same team name or captain (Shirin, 2026-12-08:
+        Utah/Idaho/... playoff teams link their own state's team page)."""
+        if not champ_tid or not champ_tid.startswith("CHAMP|"):
+            return None
+        key = "|".join(champ_tid.split("|")[1:3])
+        cap = (renamed_parts(name)[1] or "").split()[-1:] if is_renamed(name) else []
+        ours = (self.state_name or "").upper()
+        cands = []
+        for tid, t in (self.c.get("teams") or {}).items():
+            if t.get("kind") != "league" or (t.get("district") or "").upper() in ("", ours):
+                continue
+            if not any(f"{c.get('name')}|{c.get('date')}" == key for c in t.get("champs") or []):
+                continue
+            cands.append(tid)
+        if len(cands) > 1:
+            nm = (name or "").upper()
+            same = [x for x in cands if (self.c["teams"][x].get("name") or "").upper() == nm]
+            if not same and cap:
+                same = [x for x in cands if cap[0].upper() in (self.c["teams"][x].get("name") or "").upper().replace("-", "/").split("/")]
+            cands = same
+        return cands[0] if len(cands) == 1 else None
+
     def roster_match(self, champ_tid, group_tids, tid_short, need=3):
         """Site id of the league team sharing the most players with a playoff team (at least `need`), else None."""
         if not champ_tid:
@@ -757,17 +788,19 @@ class SeasonBuilder:
         div = next((p.upper() for p in parts if p in ("w", "m", "x")), None)
         lv = set(re.findall(r"\d\.\d", lid))
         age = "18" if "tri" in parts else next((p for p in parts if p.isdigit()), None)
+        # One side that fits is enough: TennisLink typos a team's name now and then (WY/FOSTER/TRILEVEL/3.5/4.0/4.5M
+        # played the women's Tri-Level Sectionals, Shirin 2026-12-08: Seda's 11/15 match was missing); an event
+        # collision has both sides from the other event.
+        fit = miss = False
         for nm in (m.get("home"), m.get("away")):
             if not is_renamed(nm or ""):
                 continue
             a, tri, lvs, d = _sig(nm)
-            if d and div and d != div:
-                return False
-            if lvs and lv and not (set(lvs) & lv):
-                return False
-            if a and age and a != age:
-                return False
-        return True
+            if (d and div and d != div) or (lvs and lv and not (set(lvs) & lv)) or (a and age and a != age):
+                miss = True
+            elif (d and div) or (lvs and lv) or (a and age):  # a name with nothing to compare proves nothing
+                fit = True
+        return fit or not miss
 
     def attach_champs(self, lid, g, league, teams, tid_short, matches, champs, people):
         keys = self.champ_keys_for(g)
@@ -801,6 +834,11 @@ class SeasonBuilder:
                     nm = m.get(side, "")
                     if nm not in names:
                         names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
+                        disp, _cap, alias = names[nm][1]
+                        # our own team's playoff entry links its league team from player pages too (Shirin, 2026-12-08:
+                        # playoff rows' team names weren't clickable); other states' teams never borrow a local page
+                        if ct and alias and (local or disp in (self.state_name, self.section, "Intermountain")):
+                            self.po_raw.append((ct, alias))
             ms = [dict(self.matches[x], _id=x) for x in mids]
             key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
             st = tally(ms, key)
@@ -812,6 +850,11 @@ class SeasonBuilder:
                 row = {"k": j, "st": st[nm]}
                 if alias:
                     row["t"] = alias
+                elif not local and ct:
+                    xr = self.xstate_team(ct, nm)
+                    if xr:
+                        row["xr"] = xr  # resolved to [st, year, season, team] once every state is built
+                        self.po_xraw.append((ct, xr))
                 if disp:
                     row["n"] = disp
                 if cap:
@@ -1414,6 +1457,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                      if v and v[1] is not None and dates.get(r.split("|")[0]))
         if pts:
             ASOF[pid] = pts
+    pending, xraw = [], []
     for st in states:
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
@@ -1424,6 +1468,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 continue
             sb = SeasonBuilder(crawl, year, st, people_info, line_tl)
             res = sb.build()
+            xraw += sb.po_xraw
             if not res["leagues"]:
                 continue
             index["section"] = index["section"] or sb.section
@@ -1480,9 +1525,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
                         "season": season, "leagues": lg, "teams": tm, "matches": ma, "champs": ch,
                         "P": [[p] + people[p] for p in plist]}
-                (d / f"{year}-{season}.js").write_text(
-                    "TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
-                    encoding="utf-8")
+                pending.append((d / f"{year}-{season}.js", data))  # written once every state is built (cross-state links)
                 summ = {}
                 for k, v in lg.items():
                     w = None
@@ -1529,6 +1572,18 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                         for v in people_info.values() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
+    # other states' playoff teams link their own state's team page, now that every state's teams are known
+    for ct, xr in xraw:
+        if ct not in TEAM_LINKS and xr in TEAM_LINKS:
+            TEAM_LINKS[ct] = TEAM_LINKS[xr]  # player-page rows too
+    for path, data in pending:
+        for C in (data.get("champs") or {}).values():
+            for row in C.get("teams") or []:
+                xr = row.pop("xr", None)
+                if xr and xr in TEAM_LINKS:
+                    row["x"] = TEAM_LINKS[xr][:4]
+        path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
+                        encoding="utf-8")
     from engine.site_pages import write_shells
     write_shells([(st.upper(), STATE_NAMES.get(st.upper(), st)) for st in states])
     from engine.schedule import write_all as write_schedules
