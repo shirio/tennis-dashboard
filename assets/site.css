@@ -1439,3 +1439,6 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 .mp-t.mp-e.ond { font-weight: 600; }
 /* level chips: regular font, but equal-width digits so 7.5 and 8.0 chips line up (Shirin, 2026-12-09) */
 .lv, .lv a { font-variant-numeric: tabular-nums; }
+/* Home follows on desktop: masonry columns (site.js capFol) */
+.fol .fcol { display: flex; flex-direction: column; gap: 14px; align-items: stretch; min-width: 0; }
+.fol .fcol .fc { flex: 0 0 auto; max-width: none; width: auto; }
