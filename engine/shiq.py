@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Optional
 
 from engine import ratings as R
@@ -80,7 +81,8 @@ def tr_dec2023_starts(crawl: dict, keys: dict[str, str], pbn: dict) -> dict[str,
 
 def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
                   years: tuple[int, ...] = HISTORY_YEARS,
-                  known_starts: Optional[dict[str, float]] = None) -> V9.V9Result:
+                  known_starts: Optional[dict[str, float]] = None,
+                  warm: Optional[dict[str, float]] = None, warm_prov: frozenset = frozenset()) -> V9.V9Result:
     """v9 run over every earlier crawled season, keyed like this year's
     events. People are matched across years by their TennisLink history link
     (stable per person), NV names by players.json key. Lines already in this
@@ -125,9 +127,13 @@ def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
     events.sort(key=R._date_sort_key)
     known_starts = known_starts or {}
     start.update(known_starts)      # a real earlier rating beats a roster guess
-    res = V9.run_v9(events, start, timelines=True,
-                    provisional_keys=frozenset(k for k in start if k not in known_starts))
+    prov = frozenset(k for k in start if k not in known_starts)
+    if warm:
+        start.update(warm)
+        prov = frozenset(k for k in prov if k not in warm or k in warm_prov)
+    res = V9.run_v9(events, start, timelines=True, provisional_keys=prov)
     res.past_people = past
+    res.events, res.start, res.provisional_keys = events, start, prov
     return res
 
 
@@ -195,6 +201,60 @@ def placement_adjustments(crawl: dict, keys: dict[str, str]) -> dict[str, float]
     return out
 
 
+# Rolling restart (Shirin, 2026-12-09, after how USTA sets a new player's rating): nobody's first matches
+# lock in a guessed start. Every 3 months, a player still in their first year gets a new starting rating
+# from all their matches so far (shrunk toward the old guess by n/(n+5)), and the whole history is rerun,
+# so everyone who played them is re-scored against that number too. Graded forward (each quarter predicted
+# from the run at its start): Brier 2025 0.2103 -> 0.2099, 2026 0.1990 -> 0.1985.
+ROLL_MONTHS = 3
+ROLL_SHRINK = 5.0
+ROLL_ITERS = 2
+
+
+def _event_day(e) -> Optional["datetime.date"]:
+    import datetime
+    m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", str(e.date))
+    if m:
+        return datetime.date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", str(e.date))
+    return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+
+
+def rolling_starts(events: list, start: dict, provisional: set) -> tuple[dict[str, float], frozenset]:
+    """Warm starting ratings from quarterly restarts over ``events`` (chronological): {key: start}, and the
+    keys still provisional at the end."""
+    import datetime
+    days = [_event_day(e) for e in events]
+    first: dict[str, "datetime.date"] = {}
+    for e, d in zip(events, days):
+        if d:
+            for k in e.winner_keys + e.loser_keys:
+                first.setdefault(k, d)
+    if not first:
+        return {}, frozenset(provisional)
+    lo, hi = min(first.values()), max(d for d in days if d)
+    bounds, y, m = [], lo.year, ((lo.month - 1) // ROLL_MONTHS) * ROLL_MONTHS + 1
+    while datetime.date(y, m, 1) <= hi:
+        y, m = (y + 1, m + ROLL_MONTHS - 12) if m + ROLL_MONTHS > 12 else (y, m + ROLL_MONTHS)
+        bounds.append(datetime.date(y, m, 1))
+    cur, prov, frozen = dict(start), set(provisional), set()
+    for b in bounds:
+        before = [e for e, d in zip(events, days) if d and d < b]
+        if not before:
+            continue
+        for _ in range(ROLL_ITERS):
+            r = V9.run_v9(before, cur, provisional_keys=frozenset(prov))
+            for k, n in r.matches.items():
+                if k in frozen or k not in first:
+                    continue
+                w = n / (n + ROLL_SHRINK)
+                cur[k] = w * r.rating[k] + (1 - w) * (start.get(k) or 3.0)
+                if n >= SETTLED_MATCHES:
+                    prov.discard(k)
+        frozen |= {k for k, f in first.items() if (b - f).days >= 365}
+    return {k: v for k, v in cur.items() if k in first}, frozenset(prov)
+
+
 def compute(players: list[dict], use_crawl: bool = True):
     """Run v9 over the standings data plus the TennisLink team crawl."""
     from engine import crawl_events as C
@@ -214,8 +274,20 @@ def compute(players: list[dict], use_crawl: bool = True):
                 provisional.add(k)
                 people[k] = crawl["people"][pid]
         dec23 = tr_dec2023_starts(crawl, keys, pbn)
-        state = history_state(crawl, keys, pbn, {V9.line_ref(e) for e in events},
-                              known_starts=dec23)
+        skip = {V9.line_ref(e) for e in events}
+        state = history_state(crawl, keys, pbn, skip, known_starts=dec23)
+        # rolling restart: warm starts from quarterly reruns over every season, then the real run
+        allev = sorted(state.events + [e for e in events if e.winner_keys and len(e.winner_keys) == len(e.loser_keys)],
+                       key=R._date_sort_key)
+        warm, warm_prov = rolling_starts(allev, {**baselines, **state.start},
+                                         set(state.provisional_keys) | provisional)
+        state = history_state(crawl, keys, pbn, skip, known_starts=dec23,
+                              warm={k: v for k, v in warm.items() if k in state.start}, warm_prov=warm_prov)
+        for k, v in warm.items():
+            if k not in state.start:
+                baselines[k] = v
+                if k not in warm_prov:
+                    provisional.discard(k)
         for k in list(state.rating):
             n = state.matches.get(k, 0)
             # Out-of-state playoff opponents with a hand-collected TennisRecord
