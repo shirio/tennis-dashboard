@@ -342,6 +342,8 @@
   function u(page, o) { var p = new URLSearchParams(Object.assign({ st: ST }, o)); return ROOT + page + '?' + p.toString(); }
   function leagueUrl(y, s, lid) { return u('league.html', { y: y, s: s, l: lid }); }
   function teamUrl(y, s, t) { return u('team.html', { y: y, s: s, t: t }); }
+  // another state's team page ([st, year, season, team] from a playoff row's x), Shirin 2026-12-08
+  function xTeamUrl(x) { return u('team.html', { st: String(x[0]).toLowerCase(), y: x[1], s: x[2], t: x[3] }); }
   function matchUrl(y, s, m) { return u('match.html', { y: y, s: s, m: m }); }
   function playoffUrl(y, s, c) { return u('playoff.html', { y: y, s: s, c: c }); }
   TM.urls = { league: leagueUrl, team: teamUrl, match: matchUrl, playoff: playoffUrl };
@@ -497,6 +499,7 @@
       // a team renamed in place goes by its home club's short name (DTC for Darling, Shirin 2026-12-03)
       return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same || (!row.club && tn.indexOf('\u00b7') >= 0) ? '' : '<span class="clubl">' + esc(clubName(row.club || tn, lv)) + '</span>');
     }
+    if (row.x) return '<a href="' + esc(xTeamUrl(row.x)) + '">' + nm + '</a>';  // other state's team page
     return nm;
   }
   function champSide(D, C, k, local, link) {
@@ -505,6 +508,7 @@
     var nm = (row.t && D.teams[row.t] && (local || !row.n)) ? esc(D.teams[row.t].n)
       : esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     // team names link to their team page wherever we have one (Shirin, 2026-12-02)
+    if (link && row.x && !(row.t && D.teams[row.t])) return '<a href="' + esc(xTeamUrl(row.x)) + '">' + nm + '</a>';
     return link && row.t && D.teams[row.t] ? '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' : nm;
   }
 
@@ -1001,13 +1005,18 @@
     function withSub(side, sub) { return sub ? side.replace(/<\/span>$/, '<span class="tl-sub">' + sub + '</span></span>') : side; }
     hl = withSub(hl, subH); al = withSub(al, subA);
     // the whole side ("Nevada J. Edge" + "Spanish Oaks") opens the team page, not just the state (Shirin, 2026-12-08)
-    function sideTid(k, tid) { var row = C ? C.teams[k] : null; var t = C ? row && row.t : tid; return t && D.teams[t] ? t : null; }
-    function wholeLink(side, t) {
-      if (!t) return side;
-      side = side.replace(/<a href="[^"]*">([\s\S]*?)<\/a>/g, '$1');
-      return side.replace(/^<span class="tl">/, '<a class="tl" href="' + esc(teamUrl(D.year, D.season, t)) + '">').replace(/<\/span>$/, '</a>');
+    // ours: the local team page; another state's playoff team: its own state's page (row.x, Shirin 2026-12-08)
+    function sideHref(k, tid) {
+      var row = C ? C.teams[k] : null, t = C ? row && row.t : tid;
+      if (t && D.teams[t]) return teamUrl(D.year, D.season, t);
+      return row && row.x ? xTeamUrl(row.x) : null;
     }
-    hl = wholeLink(hl, sideTid(m.hk, m.h)); al = wholeLink(al, sideTid(m.ak, m.a));
+    function wholeLink(side, href) {
+      if (!href) return side;
+      side = side.replace(/<a href="[^"]*">([\s\S]*?)<\/a>/g, '$1');
+      return side.replace(/^<span class="tl">/, '<a class="tl" href="' + esc(href) + '">').replace(/<\/span>$/, '</a>');
+    }
+    hl = wholeLink(hl, sideHref(m.hk, m.h)); al = wholeLink(al, sideHref(m.ak, m.a));
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
