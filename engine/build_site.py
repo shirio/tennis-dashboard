@@ -481,7 +481,8 @@ class SeasonBuilder:
             return f"Flight {sub}"
         others = [k[1] for k in keys]
         lvl = _level(sub) or ""
-        rest = re.sub(r"\d\.\d|WOMEN|MEN|LADIES|\+|-|&|OVER|\b18\b|\b40\b|\b55\b|\b65\b", " ", sub.upper()).split()
+        # NorCal flights read "Women's 4.0 - MA - 1": drop the possessive with the division word
+        rest = re.sub(r"\d\.\d|WOMEN'S|MEN'S|WOMEN|MEN|LADIES|\+|-|&|OVER|\b18\b|\b40\b|\b55\b|\b65\b", " ", sub.upper()).split()
         lab = " ".join(w.title() if len(w) > 3 else w for w in rest) or sub
         return lab if len(set(others)) == len(others) else sub.title()
 
@@ -755,7 +756,7 @@ class SeasonBuilder:
         return a.title() if a.isupper() else a
 
     @staticmethod
-    def match_fits_league(m, lid):
+    def match_fits_league(m, lid, every_name=False):
         """False when a playoff match's team names (NorCal/Yang/18&Over3.5W) name another age, level or division
         than the league. Knockout flights carry generic names ("- National Semifinals/Final|10/27/2024") that
         collide across events, so a flight key alone can pull in another event's matches (Shirin, 2026-12-07)."""
@@ -764,9 +765,12 @@ class SeasonBuilder:
         lv = set(re.findall(r"\d\.\d", lid))
         age = "18" if "tri" in parts else next((p for p in parts if p.isdigit()), None)
         for nm in (m.get("home"), m.get("away")):
-            if not is_renamed(nm or ""):
+            if not every_name and not is_renamed(nm or ""):
                 continue
             a, tri, lvs, d = _sig(nm)
+            if every_name and not a:  # NorCal team codes: "Napa Valley Tc 40AW3.5A" = 40+ women's 3.5
+                c = re.search(r"(18|40|55|65|70)[AM][WMX]\d", (nm or "").upper().replace(" ", ""))
+                a = c.group(1) if c else None
             if d and div and d != div:
                 return False
             if lvs and lv and not (set(lvs) & lv):
@@ -792,7 +796,7 @@ class SeasonBuilder:
             mids = []
             for k in sorted(ks, key=lambda k: _dk(self.champs[k]["date"])):
                 for i in self.champs[k].get("match_ids") or []:
-                    if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid):
+                    if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid, self.state in AREA_DISTRICT):
                         mids.append("C" + i)
             if not mids:
                 continue
