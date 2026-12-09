@@ -3297,6 +3297,12 @@ def build_directory() -> dict:
                 lvl = th.get(y)
                 if lvl is not None:
                     by_year[y] = {"level": lvl}  # roster level, no rating letter
+        # On this year's list with no level (Michele Kreuzberger, Kimberly Kehoe 2026): the season's team rosters
+        # still say what she played at, same as past years (Shirin, 2026-12-09: fill every NV player's gaps)
+        if by_year[YEAR_FROM].get("level") is None:
+            tl = _tl_year_levels(YEAR_FROM).get(_par1(r.get("history_url")))
+            if tl:
+                by_year[YEAR_FROM] = dict(r, rating_type=None, **tl)
         # Two blank seasons since she last played: the rating expired, so the
         # season she comes back in is a self-rate (Shirin: Darian McCauley 2025 = 3.0 S).
         _self_rate_after_gap(by_year)

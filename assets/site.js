@@ -508,6 +508,28 @@
     if (!(k in _dqT)) _dqT[k] = Object.keys(dqPlayers(D, tid)).length > 0;
     return _dqT[k] ? ' <span class="dqt">(DQ)</span>' : '';
   }
+  // team page Standings tab: under the flight, each playoff this team played (Districts, Sectionals, Nationals) with
+  // its full standings and this team marked, like the playoff page (Shirin, 2026-12-09)
+  function teamPlayoffStandings(D, L, tid) {
+    var ch = (L && L.champs) || {}, lv = (D.leagues[L.lid] || {}).level, out = '';
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+      var C = ch[s] && D.champs[ch[s]];
+      if (!C) return;
+      var k = C.teams.findIndex(function (r) { return r.t === tid; });
+      if (k < 0) return;
+      var show = C.teams.map(function (r, j) { return j; }), sep = null;
+      if (s === 'Nationals' && C.teams.length > 5 && k > 3) { show = [0, 1, 2, 3, k]; sep = 4; }
+      else if (s === 'Nationals' && C.teams.length > 5) show = [0, 1, 2, 3];
+      var rows = show.map(function (j) {
+        var r = C.teams[j], href = r.t && D.teams[r.t] ? teamUrl(D.year, D.season, r.t) : r.x ? xTeamUrl(r.x) : '';
+        return { place: j + 1, label: champLabel(D, r, s === 'Districts', lv), st: r.st, me: j === k, href: href };
+      });
+      // the stage name sits in the left columns beside the Matches / Lines / Sets titles, like the league page's
+      // playoff cards, so no row is spent on it (Shirin, 2026-12-09)
+      out += '<div class="tpo">' + standings(rows, { rows: true, sepAfter: sep, title: '<a class="t" href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a>' }) + '</div>';
+    });
+    return out;
+  }
   function tagHtml(far) { return far ? '<span class="tag tag-' + far[0] + '">' + far[0] + ' <i>' + (far[0] === 'Nationals' && far[1] === 1 ? 'Won' : ord(far[1])) + '</i></span>' : ''; }
 
   // a club name's trailing level that just repeats the flight's ("The Volley Vixens 3.5" in a 3.5 flight) is
@@ -912,7 +934,7 @@
       // one tab per section, so nothing waits below the fold (Shirin, 2026-12-02); the tab is the title
       pageTabs([['ro', 'Roster']].concat(f ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
       '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro">' + rh + '</div></div></div></section>' +
-      (f ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + standings(srows, { rows: true }) + '</div></section>' : '') +
+      (f ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + standings(srows, { rows: true }) + teamPlayoffStandings(D, L, tid) + '</div></section>' : '') +
       '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto"><div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' +
       (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></section>';
     wireTabs('ro');
