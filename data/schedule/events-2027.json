@@ -1,0 +1,26 @@
+{
+  "year": 2027,
+  "_notes": [
+    "Section and national playoff dates that every Intermountain state's Key dates show (Shirin, 2026-12-09).",
+    "Mixed 55+ Sectionals close the 2026 season: USTA Intermountain 2026 Sectional Championships sheet (revised 7/14/2026), usta.com .../intermountain/usta-intermountain-sectional-dates.html.",
+    "Nationals: usta.com .../national/usta-league-nationals-schedule.html, 2027 dates from Shirin's screenshot 2026-12-09.",
+    "Non-mixed rows list levels only: each state's own leagues with that tag and level decide which genders show (men, women or both)."
+  ],
+  "events": [
+    {"kind": "sectionals", "tag": "55+", "div": "X", "levels": ["6.0", "8.0"], "start": "2027-01-07", "end": "2027-01-08",
+     "where": "Missoula, MT", "deadline": "2026-12-18", "season": "fall"},
+    {"kind": "sectionals", "tag": "55+", "div": "X", "levels": ["7.0", "9.0"], "start": "2027-01-09", "end": "2027-01-10",
+     "where": "Missoula, MT", "deadline": "2026-12-18", "season": "fall"},
+    {"kind": "nationals", "tag": "18+", "levels": ["3.5", "4.5"], "start": "2027-10-15", "end": "2027-10-17", "where": "Mobile, AL"},
+    {"kind": "nationals", "tag": "18+", "levels": ["3.0", "4.0"], "start": "2027-10-22", "end": "2027-10-24", "where": "Mobile, AL"},
+    {"kind": "nationals", "tag": "40+", "levels": ["3.5"], "start": "2027-10-22", "end": "2027-10-24", "where": "Rome, GA"},
+    {"kind": "nationals", "tag": "18+", "levels": ["5.0"], "start": "2027-10-22", "end": "2027-10-24", "where": "Rome, GA"},
+    {"kind": "nationals", "tag": "40+", "levels": ["4.5"], "start": "2027-10-22", "end": "2027-10-24", "where": "Orlando, FL"},
+    {"kind": "nationals", "tag": "18+", "levels": ["2.5"], "start": "2027-10-22", "end": "2027-10-24", "where": "Orlando, FL"},
+    {"kind": "nationals", "tag": "40+", "levels": ["3.0", "4.0"], "start": "2027-10-29", "end": "2027-10-31", "where": "Mobile, AL"},
+    {"kind": "nationals", "tag": "55+", "levels": ["7.0", "9.0"], "start": "2027-11-05", "end": "2027-11-07", "where": "Mobile, AL"},
+    {"kind": "nationals", "tag": "18+", "div": "X", "levels": ["6.0", "7.0", "8.0", "9.0", "10.0"], "start": "2027-11-05", "end": "2027-11-07", "where": "Rome, GA"},
+    {"kind": "nationals", "tag": "55+", "levels": ["6.0", "8.0"], "start": "2027-11-05", "end": "2027-11-07", "where": "Orlando, FL"},
+    {"kind": "nationals", "tag": "40+", "div": "X", "levels": ["6.0", "7.0", "8.0", "9.0"], "start": "2027-11-12", "end": "2027-11-14", "where": "Mobile, AL"}
+  ]
+}
