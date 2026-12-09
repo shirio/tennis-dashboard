@@ -515,13 +515,13 @@
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
       var C = ch[s] && D.champs[ch[s]];
       if (!C) return;
-      var k = C.teams.findIndex(function (r) { return r.t === tid; });
+      var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
       if (k < 0) return;
       var show = C.teams.map(function (r, j) { return j; }), sep = null;
       if (s === 'Nationals' && C.teams.length > 5 && k > 3) { show = [0, 1, 2, 3, k]; sep = 4; }
       else if (s === 'Nationals' && C.teams.length > 5) show = [0, 1, 2, 3];
       var rows = show.map(function (j) {
-        var r = C.teams[j], href = r.t && D.teams[r.t] ? teamUrl(D.year, D.season, r.t) : r.x ? xTeamUrl(r.x) : '';
+        var r = C.teams[j], href = r.t && D.teams[r.t] ? teamUrl(D.year, D.season, r.t) : r.x ? xTeamUrl(r.x) : r.r && D.teams[r.r] ? teamUrl(D.year, D.season, r.r) : '';
         return { place: j + 1, label: champLabel(D, r, s === 'Districts', lv), st: r.st, me: j === k, href: href };
       });
       // the stage name sits in the left columns beside the Matches / Lines / Sets titles, like the league page's
@@ -550,6 +550,7 @@
       return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + (same || (!row.club && tn.indexOf('\u00b7') >= 0) ? '' : '<span class="clubl">' + esc(clubName(row.club || tn, lv)) + '</span>') + '</a>';
     }
     if (row.x) return '<a href="' + esc(xTeamUrl(row.x)) + '">' + nm + '</a>';  // other state's team page
+    if (row.r && D.teams[row.r]) return '<a href="' + esc(teamUrl(D.year, D.season, row.r)) + '">' + nm + '</a>';  // its roster-only page
     return nm;
   }
   function champSide(D, C, k, local, link) {
@@ -559,6 +560,7 @@
       : esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     // team names link to their team page wherever we have one (Shirin, 2026-12-02)
     if (link && row.x && !(row.t && D.teams[row.t])) return '<a href="' + esc(xTeamUrl(row.x)) + '">' + nm + '</a>';
+    if (link && row.r && D.teams[row.r] && !(row.t && D.teams[row.t])) return '<a href="' + esc(teamUrl(D.year, D.season, row.r)) + '">' + nm + '</a>';
     return link && row.t && D.teams[row.t] ? '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' : nm;
   }
 
@@ -822,12 +824,16 @@
     var tm = teamMatches(D, tid), L = tm.L, f = tm.f;
     var place = f ? f.st.findIndex(function (r) { return r[0] === tid; }) + 1 : 0;
     var srow = f ? f.st[place - 1] : null, rec = srow ? srow.slice(1) : [0, 0, 0, 0, 0, 0];
+    // another state's playoff team we only have a roster for (t.po = its championship): record and line stats come
+    // from that playoff's matches (Shirin, 2026-12-09)
+    var PO = t.po && D.champs[t.po], pok = PO ? PO.teams.findIndex(function (r) { return r.r === tid; }) : -1;
+    if (PO && pok >= 0) rec = PO.teams[pok].st.slice(0, 6);
     var left = tm.mids.filter(function (x) { return !D.matches[x].r; }).length;
     // roster stats from the matches
     var stats = {};
-    tm.mids.forEach(function (x) {
+    (PO && pok >= 0 ? PO.mids.filter(function (x) { var m = D.matches[x]; return m && (m.hk === pok || m.ak === pok); }) : tm.mids).forEach(function (x) {
       var m = D.matches[x]; if (!m.r) return;
-      var side = m.h === tid ? 'h' : 'a';
+      var side = PO ? (m.hk === pok ? 'h' : 'a') : m.h === tid ? 'h' : 'a';
       m.lines.forEach(function (l) {
         if (!l.w) return;
         l[side].forEach(function (p) {
@@ -839,10 +845,12 @@
     });
     var roster = (t.ro || []).map(function (r) { return r[0]; });
     var sqThen = {}; (t.ro || []).forEach(function (r) { if (r[2] != null) sqThen[r[0]] = r[2]; });
+    var roLv = {}; (t.ro || []).forEach(function (r) { if (r[1]) roLv[r[0]] = r[1]; });  // the roster's level (no letter)
     Object.keys(stats).forEach(function (p) { var r = /^\d+$/.test(p) ? +p : p; if (roster.indexOf(r) < 0) roster.push(r); });
     var dqp = dqPlayers(D, tid);
     var people = roster.map(function (ref) {
       var p = person(D, ref); p.ref = ref; p.st = stats[ref]; p.sqt = sqThen[ref] != null ? sqThen[ref] : null;
+      if (!p.usta && roLv[ref]) p.usta = roLv[ref];
       // disqualified off this team: USTA "then" carries the D (disqualification) letter, and the row gets the DQ look
       if (dqp[ref]) { p = Object.assign({}, p, { dq: true }); if (p.usta) p.usta = String(p.usta).replace(/[a-z]$/i, '') + 'd'; }
       return p;
@@ -917,7 +925,7 @@
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
       var cid = (L.champs || {})[s], C = cid && D.champs[cid];
       if (!C) return;
-      var k = C.teams.findIndex(function (r) { return r.t === tid; });
+      var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
       if (k < 0) return;
       var r = C.teams[k].st, rows = '';
       C.mids.forEach(function (x) {
@@ -932,10 +940,10 @@
       '<div class="row" style="align-items:center;gap:28px"><div class="col" style="gap:4px">' + lgLink + '<h1 class="t" style="display:flex;align-items:center;gap:10px">' + esc(t.n) + ' ' + TM.starButton(item, 26) + '</h1>' +
       (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div><div class="tcards">' + cards + '</div></div></section>' +
       // one tab per section, so nothing waits below the fold (Shirin, 2026-12-02); the tab is the title
-      pageTabs([['ro', 'Roster']].concat(f ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
+      pageTabs([['ro', 'Roster']].concat(f || PO ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
       '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro">' + rh + '</div></div></div></section>' +
-      (f ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + standings(srows, { rows: true }) + teamPlayoffStandings(D, L, tid) + '</div></section>' : '') +
-      '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto"><div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' +
+      (f || PO ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + (f ? standings(srows, { rows: true }) : '') + teamPlayoffStandings(D, L, tid) + '</div></section>' : '') +
+      '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto">' + (mlist || !PO ? '<div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' : '') +
       (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></section>';
     wireTabs('ro');
     var ro = main().querySelector('.ro');
@@ -1066,7 +1074,7 @@
     function sideHref(k, tid) {
       var row = C ? C.teams[k] : null, t = C ? row && row.t : tid;
       if (t && D.teams[t]) return teamUrl(D.year, D.season, t);
-      return row && row.x ? xTeamUrl(row.x) : null;
+      return row && row.x ? xTeamUrl(row.x) : row && row.r && D.teams[row.r] ? teamUrl(D.year, D.season, row.r) : null;
     }
     function wholeLink(side, href) {
       if (!href) return side;
