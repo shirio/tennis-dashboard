@@ -1144,13 +1144,14 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-play.sc-W { background: linear-gradient(180deg, #D89AB8 0%, #B84A82 100%); }
 .sc-play.sc-M { background: linear-gradient(180deg, #8DB0DD 0%, #3F73BA 100%); }
 .sc-grid > span { transition: background-color .12s; }
-.sc-grid > span.hov { background: linear-gradient(180deg, rgba(34,44,36,.20), rgba(34,44,36,.13)); }
+.sc-grid > span.hov { background: linear-gradient(180deg, rgba(232,150,70,.30), rgba(232,150,70,.20)); }
+.sc-today { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #B4521F; border-radius: 1px; z-index: 1; }
 .sc-tl.hovm .sc-tr .sc-tn { color: var(--muted); transition: color .12s; }
 .sc-tl.hovm .sc-tr.live .sc-tn { color: var(--ink, #1E2620); font-weight: 600; }
 .sc-tl.hovm .sc-tr:not(.live) .sc-play { opacity: .45; }
 /* hovered month name: a dark pill like the selected tab, so it's obvious what's highlighted (Shirin, 2026-12-08) */
 .sc-months > span.hov { overflow: visible; z-index: 1; }
-.sc-months > span.hov > span { line-height: 16px; background: #212A23; color: #FFFFFF; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+.sc-months > span.hov > span { line-height: 16px; background: linear-gradient(180deg, #D9772F, #B4521F); color: #FFFFFF; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
 .sc-tgh.WM .W { color: #922C67; } .sc-tgh.WM .M { color: #255796; }
 .sc-play.sc-WM { background: linear-gradient(180deg, #DDA3BF 0%, #C0588D 50%, #6F94CC 50%, #3F73BA 100%); }
 .sc-play.sc-X { background: linear-gradient(90deg, #E35E9C, #9A68E0, #5E8FE3); }
@@ -1174,8 +1175,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .sc-key { padding-left: 0; }
 }
 /* key dates */
-.sc-mh { font-size: 13px; color: var(--muted); padding: 12px 0 4px; }
-.sc-mh:first-child { padding-top: 0; }
+.sc-mo { border-radius: 12px; padding: 10px 12px 8px; margin: 0 -12px; }
+.sc-mo.alt { background: linear-gradient(180deg, #F5F1E7 0%, #F1ECE0 100%); }
+.sc-mh { font-size: 15px; font-weight: 600; color: var(--ink, #1E2620); padding: 0 0 4px; }
 .sc-ev { display: grid; grid-template-columns: 124px 150px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 4px 0; }
 .sc-ev.past { opacity: .5; }
 .sc-dt { white-space: nowrap; }
