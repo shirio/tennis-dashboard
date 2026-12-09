@@ -1237,3 +1237,4 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
   .mp-nd { font-size: 13px; }
   .mp-st { max-width: 520px; }
 }
+.mp-t.mp-ca { cursor: pointer; } .mp-t.mp-ca.ond { font-weight: 600; } .mp-t.mp-ca.hov { fill: var(--accent); }

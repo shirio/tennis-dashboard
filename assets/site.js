@@ -250,9 +250,15 @@
         lb += '<path d="M' + (x + 8) + ' ' + y + 'L' + (e[0] - 6) + ' ' + (e[1] - 4) + '" stroke="#AEB8A8" stroke-width="1" fill="none"/><text class="mp-t mp-e" data-sec="' + esc(s) + '" x="' + e[0] + '" y="' + e[1] + '">' + esc(s) + '</text>';
         return;
       }
-      // the two California sections are too narrow for their full names: NorCal / SoCal (Shirin, 2026-12-09)
-      var nm = SEC_SHORT[s] || s; if (SEC_SHORT[s]) x -= 8;  // nudged west, clear of the Intermountain line
-      var w = nm.split(' '), lines = nm.length < 12 ? [nm] : [w.slice(0, -1).join(' '), w[w.length - 1]];
+      // the two California sections are too narrow for a label: NorCal / SoCal sit off the coast in the ocean, with a
+      // leader line like the East Coast sections (Shirin, 2026-12-09: unreadable on the map)
+      if (SEC_SHORT[s]) {
+        var off = s === 'Northern California' ? [x - 34, y + 5] : [x - 42, y + 22];
+        lb += '<path d="M' + (off[0] + 4) + ' ' + (off[1] - 5) + 'L' + (x - 4) + ' ' + y + '" stroke="#AEB8A8" stroke-width="1" fill="none"/>' +
+          '<text class="mp-t mp-e mp-ca' + (on ? ' ond' : '') + '" data-sec="' + esc(s) + '" x="' + off[0] + '" y="' + off[1] + '" text-anchor="end">' + esc(SEC_SHORT[s]) + '</text>';
+        return;
+      }
+      var nm = s, w = nm.split(' '), lines = nm.length < 12 ? [nm] : [w.slice(0, -1).join(' '), w[w.length - 1]];
       lb += '<text class="mp-t' + (on ? ' on' : '') + '" data-sec="' + esc(s) + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + lines.map(function (ln, i) { return '<tspan x="' + x + '" dy="' + (i ? '1.1em' : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
     });
     lb += '<g class="mp-a nd" data-sec="Caribbean"><rect x="690" y="410" width="88" height="26" rx="8"/><text class="mp-t" x="734" y="427" text-anchor="middle">Caribbean</text></g>';
