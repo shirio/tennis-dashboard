@@ -2821,6 +2821,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
     years = {}
     line_tl: dict = {}
+    line_tl_e: dict = {}
     for y in (2024, 2025, 2026):
         c = load_crawl(y)
         if not c:
@@ -2828,6 +2829,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         years[y] = c
         for pid, d in load_line_timelines(players, c).items():
             line_tl.setdefault(pid, {}).update(d)
+        # the same timelines on the engine scale: Sharks picks use engine numbers (Shirin, 2026-12-08)
+        for pid, d in load_line_timelines(list(_RAW_PLAYERS.values()), c, raw=True).items():
+            line_tl_e.setdefault(pid, {}).update(d)
     # partner chemistry: each doubles pair's game share vs what their ratings expected, per line, for the
     # team page's Sharks lineup (Shirin, 2026-12-04: "take into account the partners they played with and
     # those pairings' records")
@@ -2931,6 +2935,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     # included (Shirin, 2026-12-03: Tyler on Rachel's page had the women's color). The year-end list says it;
     # otherwise the men's/women's teams they played on.
     import engine.build_site as _bs
+    _bs.LINE_TL_E = line_tl_e
     _bs.GENDER = _people_genders(years)
     for cpid, rec in info.items():
         if cpid in _bs.GENDER:

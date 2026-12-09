@@ -1085,6 +1085,8 @@ def _lvl_num(text) -> float | None:
 
 
 _ENGINE = False  # True while team_strength picks Sharks on engine-scale numbers
+LINE_TL_E: dict = {}  # line_tl on the engine scale (build_directory fills it)
+ASOF_E: dict = {}  # ASOF on the engine scale, for Sharks picks
 ASOF: dict = {}  # pid -> [(date key, shIQ after that line), ...] sorted (build_site fills it)
 
 
@@ -1151,7 +1153,7 @@ def pair_count(a, b, when) -> float:
 def _asof(pid, when, fallback):
     """pid's shIQ after their last line on or before `when` (a date key); fallback when none."""
     from bisect import bisect_right
-    pts = ASOF.get(pid)
+    pts = (ASOF_E if _ENGINE else ASOF).get(pid)
     if not pts or not when:
         return fallback
     i = bisect_right(pts, (when, float("inf")))
@@ -1505,15 +1507,16 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     stats = {}
     # each person's shIQ after every crawled line, by date: a past season's Sharks lineup uses the ratings
     # players had then, not today's (Shirin, 2026-12-04: Christine and Kim were rated lower in spring)
-    global ASOF
+    global ASOF, ASOF_E
     dates = {mid: _dkey(m.get("date")) for c in year_crawls.values() if c
              for mid, m in (c.get("matches") or {}).items()}
-    ASOF = {}
-    for pid, tl in line_tl.items():
-        pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
-                     if v and v[1] is not None and dates.get(r.split("|")[0]))
-        if pts:
-            ASOF[pid] = pts
+    ASOF, ASOF_E = {}, {}
+    for dst, src in ((ASOF, line_tl), (ASOF_E, LINE_TL_E)):
+        for pid, tl in src.items():
+            pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
+                         if v and v[1] is not None and dates.get(r.split("|")[0]))
+            if pts:
+                dst[pid] = pts
     pending, xraw = [], []
     for st in states:
         d = OUT / st.lower()
