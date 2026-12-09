@@ -26,6 +26,15 @@ def test_bad_rows_are_caught():
         assert frag in errs, frag
 
 
+def test_estimated_flag():
+    assert compact(dict(GOOD, estimated=True)).get("est") == 1 and "est" not in compact(GOOD)
+
+
+def test_area_passes_through():
+    doc = dict(GOOD, leagues=[dict(GOOD["leagues"][0], area="Mountains")])
+    assert compact(doc)["leagues"][0]["area"] == "Mountains"
+
+
 def test_events_take_genders_from_state_leagues():
     from engine.schedule import check_events, compact_events
     ev = {"year": 2027, "events": [
