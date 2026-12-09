@@ -1232,3 +1232,9 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
    chip (Shirin, 2026-12-09) */
 .fc .frow.post { margin: -6px -10px; padding: 6px 10px; border-radius: 10px; background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
 .fc .fstg { font-size: 12px; font-weight: 600; color: #5E4E7A; background: #E3DBEE; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+/* player Teams list: expanded rows say their season (lc = collapsed label, le = expanded); mixed teams sit in
+   their own group under the women's/men's teams, a gap apart (Shirin, 2026-12-09) */
+.pc-list .tl .le, .pc-list.allt .tl .lc { display: none; }
+.pc-list.allt .tl .le { display: inline; }
+.pc-list.allt .hr.mxg, .pc-list:not(.allt) .hr.mxgc, .mtp.allt .hr.mxg, .mtp:not(.allt) .hr.mxgc { margin-top: 10px; }
+.ct > .lc, .ct > .le { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; }
