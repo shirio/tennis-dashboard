@@ -1,0 +1,14 @@
+name: probe-xst
+on: push
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          H=https://tennismenace.app
+          curl -s "$H/sitedata/nv/2026-summer.js?r=$RANDOM" -o s.js; ls -la s.js
+          grep -o '"x":\["ut",2026,"[a-z]*","[^"]*leikin[^"]*"\]' s.js | head -3 || true
+          grep -o '"x":\["[a-z]*",[0-9]*,"[a-z]*","[^"]*"\]' s.js | wc -l
+          curl -s "$H/sitedata/ut/2026-fall.js?r=$RANDOM" | grep -o 'fall-tri-level-w-3.5-4.0-4.5-utah-leikin' | head -1
+          curl -s "$H/assets/site.js?r=$RANDOM" | grep -c xTeamUrl
+          curl -s "$H/team.html?st=ut&y=2026&s=fall&t=fall-tri-level-w-3.5-4.0-4.5-utah-leikin" -o /dev/null -w "team.html %{http_code}\n"
