@@ -16,3 +16,18 @@ def test_no_python_reprs_in_built_pages():
         if m:
             bad.append(f"{p}: {m.group(0)[:80]}")
     assert not bad, f"{len(bad)} pages leak a Python repr, e.g. " + "; ".join(bad[:5])
+
+
+def test_player_pages_load_states_list_not_inline_nv():
+    """Player pages take the areas with data from sitedata/states.js; an inline NV-only list made the live
+    map say "no data yet" for every other Intermountain state (2026-12-09)."""
+    src = (Path(__file__).parent / "player_page.py").read_text()
+    assert 'sitedata/states.js' in src
+    assert 'TM_STATES=[["NV"' not in src
+
+
+def test_write_states_js(tmp_path, monkeypatch):
+    from engine import site_pages
+    monkeypatch.setattr(site_pages, "ROOT", tmp_path)
+    site_pages.write_states_js([("NV", "Nevada"), ("UT", "Utah")])
+    assert (tmp_path / "sitedata" / "states.js").read_text() == 'window.TM_STATES=[["NV", "Nevada"], ["UT", "Utah"]];\n'

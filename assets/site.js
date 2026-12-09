@@ -1789,6 +1789,17 @@
   // the Section pill names the current area's section, and the State menu lists only that section's areas
   function secPill(st) {
     var k = secOf(st);
+    // pages built with a short State list (player pages) get every area with data from TM_STATES
+    document.querySelectorAll('[data-statename] .menu').forEach(function (m) {
+      if (!window.TM_STATES) return;
+      var have = {};
+      m.querySelectorAll('a[href*="st="]').forEach(function (a) { var x = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href')); if (x) have[x[1].toUpperCase()] = 1; });
+      TM_STATES.forEach(function (s) {
+        if (have[s[0]]) return;
+        var a = document.createElement('a'); a.href = ROOT + 'index.html?st=' + s[0].toLowerCase();
+        a.innerHTML = '<span>' + esc(s[1]) + '</span>'; m.appendChild(a);
+      });
+    });
     document.querySelectorAll('.tm-gold .gpill:not([data-statename])').forEach(function (el) { el.firstChild.textContent = (SEC_SHORT[k] || k) + ' '; });
     document.querySelectorAll('[data-statename] .menu a[href*="st="]').forEach(function (a) {
       var m = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href'));
