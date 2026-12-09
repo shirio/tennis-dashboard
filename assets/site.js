@@ -1603,10 +1603,14 @@
         dl = !d ? '<span class="fd z">±0</span>' : '<span class="fd ' + (d > 0 ? 'up' : 'dn') + '">' + '<i>' + (d > 0 ? '\u25B2' : '\u25BC') + '</i>' + String(Math.abs(d).toFixed(3)).replace(/^0/, '') + '</span>';
       }
       var partner = mine.filter(function (x) { return x !== r.me; });
-      return '<div class="frow" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
+      // a playoff match: lavender row like the player page's match table, the stage in place of the line chip
+      // (Shirin's pick, 2026-12-09)
+      var stg = /-(districts|sectionals|nationals)$/.exec(String(r.m.x || ''));
+      stg = stg ? stg[1].charAt(0).toUpperCase() + stg[1].slice(1) : '';
+      return '<div class="frow' + (stg ? ' post' : '') + '" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
         '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') : '<em class="dfm">default</em>') + '</span>' +
-        '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div, lhref) : '') + lnChip(ln.l) + '</span></div>';
+        '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div, lhref) : '') + (stg ? '<span class="fstg">' + stg + '</span>' : lnChip(ln.l)) + '</span></div>';
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
     var hdiv = ((r0 && r0.D.leagues[T0.lid]) || {}).div;
@@ -1836,6 +1840,16 @@
     }, true);
     secPill(ST);
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
+    // pages built before Schedule joined the nav (player pages are only rebuilt by a full build) get it here, before the
+    // phone ball menu copies the nav (Shirin, 2026-12-09: Leagues Players Schedule FAQ)
+    (function () {
+      var nav = document.querySelector('.tm-hdr .tm-nav'), faq = nav && nav.querySelector('a[href$="faq.html"]');
+      if (!faq || nav.querySelector('a[href*="schedule.html"]')) return;
+      var a = document.createElement('a');
+      a.href = faq.getAttribute('href').replace(/faq\.html$/, 'schedule.html');
+      a.textContent = 'Schedule';
+      nav.insertBefore(a, faq);
+    })();
     // the Players tab opens the current state's directory
     document.querySelectorAll('.tm-nav a[href$="_directory.html"]').forEach(function (a) {
       a.setAttribute('href', a.getAttribute('href').replace(/[a-z]{2}_directory\.html$/, dirFile(ST)));
