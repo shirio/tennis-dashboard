@@ -317,6 +317,7 @@ DIR_CHUNK = 2500  # rows inline in the page; the rest load right after in siteda
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: str = STATE,
                     state_name: str = "Nevada", states: list | None = None) -> str:
     from engine.site_pages import icons_html, header_html, asset_v
+    from engine.build_site import AREA_SECTION as _AREA_SECTION
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
     # ratings come out); the year and its change column come back once data exists.
@@ -675,7 +676,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
   #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
-</style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name)}<main class="dir">
+</style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name, section=_AREA_SECTION.get(code, "Intermountain"))}<main class="dir">
 <div class="dir-top"><span class="pill on xp-vp" data-menu="1" role="button" tabindex="0" aria-haspopup="true">All players <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#FFFFFF" stroke-width="1.5" fill="none"/></svg><span class="menu" hidden><a class="on" href="{code.lower()}_directory.html"><span>All players</span></a><a href="explorer.html?st={code.lower()}#v=sg"><span>Singles</span></a><a href="explorer.html?st={code.lower()}#v=db"><span>Doubles</span></a></span></span><span class="tabs ptabs dir-tabs"><a class="xtb on" href="{code.lower()}_directory.html">All<span class="xtb-pl"> players</span></a><a class="xtb" href="explorer.html?st={code.lower()}#v=sg">Singles</a><a class="xtb" href="explorer.html?st={code.lower()}#v=db">Doubles</a></span><span class="count" id="count"></span></div>
 {note}
 <div class="controls pinrow">
@@ -2059,8 +2060,8 @@ _TL_YEAR: dict[int, dict] = {}
 
 
 def _tl_year_levels(year: int) -> dict[str, dict]:
-    """{TennisLink par1: {"level", "rating_type"?}} for Nevada people in that
-    year's team crawl. The level is the one on her latest roster of the year
+    """{TennisLink par1: {"level", "rating_type"?}} for everyone in that
+    year's team crawl (every state: 2026-12-09, Shirin wants each region's rosters filled like Nevada's). The level is the one on her latest roster of the year
     (team rosters list each player's NTRP for that season). When an earlier
     roster that year shows a lower level, she was moved up mid-year: a D
     (disqualification) rating (Shirin, 2026-11-26: Courtney Long 2024 = 3.0 D)."""
@@ -2078,7 +2079,7 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
     out = {}
     for person in crawl.get("people", {}).values():
         pid = _par1(person.get("history_url"))
-        if not pid or person.get("area") != "NEVADA":
+        if not pid:
             continue
         seq = []
         for t in person.get("teams", []):
@@ -2797,7 +2798,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         if b and b.get("call") == "up" and usta:
             # each state's Home lists its own players (Shirin, 2026-12-02)
             area = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("area") or "NEVADA"
-            code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "")
+            from engine.build_site import AREA_DISTRICT
+            code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "") \
+                or next((c for c, d in AREA_DISTRICT.items() if d == area.upper().replace("USTA/", "")), "")
             watch.append([usta, b.get("levels") or 1, _nc(v["p"]["name"]), rec["page"], b.get("margin") or 0, code])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
     home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
@@ -3092,6 +3095,10 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
         lv = [None] * len(DIR_YEARS)
         lt = [None] * len(DIR_YEARS)
         lv[iy], lt[iy] = r.get("level"), r.get("rating_type")
+        if lv[iy] is None:  # on the list with no level: the season's team rosters say what they played at
+            ros = _tl_year_levels(YEAR_FROM).get(k)
+            if ros:
+                lv[iy], lt[iy] = ros["level"], ros.get("rating_type")
         lv[it], lt[it] = r27.get("level"), r27.get("rating_type")
         bump = None if r27.get("level") is not None else (crawl_bumps.get(cpid) if cpid else None)
         w = wtn_tl.get(k)
@@ -3132,7 +3139,7 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
             pr = (c.get("people") or {}).get(cpid)
             if not pr or not pr.get("matches"):
                 continue
-            ros = _tl_year_levels(y).get(k) if nv else None
+            ros = _tl_year_levels(y).get(k)
             if ros:
                 lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = ros["level"], ros.get("rating_type")
             else:
@@ -3308,6 +3315,12 @@ def build_directory() -> dict:
                 lvl = th.get(y)
                 if lvl is not None:
                     by_year[y] = {"level": lvl}  # roster level, no rating letter
+        # On this year's list with no level (Michele Kreuzberger, Kimberly Kehoe 2026): the season's team rosters
+        # still say what she played at, same as past years (Shirin, 2026-12-09: fill every NV player's gaps)
+        if by_year[YEAR_FROM].get("level") is None:
+            tl = _tl_year_levels(YEAR_FROM).get(_par1(r.get("history_url")))
+            if tl:
+                by_year[YEAR_FROM] = dict(r, rating_type=None, **tl)
         # Two blank seasons since she last played: the rating expired, so the
         # season she comes back in is a self-rate (Shirin: Darian McCauley 2025 = 3.0 S).
         _self_rate_after_gap(by_year)

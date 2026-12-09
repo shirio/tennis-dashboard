@@ -151,13 +151,16 @@ def test_out_of_state_player_without_level_starts_at_level_played():
                "lines": [{"line": "#2 Doubles", "level": "3.5"}]},
         "M2": {"league": "18 & Over Adult 4.0W", "lines": [{"line": "#1 Doubles"}]},
         "M3": {"league": "55 & Over 7.0W", "lines": [{"line": "#1 Doubles"}]},
+        "M4": {"league": "18 & Over Mixed 8.0", "lines": [{"line": "#1 Doubles"}]},
     }
     person = {"level": None, "ntrp": None,
               "matches": [["M1", "#2 Doubles", "away"], ["M2", "#1 Doubles", "home"]]}
     assert C.baseline_for(person) is None            # no match table: unknown
     assert C.baseline_for(person, matches) == 3.25   # lowest level played, mid
     combo = {"level": None, "matches": [["M3", "#1 Doubles", "home"]]}
-    assert C.baseline_for(combo, matches) is None    # combo leagues say nothing
+    assert C.baseline_for(combo, matches) == 3.25    # combo only: half the combo, a quarter down
+    mixed = {"level": None, "matches": [["M4", "#1 Doubles", "home"]]}
+    assert C.baseline_for(mixed, matches) is None    # mixed never counts toward ratings
     assert C.baseline_for({"level": "3.0C"}, matches) == 2.75
 
 

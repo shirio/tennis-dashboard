@@ -129,7 +129,7 @@
     var tag = href ? 'a href="' + esc(href) + '"' : 'span';
     return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:#fff">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
-  TM.lvChip = lvChip;
+  TM.lvChip = lvChip; TM.triChips = triChips;
   // line chips always go S1, S2, D1, D2, D3 (then D4, D5), whatever the counts (Shirin, 2026-12-07)
   function lineOrder(a, b) {
     var ka = (/^S/i.test(a) ? 0 : 1) * 100 + (parseInt(String(a).replace(/\D/g, ''), 10) || 0), kb = (/^S/i.test(b) ? 0 : 1) * 100 + (parseInt(String(b).replace(/\D/g, ''), 10) || 0);
@@ -164,7 +164,7 @@
     var on = toggleFollow(item);
     b.innerHTML = starSvg(on, b.querySelector('svg') ? +b.querySelector('svg').getAttribute('width') : 22);
     b.setAttribute('aria-label', on ? 'On your homepage. Click to unfollow' : 'Follow: show on your homepage');
-    if (b.closest('.fc') && !on) b.closest('.fc').remove();
+    if (b.closest('.fc') && !on) { var fe = b.closest('#fol'); b.closest('.fc').remove(); if (fe) capFol(fe); }
   });
 
   // ---------- menus (filter pills)
@@ -224,7 +224,13 @@
     'Midwest': 'Illinois, Indiana, Michigan, Ohio, Wisconsin', 'Northern': 'Minnesota, North Dakota, South Dakota', 'Missouri Valley': 'Iowa, Kansas, Missouri, Nebraska, Oklahoma',
     'Texas': 'Texas', 'Southwest': 'Arizona, New Mexico', 'Intermountain': 'Colorado, Idaho, Montana, Nevada, Utah, Wyoming',
     'Pacific Northwest': 'Washington, Oregon, Alaska', 'Hawaii Pacific': 'Hawaii', 'Northern California': 'Northern California', 'Southern California': 'Southern California' };
-  var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>';
+  // areas outside Intermountain and the USTA section each sits in (Shirin, 2026-12-08: NorCal on the site)
+  var AREA_SEC = { SF: 'Northern California' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
+  function secOf(st) { return AREA_SEC[String(st || '').toUpperCase()] || 'Intermountain'; }
+  function secHasData(k) { return (window.TM_STATES || [['NV', 'Nevada']]).some(function (s) { return secOf(s[0]) === k; }); }
+  var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>' +
+    // hover on a section or state with data: the same clay, a step deeper (Shirin, 2026-12-09: they had no hover)
+    '<linearGradient id="mponh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C97A30"/><stop offset="1" stop-color="#8E3C12"/></linearGradient>';
   function loadMaps(cb) {
     if (window.TM_MAPS) return cb();
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/maps.js'; sc.onload = cb; document.head.appendChild(sc);
@@ -235,18 +241,26 @@
     var defs = '<defs>' + MAP_GRAD + '<clipPath id="mpnc"><polygon points="0,0 400,0 400,' + c[2][1] + ' ' + c[2][0] + ',' + c[2][1] + ' ' + c[1][0] + ',' + c[1][1] + ' ' + c[0][0] + ',' + c[0][1] + ' 0,' + c[0][1] + '"/></clipPath>' +
       '<clipPath id="mpsc"><polygon points="0,' + c[0][1] + ' ' + c[0][0] + ',' + c[0][1] + ' ' + c[1][0] + ',' + c[1][1] + ' ' + c[2][0] + ',' + c[2][1] + ' 400,' + c[2][1] + ' 400,520 0,520"/></clipPath></defs>';
     Object.keys(M.sec).forEach(function (s) {
-      var on = s === MAP_SEC, clip = s === 'Northern California' ? ' clip-path="url(#mpnc)"' : s === 'Southern California' ? ' clip-path="url(#mpsc)"' : '';
+      var on = secHasData(s), clip = s === 'Northern California' ? ' clip-path="url(#mpnc)"' : s === 'Southern California' ? ' clip-path="url(#mpsc)"' : '';
       sh += '<path class="mp-a' + (on ? ' on' : ' nd') + '" data-sec="' + esc(s) + '" d="' + M.sec[s].d + '"' + clip + '/>';
     });
     Object.keys(M.sec).forEach(function (s) {
-      var x = M.sec[s].c[0], y = M.sec[s].c[1], on = s === MAP_SEC;
+      var x = M.sec[s].c[0], y = M.sec[s].c[1], on = secHasData(s);
       if (M.east[s]) {
         var e = M.east[s];
-        lb += '<path d="M' + (x + 8) + ' ' + y + 'L' + (e[0] - 6) + ' ' + (e[1] - 4) + '" stroke="#AEB8A8" stroke-width="1" fill="none"/><text class="mp-t mp-e" data-sec="' + esc(s) + '" x="' + e[0] + '" y="' + e[1] + '">' + esc(s) + '</text>';
+        lb += '<path d="M' + (x + 8) + ' ' + y + 'L' + (e[0] - 6) + ' ' + (e[1] - 4) + '" stroke="#AEB8A8" stroke-width="1" fill="none"/><text class="mp-t mp-e' + (on ? ' ond' : '') + '" data-sec="' + esc(s) + '" x="' + e[0] + '" y="' + e[1] + '">' + esc(s) + '</text>';
         return;
       }
-      var w = s.split(' '), lines = s.length < 12 ? [s] : [w.slice(0, -1).join(' '), w[w.length - 1]];
-      lb += '<text class="mp-t' + (on ? ' on' : '') + '" data-sec="' + esc(s) + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + lines.map(function (ln, i) { return '<tspan x="' + x + '" dy="' + (i ? 13 : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
+      // the two California sections are too narrow for a label: NorCal / SoCal sit off the coast in the ocean, with a
+      // leader line like the East Coast sections (Shirin, 2026-12-09: unreadable on the map)
+      if (SEC_SHORT[s]) {
+        var off = s === 'Northern California' ? [x - 34, y + 5] : [x - 42, y + 22];
+        lb += '<path d="M' + (off[0] + 4) + ' ' + (off[1] - 5) + 'L' + (x - 4) + ' ' + y + '" stroke="#AEB8A8" stroke-width="1" fill="none"/>' +
+          '<text class="mp-t mp-e mp-ca' + (on ? ' ond' : '') + '" data-sec="' + esc(s) + '" x="' + off[0] + '" y="' + off[1] + '" text-anchor="end">' + esc(SEC_SHORT[s]) + '</text>';
+        return;
+      }
+      var nm = s, w = nm.split(' '), lines = nm.length < 12 ? [nm] : [w.slice(0, -1).join(' '), w[w.length - 1]];
+      lb += '<text class="mp-t' + (on ? ' on' : '') + '" data-sec="' + esc(s) + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + lines.map(function (ln, i) { return '<tspan x="' + x + '" dy="' + (i ? '1.1em' : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
     });
     lb += '<g class="mp-a nd" data-sec="Caribbean"><rect x="690" y="410" width="88" height="26" rx="8"/><text class="mp-t" x="734" y="427" text-anchor="middle">Caribbean</text></g>';
     return '<svg class="mp-svg" viewBox="0 0 900 470" role="img" aria-label="USTA sections">' + defs + sh + lb + '</svg>';
@@ -284,7 +298,7 @@
         if (!t) { h.textContent = ''; return; }
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
         pop.querySelectorAll(k ? '[data-sec="' + k + '"]' : '[data-st="' + st + '"]').forEach(function (x) { x.classList.add('hov'); });
-        if (k) h.textContent = k + (k === MAP_SEC ? '' : ' · no data yet') + (SEC_STATES[k] && SEC_STATES[k] !== k ? ' · ' + SEC_STATES[k] : '');
+        if (k) h.textContent = k + (secHasData(k) ? '' : ' · no data yet') + (SEC_STATES[k] && SEC_STATES[k] !== k ? ' · ' + SEC_STATES[k] : '');
         else h.textContent = (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
       });
       pop.addEventListener('click', function (e) {
@@ -293,6 +307,10 @@
         var t = e.target.closest('[data-sec], [data-st]'); if (!t) return;
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
         if (k === MAP_SEC) { show('st'); return; }
+        if (k && secHasData(k)) {  // a section with one area (NorCal: San Francisco) goes straight to it
+          var a = (window.TM_STATES || []).filter(function (x) { return secOf(x[0]) === k; })[0];
+          if (a) st = a[0];
+        }
         if (st && mapStates()[st]) {
           try { localStorage.setItem('tmState', st.toLowerCase()); } catch (err) {}
           location.href = ROOT + 'index.html?st=' + st.toLowerCase();
@@ -305,7 +323,7 @@
     if (!g) { var pp = document.querySelector('.mp-pop'); if (pp && !pp.contains(e.target)) pp.remove(); return; }
     e.preventDefault(); e.stopPropagation();
     document.querySelectorAll('.menu').forEach(function (m) { m.hidden = true; });
-    openMap(g, g.hasAttribute('data-statename') ? 'st' : 'sec');
+    openMap(g, g.hasAttribute('data-statename') && secOf(ST) === MAP_SEC ? 'st' : 'sec');
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var pp = document.querySelector('.mp-pop'); if (pp) pp.remove(); } });
   // keep an open menu inside the window: flip it to right-align when it would run off the edge
@@ -335,7 +353,13 @@
   TM.pill = pill;
 
   // ---------- URLs
-  var ST = (Q.get('st') || document.documentElement.getAttribute('data-st') || savedState() || 'nv').toLowerCase();
+  // a player page shows its own area (players/ut/... = Utah), like any other state's page; only a pick in the
+  // State pill changes the saved state (Shirin, 2026-12-02)
+  function pageState() {
+    var m = /\/players\/([a-z]+)\/[^/]*$/.exec(location.pathname), f = m && ({ norcal: 'sf' }[m[1]] || m[1]);
+    return f && (window.TM_STATES || []).some(function (s) { return s[0].toLowerCase() === f; }) ? f : null;
+  }
+  var ST = (Q.get('st') || document.documentElement.getAttribute('data-st') || pageState() || savedState() || 'nv').toLowerCase();
   function savedState() { try { return localStorage.getItem('tmState'); } catch (e) { return null; } }
   // each state's Players directory (Shirin, 2026-12-02: every Intermountain state gets one)
   function dirFile(st) { return String(st || ST).toLowerCase() + '_directory.html'; }
@@ -343,6 +367,8 @@
   function u(page, o) { var p = new URLSearchParams(Object.assign({ st: ST }, o)); return ROOT + page + '?' + p.toString(); }
   function leagueUrl(y, s, lid) { return u('league.html', { y: y, s: s, l: lid }); }
   function teamUrl(y, s, t) { return u('team.html', { y: y, s: s, t: t }); }
+  // another state's team page ([st, year, season, team] from a playoff row's x), Shirin 2026-12-08
+  function xTeamUrl(x) { return u('team.html', { st: String(x[0]).toLowerCase(), y: x[1], s: x[2], t: x[3] }); }
   function matchUrl(y, s, m) { return u('match.html', { y: y, s: s, m: m }); }
   function playoffUrl(y, s, c) { return u('playoff.html', { y: y, s: s, c: c }); }
   TM.urls = { league: leagueUrl, team: teamUrl, match: matchUrl, playoff: playoffUrl };
@@ -483,6 +509,47 @@
     });
     return (opts.wrap ? '<div>' : '<div class="scroll-x">') + '<div class="sg" style="grid-template-columns:' + cols + '">' + h + '</div></div>';
   }
+  // players disqualified while on this team (the line's dq refs on the team's side), and whether the team had one
+  // (Shirin, 2026-12-08: Mia Hatfield was DQ'd off DTC1)
+  function dqPlayers(D, tid) {
+    var out = {};
+    Object.keys(D.matches).forEach(function (x) {
+      var m = D.matches[x], side = m.h === tid ? 'h' : m.a === tid ? 'a' : null;
+      if (!side) return;
+      (m.lines || []).forEach(function (l) {
+        if (l.dq && l.dq.forEach) l.dq.forEach(function (p) { if ((l[side] || []).indexOf(p) >= 0) out[p] = 1; });
+      });
+    });
+    return out;
+  }
+  var _dqT = {};
+  function dqTag(D, tid) {
+    var k = D.year + D.season + tid;
+    if (!(k in _dqT)) _dqT[k] = Object.keys(dqPlayers(D, tid)).length > 0;
+    return _dqT[k] ? ' <span class="dqt">(DQ)</span>' : '';
+  }
+  // team page Standings tab: under the flight, each playoff this team played (Districts, Sectionals, Nationals) with
+  // its full standings and this team marked, like the playoff page (Shirin, 2026-12-09)
+  function teamPlayoffStandings(D, L, tid) {
+    var ch = (L && L.champs) || {}, lv = (D.leagues[L.lid] || {}).level, out = '';
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+      var C = ch[s] && D.champs[ch[s]];
+      if (!C) return;
+      var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
+      if (k < 0) return;
+      var show = C.teams.map(function (r, j) { return j; }), sep = null;
+      if (s === 'Nationals' && C.teams.length > 5 && k > 3) { show = [0, 1, 2, 3, k]; sep = 4; }
+      else if (s === 'Nationals' && C.teams.length > 5) show = [0, 1, 2, 3];
+      var rows = show.map(function (j) {
+        var r = C.teams[j], href = r.t && D.teams[r.t] ? teamUrl(D.year, D.season, r.t) : r.x ? xTeamUrl(r.x) : r.r && D.teams[r.r] ? teamUrl(D.year, D.season, r.r) : '';
+        return { place: j + 1, label: champLabel(D, r, s === 'Districts', lv), st: r.st, me: j === k, href: href };
+      });
+      // the stage name sits in the left columns beside the Matches / Lines / Sets titles, like the league page's
+      // playoff cards, so no row is spent on it (Shirin, 2026-12-09)
+      out += '<div class="tpo">' + standings(rows, { rows: true, sepAfter: sep, title: '<a class="t" href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a>' }) + '</div>';
+    });
+    return out;
+  }
   function tagHtml(far) { return far ? '<span class="tag tag-' + far[0] + '">' + far[0] + ' <i>' + (far[0] === 'Nationals' && far[1] === 1 ? 'Won' : ord(far[1])) + '</i></span>' : ''; }
 
   // a club name's trailing level that just repeats the flight's ("The Volley Vixens 3.5" in a 3.5 flight) is
@@ -499,8 +566,11 @@
       var tn = D.teams[row.t].n, same = tn.replace(/[\s\u2009·]+/g, ' ').trim() === ((row.n || '') + ' ' + (row.cap || '')).trim();
       // the club it came from sits as a small muted line under the state, no dot (Shirin, 2026-12-01 / 12-03);
       // a team renamed in place goes by its home club's short name (DTC for Darling, Shirin 2026-12-03)
-      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same || (!row.club && tn.indexOf('\u00b7') >= 0) ? '' : '<span class="clubl">' + esc(clubName(row.club || tn, lv)) + '</span>');
+      // the whole label (state, captain, club line) is one link and lights up as one (Shirin, 2026-12-08)
+      return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + (same || (!row.club && tn.indexOf('\u00b7') >= 0) ? '' : '<span class="clubl">' + esc(clubName(row.club || tn, lv)) + '</span>') + '</a>';
     }
+    if (row.x) return '<a href="' + esc(xTeamUrl(row.x)) + '">' + nm + '</a>';  // other state's team page
+    if (row.r && D.teams[row.r]) return '<a href="' + esc(teamUrl(D.year, D.season, row.r)) + '">' + nm + '</a>';  // its roster-only page
     return nm;
   }
   function champSide(D, C, k, local, link) {
@@ -509,6 +579,8 @@
     var nm = (row.t && D.teams[row.t] && (local || !row.n)) ? esc(D.teams[row.t].n)
       : esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     // team names link to their team page wherever we have one (Shirin, 2026-12-02)
+    if (link && row.x && !(row.t && D.teams[row.t])) return '<a href="' + esc(xTeamUrl(row.x)) + '">' + nm + '</a>';
+    if (link && row.r && D.teams[row.r] && !(row.t && D.teams[row.t])) return '<a href="' + esc(teamUrl(D.year, D.season, row.r)) + '">' + nm + '</a>';
     return link && row.t && D.teams[row.t] ? '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' : nm;
   }
 
@@ -629,7 +701,7 @@
       pill(L.level, true, lvls) + (extra || '') + '</nav>';
   }
   function stateItems(IX) {
-    var sts = (window.TM_STATES || [[IX.state, IX.name]]);
+    var sts = (window.TM_STATES || [[IX.state, IX.name]]).filter(function (s) { return secOf(s[0]) === secOf(IX.state); });
     return sts.map(function (s) { return { label: s[1], href: ROOT + 'index.html?st=' + s[0].toLowerCase(), on: s[0] === IX.state }; });
   }
 
@@ -686,7 +758,7 @@
     var fl = L.flights.map(function (f, i) {
       var rows = f.st.map(function (r, j) {
         var t = D.teams[r[0]];
-        return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }), tag: tagHtml(t && t.far), st: r.slice(1) };
+        return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(t && t.far), st: r.slice(1) };
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
@@ -1303,12 +1375,16 @@
     var tm = teamMatches(D, tid), L = tm.L, f = tm.f;
     var place = f ? f.st.findIndex(function (r) { return r[0] === tid; }) + 1 : 0;
     var srow = f ? f.st[place - 1] : null, rec = srow ? srow.slice(1) : [0, 0, 0, 0, 0, 0];
+    // another state's playoff team we only have a roster for (t.po = its championship): record and line stats come
+    // from that playoff's matches (Shirin, 2026-12-09)
+    var PO = t.po && D.champs[t.po], pok = PO ? PO.teams.findIndex(function (r) { return r.r === tid; }) : -1;
+    if (PO && pok >= 0) rec = PO.teams[pok].st.slice(0, 6);
     var left = tm.mids.filter(function (x) { return !D.matches[x].r; }).length;
     // roster stats from the matches
     var stats = {};
-    tm.mids.forEach(function (x) {
+    (PO && pok >= 0 ? PO.mids.filter(function (x) { var m = D.matches[x]; return m && (m.hk === pok || m.ak === pok); }) : tm.mids).forEach(function (x) {
       var m = D.matches[x]; if (!m.r) return;
-      var side = m.h === tid ? 'h' : 'a';
+      var side = PO ? (m.hk === pok ? 'h' : 'a') : m.h === tid ? 'h' : 'a';
       m.lines.forEach(function (l) {
         if (!l.w) return;
         l[side].forEach(function (p) {
@@ -1320,8 +1396,16 @@
     });
     var roster = (t.ro || []).map(function (r) { return r[0]; });
     var sqThen = {}; (t.ro || []).forEach(function (r) { if (r[2] != null) sqThen[r[0]] = r[2]; });
+    var roLv = {}; (t.ro || []).forEach(function (r) { if (r[1]) roLv[r[0]] = r[1]; });  // the roster's level (no letter)
     Object.keys(stats).forEach(function (p) { var r = /^\d+$/.test(p) ? +p : p; if (roster.indexOf(r) < 0) roster.push(r); });
-    var people = roster.map(function (ref) { var p = person(D, ref); p.ref = ref; p.st = stats[ref]; p.sqt = sqThen[ref] != null ? sqThen[ref] : null; return p; });
+    var dqp = dqPlayers(D, tid);
+    var people = roster.map(function (ref) {
+      var p = person(D, ref); p.ref = ref; p.st = stats[ref]; p.sqt = sqThen[ref] != null ? sqThen[ref] : null;
+      if (!p.usta && roLv[ref]) p.usta = roLv[ref];
+      // disqualified off this team: USTA "then" carries the D (disqualification) letter, and the row gets the DQ look
+      if (dqp[ref]) { p = Object.assign({}, p, { dq: true }); if (p.usta) p.usta = String(p.usta).replace(/[a-z]$/i, '') + 'd'; }
+      return p;
+    });
     people.sort(function (a, b) { return (b.sq || 0) - (a.sq || 0) || a.n.localeCompare(b.n); });
     var sqs = people.filter(function (p) { return p.sq != null; }).map(function (p) { return p.sq; });
     var avg = sqs.length ? sqs.reduce(function (a, b) { return a + b; }, 0) / sqs.length : null;
@@ -1366,12 +1450,13 @@
         var s = p.st, chips = '';
         if (s) chips = Object.keys(s.lines).sort(lineOrder).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
         var ink = ratingInk(uOf(p), ownDiv(person(D, p.ref), div));
-        h += '<div class="hr' + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(qOf(p)) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
+        h += '<div class="hr' + (p.dq ? ' dq' : '') + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + (p.dq ? ' <span class="dqt">(DQ)</span>' : '') + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(qOf(p)) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
       });
       return h;
     }
     var roKey = 'q', roDesc = true, rh = roHtml(roKey, roDesc);
-    var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
+    // the team page's Standings tab carries the same DQ mark and playoff tags as the league page (Shirin, 2026-12-08)
+    var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(D.teams[r[0]] && D.teams[r[0]].far), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
     var played = tm.mids.filter(function (x) { return D.matches[x].r; });
     var mlist = played.map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h, r = m.r;
@@ -1391,7 +1476,7 @@
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
       var cid = (L.champs || {})[s], C = cid && D.champs[cid];
       if (!C) return;
-      var k = C.teams.findIndex(function (r) { return r.t === tid; });
+      var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
       if (k < 0) return;
       var r = C.teams[k].st, rows = '';
       C.mids.forEach(function (x) {
@@ -1406,10 +1491,10 @@
       '<div class="row" style="align-items:center;gap:28px"><div class="col" style="gap:4px">' + lgLink + '<h1 class="t" style="display:flex;align-items:center;gap:10px">' + esc(t.n) + ' ' + TM.starButton(item, 26) + '</h1>' +
       (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div><div class="tcards">' + cards + '</div></div></section>' +
       // one tab per section, so nothing waits below the fold (Shirin, 2026-12-02); the tab is the title
-      pageTabs([['ro', 'Roster']].concat(f ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
+      pageTabs([['ro', 'Roster']].concat(f || PO ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
       '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro">' + rh + '</div></div></div></section>' +
-      (f ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + standings(srows, { rows: true }) + '</div></section>' : '') +
-      '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto"><div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' +
+      (f || PO ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + (f ? standings(srows, { rows: true }) : '') + teamPlayoffStandings(D, L, tid) + '</div></section>' : '') +
+      '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto">' + (mlist || !PO ? '<div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' : '') +
       (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></section>';
     wireTabs('ro');
     var ro = main().querySelector('.ro');
@@ -1526,12 +1611,28 @@
     var SEP = ' <span class="crumb">·</span> ';
     var trail = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '')
       : (f && f.name ? '<a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' + SEP : '') + esc(mdy(m.d)) + ' at ' + esc(sideName(D, m, 'h'));
-    var dateH = C ? '<a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + C.stage + '</a>' + SEP + esc(mdy(m.d)) + (m.rd ? SEP + esc(m.rd) : '') : esc(mdy(m.d));
+    // the league / playoff link lives above the title now; the date (and round) stays under the card (Shirin, 2026-12-08)
+    var dateH = esc(mdy(m.d)) + (C && m.rd ? SEP + esc(m.rd) : '');
+    var upLink = L ? '<a class="go" style="margin:0" href="' + esc(C ? playoffUrl(D.year, D.season, C.cid) : leagueUrl(D.year, D.season, L.lid)) + '">‹ ' +
+      esc(cap(D.season) + ' ' + leagueTitle(L) + (C ? ' ' + C.stage : '')) + '</a>' : '';
     var subH = C ? subOf(m.hk) : subOf(null, m.h), subA = C ? subOf(m.ak) : subOf(null, m.a);
     // each side's captain / club line sits right under its own name, inside the side, so both sides share one
     // structure and neither reserves an empty row (Shirin, 2026-12-07)
     function withSub(side, sub) { return sub ? side.replace(/<\/span>$/, '<span class="tl-sub">' + sub + '</span></span>') : side; }
     hl = withSub(hl, subH); al = withSub(al, subA);
+    // the whole side ("Nevada J. Edge" + "Spanish Oaks") opens the team page, not just the state (Shirin, 2026-12-08)
+    // ours: the local team page; another state's playoff team: its own state's page (row.x, Shirin 2026-12-08)
+    function sideHref(k, tid) {
+      var row = C ? C.teams[k] : null, t = C ? row && row.t : tid;
+      if (t && D.teams[t]) return teamUrl(D.year, D.season, t);
+      return row && row.x ? xTeamUrl(row.x) : row && row.r && D.teams[row.r] ? teamUrl(D.year, D.season, row.r) : null;
+    }
+    function wholeLink(side, href) {
+      if (!href) return side;
+      side = side.replace(/<a href="[^"]*">([\s\S]*?)<\/a>/g, '$1');
+      return side.replace(/^<span class="tl">/, '<a class="tl" href="' + esc(href) + '">').replace(/<\/span>$/, '</a>');
+    }
+    hl = wholeLink(hl, sideHref(m.hk, m.h)); al = wholeLink(al, sideHref(m.ak, m.a));
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
@@ -1560,7 +1661,7 @@
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
-    main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + '</section>' : '') +
+    main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + upLink + '</section>' : '') +
       '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
       (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
@@ -1785,7 +1886,13 @@
   // =====================================================================
   function renderHome(IX) {
     var ys = Object.keys(IX.years).sort().reverse(), y = Q.get('y') || ys[0], f = filtersFromQuery();
-    var fol = follows();
+    // only follows from the area's own section: Intermountain follows have nothing to show under NorCal, and
+    // came up as blank cards (Shirin, 2026-12-08: "if my follows aren't in the region I selected maybe they shouldn't show")
+    var fol = follows().filter(function (f) {
+      if (f.type === 'team') return secOf(f.st || ST) === secOf(ST);
+      var fo = String(f.page || '').split('/')[1];
+      return !fo || SECTION_FOLDERS.indexOf(fo) >= 0;
+    });
     var watch = homePanel(IX);
     main().innerHTML = '<div class="hero"><div class="hero-s tm-search-box"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#C4622D" stroke-width="2.2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#C4622D" stroke-width="2.2"/></svg>' +
       '<input id="hero-q" placeholder="Search players, teams, leagues" autocomplete="off" aria-label="Search"><div class="tm-sugg" hidden></div></div></div>' +
@@ -1794,7 +1901,23 @@
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'index.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
     wireSearch(document.querySelector('.hero-s'), IX);
     wireHomePanel(IX);
+    homeSchedule();
     if (fol.length) renderFollowing(IX, fol);
+  }
+
+  // Schedule card next to the ratings panel: the next registration deadlines and league starts (Shirin, 2026-12-07).
+  // assets/schedule.js draws it; Home loads that file only here.
+  function homeSchedule() {
+    var go = function () {
+      if (!TM.scheduleCard) return;
+      TM.scheduleCard(ST).then(function (html) {
+        var row = document.querySelector('.hero + .sec.row');
+        if (!html || !row || row.querySelector('.sc-home')) return;
+        row.insertAdjacentHTML('beforeend', html);
+      });
+    };
+    if (TM.scheduleCard) return go();
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/schedule.js'; sc.onload = go; document.head.appendChild(sc);
   }
 
   function renderFollowing(IX, fol) {
@@ -1823,7 +1946,26 @@
   }
   // Follow cards: each name shows in full when it fits on its row with its rating, else initial + last (Shirin,
   // 2026-12-05: "C. Vu" had room for "Chantel Vu"). Judged per name, again on resize.
+  // The follow block grows only as wide as its cards can get, so a lone card doesn't leave an empty column
+  // before Bumped (Shirin, 2026-12-08: "why is there a gap between these follow cards"). Phones: no cap.
+  function capFol(fe) {
+    var cs = fe.querySelectorAll('.fc'), w = 0;
+    fe.style.maxWidth = '';
+    for (var i = 0; i < cs.length; i++) {
+      var mw = getComputedStyle(cs[i]).maxWidth;
+      if (mw === 'none') return;  // phones: cards take the full width
+      // team cards stretch up to a px max; player cards on wider screens are exactly as wide as their names (max-content)
+      w += /px$/.test(mw) ? parseFloat(mw) : cs[i].getBoundingClientRect().width;
+    }
+    if (!cs.length) return;
+    fe.style.maxWidth = Math.ceil(w + 14 * (cs.length - 1) + cs.length) + 'px';
+    // when the cards wrap, shrink to the widest row so Bumped sits right after the cards, not past an empty strip
+    var l = fe.getBoundingClientRect().left, r = 0;
+    for (i = 0; i < cs.length; i++) r = Math.max(r, cs[i].getBoundingClientRect().right - l);
+    fe.style.maxWidth = Math.ceil(r + 1) + 'px';
+  }
   function fitNames(root) {
+    if (root.id === 'fol') capFol(root);
     root.querySelectorAll('.fc .fn').forEach(function (fn) {
       var nf = fn.querySelector('.nf'), ni = fn.querySelector('.ni'); if (!nf || !ni) return;
       nf.hidden = false; ni.hidden = true;
@@ -1854,12 +1996,19 @@
   TM.fcMatchRow = fcMatchRow;
   // a team's grey captain (and its wrapped second line) opens the team, same as the name before it: standings,
   // team lists, Leagues rows, schedules (Shirin, 2026-12-04: "even if I tap the captain's name")
-  function capTeamLink(el) {
+  function capTeamLink(el, e) {
     if (!el.closest) return null;
     var c = el.closest('.cap, .capn');
     if (!c && el.children) {  // the gap between the name and the captain counts too
       var k = [].filter.call(el.children, function (x) { return x.matches('.cap, .capn'); });
       if (k.length === 1 && !el.closest('a')) c = k[0];
+      // only the gap up to the captain's end: blank space past it belongs to the row (a match row opens the match;
+      // Shirin, 2026-12-08)
+      if (c && e) {
+        var rs = [].slice.call(c.getClientRects()), end = rs.reduce(function (m, r) { return Math.max(m, r.right); }, -1);
+        var bot = rs.reduce(function (m, r) { return Math.max(m, r.bottom); }, -1);
+        if (e.clientX > end + 2 || e.clientY > bot + 2) c = null;
+      }
     }
     if (!c || c.closest('a')) return null;
     for (var s = c.previousElementSibling; s; s = s.previousElementSibling) {
@@ -1869,12 +2018,12 @@
     return null;
   }
   document.addEventListener('click', function (e) {
-    var a = capTeamLink(e.target);
+    var a = capTeamLink(e.target, e);
     if (!a) return;
     e.preventDefault(); e.stopPropagation();
     if (e.metaKey || e.ctrlKey) window.open(a.href, '_blank'); else location.href = a.href;
   }, true);
-  document.addEventListener('mouseover', function (e) { var a = capTeamLink(e.target); if (a) e.target.style.cursor = 'pointer'; });
+  document.addEventListener('mouseover', function (e) { var a = capTeamLink(e.target, e); if (a) e.target.style.cursor = 'pointer'; });
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.fc[data-href]');
     if (!c || e.target.closest('a,button')) return;
@@ -1888,7 +2037,20 @@
     if (!t) return '';
     var L = D.leagues[t.lid], tm = teamMatches(D, f.t), fl = tm.f;
     var place = fl ? fl.st.findIndex(function (r) { return r[0] === f.t; }) + 1 : 0, rec = fl ? fl.st[place - 1] : null;
-    var played = tm.mids.filter(function (x) { return D.matches[x].r; });
+    // the last two played matches, playoffs included (Districts, Sectionals, Nationals), by date (Shirin, 2026-12-07)
+    function dk(m) { var d = /(\d+)\/(\d+)\/(\d+)/.exec(m.d || ''); return d ? (+d[3] < 100 ? 2000 + +d[3] : +d[3]) * 10000 + d[1] * 100 + +d[2] : 0; }
+    var played = tm.mids.filter(function (x) { return D.matches[x].r; }).map(function (x) { return { mid: x }; });
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+      var C = D.champs[(L.champs || {})[s]];
+      if (!C) return;
+      var k = C.teams.findIndex(function (r) { return r.t === f.t; });
+      if (k < 0) return;
+      C.mids.forEach(function (x) { var m = D.matches[x]; if (m && m.r && (m.hk === k || m.ak === k)) played.push({ mid: x, C: C, k: k }); });
+    });
+    played.sort(function (a, b) { return dk(D.matches[a.mid]) - dk(D.matches[b.mid]) || (a.mid < b.mid ? -1 : 1); });
+    // a past year's dates carry their year on one line, "10/27/24"; this year's stay m/d (Shirin, 2026-12-07)
+    var thisYear = new Date().getFullYear();
+    function fdate(m) { var y = Math.floor(dk(m) / 10000); return md(m.d) + (y && y !== thisYear ? '/' + String(y).slice(-2) : ''); }
     // Next = the first unscored match on or after today; a past match with no score yet is skipped (Shirin, 2026-12-07)
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var next = tm.mids.filter(function (x) {
@@ -1898,20 +2060,33 @@
     function oppInfo(opp) { var i = fl.st.findIndex(function (r) { return r[0] === opp; }); return i >= 0 ? wl(fl.st[i][1], fl.st[i][2]) + ' · ' + ord(i + 1) : ''; }
     // option A (Shirin, 2026-12-07): name · record · place, a level chip + "Women · Fall 18+" (the card has no season column, so every league keeps its season word; 18+ Mixed is just "Mixed"), then one grid of
     // single-line rows: the last two played matches (oldest first) and the next one, date | score or Next | vs | opponent
+    function prow(p) {
+      // a playoff match: the opponent as the playoff names it (state + captain), with its playoff record and place
+      var m = D.matches[p.mid], C = p.C, home = m.hk === p.k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2];
+      var o = C.teams[ok], info = o && o.st ? wl(o.st[0], o.st[1]) + ' · ' + ord(ok + 1) : '';
+      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, p.mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' +
+        '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span><span class="lab">vs</span>' +
+        '<span class="topp">' + champSide(D, C, ok, C.stage === 'Districts', true) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
+    }
     function row(mid, upcoming) {
       // a 2–2 shows green or red by who won the match (r[2]: USTA tiebreak, sets then games, done in the build); neutral only when even on games too
       var m = D.matches[mid], home = m.h === f.t, opp = home ? m.a : m.h, res;
       if (upcoming) res = '<span class="mut">Next</span>';
       else { var won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2]; res = '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span>'; }
       var info = oppInfo(opp);
-      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + md(m.d) + '</span>' + res + '<span class="lab">vs</span>' +
+      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' + res + '<span class="lab">vs</span>' +
         '<span class="topp">' + tlink(D, opp, home ? m.an : m.hn, { both: true }) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
     }
-    var rows = played.slice(-2).map(function (x) { return row(x, false); }).join('') + (next[0] ? row(next[0], true) : '');
+    var rows = played.slice(-2).map(function (p) { return p.C ? prow(p) : row(p.mid, false); }).join('') + (next[0] ? row(next[0], true) : '');
+    // a past year's card names its year in the league line: "Women · Spring 2024 18+" (Shirin, 2026-12-07)
+    function lgLine() {
+      var yr = +D.year !== thisYear ? ' ' + D.year : '';
+      return L.div === 'X' && L.tag === '18+' ? DIVN.X + (yr ? ' · ' + cap(L.season) + yr : '') : DIVN[L.div] + ' · ' + cap(L.season) + yr + ' ' + L.tag;
+    }
     var url = teamUrl(f.y, f.s, f.t);
     return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
       '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + ord(place) + '</span>' : '') + '</div>' +
-      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(L.div === 'X' && L.tag === '18+' ? DIVN.X : DIVN[L.div] + ' · ' + cap(L.season) + ' ' + L.tag) + '</span></div>' +
+      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(lgLine()) + '</span></div>' +
       '<div class="ms tms">' + rows + '</div></div>';
   }
   // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
@@ -1979,10 +2154,14 @@
         dl = !d ? '<span class="fd z">±0</span>' : '<span class="fd ' + (d > 0 ? 'up' : 'dn') + '">' + '<i>' + (d > 0 ? '\u25B2' : '\u25BC') + '</i>' + String(Math.abs(d).toFixed(3)).replace(/^0/, '') + '</span>';
       }
       var partner = mine.filter(function (x) { return x !== r.me; });
-      return '<div class="frow" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
+      // a playoff match: lavender row like the player page's match table, the stage in place of the line chip
+      // (Shirin's pick, 2026-12-09)
+      var stg = /-(districts|sectionals|nationals)$/.exec(String(r.m.x || ''));
+      stg = stg ? stg[1].charAt(0).toUpperCase() + stg[1].slice(1) : '';
+      return '<div class="frow' + (stg ? ' post' : '') + '" data-href="' + esc(matchUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
         '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') : '<em class="dfm">default</em>') + '</span>' +
-        '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div, lhref) : '') + lnChip(ln.l) + '</span></div>';
+        '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div, lhref) : '') + (stg ? '<span class="fstg">' + stg + '</span>' : lnChip(ln.l)) + '</span></div>';
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
     var hdiv = ((r0 && r0.D.leagues[T0.lid]) || {}).div;
@@ -2008,7 +2187,7 @@
   // Search (header + home hero)
   // =====================================================================
   // player-page folders of the section the site covers (the Intermountain pill)
-  var SECTION_FOLDERS = ['nv', 'ut', 'id', 'co', 'mt', 'wy'];
+  var SECTION_FOLDERS = secOf(ST) === 'Northern California' ? ['norcal'] : ['nv', 'ut', 'id', 'co', 'mt', 'wy'];
   function wireSearch(box, IX) {
     if (!box) return;
     var inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), sel = -1;
@@ -2192,6 +2371,26 @@
   // =====================================================================
   // boot
   // =====================================================================
+  // the Section pill names the current area's section, and the State menu lists only that section's areas
+  function secPill(st) {
+    var k = secOf(st);
+    // pages built with a short State list (player pages) get every area with data from TM_STATES
+    document.querySelectorAll('[data-statename] .menu').forEach(function (m) {
+      if (!window.TM_STATES) return;
+      var have = {};
+      m.querySelectorAll('a[href*="st="]').forEach(function (a) { var x = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href')); if (x) have[x[1].toUpperCase()] = 1; });
+      TM_STATES.forEach(function (s) {
+        if (have[s[0]]) return;
+        var a = document.createElement('a'); a.href = ROOT + 'index.html?st=' + s[0].toLowerCase();
+        a.innerHTML = '<span>' + esc(s[1]) + '</span>'; m.appendChild(a);
+      });
+    });
+    document.querySelectorAll('.tm-gold .gpill:not([data-statename])').forEach(function (el) { el.firstChild.textContent = (SEC_SHORT[k] || k) + ' '; });
+    document.querySelectorAll('[data-statename] .menu a[href*="st="]').forEach(function (a) {
+      var m = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href'));
+      a.hidden = !!m && secOf(m[1]) !== k;
+    });
+  }
   function boot() {
     // only an explicit pick in the State pill changes the saved state; visiting another state's page
     // (e.g. a Sectionals opponent) shows that state there but Home keeps the saved pick (Shirin, 2026-12-02)
@@ -2201,7 +2400,22 @@
       var m = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href'));
       try { if (m) localStorage.setItem('tmState', m[1].toLowerCase()); } catch (err) {}
     }, true);
+    secPill(ST);
+    if (document.body.getAttribute('data-page') === 'player') {
+      var nm = mapStates()[ST.toUpperCase()];
+      if (nm) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = nm + ' '; });
+    }
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
+    // pages built before Schedule joined the nav (player pages are only rebuilt by a full build) get it here, before the
+    // phone ball menu copies the nav (Shirin, 2026-12-09: Leagues Players Schedule FAQ)
+    (function () {
+      var nav = document.querySelector('.tm-hdr .tm-nav'), faq = nav && nav.querySelector('a[href$="faq.html"]');
+      if (!faq || nav.querySelector('a[href*="schedule.html"]')) return;
+      var a = document.createElement('a');
+      a.href = faq.getAttribute('href').replace(/faq\.html$/, 'schedule.html');
+      a.textContent = 'Schedule';
+      nav.insertBefore(a, faq);
+    })();
     // the Players tab opens the current state's directory
     document.querySelectorAll('.tm-nav a[href$="_directory.html"]').forEach(function (a) {
       a.setAttribute('href', a.getAttribute('href').replace(/[a-z]{2}_directory\.html$/, dirFile(ST)));
@@ -2281,7 +2495,7 @@
     })();
     fitPins();
     var page = document.body.getAttribute('data-page');
-    if (!page || page === 'player' || page === 'static') return;
+    if (!page || page === 'player' || page === 'static' || page === 'schedule') return;  // schedule.html: assets/schedule.js
     if (page === 'explorer') {
       load(ST + '/index').then(function (IX) {
         if (!IX) return notFound('No data for this state yet.');
@@ -2295,6 +2509,7 @@
       load(ST + '/index').then(function (IX) {
         if (!IX) return notFound('No leagues for this state yet.');
         document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = IX.name + ' '; });
+        secPill(IX.state);
         (page === 'home' ? renderHome : renderLeagues)(IX);
       });
       return;
@@ -2304,6 +2519,7 @@
       if (!D || !IX) return notFound('That season isn’t in our data.');
       // the State pill names the state this page is about (e.g. an Idaho team), not the saved pick
       if (IX.name) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = IX.name + ' '; });
+      if (IX.state) secPill(IX.state);
       ({ league: renderLeague, playoff: renderPlayoff, team: renderTeam, match: renderMatch })[page](D, IX);
     });
   }

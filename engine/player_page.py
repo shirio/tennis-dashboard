@@ -493,7 +493,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 
     # teams (latest year): season + level label, team, record (Shirin v221-v235)
     teams = {}
-    for r in played if played else history:
+    # a team she was disqualified from still lists (its lines are left out of her W-L, not off the card;
+    # Shirin, 2026-12-08: Kimberly Lippisch's 2.5 teams were missing)
+    for r in [r for r in history if not r.get("wko")] or history:
         if _year(r["date"]) != ly or r.get("league") in POSTSEASON:
             continue
         k = r.get("my_tid") or r.get("my_team")
@@ -702,7 +704,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 </main>
 <script type="application/json" id="pd">{_pd_json(pd)}</script>
 <script src="{root}assets/pview.js"></script>
-<script>window.TM_STATES=[["NV","Nevada"]];</script>
+<script src="{root}sitedata/states.js"></script>
 <script src="{root}assets/site.js"></script>
 <script src="{root}assets/player.js"></script>
 </body></html>
