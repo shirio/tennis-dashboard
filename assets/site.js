@@ -524,7 +524,9 @@
         var r = C.teams[j], href = r.t && D.teams[r.t] ? teamUrl(D.year, D.season, r.t) : r.x ? xTeamUrl(r.x) : '';
         return { place: j + 1, label: champLabel(D, r, s === 'Districts', lv), st: r.st, me: j === k, href: href };
       });
-      out += '<div class="grp tpo"><a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a></div>' + standings(rows, { rows: true, sepAfter: sep });
+      // the stage name sits in the left columns beside the Matches / Lines / Sets titles, like the league page's
+      // playoff cards, so no row is spent on it (Shirin, 2026-12-09)
+      out += '<div class="tpo">' + standings(rows, { rows: true, sepAfter: sep, title: '<a class="t" href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a>' }) + '</div>';
     });
     return out;
   }

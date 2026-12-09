@@ -216,8 +216,8 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .stage .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .stage .hd .more { align-self: flex-start; margin: -6px -4px 0 0; }  /* tucked into the card's top-right corner (Shirin, 2026-12-02) */
 .stage .hd a.t { font-size: 16px; font-weight: 600; }
-.stage .sttl { align-self: start; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.stage .sttl a.t { font-size: 16px; font-weight: 600; }
+.stage .sttl, .tpo .sttl { align-self: start; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stage .sttl a.t, .tpo .sttl a.t { font-size: 16px; font-weight: 600; }
 .stage .stmore { justify-self: end; align-self: start; margin: -6px -4px 0 0; }  /* the card's top-right corner (Shirin, 2026-12-02) */
 .arrow { align-self: center; color: #B3A796; font-size: 20px; }
 .more { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--accent); white-space: nowrap; }
@@ -1227,4 +1227,4 @@ a.nw:hover ~ .cap, a.nw ~ .cap:hover, :has(> a.nw ~ .cap:hover) > a.nw { color: 
 /* a link's captain and club lines light up with it on hover ("NV J. Edge" all orange, Shirin 2026-12-08) */
 a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 /* team page: the playoffs this team played sit under its flight's standings (Shirin, 2026-12-09) */
-.grp.tpo { margin: 22px 0 6px; }
+.tpo { margin-top: 22px; }
