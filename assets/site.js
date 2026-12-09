@@ -352,7 +352,13 @@
   TM.pill = pill;
 
   // ---------- URLs
-  var ST = (Q.get('st') || document.documentElement.getAttribute('data-st') || savedState() || 'nv').toLowerCase();
+  // a player page shows its own area (players/ut/... = Utah), like any other state's page; only a pick in the
+  // State pill changes the saved state (Shirin, 2026-12-02)
+  function pageState() {
+    var m = /\/players\/([a-z]+)\/[^/]*$/.exec(location.pathname), f = m && ({ norcal: 'sf' }[m[1]] || m[1]);
+    return f && (window.TM_STATES || []).some(function (s) { return s[0].toLowerCase() === f; }) ? f : null;
+  }
+  var ST = (Q.get('st') || document.documentElement.getAttribute('data-st') || pageState() || savedState() || 'nv').toLowerCase();
   function savedState() { try { return localStorage.getItem('tmState'); } catch (e) { return null; } }
   // each state's Players directory (Shirin, 2026-12-02: every Intermountain state gets one)
   function dirFile(st) { return String(st || ST).toLowerCase() + '_directory.html'; }
@@ -1825,6 +1831,17 @@
   // the Section pill names the current area's section, and the State menu lists only that section's areas
   function secPill(st) {
     var k = secOf(st);
+    // pages built with a short State list (player pages) get every area with data from TM_STATES
+    document.querySelectorAll('[data-statename] .menu').forEach(function (m) {
+      if (!window.TM_STATES) return;
+      var have = {};
+      m.querySelectorAll('a[href*="st="]').forEach(function (a) { var x = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href')); if (x) have[x[1].toUpperCase()] = 1; });
+      TM_STATES.forEach(function (s) {
+        if (have[s[0]]) return;
+        var a = document.createElement('a'); a.href = ROOT + 'index.html?st=' + s[0].toLowerCase();
+        a.innerHTML = '<span>' + esc(s[1]) + '</span>'; m.appendChild(a);
+      });
+    });
     document.querySelectorAll('.tm-gold .gpill:not([data-statename])').forEach(function (el) { el.firstChild.textContent = (SEC_SHORT[k] || k) + ' '; });
     document.querySelectorAll('[data-statename] .menu a[href*="st="]').forEach(function (a) {
       var m = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href'));
@@ -1841,6 +1858,10 @@
       try { if (m) localStorage.setItem('tmState', m[1].toLowerCase()); } catch (err) {}
     }, true);
     secPill(ST);
+    if (document.body.getAttribute('data-page') === 'player') {
+      var nm = mapStates()[ST.toUpperCase()];
+      if (nm) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = nm + ' '; });
+    }
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
     // pages built before Schedule joined the nav (player pages are only rebuilt by a full build) get it here, before the
     // phone ball menu copies the nav (Shirin, 2026-12-09: Leagues Players Schedule FAQ)

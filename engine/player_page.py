@@ -692,7 +692,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 </main>
 <script type="application/json" id="pd">{_pd_json(pd)}</script>
 <script src="{root}assets/pview.js"></script>
-<script>window.TM_STATES=[["NV","Nevada"]];</script>
+<script src="{root}sitedata/states.js"></script>
 <script src="{root}assets/site.js"></script>
 <script src="{root}assets/player.js"></script>
 </body></html>

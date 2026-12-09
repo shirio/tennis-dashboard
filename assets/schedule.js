@@ -130,16 +130,19 @@
     }).join('');
   }
   function keyDates(L, t, y) {
-    var cur = '', out = '';
+    // each month is its own block, every other one shaded like the calendar's month bands, with a bold full month
+    // name, so months don't blend together (Shirin, 2026-12-09)
+    var cur = '', out = '', n = 0;
     events(L).forEach(function (e) {
       var mk = e.d.getFullYear() + '-' + e.d.getMonth();
-      if (mk !== cur) { cur = mk; out += '<div class="sc-mh">' + MON[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; }
+      if (mk !== cur) { out += (cur ? '</div>' : '') + '<div class="sc-mo' + (n++ % 2 ? ' alt' : '') + '"><div class="sc-mh">' + MONF[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; cur = mk; }
       out += '<div class="sc-ev' + (e.d < t ? ' past' : '') + '"><span class="sc-dt">' + when(e) + '</span>' +
         '<span class="sc-k sc-k-' + e.kind + '">' + KIND[e.kind] + '</span><span class="sc-ls">' +
         e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg)) + '</span><span class="sc-lg">' + lgChips(lg) + '</span></span>'; }).join('') + '</span></div>';
     });
-    return out || '<p class="mut">No dates match.</p>';
+    return out ? out + '</div>' : '<p class="mut">No dates match.</p>';
   }
+  var MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   // ---------- timeline: registration window + play dates, one row per league and gender
   function timeline(L, y, t) {
@@ -152,12 +155,13 @@
       var w = (new Date(m.getFullYear(), m.getMonth() + 1, 1) - m) / DAY / span * 100;
       months += '<span class="' + (t.getFullYear() === m.getFullYear() && t.getMonth() === m.getMonth() ? 'cur' : '') + '" style="left:' + pct(m) + '%;width:' + w + '%"><span class="mf">' + MON[m.getMonth()] + '</span><span class="ms">' + MON[m.getMonth()][0] + '</span>' + (m.getMonth() === 0 && m.getFullYear() !== +y ? ' ’' + String(m.getFullYear()).slice(2) : '') + '</span>';
     }
-    // month grid behind the rows: alternate months shaded, this month tinted (no today line; Shirin, 2026-12-07)
+    // month grid behind the rows: alternate months shaded. Today is a dark orange line, so the orange tint is free for
+    // the hovered month (Shirin, 2026-12-09)
     var grid = '', mi = 0;
     for (var g = new Date(y0); g <= y1; g = new Date(g.getFullYear(), g.getMonth() + 1, 1), mi++) {
       var gw = (new Date(g.getFullYear(), g.getMonth() + 1, 1) - g) / DAY / span * 100;
       var cur = t.getFullYear() === g.getFullYear() && t.getMonth() === g.getMonth();
-      grid += '<span class="' + (cur ? 'cur' : mi % 2 ? 'alt' : '') + '" style="left:' + pct(g) + '%;width:' + gw + '%"></span>';
+      grid += '<span class="' + (mi % 2 ? 'alt' : '') + '" style="left:' + pct(g) + '%;width:' + gw + '%"></span>';
     }
     // a league that both women and men play shares its registration and start dates, so it gets ONE row under
     // "Women and men" (Shirin, 2026-12-08: collapse them when only the end differs); its bar runs to the later end.
@@ -165,6 +169,7 @@
     function has(lg, d) { return lg.flights.some(function (f) { return f.div === d; }); }
     function grp(lg, dv) { return dv === 'X' ? has(lg, 'X') : dv === 'WM' ? has(lg, 'W') && has(lg, 'M') : has(lg, dv) && !has(lg, dv === 'W' ? 'M' : 'W'); }
     var GH = { WM: '<span class="W">Women</span> and <span class="M">men</span>', W: 'Women', M: 'Men', X: 'Mixed' };
+    if (t >= y0 && t <= y1) grid += '<i class="sc-today" style="left:' + pct(t) + '%"></i>';
     var groups = ['WM', 'W', 'M', 'X'].map(function (dv) {
       var rows = L.map(function (lg) {
         if (!grp(lg, dv)) return '';
@@ -272,7 +277,7 @@
     // calendar hover: the month under the pointer lights up top to bottom, so bars line up with their month (Shirin, 2026-12-08)
     var tl = mainEl.querySelector('.sc-tl');
     if (tl) {
-      var gs = [].slice.call(tl.querySelectorAll('.sc-grid > span')), ms = [].slice.call(tl.querySelectorAll('.sc-months > span')), hi = -1;
+      var gs = [].slice.call(tl.querySelectorAll('.sc-grid > span:not(.sc-today)')), ms = [].slice.call(tl.querySelectorAll('.sc-months > span')), hi = -1;
       var setHi = function (i) {
         if (i === hi) return;
         if (hi >= 0) { gs[hi].classList.remove('hov'); if (ms[hi]) ms[hi].classList.remove('hov'); }
