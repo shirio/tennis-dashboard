@@ -20,3 +20,4 @@ try:
     _, t = get("players/socal/aaron-robles.html"); print("aaron sub:", re.search(r'class="sub">([^<]*)', t).group(1))
 except Exception as e: print("aaron", e)
 print("pview teamsort (261)", "sameLg" in get("assets/pview.js")[1] or "same league" in get("assets/pview.js")[1])
+# Wed Dec  9 22:02:20 UTC 2026
