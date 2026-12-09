@@ -1131,7 +1131,16 @@
       fitNames();
       if (st.q.trim()) grid.querySelectorAll('.xp-r > .xp-n, .xp-r .xp-tm').forEach(function (c) { TM.hlWords(c, st.q); });  // the filter's matched letters (Shirin, 2026-12-08)
       pinNames(grid.parentNode);
+      sizeOpen();
     }
+    // phones: an open player's rows get their own sideways scroll, pinned to the card's visible width, so they
+    // always open at the left edge whatever the table's scroll (Shirin, 2026-12-08)
+    function sizeOpen() {
+      var sc = grid.parentNode, ph = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+      var w = sc.clientWidth - (parseFloat(getComputedStyle(sc).paddingLeft) || 0) - (parseFloat(getComputedStyle(sc).paddingRight) || 0);
+      grid.querySelectorAll('.xp-dw').forEach(function (d) { d.classList.toggle('own', !!ph); d.style.width = ph ? w + 'px' : ''; d.scrollLeft = 0; });
+    }
+    window.addEventListener('resize', sizeOpen);
     // phones: a name that doesn't fit on one line shows as first initial + last name (Shirin, 2026-12-08)
     function fitNames() {
       if (!window.matchMedia || !window.matchMedia('(max-width: 760px)').matches) return;

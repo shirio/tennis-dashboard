@@ -1249,3 +1249,8 @@ a.sdl { color: inherit; text-decoration: none; } a.sdl:hover { color: var(--acce
 .xp-card > .scroll-x .pin::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 12px; background: inherit; }
 /* typed text in the Partner / Opponent boxes: a little room so a glyph's top-left (the W in "With") isn't clipped (Shirin, 2026-12-08) */
 .xp-ctl .xp-pick input { padding: 2px 0 2px 2px; margin: -2px 0 -2px -2px; }
+/* phones: the open rows scroll on their own inside a panel pinned to the card's visible width (Shirin, 2026-12-08);
+   overscroll stays inside so a flick ends cleanly at either edge */
+.xp-dw.own { position: sticky; left: 0; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; border-radius: 8px; }
+.xp-dw.own::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) { .xp-card .ro.xp { width: max-content; min-width: 100%; } }  /* the grid spans its columns, so the open-row panel has room to stay put */
