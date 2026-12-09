@@ -925,7 +925,7 @@
       var qa = pa ? (pa[6] != null ? pa[6] : pa[4]) || 0 : 0, qb = pb ? (pb[6] != null ? pb[6] : pb[4]) || 0 : 0;
       return nb - na || qb - qa || pname(a).localeCompare(pname(b));
     }
-    var withIx = f.with != null ? pidIx[f.with] : null, vsIx = f.vs != null ? pidIx[f.vs] : null;
+    var withIx = f.with != null ? pidIx[f.with] : null, vsIx = f.vs != null && kind === 'db' ? pidIx[f.vs] : null;  // singles has no opponent search: a player's own page covers it (Shirin, 2026-12-08)
     // ---- filter pills, built from what this year has
     var Ls = X.L, seasons = [], divs = [], tags = [], lvls = [];
     Ls.forEach(function (l) {
@@ -984,7 +984,7 @@
     });
     var rows = Object.keys(box).map(function (k) {
       var r = box[k];
-      r.games.sort(function (a, b) { return a.dk - b.dk || a.mi - b.mi; });
+      r.games.sort(function (a, b) { return b.dk - a.dk || b.mi - a.mi; });  // newest first, like the rest of the site (Shirin, 2026-12-08)
       var tk = Object.keys(r.teams).sort(function (a, b) { return r.teams[b] - r.teams[a]; });
       r.tid = tk.length ? +tk[0] : null; r.nt = tk.length;
       r.w = r.games.filter(function (g) { return g.won; }).length; r.lo = r.games.length - r.w;
@@ -1014,7 +1014,7 @@
       return '<a class="xp-pf on" href="' + esc(xpHref(f, o)) + '" title="Clear">' + label + ' <b>' + esc(P[ix][1]) + '</b> <span class="x">×</span></a>';
     }
     var pfs = (kind === 'sg' && withIx != null ? chip('with', withIx, 'Player') : '') + (kind === 'db' ? (withIx != null ? chip('with', withIx, 'With') : '<span class="qwrap xp-pick" data-pk="with"><input placeholder="Partner" aria-label="Partner"><span class="tm-sugg" hidden></span></span>') : '') +
-      (vsIx != null ? chip('vs', vsIx, 'Vs') : '<span class="qwrap xp-pick" data-pk="vs"><input placeholder="Opponent" aria-label="Opponent"><span class="tm-sugg" hidden></span></span>');
+      (kind !== 'db' ? '' : vsIx != null ? chip('vs', vsIx, 'Vs') : '<span class="qwrap xp-pick" data-pk="vs"><input placeholder="Opponent" aria-label="Opponent"><span class="tm-sugg" hidden></span></span>');
     // Columns menu (like Players'): Team and Level start hidden (Shirin, 2026-12-07)
     var ALLC = [['t', 'Team'], ['u', 'NTRP']].concat(  // NTRP its own column for pairs too (Shirin, 2026-12-08)
       [['q', 'sh<span class="iq">I</span>Q'], ['v', 'Level'], ['w', 'W–L'], ['p', 'Win %'], ['o', 'Opp avg']], kind === 'db' ? [['l', 'Lines']] : [], [['r', 'Results']]);
