@@ -1392,12 +1392,19 @@
   TM.fcMatchRow = fcMatchRow;
   // a team's grey captain (and its wrapped second line) opens the team, same as the name before it: standings,
   // team lists, Leagues rows, schedules (Shirin, 2026-12-04: "even if I tap the captain's name")
-  function capTeamLink(el) {
+  function capTeamLink(el, e) {
     if (!el.closest) return null;
     var c = el.closest('.cap, .capn');
     if (!c && el.children) {  // the gap between the name and the captain counts too
       var k = [].filter.call(el.children, function (x) { return x.matches('.cap, .capn'); });
       if (k.length === 1 && !el.closest('a')) c = k[0];
+      // only the gap up to the captain's end: blank space past it belongs to the row (a match row opens the match;
+      // Shirin, 2026-12-08)
+      if (c && e) {
+        var rs = [].slice.call(c.getClientRects()), end = rs.reduce(function (m, r) { return Math.max(m, r.right); }, -1);
+        var bot = rs.reduce(function (m, r) { return Math.max(m, r.bottom); }, -1);
+        if (e.clientX > end + 2 || e.clientY > bot + 2) c = null;
+      }
     }
     if (!c || c.closest('a')) return null;
     for (var s = c.previousElementSibling; s; s = s.previousElementSibling) {
@@ -1407,12 +1414,12 @@
     return null;
   }
   document.addEventListener('click', function (e) {
-    var a = capTeamLink(e.target);
+    var a = capTeamLink(e.target, e);
     if (!a) return;
     e.preventDefault(); e.stopPropagation();
     if (e.metaKey || e.ctrlKey) window.open(a.href, '_blank'); else location.href = a.href;
   }, true);
-  document.addEventListener('mouseover', function (e) { var a = capTeamLink(e.target); if (a) e.target.style.cursor = 'pointer'; });
+  document.addEventListener('mouseover', function (e) { var a = capTeamLink(e.target, e); if (a) e.target.style.cursor = 'pointer'; });
   document.addEventListener('click', function (e) {
     var c = e.target.closest && e.target.closest('.fc[data-href]');
     if (!c || e.target.closest('a,button')) return;
