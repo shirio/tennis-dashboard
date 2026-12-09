@@ -1097,7 +1097,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-k-start { color: var(--win-ink); }
 .sc-k-districts, .sc-k-sectionals, .sc-k-nationals { color: #6E4BB0; }
 .sc-k-poreg { color: var(--accent); }
-.sc-at { color: var(--muted); font-size: 12px; white-space: nowrap; margin-left: 6px; }
+.sc-at { color: var(--muted); font-size: 12px; line-height: 20px; white-space: nowrap; margin-left: -3px; }
 /* weekly: seven day columns on wide screens, one row per day on phones */
 .sc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .sc-week.has-tbd { grid-template-columns: repeat(8, minmax(0, 1fr)); }
