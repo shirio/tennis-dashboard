@@ -28,3 +28,8 @@ def test_bad_rows_are_caught():
 
 def test_estimated_flag():
     assert compact(dict(GOOD, estimated=True)).get("est") == 1 and "est" not in compact(GOOD)
+
+
+def test_area_passes_through():
+    doc = dict(GOOD, leagues=[dict(GOOD["leagues"][0], area="Mountains")])
+    assert compact(doc)["leagues"][0]["area"] == "Mountains"

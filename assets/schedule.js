@@ -51,8 +51,20 @@
   function sortFl(a, b) { return 'WMX'.indexOf(a.div) - 'WMX'.indexOf(b.div) || parseFloat(a.level) - parseFloat(b.level); }
 
   // ---------- filters (?season= &div= &tag= &level=), same pills as Leagues: Year, Season, Gender, League, Level
-  function filt() { var q = new URLSearchParams(location.search), f = {}; ['season', 'div', 'tag', 'level'].forEach(function (k) { if (q.get(k)) f[k] = q.get(k); }); return f; }
+  function filt() { var q = new URLSearchParams(location.search), f = {}; ['area', 'season', 'div', 'tag', 'level'].forEach(function (k) { if (q.get(k)) f[k] = q.get(k); }); return f; }
+  // Colorado runs five areas with their own dates and days (Shirin, 2026-12-09: Area picker): always one area,
+  // the one picked last on this device, else the first listed
+  function areas(Y) { var a = []; Y.leagues.forEach(function (lg) { if (lg.area && a.indexOf(lg.area) < 0) a.push(lg.area); }); return a; }
+  function pickArea(Y, want, code) {
+    var a = areas(Y), k = 'tmArea_' + (code || st()), saved = null;
+    if (!a.length) return null;
+    try { saved = localStorage.getItem(k); } catch (e) {}
+    var v = a.indexOf(want) >= 0 ? want : a.indexOf(saved) >= 0 ? saved : a[0];
+    try { localStorage.setItem(k, v); } catch (e) {}
+    return v;
+  }
   function flightOk(lg, fl, f) {
+    if (f.area && lg.area && lg.area !== f.area) return false;
     if (f.season && lg.season !== f.season) return false;
     if (f.tag && lg.tag !== f.tag) return false;
     if (f.div && fl.div !== f.div) return false;
@@ -87,7 +99,9 @@
     }
     function obj(k, v) { var o = {}; o[k] = v; return o; }
     var P = TM.pill;
+    var ar = areas(Y);
     return '<nav class="chips">' + (ys.length > 1 ? P(y, true, ys.map(function (yy) { return { label: yy, href: link(Object.assign({}, f, { y: yy })), on: yy === y }; })) : '') +
+      (ar.length ? P(f.area, true, ar.map(function (a) { return { label: esc(a), href: link(Object.assign({}, base, { area: a })), on: f.area === a }; })) : '') +
       P(f.season ? cap(f.season) : 'Season', !!f.season, items('season', SEAS.filter(function (s) { return Y.leagues.some(function (lg) { return lg.season === s; }); }), cap)) +
       P(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', ['W', 'M', 'X'].filter(function (d) { return dv[d]; }), function (d) { return DIVN[d]; })) +
       P(f.tag || 'League', !!f.tag, items('tag', tags)) +
@@ -260,7 +274,10 @@
     var mainEl = document.getElementById('main');
     var q = new URLSearchParams(location.search), ys = Object.keys(D.years).sort(), t = today();
     var y = q.get('y') && D.years[q.get('y')] ? q.get('y') : (ys.filter(function (x) { return +x >= t.getFullYear(); })[0] || ys[ys.length - 1]);
-    var Y = D.years[y], f = filt(), L = view(Y, f);
+    var Y = D.years[y], f = filt();
+    var A = pickArea(Y, f.area);
+    if (A) f.area = A; else delete f.area;
+    var L = view(Y, f);
     var seas = SEAS.filter(function (s) { return L.some(function (lg) { return lg.season === s; }); });
     var ws = q.get('wk') && seas.indexOf(q.get('wk')) >= 0 ? q.get('wk') : (f.season || (seas.indexOf(curSeason(L, t)) >= 0 ? curSeason(L, t) : seas[0]));
     var src = Y.source ? '<a class="sc-src" href="' + esc(Y.source) + '" target="_blank" rel="noopener">USTA schedule</a>' : '';
@@ -326,11 +343,12 @@
   }
 
   // ---------- Home card: the next registration deadlines and league starts, linking to the full schedule
+  function inArea(Y, code) { var a = pickArea(Y, null, code); return a ? Y.leagues.filter(function (lg) { return !lg.area || lg.area === a; }) : Y.leagues; }
   TM.scheduleCard = function (code) {
     return TM.load((code || st()) + '/schedule').then(function () {
       var D = SCH[code || st()]; if (!D) return '';
       var t = today(), ys = Object.keys(D.years).sort(), E = [], y = null;
-      ys.forEach(function (yy) { if (!y) { var e = events(D.years[yy].leagues).filter(function (x) { return x.d >= t; }); if (e.length) { E = e; y = yy; } } });
+      ys.forEach(function (yy) { if (!y) { var e = events(inArea(D.years[yy], code)).filter(function (x) { return x.d >= t; }); if (e.length) { E = e; y = yy; } } });
       if (!E.length) return '';
       var rows = E.slice(0, 5).map(function (e) {
         return '<span class="mut dt">' + md(e.d) + '</span><span class="sc-k sc-k-' + e.kind + '">' + KINDS[e.kind] + '</span><span class="sc-hl">' + e.lgs.map(function (lg) { return esc(lgName(lg)); }).join(', ') + '</span>';
