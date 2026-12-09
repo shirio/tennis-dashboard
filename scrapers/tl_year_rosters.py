@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""
+scrapers/tl_year_rosters.py
+Every Nevada league team's roster for one season (name + NTRP at roster time),
+without crawling matches. Leagues are found from players' pages (the year's
+ratings lists); each league's Team Standings report lists all of its teams,
+and each team page's Players table gives the roster with levels.
+
+Players already seen on a roster that season are not opened (one roster
+level per player-year is the goal), so once the big leagues are read most
+players are skipped. Resumable: progress is kept in the output file.
+
+    ~/.venvs/tennis-dashboard/bin/python scrapers/tl_year_rosters.py --year 2022 \
+        --lists data/ntrp_raw/nv_2022_p01.html,data/ntrp_nv_2024.json
+
+Writes data/tl_rosters_<year>_nv.json:
+  {"year", "leagues": {league: url},
+   "teams": {"LEAGUE|FLIGHT[/SUB]|TEAM": {league, flight, subflight, name, url,
+             captain..., roster: [{name, ntrp}]}},
+   "_players_done": [history_url, ...]}
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from playwright.sync_api import sync_playwright  # noqa: E402
+import scrapers.scrape_tl_teams as stt  # noqa: E402
+from scrapers.ntrp_list import parse_results_html  # noqa: E402
+
+STAND = "#ctl00_mainContent_lnkTeamStandsingForLeagueAnchor"
+
+
+def load_players(paths):
+    out, seen = [], set()
+    for p in paths:
+        p = Path(p)
+        rows = parse_results_html(p.read_text()) if p.suffix == ".html" else json.loads(p.read_text())
+        for r in rows:
+            hu = r.get("history_url")
+            if hu and hu not in seen:
+                seen.add(hu)
+                out.append({"name": r["name"], "history_url": hu})
+    return out
+
+
+def on_team_page(page):
+    sh = page.query_selector("#ctl00_mainContent_lnkShare")
+    return bool(sh) and "t=3&" in (sh.get_attribute("href") or "")
+
+
+def wait_team(page, tries=20):
+    for _ in range(tries):
+        if on_team_page(page):
+            return True
+        page.wait_for_timeout(1000)
+    return False
+
+
+def share_url(page):
+    sh = page.query_selector("#ctl00_mainContent_lnkShare")
+    return (stt.SS_URL.rsplit("/", 1)[0] + "/" + sh.get_attribute("href")) if sh else ""
+
+
+def standings_links(page):
+    return page.evaluate(r"""() => {
+      const out = [];
+      document.querySelectorAll("[id$='_lnkFlightForTeamStandings']").forEach(f => {
+        const base = f.id.replace(/_lnkFlightForTeamStandings$/, '');
+        const sub = document.getElementById(base + '_lnkSubFlightForTeamStandings');
+        document.querySelectorAll(`a[id^='${base}_rptTeamStandingsForTeamStandings'][id$='LinkButton37']`)
+          .forEach(a => out.push({id: a.id, team: a.innerText.trim(), flight: f.innerText.trim(),
+                                  sub: sub ? sub.innerText.trim().replace(/^\/\s*/, '') : ''}));
+      });
+      return out;
+    }""")
+
+
+def open_standings(page, url):
+    stt.goto(page, url)
+    stt._check_blocked(page)
+    stt.click(page, STAND)
+    for _ in range(15):
+        if page.query_selector("[id$='_lnkFlightForTeamStandings']"):
+            return True
+        page.wait_for_timeout(1000)
+    return False
+
+
+def walk_league(page, out, league, url, names, save):
+    if not open_standings(page, url):
+        print(f"  [warn] {league}: no Team Standings", flush=True)
+        return
+    links = standings_links(page)
+    todo = [l for l in links if "HOLDING" not in l["team"].upper()]
+    print(f"  league {league}: {len(todo)} teams", flush=True)
+    for l in todo:
+        tid = "|".join([league, l["flight"].upper() + ("/" + l["sub"].upper() if l["sub"] else ""),
+                        l["team"].upper()])
+        if tid in out["teams"]:
+            continue
+        try:
+            if not open_standings(page, url):
+                raise ValueError("standings did not open")
+            stt.click(page, "#" + l["id"])
+            if not wait_team(page):
+                raise ValueError(f"team page did not open ({page.url})")
+            info = stt.parse_team_page(page)
+        except RuntimeError:
+            save()
+            raise
+        except Exception as e:
+            print(f"    [warn] {tid}: {e}", flush=True)
+            continue
+        rec = {"league": league, "flight": l["flight"], "subflight": l["sub"], "name": l["team"],
+               "url": info["url"], "roster": [{"name": r["name"], "ntrp": r.get("ntrp")} for r in info["roster"]]}
+        rec.update({k: v for k, v in info["head"].items() if v})
+        out["teams"][tid] = rec
+        for r in rec["roster"]:
+            names.add(stt.norm(r["name"]))
+        print(f"    {tid}: {len(rec['roster'])} players", flush=True)
+        save()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--year", type=int, required=True)
+    ap.add_argument("--lists", required=True, help="comma list of ratings lists (.json or raw .html)")
+    ap.add_argument("--district", default="NEVADA")
+    a = ap.parse_args()
+    Y, dist = a.year, a.district.upper()
+    out_p = ROOT / "data" / f"tl_rosters_{Y}_{'nv' if dist == 'NEVADA' else dist.lower()}.json"
+    out = json.loads(out_p.read_text()) if out_p.exists() else {"year": Y, "leagues": {}, "teams": {}, "_players_done": []}
+    done = set(out["_players_done"])
+    names = {stt.norm(r["name"]) for t in out["teams"].values() for r in t["roster"]}
+    save = lambda: out_p.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    players = load_players(a.lists.split(","))
+    print(f"{Y}: {len(players)} players on the lists; {len(out['leagues'])} leagues, "
+          f"{len(out['teams'])} teams so far", flush=True)
+    with sync_playwright() as p:
+        ctx, page = stt.open_browser(p)
+        try:
+            stt.session_login(page)
+        except stt.CaptchaRequired:
+            print("[captcha] sign in with scrapers/tl_signin.py, then rerun", flush=True)
+            ctx.close()
+            sys.exit(stt.CAPTCHA_EXIT)
+        # leagues already found but not finished (resume)
+        for lg, url in list(out["leagues"].items()):
+            walk_league(page, out, lg, url, names, save)
+        skipped = 0
+        for i, pl in enumerate(players, 1):
+            if pl["history_url"] in done:
+                continue
+            if stt.norm(pl["name"]) in names:
+                skipped += 1
+                continue
+            try:
+                stt.goto(page, pl["history_url"])
+                stt._check_blocked(page)
+                rows = [r for r in stt.player_team_rows(page)
+                        if r["year"] == Y and stt.norm_area(r["district"]) == dist]
+                for r in rows:
+                    lg = r["league"].strip().upper()
+                    if lg in out["leagues"]:
+                        continue
+                    stt.goto(page, pl["history_url"])
+                    stt.click(page, f"#{r['el_id']}")
+                    if not wait_team(page):
+                        raise ValueError(f"team page did not open ({page.url})")
+                    stt.click(page, "#ctl00_mainContent_lnkLeagueForTeams")
+                    for _ in range(15):
+                        if "t=4&" in (share_url(page) or ""):
+                            break
+                        page.wait_for_timeout(1000)
+                    url = share_url(page)
+                    if "t=4&" not in url:
+                        raise ValueError(f"league page did not open ({page.url})")
+                    out["leagues"][lg] = url
+                    print(f"[{i}/{len(players)}] {pl['name']}: new league {lg}", flush=True)
+                    save()
+                    walk_league(page, out, lg, url, names, save)
+            except RuntimeError:
+                save()
+                raise
+            except Exception as e:
+                print(f"[{i}/{len(players)}] {pl['name']}: [warn] {e}", flush=True)
+                continue
+            done.add(pl["history_url"])
+            out["_players_done"].append(pl["history_url"])
+            if i % 50 == 0:
+                print(f"[{i}/{len(players)}] {len(out['leagues'])} leagues, {len(out['teams'])} teams, "
+                      f"{skipped} players skipped (already on a roster)", flush=True)
+                save()
+        ctx.close()
+    save()
+    print(f"DONE {Y}: {len(out['leagues'])} leagues, {len(out['teams'])} teams, "
+          f"{sum(len(t['roster']) for t in out['teams'].values())} roster rows, {len(names)} players")
+
+
+if __name__ == "__main__":
+    main()
