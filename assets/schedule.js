@@ -130,16 +130,19 @@
     }).join('');
   }
   function keyDates(L, t, y) {
-    var cur = '', out = '';
+    // each month is its own block, every other one shaded like the calendar's month bands, with a bold full month
+    // name, so months don't blend together (Shirin, 2026-12-09)
+    var cur = '', out = '', n = 0;
     events(L).forEach(function (e) {
       var mk = e.d.getFullYear() + '-' + e.d.getMonth();
-      if (mk !== cur) { cur = mk; out += '<div class="sc-mh">' + MON[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; }
+      if (mk !== cur) { out += (cur ? '</div>' : '') + '<div class="sc-mo' + (n++ % 2 ? ' alt' : '') + '"><div class="sc-mh">' + MONF[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; cur = mk; }
       out += '<div class="sc-ev' + (e.d < t ? ' past' : '') + '"><span class="sc-dt">' + when(e) + '</span>' +
         '<span class="sc-k sc-k-' + e.kind + '">' + KIND[e.kind] + '</span><span class="sc-ls">' +
         e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg)) + '</span><span class="sc-lg">' + lgChips(lg) + '</span></span>'; }).join('') + '</span></div>';
     });
-    return out || '<p class="mut">No dates match.</p>';
+    return out ? out + '</div>' : '<p class="mut">No dates match.</p>';
   }
+  var MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   // ---------- timeline: registration window + play dates, one row per league and gender
   function timeline(L, y, t) {

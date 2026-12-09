@@ -1175,8 +1175,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .sc-key { padding-left: 0; }
 }
 /* key dates */
-.sc-mh { font-size: 13px; color: var(--muted); padding: 12px 0 4px; }
-.sc-mh:first-child { padding-top: 0; }
+.sc-mo { border-radius: 12px; padding: 10px 12px 8px; margin: 0 -12px; }
+.sc-mo.alt { background: linear-gradient(180deg, #F5F1E7 0%, #F1ECE0 100%); }
+.sc-mh { font-size: 15px; font-weight: 600; color: var(--ink, #1E2620); padding: 0 0 4px; }
 .sc-ev { display: grid; grid-template-columns: 124px 150px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 4px 0; }
 .sc-ev.past { opacity: .5; }
 .sc-dt { white-space: nowrap; }
