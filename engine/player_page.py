@@ -585,6 +585,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["x"] = 1
         if r.get("wko"):
             x["k"] = 1
+        if r.get("no_win"):
+            x["nw"] = 1  # played, winner unknown: no W/L, but not drawn as a default
         if r.get("dq"):
             x["dq"] = 1
         if r.get("score"):
