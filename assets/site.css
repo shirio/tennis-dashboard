@@ -1234,3 +1234,5 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
    chip (Shirin, 2026-12-09) */
 .fc .frow.post { margin: -6px -10px; padding: 6px 10px; border-radius: 10px; background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
 .fc .fstg { font-size: 12px; font-weight: 600; color: #5E4E7A; background: #E3DBEE; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+/* level chips: regular font, but equal-width digits so 7.5 and 8.0 chips line up (Shirin, 2026-12-09) */
+.lv, .lv a { font-variant-numeric: tabular-nums; }
