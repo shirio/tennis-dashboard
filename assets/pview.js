@@ -273,8 +273,13 @@
     // ---- teams and partners
     var T = D.T.map(function (t) {
       var lh = leagueHref(t.t), L = teamLabels(t, t.x ? 'X' : g, lh);
-      return { season: t.s, s: L[0], l: L[1], chip: L[2], nm: t.nm, th: teamHref(t.t), rec: t.r, mx: !!t.x };
+      return { season: t.s, s: L[0], l: L[1], chip: L[2], nm: t.nm, th: teamHref(t.t), rec: t.r, mx: !!t.x, lk: t.s + '|' + (t.lg || '') + '|' + L[0] };
     });
+    // one league at several levels sits together (both Fall Wkday teams next to each other), at the spot of its
+    // newest team (Shirin, 2026-12-09)
+    var lgAt = {};
+    T.forEach(function (x, i) { if (!(x.lk in lgAt)) lgAt[x.lk] = i; x.i0 = i; });
+    T.sort(function (a, b) { return lgAt[a.lk] - lgAt[b.lk] || a.i0 - b.i0; });
     var TOPN = 3, cy = D.cs[0], curSeason = D.cs[1];
     T.forEach(function (x) { x.cur = String(D.ly) === cy && x.season === curSeason; });
     // women's/men's teams first, then mixed, each newest first; collapsed shows this season's of each
