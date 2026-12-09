@@ -162,6 +162,9 @@ def build_identities(d) -> dict:
     ids = {}
 
     def ident(name, tid, area):
+        # district playoffs carry only the section as their level
+        # ("USTA/NO. CALIFORNIA"): that is the district's own name
+        area = re.sub(r"^USTA/", "", (area or "").strip(), flags=re.I)
         key = f"{norm(name)}#{tid}"
         it = ids.setdefault(key, {"name": name, "nname": norm(name), "team": tid,
                                   "local_team": c2l.get(tid, tid if not tid.startswith("CHAMP|") else None),
@@ -207,8 +210,11 @@ def conflicts(a: dict, b: dict) -> str | None:
     if a["ntrp"] and b["ntrp"] and a["ntrp"] != b["ntrp"]:
         return "ntrp"
     ta, tb = a["local_team"] or a["team"], b["local_team"] or b["team"]
+    # NorCal lets a player be on two teams of the same flight (rosters show
+    # it), so two teams there are no sign of two people
     if ta != tb and not ta.startswith("CHAMP|") and not tb.startswith("CHAMP|") \
-            and _flight_of(ta) == _flight_of(tb):
+            and _flight_of(ta) == _flight_of(tb) \
+            and not (a["area"] == b["area"] == "NO. CALIFORNIA"):
         return "same_flight"
     if {r[0] for r in a["matches"]} & {r[0] for r in b["matches"]} and ta != tb:
         return "same_match"
@@ -292,7 +298,8 @@ def fetch_candidate_teams(rows: list[dict], cache: dict) -> None:
 # other states' lists, when crawled (out-of-state opponents), resolve that
 # state's players the same way.
 DISTRICTS = {"nv": "NEVADA", "ut": "UTAH", "id": "IDAHO", "co": "COLORADO",
-             "mt": "MONTANA", "wy": "WYOMING", "nm": "NEW MEXICO"}
+             "mt": "MONTANA", "wy": "WYOMING", "nm": "NEW MEXICO",
+             "nc": "NO. CALIFORNIA"}
 
 
 def load_area_lists() -> dict:
@@ -391,14 +398,10 @@ def resolve(d, fetch: bool) -> dict:
     # Sectional team names lead with a state or section token that differs
     # between the local and the wildcard spelling ("NV/SONG/40&OVER3.5W" vs
     # "INTERMOUNTAIN/SONG/40&OVER3.5W"): compare the rest (Nicole Reyes: NV and CO).
-    # Compare captain + division with punctuation ignored: "NV/KNECHT/MIXED18&OVER/8.0" and
-    # "INTERMOUNTAIN/KNECHT/MIXED18&OVER8.0" are one team (Shirin, 2026-12-04: Nicole Reyes stayed an alias).
     def team_key(tid):
         name = tid.rsplit("|", 1)[-1].strip()
         parts = name.split("/")
-        if len(parts) < 3:
-            return name
-        return parts[1].strip().upper() + "|" + re.sub(r"[^A-Z0-9]", "", "".join(parts[2:]).upper())
+        return "/".join(parts[1:]).replace(" ", "") if len(parts) >= 3 else name
     team_areas = collections.defaultdict(set)
     for it in ids.values():
         if it["area"] != "INTERMOUNTAIN":
@@ -549,7 +552,7 @@ def resolve(d, fetch: bool) -> dict:
         for pid, p in people.items():
             if norm(p["name"]) == norm(theirs) and p["area"] == "NEVADA":
                 p.setdefault("aka", []).append(ours)
-                d.setdefault("player_teams", {})[_slug(ours)] = p["teams"]
+                d["player_teams"][_slug(ours)] = p["teams"]
     names_multi = collections.Counter(p["name"].lower() for p in people.values())
     st["identities"] = len(ids)
     st["people"] = len(people)
