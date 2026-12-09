@@ -31,7 +31,8 @@
     var x = isMixed(lg), t = lg.tag, n;
     if (x) n = t === '18+' ? 'Mixed' : t === 'Tri-Level' ? 'Mixed Tri' : 'Mixed ' + t;  // 18+ Mixed never gets a season word (Shirin, 2026-12-03)
     else n = t;
-    if (opt.season === false || (x && t === '18+')) return n;
+    if (lg.sub) n = lg.sub + ' ' + n;  // same-season leagues apart: "Fall Indoor 18+", "Spring 2.5 18+"
+    if (opt.season === false || (x && t === '18+' && !lg.sub)) return n;
     return cap(lg.season) + ' ' + n;
   }
   function tnName(lg) {  // phones: "Summer Tri" where "Summer Tri-Level" won't fit

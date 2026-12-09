@@ -10,6 +10,7 @@ Source files (hand-entered from the published schedule, one per state and year):
          "estimated": true,                  # optional: dates guessed from last year's until the state posts its own
          "leagues": [
            {"season": "summer", "tag": "18+",          # tag as on the Leagues page: 18+, 40+, Weekday, Tri-Level, Senior ...
+            "sub": "Indoor",                          # optional: tells same-season leagues apart ("Fall Indoor 18+")
             "div": "X",                               # optional: league-wide gender (X = mixed); flights carry their own
             "numbers": "2027-06-04",                  # team numbers available (optional)
             "deadline": "2027-06-18",                 # team registration deadline
@@ -93,6 +94,8 @@ def compact(doc: dict) -> dict:
     out = []
     for lg in doc["leagues"]:
         row = {"season": lg["season"], "tag": lg["tag"]}
+        if lg.get("sub"):
+            row["sub"] = lg["sub"]
         for k in DATE_KEYS:
             if lg.get(k):
                 row[k] = _mdy(lg[k])
