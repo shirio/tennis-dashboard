@@ -1304,7 +1304,13 @@
   // =====================================================================
   function renderHome(IX) {
     var ys = Object.keys(IX.years).sort().reverse(), y = Q.get('y') || ys[0], f = filtersFromQuery();
-    var fol = follows();
+    // only follows from the area's own section: Intermountain follows have nothing to show under NorCal, and
+    // came up as blank cards (Shirin, 2026-12-08: "if my follows aren't in the region I selected maybe they shouldn't show")
+    var fol = follows().filter(function (f) {
+      if (f.type === 'team') return secOf(f.st || ST) === secOf(ST);
+      var fo = String(f.page || '').split('/')[1];
+      return !fo || SECTION_FOLDERS.indexOf(fo) >= 0;
+    });
     var watch = homePanel(IX);
     main().innerHTML = '<div class="hero"><div class="hero-s tm-search-box"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#C4622D" stroke-width="2.2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#C4622D" stroke-width="2.2"/></svg>' +
       '<input id="hero-q" placeholder="Search players, teams, leagues" autocomplete="off" aria-label="Search"><div class="tm-sugg" hidden></div></div></div>' +
