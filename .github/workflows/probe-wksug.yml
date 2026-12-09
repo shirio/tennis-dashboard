@@ -1,0 +1,11 @@
+name: probe wk sugg
+on:
+  push:
+    branches: ['claude/project-thread-inr0fx-wksug1796776124']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i playwright@1 && npx playwright install --with-deps webkit
+      - run: node probe/wksug.js
