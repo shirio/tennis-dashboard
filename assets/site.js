@@ -1081,7 +1081,7 @@
         if (x == null && y == null) return a.n.localeCompare(b.n);
         if (x == null) return 1; if (y == null) return -1;
         var c = x < y ? -1 : x > y ? 1 : 0;
-        return (st.desc ? -c : c) || a.n.localeCompare(b.n);
+        return (st.desc ? -c : c) || (vsIx != null ? b.games[0].dk - a.games[0].dk : 0) || a.n.localeCompare(b.n);  // vs an opponent: ties by most recent match first (Shirin, 2026-12-08)
       });
       var hs = heads();
       grid.style.gridTemplateColumns = 'repeat(' + hs.length + ', max-content)';
