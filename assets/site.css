@@ -1226,3 +1226,7 @@ a.nw:hover ~ .cap, a.nw ~ .cap:hover, :has(> a.nw ~ .cap:hover) > a.nw { color: 
 }
 /* a link's captain and club lines light up with it on hover ("NV J. Edge" all orange, Shirin 2026-12-08) */
 a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
+/* follow card: a playoff match row is lavender like the player page's playoff rows, its stage in place of the line
+   chip (Shirin, 2026-12-09) */
+.fc .frow.post { margin: -6px -10px; padding: 6px 10px; border-radius: 10px; background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
+.fc .fstg { font-size: 12px; font-weight: 600; color: #5E4E7A; background: #E3DBEE; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
