@@ -128,7 +128,7 @@
     var tag = href ? 'a href="' + esc(href) + '"' : 'span';
     return '<' + tag + ' class="lv lvt" style="background:' + bg + ';color:#fff">' + nums + '</' + (href ? 'a' : 'span') + '>';
   }
-  TM.lvChip = lvChip;
+  TM.lvChip = lvChip; TM.triChips = triChips;
   // line chips always go S1, S2, D1, D2, D3 (then D4, D5), whatever the counts (Shirin, 2026-12-07)
   function lineOrder(a, b) {
     var ka = (/^S/i.test(a) ? 0 : 1) * 100 + (parseInt(String(a).replace(/\D/g, ''), 10) || 0), kb = (/^S/i.test(b) ? 0 : 1) * 100 + (parseInt(String(b).replace(/\D/g, ''), 10) || 0);
@@ -342,6 +342,8 @@
   function u(page, o) { var p = new URLSearchParams(Object.assign({ st: ST }, o)); return ROOT + page + '?' + p.toString(); }
   function leagueUrl(y, s, lid) { return u('league.html', { y: y, s: s, l: lid }); }
   function teamUrl(y, s, t) { return u('team.html', { y: y, s: s, t: t }); }
+  // another state's team page ([st, year, season, team] from a playoff row's x), Shirin 2026-12-08
+  function xTeamUrl(x) { return u('team.html', { st: String(x[0]).toLowerCase(), y: x[1], s: x[2], t: x[3] }); }
   function matchUrl(y, s, m) { return u('match.html', { y: y, s: s, m: m }); }
   function playoffUrl(y, s, c) { return u('playoff.html', { y: y, s: s, c: c }); }
   TM.urls = { league: leagueUrl, team: teamUrl, match: matchUrl, playoff: playoffUrl };
@@ -497,6 +499,7 @@
       // a team renamed in place goes by its home club's short name (DTC for Darling, Shirin 2026-12-03)
       return '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' + (same || (!row.club && tn.indexOf('\u00b7') >= 0) ? '' : '<span class="clubl">' + esc(clubName(row.club || tn, lv)) + '</span>');
     }
+    if (row.x) return '<a href="' + esc(xTeamUrl(row.x)) + '">' + nm + '</a>';  // other state's team page
     return nm;
   }
   function champSide(D, C, k, local, link) {
@@ -505,6 +508,7 @@
     var nm = (row.t && D.teams[row.t] && (local || !row.n)) ? esc(D.teams[row.t].n)
       : esc(row.n || '') + (row.cap ? ' <span class="capn">' + esc(row.cap) + '</span>' : '');
     // team names link to their team page wherever we have one (Shirin, 2026-12-02)
+    if (link && row.x && !(row.t && D.teams[row.t])) return '<a href="' + esc(xTeamUrl(row.x)) + '">' + nm + '</a>';
     return link && row.t && D.teams[row.t] ? '<a href="' + esc(teamUrl(D.year, D.season, row.t)) + '">' + nm + '</a>' : nm;
   }
 
@@ -1259,7 +1263,23 @@
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'index.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
     wireSearch(document.querySelector('.hero-s'), IX);
     wireHomePanel(IX);
+    homeSchedule();
     if (fol.length) renderFollowing(IX, fol);
+  }
+
+  // Schedule card next to the ratings panel: the next registration deadlines and league starts (Shirin, 2026-12-07).
+  // assets/schedule.js draws it; Home loads that file only here.
+  function homeSchedule() {
+    var go = function () {
+      if (!TM.scheduleCard) return;
+      TM.scheduleCard(ST).then(function (html) {
+        var row = document.querySelector('.hero + .sec.row');
+        if (!html || !row || row.querySelector('.sc-home')) return;
+        row.insertAdjacentHTML('beforeend', html);
+      });
+    };
+    if (TM.scheduleCard) return go();
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/schedule.js'; sc.onload = go; document.head.appendChild(sc);
   }
 
   function renderFollowing(IX, fol) {
@@ -1733,7 +1753,7 @@
     })();
     fitPins();
     var page = document.body.getAttribute('data-page');
-    if (!page || page === 'player' || page === 'static') return;
+    if (!page || page === 'player' || page === 'static' || page === 'schedule') return;  // schedule.html: assets/schedule.js
     if (page === 'home' || page === 'leagues') {
       load(ST + '/index').then(function (IX) {
         if (!IX) return notFound('No leagues for this state yet.');

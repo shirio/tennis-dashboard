@@ -93,9 +93,13 @@ def write_shells(states: list) -> None:
         "team.html": ("team", "Team · Tennis Menace", False),
         "match.html": ("match", "Match · Tennis Menace", False),
         "playoff.html": ("playoff", "Playoffs · Tennis Menace", False),
+        "schedule.html": ("schedule", "Schedule · Tennis Menace", False),
     }
     for fn, (page, title, home) in pages.items():
-        (ROOT / fn).write_text(shell(page, title, states, home=home), encoding="utf-8")
+        html = shell(page, title, states, home=home)
+        if page == "schedule":  # the league calendar draws from assets/schedule.js (after site.js)
+            html = html.replace("</script>\n</body>", f'</script>\n<script src="assets/schedule.js{asset_v("schedule.js")}"></script>\n</body>')
+        (ROOT / fn).write_text(html, encoding="utf-8")
     faq = (Path(__file__).parent / "faq_body.html").read_text(encoding="utf-8")
     (ROOT / "faq.html").write_text(shell("static", "Tennis Menace", states, body_extra=faq)
                                    .replace('<body data-page="static">', '<body data-page="static">')

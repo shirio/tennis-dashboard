@@ -269,6 +269,30 @@ def played_level(person: dict, matches: Optional[dict] = None) -> Optional[float
     return min(found) if found else None
 
 
+def combo_level(person: dict, matches: Optional[dict] = None) -> Optional[float]:
+    """Lowest combo level (6.0-10.0) a crawled player played at in non-mixed leagues, from the levels printed
+    on their match lines (or the league name); None if they played none."""
+    if not matches:
+        return None
+    found = []
+    for mid, line, _side in person.get("matches") or []:
+        m = matches.get(mid) or {}
+        if "MIXED" in (m.get("league") or "").upper():
+            continue
+        lv = next((l.get("level") for l in m.get("lines") or []
+                   if l.get("line") == line and l.get("level")), None)
+        if not lv:
+            hit = re.search(r"(?<![\d.])(\d{1,2}\.[05])(?![\d/])", m.get("league") or "")
+            lv = hit.group(1) if hit else None
+        try:
+            v = float(lv)
+        except (TypeError, ValueError):
+            continue
+        if 6.0 <= v <= 10.0:
+            found.append(v)
+    return min(found) if found else None
+
+
 OOS_TR_FILE = ROOT / "data" / "oos_playoff_opponents_tr.json"
 _oos_tr: Optional[dict] = None
 
@@ -304,7 +328,13 @@ def baseline_for(person: dict, matches: Optional[dict] = None) -> Optional[float
     except (TypeError, ValueError):
         pass
     played = played_level(person, matches)
-    return None if played is None else played - 0.25
+    if played is not None:
+        return played - 0.25
+    # only combo leagues (e.g. 65+ 9.0): start at half the combo, a quarter down (9.0 -> 4.25), not the
+    # engine's 3.0 default (Shirin, 2026-12-08: Kurt Chan, a 4.5, crashed to 2.59 after four 9.0 Nationals
+    # losses to opponents who all started at 3.0)
+    combo = combo_level(person, matches)
+    return None if combo is None else combo / 2 - 0.25
 
 
 def _sig(winners: list[str], losers: list[str]) -> tuple:
