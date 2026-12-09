@@ -1919,6 +1919,13 @@
 
   // the state whose data has a followed player's matches: their page's folder (players/norcal/... = San Francisco)
   // when the site has that state, else the selected one
+  // a follow from another area than the one picked names its area on the card ("Nevada", "San Francisco"), like the
+  // State pill (Shirin, 2026-12-09: cross-region follows on Home)
+  function folStName(st) {
+    if (!st || String(st).toLowerCase() === String(ST).toLowerCase()) return '';
+    var a = (window.TM_STATES || []).filter(function (s) { return s[0].toLowerCase() === String(st).toLowerCase(); })[0];
+    return a ? a[1] : String(st).toUpperCase();
+  }
   function folSt(f) {
     var fo = String(f.page || '').split('/')[1], st = fo && ({ norcal: 'sf' }[fo] || fo);
     return st && (window.TM_STATES || []).some(function (s) { return s[0].toLowerCase() === st; }) ? st : ST;
@@ -2109,7 +2116,7 @@
     var url = teamUrl(f.y, f.s, f.t);
     return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
       '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + ord(place) + '</span>' : '') + '</div>' +
-      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(lgLine()) + '</span></div>' +
+      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc((folStName(f.st) ? folStName(f.st) + ' · ' : '') + lgLine()) + '</span></div>' +
       '<div class="ms tms">' + rows + '</div></div>';
   }
   // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
@@ -2201,7 +2208,7 @@
     return '<div class="card fc"' + cardLink(home) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(home) + '">' + esc(p.n) + '</a>' +
       (now || p.sq != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, ownDiv(p, hdiv)) || 'inherit') + '">' + esc(now) + '</span>' : '') +
         (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') + '</span>' : '') +
-      (TM.bumpSeason() && p.bump && p.bump[0] !== 'hold' ? ' ' + bumpHtml(p) : '') + '</div>' +  // in season: the forecast arrow beside the ratings
+      (TM.bumpSeason() && p.bump && p.bump[0] !== 'hold' ? ' ' + bumpHtml(p) : '') + (folStName(st) ? ' <span class="fst">' + esc(folStName(st)) + '</span>' : '') + '</div>' +  // in season: the forecast arrow beside the ratings
       '<div class="ms">' + ms + '</div></div>';
   }
 

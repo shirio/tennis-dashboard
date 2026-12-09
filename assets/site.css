@@ -1444,3 +1444,5 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 /* Home follows on desktop: masonry columns (site.js capFol) */
 .fol .fcol { display: flex; flex-direction: column; gap: 14px; align-items: stretch; min-width: 0; }
 .fol .fcol .fc { flex: 0 0 auto; max-width: none; width: auto; }
+/* follow card from another area: its area name after the ratings, muted (Shirin, 2026-12-09) */
+.fc .fh .fst { font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
