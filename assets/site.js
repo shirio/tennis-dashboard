@@ -421,8 +421,11 @@
         if (k.classList.contains('hr')) Array.prototype.push.apply(cells, k.children); else cells.push(k);
       });
       var bg = getComputedStyle(card).backgroundImage;
-      cells.forEach(function (c) {
-        var r = c.getBoundingClientRect(), x0 = r.left - gr.left, x1 = r.right - gr.left;
+      // measure every cell first, then pin: pinning changes the name column's width a little, and measuring
+      // as we went left the later rows unpinned (Shirin, 2026-12-08: the bottom rows scrolled away)
+      var rects = cells.map(function (c) { return c.getBoundingClientRect(); });
+      cells.forEach(function (c, i) {
+        var r = rects[i], x0 = r.left - gr.left, x1 = r.right - gr.left;
         if (!r.width && !r.height) return;
         if (x1 > R + 1) return;
         c.classList.add('pin');
