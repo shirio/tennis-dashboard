@@ -1128,10 +1128,10 @@
       var dws = grid.querySelectorAll('.xp-dw > .xp-det'), dmax = 0;
       dws.forEach(function (d) { dmax = Math.max(dmax, d.scrollWidth); });
       if (dmax && !(window.matchMedia && window.matchMedia('(max-width: 760px)').matches)) grid.style.minWidth = dmax + 'px';
+      sizeOpen();  // before fitNames: an unsized open panel would count as table width and squeeze the names (Shirin, 2026-12-09)
       fitNames();
       if (st.q.trim()) grid.querySelectorAll('.xp-r > .xp-n, .xp-r .xp-tm').forEach(function (c) { TM.hlWords(c, st.q); });  // the filter's matched letters (Shirin, 2026-12-08)
       pinNames(grid.parentNode);
-      sizeOpen();
     }
     // phones: an open player's rows get their own sideways scroll, pinned to the card's visible width, so they
     // always open at the left edge whatever the table's scroll (Shirin, 2026-12-08)
