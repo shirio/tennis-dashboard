@@ -55,7 +55,13 @@ STATE_NAMES = {
     "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas",
     "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia",
     "WI": "Wisconsin", "WY": "Wyoming",
+    # site areas outside Intermountain: USTA NorCal's San Francisco list (Shirin, 2026-12-08: NorCal on the site)
+    "SF": "San Francisco",
 }
+# an area's crawled teams are keyed by their TennisLink district (NEVADA|..., NO. CALIFORNIA|...): areas that
+# aren't a state name theirs here, with the USTA section they sit in
+AREA_DISTRICT = {"SF": "NO. CALIFORNIA"}
+AREA_SECTION = {"SF": "NorCal"}
 # Section spellings in renamed team names (NorCal/Chen/..., PacificNorthwest/Tong/...)
 SECTION_ALIASES = {
     "PACIFICNORTHWEST": "Pacific NW", "PACIFICNW": "Pacific NW", "MOVALLEY": "Missouri Valley",
@@ -380,7 +386,7 @@ class SeasonBuilder:
         self.year = year
         self.state = state.upper()                     # NV
         self.state_name = STATE_NAMES.get(self.state, self.state.title())
-        self.prefix = self.state_name.upper() + "|"
+        self.prefix = AREA_DISTRICT.get(self.state, self.state_name.upper()) + "|"
         self.people_info = people_info                 # pid -> {page, usta, shiq, bump}
         self.line_tl = line_tl                         # pid -> {"mid|line": [b, a]}
         self.ident = crawl.get("identity_person", {})
@@ -477,7 +483,8 @@ class SeasonBuilder:
             return f"Flight {sub}"
         others = [k[1] for k in keys]
         lvl = _level(sub) or ""
-        rest = re.sub(r"\d\.\d|WOMEN|MEN|LADIES|\+|-|&|OVER|\b18\b|\b40\b|\b55\b|\b65\b", " ", sub.upper()).split()
+        # NorCal flights read "Women's 4.0 - MA - 1": drop the possessive with the division word
+        rest = re.sub(r"\d\.\d|WOMEN'S|MEN'S|WOMEN|MEN|LADIES|\+|-|&|OVER|\b18\b|\b40\b|\b55\b|\b65\b", " ", sub.upper()).split()
         lab = " ".join(w.title() if len(w) > 3 else w for w in rest) or sub
         return lab if len(set(others)) == len(others) else sub.title()
 
@@ -780,7 +787,7 @@ class SeasonBuilder:
         return a.title() if a.isupper() else a
 
     @staticmethod
-    def match_fits_league(m, lid):
+    def match_fits_league(m, lid, every_name=False):
         """False when a playoff match's team names (NorCal/Yang/18&Over3.5W) name another age, level or division
         than the league. Knockout flights carry generic names ("- National Semifinals/Final|10/27/2024") that
         collide across events, so a flight key alone can pull in another event's matches (Shirin, 2026-12-07)."""
@@ -793,9 +800,12 @@ class SeasonBuilder:
         # collision has both sides from the other event.
         fit = miss = False
         for nm in (m.get("home"), m.get("away")):
-            if not is_renamed(nm or ""):
+            if not every_name and not is_renamed(nm or ""):
                 continue
             a, tri, lvs, d = _sig(nm)
+            if every_name and not a:  # NorCal team codes: "Napa Valley Tc 40AW3.5A" = 40+ women's 3.5
+                c = re.search(r"(18|40|55|65|70)[AM][WMX]\d", (nm or "").upper().replace(" ", ""))
+                a = c.group(1) if c else None
             if (d and div and d != div) or (lvs and lv and not (set(lvs) & lv)) or (a and age and a != age):
                 miss = True
             elif (d and div) or (lvs and lv) or (a and age):  # a name with nothing to compare proves nothing
@@ -819,7 +829,7 @@ class SeasonBuilder:
             mids = []
             for k in sorted(ks, key=lambda k: _dk(self.champs[k]["date"])):
                 for i in self.champs[k].get("match_ids") or []:
-                    if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid):
+                    if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid, self.state in AREA_DISTRICT):
                         mids.append("C" + i)
             if not mids:
                 continue
