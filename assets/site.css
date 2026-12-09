@@ -1219,3 +1219,8 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
    captain beside it (the captain opens the team too) (Shirin, 2026-12-08) */
 a:hover .capn, a:hover .clubl { color: var(--accent); }
 a.nw:hover ~ .cap, a.nw ~ .cap:hover, :has(> a.nw ~ .cap:hover) > a.nw { color: var(--accent); }
+/* iPhone/iPad Safari zooms in when a text box under 16px gets focus, and the next page opens still zoomed
+   (Shirin, 2026-12-08: every search filter did it). Text boxes are 16px on iOS; placeholders keep their size. */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea { font-size: 16px !important; }
+}
