@@ -2528,6 +2528,12 @@
     })();
     fitPins();
     var page = document.body.getAttribute('data-page');
+    if (page === 'schedule' || page === 'static') {
+      // the State pill names the state whose schedule this is (?st=ut), not the page's built-in Nevada
+      // (Shirin, 2026-12-09: picked Utah, opened Schedule, the pill said Nevada)
+      var sa = (window.TM_STATES || []).filter(function (s) { return s[0].toLowerCase() === ST; })[0];
+      if (sa) { document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = sa[1] + ' '; }); secPill(sa[0]); }
+    }
     if (!page || page === 'player' || page === 'static' || page === 'schedule') return;  // schedule.html: assets/schedule.js
     if (page === 'explorer') {
       load(ST + '/index').then(function (IX) {
