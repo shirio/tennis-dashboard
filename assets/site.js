@@ -224,10 +224,12 @@
     'Texas': 'Texas', 'Southwest': 'Arizona, New Mexico', 'Intermountain': 'Colorado, Idaho, Montana, Nevada, Utah, Wyoming',
     'Pacific Northwest': 'Washington, Oregon, Alaska', 'Hawaii Pacific': 'Hawaii', 'Northern California': 'Northern California', 'Southern California': 'Southern California' };
   // areas outside Intermountain and the USTA section each sits in (Shirin, 2026-12-08: NorCal on the site)
-  var AREA_SEC = { SF: 'Northern California' }, SEC_SHORT = { 'Northern California': 'NorCal' };
+  var AREA_SEC = { SF: 'Northern California' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
   function secOf(st) { return AREA_SEC[String(st || '').toUpperCase()] || 'Intermountain'; }
   function secHasData(k) { return (window.TM_STATES || [['NV', 'Nevada']]).some(function (s) { return secOf(s[0]) === k; }); }
-  var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>';
+  var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>' +
+    // hover on a section or state with data: the same clay, a step deeper (Shirin, 2026-12-09: they had no hover)
+    '<linearGradient id="mponh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C97A30"/><stop offset="1" stop-color="#8E3C12"/></linearGradient>';
   function loadMaps(cb) {
     if (window.TM_MAPS) return cb();
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/maps.js'; sc.onload = cb; document.head.appendChild(sc);
@@ -248,8 +250,10 @@
         lb += '<path d="M' + (x + 8) + ' ' + y + 'L' + (e[0] - 6) + ' ' + (e[1] - 4) + '" stroke="#AEB8A8" stroke-width="1" fill="none"/><text class="mp-t mp-e" data-sec="' + esc(s) + '" x="' + e[0] + '" y="' + e[1] + '">' + esc(s) + '</text>';
         return;
       }
-      var w = s.split(' '), lines = s.length < 12 ? [s] : [w.slice(0, -1).join(' '), w[w.length - 1]];
-      lb += '<text class="mp-t' + (on ? ' on' : '') + '" data-sec="' + esc(s) + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + lines.map(function (ln, i) { return '<tspan x="' + x + '" dy="' + (i ? 13 : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
+      // the two California sections are too narrow for their full names: NorCal / SoCal (Shirin, 2026-12-09)
+      var nm = SEC_SHORT[s] || s; if (SEC_SHORT[s]) x -= 8;  // nudged west, clear of the Intermountain line
+      var w = nm.split(' '), lines = nm.length < 12 ? [nm] : [w.slice(0, -1).join(' '), w[w.length - 1]];
+      lb += '<text class="mp-t' + (on ? ' on' : '') + '" data-sec="' + esc(s) + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + lines.map(function (ln, i) { return '<tspan x="' + x + '" dy="' + (i ? '1.1em' : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
     });
     lb += '<g class="mp-a nd" data-sec="Caribbean"><rect x="690" y="410" width="88" height="26" rx="8"/><text class="mp-t" x="734" y="427" text-anchor="middle">Caribbean</text></g>';
     return '<svg class="mp-svg" viewBox="0 0 900 470" role="img" aria-label="USTA sections">' + defs + sh + lb + '</svg>';

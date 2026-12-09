@@ -1030,7 +1030,8 @@ table.pin-copy thead tr.gh th .gl { position: static !important; transform: none
 .mp-a.nd { fill: #E8ECE4; cursor: default; }
 .mp-a.hov { fill: #F3D3B8; }
 .mp-a.nd.hov { fill: #DCE3D6; }
-.mp-a.on, .mp-a.on.hov { fill: url(#mpon); }
+.mp-a.on { fill: url(#mpon); }
+.mp-a.on.hov { fill: url(#mponh); }  /* sections/states with data deepen on hover (Shirin, 2026-12-09) */
 g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: #DCE3D6; } g.mp-a .mp-t { stroke: none; }
 .mp-t { font-size: 12px; font-weight: 500; fill: var(--ink); pointer-events: none; }
 .mp-t.on { fill: #FFFFFF; font-weight: 600; }
@@ -1226,3 +1227,13 @@ a.nw:hover ~ .cap, a.nw ~ .cap:hover, :has(> a.nw ~ .cap:hover) > a.nw { color: 
 }
 /* a link's captain and club lines light up with it on hover ("NV J. Edge" all orange, Shirin 2026-12-08) */
 a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
+/* desktop: a bigger map card and type so the section names read easily (Shirin, 2026-12-09) */
+@media (min-width: 761px) {
+  .mp-pop { width: min(760px, calc(100vw - 16px)); padding: 18px 22px 16px; }
+  .mp-hd { font-size: 18px; }
+  .mp-hov { font-size: 15px; min-height: 20px; }
+  .mp-t { font-size: 15px; }
+  .mp-st .mp-s { font-size: 19px; }
+  .mp-nd { font-size: 13px; }
+  .mp-st { max-width: 520px; }
+}
