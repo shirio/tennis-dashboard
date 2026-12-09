@@ -743,6 +743,9 @@ table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11p
    "(DQ)" in red right after the disqualified player's name only */
 .dqt { font-size: 10px; font-weight: 700; color: #b02a2a; font-style: normal; letter-spacing: .02em; white-space: nowrap; }
 table.pm tr.dq td { opacity: .5; font-style: italic; }
+/* a player disqualified off this team: same muted look on the roster row (Shirin, 2026-12-08) */
+.hr.dq { opacity: .5; }  /* one layer for the row: per-cell layers clipped the italic d on iPhone (Shirin, 2026-12-08) */
+.hr.dq > span { font-style: italic; padding-right: .12em; }
 .mt-lines .dq { opacity: .85; font-style: italic; }
 
 table.pm .pn .rp { white-space: nowrap; }
