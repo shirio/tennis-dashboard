@@ -165,14 +165,18 @@
     }
     // a league that both women and men play shares its registration and start dates, so it gets ONE row under
     // "Women and men" (Shirin, 2026-12-08: collapse them when only the end differs); its bar runs to the later end.
-    // Women-only (Weekday) and men-only leagues keep their own groups.
+    // Women-only (Weekday, 70+) and men-only leagues sit in the same group, sorted by date with the rest, their single
+    // pink or blue bar telling them apart (Shirin, 2026-12-09). The heading names only the genders actually shown.
     function has(lg, d) { return lg.flights.some(function (f) { return f.div === d; }); }
-    function grp(lg, dv) { return dv === 'X' ? has(lg, 'X') : dv === 'WM' ? has(lg, 'W') && has(lg, 'M') : has(lg, dv) && !has(lg, dv === 'W' ? 'M' : 'W'); }
+    function grp(lg, dv) { return dv === 'X' ? has(lg, 'X') : has(lg, 'W') || has(lg, 'M'); }
     var GH = { WM: '<span class="W">Women</span> and <span class="M">men</span>', W: 'Women', M: 'Men', X: 'Mixed' };
     if (t >= y0 && t <= y1) grid += '<i class="sc-today" style="left:' + pct(t) + '%"></i>';
-    var groups = ['WM', 'W', 'M', 'X'].map(function (dv) {
+    var groups = ['WM', 'X'].map(function (grpK) {
+      var seen = {};
       var rows = L.map(function (lg) {
-        if (!grp(lg, dv)) return '';
+        if (!grp(lg, grpK)) return '';
+        var dv = grpK === 'X' ? 'X' : has(lg, 'W') && has(lg, 'M') ? 'WM' : has(lg, 'W') ? 'W' : 'M';
+        if (dv === 'WM') { seen.W = seen.M = 1; } else seen[dv] = 1;
         // no published end: last year's typical last match for this league and gender, noted once in the key (Shirin, 2026-12-07:
         // fall play runs into December)
         var s = pd(lg.start), e = pd(lg.end), est = !e && lg.ee && (dv === 'WM' ? [pd(lg.ee.W), pd(lg.ee.M)].filter(Boolean).sort(function (a, b) { return b - a; })[0] : pd(lg.ee[dv])), r0 = pd(lg.numbers), r1 = pd(lg.deadline);
@@ -188,7 +192,8 @@
           (e ? '<span class="sc-rng sc-re" style="left:calc(' + pct(playEnd) + '% + 6px)">' + md(e) + '</span>' : '');
         return { s: s || r1, html: '<div class="sc-tr"><span class="sc-tn">' + tnName(lg) + (rng ? '<span class="sc-tnd">' + rng + '</span>' : '') + '</span><span class="sc-tt">' + reg + play + lab + '</span></div>' };
       }).filter(Boolean).sort(function (a, b) { return a.s - b.s; });
-      return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + dv + '">' + GH[dv] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
+      var hk = grpK === 'X' ? 'X' : seen.W && seen.M ? 'WM' : seen.W ? 'W' : 'M';
+      return rows.length ? '<div class="sc-tg"><div class="sc-tgh ' + hk + '">' + GH[hk] + '</div>' + rows.map(function (r) { return r.html; }).join('') + '</div>' : '';
     }).join('');
     return '<div class="sc-tl"><div class="sc-tr sc-mrow"><span class="sc-tn"></span><span class="sc-tt sc-months">' + months + '</span></div>' +
       '<div class="sc-tbody"><span class="sc-grid">' + grid + '</span>' + groups + '</div>' +
