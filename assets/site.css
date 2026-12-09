@@ -449,6 +449,8 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .pc-list .ct { font-size: 14px; font-weight: 400; color: var(--muted); }
 /* desktop list cards: "All N" opens every team / partner (Shirin, 2026-12-03) */
 .pc-list:not(.allt) .xt, .pc-list:not(.allp) .xp { display: none; }
+.pc-list .ct .le, .pc-list.allt .ct .lc { display: none; }
+.pc-list.allt .ct .le { display: inline; }
 .pc-list .seeall { border: 0; background: none; padding: 0 0 0 6px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
 .tg { display: grid; grid-template-columns: max-content max-content max-content max-content; column-gap: 8px; row-gap: 4px; align-items: baseline; font-size: 14px; }
 .tg .tl { text-align: right; color: #8E978B; }
@@ -743,6 +745,9 @@ table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11p
    "(DQ)" in red right after the disqualified player's name only */
 .dqt { font-size: 10px; font-weight: 700; color: #b02a2a; font-style: normal; letter-spacing: .02em; white-space: nowrap; }
 table.pm tr.dq td { opacity: .5; font-style: italic; }
+/* a player disqualified off this team: same muted look on the roster row (Shirin, 2026-12-08) */
+.hr.dq { opacity: .5; }  /* one layer for the row: per-cell layers clipped the italic d on iPhone (Shirin, 2026-12-08) */
+.hr.dq > span { font-style: italic; padding-right: .12em; }
 .mt-lines .dq { opacity: .85; font-style: italic; }
 
 table.pm .pn .rp { white-space: nowrap; }
