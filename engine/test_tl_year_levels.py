@@ -21,3 +21,14 @@ def test_latest_roster_level_and_d(monkeypatch):
     out = BD._tl_year_levels(2024)
     assert out["AbC/d=="] == {"level": 3.0, "rating_type": "D"}
     BD._TL_YEAR.clear()
+
+
+def test_other_states_get_roster_levels(monkeypatch):
+    """Utah (any region) rosters fill levels the same way as Nevada's (2026-12-09)."""
+    import engine.crawl_events as C
+    c = _crawl()
+    c["people"]["p"]["area"] = "UTAH"
+    monkeypatch.setattr(C, "load_crawl", lambda year: c)
+    BD._TL_YEAR.clear()
+    assert BD._tl_year_levels(2024)["AbC/d=="] == {"level": 3.0, "rating_type": "D"}
+    BD._TL_YEAR.clear()
