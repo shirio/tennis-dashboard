@@ -1,1 +1,1 @@
-window.TM_STATES=[["NV", "Nevada"]];
+window.TM_STATES=[["SF", "San Francisco"]];
