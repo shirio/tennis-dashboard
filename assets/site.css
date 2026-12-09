@@ -1226,3 +1226,5 @@ a.nw:hover ~ .cap, a.nw ~ .cap:hover, :has(> a.nw ~ .cap:hover) > a.nw { color: 
 }
 /* a link's captain and club lines light up with it on hover ("NV J. Edge" all orange, Shirin 2026-12-08) */
 a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
+/* team page: the playoffs this team played sit under its flight's standings (Shirin, 2026-12-09) */
+.grp.tpo { margin: 22px 0 6px; }
