@@ -864,6 +864,7 @@ class SeasonBuilder:
                 if alias:
                     row["t"] = alias
                 elif not local and ct:
+                    row["ct"] = ct  # popped at write time: a roster-only page when no team page resolves
                     xr = self.xstate_team(ct, nm)
                     if xr:
                         row["xr"] = xr  # resolved to [st, year, season, team] once every state is built
@@ -1597,11 +1598,14 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         if ct not in TEAM_LINKS and xr in TEAM_LINKS:
             TEAM_LINKS[ct] = TEAM_LINKS[xr]  # player-page rows too
     for path, data in pending:
-        for C in (data.get("champs") or {}).values():
-            for row in C.get("teams") or []:
+        for cid, C in (data.get("champs") or {}).items():
+            for k, row in enumerate(C.get("teams") or []):
                 xr = row.pop("xr", None)
+                ct = row.pop("ct", None)
                 if xr and xr in TEAM_LINKS:
                     row["x"] = TEAM_LINKS[xr][:4]
+                elif ct and not row.get("t"):
+                    _roster_only_team(data, cid, C, k, row, ct)
         path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
                         encoding="utf-8")
     from engine.site_pages import write_shells
@@ -1609,3 +1613,45 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     from engine.schedule import write_all as write_schedules
     write_schedules()  # sitedata/<st>/schedule.js from data/schedule/ (league calendar)
     return stats
+
+def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str) -> None:
+    """Another state's playoff team with no team page of its own (we never crawled that state's season): a
+    roster-only team from the opponent rosters (data/opponent_rosters), so its name still opens a page with its
+    players and levels (Shirin, 2026-12-09: Montana Taylor at 2024 Sectionals). Players who played us link by
+    the season's people table; the rest show their name and roster level."""
+    opp = _opp_rosters().get(ct)
+    if not opp or not opp.get("roster"):
+        return
+    from engine.crawl_history import norm_name
+    P = data.get("P") or []
+    played = set()
+    for mid in C.get("mids") or []:
+        m = (data.get("matches") or {}).get(mid) or {}
+        side = "h" if m.get("hk") == k else "a" if m.get("ak") == k else None
+        if side:
+            for ln in m.get("lines") or []:
+                played.update(x for x in ln.get(side) or [] if isinstance(x, int))
+    by_name = {norm_name(P[i][1]): i for i in played if i < len(P)}
+    ro = []
+    for r in opp["roster"]:
+        nm = name_case(r.get("name") or "")
+        if not nm:
+            continue
+        ref = by_name.get(norm_name(nm), "~" + nm)
+        ro.append([ref, roster_level({"ntrp": r.get("level")}), None])
+    tid = f"{cid}-t{k}"
+    nm = "\u2009·\u2009".join(x for x in (row.get("n"), row.get("cap")) if x)  # "Montana · Taylor", like renamed teams
+    data.setdefault("teams", {})[tid] = {"n": nm, "sh": nm, "lid": C.get("lid"),
+                                          "ro": ro, "po": cid}
+    row["r"] = tid
+
+
+_OPPR: dict | None = None
+
+
+def _opp_rosters() -> dict:
+    global _OPPR
+    if _OPPR is None:
+        f = DATA_DIR / "opponent_rosters" / "rosters_2024_2026.json"
+        _OPPR = (json.loads(f.read_text()).get("teams") or {}) if f.exists() else {}
+    return _OPPR
