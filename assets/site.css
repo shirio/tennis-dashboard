@@ -1244,3 +1244,7 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
   .mp-st { max-width: 520px; }
 }
 .mp-t.mp-ca { cursor: pointer; } .mp-t.mp-ca.ond { font-weight: 600; } .mp-t.mp-ca.hov { fill: var(--accent); }
+/* map labels: regions without data look disabled (regular weight, muted grey) so they never read like the bold
+   regions you can open (Shirin, 2026-12-09: SoCal 500 vs NorCal 600 looked like a bug) */
+.mp-t:not(.on):not(.ond), .mp-s.nd { font-weight: 400; fill: #9AA394; }
+.mp-t.mp-e.ond { font-weight: 600; }
