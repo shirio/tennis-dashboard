@@ -292,7 +292,7 @@
       return hr('<span class="tl">' + esc(lab) + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, cls);
     }
     var teamRows = nCur ? T.map(function (x, i) { return trow(x, dlab(x, i), i >= nCur ? 'xt' : ''); }).join('') : '';
-    var teamsCard = teamRows ? '<div class="card pc-list"><div class="ct">' + esc(title(curSeason)) + ' teams' + tog('t', T.length, nCur, 1) + '</div><div class="tg">' + teamRows + '</div></div>' : '';
+    var teamsCard = teamRows ? '<div class="card pc-list"><div class="ct"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur, 1) + '</div><div class="tg">' + teamRows + '</div></div>' : '';
     var prow = '', mprow = '';
     D.P.forEach(function (e, i) {
       var p = person(e.p), href = p.h, pu = e.u || '', psq = e.q != null ? fx(e.q, 2) : '', ink = ratingInk(pu, e.g);
@@ -314,7 +314,8 @@
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
       return hr('<span class="tl">' + labH + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, hid);
     }).join('');
-    var tTitle = '<span class="hd"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">Teams</span>' + tog('t', T.length, nCur) + '</span>';
+    // expanded, the list is every team of the year, so the title names the year: "2026 teams" (Shirin, 2026-12-08)
+    var tTitle = '<span class="hd"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur) + '</span>';
     var mTeams = nCur > 0 ? '<div class="mtg">' + tTitle + mtrows + '</div>' : '';
     var pTitle = '<span class="hd">Partners' + tog('p', D.P.length, pTop) + '</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>' + TRI + '</span>';
     var mParts = mprow ? '<div class="mpl">' + pTitle + mprow + '</div>' : '';
