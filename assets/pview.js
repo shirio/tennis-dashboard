@@ -229,7 +229,7 @@
       var chip = nu.length > 1 ? triChip(nu[0], nu[nu.length - 1], nu[nu.length >> 1], g, href) : lvChip(lv, g, href);
       // mixed teams say Mixed: "Mixed Tri" with room, "Mixed" when collapsed (Shirin, 2026-12-03)
       // women's/men's: "Tri-Level" where there's room (expanded, desktop), "Tri" otherwise (Shirin, 2026-12-04)
-      return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri-Level', '', chip];
+      return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri-Level', 'Tri-Level', chip];
     }
     var ch = lvChip(lv, g, href);
     if (g === 'X') {  // 18+ mixed is just "Mixed": spring is the .0s, summer/fall the .5s (Shirin, 2026-12-04)
@@ -240,8 +240,9 @@
       // full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
       return [season ? title(season) + ' Wkday' : 'Wkday', 'Wkday', ch];
     }
-    if (lg && !SEASONS[lg]) return [lg, '', ch];
-    return [title(season), '', ch];
+    // collapsed rows never go blank: a blank reads like a sub-group of the row above (Shirin, 2026-12-09)
+    if (lg && !SEASONS[lg]) return [lg, lg, ch];
+    return [title(season), '18+', ch];
   }
 
   function hr(cells, href, cls) {
@@ -273,8 +274,13 @@
     // ---- teams and partners
     var T = D.T.map(function (t) {
       var lh = leagueHref(t.t), L = teamLabels(t, t.x ? 'X' : g, lh);
-      return { season: t.s, s: L[0], l: L[1], chip: L[2], nm: t.nm, th: teamHref(t.t), rec: t.r, mx: !!t.x };
+      return { season: t.s, s: L[0], l: L[1], chip: L[2], nm: t.nm, th: teamHref(t.t), rec: t.r, mx: !!t.x, lk: t.s + '|' + (t.lg || '') + '|' + L[0] };
     });
+    // one league at several levels sits together (both Fall Wkday teams next to each other), at the spot of its
+    // newest team (Shirin, 2026-12-09)
+    var lgAt = {};
+    T.forEach(function (x, i) { if (!(x.lk in lgAt)) lgAt[x.lk] = i; x.i0 = i; });
+    T.sort(function (a, b) { return lgAt[a.lk] - lgAt[b.lk] || a.i0 - b.i0; });
     var TOPN = 3, cy = D.cs[0], curSeason = D.cs[1];
     T.forEach(function (x) { x.cur = String(D.ly) === cy && x.season === curSeason; });
     // women's/men's teams first, then mixed, each newest first; collapsed shows this season's of each
