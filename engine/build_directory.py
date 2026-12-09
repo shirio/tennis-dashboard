@@ -2060,8 +2060,8 @@ _TL_YEAR: dict[int, dict] = {}
 
 
 def _tl_year_levels(year: int) -> dict[str, dict]:
-    """{TennisLink par1: {"level", "rating_type"?}} for Nevada people in that
-    year's team crawl. The level is the one on her latest roster of the year
+    """{TennisLink par1: {"level", "rating_type"?}} for everyone in that
+    year's team crawl (every state: 2026-12-09, Shirin wants each region's rosters filled like Nevada's). The level is the one on her latest roster of the year
     (team rosters list each player's NTRP for that season). When an earlier
     roster that year shows a lower level, she was moved up mid-year: a D
     (disqualification) rating (Shirin, 2026-11-26: Courtney Long 2024 = 3.0 D)."""
@@ -2079,7 +2079,7 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
     out = {}
     for person in crawl.get("people", {}).values():
         pid = _par1(person.get("history_url"))
-        if not pid or person.get("area") != "NEVADA":
+        if not pid:
             continue
         seq = []
         for t in person.get("teams", []):
@@ -3081,6 +3081,10 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
         lv = [None] * len(DIR_YEARS)
         lt = [None] * len(DIR_YEARS)
         lv[iy], lt[iy] = r.get("level"), r.get("rating_type")
+        if lv[iy] is None:  # on the list with no level: the season's team rosters say what they played at
+            ros = _tl_year_levels(YEAR_FROM).get(k)
+            if ros:
+                lv[iy], lt[iy] = ros["level"], ros.get("rating_type")
         lv[it], lt[it] = r27.get("level"), r27.get("rating_type")
         bump = None if r27.get("level") is not None else (crawl_bumps.get(cpid) if cpid else None)
         w = wtn_tl.get(k)
@@ -3121,7 +3125,7 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
             pr = (c.get("people") or {}).get(cpid)
             if not pr or not pr.get("matches"):
                 continue
-            ros = _tl_year_levels(y).get(k) if nv else None
+            ros = _tl_year_levels(y).get(k)
             if ros:
                 lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = ros["level"], ros.get("rating_type")
             else:
@@ -3299,6 +3303,12 @@ def build_directory() -> dict:
                 lvl = th.get(y)
                 if lvl is not None:
                     by_year[y] = {"level": lvl}  # roster level, no rating letter
+        # On this year's list with no level (Michele Kreuzberger, Kimberly Kehoe 2026): the season's team rosters
+        # still say what she played at, same as past years (Shirin, 2026-12-09: fill every NV player's gaps)
+        if by_year[YEAR_FROM].get("level") is None:
+            tl = _tl_year_levels(YEAR_FROM).get(_par1(r.get("history_url")))
+            if tl:
+                by_year[YEAR_FROM] = dict(r, rating_type=None, **tl)
         # Two blank seasons since she last played: the rating expired, so the
         # season she comes back in is a self-rate (Shirin: Darian McCauley 2025 = 3.0 S).
         _self_rate_after_gap(by_year)
