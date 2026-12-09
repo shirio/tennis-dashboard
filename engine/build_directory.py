@@ -317,6 +317,7 @@ DIR_CHUNK = 2500  # rows inline in the page; the rest load right after in siteda
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: str = STATE,
                     state_name: str = "Nevada", states: list | None = None) -> str:
     from engine.site_pages import icons_html, header_html, asset_v
+    from engine.build_site import AREA_SECTION as _AREA_SECTION
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
     # ratings come out); the year and its change column come back once data exists.
@@ -675,7 +676,7 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
   #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
-</style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name)}<main class="dir">
+</style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name, section=_AREA_SECTION.get(code, "Intermountain"))}<main class="dir">
 <div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
 {note}
 <div class="controls pinrow">
@@ -2797,7 +2798,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         if b and b.get("call") == "up" and usta:
             # each state's Home lists its own players (Shirin, 2026-12-02)
             area = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("area") or "NEVADA"
-            code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "")
+            from engine.build_site import AREA_DISTRICT
+            code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "") \
+                or next((c for c, d in AREA_DISTRICT.items() if d == area.upper().replace("USTA/", "")), "")
             watch.append([usta, b.get("levels") or 1, _nc(v["p"]["name"]), rec["page"], b.get("margin") or 0, code])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
     home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
