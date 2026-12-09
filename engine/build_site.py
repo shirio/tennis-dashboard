@@ -185,7 +185,7 @@ def renamed_parts(name: str):
 
 def _division(text: str) -> str | None:
     u = (text or "").upper()
-    if "MIXED" in u:
+    if "MIXED" in u or re.search(r"MX(?=\d)", u):  # NorCal mixed flights and teams: "40&Over MX6.0", "40MX6.0A"
         return "X"
     # Utah writes the division before the levels ("W3.5/4.0/4.5", "M3.0"): its Tri-Level teams were left off
     # the site (Shirin, 2026-12-08: Utah Leikin had no team page to link)
@@ -201,7 +201,7 @@ def _level(text: str) -> str | None:
     t = re.search(r"(\d\.\d)\s*[/-]\s*(\d\.\d)\s*[/-]\s*(\d\.\d)", text or "")
     if t:
         return "/".join(t.groups())
-    lv = re.search(r"(\d\.\d)", text or "")
+    lv = re.search(r"(?<![\d.])(\d{1,2}\.\d)", text or "")  # NorCal mixed runs up to "MX10.0"
     return lv.group(1) if lv else None
 
 
@@ -424,7 +424,7 @@ class SeasonBuilder:
                 continue
             league, flight = t.get("league", ""), t.get("flight", "")
             tag = _league_tag(league)
-            div = _division(flight) or _division(tid.split("|")[2] if tid.count("|") >= 3 else "")
+            div = _division(flight) or _division(tid.split("|")[2] if tid.count("|") >= 3 else "") or _division(league)
             lvl = _level(flight) or _level(league)
             if not tag or not div or not lvl:
                 continue

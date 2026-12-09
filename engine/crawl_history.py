@@ -57,6 +57,12 @@ def level_of(m: dict, line: dict) -> str:
     if not lv:  # local playoffs ('Flight D'): the level is in the flight path, '... 18 & Over - 2.5W AM'
         x = re.search(r"(\d\.\d)\s*[WMF]?\b[^\d]*$", m.get("level") or "")
         lv = x.group(1) if x else ""
+    if not lv:  # NorCal area playoffs (league 'UP'): the team codes carry it, 'Bay Club 40AW3.0A', 'Club CW6.5A-DT'
+        for nm in (m.get("home"), m.get("away")):
+            x = re.search(r"(?:\d\d[AM]|C)[WMX](\d{1,2}\.\d)", (nm or "").upper().replace(" ", ""))
+            if x:
+                lv = x.group(1)
+                break
     return lv
 
 
@@ -78,9 +84,10 @@ def league_tag(m: dict) -> str:
     return _league_kind(lg)
 
 
-_LEAGUE_PATS = [(r"TRI-?LEVEL", "Tri-Level"), (r"\b18 ?& ?OVER", "18+"), (r"\b40 ?& ?OVER", "40+"),
+_LEAGUE_PATS = [(r"TRI[- ]?LEVEL", "Tri-Level"), (r"\b18 ?& ?OVER", "18+"), (r"\b40 ?& ?OVER", "40+"),
                 (r"\b55 ?& ?OVER", "55+"), (r"\b65 ?& ?OVER", "65+"), (r"\b70 ?& ?OVER", "70+"),
                 (r"ADULT (18|40|55|65)\b", None),  # 'League National Adult 40 3.5F'
+                (r"\bCOMBO\b", "Combo"),  # NorCal "2026 COMBO - Daytime" (age-group combos above stay 40+/55+)
                 (r"WEEKDAY", "Weekday"), (r"SENIOR", "Senior"), (r"SUMMER", "Summer"),
                 (r"FLEX", "Flex"), (r"MIXED", "Mixed"), (r"FALL", "Fall"), (r"SPRING", "Spring")]
 
@@ -419,6 +426,9 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
             o_ids = [pid_of(n, op_tid) for n in theirs]
             date = m.get("date", "")
             wko = not mine or not theirs or not line.get("winner")
+            # a played line whose winner the scorecard left out (NorCal area playoffs): kept out of records like a
+            # default, but shown as played (Shirin, 2026-12-09: the 4/4 Districts row looked like a DQ)
+            no_win = bool(mine and theirs and line.get("score") and not line.get("winner"))
             rows.append({
                 "date": date, "mid": mid, "div": level_of(m, line) or "?", "league": league_tag(m),
                 "league_sub": league_sub(m, crawl) if league_tag(m) in POSTSEASON else "",
@@ -429,7 +439,7 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
                 "opp_team_full": m.get("away" if side == "home" else "home", ""),
                 "my_tid": my_tid, "opp_tid": op_tid,
                 "line": _line_label(lbl), "score": line.get("score", ""),
-                "won": line.get("winner") == side, "wko": wko,
+                "won": line.get("winner") == side, "wko": wko, "no_win": no_win,
                 "dq": line.get("dq") or [],
                 "partners": partners, "partner_ids": p_ids, "partner_r": [pre(x, date, f"{mid}|{lbl}") for x in p_ids],
                 "partner_d": [chg(x, date, f"{mid}|{lbl}") for x in p_ids],

@@ -1,0 +1,23 @@
+"""NorCal crawl quirks (2026-12-09): mixed flights "40&Over MX6.0", COMBO leagues, area playoffs with level only
+in the team codes and lines with a score but no winner."""
+from engine.build_site import _division, _level
+from engine.crawl_history import _league_kind, level_of
+
+
+def test_norcal_mixed_flights():
+    assert _division("40&Over MX6.0 / SF") == "X" and _division("2026 MIXED 18&Over") == "X"
+    assert _level("18&Over MX10.0 / LP") == "10.0" and _level("40&Over MX6.0 / SF") == "6.0"
+    assert _division("Men") == "M" and _level("3.0/3.5/4.0") == "3.0/3.5/4.0"
+
+
+def test_league_words():
+    assert _league_kind("2026 COMBO - DAYTIME") == "Combo"
+    assert _league_kind("COMBO 40 & OVER - MEMPHIS") == "40+"
+    assert _league_kind("2026 TRI LEVEL") == "Tri-Level"
+
+
+def test_level_from_team_codes():
+    m = {"league": "UP", "flight": "", "level": "USTA/NO. CALIFORNIA - NO. CALIFORNIA - 2026 ADULT 40&Over",
+         "home": "SAN CARLOS TC/ARGUELLO PK 40AW3.0C", "away": "BAY CLUB REDWOOD SHORES 40AW3.0A"}
+    assert level_of(m, {"line": "#1 Doubles"}) == "3.0"
+    assert level_of(dict(m, home="CLUB CW6.5A-DT", away=""), {"line": "#1 Doubles"}) == "6.5"

@@ -340,7 +340,7 @@
     // ---- matches
     var nm0 = D.nm || '', meLab = nm0.split(/\s+/).filter(Boolean).length ? esc(nm0.split(/\s+/).filter(Boolean)[0]) : 'Me';
     out.tb = D.R.map(function (r) {
-      var wko = r.k, ls = lineShort(r.n), q = r.q, mixed = r.x, lg = r.l || '';
+      var wko = r.k && !r.nw, ls = lineShort(r.n), q = r.q, mixed = r.x, lg = r.l || '';
       var dlt = q && !wko ? delta(q[1] - q[0]) : '';
       var before = q && !wko ? fx(q[0], 2) : '';  // going in, like partners and opponents (Shirin, 2026-12-02)
       // mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their gender's ink, no change
@@ -388,6 +388,8 @@
       var optH = oth ? '<a class="tm" href="' + oth + '">' + esc(r.ot) + '</a>' : '<span class="tm">' + esc(r.ot) + '</span>';
       // a default line reads like the match page (Shirin, 2026-12-03): the real score, a grey italic "default"
       var sc = r.s ? score(r.s, !!r.w) : '<em class="dfm">default</em>';
+      // winner missing on the scorecard (NorCal area playoffs): the sets as printed, no win/loss color
+      if (r.nw) sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { return '<span class="set">' + esc(x) + '</span>'; }).join('');
       if (wko && !r.o) opps = '<span class="pn"><em class="dfm">default</em></span>';
       else if (wko && !r.p && ls.charAt(0) === 'D') partner = me + '<span class="pn"><em class="dfm">default</em></span>';
       var mhref = r.u ? ROOT + 'match.html?st=' + r.u[0] + '&y=' + r.u[1] + '&s=' + r.u[2] + '&m=' + esc(r.m) : null;
@@ -402,7 +404,7 @@
       }
       return '<tr data-y="' + year(r.d) + '" data-lv="' + esc(lvTxt) + '" data-lg="' + esc(lg + (r.ls ? ' ' + r.ls : '')) + '" ' +
         'data-ln="' + esc(ls) + '" data-pt="' + esc(r.pt) + '"' + (q && !wko ? ' data-d="' + fx(q[1] - q[0], 4) + '"' : '') +
-        ' data-w="' + (wko || r.dq ? '' : (r.w ? 1 : 0)) + '"' + (cls ? ' class="' + cls + '"' : '') + (mhref ? ' data-href="' + mhref + '"' : '') + '>' +
+        ' data-w="' + (wko || r.dq || r.nw ? '' : (r.w ? 1 : 0)) + '"' + (cls ? ' class="' + cls + '"' : '') + (mhref ? ' data-href="' + mhref + '"' : '') + '>' +
         '<td class="c-date">' + esc(mdy(r.d)) + '</td><td class="c-lv">' + lvHtml + '</td><td class="c-lg">' + lgh + '</td>' +
         '<td class="c-line"><span class="ln ln-' + esc(ls) + '">' + esc(ls) + '</span></td>' +
         '<td class="c-pt">' + partner + mytH + '</td><td class="c-sc">' + sc + '</td><td class="c-op">' + opps + optH + '</td></tr>';
