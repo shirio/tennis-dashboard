@@ -3195,10 +3195,12 @@ def _site_state_codes() -> list[str]:
 
 def _dir_states() -> list[tuple[str, str]]:
     """Intermountain states with a year-end list for YEAR_FROM, Nevada first."""
-    from engine.build_site import STATE_NAMES
+    from engine.build_site import STATE_NAMES, AREA_SECTION
+    # only site areas: data/ntrp_nc_*.json is USTA NorCal's list, not North Carolina's (its players show under SF)
+    areas = {c.upper() for c in IM_AREAS.values()} | set(AREA_SECTION)
     out = [(STATE, "Nevada")]
     for c, nm in STATE_NAMES.items():
-        if c != STATE and (DATA_DIR / f"ntrp_{c.lower()}_{YEAR_FROM}.json").exists():
+        if c != STATE and c in areas and (DATA_DIR / f"ntrp_{c.lower()}_{YEAR_FROM}.json").exists():
             out.append((c, nm))
     return out
 
