@@ -1886,10 +1886,9 @@
   // =====================================================================
   function renderHome(IX) {
     var ys = Object.keys(IX.years).sort().reverse(), y = Q.get('y') || ys[0], f = filtersFromQuery();
-    // followed players show in every region, their cards drawn from their own state's data (Shirin, 2026-12-09:
-    // "show followed players always on the homepage, no matter what region": a friend in California is the best use).
-    // Teams still show only in their own section (2026-12-08).
-    var fol = follows().filter(function (f) { return f.type !== 'team' || secOf(f.st || ST) === secOf(ST); });
+    // every follow shows in every region, each card drawn from its own state's data (Shirin, 2026-12-09:
+    // "show followed players always on the homepage, no matter what region"; teams too: "feels weird to be inconsistent")
+    var fol = follows();
     var watch = homePanel(IX);
     main().innerHTML = '<div class="hero"><div class="hero-s tm-search-box"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#C4622D" stroke-width="2.2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#C4622D" stroke-width="2.2"/></svg>' +
       '<input id="hero-q" placeholder="Search players, teams, leagues" autocomplete="off" aria-label="Search"><div class="tm-sugg" hidden></div></div></div>' +
@@ -1939,7 +1938,7 @@
         if (!ix || !ix.years) return null;
         IXS[st] = ix; YS[st] = Object.keys(ix.years).sort().reverse(); upto[st] = 1;
         var needs = {};
-        if (st === ST) fol.forEach(function (f) { if (f.type === 'team') needs[(f.st || ST) + '/' + f.y + '-' + f.s] = 1; });
+        if (st === ST) fol.forEach(function (f) { if (f.type === 'team') needs[String(f.st || ST).toLowerCase() + '/' + f.y + '-' + f.s] = 1; });
         yearKeys(st, YS[st][0]).forEach(function (k) { needs[k] = 1; });
         var mine = fol.filter(function (f) { return f.type !== 'team' && folSt(f) === st; });
         function more() {
@@ -2056,7 +2055,9 @@
     location.href = (fcMatchRow(c, e.clientX, e.clientY) || c).getAttribute('data-href');
   });
   function teamCard(f) {
-    var D = cache[(f.st || ST) + '/' + f.y + '-' + f.s], t = D && D.teams[f.t];
+    var tst = String(f.st || ST).toLowerCase(), D = cache[tst + '/' + f.y + '-' + f.s], t = D && D.teams[f.t];
+    // links open the team's own state, whatever area is selected
+    var mUrl = function (y, s, m) { return u('match.html', { st: tst, y: y, s: s, m: m }); };
     if (!t) return '';
     var L = D.leagues[t.lid], tm = teamMatches(D, f.t), fl = tm.f;
     var place = fl ? fl.st.findIndex(function (r) { return r[0] === f.t; }) + 1 : 0, rec = fl ? fl.st[place - 1] : null;
@@ -2087,7 +2088,7 @@
       // a playoff match: the opponent as the playoff names it (state + captain), with its playoff record and place
       var m = D.matches[p.mid], C = p.C, home = m.hk === p.k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2];
       var o = C.teams[ok], info = o && o.st ? wl(o.st[0], o.st[1]) + ' · ' + ord(ok + 1) : '';
-      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, p.mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' +
+      return '<div class="frow" data-href="' + esc(mUrl(D.year, D.season, p.mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' +
         '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span><span class="lab">vs</span>' +
         '<span class="topp">' + champSide(D, C, ok, C.stage === 'Districts', true) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
     }
@@ -2097,7 +2098,7 @@
       if (upcoming) res = '<span class="mut">Next</span>';
       else { var won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2]; res = '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span>'; }
       var info = oppInfo(opp);
-      return '<div class="frow" data-href="' + esc(matchUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' + res + '<span class="lab">vs</span>' +
+      return '<div class="frow" data-href="' + esc(mUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' + res + '<span class="lab">vs</span>' +
         '<span class="topp">' + tlink(D, opp, home ? m.an : m.hn, { both: true }) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
     }
     var rows = played.slice(-2).map(function (p) { return p.C ? prow(p) : row(p.mid, false); }).join('') + (next[0] ? row(next[0], true) : '');
@@ -2106,10 +2107,10 @@
       var yr = +D.year !== thisYear ? ' ' + D.year : '';
       return L.div === 'X' && L.tag === '18+' ? DIVN.X + (yr ? ' · ' + cap(L.season) + yr : '') : DIVN[L.div] + ' · ' + cap(L.season) + yr + ' ' + L.tag;
     }
-    var url = teamUrl(f.y, f.s, f.t);
+    var url = u('team.html', { st: tst, y: f.y, s: f.s, t: f.t });
     return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
       '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + ord(place) + '</span>' : '') + '</div>' +
-      '<div class="tsub">' + triChips(L.level, L.div, leagueUrl(f.y, f.s, t.lid)) + '<span class="mut">' + esc(lgLine()) + '</span></div>' +
+      '<div class="tsub">' + triChips(L.level, L.div, u('league.html', { st: tst, y: f.y, s: f.s, l: t.lid })) + '<span class="mut">' + esc(lgLine()) + '</span></div>' +
       '<div class="ms tms">' + rows + '</div></div>';
   }
   // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
