@@ -1893,7 +1893,9 @@
     main().innerHTML = '<div class="hero"><div class="hero-s tm-search-box"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#C4622D" stroke-width="2.2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#C4622D" stroke-width="2.2"/></svg>' +
       '<input id="hero-q" placeholder="Search players, teams, leagues" autocomplete="off" aria-label="Search"><div class="tm-sugg" hidden></div></div></div>' +
       '<section class="sec row' + (fol.length ? '' : ' solo') + '" style="align-items:flex-start">' + (fol.length ? '<div class="fol" id="fol" style="flex:1 1 600px"><span class="loading">Loading…</span></div>' : '') +
-      watch + '</section>' +
+      // with follows, Bumped and Deadlines stack in one column at the right, so the follow cards get the width
+      // (Shirin, 2026-12-09: one lone column of cards beside two side-by-side panels was "not great layout")
+      (fol.length ? '<div class="hside">' + watch + '</div>' : watch) + '</section>' +
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'index.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
     wireSearch(document.querySelector('.hero-s'), IX);
     wireHomePanel(IX);
@@ -1907,7 +1909,7 @@
     var go = function () {
       if (!TM.scheduleCard) return;
       TM.scheduleCard(ST).then(function (html) {
-        var row = document.querySelector('.hero + .sec.row');
+        var row = document.querySelector('.hero + .sec.row .hside') || document.querySelector('.hero + .sec.row');
         if (!html || !row || row.querySelector('.sc-home')) return;
         row.insertAdjacentHTML('beforeend', html);
       });
@@ -2527,6 +2529,12 @@
     })();
     fitPins();
     var page = document.body.getAttribute('data-page');
+    if (page === 'schedule' || page === 'static') {
+      // the State pill names the state whose schedule this is (?st=ut), not the page's built-in Nevada
+      // (Shirin, 2026-12-09: picked Utah, opened Schedule, the pill said Nevada)
+      var sa = (window.TM_STATES || []).filter(function (s) { return s[0].toLowerCase() === ST; })[0];
+      if (sa) { document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = sa[1] + ' '; }); secPill(sa[0]); }
+    }
     if (!page || page === 'player' || page === 'static' || page === 'schedule') return;  // schedule.html: assets/schedule.js
     if (page === 'explorer') {
       load(ST + '/index').then(function (IX) {

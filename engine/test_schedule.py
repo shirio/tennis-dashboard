@@ -47,3 +47,10 @@ def test_events_take_genders_from_state_leagues():
         and out[0]["season"] == "summer" and out[0]["where"] == "Mobile, AL"
     assert out[1]["flights"] == [{"div": "X", "level": "6.0"}] and out[1]["deadline"] == "12/18/2026"
     assert check_events({"events": [{"kind": "worlds", "tag": "18+", "levels": ["3.0"], "start": "x", "end": "2027-01-01"}]})
+
+
+def test_section_events_only_reach_their_section():
+    from engine.schedule import compact_events
+    ev = {"events": [{"kind": "sectionals", "tag": "55+", "div": "X", "levels": ["6.0"], "start": "2027-01-07",
+                      "end": "2027-01-08", "section": "Intermountain"}]}
+    assert compact_events(ev, GOOD["leagues"]) and compact_events(ev, GOOD["leagues"], "NorCal") == []
