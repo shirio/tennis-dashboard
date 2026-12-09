@@ -1256,3 +1256,5 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
    regions you can open (Shirin, 2026-12-09: SoCal 500 vs NorCal 600 looked like a bug) */
 .mp-t:not(.on):not(.ond), .mp-s.nd { font-weight: 400; fill: #9AA394; }
 .mp-t.mp-e.ond { font-weight: 600; }
+/* level chips: regular font, but equal-width digits so 7.5 and 8.0 chips line up (Shirin, 2026-12-09) */
+.lv, .lv a { font-variant-numeric: tabular-nums; }
