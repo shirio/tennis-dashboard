@@ -1444,3 +1444,7 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 /* Home follows on desktop: masonry columns (site.js capFol) */
 .fol .fcol { display: flex; flex-direction: column; gap: 14px; align-items: stretch; min-width: 0; }
 .fol .fcol .fc { flex: 0 0 auto; max-width: none; width: auto; }
+/* Home with follows: Bumped and Deadlines in one column at the right (Shirin, 2026-12-09) */
+.hside { flex: 0 0 380px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.hside > .watch { flex: none; }
+@media (max-width: 760px) { .hside { flex: 1 1 100%; } }
