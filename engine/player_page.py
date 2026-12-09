@@ -337,7 +337,8 @@ def _bump_html(bump: dict | None, level) -> tuple[str, str]:
     return f'<span class="bump {cls}">{_caret(up, n)} {to:.1f}</span>', ("likely" if sure else "maybe")
 
 
-_STATE_CODES = {"NV": "nv", "NEVADA": "nv", "UTAH": "ut", "UT": "ut", "IDAHO": "id", "ID": "id", "COLORADO": "co",
+_FOLDER_ST = {"norcal": "sf"}  # player-page folder -> its area's sitedata code (Shirin, 2026-12-09: Elaine's Nationals row opened Utah)
+_STATE_CODES = {"SF": "sf", "SAN FRANCISCO": "sf", "NV": "nv", "NEVADA": "nv", "UTAH": "ut", "UT": "ut", "IDAHO": "id", "ID": "id", "COLORADO": "co",
                 "CO": "co", "MONTANA": "mt", "MT": "mt", "WYOMING": "wy", "WY": "wy"}
 
 
@@ -437,7 +438,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     from engine.normalize import name_case
     name = name_case(p["name"])
     _pg = str(info.get("page") or "").split("/")
-    home_st = _pg[1] if len(_pg) > 2 and len(_pg[1]) == 2 else _STATE_CODES.get(str(info.get("state") or p.get("state") or "").upper(), "")
+    _fd = _FOLDER_ST.get(_pg[1], _pg[1]) if len(_pg) > 2 else ""  # players/norcal/ = San Francisco's area file (sf)
+    home_st = _fd if len(_fd) == 2 else _STATE_CODES.get(str(info.get("state") or p.get("state") or "").upper(), "")
     # ---- ratings
     from engine.ntrp_defs import parse_ntrp
     lvl, letter = info.get("cur_level", info.get("level")), info.get("cur_type", info.get("rating_type"))
@@ -472,6 +474,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     def tix(tid):
         """Index of a team in the page's team table ([st, year, season, site team id, league id]), -1 = no page."""
         t = _site_team(tid)
+        if not t:  # another section's playoff team: its roster-only page, in the player's own state's file if it has one
+            ts = (SITE.get("team_states") or {}).get(tid or "") or {}
+            t = ts.get(home_st) or next(iter(ts.values()), None)
         if not t:
             return -1
         k = tid or ""
