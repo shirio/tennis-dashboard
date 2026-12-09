@@ -224,10 +224,12 @@
     'Texas': 'Texas', 'Southwest': 'Arizona, New Mexico', 'Intermountain': 'Colorado, Idaho, Montana, Nevada, Utah, Wyoming',
     'Pacific Northwest': 'Washington, Oregon, Alaska', 'Hawaii Pacific': 'Hawaii', 'Northern California': 'Northern California', 'Southern California': 'Southern California' };
   // areas outside Intermountain and the USTA section each sits in (Shirin, 2026-12-08: NorCal on the site)
-  var AREA_SEC = { SF: 'Northern California' }, SEC_SHORT = { 'Northern California': 'NorCal' };
+  var AREA_SEC = { SF: 'Northern California' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
   function secOf(st) { return AREA_SEC[String(st || '').toUpperCase()] || 'Intermountain'; }
   function secHasData(k) { return (window.TM_STATES || [['NV', 'Nevada']]).some(function (s) { return secOf(s[0]) === k; }); }
-  var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>';
+  var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>' +
+    // hover on a section or state with data: the same clay, a step deeper (Shirin, 2026-12-09: they had no hover)
+    '<linearGradient id="mponh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C97A30"/><stop offset="1" stop-color="#8E3C12"/></linearGradient>';
   function loadMaps(cb) {
     if (window.TM_MAPS) return cb();
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/maps.js'; sc.onload = cb; document.head.appendChild(sc);
@@ -245,11 +247,19 @@
       var x = M.sec[s].c[0], y = M.sec[s].c[1], on = secHasData(s);
       if (M.east[s]) {
         var e = M.east[s];
-        lb += '<path d="M' + (x + 8) + ' ' + y + 'L' + (e[0] - 6) + ' ' + (e[1] - 4) + '" stroke="#AEB8A8" stroke-width="1" fill="none"/><text class="mp-t mp-e" data-sec="' + esc(s) + '" x="' + e[0] + '" y="' + e[1] + '">' + esc(s) + '</text>';
+        lb += '<path d="M' + (x + 8) + ' ' + y + 'L' + (e[0] - 6) + ' ' + (e[1] - 4) + '" stroke="#AEB8A8" stroke-width="1" fill="none"/><text class="mp-t mp-e' + (on ? ' ond' : '') + '" data-sec="' + esc(s) + '" x="' + e[0] + '" y="' + e[1] + '">' + esc(s) + '</text>';
         return;
       }
-      var w = s.split(' '), lines = s.length < 12 ? [s] : [w.slice(0, -1).join(' '), w[w.length - 1]];
-      lb += '<text class="mp-t' + (on ? ' on' : '') + '" data-sec="' + esc(s) + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + lines.map(function (ln, i) { return '<tspan x="' + x + '" dy="' + (i ? 13 : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
+      // the two California sections are too narrow for a label: NorCal / SoCal sit off the coast in the ocean, with a
+      // leader line like the East Coast sections (Shirin, 2026-12-09: unreadable on the map)
+      if (SEC_SHORT[s]) {
+        var off = s === 'Northern California' ? [x - 34, y + 5] : [x - 42, y + 22];
+        lb += '<path d="M' + (off[0] + 4) + ' ' + (off[1] - 5) + 'L' + (x - 4) + ' ' + y + '" stroke="#AEB8A8" stroke-width="1" fill="none"/>' +
+          '<text class="mp-t mp-e mp-ca' + (on ? ' ond' : '') + '" data-sec="' + esc(s) + '" x="' + off[0] + '" y="' + off[1] + '" text-anchor="end">' + esc(SEC_SHORT[s]) + '</text>';
+        return;
+      }
+      var nm = s, w = nm.split(' '), lines = nm.length < 12 ? [nm] : [w.slice(0, -1).join(' '), w[w.length - 1]];
+      lb += '<text class="mp-t' + (on ? ' on' : '') + '" data-sec="' + esc(s) + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + lines.map(function (ln, i) { return '<tspan x="' + x + '" dy="' + (i ? '1.1em' : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
     });
     lb += '<g class="mp-a nd" data-sec="Caribbean"><rect x="690" y="410" width="88" height="26" rx="8"/><text class="mp-t" x="734" y="427" text-anchor="middle">Caribbean</text></g>';
     return '<svg class="mp-svg" viewBox="0 0 900 470" role="img" aria-label="USTA sections">' + defs + sh + lb + '</svg>';
@@ -342,7 +352,13 @@
   TM.pill = pill;
 
   // ---------- URLs
-  var ST = (Q.get('st') || document.documentElement.getAttribute('data-st') || savedState() || 'nv').toLowerCase();
+  // a player page shows its own area (players/ut/... = Utah), like any other state's page; only a pick in the
+  // State pill changes the saved state (Shirin, 2026-12-02)
+  function pageState() {
+    var m = /\/players\/([a-z]+)\/[^/]*$/.exec(location.pathname), f = m && ({ norcal: 'sf' }[m[1]] || m[1]);
+    return f && (window.TM_STATES || []).some(function (s) { return s[0].toLowerCase() === f; }) ? f : null;
+  }
+  var ST = (Q.get('st') || document.documentElement.getAttribute('data-st') || pageState() || savedState() || 'nv').toLowerCase();
   function savedState() { try { return localStorage.getItem('tmState'); } catch (e) { return null; } }
   // each state's Players directory (Shirin, 2026-12-02: every Intermountain state gets one)
   function dirFile(st) { return String(st || ST).toLowerCase() + '_directory.html'; }
@@ -1823,6 +1839,17 @@
   // the Section pill names the current area's section, and the State menu lists only that section's areas
   function secPill(st) {
     var k = secOf(st);
+    // pages built with a short State list (player pages) get every area with data from TM_STATES
+    document.querySelectorAll('[data-statename] .menu').forEach(function (m) {
+      if (!window.TM_STATES) return;
+      var have = {};
+      m.querySelectorAll('a[href*="st="]').forEach(function (a) { var x = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href')); if (x) have[x[1].toUpperCase()] = 1; });
+      TM_STATES.forEach(function (s) {
+        if (have[s[0]]) return;
+        var a = document.createElement('a'); a.href = ROOT + 'index.html?st=' + s[0].toLowerCase();
+        a.innerHTML = '<span>' + esc(s[1]) + '</span>'; m.appendChild(a);
+      });
+    });
     document.querySelectorAll('.tm-gold .gpill:not([data-statename])').forEach(function (el) { el.firstChild.textContent = (SEC_SHORT[k] || k) + ' '; });
     document.querySelectorAll('[data-statename] .menu a[href*="st="]').forEach(function (a) {
       var m = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href'));
@@ -1839,6 +1866,10 @@
       try { if (m) localStorage.setItem('tmState', m[1].toLowerCase()); } catch (err) {}
     }, true);
     secPill(ST);
+    if (document.body.getAttribute('data-page') === 'player') {
+      var nm = mapStates()[ST.toUpperCase()];
+      if (nm) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = nm + ' '; });
+    }
     wireSearch(document.querySelector('.tm-hdr .tm-search'));
     // pages built before Schedule joined the nav (player pages are only rebuilt by a full build) get it here, before the
     // phone ball menu copies the nav (Shirin, 2026-12-09: Leagues Players Schedule FAQ)

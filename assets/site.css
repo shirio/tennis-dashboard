@@ -1030,7 +1030,8 @@ table.pin-copy thead tr.gh th .gl { position: static !important; transform: none
 .mp-a.nd { fill: #E8ECE4; cursor: default; }
 .mp-a.hov { fill: #F3D3B8; }
 .mp-a.nd.hov { fill: #DCE3D6; }
-.mp-a.on, .mp-a.on.hov { fill: url(#mpon); }
+.mp-a.on { fill: url(#mpon); }
+.mp-a.on.hov { fill: url(#mponh); }  /* sections/states with data deepen on hover (Shirin, 2026-12-09) */
 g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: #DCE3D6; } g.mp-a .mp-t { stroke: none; }
 .mp-t { font-size: 12px; font-weight: 500; fill: var(--ink); pointer-events: none; }
 .mp-t.on { fill: #FFFFFF; font-weight: 600; }
@@ -1144,13 +1145,14 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-play.sc-W { background: linear-gradient(180deg, #D89AB8 0%, #B84A82 100%); }
 .sc-play.sc-M { background: linear-gradient(180deg, #8DB0DD 0%, #3F73BA 100%); }
 .sc-grid > span { transition: background-color .12s; }
-.sc-grid > span.hov { background: linear-gradient(180deg, rgba(34,44,36,.20), rgba(34,44,36,.13)); }
+.sc-grid > span.hov { background: linear-gradient(180deg, rgba(232,150,70,.30), rgba(232,150,70,.20)); }
+.sc-today { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #B4521F; border-radius: 1px; z-index: 1; }
 .sc-tl.hovm .sc-tr .sc-tn { color: var(--muted); transition: color .12s; }
 .sc-tl.hovm .sc-tr.live .sc-tn { color: var(--ink, #1E2620); font-weight: 600; }
 .sc-tl.hovm .sc-tr:not(.live) .sc-play { opacity: .45; }
 /* hovered month name: a dark pill like the selected tab, so it's obvious what's highlighted (Shirin, 2026-12-08) */
 .sc-months > span.hov { overflow: visible; z-index: 1; }
-.sc-months > span.hov > span { line-height: 16px; background: #212A23; color: #FFFFFF; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+.sc-months > span.hov > span { line-height: 16px; background: linear-gradient(180deg, #D9772F, #B4521F); color: #FFFFFF; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
 .sc-tgh.WM .W { color: #922C67; } .sc-tgh.WM .M { color: #255796; }
 .sc-play.sc-WM { background: linear-gradient(180deg, #DDA3BF 0%, #C0588D 50%, #6F94CC 50%, #3F73BA 100%); }
 .sc-play.sc-X { background: linear-gradient(90deg, #E35E9C, #9A68E0, #5E8FE3); }
@@ -1174,8 +1176,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .sc-key { padding-left: 0; }
 }
 /* key dates */
-.sc-mh { font-size: 13px; color: var(--muted); padding: 12px 0 4px; }
-.sc-mh:first-child { padding-top: 0; }
+.sc-mo { border-radius: 12px; padding: 10px 12px 8px; margin: 0 -12px; }
+.sc-mo.alt { background: linear-gradient(180deg, #F5F1E7 0%, #F1ECE0 100%); }
+.sc-mh { font-size: 15px; font-weight: 600; color: var(--ink, #1E2620); padding: 0 0 4px; }
 .sc-ev { display: grid; grid-template-columns: 124px 150px minmax(0, 1fr); column-gap: 12px; align-items: baseline; padding: 4px 0; }
 .sc-ev.past { opacity: .5; }
 .sc-dt { white-space: nowrap; }
@@ -1232,3 +1235,24 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
    chip (Shirin, 2026-12-09) */
 .fc .frow.post { margin: -6px -10px; padding: 6px 10px; border-radius: 10px; background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
 .fc .fstg { font-size: 12px; font-weight: 600; color: #5E4E7A; background: #E3DBEE; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+/* player Teams list: expanded rows say their season (lc = collapsed label, le = expanded); mixed teams sit in
+   their own group under the women's/men's teams, a gap apart (Shirin, 2026-12-09) */
+.pc-list .tl .le, .pc-list.allt .tl .lc { display: none; }
+.pc-list.allt .tl .le { display: inline; }
+.pc-list.allt .hr.mxg, .pc-list:not(.allt) .hr.mxgc, .mtp.allt .hr.mxg, .mtp:not(.allt) .hr.mxgc { margin-top: 10px; }
+.ct > .lc, .ct > .le { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; }
+/* desktop: a bigger map card and type so the section names read easily (Shirin, 2026-12-09) */
+@media (min-width: 761px) {
+  .mp-pop { width: min(760px, calc(100vw - 16px)); padding: 18px 22px 16px; }
+  .mp-hd { font-size: 18px; }
+  .mp-hov { font-size: 15px; min-height: 20px; }
+  .mp-t { font-size: 15px; }
+  .mp-st .mp-s { font-size: 19px; }
+  .mp-nd { font-size: 13px; }
+  .mp-st { max-width: 520px; }
+}
+.mp-t.mp-ca { cursor: pointer; } .mp-t.mp-ca.ond { font-weight: 600; } .mp-t.mp-ca.hov { fill: var(--accent); }
+/* map labels: regions without data look disabled (regular weight, muted grey) so they never read like the bold
+   regions you can open (Shirin, 2026-12-09: SoCal 500 vs NorCal 600 looked like a bug) */
+.mp-t:not(.on):not(.ond), .mp-s.nd { font-weight: 400; fill: #9AA394; }
+.mp-t.mp-e.ond { font-weight: 600; }

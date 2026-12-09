@@ -85,8 +85,19 @@ def shell(page: str, title: str, states: list, body_extra: str = "", home: bool 
             f'<script>{states_js}</script>\n<script src="assets/site.js{asset_v("site.js")}"></script>\n</body></html>\n')
 
 
+def write_states_js(states: list) -> None:
+    """sitedata/states.js: the areas with site data, for player pages. They load it instead of an inline list, so
+    a new region shows up in every player page's State menu and map without rewriting ~100k pages (2026-12-09:
+    live player pages had NV baked in, so the map said "no data yet" for UT/ID/CO/MT/WY)."""
+    import json
+    d = ROOT / "sitedata"
+    d.mkdir(exist_ok=True)
+    (d / "states.js").write_text("window.TM_STATES=" + json.dumps([[c, n] for c, n in states]) + ";\n", encoding="utf-8")
+
+
 def write_shells(states: list) -> None:
     """states: [(code, name)] with site data."""
+    write_states_js(states)
     pages = {
         "index.html": ("home", "Tennis Menace", True),
         "leagues.html": ("leagues", "Leagues · Tennis Menace", False),
