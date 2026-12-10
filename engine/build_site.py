@@ -62,6 +62,7 @@ STATE_NAMES = {
 # an area's crawled teams are keyed by their TennisLink district (NEVADA|..., NO. CALIFORNIA|...): areas that
 # aren't a state name theirs here, with the USTA section they sit in
 AREA_DISTRICT = {"SF": "NO. CALIFORNIA"}
+SECTION_SHORT = {"NO. CALIFORNIA": "NorCal", "SO. CALIFORNIA": "SoCal", "INTERMOUNTAIN": "Intermountain"}
 AREA_SECTION = {"SF": "NorCal"}
 # Section spellings in renamed team names (NorCal/Chen/..., PacificNorthwest/Tong/...)
 SECTION_ALIASES = {
@@ -693,12 +694,16 @@ class SeasonBuilder:
                     return clean_team(name, self.state), None, e
             # renamed after winning Districts (Red Rock 2 became NV/WITHERSPOON/...): the league team whose roster
             # its Districts players share (Shirin, 2026-12-07: team pages show their own postseason)
+            # NorCal-style areas keep club names through Sectionals, so another area's club sharing a few players
+            # (Walnut Creek RC) is not one of ours: exact names only there
+            if self.state in AREA_DISTRICT and stage in ("Sectionals", "Nationals"):
+                return clean_team(name, self.state), None, None
             return clean_team(name, self.state), None, self.roster_match(champ_tid, group_tids, tid_short)
         area, cap = renamed_parts(name)
         alias = None
         # only our own state's or section's renamed teams can be one of our league teams: Southwest/Martinez at
         # Nationals is not LTF just because LTF's captain is also a Martinez (Hector Montalvo, Shirin 2026-12-08)
-        ours = not area or area in (self.state_name, self.section, "Intermountain")
+        ours = not area or area in self.own_areas()
         for tid in (group_tids if ours else []):
             for c in (self.teams[tid].get("captain") or "", self.teams[tid].get("co_captain") or ""):
                 if c and cap and c.split()[-1].lower() == cap.split()[-1].lower():
@@ -709,7 +714,7 @@ class SeasonBuilder:
         if not alias and ours and champ_tid in self.origins:  # club team most of its players came from
             club = self.origins[champ_tid].upper()
             alias = next((tid_short[t] for t in group_tids if (self.teams[t].get("name") or "").upper() == club), None)
-        if not alias and area in (self.state_name, self.section, "Intermountain") and cap:
+        if not alias and area in self.own_areas() and cap:
             # our own renamed team with no captain on record (NV/WITHERSPOON/... at Sectionals, INTERMOUNTAIN/WITHERSPOON/...
             # at Nationals): same captain in its renamed name, so the headline links its team page (Shirin, 2026-12-07)
             for tid in group_tids:
@@ -717,11 +722,20 @@ class SeasonBuilder:
                 if is_renamed(tn) and (renamed_parts(tn)[1] or "").lower().split()[-1:] == cap.lower().split()[-1:] and renamed_parts(tn)[1]:
                     alias = tid_short[tid]
                     break
-        if (area in ("Intermountain",) or area == self.section) and stage != "Nationals":  # the section's name only at Nationals
+        if area in self.own_areas() and area != self.state_name and stage != "Nationals":  # the section's name only at Nationals
             area = self.area_of(champ_tid) or area
         if local and alias:
             return None, None, alias
         return area, cap, alias
+
+    def own_areas(self) -> set:
+        """Area names a renamed playoff team of ours can carry: the state, its section, and the section's short
+        name (NORCAL/WANG/... is San Francisco's Goldman TC, Shirin 2026-12-09: its team page had no Sectionals
+        or Nationals and its player's Nationals rows opened Utah's copy)."""
+        s = {self.state_name, self.section, SECTION_SHORT.get((self.section or "").upper(), "")}
+        if self.state not in AREA_DISTRICT:
+            s.add("Intermountain")
+        return s - {"", None}
 
     def xstate_team(self, champ_tid, name):
         """Raw id of the other state's league team behind a playoff entry: the league team (not ours) that
@@ -838,6 +852,10 @@ class SeasonBuilder:
         out = {}
         for stage in ("Districts", "Sectionals", "Nationals"):
             ks = by_stage.get(stage) or []
+            if self.state in AREA_DISTRICT and stage != "Nationals":
+                # generic flight keys ("Women's 4.5|8/14/2026") are shared by every section's championship: keep
+                # only our section's (Texas teams Houston and Abilene sat in NorCal's Sectionals)
+                ks = [k for k in ks if AREA_DISTRICT[self.state] in (self.champs[k].get("level") or "").upper()]
             if not ks:
                 continue
             # one stage may be split over several TennisLink flights (pool + final rounds)
@@ -862,7 +880,7 @@ class SeasonBuilder:
                         disp, _cap, alias = names[nm][1]
                         # our own team's playoff entry links its league team from player pages too (Shirin, 2026-12-08:
                         # playoff rows' team names weren't clickable); other states' teams never borrow a local page
-                        if ct and alias and (local or disp in (self.state_name, self.section, "Intermountain")):
+                        if ct and alias and (local or disp in self.own_areas()):
                             self.po_raw.append((ct, alias))
             ms = [dict(self.matches[x], _id=x) for x in mids]
             key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
