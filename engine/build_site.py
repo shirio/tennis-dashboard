@@ -259,9 +259,18 @@ def _sig(text: str):
 
 
 def _area_code(cf: dict) -> str:
-    """NorCal area playoff's area ("2026 ADULT 18&Over Women's 4.5 Area Playoff - SF" -> "SF")."""
+    """NorCal area playoff's area ("2026 ADULT 18&Over Women's 4.5 Area Playoff - SF" -> "SF"). An area's pool
+    flights, rounds and final are one Districts table: "SF - Flight 1", "SF - Finals", "7.0 - MA - MA-2",
+    "DN - DN - 2" -> the area; other words stay ("SA - Daytime")."""
     m = re.search(r"Playoff\s*-\s*(.+)$", cf.get("name") or "")
-    return m.group(1).strip() if m else ""
+    if not m:
+        return ""
+    parts = [p.strip() for p in m.group(1).split(" - ") if p.strip()]
+    while len(parts) > 1 and re.fullmatch(r"\d+\.\d|(Men|Women)'?s?( \d+\.\d)?|Mixed( \d+\.\d)?", parts[0], re.I):
+        parts.pop(0)
+    area, rest = parts[0], parts[1:]
+    junk = re.compile(r"(%s(-?\s*\d+)?|\d+|Flight\s*\d+|Round\s*\d+|Finals?)$" % re.escape(area), re.I)
+    return " - ".join([area] + [p for p in rest if not junk.fullmatch(p)])
 
 
 def _stage(cf: dict) -> str:
@@ -890,6 +899,9 @@ class SeasonBuilder:
                 # and final 11/15): every key must reach the same page (Shirin, 2026-12-10: Elaine's 11/15 rows
                 # were plain text)
                 more = defaultdict(list)
+                # NorCal-style areas keep club names at Sectionals and only exact names alias there, so those
+                # entries are our own teams too (Shirin, 2026-12-10: Sectionals rows on NorCal pages were plain text)
+                area_club = self.state in AREA_DISTRICT and stage == "Sectionals"
                 for mid in mids:
                     m = self.matches[mid]
                     for i, side in enumerate(("home", "away")):
@@ -899,14 +911,14 @@ class SeasonBuilder:
                             if ct and ct != names[nm][0] and ct not in more[nm]:
                                 more[nm].append(ct)
                                 disp, _cap, alias = names[nm][1]
-                                if alias and (local or disp in self.own_areas()):
+                                if alias and (local or disp in self.own_areas() or area_club):
                                     self.po_raw.append((ct, alias))
                         else:
                             names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
                             disp, _cap, alias = names[nm][1]
                             # our own team's playoff entry links its league team from player pages too (Shirin, 2026-12-08:
                             # playoff rows' team names weren't clickable); other states' teams never borrow a local page
-                            if ct and alias and (local or disp in self.own_areas()):
+                            if ct and alias and (local or disp in self.own_areas() or area_club):
                                 self.po_raw.append((ct, alias))
                 ms = [dict(self.matches[x], _id=x) for x in mids]
                 key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
