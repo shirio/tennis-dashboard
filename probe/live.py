@@ -25,4 +25,10 @@ try:
     print("elaine nat rows:", re.findall(r'"l":"Nationals"[^{}]*?"u":\[[^]]*\]', t)[:2], len(re.findall(r'"l":"Nationals"', t)))
 except Exception as e: print("elaine", e)
 print("site.js folStName (271)", "folStName" in get("assets/site.js")[1])
-# Thu Dec 10 00:42:39 2026
+try:
+    _, t = get("sitedata/sf/2026-spring.js"); j = _j.loads(t[t.index("(")+1:t.rindex(")")])
+    for st in ("districts", "sectionals", "nationals"):
+        C = j["champs"].get("spring-18-w-4.5-" + st)
+        print("goldman", st, None if not C else [k for k, r in enumerate(C["teams"]) if r.get("t") == "spring-18-w-4.5-goldman-tc-18aw4.5b"], None if not C else [r.get("n") for r in C["teams"] if r.get("n") in ("Houston", "Abilene", "Wild Dallas")])
+except Exception as e: print("goldman", e)
+# Thu Dec 10 03:57:35 2026
