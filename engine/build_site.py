@@ -1779,6 +1779,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             stats[(st, year)] = (len(res["leagues"]), len(res["teams"]), len(res["matches"]))
         index["teams"] = search_teams
         index["xp"] = xp_years  # years with a Singles & Doubles explorer file
+        # lefties (Shirin's list, data/lefties.json): the explorers put her L hand after their names (2026-12-09)
+        try:
+            index["lefty"] = json.loads((DATA_DIR / "lefties.json").read_text()).get("pages") or []
+        except (OSError, ValueError):
+            index["lefty"] = []
         # Home is per state: its own Bump watch and Bumped lists (Shirin, 2026-12-02)
         index["bumpWatch"] = (bump_watch.get(st.upper(), []) if isinstance(bump_watch, dict) else bump_watch) or []
         hp = (home_panel or {}).get(st.upper()) if isinstance(home_panel, dict) and "bumped" not in home_panel else (home_panel if st == "NV" else None)

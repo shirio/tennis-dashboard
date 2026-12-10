@@ -1025,7 +1025,12 @@ function bgrp(r, i) {{
   return ap && ap[0] === '↓' ? 3 : 2;
 }}
 var LETTER_RANK = {{ D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 }};
+// a new sort keeps the previous column as its tiebreaker (Shirin, 2026-12-09)
+var sortK2 = null, sortDir2 = 1;
 function cmp(a, b) {{
+  return cmpK(a, b, sortK, sortDir) || (sortK2 && sortK2 !== sortK ? cmpK(a, b, sortK2, sortDir2) : 0);
+}}
+function cmpK(a, b, sortK, sortDir) {{
   var x, y;
   if (sortK[0] === 'd') {{ var i = +sortK.slice(1);
     // Within a group: the new rating high to low by the rating column's own order (level, then letter:
@@ -1332,7 +1337,7 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function(e) {{
     if (e && e.target.closest && e.target.closest('.rsw')) return;  // the Record title's season picker
     var k = th.dataset.k;
-    if (sortK === k) sortDir = -sortDir; else {{ sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
+    if (sortK === k) sortDir = -sortDir; else {{ sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
     document.querySelectorAll('th').forEach(function(x) {{ x.classList.remove('sorted', 'desc'); }});
     th.classList.add('sorted'); if (sortDir < 0) th.classList.add('desc');
     apply();
@@ -1474,7 +1479,7 @@ window.addEventListener('resize', fitWidths);
 // coming back from a player page puts you exactly where you were.
 var VKEY = '{code.lower()}DirView';
 function saveView() {{
-  try {{ sessionStorage.setItem(VKEY, JSON.stringify({{ k: sortK, d: sortDir, sex: sex,
+  try {{ sessionStorage.setItem(VKEY, JSON.stringify({{ k: sortK, d: sortDir, k2: sortK2, d2: sortDir2, sex: sex,
     q: document.getElementById('q').value, fr: document.getElementById('fr').value, sp: document.getElementById('fsp').value,
     shown: shown, y: window.scrollY }})); }} catch (e) {{}}
 }}
@@ -1495,7 +1500,7 @@ function saveView() {{
   }}
   var th0 = v && document.querySelector('th[data-k="' + v.k + '"]');
   if (th0) {{
-    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
+    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sortK2 = v.k2 || null; sortDir2 = v.d2 === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
     setSp(v.sp || '');
