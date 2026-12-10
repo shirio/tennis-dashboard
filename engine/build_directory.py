@@ -2146,6 +2146,9 @@ def _nv_name_candidates() -> dict[str, dict[str, dict]]:
             pid = _par1(person.get("history_url"))
             if not (pid and person.get("name")):
                 continue
+            # the NV crawl also holds every out-of-area playoff opponent: only Nevada people count
+            if not person.get("on_nv_list") and (person.get("area") or "NEVADA").upper() != "NEVADA":
+                continue
             c = cand(person["name"], pid)
             c["city"] = c["city"] or person.get("city")
             for tid in person.get("teams") or []:
@@ -2223,8 +2226,15 @@ def resolve_roster_names(year: int, data: dict) -> tuple[dict, dict]:
                                   for _, t, _ in es))
             sc = {p: len(words & cs[p]["teams"]) for p in keep}
             best = max(sc.values())
-            if best > 0 and list(sc.values()).count(best) == 1 and why:
-                keep, why = [p for p in keep if sc[p] == best], why + ["team"]
+            win = [p for p in keep if sc[p] == best]
+            if best > 0 and len(win) == 1:
+                # team words alone never decide (DTC is half of Las Vegas): they need gender narrowing first,
+                # or the same person to also be the closest rating
+                lv = max(lvs) if lvs else None
+                dist = {p: abs(cs[p]["levels"][min(cs[p]["levels"])] - lv) for p in keep if lv is not None and cs[p]["levels"]}
+                closest = [p for p in dist if dist[p] == min(dist.values())] if dist else []
+                if why or closest == win:
+                    keep, why = win, why + ["team"]
         if len(keep) == 1:
             for tk, _, _ in es:
                 out.setdefault((k, tk), keep)
