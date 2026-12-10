@@ -886,12 +886,22 @@ class SeasonBuilder:
                 cid = f"{lid}-{stage.lower()}" + (f"-{_slug(area)}" if area else "")
                 local = stage == "Districts"
                 names = {}
+                # one team carries a different TennisLink key per flight of the stage (pool rounds 11/13, semifinal
+                # and final 11/15): every key must reach the same page (Shirin, 2026-12-10: Elaine's 11/15 rows
+                # were plain text)
+                more = defaultdict(list)
                 for mid in mids:
                     m = self.matches[mid]
                     for i, side in enumerate(("home", "away")):
                         ct = (m.get("teams") or [None, None])[i]
                         nm = m.get(side, "")
-                        if nm not in names:
+                        if nm in names:
+                            if ct and ct != names[nm][0] and ct not in more[nm]:
+                                more[nm].append(ct)
+                                disp, _cap, alias = names[nm][1]
+                                if alias and (local or disp in self.own_areas()):
+                                    self.po_raw.append((ct, alias))
+                        else:
                             names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
                             disp, _cap, alias = names[nm][1]
                             # our own team's playoff entry links its league team from player pages too (Shirin, 2026-12-08:
@@ -911,10 +921,13 @@ class SeasonBuilder:
                         row["t"] = alias
                     elif ct:
                         row["ct"] = ct  # popped at write time: a roster-only page when no team page resolves
+                        if more.get(nm):
+                            row["cts"] = more[nm]  # the same team's keys from the stage's other flights
                         xr = None if local else self.xstate_team(ct, nm)
                         if xr:
                             row["xr"] = xr  # resolved to [st, year, season, team] once every state is built
-                            self.po_xraw.append((ct, xr))
+                            for c in [ct] + more.get(nm, []):
+                                self.po_xraw.append((c, xr))
                     if disp:
                         row["n"] = disp
                     if cap:
@@ -1826,10 +1839,13 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             for k, row in enumerate(C.get("teams") or []):
                 xr = row.pop("xr", None)
                 ct = row.pop("ct", None)
+                cts = row.pop("cts", None) or []
                 if xr and xr in TEAM_LINKS:
                     row["x"] = TEAM_LINKS[xr][:4]
                 elif ct and not row.get("t"):
                     _roster_only_team(data, cid, C, k, row, ct)
+                    for c in cts:  # its other flights' keys open the same roster page
+                        TEAM_STATES.setdefault(c, {}).update(TEAM_STATES.get(ct) or {})
         path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
                         encoding="utf-8")
     from engine.site_pages import write_shells
