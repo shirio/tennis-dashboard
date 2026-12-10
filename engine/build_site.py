@@ -258,6 +258,12 @@ def _sig(text: str):
     return (age.group(1) if age else ("18" if tri else None), tri, lv, d)
 
 
+def _area_code(cf: dict) -> str:
+    """NorCal area playoff's area ("2026 ADULT 18&Over Women's 4.5 Area Playoff - SF" -> "SF")."""
+    m = re.search(r"Playoff\s*-\s*(.+)$", cf.get("name") or "")
+    return m.group(1).strip() if m else ""
+
+
 def _stage(cf: dict) -> str:
     lv = (cf.get("level") or "").upper()
     nm = (cf.get("name") or "").upper()
@@ -858,85 +864,97 @@ class SeasonBuilder:
                 ks = [k for k in ks if AREA_DISTRICT[self.state] in (self.champs[k].get("level") or "").upper()]
             if not ks:
                 continue
-            # one stage may be split over several TennisLink flights (pool + final rounds)
-            mids = []
-            for k in sorted(ks, key=lambda k: _dk(self.champs[k]["date"])):
-                for i in self.champs[k].get("match_ids") or []:
-                    if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid, self.state in AREA_DISTRICT):
-                        mids.append("C" + i)
-            if not mids:
-                continue
-            first = self.champs[sorted(ks, key=lambda k: _dk(self.champs[k]["date"]))[0]]
-            cid = f"{lid}-{stage.lower()}"
-            local = stage == "Districts"
-            names = {}
-            for mid in mids:
-                m = self.matches[mid]
-                for i, side in enumerate(("home", "away")):
-                    ct = (m.get("teams") or [None, None])[i]
-                    nm = m.get(side, "")
-                    if nm not in names:
-                        names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
-                        disp, _cap, alias = names[nm][1]
-                        # our own team's playoff entry links its league team from player pages too (Shirin, 2026-12-08:
-                        # playoff rows' team names weren't clickable); other states' teams never borrow a local page
-                        if ct and alias and (local or disp in self.own_areas()):
-                            self.po_raw.append((ct, alias))
-            ms = [dict(self.matches[x], _id=x) for x in mids]
-            key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
-            st = tally(ms, key)
-            ordered = knockout_order(ms, st, key) if stage == "Nationals" else order(st)
-            tlist = []
-            nmap = {}
-            for j, nm in enumerate(ordered):
-                ct, (disp, cap, alias) = names.get(nm, (None, (nm, None, None)))
-                row = {"k": j, "st": st[nm]}
-                if alias:
-                    row["t"] = alias
-                elif ct:
-                    row["ct"] = ct  # popped at write time: a roster-only page when no team page resolves
-                    xr = None if local else self.xstate_team(ct, nm)
-                    if xr:
-                        row["xr"] = xr  # resolved to [st, year, season, team] once every state is built
-                        self.po_xraw.append((ct, xr))
-                if disp:
-                    row["n"] = disp
-                if cap:
-                    row["cap"] = cap
-                    if ct in self.origins:  # the club most of its players came from, shown under the state (Shirin, 2026-12-02)
-                        row["club"] = short_team(self.origins[ct], self.state)
-                tlist.append(row)
-                nmap[nm] = j
-            dates = [self.matches[x]["date"] for x in mids]
-            where = {"Districts": self.state_name, "Sectionals": self.section or "Section"}.get(stage, "")
-            if stage == "Nationals":
-                where = f"{len(ordered)} sections"
-            rounds = {}
-            if stage == "Nationals":
-                last = max(_dk(d) for d in dates)
-                lm = [x for x in mids if _dk(self.matches[x]["date"]) == last and played(self.matches[x])]
-                if 0 < len(lm) <= 4:
-                    for x in lm:
-                        h, a = nmap.get(self.matches[x]["home"]), nmap.get(self.matches[x]["away"])
-                        rounds[x] = ("Final" if {h, a} == {0, 1} else "3rd place" if {h, a} == {2, 3}
-                                     else "Semifinal" if len(lm) > 2 else "")
-            cms = []
-            for x in sorted(mids, key=lambda x: (_dk(self.matches[x]["date"]), x)):
-                m = self.matches[x]
-                mo = self.match_out(x, people, ctx=cid)
-                mo["hk"], mo["ak"] = nmap.get(m.get("home")), nmap.get(m.get("away"))
-                if rounds.get(x):
-                    mo["rd"] = rounds[x]
-                matches[x] = mo
-                cms.append(x)
-            champs[cid] = {"cid": cid, "lid": lid, "stage": stage, "where": where,
-                           "from": min(dates, key=_dk), "to": max(dates, key=_dk),
-                           "teams": tlist, "mids": cms, "name": first.get("name", "")}
-            out[stage] = cid
-            # how far each of our teams went (highest stage only)
-            for row in tlist:
-                if row.get("t") and row["t"] in teams:
-                    teams[row["t"]]["far"] = [stage, row["k"] + 1]
+            # NorCal holds one area playoff per area (SF, EB, LP, ...): each is its own Districts table, never one
+            # table of every area's teams (Shirin, 2026-12-09)
+            groups = [("", ks)]
+            if self.state in AREA_DISTRICT and stage == "Districts":
+                by_area = defaultdict(list)
+                for k in ks:
+                    by_area[_area_code(self.champs[k])].append(k)
+                if len(by_area) > 1:
+                    groups = sorted(by_area.items())
+            for area, ks in groups:
+                # one stage may be split over several TennisLink flights (pool + final rounds)
+                mids = []
+                for k in sorted(ks, key=lambda k: _dk(self.champs[k]["date"])):
+                    for i in self.champs[k].get("match_ids") or []:
+                        if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid, self.state in AREA_DISTRICT):
+                            mids.append("C" + i)
+                if not mids:
+                    continue
+                first = self.champs[sorted(ks, key=lambda k: _dk(self.champs[k]["date"]))[0]]
+                cid = f"{lid}-{stage.lower()}" + (f"-{_slug(area)}" if area else "")
+                local = stage == "Districts"
+                names = {}
+                for mid in mids:
+                    m = self.matches[mid]
+                    for i, side in enumerate(("home", "away")):
+                        ct = (m.get("teams") or [None, None])[i]
+                        nm = m.get(side, "")
+                        if nm not in names:
+                            names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
+                            disp, _cap, alias = names[nm][1]
+                            # our own team's playoff entry links its league team from player pages too (Shirin, 2026-12-08:
+                            # playoff rows' team names weren't clickable); other states' teams never borrow a local page
+                            if ct and alias and (local or disp in self.own_areas()):
+                                self.po_raw.append((ct, alias))
+                ms = [dict(self.matches[x], _id=x) for x in mids]
+                key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
+                st = tally(ms, key)
+                ordered = knockout_order(ms, st, key) if stage == "Nationals" else order(st)
+                tlist = []
+                nmap = {}
+                for j, nm in enumerate(ordered):
+                    ct, (disp, cap, alias) = names.get(nm, (None, (nm, None, None)))
+                    row = {"k": j, "st": st[nm]}
+                    if alias:
+                        row["t"] = alias
+                    elif ct:
+                        row["ct"] = ct  # popped at write time: a roster-only page when no team page resolves
+                        xr = None if local else self.xstate_team(ct, nm)
+                        if xr:
+                            row["xr"] = xr  # resolved to [st, year, season, team] once every state is built
+                            self.po_xraw.append((ct, xr))
+                    if disp:
+                        row["n"] = disp
+                    if cap:
+                        row["cap"] = cap
+                        if ct in self.origins:  # the club most of its players came from, shown under the state (Shirin, 2026-12-02)
+                            row["club"] = short_team(self.origins[ct], self.state)
+                    tlist.append(row)
+                    nmap[nm] = j
+                dates = [self.matches[x]["date"] for x in mids]
+                where = {"Districts": area or self.state_name, "Sectionals": self.section or "Section"}.get(stage, "")
+                if stage == "Nationals":
+                    where = f"{len(ordered)} sections"
+                rounds = {}
+                if stage == "Nationals":
+                    last = max(_dk(d) for d in dates)
+                    lm = [x for x in mids if _dk(self.matches[x]["date"]) == last and played(self.matches[x])]
+                    if 0 < len(lm) <= 4:
+                        for x in lm:
+                            h, a = nmap.get(self.matches[x]["home"]), nmap.get(self.matches[x]["away"])
+                            rounds[x] = ("Final" if {h, a} == {0, 1} else "3rd place" if {h, a} == {2, 3}
+                                         else "Semifinal" if len(lm) > 2 else "")
+                cms = []
+                for x in sorted(mids, key=lambda x: (_dk(self.matches[x]["date"]), x)):
+                    m = self.matches[x]
+                    mo = self.match_out(x, people, ctx=cid)
+                    mo["hk"], mo["ak"] = nmap.get(m.get("home")), nmap.get(m.get("away"))
+                    if rounds.get(x):
+                        mo["rd"] = rounds[x]
+                    matches[x] = mo
+                    cms.append(x)
+                champs[cid] = {"cid": cid, "lid": lid, "stage": stage, "where": where, **({"area": area} if area else {}),
+                               "from": min(dates, key=_dk), "to": max(dates, key=_dk),
+                               "teams": tlist, "mids": cms, "name": first.get("name", "")}
+                out.setdefault(stage, cid)
+                if area:
+                    out.setdefault("areas", []).append(cid)  # every area's Districts table, in area order
+                # how far each of our teams went (highest stage only)
+                for row in tlist:
+                    if row.get("t") and row["t"] in teams:
+                        teams[row["t"]]["far"] = [stage, row["k"] + 1]
         league["champs"] = out
 
 
