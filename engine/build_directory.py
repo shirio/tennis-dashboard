@@ -2762,7 +2762,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             info.update(level=nl["level"], rating_type=nl.get("rating_type"), rating_date=nl.get("rating_date"))
             if nl.get("gender") in ("F", "M"):
                 info["gender"] = nl["gender"]  # the year-end list knows; team names only hint (Tim Bavaro, mixed-only, showed Woman)
-        by_year = _crawl_page_years(_par1(person.get("history_url")) or person.get("tl_pid"), nl, nm)
+        by_year = _crawl_page_years(_par1(person.get("history_url")) or person.get("tl_pid"), nl, nm,
+                                    _area_first_year(area))
         if any(v.get("level") is not None for v in by_year.values()):
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
             info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
@@ -2771,7 +2772,19 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     return pages, pid_page
 
 
-def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str) -> dict[int, dict]:
+@functools.lru_cache(maxsize=None)
+def _area_first_year(area: str) -> int:
+    """First season our crawls cover for a player's home area (Nevada 2024; most other areas only the
+    current season). Unknown areas: none, so a first season there is never assumed to be a self-rate."""
+    from engine.build_site import STATE_NAMES, AREA_DISTRICT
+    from engine.crawl_events import crawl_dir
+    a = (area or "").upper()
+    codes = {c for c, n in STATE_NAMES.items() if n.upper() == a} | {c for c, d in AREA_DISTRICT.items() if d.upper() == a}
+    ys = [y for y in range(CRAWL_FIRST_YEAR, YEAR_FROM + 1) for c in codes if (crawl_dir(y) / f"{c.lower()}.json").exists()]
+    return min(ys) if ys else YEAR_FROM + 1
+
+
+def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str, first_year: int = CRAWL_FIRST_YEAR) -> dict[int, dict]:
     """Year rows for a player who has a crawl page but isn't on this year's list, the same way the
     directory builds them (Shirin, 2026-12-03: Tamara Vargas showed one '26 dot):
     - each past season's level from that year's TennisLink rosters (a mid-year move up = D);
@@ -2800,7 +2813,9 @@ def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str) -> dict[in
                     by_year[y] = dict(v, rating_type=nl.get("rating_type"))
     _self_rate_after_gap(by_year)
     played = sorted(y for y, v in by_year.items() if v.get("level") is not None)
-    if played and played[0] - 1 >= CRAWL_FIRST_YEAR and not by_year[played[0]].get("rating_type"):
+    # a first season is only a self-rate when we'd have seen her earlier seasons (Shirin, 2026-12-10: NorCal's
+    # Elaine Smith showed 4.5 S in 2026, but NorCal is only crawled for 2026)
+    if played and played[0] - 1 >= first_year and not by_year[played[0]].get("rating_type"):
         by_year[played[0]] = dict(by_year[played[0]], rating_type="S")
     fixes = _load(DATA_DIR / "rating_overrides.json", {}).get(name) or {}
     for ys, fix in fixes.items():
