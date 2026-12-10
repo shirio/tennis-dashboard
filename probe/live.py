@@ -21,8 +21,8 @@ try:
 except Exception as e: print("aaron", e)
 print("pview teamsort (261)", "sameLg" in get("assets/pview.js")[1] or "same league" in get("assets/pview.js")[1])
 try:
-    _, t = get("players/norcal/elaine-smith.html"); i = t.find('"tt":['); print("elaine tt:", t[i:t.find(']]', i)+2][:700])
+    _, t = get("players/norcal/elaine-smith.html"); i = t.find('"tt":['); import json as _j; TT=_j.loads(t[i+5:t.find(']]', i)+2]); print("elaine tt:", [x for x in TT if 'nationals' in x[3] or 'goldman-tc-18aw4.5b' in x[3]])
     print("elaine nat rows:", re.findall(r'"l":"Nationals"[^{}]*?"u":\[[^]]*\]', t)[:2], len(re.findall(r'"l":"Nationals"', t)))
 except Exception as e: print("elaine", e)
 print("site.js folStName (271)", "folStName" in get("assets/site.js")[1])
-# Thu Dec 10 00:38:45 2026
+# Thu Dec 10 00:42:39 2026
