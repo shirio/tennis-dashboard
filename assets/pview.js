@@ -405,7 +405,7 @@
         lvHtml = triChip(r.fn[0], r.fn[r.fn.length - 1], r.fn[r.fn.length >> 1], mixed ? 'X' : g);
       }
       return '<tr data-y="' + year(r.d) + '" data-lv="' + esc(lvTxt) + '" data-lg="' + esc(lg + (r.ls ? ' ' + r.ls : '')) + '" ' +
-        'data-ln="' + esc(ls) + '" data-pt="' + esc(r.pt) + '"' + (q && !wko ? ' data-d="' + fx(q[1] - q[0], 4) + '"' : '') +
+        'data-ln="' + esc(ls) + '" data-pt="' + esc(r.pt) + '"' + (mixed ? ' data-x="1"' : '') + (q && !wko ? ' data-d="' + fx(q[1] - q[0], 4) + '"' : '') +
         ' data-w="' + (wko || r.dq || r.nw ? '' : (r.w ? 1 : 0)) + '"' + (cls ? ' class="' + cls + '"' : '') + (mhref ? ' data-href="' + mhref + '"' : '') + '>' +
         '<td class="c-date">' + esc(mdy(r.d)) + '</td><td class="c-lv">' + lvHtml + '</td><td class="c-lg">' + lgh + '</td>' +
         '<td class="c-line"><span class="ln ln-' + esc(ls) + '">' + esc(ls) + '</span></td>' +
