@@ -21,3 +21,14 @@ def test_level_from_team_codes():
          "home": "SAN CARLOS TC/ARGUELLO PK 40AW3.0C", "away": "BAY CLUB REDWOOD SHORES 40AW3.0A"}
     assert level_of(m, {"line": "#1 Doubles"}) == "3.0"
     assert level_of(dict(m, home="CLUB CW6.5A-DT", away=""), {"line": "#1 Doubles"}) == "6.5"
+
+
+def test_norcal_renamed_team_is_ours():
+    """NORCAL/WANG/18&OVER4.5W is San Francisco's own team (Goldman TC), not another section's (Shirin, 2026-12-09)."""
+    from engine.build_site import SeasonBuilder, renamed_parts
+    sb = SeasonBuilder.__new__(SeasonBuilder)
+    sb.state, sb.state_name, sb.section = "SF", "San Francisco", "No. California"
+    assert renamed_parts("NorCal/Wang/18&Over4.5W")[0] in sb.own_areas()
+    assert "Intermountain" not in sb.own_areas() and "Texas" not in sb.own_areas()
+    sb.state, sb.state_name, sb.section = "NV", "Nevada", "Intermountain"
+    assert {"Nevada", "Intermountain"} <= sb.own_areas()
