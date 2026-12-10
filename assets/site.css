@@ -1454,6 +1454,6 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 /* follow card from another area: its area name after the ratings, muted (Shirin, 2026-12-09) */
 .fc .fh .fst { font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 /* lefties: Shirin's Charlie's Angels L hand right after the name (2026-12-09) */
-.phd h1 .lefty { display: inline-block; height: .82em; width: auto; margin-left: .2em; vertical-align: -.04em; }
+.phd .sub .lefty { display: inline-block; height: 1.3em; width: auto; margin-left: .35em; vertical-align: -.3em; }
 /* the lefty hand after a name anywhere else (explorers) */
 img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em; vertical-align: -.12em; }
