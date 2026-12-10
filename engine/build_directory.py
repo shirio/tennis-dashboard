@@ -21,6 +21,7 @@ Nevada player directory + per-player match-history pages.
 from __future__ import annotations
 
 from engine.season import bump_season
+import functools
 import hashlib
 import html as _html
 import json
@@ -2108,22 +2109,128 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
     return out
 
 
-def _name_to_par1() -> dict[str, str]:
-    """{name key: TennisLink par1} for NV people whose name names exactly one TennisLink id, from the NV year-end
-    lists and the crawls. Roster files carry names only, so a name two people share is left out."""
-    from engine.crawl_events import load_crawl
-    seen: dict[str, set] = defaultdict(set)
+_NAME_STOP = {"adult", "over", "usta", "league", "ladies", "women", "men", "mixed", "team", "tennis", "club",
+              "the", "and", "spring", "fall", "summer", "winter", "weekday", "intermountain"}
+
+
+def _name_tokens(s: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]+", (s or "").lower()) if len(w) > 2 and w not in _NAME_STOP}
+
+
+@functools.lru_cache(maxsize=1)
+def _nv_name_candidates() -> dict[str, dict[str, dict]]:
+    """{name key: {par1: {"g", "levels": {year: level}, "teams": set of team-name/captain words, "city"}}} for every
+    NV person: the NV year-end lists plus the NV crawls. Other states' crawls are left out (region), so a NorCal
+    namesake never takes an NV roster spot."""
+    out: dict[str, dict[str, dict]] = defaultdict(dict)
+
+    def cand(name, pid):
+        return out[_nkey(name)].setdefault(pid, {"g": None, "levels": {}, "teams": set(), "city": None})
     for f in sorted(DATA_DIR.glob("ntrp_nv_20[0-9][0-9].json")):
+        y = int(re.search(r"(\d{4})", f.name).group(1))
         for r in _load(f, []) or []:
             pid = _par1(r.get("history_url"))
-            if pid and r.get("name"):
-                seen[_nkey(r["name"])].add(pid)
+            if not (pid and r.get("name")):
+                continue
+            c = cand(r["name"], pid)
+            c["g"] = c["g"] or r.get("gender")
+            c["city"] = c["city"] or r.get("city")
+            try:
+                c["levels"][y] = float(r.get("level"))
+            except (TypeError, ValueError):
+                pass
     for y in range(CRAWL_FIRST_YEAR, YEAR_FROM + 1):
-        for person in ((load_crawl(y) or {}).get("people") or {}).values():
+        cr = _load(DATA_DIR / "crawl" / str(y) / "nv.json", None) or {}
+        teams = cr.get("teams") or {}
+        for person in (cr.get("people") or {}).values():
             pid = _par1(person.get("history_url"))
-            if pid and person.get("name"):
-                seen[_nkey(person["name"])].add(pid)
-    return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+            if not (pid and person.get("name")):
+                continue
+            c = cand(person["name"], pid)
+            c["city"] = c["city"] or person.get("city")
+            for tid in person.get("teams") or []:
+                t = teams.get(tid) or {}
+                c["teams"] |= _name_tokens(t.get("name") or tid)
+    return out
+
+
+def _name_overrides(year: int) -> dict[str, dict]:
+    """Shirin's picks for same-name roster players the build can't tell apart: data/name_overrides.json
+    {"<year>": {"<name key>": {"<roster team key>": [par1, ...]}}}. Several ids = one person with several
+    TennisLink ids; [] = none of them (that spot stays unmatched)."""
+    return (_load(DATA_DIR / "name_overrides.json", {}) or {}).get(str(year)) or {}
+
+
+def _roster_gender(flight: str) -> str | None:
+    f = (flight or "").upper()
+    if "MIXED" in f or "COMBO" in f:
+        return None
+    return "F" if "WOMEN" in f else "M" if "MEN" in f else None
+
+
+def resolve_roster_names(year: int, data: dict) -> tuple[dict, dict]:
+    """Match the roster names in data/tl_rosters_<year>_nv.json to NV TennisLink ids.
+    Returns ({(name key, team key): [par1, ...]}, {name key: [(team key, team, roster row), ...]} left for
+    Shirin's review). A name one NV person has maps to them. A shared name is narrowed by, in order: gender (the
+    flight), roster level vs the person's earliest known level (within 0.5), then team/captain words shared with
+    their crawled teams. Team words alone don't decide, and a name whose rosters are 1.0+ apart (two people) goes
+    to review. Shirin's overrides win."""
+    cands = _nv_name_candidates()
+    over = _name_overrides(year)
+    ents: dict[str, list] = defaultdict(list)
+    for tk, t in (data.get("teams") or {}).items():
+        for x in t.get("roster") or []:
+            ents[_nkey(x.get("name") or "")].append((tk, t, x))
+    out, review = {}, {}
+
+    def lv_of(x):
+        try:
+            return float(x.get("ntrp"))
+        except (TypeError, ValueError):
+            return None
+    for k, es in ents.items():
+        cs = cands.get(k) or {}
+        if not cs:
+            continue
+        if len(cs) == 1:
+            for tk, _, _ in es:
+                out[(k, tk)] = list(cs)
+            continue
+        if k in over:
+            for tk, _, _ in es:
+                if tk in over[k]:
+                    out[(k, tk)] = [p for p in over[k][tk] if p in cs]
+            if all((k, tk) in out for tk, _, _ in es):
+                continue
+        keep, why = list(cs), []
+        gs = {_roster_gender(t.get("flight")) for _, t, _ in es} - {None}
+        if len(gs) == 1:
+            g = next(iter(gs))
+            k2 = [p for p in keep if cs[p]["g"] in (g, None)]
+            if 0 < len(k2) < len(keep):
+                keep, why = k2, why + ["gender"]
+        lvs = [lv_of(x) for _, t, x in es if _roster_gender(t.get("flight")) and lv_of(x)]
+        if len(gs) > 1 or (lvs and max(lvs) - min(lvs) >= 1.0):
+            keep = keep * 2  # looks like two people: review
+        elif len(keep) > 1 and lvs:
+            lv = max(lvs)
+            first = {p: cs[p]["levels"][min(cs[p]["levels"])] for p in keep if cs[p]["levels"]}
+            near = [p for p in keep if p in first and abs(first[p] - lv) <= 0.5]
+            if 0 < len(near) < len(keep):
+                keep, why = near, why + ["rating"]
+        if len(keep) > 1 and "rating" not in why and len(set(keep)) == len(keep):
+            words = set().union(*(_name_tokens((t.get("name") or "") + " " + (t.get("captain") or ""))
+                                  for _, t, _ in es))
+            sc = {p: len(words & cs[p]["teams"]) for p in keep}
+            best = max(sc.values())
+            if best > 0 and list(sc.values()).count(best) == 1 and why:
+                keep, why = [p for p in keep if sc[p] == best], why + ["team"]
+        if len(keep) == 1:
+            for tk, _, _ in es:
+                out.setdefault((k, tk), keep)
+        else:
+            review[k] = [e for e in es if (k, e[0]) not in out]
+    return out, review
 
 
 def _roster_year_levels(year: int) -> dict[str, dict]:
@@ -2133,18 +2240,19 @@ def _roster_year_levels(year: int) -> dict[str, dict]:
     data = _load(DATA_DIR / f"tl_rosters_{year}_nv.json", None)
     if not data:
         return {}
-    n2p = _name_to_par1()
+    n2p, _ = resolve_roster_names(year, data)
     seqs: dict[str, list] = defaultdict(list)
-    for t in (data.get("teams") or {}).values():
+    for tk, t in (data.get("teams") or {}).items():
         dates = re.findall(r"(\d+)/(\d+)/(\d{4})", t.get("league_dates") or "")
         end = tuple(int(x) for x in (dates[-1][2], dates[-1][0], dates[-1][1])) if dates else (year, 12, 31)
         for x in t.get("roster") or []:
-            pid = n2p.get(_nkey(x.get("name") or ""))
             try:
                 lv = float(x.get("ntrp"))
             except (TypeError, ValueError):
                 continue
-            if pid and 1.0 <= lv <= 7.0:
+            if not 1.0 <= lv <= 7.0:
+                continue
+            for pid in n2p.get((_nkey(x.get("name") or ""), tk), []):
                 seqs[pid].append((end, lv))
     out = {}
     for pid, seq in seqs.items():
