@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=7781be3863">
+<link rel="stylesheet" href="assets/site.css?v=4055a816f4">
 <style>
 .dir { padding: 24px 24px 40px; }
 .dir-top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -38,8 +38,7 @@ th.rec .rsw svg { flex: none; }
 .dmenu.dsp button svg { display: block; position: static; }  /* not the pill chevron rule */
 .dmenu.dsp button img.lefty { display: block; height: 17px; width: auto; }
 .dmenu.dsp .lfgap { display: block; height: 6px; }
-.dpill.lf select { color: transparent !important; }
-.dpill.lf::before { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 17px; margin: -9px 0 0 -10px; background: url(assets/lefty.png) center / contain no-repeat; pointer-events: none; z-index: 1; }
+.dpill.lf::before { content: ''; position: absolute; right: 27px; top: 50%; width: 12px; height: 17px; margin-top: -9px; background: url(assets/lefty.png) center / contain no-repeat; pointer-events: none; z-index: 1; }
 .dmenu.dsp button::after { content: ''; width: 8px; height: 4px; margin: 0 2px -1px auto; flex: none; }
 .dmenu.dsp button.on::after { border-left: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: translateY(-2px) rotate(-45deg); }
 .dpill select.on + svg path { stroke: #FFFFFF; }
@@ -386,13 +385,22 @@ function spVis() {
     if (td && getComputedStyle(td).display !== 'none') spDs.push(i);
   });
 }
+// Special is multi-select (Shirin, 2026-12-09): the value is the picks joined by commas. Picks in
+// one group (NTRP letters, Bump marks) mean either one; groups narrow each other (SP_ALL)
+var SP_ALL = true;
 function spOf(r, v) {
+  var g = {};
+  v.split(',').forEach(function(x) { if (x) (g[x[0]] = g[x[0]] || []).push(x); });
+  var ks = Object.keys(g), one = function(k) { return g[k].some(function(x) { return sp1(r, x); }); };
+  return SP_ALL ? ks.every(one) : ks.some(one);
+}
+function sp1(r, v) {
   if (v === 'X:L') return !!LEFTY[r[3]];
   var x = v.slice(2);
   return v[0] === 'L' ? spYs.some(function(i) { return spMatch(r, i, x); })
                       : spDs.some(function(i) { return spBump(r, i) === x; });
 }
-var fillSpecial;
+var fillSpecial, setSp;
 (function() {
   var el = document.getElementById('fsp'), have = {};
   // re-run once every chunk of rows is in
@@ -417,9 +425,23 @@ var fillSpecial;
   grp('Bump', BL.filter(function(b) { return have['B:' + b[0]]; }).map(function(b) { return ['B:' + b[0], b[1], b[2]]; }));
   Array.prototype.forEach.call(el.querySelectorAll('option[value="X:L"]'), function(o) { o.remove(); });
   if (ROWS.some(function(r) { return LEFTY[r[3]]; })) {
-    var lo = document.createElement('option'); lo.value = 'X:L'; lo.textContent = 'Lefty'; el.appendChild(lo);
+    var lo = document.createElement('option'); lo.value = 'X:L'; lo.textContent = ' '; lo.setAttribute('aria-label', 'Lefty'); el.appendChild(lo);
   }
-  el.value = keep;
+  setSp(keep);
+  };
+  // the picks live in one extra option whose value lists them all; its text is what the pill shows
+  // (the lefty hand is drawn over the em space the pill keeps for it)
+  setSp = function(v) {
+    Array.prototype.forEach.call(el.querySelectorAll('option[data-multi]'), function(o) { o.remove(); });
+    var ps = String(v || '').split(',').filter(function(x) { return x && el.querySelector('option[value="' + x + '"]'); });
+    if (ps.length > 1) {
+      var o = document.createElement('option'); o.dataset.multi = '1'; o.hidden = true; o.value = ps.join(',');
+      o.textContent = ps.map(function(x) { return x === 'X:L' ? ' ' : el.querySelector('option[value="' + x + '"]').textContent; }).join(' ');
+      el.appendChild(o);
+    }
+    el.value = ps.join(',');
+    if (el.fit) el.fit();
+    if (typeof lfPill === 'function') lfPill();
   };
   fillSpecial();
   // a select is as wide as its longest option; size this pill to what it shows instead
@@ -467,7 +489,8 @@ Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function
     menu.innerHTML = Array.prototype.map.call(el.options, function(o, i) {
       if (o.hidden) return '';
       var lab = o.value === '' && el.options.length > 1 ? 'All' : o.textContent;
-      var on = el.selectedIndex === i, g = o.parentNode;
+      var picks = el.value.split(',');
+      var on = el.id === 'fsp' ? (o.value ? picks.indexOf(o.value) >= 0 : !el.value) : el.selectedIndex === i, g = o.parentNode;
       var hd = g.tagName === 'OPTGROUP' && g.firstElementChild === o ? '<span class="mgh">' + esc(g.label) + '</span>' : '';
       var bv = /^B:(-?\d)$/.exec(o.value), ic = bv ? (bv[1] === '0' ? holdMark() : caret(+bv[1] > 0, Math.abs(+bv[1]))) : '';
       var al = o.getAttribute('aria-label');
@@ -486,6 +509,18 @@ Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function
   menu.addEventListener('click', function(e) {
     e.stopPropagation();
     var b = e.target.closest('button[data-i]'); if (!b) return;
+    var ov = el.options[+b.dataset.i].value;
+    if (el.id === 'fsp' && ov) {  // Special: each pick toggles, and the menu stays open for more
+      var ps = el.value ? el.value.split(',') : [], k = ps.indexOf(ov);
+      if (k >= 0) ps.splice(k, 1); else ps.push(ov);
+      var order = Array.prototype.map.call(el.options, function(o) { return o.value; });
+      ps.sort(function(a, c) { return order.indexOf(a) - order.indexOf(c); });
+      setSp(ps.join(',')); el.dispatchEvent(new Event('change', { bubbles: true }));
+      var fi = +b.dataset.i; open();
+      var nb = menu.querySelector('button[data-i="' + fi + '"]'); if (nb) nb.focus();
+      return;
+    }
+    if (el.id === 'fsp') { setSp(''); el.dispatchEvent(new Event('change', { bubbles: true })); close(e.detail === 0); return; }
     if (el.selectedIndex !== +b.dataset.i) { el.selectedIndex = +b.dataset.i; el.dispatchEvent(new Event('change', { bubbles: true })); }
     close(e.detail === 0);  // Enter/Space on an item is a click with detail 0
   });
@@ -546,7 +581,12 @@ function bgrp(r, i) {
   return ap && ap[0] === '↓' ? 3 : 2;
 }
 var LETTER_RANK = { D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 };
+// a new sort keeps the previous column as its tiebreaker (Shirin, 2026-12-09)
+var sortK2 = null, sortDir2 = 1;
 function cmp(a, b) {
+  return cmpK(a, b, sortK, sortDir) || (sortK2 && sortK2 !== sortK ? cmpK(a, b, sortK2, sortDir2) : 0);
+}
+function cmpK(a, b, sortK, sortDir) {
   var x, y;
   if (sortK[0] === 'd') { var i = +sortK.slice(1);
     // Within a group: the new rating high to low by the rating column's own order (level, then letter:
@@ -577,7 +617,7 @@ function apply() {
   shown = PAGE; render();
 }
 function render() {
-  var out = [], spv = (document.getElementById('fsp') || {}).value || '', spL = spv[0] === 'L' ? spv.slice(2) : '';
+  var out = [], spv = (document.getElementById('fsp') || {}).value || '', spLs = spv.split(',').filter(function(x) { return x[0] === 'L'; }).map(function(x) { return x.slice(2); });
   view.slice(0, shown).forEach(function(r) {
     var full = esc(r[0]), sn = esc(shortName(r));
     // full name in our tooltip only when it's shortened (Shirin, 2026-12-02)
@@ -599,7 +639,7 @@ function render() {
         var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
         // an NTRP letter picked in Special marks every rating with that letter, like the player page's search hits (Shirin, 2026-12-02)
         var cell = ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]);
-        if (spL && spMatch(r, i, spL)) cell = '<mark class="hit">' + cell + '</mark>';
+        if (spLs.length && spLs.some(function(l) { return spMatch(r, i, l); })) cell = '<mark class="hit">' + cell + '</mark>';
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       } else if (k === 'q') {
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
@@ -847,13 +887,13 @@ function pillOn() { ['fgs', 'fr', 'fsp'].forEach(function(id) { var el = documen
 document.getElementById('fgs').addEventListener('change', function() { sex = this.value; this.blur(); pillOn(); apply(); if (window.saveView) saveView(); });
 document.getElementById('fr').addEventListener('change', pillOn);
 document.getElementById('fsp').addEventListener('change', pillOn);
-function lfPill() { var f = document.getElementById('fsp'); f.parentNode.classList.toggle('lf', f.value === 'X:L'); }
+function lfPill() { var f = document.getElementById('fsp'), ps = f.value.split(','); f.parentNode.classList.toggle('lf', ps.indexOf('X:L') >= 0); f.parentNode.classList.toggle('lfo', f.value === 'X:L'); }
 document.getElementById('fsp').addEventListener('change', lfPill);
 document.querySelectorAll('th[data-k]').forEach(function(th) {
   th.onclick = function(e) {
     if (e && e.target.closest && e.target.closest('.rsw')) return;  // the Record title's season picker
     var k = th.dataset.k;
-    if (sortK === k) sortDir = -sortDir; else { sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }
+    if (sortK === k) sortDir = -sortDir; else { sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }
     document.querySelectorAll('th').forEach(function(x) { x.classList.remove('sorted', 'desc'); });
     th.classList.add('sorted'); if (sortDir < 0) th.classList.add('desc');
     apply();
@@ -995,7 +1035,7 @@ window.addEventListener('resize', fitWidths);
 // coming back from a player page puts you exactly where you were.
 var VKEY = 'sfDirView';
 function saveView() {
-  try { sessionStorage.setItem(VKEY, JSON.stringify({ k: sortK, d: sortDir, sex: sex,
+  try { sessionStorage.setItem(VKEY, JSON.stringify({ k: sortK, d: sortDir, k2: sortK2, d2: sortDir2, sex: sex,
     q: document.getElementById('q').value, fr: document.getElementById('fr').value, sp: document.getElementById('fsp').value,
     shown: shown, y: window.scrollY })); } catch (e) {}
 }
@@ -1016,10 +1056,10 @@ function saveView() {
   }
   var th0 = v && document.querySelector('th[data-k="' + v.k + '"]');
   if (th0) {
-    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
+    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sortK2 = v.k2 || null; sortDir2 = v.d2 === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
-    document.getElementById('fsp').value = v.sp || ''; document.getElementById('fsp').fit(); lfPill();
+    setSp(v.sp || '');
     document.getElementById('fgs').value = sex; pillOn();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
@@ -1075,5 +1115,5 @@ function saveView() {
 })();
 </script>
 <script>window.TM_STATES=[["NV", "Nevada"]];</script>
-<script src="assets/site.js?v=0dafb40b55"></script>
+<script src="assets/site.js?v=701a9426d6"></script>
 </body></html>
