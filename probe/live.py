@@ -1,34 +1,21 @@
-import re, urllib.request, hashlib
+import re, json, urllib.request
 B = "https://tennismenace.app/"
 def get(p):
     r = urllib.request.urlopen(urllib.request.Request(B + p, headers={"Cache-Control": "no-cache", "User-Agent": "probe"}), timeout=60)
-    return r.status, r.read().decode("utf-8")
-md5 = lambda s: hashlib.md5(s.encode()).hexdigest()[:10]
-for a, want in [("site.js", "0dafb40b55"), ("site.css", "8e1e187617"), ("pview.js", "af83ec29f8"), ("schedule.js", "452668a6dc")]:
-    try:
-        _, b = get("assets/" + a); print(a, md5(b), "main" if md5(b) == want else "DIFF (main %s)" % want)
-    except Exception as e: print(a, "ERR", e)
-for p in ["explorer.html?st=nv", "explorer.html", "sitedata/nv/xp-2026.js", "sitedata/sf/people.js", "sitedata/id/schedule.js", "schedule.html"]:
-    try:
-        s, b = get(p); print(p, s, len(b))
-    except Exception as e: print(p, "ERR", e)
-_, ix = get("index.html"); print("index site.js tag", re.findall(r"site\.js\?v=\w+", ix)[:1], "css", re.findall(r"site\.css\?v=\w+", ix)[:1])
+    return r.read().decode("utf-8")
+def season(p):
+    t = get(p); return json.loads(t[t.index("(")+1:t.rindex(")")])
 try:
-    _, t = get("players/norcal/tim-bavaro.html"); print("tim sub:", re.search(r'class="sub">([^<]*)', t).group(1), "| usta:", re.search(r'<span class="l">USTA</span><span class="v">([^<]*)', t).group(1))
-except Exception as e: print("tim", e)
+    j = season("sitedata/sf/2026-spring.js")
+    print("283 areas 18-w-4.5:", j["leagues"]["spring-18-w-4.5"]["champs"].get("areas"))
+except Exception as e: print("283", e)
 try:
-    _, t = get("players/socal/aaron-robles.html"); print("aaron sub:", re.search(r'class="sub">([^<]*)', t).group(1))
-except Exception as e: print("aaron", e)
-print("pview teamsort (261)", "sameLg" in get("assets/pview.js")[1] or "same league" in get("assets/pview.js")[1])
+    t = get("sitedata/ut/2026-spring.js") if False else None
+    ix = get("sitedata/ut/index.js")
+    print("ut index len", len(ix))
+    j = season("sitedata/ut/2026-spring.js"); caps = sum(1 for x in j["teams"].values() if x.get("cap") or x.get("c")); print("285 UT spring teams", len(j["teams"]), "with captain field", caps, list(next(iter(j["teams"].values())).keys()))
+except Exception as e: print("285 ut", e)
 try:
-    _, t = get("players/norcal/elaine-smith.html"); i = t.find('"tt":['); import json as _j; TT=_j.loads(t[i+5:t.find(']]', i)+2]); print("elaine tt:", [x for x in TT if 'nationals' in x[3] or 'goldman-tc-18aw4.5b' in x[3]])
-    print("elaine nat rows:", re.findall(r'"l":"Nationals"[^{}]*?"u":\[[^]]*\]', t)[:2], len(re.findall(r'"l":"Nationals"', t)))
-except Exception as e: print("elaine", e)
-print("site.js folStName (271)", "folStName" in get("assets/site.js")[1])
-try:
-    _, t = get("sitedata/sf/2026-spring.js"); j = _j.loads(t[t.index("(")+1:t.rindex(")")])
-    for st in ("districts", "sectionals", "nationals"):
-        C = j["champs"].get("spring-18-w-4.5-" + st)
-        print("goldman", st, None if not C else [k for k, r in enumerate(C["teams"]) if r.get("t") == "spring-18-w-4.5-goldman-tc-18aw4.5b"], None if not C else [r.get("n") for r in C["teams"] if r.get("n") in ("Houston", "Abilene", "Wild Dallas")])
-except Exception as e: print("goldman", e)
-# Thu Dec 10 06:31:49 UTC 2026
+    t = get("sitedata/sf/dir-1.js") if False else get("sf_directory.html"); print("285 SF WTN rows", len(re.findall(r'\],null,\[\d', t)), "first", re.search(r'\["Aaron Crawford"[^\]]*\][^\]]*\][^\]]*\]', t).group(0)[:160])
+except Exception as e: print("sfwtn", e)
+# Thu Dec 10 22:10 UTC 2026
