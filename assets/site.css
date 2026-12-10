@@ -1409,6 +1409,9 @@ a.nw:hover ~ .cap, a.nw ~ .cap:hover, :has(> a.nw ~ .cap:hover) > a.nw { color: 
    (Shirin, 2026-12-08: every search filter did it). Text boxes are 16px on iOS; placeholders keep their size. */
 @supports (-webkit-touch-callout: none) {
   input, select, textarea { font-size: 16px !important; }
+  /* the directory's Gender / Rating / Special pills never take focus on a phone (a tap opens the site's
+     own menu), so they keep the 14px pill size (Shirin, 2026-12-09: too big next to Columns) */
+  .dpill select { font-size: 14px !important; }
 }
 /* a link's captain and club lines light up with it on hover ("NV J. Edge" all orange, Shirin 2026-12-08) */
 a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
