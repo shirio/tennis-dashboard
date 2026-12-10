@@ -530,10 +530,19 @@
   }
   // team page Standings tab: under the flight, each playoff this team played (Districts, Sectionals, Nationals) with
   // its full standings and this team marked, like the playoff page (Shirin, 2026-12-09)
+  // a stage's tables: NorCal's Districts are one area playoff per area (ch.areas), each its own table
+  // (Shirin, 2026-12-09); with a team, only the one it played in
+  function stageChamps(D, L, s, tid) {
+    var ch = (L && L.champs) || {}, ids = s === 'Districts' && ch.areas ? ch.areas : ch[s] ? [ch[s]] : [];
+    return ids.map(function (c) { return D.champs[c]; }).filter(function (C) {
+      return C && (!tid || C.teams.some(function (r) { return r.t === tid || r.r === tid; }));
+    });
+  }
+  function stageChamp(D, L, s, tid) { return stageChamps(D, L, s, tid)[0]; }
   function teamPlayoffStandings(D, L, tid) {
     var ch = (L && L.champs) || {}, lv = (D.leagues[L.lid] || {}).level, out = '';
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
-      var C = ch[s] && D.champs[ch[s]];
+      var C = stageChamp(D, L, s, tid);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
       if (k < 0) return;
@@ -784,7 +793,7 @@
     var todo = [];
     L.flights.forEach(function (f) { f.mids.forEach(function (x) { todo.push([x, null]); }); });
     var ch = L.champs || {};
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { var C = ch[s] && D.champs[ch[s]]; if (C) C.mids.forEach(function (x) { todo.push([x, C]); }); });
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { C.mids.forEach(function (x) { todo.push([x, C]); }); }); });
     var S = {}, P2 = {};
     function teamOf(m, C, side) {
       if (!C) return m[side];
@@ -1301,10 +1310,11 @@
 
   function playoffs(D, L) {
     var ch = L.champs || {};
-    var st = ['Districts', 'Sectionals', 'Nationals'].filter(function (s) { return ch[s] && D.champs[ch[s]]; });
+    var st = [];
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { st.push([s, C]); }); });
     if (!st.length) return '';
-    var cards = st.map(function (s, i) {
-      var C = D.champs[ch[s]], rows = C.teams, local = s === 'Districts';
+    var cards = st.map(function (sc, i) {
+      var s = sc[0], C = sc[1], rows = C.teams, local = s === 'Districts';
       var show = rows.map(function (r, j) { return j; }), sep = null;
       if (s === 'Nationals' && rows.length > 5) {
         var sect = ch.Sectionals && D.champs[ch.Sectionals], ours = -1;
@@ -1313,7 +1323,8 @@
       }
       var srows = show.map(function (j) { var r = rows[j]; return { place: j + 1, label: champLabel(D, r, local, (D.leagues[C.lid] || {}).level), st: r.st }; });
       var pu = esc(playoffUrl(D.year, D.season, C.cid));
-      return (i ? '<span class="arrow">›</span>' : '') + '<div class="card stage">' +
+      // the arrow marks the next stage; one area's Districts beside another's gets none
+      return (i ? (st[i - 1][0] === s ? '' : '<span class="arrow">›</span>') : '') + '<div class="card stage">' +
         standings(srows, { dot: true, sepAfter: sep, wrap: true,
           title: '<a class="t" href="' + pu + '">' + s + '</a>',
           more: '<a class="more" href="' + pu + '">Standings &amp; matches <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 1.5L5.5 5 2 8.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a>',
@@ -1474,7 +1485,7 @@
     // postseason groups
     var post = '';
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
-      var cid = (L.champs || {})[s], C = cid && D.champs[cid];
+      var C = stageChamp(D, L, s, tid);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
       if (k < 0) return;
@@ -1484,7 +1495,7 @@
         var home = m.hk === k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a');
         rows += '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, s === 'Districts', true) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a><span class="mut xs">' + esc(m.rd || '') + '</span></div>';
       });
-      post += '<div class="grp"><a href="' + esc(playoffUrl(D.year, D.season, cid)) + '">' + s + '</a> <span class="n">' + wl(r[0], r[1]) + ' · ' + ord(k + 1) + '</span></div><div class="tm-list">' + rows + '</div>';
+      post += '<div class="grp"><a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a> <span class="n">' + wl(r[0], r[1]) + ' · ' + ord(k + 1) + '</span></div><div class="tm-list">' + rows + '</div>';
     });
     var item = { id: 't:' + ST + ':' + tid, type: 'team', st: ST, y: D.year, s: D.season, t: tid, n: t.n };
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L, f && f.name ? '<span class="crumb">›</span><a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '') +
@@ -2074,7 +2085,7 @@
     function dk(m) { var d = /(\d+)\/(\d+)\/(\d+)/.exec(m.d || ''); return d ? (+d[3] < 100 ? 2000 + +d[3] : +d[3]) * 10000 + d[1] * 100 + +d[2] : 0; }
     var played = tm.mids.filter(function (x) { return D.matches[x].r; }).map(function (x) { return { mid: x }; });
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
-      var C = D.champs[(L.champs || {})[s]];
+      var C = stageChamp(D, L, s, f.t);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === f.t; });
       if (k < 0) return;
