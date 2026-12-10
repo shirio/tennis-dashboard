@@ -277,19 +277,35 @@ def crawl_team(page, d, tid, row) -> None:
         d["_progress"]["match_queue"].setdefault(f"L{mid}", {"tl_id": mid, "t": 7})
     d["_timing"]["team"].append(round(time.time() - t0, 2))
 
-    # championship flights reachable from this team
+    # championship flights reachable from this team. The link text can be a
+    # short area name ("SF", "EB", "- MA - 1") that NorCal reuses for every
+    # league and level playing on the same day, so a flight is keyed by its
+    # full event name and date, and found once per league + flight + link.
     first = True
-    for c in info["champs"]:
-        ckey = f"{c['name']}|{c['date']}"
-        if ckey in d["_progress"]["champs_done"]:
-            continue
-        t1 = time.time()
-        if not first:
-            goto(page, team["url"])
-        first = False
-        crawl_champ(page, d, ckey, c, tid, team["url"], on_team_page=True)
-        d["_progress"]["champs_done"].append(ckey)
-        d["_timing"]["champ_flight"].append(round(time.time() - t1, 2))
+    keys = d["_progress"].setdefault("champ_keys", {})
+    for i, c in enumerate(info["champs"]):
+        pre = champ_pre_key(team, c["name"], c["date"])
+        if pre not in keys:
+            t1 = time.time()
+            if not first:
+                goto(page, team["url"])
+            first = False
+            keys[pre] = crawl_champ(page, d, None, c, tid, team["url"], on_team_page=True)
+            d["_timing"]["champ_flight"].append(round(time.time() - t1, 2))
+        if keys[pre]:
+            team["champs"][i] = champ_ref(keys[pre], c["name"])
+
+
+def champ_pre_key(team: dict, link: str, date: str) -> str:
+    return "|".join([team.get("league", "").upper(), strip_subflight(team.get("flight", "")).upper(),
+                     link, date])
+
+
+def champ_ref(ckey: str, link: str) -> dict:
+    """A team's champs entry: name|date is the champ_flights key; link is the
+    text of the link on the team page."""
+    name, date = ckey.rsplit("|", 1)
+    return {"name": name, "date": date, "link": link}
 
 
 _SUBFLIGHT_SEL = "a[id*='rptChampHeaderPart2'][id$='lnkCPSubFlightForTeamStandings']"
@@ -309,17 +325,21 @@ def _open_champ(page, team_url: str, name: str, el_id: str | None, on_team_page:
     return True
 
 
-def crawl_champ(page, d, ckey: str, c: dict, tid: str, team_url: str,
-                on_team_page: bool = False) -> None:
+def crawl_champ(page, d, ckey: str | None, c: dict, tid: str, team_url: str,
+                on_team_page: bool = False) -> str | None:
     """Collect every match id of a championship flight. Nationals (and some
     Sectionals) are split into subflights: pools / round robin, semifinals,
     3rd-4th playoff. The flight's Match Summary only lists one of them, so
-    open each subflight's Match Summary in turn."""
-    if not _open_champ(page, team_url, c["name"], c.get("el_id"), on_team_page):
-        print(f"  [warn] championship {ckey}: link not found on {tid}")
-        return
+    open each subflight's Match Summary in turn. ckey None: key the flight by
+    its full event name and date. Returns the key."""
+    link = c.get("link") or (d["champ_flights"].get(ckey or "", {}).get("link")) or c["name"]
+    if not _open_champ(page, team_url, link, c.get("el_id"), on_team_page):
+        print(f"  [warn] championship {ckey or link}: link not found on {tid}")
+        return None
     txt = page.inner_text("body")
     hm = re.search(r"Championship\tLevel\n([^\t\n]+)\t([^\n]+)", txt)
+    if ckey is None:
+        ckey = f"{hm.group(1).strip() if hm else link}|{c['date']}"
     subs = [(a.get_attribute("id"), (a.inner_text() or "").strip().lstrip("/ ").strip())
             for a in page.query_selector_all(_SUBFLIGHT_SEL)]
     cids: list[str] = []
@@ -341,10 +361,11 @@ def crawl_champ(page, d, ckey: str, c: dict, tid: str, team_url: str,
     d["champ_flights"][ckey] = {"name": hm.group(1).strip() if hm else c["name"],
                                 "level": hm.group(2).strip() if hm else "",
                                 "date": c["date"], "match_ids": cids,
-                                "subflights": [s[1] for s in subs],
+                                "subflights": [s[1] for s in subs], "link": link,
                                 "from_team": old.get("from_team", tid)}
     for mid in cids:
         d["_progress"]["match_queue"].setdefault(f"C{mid}", {"tl_id": mid, "t": 12, "champ": ckey})
+    return ckey
 
 
 def refresh_champs(page, d) -> int:
