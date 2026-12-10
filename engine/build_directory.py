@@ -426,7 +426,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         elif k[0] == "y":
             # history years read 'yy everywhere (desktop clipped the full years); the latest year-end column
             # keeps its full year (Shirin, 2026-12-02)
-            yl = lbl if k == "y%d" % L else f'’{lbl[-2:]}'
+            yl = "NTRP" if k == "y%d" % L else f'’{lbl[-2:]}'  # the latest column is NTRP, backfilled (2026-12-10)
             heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
         elif k == "r":
             # "All time" season picker (placed by JS over the column) above "Record", which sorts (Shirin, 2026-12-07)
@@ -727,7 +727,10 @@ var RYEARS = {json.dumps(ryears)}, recY = '';  // Record column: '' = all time, 
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
 var LAST = YEARS.length - 1;
-function cur(r) {{ return r[4][LAST] != null ? r[4][LAST] : r[4][IFROM]; }}
+// The latest column is the NTRP column: a player with no rating for the newest year shows their last official
+// one (USTA lists it the same way, with its date); Δ still compares real year-end ratings (Shirin, 2026-12-10)
+function bf(r, i) {{ if (i !== LAST || r[4][i] != null) return i; for (var j = i - 1; j >= 0; j--) if (r[4][j] != null) return j; return i; }}
+function cur(r) {{ return r[4][bf(r, LAST)]; }}
 // Stacked carets (like a fast-forward icon turned up/down): one per 0.5 level.
 function caret(up, n) {{
   var shapes = n >= 2 ? '<polyline points="2.5,12.5 7,8.5 11.5,12.5"/><polyline points="2.5,7 7,3 11.5,7"/>'
@@ -803,6 +806,7 @@ fillLevels();
 // Special cases (Shirin, 2026-12-02): the current year-end column's rating letter, or its change
 // caret (the computer's move, with \u2299 for a hold the appeal still moved). One list, two groups.
 function spLetter(r, i) {{
+  i = bf(r, i);
   var t = r[5][i];
   if (r[4][i] == null || !t) return null;
   return t;  // one A for every appeal (Shirin, 2026-12-02)
@@ -1004,7 +1008,7 @@ function val(r, k) {{
   if (k === 'wd') return r[7] ? r[7][3] : null;
   if (k[0] === 'y') {{
     // Level first, then the rating letter within a level: D > M > A↓ > C > A↑ > A > S (others after S)
-    var i = +k.slice(1), v = r[4][i];
+    var i = bf(r, +k.slice(1)), v = r[4][i];
     // An appeal down ranks just above C, an appeal up just below C.
     var t = r[5][i], ap = r[9] && r[9][i];
     if (t === 'A' && ap && ap[0] !== '?') t = ap[0] === '↓' ? 'A↓' : 'A↑';
@@ -1082,7 +1086,7 @@ function render() {{
         var dd = i ? delta(r, i) : 0;
         var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
         // an NTRP letter picked in Special marks every rating with that letter, like the player page's search hits (Shirin, 2026-12-02)
-        var cell = ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]);
+        var bi = bf(r, i), cell = ntrp(r[4][bi], r[5][bi], bi === i ? cls : '', r[9] && r[9][bi]);
         if (spLs.length && spLs.some(function(l) {{ return spMatch(r, i, l); }})) cell = '<mark class="hit">' + cell + '</mark>';
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       }} else if (k === 'q') {{
@@ -3447,6 +3451,14 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
                 m = re.match(r"(\d\.\d)", pr.get("level") or "")
                 if m:
                     lv[DIR_YEARS.index(y)] = float(m.group(1))
+        # seasons we never crawled match by match (2022, 2023): that year's team rosters, the same way the player
+        # page fills them (Shirin's same-name picks, 2026-12-10: Hannah Tang and Miguel Becerra showed 2022 on their
+        # pages but not in the directory)
+        for y in DIR_YEARS:
+            if y < YEAR_FROM and y not in crawls and lv[DIR_YEARS.index(y)] is None:
+                ros = _tl_year_levels(y).get(k)
+                if ros:
+                    lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = ros["level"], ros.get("rating_type")
         nl = newest.get(k)
         if nl:
             d = nl.get("rating_date") or ""

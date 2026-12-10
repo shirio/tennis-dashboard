@@ -249,7 +249,7 @@ table.h-p2b .c-p2b { display: none; }
 </div>
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl" class="pinhead">
-<thead><tr class="gh" id="gh"></tr><tr class="ch"><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y1" class="c-y1 num yr">2027</th><th data-k="d1" class="c-d1 delta" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th class="c-g1 gap" aria-hidden="true"></th><th class="c-p1a pad pa" aria-hidden="true"></th><th data-k="y0" class="c-y0 num yr">’26</th><th class="c-p1b pad pb" aria-hidden="true"></th><th class="c-g2 gap" aria-hidden="true"></th><th class="c-p2a pad pa" aria-hidden="true"></th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr">Singles</th><th data-k="wd" class="c-wd num ctr">Doubles</th><th data-k="r" class="c-r num rec"><button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-controls="rmenu" aria-label="Record season"><span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>W–L</th><th data-k="rp" class="c-rp num">Win %</th><th class="c-p2b pad pb" aria-hidden="true"></th></tr></thead><tbody id="tb"></tbody></table></div>
+<thead><tr class="gh" id="gh"></tr><tr class="ch"><th data-k="s" class="c-s sex">Sex</th><th data-k="n" class="c-n">Name</th><th data-k="y1" class="c-y1 num yr">NTRP</th><th data-k="d1" class="c-d1 delta" aria-label="Change from 2026 to 2027"><svg viewBox="0 0 12 11" width="10" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><polygon points="1,10 6,1.5 11,10"/></svg></th><th class="c-g1 gap" aria-hidden="true"></th><th class="c-p1a pad pa" aria-hidden="true"></th><th data-k="y0" class="c-y0 num yr">’26</th><th class="c-p1b pad pb" aria-hidden="true"></th><th class="c-g2 gap" aria-hidden="true"></th><th class="c-p2a pad pa" aria-hidden="true"></th><th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th><th data-k="ws" class="c-ws num ctr">Singles</th><th data-k="wd" class="c-wd num ctr">Doubles</th><th data-k="r" class="c-r num rec"><button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-controls="rmenu" aria-label="Record season"><span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>W–L</th><th data-k="rp" class="c-rp num">Win %</th><th class="c-p2b pad pb" aria-hidden="true"></th></tr></thead><tbody id="tb"></tbody></table></div>
 <script>
 // Hide the columns that aren't chosen right away, before the page's data and main script arrive, so the first paint
 // already shows the right titles and no column flashes (Shirin, 2026-12-08). The main script re-applies the same choice.
@@ -283,7 +283,10 @@ var RYEARS = [2026], recY = '';  // Record column: '' = all time, else one seaso
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
 var LAST = YEARS.length - 1;
-function cur(r) { return r[4][LAST] != null ? r[4][LAST] : r[4][IFROM]; }
+// The latest column is the NTRP column: a player with no rating for the newest year shows their last official
+// one (USTA lists it the same way, with its date); Δ still compares real year-end ratings (Shirin, 2026-12-10)
+function bf(r, i) { if (i !== LAST || r[4][i] != null) return i; for (var j = i - 1; j >= 0; j--) if (r[4][j] != null) return j; return i; }
+function cur(r) { return r[4][bf(r, LAST)]; }
 // Stacked carets (like a fast-forward icon turned up/down): one per 0.5 level.
 function caret(up, n) {
   var shapes = n >= 2 ? '<polyline points="2.5,12.5 7,8.5 11.5,12.5"/><polyline points="2.5,7 7,3 11.5,7"/>'
@@ -359,6 +362,7 @@ fillLevels();
 // Special cases (Shirin, 2026-12-02): the current year-end column's rating letter, or its change
 // caret (the computer's move, with ⊙ for a hold the appeal still moved). One list, two groups.
 function spLetter(r, i) {
+  i = bf(r, i);
   var t = r[5][i];
   if (r[4][i] == null || !t) return null;
   return t;  // one A for every appeal (Shirin, 2026-12-02)
@@ -560,7 +564,7 @@ function val(r, k) {
   if (k === 'wd') return r[7] ? r[7][3] : null;
   if (k[0] === 'y') {
     // Level first, then the rating letter within a level: D > M > A↓ > C > A↑ > A > S (others after S)
-    var i = +k.slice(1), v = r[4][i];
+    var i = bf(r, +k.slice(1)), v = r[4][i];
     // An appeal down ranks just above C, an appeal up just below C.
     var t = r[5][i], ap = r[9] && r[9][i];
     if (t === 'A' && ap && ap[0] !== '?') t = ap[0] === '↓' ? 'A↓' : 'A↑';
@@ -638,7 +642,7 @@ function render() {
         var dd = i ? delta(r, i) : 0;
         var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
         // an NTRP letter picked in Special marks every rating with that letter, like the player page's search hits (Shirin, 2026-12-02)
-        var cell = ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]);
+        var bi = bf(r, i), cell = ntrp(r[4][bi], r[5][bi], bi === i ? cls : '', r[9] && r[9][bi]);
         if (spLs.length && spLs.some(function(l) { return spMatch(r, i, l); })) cell = '<mark class="hit">' + cell + '</mark>';
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       } else if (k === 'q') {

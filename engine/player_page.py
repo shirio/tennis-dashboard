@@ -687,8 +687,11 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         # "WTN [S] 4.12 [D] 3.94": the S / D chips are the site's singles / doubles standard (Shirin, 2026-12-03)
         wtn_sd = ('<span class="sdw">WTN</span>' + "".join(_sd_pair(lab, f"{float(v):.2f}", _xp(lab)) for lab, v in _ws)) if _ws else ""
     sd = ("No singles" if has_d else "No doubles") if only_one else "".join(x for x in ((_sd_pair("S", _wl(s_tot), _xp("S")) if (s_tot[0] or s_tot[1]) else ""), (_sd_pair("D", _wl(d_tot), _xp("D")) if (d_tot[0] or d_tot[1]) else "")) if x)
+    # the rating's date under it, M/YYYY ("12/2025"), like USTA lists it next to the name (Shirin, 2026-12-10)
+    _rd = re.match(r"(\d{1,2})/\d{1,2}/(\d{4})$", str(info.get("cur_date") or info.get("rating_date") or "").strip())
+    rdate = f"{int(_rd.group(1))}/{_rd.group(2)}" if _rd and lvl is not None else ""
     m_cols = (f'<div class="mc"><span class="l">USTA</span><span class="v">{_e(usta)}</span>'
-              f'<span class="s">{(bval + " " + _e(bconf)) if bval else "&nbsp;"}</span></div>')
+              f'<span class="s">{(bval + " " + _e(bconf)) if bval else (_e(rdate) or "&nbsp;")}</span></div>')
     if cur:
         m_cols += f'<span class="msep"></span><div class="mc"><span class="l">{_e(ly)}</span><span class="v">{_wl(tot)}</span><span class="s">{sd or "&nbsp;"}</span></div>'
     if sq is not None:
