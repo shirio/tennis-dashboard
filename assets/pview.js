@@ -284,6 +284,14 @@
     T.sort(function (a, b) { return lgAt[a.lk] - lgAt[b.lk] || a.i0 - b.i0; });
     var TOPN = 3, cy = D.cs[0], curSeason = D.cs[1];
     T.forEach(function (x) { x.cur = String(D.ly) === cy && x.season === curSeason; });
+    // no team this season (NorCal's fall has few leagues): the card shows the player's newest season instead of
+    // vanishing (Shirin, 2026-12-10: California profiles had no Teams section)
+    if (T.length && !T.some(function (x) { return x.cur; })) {
+      var SO = ['winter', 'spring', 'summer', 'fall'];
+      curSeason = T.reduce(function (b, x) { return SO.indexOf(x.season) > SO.indexOf(b) ? x.season : b; }, T[0].season);
+      cy = String(D.ly);
+      T.forEach(function (x) { x.cur = x.season === curSeason; });
+    }
     // women's/men's teams first, then mixed, each newest first; collapsed shows this season's of each
     // (Shirin, 2026-12-09)
     T = T.filter(function (x) { return !x.mx; }).concat(T.filter(function (x) { return x.mx; }));

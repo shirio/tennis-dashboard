@@ -40,3 +40,9 @@ def test_area_playoff_code():
     assert _area_code({"name": "2026 ADULT 18&Over Women's 4.5 Area Playoff - SF"}) == "SF"
     assert _area_code({"name": "2024 - Daytime W3.5 Playoff - SA - Daytime"}) == "SA - Daytime"
     assert _area_code({"name": "Women's 4.5"}) == ""
+    # pool flights, rounds and the final of one area are one table
+    assert _area_code({"name": "2026 ADULT 18&Over Men's 4.0 Area Playoff - SF - Finals"}) == "SF"
+    assert _area_code({"name": "2026 MIXED 18&Over 7.0 Area Playoff - DN - Flight 2"}) == "DN"
+    assert _area_code({"name": "2026 MIXED 40&Over Area Playoff - 7.0 - MA - MA-2"}) == "MA"
+    assert _area_code({"name": "2026 ADULT 40&Over Men 3.5 Area Playoff - DN - DN - 2"}) == "DN"
+    assert _area_code({"name": "2026 ADULT 70&Over Men's 7.0 Playoff - Men's 7.0 - DN"}) == "DN"
