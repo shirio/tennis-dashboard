@@ -20,6 +20,7 @@ from __future__ import annotations
 from engine.season import bump_season
 import html as _html
 import json
+from pathlib import Path
 import math
 import re
 from collections import defaultdict
@@ -344,6 +345,19 @@ _STATE_CODES = {"SF": "sf", "SAN FRANCISCO": "sf", "NV": "nv", "NEVADA": "nv", "
 
 def _site_team(tid):
     return SITE["teams"].get(tid or "")
+
+
+_LEFTIES = None
+
+
+def _lefties() -> set:
+    global _LEFTIES
+    if _LEFTIES is None:
+        try:
+            _LEFTIES = set(json.load(open(Path(__file__).resolve().parent.parent / "data" / "lefties.json")).get("pages") or [])
+        except (OSError, ValueError):
+            _LEFTIES = set()
+    return _LEFTIES
 
 
 def _team_href(tid, root):
@@ -690,6 +704,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     # the follow star rides with the last word of the name, so it never wraps onto a line by itself
     # (Shirin, 2026-12-03)
     # (a hyphenated last name may still break after its last hyphen: "LaGrange-" / "Miranda ☆")
+    # lefties (Shirin's list, data/lefties.json) get her Charlie's Angels L hand after the name (2026-12-09)
+    page = info.get("page") or f'players/nv/{p.get("id", "")}.html'
+    lefty = (f'<img class="lefty" src="{root}assets/lefty.png" alt="Lefty" width="17" height="24">'
+             if page in _lefties() else "")
     _cut = max(name.rfind(" "), name.rfind("-")) + 1
     name_head, name_last = name[:_cut], name[_cut:]
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
@@ -700,7 +718,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 <body data-page="player" data-g="{g}">{header_html(root)}
 <main id="main">
 <section class="sec phd">
-  <div class="who"><h1 class="t">{_e(name_head)}<span class="nmw">{_e(name_last)} {star}</span></h1><div class="sub">{_e(sub)}</div><i data-pv="dh"></i></div><i data-pv="mh"></i>
+  <div class="who"><h1 class="t">{_e(name_head)}<span class="nmw">{_e(name_last)}{lefty} {star}</span></h1><div class="sub">{_e(sub)}</div><i data-pv="dh"></i></div><i data-pv="mh"></i>
   <div class="pcards">{m_sum.replace('class="card msum"', 'class="card msum dsum"', 1)}</div>
 </section>
 <section class="sec row pdesk" style="gap:16px"><i data-pv="dc"></i></section>

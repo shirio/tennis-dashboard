@@ -532,6 +532,10 @@ th.rec .rsw svg {{ flex: none; }}
 .dmenu.dsp .mgh ~ button {{ padding-left: 20px; }}  /* values indented under their NTRP / Bump sub-header (Shirin, 2026-12-02) */
 .dmenu.dsp button {{ min-height: 23px; padding: 1px 8px; line-height: 1.3; gap: 14px; justify-content: flex-start; }}
 .dmenu.dsp button svg {{ display: block; position: static; }}  /* not the pill chevron rule */
+.dmenu.dsp button img.lefty {{ display: block; height: 17px; width: auto; }}
+.dmenu.dsp .lfgap {{ display: block; height: 6px; }}
+.dpill.lf select {{ color: transparent !important; }}
+.dpill.lf::before {{ content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 17px; margin: -9px 0 0 -10px; background: url(assets/lefty.png) center / contain no-repeat; pointer-events: none; z-index: 1; }}
 .dmenu.dsp button::after {{ content: ''; width: 8px; height: 4px; margin: 0 2px -1px auto; flex: none; }}
 .dmenu.dsp button.on::after {{ border-left: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: translateY(-2px) rotate(-45deg); }}
 .dpill select.on + svg path {{ stroke: #FFFFFF; }}
@@ -711,6 +715,8 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 var ROWS = {data};
 var DIRMORE = {json.dumps(more)}, DIRTOTAL = {total}, DIRGOT = 0;
 var YEARS = {json.dumps(years)};
+// lefties (Shirin, 2026-12-09): no column, only a secret choice at the bottom of Special
+var LEFTY = {json.dumps({x: 1 for x in _lefty_pages()})};
 var IFROM = {i_from};
 var TYPES = {types_json};
 var COLS = {json.dumps(ckeys)};
@@ -825,6 +831,7 @@ function spVis() {{
   }});
 }}
 function spOf(r, v) {{
+  if (v === 'X:L') return !!LEFTY[r[3]];
   var x = v.slice(2);
   return v[0] === 'L' ? spYs.some(function(i) {{ return spMatch(r, i, x); }})
                       : spDs.some(function(i) {{ return spBump(r, i) === x; }});
@@ -852,6 +859,10 @@ var fillSpecial;
   }}
   grp('NTRP', lord.concat(extra).filter(function(l) {{ return lord.indexOf(l) >= 0 || have['L:' + l]; }}).map(function(l) {{ return ['L:' + l, l]; }}));
   grp('Bump', BL.filter(function(b) {{ return have['B:' + b[0]]; }}).map(function(b) {{ return ['B:' + b[0], b[1], b[2]]; }}));
+  Array.prototype.forEach.call(el.querySelectorAll('option[value="X:L"]'), function(o) {{ o.remove(); }});
+  if (ROWS.some(function(r) {{ return LEFTY[r[3]]; }})) {{
+    var lo = document.createElement('option'); lo.value = 'X:L'; lo.textContent = 'Lefty'; el.appendChild(lo);
+  }}
   el.value = keep;
   }};
   fillSpecial();
@@ -904,6 +915,7 @@ Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function
       var hd = g.tagName === 'OPTGROUP' && g.firstElementChild === o ? '<span class="mgh">' + esc(g.label) + '</span>' : '';
       var bv = /^B:(-?\\d)$/.exec(o.value), ic = bv ? (bv[1] === '0' ? holdMark() : caret(+bv[1] > 0, Math.abs(+bv[1]))) : '';
       var al = o.getAttribute('aria-label');
+      if (o.value === 'X:L') {{ ic = '<img class="lefty" src="assets/lefty.png" alt="Lefty" width="12" height="17">'; al = 'Lefty'; hd = '<span class="lfgap"></span>'; }}
       return hd + '<button type="button" role="option" data-i="' + i + '"' + (al ? ' aria-label="' + esc(al) + '"' : '') + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (ic || esc(lab)) + '</span></button>';
     }}).join('');
     menu.hidden = false;
@@ -1279,6 +1291,8 @@ function pillOn() {{ ['fgs', 'fr', 'fsp'].forEach(function(id) {{ var el = docum
 document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; this.blur(); pillOn(); apply(); if (window.saveView) saveView(); }});
 document.getElementById('fr').addEventListener('change', pillOn);
 document.getElementById('fsp').addEventListener('change', pillOn);
+function lfPill() {{ var f = document.getElementById('fsp'); f.parentNode.classList.toggle('lf', f.value === 'X:L'); }}
+document.getElementById('fsp').addEventListener('change', lfPill);
 document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function(e) {{
     if (e && e.target.closest && e.target.closest('.rsw')) return;  // the Record title's season picker
@@ -1449,7 +1463,7 @@ function saveView() {{
     sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
-    document.getElementById('fsp').value = v.sp || ''; document.getElementById('fsp').fit();
+    document.getElementById('fsp').value = v.sp || ''; document.getElementById('fsp').fit(); lfPill();
     document.getElementById('fgs').value = sex; pillOn();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
@@ -2272,6 +2286,10 @@ def _roster_year_levels(year: int) -> dict[str, dict]:
             rec["rating_type"] = "D"
         out[pid] = rec
     return out
+
+
+def _lefty_pages() -> list:
+    return list((_load(DATA_DIR / "lefties.json", {}) or {}).get("pages") or [])
 
 
 def _mdy_key(s):
