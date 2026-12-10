@@ -31,4 +31,4 @@ try:
         C = j["champs"].get("spring-18-w-4.5-" + st)
         print("goldman", st, None if not C else [k for k, r in enumerate(C["teams"]) if r.get("t") == "spring-18-w-4.5-goldman-tc-18aw4.5b"], None if not C else [r.get("n") for r in C["teams"] if r.get("n") in ("Houston", "Abilene", "Wild Dallas")])
 except Exception as e: print("goldman", e)
-# Thu Dec 10 03:57:35 2026
+# Thu Dec 10 06:31:49 UTC 2026
