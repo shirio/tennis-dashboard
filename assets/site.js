@@ -530,10 +530,19 @@
   }
   // team page Standings tab: under the flight, each playoff this team played (Districts, Sectionals, Nationals) with
   // its full standings and this team marked, like the playoff page (Shirin, 2026-12-09)
+  // a stage's tables: NorCal's Districts are one area playoff per area (ch.areas), each its own table
+  // (Shirin, 2026-12-09); with a team, only the one it played in
+  function stageChamps(D, L, s, tid) {
+    var ch = (L && L.champs) || {}, ids = s === 'Districts' && ch.areas ? ch.areas : ch[s] ? [ch[s]] : [];
+    return ids.map(function (c) { return D.champs[c]; }).filter(function (C) {
+      return C && (!tid || C.teams.some(function (r) { return r.t === tid || r.r === tid; }));
+    });
+  }
+  function stageChamp(D, L, s, tid) { return stageChamps(D, L, s, tid)[0]; }
   function teamPlayoffStandings(D, L, tid) {
     var ch = (L && L.champs) || {}, lv = (D.leagues[L.lid] || {}).level, out = '';
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
-      var C = ch[s] && D.champs[ch[s]];
+      var C = stageChamp(D, L, s, tid);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
       if (k < 0) return;
@@ -784,7 +793,7 @@
     var todo = [];
     L.flights.forEach(function (f) { f.mids.forEach(function (x) { todo.push([x, null]); }); });
     var ch = L.champs || {};
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { var C = ch[s] && D.champs[ch[s]]; if (C) C.mids.forEach(function (x) { todo.push([x, C]); }); });
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { C.mids.forEach(function (x) { todo.push([x, C]); }); }); });
     var S = {}, P2 = {};
     function teamOf(m, C, side) {
       if (!C) return m[side];
@@ -893,13 +902,9 @@
         if (q.length) { var hay = (r.n + ' ' + teamName(D, r.tid, '') + ' ' + teamName(D, r.tid, '', true)).toLowerCase(); if (!q.every(function (w) { return hay.indexOf(w) >= 0; })) return false; }
         return true;
       });
-      var f = sv[st.key];
+      var f = sv[st.key], f2 = st.k2 && st.k2 !== st.key ? sv[st.k2] : null;
       list.sort(function (a, b) {
-        var x = f(a), y = f(b);
-        if (x == null && y == null) return a.n.localeCompare(b.n);
-        if (x == null) return 1; if (y == null) return -1;
-        var c = x < y ? -1 : x > y ? 1 : 0;
-        return (st.desc ? -c : c) || a.n.localeCompare(b.n);
+        return sortCmp(f(a), f(b), st.desc) || sortTie(f2, st.d2, a, b) || a.n.localeCompare(b.n);
       });
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
@@ -928,7 +933,7 @@
       if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       var k = hd.dataset.k;
-      if (k === st.key) st.desc = !st.desc; else { st.key = k; st.desc = k !== 'n' && k !== 't' && k !== 'f'; }
+      if (k === st.key) st.desc = !st.desc; else { st.k2 = st.key; st.d2 = st.desc; st.key = k; st.desc = k !== 'n' && k !== 't' && k !== 'f'; }
       draw();
     }
     grid.addEventListener('keydown', resort);
@@ -992,7 +997,9 @@
     var kind = f.v, P = X.P;
     function pref(r) { return typeof r === 'number' ? P[r] : null; }
     function pname(r) { var p = pref(r); return p ? p[1] : String(r).replace(/^~/, ''); }
-    function plk(r, cls) { var p = pref(r), c = cls == null ? 'nw' : cls; return p && p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="' + c + '">' + esc(p[1]) + '</a>' : '<span class="' + c + '">' + esc(pname(r)) + '</span>'; }
+    var LEFT = {}; (IX.lefty || []).forEach(function (pg) { LEFT[pg] = 1; });
+    function lefty(p) { return p && p[2] && LEFT[p[2]] ? '<img class="lefty" src="' + esc(ROOT) + 'assets/lefty.png" alt="Lefty" width="10" height="14">' : ''; }  // Shirin's L hand (2026-12-09)
+    function plk(r, cls) { var p = pref(r), c = cls == null ? 'nw' : cls; return p && p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="' + c + '">' + esc(p[1]) + lefty(p) + '</a>' : '<span class="' + c + '">' + esc(pname(r)) + '</span>'; }
     var pidIx = {}; P.forEach(function (p, i) { pidIx[p[0]] = i; });
     // a pair lists the higher NTRP first, then the higher shIQ, then by name (Shirin, 2026-12-08)
     function pairOrder(a, b) {
@@ -1150,13 +1157,9 @@
         }
         return true;
       });
-      var fn = sv[st.key];
+      var fn = sv[st.key], fn2 = st.k2 && st.k2 !== st.key ? sv[st.k2] : null;
       list.sort(function (a, b) {
-        var x = fn(a), y = fn(b);
-        if (x == null && y == null) return a.n.localeCompare(b.n);
-        if (x == null) return 1; if (y == null) return -1;
-        var c = x < y ? -1 : x > y ? 1 : 0;
-        return (st.desc ? -c : c) || (vsIx != null ? b.games[0].dk - a.games[0].dk : 0) || a.n.localeCompare(b.n);  // vs an opponent: ties by most recent match first (Shirin, 2026-12-08)
+        return sortCmp(fn(a), fn(b), st.desc) || sortTie(fn2, st.d2, a, b) || (vsIx != null ? b.games[0].dk - a.games[0].dk : 0) || a.n.localeCompare(b.n);  // vs an opponent: ties by most recent match first (Shirin, 2026-12-08)
       });
       var hs = heads();
       grid.style.gridTemplateColumns = 'repeat(' + hs.length + ', max-content)';
@@ -1236,7 +1239,7 @@
       if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       var k = hd.dataset.k;
-      if (k === st.key) st.desc = !st.desc; else { st.key = k; st.desc = k !== 'n' && k !== 't'; }
+      if (k === st.key) st.desc = !st.desc; else { st.k2 = st.key; st.d2 = st.desc; st.key = k; st.desc = k !== 'n' && k !== 't'; }
       draw();
     }
     grid.addEventListener('keydown', resort);
@@ -1301,10 +1304,11 @@
 
   function playoffs(D, L) {
     var ch = L.champs || {};
-    var st = ['Districts', 'Sectionals', 'Nationals'].filter(function (s) { return ch[s] && D.champs[ch[s]]; });
+    var st = [];
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { st.push([s, C]); }); });
     if (!st.length) return '';
-    var cards = st.map(function (s, i) {
-      var C = D.champs[ch[s]], rows = C.teams, local = s === 'Districts';
+    var cards = st.map(function (sc, i) {
+      var s = sc[0], C = sc[1], rows = C.teams, local = s === 'Districts';
       var show = rows.map(function (r, j) { return j; }), sep = null;
       if (s === 'Nationals' && rows.length > 5) {
         var sect = ch.Sectionals && D.champs[ch.Sectionals], ours = -1;
@@ -1313,7 +1317,8 @@
       }
       var srows = show.map(function (j) { var r = rows[j]; return { place: j + 1, label: champLabel(D, r, local, (D.leagues[C.lid] || {}).level), st: r.st }; });
       var pu = esc(playoffUrl(D.year, D.season, C.cid));
-      return (i ? '<span class="arrow">›</span>' : '') + '<div class="card stage">' +
+      // the arrow marks the next stage; one area's Districts beside another's gets none
+      return (i ? (st[i - 1][0] === s ? '' : '<span class="arrow">›</span>') : '') + '<div class="card stage">' +
         standings(srows, { dot: true, sepAfter: sep, wrap: true,
           title: '<a class="t" href="' + pu + '">' + s + '</a>',
           more: '<a class="more" href="' + pu + '">Standings &amp; matches <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 1.5L5.5 5 2 8.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a>',
@@ -1428,19 +1433,15 @@
     var sqNow = false;
     function qOf(p) { return sqNow || p.sqt == null ? p.sq : p.sqt; }
     function roHtml(key, desc) {
-      var ps = people.slice(), sv = {
+      var ps = people.slice(), SV = {
         n: function (p) { return p.n.toLowerCase(); },
         u: function (p) { var x = parseFloat(uOf(p)); return isNaN(x) ? null : x; },
         q: function (p) { var v = qOf(p); return v == null ? null : v; },
         w: function (p) { return p.st ? p.st.w - p.st.l + (p.st.w + p.st.l) / 1000 : null; },
         l: function (p) { return p.st ? p.st.w + p.st.l : null; }
-      }[key];
+      }, sv = SV[key], sv2 = roKey2 && roKey2 !== key ? SV[roKey2] : null;
       if (sv) ps.sort(function (a, b) {
-        var x = sv(a), y = sv(b);
-        if (x == null && y == null) return a.n.localeCompare(b.n);
-        if (x == null) return 1; if (y == null) return -1;
-        var c = x < y ? -1 : x > y ? 1 : 0;
-        return (desc ? -c : c) || a.n.localeCompare(b.n);
+        return sortCmp(sv(a), sv(b), desc) || sortTie(sv2, roDesc2, a, b) || a.n.localeCompare(b.n);
       });
       var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', 'sh<span class="iq">I</span>Q<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>'], ['w', 'W–L'], ['l', 'Lines']];
       var h = heads.map(function (x) {
@@ -1454,7 +1455,7 @@
       });
       return h;
     }
-    var roKey = 'q', roDesc = true, rh = roHtml(roKey, roDesc);
+    var roKey = 'q', roDesc = true, roKey2 = null, roDesc2 = false, rh = roHtml(roKey, roDesc);
     // the team page's Standings tab carries the same DQ mark and playoff tags as the league page (Shirin, 2026-12-08)
     var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(D.teams[r[0]] && D.teams[r[0]].far), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
     var played = tm.mids.filter(function (x) { return D.matches[x].r; });
@@ -1474,7 +1475,7 @@
     // postseason groups
     var post = '';
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
-      var cid = (L.champs || {})[s], C = cid && D.champs[cid];
+      var C = stageChamp(D, L, s, tid);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
       if (k < 0) return;
@@ -1484,7 +1485,7 @@
         var home = m.hk === k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a');
         rows += '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, s === 'Districts', true) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a><span class="mut xs">' + esc(m.rd || '') + '</span></div>';
       });
-      post += '<div class="grp"><a href="' + esc(playoffUrl(D.year, D.season, cid)) + '">' + s + '</a> <span class="n">' + wl(r[0], r[1]) + ' · ' + ord(k + 1) + '</span></div><div class="tm-list">' + rows + '</div>';
+      post += '<div class="grp"><a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a> <span class="n">' + wl(r[0], r[1]) + ' · ' + ord(k + 1) + '</span></div><div class="tm-list">' + rows + '</div>';
     });
     var item = { id: 't:' + ST + ':' + tid, type: 'team', st: ST, y: D.year, s: D.season, t: tid, n: t.n };
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L, f && f.name ? '<span class="crumb">›</span><a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '') +
@@ -1505,7 +1506,7 @@
       if (e.target.closest('[data-now]')) { roNow = !roNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
       if (e.target.closest('[data-sqnow]')) { sqNow = !sqNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
       var k = hd.dataset.k;
-      if (k === roKey) roDesc = !roDesc; else { roKey = k; roDesc = k !== 'n'; }
+      if (k === roKey) roDesc = !roDesc; else { roKey2 = roKey; roDesc2 = roDesc; roKey = k; roDesc = k !== 'n'; }
       ro.innerHTML = roHtml(roKey, roDesc);
     }
     ro.addEventListener('click', function (e) { if (e.target.closest('.h[data-k]')) resort(e); });
@@ -2074,7 +2075,7 @@
     function dk(m) { var d = /(\d+)\/(\d+)\/(\d+)/.exec(m.d || ''); return d ? (+d[3] < 100 ? 2000 + +d[3] : +d[3]) * 10000 + d[1] * 100 + +d[2] : 0; }
     var played = tm.mids.filter(function (x) { return D.matches[x].r; }).map(function (x) { return { mid: x }; });
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
-      var C = D.champs[(L.champs || {})[s]];
+      var C = stageChamp(D, L, s, f.t);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === f.t; });
       if (k < 0) return;
@@ -2223,6 +2224,16 @@
     main().innerHTML = '<section class="sec col"><h1 class="t">Leagues</h1></section>' +
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'leagues.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
   }
+
+  // Sorting by a new column keeps the previous one as the tiebreaker (Shirin, 2026-12-09): x/y from the
+  // new column, then the old column's own values; blanks last either way
+  function sortCmp(x, y, desc) {
+    if (x == null && y == null) return 0;
+    if (x == null) return 1; if (y == null) return -1;
+    var c = x < y ? -1 : x > y ? 1 : 0;
+    return desc ? -c : c;
+  }
+  function sortTie(fn2, desc2, a, b) { return fn2 ? sortCmp(fn2(a), fn2(b), desc2) : 0; }
 
   // =====================================================================
   // Search (header + home hero)
