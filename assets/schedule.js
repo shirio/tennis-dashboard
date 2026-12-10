@@ -133,6 +133,20 @@
       add(pd(x.start), x.kind, lg, pd(x.end));
       if (x.deadline) add(pd(x.deadline), 'poreg', lg);
     });
+    // one entry deadline for several Sectionals events (Mixed 55+ 6.0/8.0 and 7.0/9.0 play on different days) is one
+    // line with all their levels (Shirin, 2026-12-10)
+    Object.keys(ev).forEach(function (k) {
+      var e = ev[k];
+      if (e.kind !== 'poreg') return;
+      var by = {}, out = [];
+      e.lgs.forEach(function (lg) {
+        var key = [lg.tag, lg.div, lg.where, lg.season].join('|'), m = by[key];
+        if (!m) { by[key] = Object.assign({}, lg, { flights: (lg.flights || []).slice() }); out.push(by[key]); return; }
+        m.flights = m.flights.concat(lg.flights || []).sort(function (a, b) { return a.div === b.div ? +a.level - +b.level : 0; });
+        if (m.levels && lg.levels) m.levels = m.levels.concat(lg.levels).sort();
+      });
+      e.lgs = out;
+    });
     return Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d - b.d || ORD[a.kind] - ORD[b.kind]; });
   }
   var ORD = { reg: 0, poreg: 1, start: 2, districts: 3, sectionals: 4, nationals: 5 };
@@ -142,12 +156,28 @@
     if (e.kind === 'start' && e.lgs[0].wk) return '<span class="nw">Week of</span> <span class="nw">' + md(e.d) + '</span>';
     return '<span class="nw">' + dow(e.d) + ' ' + md(e.d) + '</span>' + (e.d2 && +e.d2 !== +e.d ? '<wbr><span class="nw">–' + md(e.d2) + '</span>' : '');
   }
+  // Sectionals / Nationals chips open this state's league for that level in the season the event closes (Shirin,
+  // 2026-12-10): the season's year is the entry deadline's year, else the event's own (Jan Sectionals close fall)
+  var IXD = null;
+  function evHref(lg, f) {
+    if (!lg.ev || !IXD || !IXD.years || !TM.urls) return '';
+    var d = (lg.deadline && pd(lg.deadline)) || (lg.start && pd(lg.start)); if (!d) return '';
+    var y = String(d.getFullYear()), Y = IXD.years[y] || {};
+    // events without a season (Nationals) use whichever season of that year runs the league
+    var ss = lg.season ? [lg.season] : Object.keys(Y);
+    for (var i = 0; i < ss.length; i++) {
+      var S = Y[ss[i]] || {};
+      var lid = Object.keys(S).find(function (k) { var L = S[k]; return L.tag === lg.tag && L.div === f.div && L.level === f.level; });
+      if (lid) return TM.urls.league(y, ss[i], lid);
+    }
+    return '';
+  }
   function lgChips(lg) {
     // one line of level chips per gender: women, then men on the next line (Shirin, 2026-12-07)
     var seen = {};
     return ['W', 'M', 'X'].map(function (dv) {
       var fl = lg.flights.filter(function (f) { var k = f.div + f.level; if (f.div !== dv || seen[k]) return false; seen[k] = 1; return true; });
-      return fl.length ? '<span class="sc-lvs">' + fl.map(chip).join('') + '</span>' : '';
+      return fl.length ? '<span class="sc-lvs">' + fl.map(function (f) { var h = evHref(lg, f); return h ? '<a class="sc-cl" href="' + esc(h) + '">' + chip(f) + '</a>' : chip(f); }).join('') + '</span>' : '';
     }).join('');
   }
   function keyDates(L, t, y, E) {
@@ -383,7 +413,8 @@
   function boot() {
     if (document.body.getAttribute('data-page') !== 'schedule') return;
     var code = st();
-    TM.load(code + '/schedule').then(function () {
+    Promise.all([TM.load(code + '/schedule'), TM.load(code + '/index').catch(function () { return null; })]).then(function (r) {
+      IXD = r[1];
       var D = SCH[code];
       if (!D) { document.getElementById('main').innerHTML = '<div class="wrap"><p class="mut">No schedule for this state yet. <a href="' + ROOT + 'index.html">Home</a></p></div>'; return; }
       render(D);
