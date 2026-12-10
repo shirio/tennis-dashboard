@@ -291,13 +291,15 @@
     var L = view(Y, f), E = view({ leagues: Y.events || [] }, f);
     var seas = SEAS.filter(function (s) { return L.some(function (lg) { return lg.season === s; }); });
     var ws = q.get('wk') && seas.indexOf(q.get('wk')) >= 0 ? q.get('wk') : (f.season || (seas.indexOf(curSeason(L, t)) >= 0 ? curSeason(L, t) : seas[0]));
+    // areas where captains set each match (NorCal) publish no play days: no weekly card at all (Shirin, 2026-12-09)
+    var hasDays = L.some(function (lg) { return (lg.flights || []).some(function (fl) { return fl.day; }); });
     var src = Y.source ? '<a class="sc-src" href="' + esc(Y.source) + '" target="_blank" rel="noopener">USTA schedule</a>' : '';
     mainEl.innerHTML = '<section class="sec col sc-top"><h1 class="t">' + esc(y) + ' schedule</h1>' + pills(D, y, f) + '</section>' +
       (L.length ? '<section class="sec ptabs-row sc-ptabs"><span class="tabs ptabs" role="tablist">' +
-        [['w', 'Match days'], ['d', 'Calendar'], ['k', 'Key dates']].map(function (x) { return '<button role="tab" data-sct="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span></section>' +
-        '<section class="sec sc-sec" data-scp="w"><div class="card sc-card"><div class="sc-wh"><div class="ct">Weekly match schedule</div>' +
+        [['w', 'Match days'], ['d', 'Calendar'], ['k', 'Key dates']].filter(function (x) { return hasDays || x[0] !== 'w'; }).map(function (x) { return '<button role="tab" data-sct="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span></section>' +
+        (hasDays ? '<section class="sec sc-sec" data-scp="w"><div class="card sc-card"><div class="sc-wh"><div class="ct">Weekly match schedule</div>' +
         (seas.length > 1 ? '<div class="hseg sc-seg" role="tablist">' + seas.map(function (s) { return '<button type="button" role="tab" data-wk="' + s + '"' + (s === ws ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + cap(s) + '</button>'; }).join('') + '</div>' : '') + '</div>' +  // season picker sits right of the title (Shirin, 2026-12-08)
-        '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' +
+        '<div class="sc-wbody">' + weekly(L, ws) + '</div></div></section>' : '') +
         '<section class="sec sc-sec" data-scp="d"><div class="card sc-card"><div class="ct">League seasonal calendar</div>' + timeline(L, y, t) + '</div></section>' +
         '<section class="sec last sc-sec" data-scp="k"><div class="card sc-card"><div class="ct">Key dates: registration, playoffs, etc.</div><div class="sc-kd">' + keyDates(L, t, y, E) + '</div>' + (src || Y.est ? '<div class="sc-foot">' + (Y.est ? '<span class="mut">Dates estimated from ' + (y - 1) + '</span>' + (src ? ' · ' : '') : '') + src + '</div>' : '') + '</div></section>'
         : '<section class="sec last"><div class="card"><p class="mut">No leagues match.</p></div></section>');
@@ -334,7 +336,7 @@
     var tabs = mainEl.querySelector('.sc-ptabs');
     function showSec(k) {
       if (!tabs) return;
-      if (!tabs.querySelector('[data-sct="' + k + '"]')) k = 'w';
+      if (!tabs.querySelector('[data-sct="' + k + '"]')) k = tabs.querySelector('[data-sct]').dataset.sct;
       mainEl.setAttribute('data-sct', k);
       tabs.querySelectorAll('button').forEach(function (b) { var on = b.dataset.sct === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     }
