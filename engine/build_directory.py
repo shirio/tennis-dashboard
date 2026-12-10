@@ -3451,6 +3451,14 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
                 m = re.match(r"(\d\.\d)", pr.get("level") or "")
                 if m:
                     lv[DIR_YEARS.index(y)] = float(m.group(1))
+        # seasons we never crawled match by match (2022, 2023): that year's team rosters, the same way the player
+        # page fills them (Shirin's same-name picks, 2026-12-10: Hannah Tang and Miguel Becerra showed 2022 on their
+        # pages but not in the directory)
+        for y in DIR_YEARS:
+            if y < YEAR_FROM and y not in crawls and lv[DIR_YEARS.index(y)] is None:
+                ros = _tl_year_levels(y).get(k)
+                if ros:
+                    lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = ros["level"], ros.get("rating_type")
         nl = newest.get(k)
         if nl:
             d = nl.get("rating_date") or ""
