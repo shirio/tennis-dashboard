@@ -902,13 +902,9 @@
         if (q.length) { var hay = (r.n + ' ' + teamName(D, r.tid, '') + ' ' + teamName(D, r.tid, '', true)).toLowerCase(); if (!q.every(function (w) { return hay.indexOf(w) >= 0; })) return false; }
         return true;
       });
-      var f = sv[st.key];
+      var f = sv[st.key], f2 = st.k2 && st.k2 !== st.key ? sv[st.k2] : null;
       list.sort(function (a, b) {
-        var x = f(a), y = f(b);
-        if (x == null && y == null) return a.n.localeCompare(b.n);
-        if (x == null) return 1; if (y == null) return -1;
-        var c = x < y ? -1 : x > y ? 1 : 0;
-        return (st.desc ? -c : c) || a.n.localeCompare(b.n);
+        return sortCmp(f(a), f(b), st.desc) || sortTie(f2, st.d2, a, b) || a.n.localeCompare(b.n);
       });
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
@@ -937,7 +933,7 @@
       if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       var k = hd.dataset.k;
-      if (k === st.key) st.desc = !st.desc; else { st.key = k; st.desc = k !== 'n' && k !== 't' && k !== 'f'; }
+      if (k === st.key) st.desc = !st.desc; else { st.k2 = st.key; st.d2 = st.desc; st.key = k; st.desc = k !== 'n' && k !== 't' && k !== 'f'; }
       draw();
     }
     grid.addEventListener('keydown', resort);
@@ -1001,7 +997,9 @@
     var kind = f.v, P = X.P;
     function pref(r) { return typeof r === 'number' ? P[r] : null; }
     function pname(r) { var p = pref(r); return p ? p[1] : String(r).replace(/^~/, ''); }
-    function plk(r, cls) { var p = pref(r), c = cls == null ? 'nw' : cls; return p && p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="' + c + '">' + esc(p[1]) + '</a>' : '<span class="' + c + '">' + esc(pname(r)) + '</span>'; }
+    var LEFT = {}; (IX.lefty || []).forEach(function (pg) { LEFT[pg] = 1; });
+    function lefty(p) { return p && p[2] && LEFT[p[2]] ? '<img class="lefty" src="' + esc(ROOT) + 'assets/lefty.png" alt="Lefty" width="10" height="14">' : ''; }  // Shirin's L hand (2026-12-09)
+    function plk(r, cls) { var p = pref(r), c = cls == null ? 'nw' : cls; return p && p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="' + c + '">' + esc(p[1]) + lefty(p) + '</a>' : '<span class="' + c + '">' + esc(pname(r)) + '</span>'; }
     var pidIx = {}; P.forEach(function (p, i) { pidIx[p[0]] = i; });
     // a pair lists the higher NTRP first, then the higher shIQ, then by name (Shirin, 2026-12-08)
     function pairOrder(a, b) {
@@ -1159,13 +1157,9 @@
         }
         return true;
       });
-      var fn = sv[st.key];
+      var fn = sv[st.key], fn2 = st.k2 && st.k2 !== st.key ? sv[st.k2] : null;
       list.sort(function (a, b) {
-        var x = fn(a), y = fn(b);
-        if (x == null && y == null) return a.n.localeCompare(b.n);
-        if (x == null) return 1; if (y == null) return -1;
-        var c = x < y ? -1 : x > y ? 1 : 0;
-        return (st.desc ? -c : c) || (vsIx != null ? b.games[0].dk - a.games[0].dk : 0) || a.n.localeCompare(b.n);  // vs an opponent: ties by most recent match first (Shirin, 2026-12-08)
+        return sortCmp(fn(a), fn(b), st.desc) || sortTie(fn2, st.d2, a, b) || (vsIx != null ? b.games[0].dk - a.games[0].dk : 0) || a.n.localeCompare(b.n);  // vs an opponent: ties by most recent match first (Shirin, 2026-12-08)
       });
       var hs = heads();
       grid.style.gridTemplateColumns = 'repeat(' + hs.length + ', max-content)';
@@ -1245,7 +1239,7 @@
       if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       var k = hd.dataset.k;
-      if (k === st.key) st.desc = !st.desc; else { st.key = k; st.desc = k !== 'n' && k !== 't'; }
+      if (k === st.key) st.desc = !st.desc; else { st.k2 = st.key; st.d2 = st.desc; st.key = k; st.desc = k !== 'n' && k !== 't'; }
       draw();
     }
     grid.addEventListener('keydown', resort);
@@ -1439,19 +1433,15 @@
     var sqNow = false;
     function qOf(p) { return sqNow || p.sqt == null ? p.sq : p.sqt; }
     function roHtml(key, desc) {
-      var ps = people.slice(), sv = {
+      var ps = people.slice(), SV = {
         n: function (p) { return p.n.toLowerCase(); },
         u: function (p) { var x = parseFloat(uOf(p)); return isNaN(x) ? null : x; },
         q: function (p) { var v = qOf(p); return v == null ? null : v; },
         w: function (p) { return p.st ? p.st.w - p.st.l + (p.st.w + p.st.l) / 1000 : null; },
         l: function (p) { return p.st ? p.st.w + p.st.l : null; }
-      }[key];
+      }, sv = SV[key], sv2 = roKey2 && roKey2 !== key ? SV[roKey2] : null;
       if (sv) ps.sort(function (a, b) {
-        var x = sv(a), y = sv(b);
-        if (x == null && y == null) return a.n.localeCompare(b.n);
-        if (x == null) return 1; if (y == null) return -1;
-        var c = x < y ? -1 : x > y ? 1 : 0;
-        return (desc ? -c : c) || a.n.localeCompare(b.n);
+        return sortCmp(sv(a), sv(b), desc) || sortTie(sv2, roDesc2, a, b) || a.n.localeCompare(b.n);
       });
       var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', 'sh<span class="iq">I</span>Q<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>'], ['w', 'W–L'], ['l', 'Lines']];
       var h = heads.map(function (x) {
@@ -1465,7 +1455,7 @@
       });
       return h;
     }
-    var roKey = 'q', roDesc = true, rh = roHtml(roKey, roDesc);
+    var roKey = 'q', roDesc = true, roKey2 = null, roDesc2 = false, rh = roHtml(roKey, roDesc);
     // the team page's Standings tab carries the same DQ mark and playoff tags as the league page (Shirin, 2026-12-08)
     var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(D.teams[r[0]] && D.teams[r[0]].far), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
     var played = tm.mids.filter(function (x) { return D.matches[x].r; });
@@ -1516,7 +1506,7 @@
       if (e.target.closest('[data-now]')) { roNow = !roNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
       if (e.target.closest('[data-sqnow]')) { sqNow = !sqNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
       var k = hd.dataset.k;
-      if (k === roKey) roDesc = !roDesc; else { roKey = k; roDesc = k !== 'n'; }
+      if (k === roKey) roDesc = !roDesc; else { roKey2 = roKey; roDesc2 = roDesc; roKey = k; roDesc = k !== 'n'; }
       ro.innerHTML = roHtml(roKey, roDesc);
     }
     ro.addEventListener('click', function (e) { if (e.target.closest('.h[data-k]')) resort(e); });
@@ -2234,6 +2224,16 @@
     main().innerHTML = '<section class="sec col"><h1 class="t">Leagues</h1></section>' +
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'leagues.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
   }
+
+  // Sorting by a new column keeps the previous one as the tiebreaker (Shirin, 2026-12-09): x/y from the
+  // new column, then the old column's own values; blanks last either way
+  function sortCmp(x, y, desc) {
+    if (x == null && y == null) return 0;
+    if (x == null) return 1; if (y == null) return -1;
+    var c = x < y ? -1 : x > y ? 1 : 0;
+    return desc ? -c : c;
+  }
+  function sortTie(fn2, desc2, a, b) { return fn2 ? sortCmp(fn2(a), fn2(b), desc2) : 0; }
 
   // =====================================================================
   // Search (header + home hero)

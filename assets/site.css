@@ -535,6 +535,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   /* rating + change stay together; they drop under the name only when the pair doesn't fit beside it */
   table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
   table.pm .pn > a, table.pm .pn .rp { white-space: nowrap; }
+  table.pm .pn.wr > a { white-space: normal; }  /* an over-long short name breaks after its hyphen */
   table.pm .pn .rt { font-size: 11px; }
   table.pm td.c-pt { width: auto; }
   table.pm td.c-date { font-size: 12px; }
@@ -853,6 +854,7 @@ table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
   .card.mcard:has(table.pm) { padding-left: 4px; padding-right: 4px; --cardpad: 4px; }
   table.pm th, table.pm td { padding-left: 2px; padding-right: 2px; }
   table.pm .lgf { display: none; } table.pm .lgs { display: inline; }  /* Wkday, Tri */
+  table.pm td.c-lg { font-size: 12px; }  /* same size as the names, so Sectionals / Nationals fit in full more often (Shirin, 2026-12-10) */
   table.pm th.c-date, table.pm td.c-date { padding-left: 3px; padding-right: 2px; }
   table.pm th.c-op, table.pm td.c-op { padding-right: 0; padding-left: 6px; }
   table.pm th.c-pt, table.pm td.c-pt { padding-left: 8px; }
@@ -869,10 +871,12 @@ table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
 @media (max-width: 760px) { table.pm th.c-sc, table.pm td.c-sc { padding-left: 6px; } }
 table.pm td.c-date { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: proportional-nums; }
 /* phones: Level shows as a small muted line under the date; the Columns menu's Level toggle controls it */
-table.pm td.c-date .dlv { display: none; }
+table.pm td.c-date .dlv, table.pm td.c-lg .dlv { display: none; }
 @media (max-width: 760px) {
   table.pm th.c-lv, table.pm td.c-lv { display: none; }
-  table.pm:not(.no-c-lv) td.c-date .dlv { display: block; margin-top: 2px; line-height: 1; }
+  table.pm.no-c-lg:not(.no-c-lv) td.c-date .dlv { display: block; margin-top: 2px; line-height: 1; }
+  table.pm:not(.no-c-lv) td.c-lg .dlv { display: block; margin-top: 3px; line-height: 1; }
+  table.pm td.c-lg .lvx { display: inline-block; font-size: 10px; line-height: 1.2; padding: 1px 4px; border-radius: 4px; min-width: 0; font-weight: 600; }
   table.pm td.c-date .lvx { display: inline-block; font-size: 10px; line-height: 1.2; padding: 1px 4px; border-radius: 4px; min-width: 0; font-weight: 600; }
 }
 /* Matches toolbar (Shirin, 2026-12-02): Columns ends the last row of pills, right-aligned, and only wraps
@@ -965,9 +969,11 @@ table.pm th.c-date { color: var(--muted); }
   table.pm { table-layout: fixed; width: 100%; }
   table.pm th { box-sizing: border-box; }
   table.pm th.c-date { width: 36px; }
+  /* level chip under the league instead (2026-12-10): the Date column hugs its dates */
+  table.pm:not(.no-c-lg) th.c-date { width: 31px; }
   /* a Tri-Level range chip ("6.0–8.0") under a date: a compact chip and a 1px cell inset keep the Date column at
      36px, so the name columns keep their width (2026-12-04) */
-  table.pm.rng th.c-date, table.pm.rng td.c-date { padding-left: 1px; padding-right: 1px; }
+  table.pm.rng.no-c-lg th.c-date, table.pm.rng.no-c-lg td.c-date { padding-left: 1px; padding-right: 1px; }
   table.pm td.c-date .lvx.lvt { font-size: 9px; padding: 1px; letter-spacing: -0.03em; }
   table.pm th.c-sc { width: 42px; } /* widest real score (chip or a 7-6 set) is 33.5px + 8px padding */
   table.pm th.c-pt, table.pm td.c-pt, table.pm td.c-op { width: auto; white-space: normal; }
@@ -1409,6 +1415,9 @@ a.nw:hover ~ .cap, a.nw ~ .cap:hover, :has(> a.nw ~ .cap:hover) > a.nw { color: 
    (Shirin, 2026-12-08: every search filter did it). Text boxes are 16px on iOS; placeholders keep their size. */
 @supports (-webkit-touch-callout: none) {
   input, select, textarea { font-size: 16px !important; }
+  /* the directory's Gender / Rating / Special pills never take focus on a phone (a tap opens the site's
+     own menu), so they keep the 14px pill size (Shirin, 2026-12-09: too big next to Columns) */
+  .dpill select { font-size: 14px !important; }
 }
 /* a link's captain and club lines light up with it on hover ("NV J. Edge" all orange, Shirin 2026-12-08) */
 a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
@@ -1450,3 +1459,7 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 @media (max-width: 760px) { .hside { flex: 1 1 100%; } }
 /* follow card from another area: its area name after the ratings, muted (Shirin, 2026-12-09) */
 .fc .fh .fst { font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+/* lefties: Shirin's Charlie's Angels L hand right after the name (2026-12-09) */
+.phd .sub .lefty { display: inline-block; height: 1.3em; width: auto; margin-left: .35em; vertical-align: -.3em; }
+/* the lefty hand after a name anywhere else (explorers) */
+img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em; vertical-align: -.12em; }

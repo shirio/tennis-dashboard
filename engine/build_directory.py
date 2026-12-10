@@ -532,6 +532,9 @@ th.rec .rsw svg {{ flex: none; }}
 .dmenu.dsp .mgh ~ button {{ padding-left: 20px; }}  /* values indented under their NTRP / Bump sub-header (Shirin, 2026-12-02) */
 .dmenu.dsp button {{ min-height: 23px; padding: 1px 8px; line-height: 1.3; gap: 14px; justify-content: flex-start; }}
 .dmenu.dsp button svg {{ display: block; position: static; }}  /* not the pill chevron rule */
+.dmenu.dsp button img.lefty {{ display: block; height: 17px; width: auto; }}
+.dmenu.dsp .lfgap {{ display: block; height: 6px; }}
+.dpill.lf::before {{ content: ''; position: absolute; right: 27px; top: 50%; width: 12px; height: 17px; margin-top: -9px; background: url(assets/lefty.png) center / contain no-repeat; pointer-events: none; z-index: 1; }}
 .dmenu.dsp button::after {{ content: ''; width: 8px; height: 4px; margin: 0 2px -1px auto; flex: none; }}
 .dmenu.dsp button.on::after {{ border-left: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: translateY(-2px) rotate(-45deg); }}
 .dpill select.on + svg path {{ stroke: #FFFFFF; }}
@@ -711,6 +714,8 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 var ROWS = {data};
 var DIRMORE = {json.dumps(more)}, DIRTOTAL = {total}, DIRGOT = 0;
 var YEARS = {json.dumps(years)};
+// lefties (Shirin, 2026-12-09): no column, only a secret choice at the bottom of Special
+var LEFTY = {json.dumps({x: 1 for x in _lefty_pages()})};
 var IFROM = {i_from};
 var TYPES = {types_json};
 var COLS = {json.dumps(ckeys)};
@@ -824,12 +829,22 @@ function spVis() {{
     if (td && getComputedStyle(td).display !== 'none') spDs.push(i);
   }});
 }}
+// Special is multi-select (Shirin, 2026-12-09): the value is the picks joined by commas. Picks in
+// one group (NTRP letters, Bump marks) mean either one; groups narrow each other (SP_ALL)
+var SP_ALL = true;
 function spOf(r, v) {{
+  var g = {{}};
+  v.split(',').forEach(function(x) {{ if (x) (g[x[0]] = g[x[0]] || []).push(x); }});
+  var ks = Object.keys(g), one = function(k) {{ return g[k].some(function(x) {{ return sp1(r, x); }}); }};
+  return SP_ALL ? ks.every(one) : ks.some(one);
+}}
+function sp1(r, v) {{
+  if (v === 'X:L') return !!LEFTY[r[3]];
   var x = v.slice(2);
   return v[0] === 'L' ? spYs.some(function(i) {{ return spMatch(r, i, x); }})
                       : spDs.some(function(i) {{ return spBump(r, i) === x; }});
 }}
-var fillSpecial;
+var fillSpecial, setSp;
 (function() {{
   var el = document.getElementById('fsp'), have = {{}};
   // re-run once every chunk of rows is in
@@ -852,7 +867,25 @@ var fillSpecial;
   }}
   grp('NTRP', lord.concat(extra).filter(function(l) {{ return lord.indexOf(l) >= 0 || have['L:' + l]; }}).map(function(l) {{ return ['L:' + l, l]; }}));
   grp('Bump', BL.filter(function(b) {{ return have['B:' + b[0]]; }}).map(function(b) {{ return ['B:' + b[0], b[1], b[2]]; }}));
-  el.value = keep;
+  Array.prototype.forEach.call(el.querySelectorAll('option[value="X:L"]'), function(o) {{ o.remove(); }});
+  if (ROWS.some(function(r) {{ return LEFTY[r[3]]; }})) {{
+    var lo = document.createElement('option'); lo.value = 'X:L'; lo.textContent = '\u2003'; lo.setAttribute('aria-label', 'Lefty'); el.appendChild(lo);
+  }}
+  setSp(keep);
+  }};
+  // the picks live in one extra option whose value lists them all; its text is what the pill shows
+  // (the lefty hand is drawn over the em space the pill keeps for it)
+  setSp = function(v) {{
+    Array.prototype.forEach.call(el.querySelectorAll('option[data-multi]'), function(o) {{ o.remove(); }});
+    var ps = String(v || '').split(',').filter(function(x) {{ return x && el.querySelector('option[value="' + x + '"]'); }});
+    if (ps.length > 1) {{
+      var o = document.createElement('option'); o.dataset.multi = '1'; o.hidden = true; o.value = ps.join(',');
+      o.textContent = ps.map(function(x) {{ return x === 'X:L' ? '\u2003' : el.querySelector('option[value="' + x + '"]').textContent; }}).join(' ');
+      el.appendChild(o);
+    }}
+    el.value = ps.join(',');
+    if (el.fit) el.fit();
+    if (typeof lfPill === 'function') lfPill();
   }};
   fillSpecial();
   // a select is as wide as its longest option; size this pill to what it shows instead
@@ -900,10 +933,12 @@ Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function
     menu.innerHTML = Array.prototype.map.call(el.options, function(o, i) {{
       if (o.hidden) return '';
       var lab = o.value === '' && el.options.length > 1 ? 'All' : o.textContent;
-      var on = el.selectedIndex === i, g = o.parentNode;
+      var picks = el.value.split(',');
+      var on = el.id === 'fsp' ? (o.value ? picks.indexOf(o.value) >= 0 : !el.value) : el.selectedIndex === i, g = o.parentNode;
       var hd = g.tagName === 'OPTGROUP' && g.firstElementChild === o ? '<span class="mgh">' + esc(g.label) + '</span>' : '';
       var bv = /^B:(-?\\d)$/.exec(o.value), ic = bv ? (bv[1] === '0' ? holdMark() : caret(+bv[1] > 0, Math.abs(+bv[1]))) : '';
       var al = o.getAttribute('aria-label');
+      if (o.value === 'X:L') {{ ic = '<img class="lefty" src="assets/lefty.png" alt="Lefty" width="12" height="17">'; al = 'Lefty'; hd = '<span class="lfgap"></span>'; }}
       return hd + '<button type="button" role="option" data-i="' + i + '"' + (al ? ' aria-label="' + esc(al) + '"' : '') + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (ic || esc(lab)) + '</span></button>';
     }}).join('');
     menu.hidden = false;
@@ -918,6 +953,18 @@ Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function
   menu.addEventListener('click', function(e) {{
     e.stopPropagation();
     var b = e.target.closest('button[data-i]'); if (!b) return;
+    var ov = el.options[+b.dataset.i].value;
+    if (el.id === 'fsp' && ov) {{  // Special: each pick toggles, and the menu stays open for more
+      var ps = el.value ? el.value.split(',') : [], k = ps.indexOf(ov);
+      if (k >= 0) ps.splice(k, 1); else ps.push(ov);
+      var order = Array.prototype.map.call(el.options, function(o) {{ return o.value; }});
+      ps.sort(function(a, c) {{ return order.indexOf(a) - order.indexOf(c); }});
+      setSp(ps.join(',')); el.dispatchEvent(new Event('change', {{ bubbles: true }}));
+      var fi = +b.dataset.i; open();
+      var nb = menu.querySelector('button[data-i="' + fi + '"]'); if (nb) nb.focus();
+      return;
+    }}
+    if (el.id === 'fsp') {{ setSp(''); el.dispatchEvent(new Event('change', {{ bubbles: true }})); close(e.detail === 0); return; }}
     if (el.selectedIndex !== +b.dataset.i) {{ el.selectedIndex = +b.dataset.i; el.dispatchEvent(new Event('change', {{ bubbles: true }})); }}
     close(e.detail === 0);  // Enter/Space on an item is a click with detail 0
   }});
@@ -978,7 +1025,12 @@ function bgrp(r, i) {{
   return ap && ap[0] === '↓' ? 3 : 2;
 }}
 var LETTER_RANK = {{ D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 }};
+// a new sort keeps the previous column as its tiebreaker (Shirin, 2026-12-09)
+var sortK2 = null, sortDir2 = 1;
 function cmp(a, b) {{
+  return cmpK(a, b, sortK, sortDir) || (sortK2 && sortK2 !== sortK ? cmpK(a, b, sortK2, sortDir2) : 0);
+}}
+function cmpK(a, b, sortK, sortDir) {{
   var x, y;
   if (sortK[0] === 'd') {{ var i = +sortK.slice(1);
     // Within a group: the new rating high to low by the rating column's own order (level, then letter:
@@ -1009,7 +1061,7 @@ function apply() {{
   shown = PAGE; render();
 }}
 function render() {{
-  var out = [], spv = (document.getElementById('fsp') || {{}}).value || '', spL = spv[0] === 'L' ? spv.slice(2) : '';
+  var out = [], spv = (document.getElementById('fsp') || {{}}).value || '', spLs = spv.split(',').filter(function(x) {{ return x[0] === 'L'; }}).map(function(x) {{ return x.slice(2); }});
   view.slice(0, shown).forEach(function(r) {{
     var full = esc(r[0]), sn = esc(shortName(r));
     // full name in our tooltip only when it's shortened (Shirin, 2026-12-02)
@@ -1031,7 +1083,7 @@ function render() {{
         var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
         // an NTRP letter picked in Special marks every rating with that letter, like the player page's search hits (Shirin, 2026-12-02)
         var cell = ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]);
-        if (spL && spMatch(r, i, spL)) cell = '<mark class="hit">' + cell + '</mark>';
+        if (spLs.length && spLs.some(function(l) {{ return spMatch(r, i, l); }})) cell = '<mark class="hit">' + cell + '</mark>';
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       }} else if (k === 'q') {{
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
@@ -1279,11 +1331,13 @@ function pillOn() {{ ['fgs', 'fr', 'fsp'].forEach(function(id) {{ var el = docum
 document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; this.blur(); pillOn(); apply(); if (window.saveView) saveView(); }});
 document.getElementById('fr').addEventListener('change', pillOn);
 document.getElementById('fsp').addEventListener('change', pillOn);
+function lfPill() {{ var f = document.getElementById('fsp'), ps = f.value.split(','); f.parentNode.classList.toggle('lf', ps.indexOf('X:L') >= 0); f.parentNode.classList.toggle('lfo', f.value === 'X:L'); }}
+document.getElementById('fsp').addEventListener('change', lfPill);
 document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function(e) {{
     if (e && e.target.closest && e.target.closest('.rsw')) return;  // the Record title's season picker
     var k = th.dataset.k;
-    if (sortK === k) sortDir = -sortDir; else {{ sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
+    if (sortK === k) sortDir = -sortDir; else {{ sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
     document.querySelectorAll('th').forEach(function(x) {{ x.classList.remove('sorted', 'desc'); }});
     th.classList.add('sorted'); if (sortDir < 0) th.classList.add('desc');
     apply();
@@ -1425,7 +1479,7 @@ window.addEventListener('resize', fitWidths);
 // coming back from a player page puts you exactly where you were.
 var VKEY = '{code.lower()}DirView';
 function saveView() {{
-  try {{ sessionStorage.setItem(VKEY, JSON.stringify({{ k: sortK, d: sortDir, sex: sex,
+  try {{ sessionStorage.setItem(VKEY, JSON.stringify({{ k: sortK, d: sortDir, k2: sortK2, d2: sortDir2, sex: sex,
     q: document.getElementById('q').value, fr: document.getElementById('fr').value, sp: document.getElementById('fsp').value,
     shown: shown, y: window.scrollY }})); }} catch (e) {{}}
 }}
@@ -1446,10 +1500,10 @@ function saveView() {{
   }}
   var th0 = v && document.querySelector('th[data-k="' + v.k + '"]');
   if (th0) {{
-    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
+    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sortK2 = v.k2 || null; sortDir2 = v.d2 === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
-    document.getElementById('fsp').value = v.sp || ''; document.getElementById('fsp').fit();
+    setSp(v.sp || '');
     document.getElementById('fgs').value = sex; pillOn();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
@@ -2274,6 +2328,10 @@ def _roster_year_levels(year: int) -> dict[str, dict]:
     return out
 
 
+def _lefty_pages() -> list:
+    return list((_load(DATA_DIR / "lefties.json", {}) or {}).get("pages") or [])
+
+
 def _mdy_key(s):
     try:
         mo, d, y = (int(x) for x in (s or "").split("/"))
@@ -2704,7 +2762,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             info.update(level=nl["level"], rating_type=nl.get("rating_type"), rating_date=nl.get("rating_date"))
             if nl.get("gender") in ("F", "M"):
                 info["gender"] = nl["gender"]  # the year-end list knows; team names only hint (Tim Bavaro, mixed-only, showed Woman)
-        by_year = _crawl_page_years(_par1(person.get("history_url")) or person.get("tl_pid"), nl, nm)
+        by_year = _crawl_page_years(_par1(person.get("history_url")) or person.get("tl_pid"), nl, nm,
+                                    _area_first_year(area))
         if any(v.get("level") is not None for v in by_year.values()):
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
             info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
@@ -2713,7 +2772,44 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     return pages, pid_page
 
 
-def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str) -> dict[int, dict]:
+@functools.lru_cache(maxsize=None)
+def _manual_history() -> dict:
+    """Season levels Shirin looked up by hand, keyed by TennisLink player id (data/manual_rating_history.json)."""
+    return {k: v for k, v in _load(DATA_DIR / "manual_rating_history.json", {}).items() if not k.startswith("_")}
+
+
+@functools.lru_cache(maxsize=None)
+def _overrides_by_id() -> dict:
+    return _load(DATA_DIR / "rating_overrides.json", {}).get("_by_id") or {}
+
+
+def _fill_manual(by_year: dict, tl_id: str | None) -> None:
+    """Blank seasons take the hand-looked-up level (no letter); seasons we already know keep theirs."""
+    for ys, lvl in ((_manual_history().get(tl_id) or {}).get("years") or {}).items():
+        y = int(ys)
+        if y in by_year and (by_year[y] or {}).get("level") is None and lvl is not None:
+            by_year[y] = {"level": str(lvl)}
+
+
+def _apply_id_overrides(by_year: dict, tl_id: str | None) -> None:
+    for ys, fix in (_overrides_by_id().get(tl_id) or {}).items():
+        if int(ys) in by_year:
+            by_year[int(ys)] = dict(fix)
+
+
+@functools.lru_cache(maxsize=None)
+def _area_first_year(area: str) -> int:
+    """First season our crawls cover for a player's home area (Nevada 2024; most other areas only the
+    current season). Unknown areas: none, so a first season there is never assumed to be a self-rate."""
+    from engine.build_site import STATE_NAMES, AREA_DISTRICT
+    from engine.crawl_events import crawl_dir
+    a = (area or "").upper()
+    codes = {c for c, n in STATE_NAMES.items() if n.upper() == a} | {c for c, d in AREA_DISTRICT.items() if d.upper() == a}
+    ys = [y for y in range(CRAWL_FIRST_YEAR, YEAR_FROM + 1) for c in codes if (crawl_dir(y) / f"{c.lower()}.json").exists()]
+    return min(ys) if ys else YEAR_FROM + 1
+
+
+def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str, first_year: int = CRAWL_FIRST_YEAR) -> dict[int, dict]:
     """Year rows for a player who has a crawl page but isn't on this year's list, the same way the
     directory builds them (Shirin, 2026-12-03: Tamara Vargas showed one '26 dot):
     - each past season's level from that year's TennisLink rosters (a mid-year move up = D);
@@ -2740,14 +2836,21 @@ def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str) -> dict[in
                 if y > ry and v.get("level") is not None and not v.get("rating_type") \
                         and float(v["level"]) == float(nl["level"]):
                     by_year[y] = dict(v, rating_type=nl.get("rating_type"))
+    _fill_manual(by_year, tl_pid)
     _self_rate_after_gap(by_year)
     played = sorted(y for y, v in by_year.items() if v.get("level") is not None)
-    if played and played[0] - 1 >= CRAWL_FIRST_YEAR and not by_year[played[0]].get("rating_type"):
+    # a first season is only a self-rate when we'd have seen her earlier seasons (Shirin, 2026-12-10: NorCal's
+    # Elaine Smith showed 4.5 S in 2026, but NorCal is only crawled for 2026)
+    if played and played[0] - 1 >= first_year and not by_year[played[0]].get("rating_type"):
         by_year[played[0]] = dict(by_year[played[0]], rating_type="S")
-    fixes = _load(DATA_DIR / "rating_overrides.json", {}).get(name) or {}
-    for ys, fix in fixes.items():
-        if int(ys) in by_year:
-            by_year[int(ys)] = dict(fix)
+    # name-keyed fixes are Nevada players: on a page outside Nevada a same-name player would get them
+    # (Shirin, 2026-12-10: identify people by id, not name)
+    if first_year <= CRAWL_FIRST_YEAR:
+        fixes = _load(DATA_DIR / "rating_overrides.json", {}).get(name) or {}
+        for ys, fix in fixes.items():
+            if int(ys) in by_year:
+                by_year[int(ys)] = dict(fix)
+    _apply_id_overrides(by_year, tl_pid)
     return by_year
 
 
@@ -3526,6 +3629,7 @@ def build_directory() -> dict:
             tl = _tl_year_levels(YEAR_FROM).get(_par1(r.get("history_url")))
             if tl:
                 by_year[YEAR_FROM] = dict(r, rating_type=None, **tl)
+        _fill_manual(by_year, _par1(r.get("history_url")))
         # Two blank seasons since she last played: the rating expired, so the
         # season she comes back in is a self-rate (Shirin: Darian McCauley 2025 = 3.0 S).
         _self_rate_after_gap(by_year)
@@ -3545,6 +3649,7 @@ def build_directory() -> dict:
         for ys, fix in (overrides.get(r["name"]) or {}).items():
             if int(ys) in by_year:
                 by_year[int(ys)] = dict(fix)
+        _apply_id_overrides(by_year, _par1(r.get("history_url")))
         # Appeal direction for each year with an A rating
         appeals = []
         for y in DIR_YEARS:
