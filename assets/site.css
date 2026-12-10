@@ -1205,6 +1205,8 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-wh .sc-seg { margin: 0; }
 .sc-card .ct + * { margin-top: 12px; }
 .sc-lvs { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.sc-lvs a.sc-cl { display: inline-flex; text-decoration: none; }
+.sc-lvs a.sc-cl:hover { filter: brightness(.94); }
 .sc-n { white-space: nowrap; }
 .sc-tm { color: var(--muted); font-size: 12px; margin: 0 6px 0 3px; white-space: nowrap; }
 .sc-n .sc-tm { margin: 0; }
