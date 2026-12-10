@@ -474,9 +474,13 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     def tix(tid):
         """Index of a team in the page's team table ([st, year, season, site team id, league id]), -1 = no page."""
         t = _site_team(tid)
-        if not t:  # another section's playoff team: its roster-only page, in the player's own state's file if it has one
-            ts = (SITE.get("team_states") or {}).get(tid or "") or {}
-            t = ts.get(home_st) or next(iter(ts.values()), None)
+        # another section's playoff team: its roster-only page, in the player's own state's file when it has one,
+        # even if another state's file links it too (Shirin, 2026-12-09: Elaine's Nationals opponents opened Utah)
+        ts = (SITE.get("team_states") or {}).get(tid or "") or {}
+        if ts.get(home_st) and (not t or t[0] != home_st):
+            t = ts[home_st]
+        elif not t:
+            t = next(iter(ts.values()), None)
         if not t:
             return -1
         k = tid or ""
