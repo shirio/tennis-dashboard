@@ -135,3 +135,11 @@ class CrawlPageYearsTest(unittest.TestCase):
         finally:
             B._TL_YEAR.clear()
             B._TL_YEAR.update(saved)
+
+
+def test_first_season_s_needs_covered_area():
+    import engine.build_directory as B
+    by = B._crawl_page_years(None, None, "Nobody Here", B.YEAR_FROM + 1)
+    assert all(v.get("rating_type") != "S" for v in by.values())
+    assert B._area_first_year("NEVADA") == B.CRAWL_FIRST_YEAR
+    assert B._area_first_year("NOWHERE") == B.YEAR_FROM + 1
