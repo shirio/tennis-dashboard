@@ -260,7 +260,7 @@ def _sig(text: str):
 
 def _area_code(cf: dict) -> str:
     """NorCal area playoff's area ("2026 ADULT 18&Over Women's 4.5 Area Playoff - SF" -> "SF")."""
-    m = re.search(r"Area Playoff\s*-\s*(.+)$", cf.get("name") or "")
+    m = re.search(r"Playoff\s*-\s*(.+)$", cf.get("name") or "")
     return m.group(1).strip() if m else ""
 
 

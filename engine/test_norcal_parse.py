@@ -38,5 +38,5 @@ def test_area_playoff_code():
     """Each NorCal area playoff is its own Districts table, named by its area (Shirin, 2026-12-09)."""
     from engine.build_site import _area_code
     assert _area_code({"name": "2026 ADULT 18&Over Women's 4.5 Area Playoff - SF"}) == "SF"
-    assert _area_code({"name": "2024 - Daytime W3.5 Playoff - SA - Daytime"}) == ""
+    assert _area_code({"name": "2024 - Daytime W3.5 Playoff - SA - Daytime"}) == "SA - Daytime"
     assert _area_code({"name": "Women's 4.5"}) == ""
