@@ -1422,7 +1422,7 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
    their own group under the women's/men's teams, a gap apart (Shirin, 2026-12-09) */
 .pc-list .tl .le, .pc-list.allt .tl .lc { display: none; }
 .pc-list.allt .tl .le { display: inline; }
-.pc-list.allt .hr.mxg, .pc-list:not(.allt) .hr.mxgc, .mtp.allt .hr.mxg, .mtp:not(.allt) .hr.mxgc { margin-top: 10px; }
+.mxh { grid-column: 1 / -1; font-size: 13px; color: var(--muted); margin-top: 8px; padding-bottom: 2px; }  /* "Mixed" heading over the mixed teams (Shirin, 2026-12-09) */
 .ct > .lc, .ct > .le { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; }
 /* desktop: a bigger map card and type so the section names read easily (Shirin, 2026-12-09) */
 @media (min-width: 761px) {

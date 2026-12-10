@@ -229,12 +229,13 @@
       var chip = nu.length > 1 ? triChip(nu[0], nu[nu.length - 1], nu[nu.length >> 1], g, href) : lvChip(lv, g, href);
       // mixed teams say Mixed: "Mixed Tri" with room, "Mixed" when collapsed (Shirin, 2026-12-03)
       // women's/men's: "Tri-Level" where there's room (expanded, desktop), "Tri" otherwise (Shirin, 2026-12-04)
-      return g === 'X' ? ['Mixed Tri', 'Mixed', chip] : ['Tri-Level', 'Tri-Level', chip];
+      return g === 'X' ? ['Tri', 'Tri', chip] : ['Tri-Level', 'Tri-Level', chip];
     }
     var ch = lvChip(lv, g, href);
     if (g === 'X') {  // 18+ mixed is just "Mixed": spring is the .0s, summer/fall the .5s (Shirin, 2026-12-04)
-      if (lg && !SEASONS[lg] && lg !== 'Mixed' && lg !== '18+') return [lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg, 'Mixed', ch];
-      return ['Mixed', 'Mixed', ch];
+      // mixed rows sit under a "Mixed" heading, so the word isn't repeated: 18+, 40+, Tri (Shirin, 2026-12-09)
+      if (lg && !SEASONS[lg] && lg !== 'Mixed' && lg !== '18+') { var mt = lg.replace(/^Mixed\s*/, '') || '18+'; return [mt, mt, ch]; }
+      return ['18+', '18+', ch];
     }
     if (lg === 'Weekday') {
       // full season word on phones and desktop: the label only shows with Teams expanded (Shirin 2026-12-02)
@@ -286,8 +287,6 @@
     // women's/men's teams first, then mixed, each newest first; collapsed shows this season's of each
     // (Shirin, 2026-12-09)
     T = T.filter(function (x) { return !x.mx; }).concat(T.filter(function (x) { return x.mx; }));
-    var firstMx = T.some(function (x) { return !x.mx; }) ? T.findIndex(function (x) { return x.mx; }) : -1;
-    var firstMxCur = T.some(function (x) { return !x.mx && x.cur; }) ? T.findIndex(function (x) { return x.mx && x.cur; }) : -1;
     var nCur = T.filter(function (x) { return x.cur; }).length;
     var pTop = Math.max(TOPN, nCur);
     function pdelta(e) { return !(e.w + e.l) ? '' : !e.c ? NO_COUNT : delta(e.d, 2); }
@@ -297,7 +296,7 @@
     function dlab(x) {
       if (!x.cur) return x.s;
       // desktop has room: this season's mixed rows say "Mixed Tri" / "Mixed 40+" (the heading already says the season)
-      return x.l === 'Mixed' ? x.s.replace(/^(Fall|Spring|Summer|Winter) /, '') : x.l;
+      return x.l;
     }
     function trow(x, lab, cls) {
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
@@ -306,8 +305,11 @@
       var lh = lab === x.s ? esc(lab) : '<span class="lc">' + esc(lab) + '</span><span class="le">' + esc(x.s) + '</span>';
       return hr('<span class="tl">' + lh + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, cls);
     }
-    function gcls(x, i) { return [x.cur ? '' : 'xt', i === firstMx ? 'mxg' : '', i === firstMxCur ? 'mxgc' : ''].filter(Boolean).join(' '); }
-    var teamRows = nCur ? T.map(function (x, i) { return trow(x, dlab(x), gcls(x, i)); }).join('') : '';
+    function gcls(x, i) { return x.cur ? '' : 'xt'; }
+    // a "Mixed" heading row above the mixed teams; collapsed, it shows only when this season has a mixed team
+    var mxAt = T.findIndex(function (x) { return x.mx; }), mxCur = T.some(function (x) { return x.mx && x.cur; });
+    function mxHead(i) { return i === mxAt ? '<div class="mxh' + (mxCur ? '' : ' xt') + '">Mixed</div>' : ''; }
+    var teamRows = nCur ? T.map(function (x, i) { return mxHead(i) + trow(x, dlab(x), gcls(x, i)); }).join('') : '';
     var teamsCard = teamRows ? '<div class="card pc-list"><div class="ct"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur, 1) + '</div><div class="tg">' + teamRows + '</div></div>' : '';
     var prow = '', mprow = '';
     D.P.forEach(function (e, i) {
@@ -328,7 +330,7 @@
       var tri = function (v) { return v === 'Tri-Level' ? '<span class="tlf">Tri-Level</span><span class="tls">Tri</span>' : esc(v); };
       var labH = '<span class="lc">' + tri(short) + '</span><span class="le">' + tri(x.s) + '</span>';
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
-      return hr('<span class="tl">' + labH + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, hid);
+      return mxHead(i) + hr('<span class="tl">' + labH + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, hid);
     }).join('');
     // expanded, the list is every team of the year, so the title names the year: "2026 teams" (Shirin, 2026-12-08)
     var tTitle = '<span class="hd"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur) + '</span>';
