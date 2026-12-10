@@ -37,12 +37,15 @@
     if (v === 'S' || v === 'D') return r.dataset.ln.charAt(0) === v;
     return r.dataset.ln === v;
   }
+  // a row's League filter values: its own league word, plus Mixed for every mixed line, so Mixed Tri shows under both
+  // Mixed and Tri-Level (Shirin, 2026-12-10)
+  function lgKeys(r) { var k = r.dataset.lg.split(' ')[0]; return r.dataset.x && k !== 'Mixed' ? [k, 'Mixed'] : [k]; }
   function pass(r, skip) {
     if (Q && skip !== 'q') { var h = hits(r); if (!Object.keys(h).length) return false; }
     for (var k in F) {
       if (k === skip || !F[k]) continue;
       if (k === 'ln') { if (!lineMatch(r, F.ln)) return false; }
-      else if (k === 'lg') { if (r.dataset.lg.split(' ')[0] !== F.lg) return false; }
+      else if (k === 'lg') { if (lgKeys(r).indexOf(F.lg) < 0) return false; }
       else if (r.dataset[k] !== F[k]) return false;
     }
     return true;
@@ -56,14 +59,13 @@
     var base = rows.filter(function (r) { return pass(r, key); });
     var seen = {}, out = [];
     base.forEach(function (r) {
-      var v = key === 'lg' ? r.dataset.lg.split(' ')[0] : r.dataset[key];
-      if (v && !seen[v]) { seen[v] = 1; out.push(v); }
+      (key === 'lg' ? lgKeys(r) : [r.dataset[key]]).forEach(function (v) { if (v && !seen[v]) { seen[v] = 1; out.push(v); } });
     });
     if (key === 'lv') out.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
     if (key === 'y') out.sort().reverse();
     var items = out.map(function (v) {
       return { v: v, label: key === 'lv' ? TM.lvChip(v, document.body.dataset.g || 'W') : key === 'pt' ? esc(ptName[v] || v) : esc(v),
-        rec: rec(base.filter(function (r) { return (key === 'lg' ? r.dataset.lg.split(' ')[0] : r.dataset[key]) === v; })) };
+        rec: rec(base.filter(function (r) { return key === 'lg' ? lgKeys(r).indexOf(v) >= 0 : r.dataset[key] === v; })) };
     });
     if (key === 'ln') {
       var order = ['S1', 'S2', 'S3', 'D1', 'D2', 'D3', 'D4', 'D5'];
