@@ -535,6 +535,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   /* rating + change stay together; they drop under the name only when the pair doesn't fit beside it */
   table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
   table.pm .pn > a, table.pm .pn .rp { white-space: nowrap; }
+  table.pm .pn.wr > a { white-space: normal; }  /* an over-long short name breaks after its hyphen */
   table.pm .pn .rt { font-size: 11px; }
   table.pm td.c-pt { width: auto; }
   table.pm td.c-date { font-size: 12px; }
@@ -853,6 +854,7 @@ table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
   .card.mcard:has(table.pm) { padding-left: 4px; padding-right: 4px; --cardpad: 4px; }
   table.pm th, table.pm td { padding-left: 2px; padding-right: 2px; }
   table.pm .lgf { display: none; } table.pm .lgs { display: inline; }  /* Wkday, Tri */
+  table.pm td.c-lg { font-size: 12px; }  /* same size as the names, so Sectionals / Nationals fit in full more often (Shirin, 2026-12-10) */
   table.pm th.c-date, table.pm td.c-date { padding-left: 3px; padding-right: 2px; }
   table.pm th.c-op, table.pm td.c-op { padding-right: 0; padding-left: 6px; }
   table.pm th.c-pt, table.pm td.c-pt { padding-left: 8px; }

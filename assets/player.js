@@ -431,9 +431,15 @@ document.addEventListener('click', function (e) {
       cv.font = font;
       var need = cv.measureText(fn.textContent).width, sp = cv.measureText(' ').width;
       [p.querySelector('.rp'), p.querySelector('.dqt')].forEach(function (x) { if (x) need += sp + x.getBoundingClientRect().width; });
-      todo.push([p, need <= avail - 1]);
+      // a short name that alone is still wider than its column (S. LaGrange-Miranda) may break after its hyphen,
+      // so it never runs into the score (2026-12-10)
+      todo.push([p, need <= avail - 1, cv.measureText(sn.textContent).width > avail - 1]);
     });
-    todo.forEach(function (t) { t[0].classList.toggle('full', t[1]); });
+    todo.forEach(function (t) {
+      t[0].classList.toggle('full', t[1]);
+      t[0].classList.toggle('wr', !t[1] && t[2]);
+      if (t[2]) { var sn = t[0].querySelector('.sn'); sn.textContent = sn.textContent.replace(/^(\S+) /, '$1\u00A0'); }
+    });
   }
   if (window.TM) window.TM.fitNames = names;
   function even() {
