@@ -2715,6 +2715,31 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
 
 
 @functools.lru_cache(maxsize=None)
+def _manual_history() -> dict:
+    """Season levels Shirin looked up by hand, keyed by TennisLink player id (data/manual_rating_history.json)."""
+    return {k: v for k, v in _load(DATA_DIR / "manual_rating_history.json", {}).items() if not k.startswith("_")}
+
+
+@functools.lru_cache(maxsize=None)
+def _overrides_by_id() -> dict:
+    return _load(DATA_DIR / "rating_overrides.json", {}).get("_by_id") or {}
+
+
+def _fill_manual(by_year: dict, tl_id: str | None) -> None:
+    """Blank seasons take the hand-looked-up level (no letter); seasons we already know keep theirs."""
+    for ys, lvl in ((_manual_history().get(tl_id) or {}).get("years") or {}).items():
+        y = int(ys)
+        if y in by_year and (by_year[y] or {}).get("level") is None and lvl is not None:
+            by_year[y] = {"level": str(lvl)}
+
+
+def _apply_id_overrides(by_year: dict, tl_id: str | None) -> None:
+    for ys, fix in (_overrides_by_id().get(tl_id) or {}).items():
+        if int(ys) in by_year:
+            by_year[int(ys)] = dict(fix)
+
+
+@functools.lru_cache(maxsize=None)
 def _area_first_year(area: str) -> int:
     """First season our crawls cover for a player's home area (Nevada 2024; most other areas only the
     current season). Unknown areas: none, so a first season there is never assumed to be a self-rate."""
@@ -2753,16 +2778,21 @@ def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str, first_year
                 if y > ry and v.get("level") is not None and not v.get("rating_type") \
                         and float(v["level"]) == float(nl["level"]):
                     by_year[y] = dict(v, rating_type=nl.get("rating_type"))
+    _fill_manual(by_year, tl_pid)
     _self_rate_after_gap(by_year)
     played = sorted(y for y, v in by_year.items() if v.get("level") is not None)
     # a first season is only a self-rate when we'd have seen her earlier seasons (Shirin, 2026-12-10: NorCal's
     # Elaine Smith showed 4.5 S in 2026, but NorCal is only crawled for 2026)
     if played and played[0] - 1 >= first_year and not by_year[played[0]].get("rating_type"):
         by_year[played[0]] = dict(by_year[played[0]], rating_type="S")
-    fixes = _load(DATA_DIR / "rating_overrides.json", {}).get(name) or {}
-    for ys, fix in fixes.items():
-        if int(ys) in by_year:
-            by_year[int(ys)] = dict(fix)
+    # name-keyed fixes are Nevada players: on a page outside Nevada a same-name player would get them
+    # (Shirin, 2026-12-10: identify people by id, not name)
+    if first_year <= CRAWL_FIRST_YEAR:
+        fixes = _load(DATA_DIR / "rating_overrides.json", {}).get(name) or {}
+        for ys, fix in fixes.items():
+            if int(ys) in by_year:
+                by_year[int(ys)] = dict(fix)
+    _apply_id_overrides(by_year, tl_pid)
     return by_year
 
 
@@ -3541,6 +3571,7 @@ def build_directory() -> dict:
             tl = _tl_year_levels(YEAR_FROM).get(_par1(r.get("history_url")))
             if tl:
                 by_year[YEAR_FROM] = dict(r, rating_type=None, **tl)
+        _fill_manual(by_year, _par1(r.get("history_url")))
         # Two blank seasons since she last played: the rating expired, so the
         # season she comes back in is a self-rate (Shirin: Darian McCauley 2025 = 3.0 S).
         _self_rate_after_gap(by_year)
@@ -3560,6 +3591,7 @@ def build_directory() -> dict:
         for ys, fix in (overrides.get(r["name"]) or {}).items():
             if int(ys) in by_year:
                 by_year[int(ys)] = dict(fix)
+        _apply_id_overrides(by_year, _par1(r.get("history_url")))
         # Appeal direction for each year with an A rating
         appeals = []
         for y in DIR_YEARS:

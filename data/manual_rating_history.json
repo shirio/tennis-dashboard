@@ -1,0 +1,27 @@
+{
+ "_about": "Season levels Shirin looked up by hand (not on our lists or crawls), keyed by TennisLink player id (par1 in the history link). Fills blank seasons only; kept for analysis even where the site shows nothing.",
+ "0BcL7JWpTqpBfhVQurkd3g==": {
+  "name": "Elaine Smith",
+  "area": "NO. CALIFORNIA",
+  "source": "Shirin, manual lookup 2026-12-10",
+  "years": {
+   "2009": "3.5",
+   "2010": "4.0",
+   "2011": "4.0",
+   "2012": "4.5",
+   "2013": "4.5",
+   "2014": "4.5",
+   "2015": "5.0",
+   "2016": "5.0",
+   "2017": "5.0",
+   "2018": "5.0",
+   "2019": "4.5",
+   "2021": "4.5",
+   "2022": "4.5",
+   "2023": "4.5",
+   "2024": "4.5",
+   "2025": "4.5",
+   "2026": "4.5"
+  }
+ }
+}
