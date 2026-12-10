@@ -704,7 +704,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     # the follow star rides with the last word of the name, so it never wraps onto a line by itself
     # (Shirin, 2026-12-03)
     # (a hyphenated last name may still break after its last hyphen: "LaGrange-" / "Miranda ☆")
-    # lefties (Shirin's list, data/lefties.json) get her Charlie's Angels L hand after the name (2026-12-09)
+    # lefties (Shirin's list, data/lefties.json) get her Charlie's Angels L hand, in muted gold, at the end of the
+    # city and gender line under the name (2026-12-09, moved off the name 2026-12-10)
     page = info.get("page") or f'players/nv/{p.get("id", "")}.html'
     lefty = (f'<img class="lefty" src="{root}assets/lefty.png" alt="Lefty" width="17" height="24">'
              if page in _lefties() else "")
@@ -718,7 +719,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 <body data-page="player" data-g="{g}">{header_html(root)}
 <main id="main">
 <section class="sec phd">
-  <div class="who"><h1 class="t">{_e(name_head)}<span class="nmw">{_e(name_last)}{lefty} {star}</span></h1><div class="sub">{_e(sub)}</div><i data-pv="dh"></i></div><i data-pv="mh"></i>
+  <div class="who"><h1 class="t">{_e(name_head)}<span class="nmw">{_e(name_last)} {star}</span></h1><div class="sub">{_e(sub)}{lefty}</div><i data-pv="dh"></i></div><i data-pv="mh"></i>
   <div class="pcards">{m_sum.replace('class="card msum"', 'class="card msum dsum"', 1)}</div>
 </section>
 <section class="sec row pdesk" style="gap:16px"><i data-pv="dc"></i></section>
