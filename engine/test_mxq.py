@@ -52,3 +52,7 @@ def test_line_d_and_disp():
     pre, post = mxq.LINE_D["m1"]["A|#1 Doubles"]
     assert pre == 3.6 and post > pre
     assert mxq.disp_asof("m1", (2026, 1, 5)) == post and mxq.disp_asof("m1", (2026, 1, 4)) is None
+
+
+def test_unknown_player_seeded_from_line_level():
+    assert mxq._seed(8.0) == 3.75 and mxq._seed(None) == 3.0 and mxq._seed(3.5) == 3.25

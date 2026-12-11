@@ -61,6 +61,26 @@ def _level(person: dict):
         return None
 
 
+def line_level(m: dict, ln: dict):
+    """The line's level as a number (combined, e.g. 8.0 for an 8.0 mixed line), else None."""
+    from engine.crawl_events import _level
+    try:
+        return float(_level(m, ln))
+    except (TypeError, ValueError):
+        return None
+
+
+def _seed(combo) -> float:
+    """Start for a player with no shIQ and no NTRP level (mostly out-of-state playoff opponents): half the
+    line's combined level - 0.25, so an 8.0 Nationals opponent starts at 3.75, not 3.0 (Shirin, 2026-12-10:
+    Kyle's 8.0 Nationals opponents showed 3.00). Forward test 2026: Brier 0.1977 -> 0.1964 (identified lines),
+    0.2145 -> 0.2091 (all lines)."""
+    if combo is None:
+        return 3.0
+    v = combo / 2 if combo > 5.5 else combo
+    return max(2.0, min(5.5, v - 0.25))
+
+
 def man_above(pair: list, lvl: dict, gender: dict) -> float:
     """NTRP levels the man is above the woman (negative when she's above him); 0 unless one man + one woman."""
     a, b = pair
@@ -118,16 +138,16 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
                     continue
                 seen.add(ref)
                 share = w / (w + l_) if ln["winner"] == "home" else l_ / (w + l_)
-                lines.append((dk, ref, h, a, share, {p: lvl.get(p) for p in h + a}))
+                lines.append((dk, ref, h, a, share, {p: lvl.get(p) for p in h + a}, line_level(m, ln)))
     lines.sort(key=lambda t: t[0])
     cur: dict = {}
-    for dk, ref, h, a, share, lvl in lines:
+    for dk, ref, h, a, share, lvl, combo in lines:
         before = (dk[0], dk[1], dk[2] - 1)
 
         sh = {p: shiq_asof(p, before) for p in h + a}
         for p in h + a:
             if sh[p] is None and p not in BASE:
-                BASE[p] = (lvl[p] - 0.25) if lvl.get(p) else 3.0
+                BASE[p] = (lvl[p] - 0.25) if lvl.get(p) else _seed(combo)
 
         def rating(p):
             return (BASE[p] if sh[p] is None else sh[p]) + cur.get(p, 0.0)
