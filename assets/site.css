@@ -279,7 +279,9 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .fc .kv { display: grid; grid-template-columns: max-content max-content; column-gap: 18px; }
 .fc .ms { display: grid; grid-template-columns: max-content max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 14px; align-items: center; }
 /* team cards, option A (Shirin, 2026-12-07): date | score or Next | vs | opponent + their record · place on one line */
-.fc .ms.tms { grid-template-columns: max-content max-content max-content minmax(0,1fr); row-gap: 10px; }
+.fc .ms.tms { grid-template-columns: max-content max-content max-content minmax(0,1fr) max-content; row-gap: 10px; }
+.fc .tms .fstg { justify-self: end; }
+.fc .tms .frow.post { margin: -4px -10px; padding: 4px 10px; }  /* row-gap 10: tinted rows keep a 2px gap */
 .fc .tsub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .fc .fh .tnum { font-weight: 400; font-variant-numeric: tabular-nums; }
 .fc .tms .topp { min-width: 0; }
