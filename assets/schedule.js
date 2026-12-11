@@ -180,7 +180,7 @@
     var seen = {};
     return ['W', 'M', 'X'].map(function (dv) {
       var fl = lg.flights.filter(function (f) { var k = f.div + f.level; if (f.div !== dv || seen[k]) return false; seen[k] = 1; return true; });
-      return fl.length ? '<span class="sc-lvs">' + fl.map(function (f) { var h = evHref(lg, f); return h ? '<a class="sc-cl" href="' + esc(h) + '">' + chip(f) + '</a>' : chip(f); }).join('') + '</span>' : '';
+      return fl.length ? '<span class="sc-lvs">' + fl.map(function (f) { var h = evHref(f.lg || lg, f); return h ? '<a class="sc-cl" href="' + esc(h) + '">' + chip(f) + '</a>' : chip(f); }).join('') + '</span>' : '';
     }).join('');
   }
   function keyDates(L, t, y, E) {
@@ -273,7 +273,7 @@
         var clock = mins(it.f.time) < 9999 ? it.f.time : '', name = lgName(it.lg, { season: false }), k = clock + '|' + name;
         if (!rows[k]) { rows[k] = { clock: clock, name: name, note: '', fl: [] }; order.push(k); }
         if (!clock && it.f.time) rows[k].note = it.f.time;
-        rows[k].fl.push(it.f);
+        rows[k].fl.push(Object.assign({ lg: it.lg }, it.f));  // each chip opens its own league (Shirin, 2026-12-10)
       });
       var anyClock = order.some(function (k) { return rows[k].clock; });
       order.sort(function (a, b) { return mins(rows[a].clock) - mins(rows[b].clock); });  // stable: untimed rows keep their order, last
