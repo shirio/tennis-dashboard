@@ -2090,6 +2090,13 @@
       C.mids.forEach(function (x) { var m = D.matches[x]; if (m && m.r && (m.hk === k || m.ak === k)) played.push({ mid: x, C: C, k: k }); });
     });
     played.sort(function (a, b) { return dk(D.matches[a.mid]) - dk(D.matches[b.mid]) || (a.mid < b.mid ? -1 : 1); });
+    // a playoff team's header shows its place at the farthest stage it reached ("3rd at Nationals"), not its flight
+    // place (Shirin, 2026-12-10)
+    var far = null;
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+      var C = stageChamp(D, L, s, f.t), k = C ? C.teams.findIndex(function (r) { return r.t === f.t || r.r === f.t; }) : -1;
+      if (k >= 0) far = ord(k + 1) + ' at ' + s;
+    });
     // a past year's dates carry their year on one line, "10/27/24"; this year's stay m/d (Shirin, 2026-12-07)
     var thisYear = new Date().getFullYear();
     function fdate(m) { var y = Math.floor(dk(m) / 10000); return md(m.d) + (y && y !== thisYear ? '/' + String(y).slice(-2) : ''); }
@@ -2129,7 +2136,7 @@
     }
     var url = u('team.html', { st: tst, y: f.y, s: f.s, t: f.t });
     return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
-      '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + ord(place) + '</span>' : '') + '</div>' +
+      '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + (far || ord(place)) + '</span>' : '') + '</div>' +
       '<div class="tsub">' + triChips(L.level, L.div, u('league.html', { st: tst, y: f.y, s: f.s, l: t.lid })) + '<span class="mut">' + esc((folStName(f.st) ? folStName(f.st) + ' · ' : '') + lgLine()) + '</span></div>' +
       '<div class="ms tms">' + rows + '</div></div>';
   }
