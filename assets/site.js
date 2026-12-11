@@ -1408,11 +1408,15 @@
     });
     var roster = (t.ro || []).map(function (r) { return r[0]; });
     var sqThen = {}; (t.ro || []).forEach(function (r) { if (r[2] != null) sqThen[r[0]] = r[2]; });
+    // mixed teams show mxQ, the mixed rating, then and now (Shirin, 2026-12-10)
+    var MXT = L.div === 'X', mxNow = {}; (t.ro || []).forEach(function (r) { if (r.length > 3) mxNow[r[0]] = r[3]; });
+    var QLAB = MXT ? 'mxQ' : 'sh<span class="iq">I</span>Q';
     var roLv = {}; (t.ro || []).forEach(function (r) { if (r[1]) roLv[r[0]] = r[1]; });  // the roster's level (no letter)
     Object.keys(stats).forEach(function (p) { var r = /^\d+$/.test(p) ? +p : p; if (roster.indexOf(r) < 0) roster.push(r); });
     var dqp = dqPlayers(D, tid);
     var people = roster.map(function (ref) {
       var p = person(D, ref); p.ref = ref; p.st = stats[ref]; p.sqt = sqThen[ref] != null ? sqThen[ref] : null;
+      if (MXT) p = Object.assign({}, p, { sq: mxNow[ref] != null ? mxNow[ref] : p.sq });
       if (!p.usta && roLv[ref]) p.usta = roLv[ref];
       // disqualified off this team: USTA "then" carries the D (disqualification) letter, and the row gets the DQ look
       if (dqp[ref]) { p = Object.assign({}, p, { dq: true }); if (p.usta) p.usta = String(p.usta).replace(/[a-z]$/i, '') + 'd'; }
@@ -1424,7 +1428,7 @@
     var lw = rec[2], ll = rec[3];
     var cards = '<div class="card tcard"><div class="l">Record</div><div class="v">' + wl(rec[0], rec[1]) + '</div><div class="s">' + (place ? '<span class="sl">' + ord(place) + ' of ' + f.teams.length + '</span>' : '') + (left ? (place ? '<span class="sdot"> · </span>' : '') + '<span class="sl">' + left + (left === 1 ? ' match' : ' matches') + ' left</span>' : '') + '</div></div>' +
       '<div class="card tcard"><div class="l">Lines</div><div class="v">' + wl(lw, ll) + '</div><div class="s">' + (lw + ll ? Math.round(100 * lw / (lw + ll)) + '% won' : '&nbsp;') + '</div></div>' +
-      (avg != null ? '<div class="card tcard"><div class="l">Avg sh<span class="iq">I</span>Q</div><div class="v">' + avg.toFixed(2) + '</div><div class="s">' + people.length + (people.length === 1 ? ' player' : ' players') + '</div></div>' : '');
+      (avg != null ? '<div class="card tcard"><div class="l">Avg ' + QLAB + '</div><div class="v">' + avg.toFixed(2) + '</div><div class="s">' + people.length + (people.length === 1 ? ' player' : ' players') + '</div></div>' : '');
     // the sub-line links back to the league (Shirin, 2026-12-02); say the captain once
     // league link sits above the title, same as the playoff pages' back link (Shirin, 2026-12-02)
     var lgLink = '<a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>';
@@ -1450,7 +1454,7 @@
       if (sv) ps.sort(function (a, b) {
         return sortCmp(sv(a), sv(b), desc) || sortTie(sv2, roDesc2, a, b) || a.n.localeCompare(b.n);
       });
-      var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', 'sh<span class="iq">I</span>Q<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>'], ['w', 'W–L'], ['l', 'Lines']];
+      var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', QLAB + '<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>'], ['w', 'W–L'], ['l', 'Lines']];
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === key ? ' sorted' + (desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
       }).join('');

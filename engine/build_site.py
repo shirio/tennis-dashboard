@@ -1852,7 +1852,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     st_["lv"] = line_view(k, ma_raw)
                 for k, st_ in strength.items():
                     then = st_.pop("_then", None) or {}
-                    tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)] for p, n in tm[k]["ro"]])
+                    mx_ = lg[tm[k]["lid"]].get("div") == "X"  # mixed rosters: mxQ now as a 4th field (Shirin, 2026-12-10)
+                    tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)]
+                                            + ([_mxq.disp_asof(ALIAS.get(p, p), (9999, 12, 31))] if mx_ else [])
+                                            for p, n in tm[k]["ro"]])
                 tm = {k: dict(v, **strength[k]) for k, v in tm.items()}
                 data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
                         "season": season, "leagues": lg, "teams": tm, "matches": ma, "champs": ch,
