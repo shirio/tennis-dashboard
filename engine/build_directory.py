@@ -446,7 +446,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
                          '<th data-k="mx" class="c-mx num">mxQ</th>' if k == "mx" else
-                         '<th data-k="qd" class="c-qd num" aria-label="mxQ minus shIQ">Q<span class=\"dtri\" aria-label=\"Change\"><svg width=\"9\" height=\"8\" viewBox=\"0 0 8 7\" aria-hidden=\"true\"><path d=\"M4 0.5L7.5 6.5H0.5Z\" fill=\"currentColor\"/></svg></span></th>' if k == "qd" else
+                         '<th data-k="qd" class="c-qd num" aria-label="mxQ minus shIQ"><span class=\"dtri\" aria-label=\"Change\"><svg width=\"9\" height=\"8\" viewBox=\"0 0 8 7\" aria-hidden=\"true\"><path d=\"M4 0.5L7.5 6.5H0.5Z\" fill=\"currentColor\"/></svg></span> Q</th>' if k == "qd" else
                          '<th data-k="e" class="c-e num">EoY</th>' if k == "e" else
                          '<th data-k="b" class="c-b bump">forecast</th>')
     # Columns menu grouped by section: USTA (Sex), Rating history (every year and change,
@@ -489,7 +489,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             lbl = "NTRP"
         elif k == f"d{L}":
             lbl = "Δ NTRP"
-        _lab = ('sh<span class="iq">I</span>Q' if k == "q" else 'Q<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span>' if k == "qd" else
+        _lab = ('sh<span class="iq">I</span>Q' if k == "q" else '<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> Q' if k == "qd" else
                 ('<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> '
                  + _esc(lbl[2:]) if lbl.startswith("Δ ") else _esc(lbl)))
         menu.append(f'<label><input type="checkbox" class="vh" data-c="{k}"><span class="cl">'
