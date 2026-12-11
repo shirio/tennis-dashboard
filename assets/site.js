@@ -509,6 +509,17 @@
     });
     return (opts.wrap ? '<div>' : '<div class="scroll-x">') + '<div class="sg" style="grid-template-columns:' + cols + '">' + h + '</div></div>';
   }
+  // preseason (registration): no zeros; each forming team's roster size, team average and Sharks lineup average
+  // instead (Shirin, 2026-12-10)
+  function regTable(D, f) {
+    var h = '<span></span><span class="sh">Players</span><span class="sh">Team avg</span><span class="sh">Sharks</span>';
+    f.teams.forEach(function (tid) {
+      var t = D.teams[tid] || {}, n = (t.ro || []).length;
+      h += '<span class="nw">' + tlink(D, tid, '', { cap: true, both: true }) + '</span>' +
+        '<span class="w w1">' + n + '</span><span class="w w1">' + (t.ta != null ? f2(t.ta) : '–') + '</span><span class="w w1">' + (t.sk != null ? f2(t.sk) : '–') + '</span>';
+    });
+    return '<div class="scroll-x"><div class="sg sgr" style="grid-template-columns:minmax(min-content, max-content) repeat(3, max-content)">' + h + '</div></div>';
+  }
   // players disqualified while on this team (the line's dq refs on the team's side), and whether the team had one
   // (Shirin, 2026-12-08: Mia Hatfield was DQ'd off DTC1)
   function dqPlayers(D, tid) {
@@ -777,7 +788,7 @@
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
-        '<div data-panel="st">' + standings(rows) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
+        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f) : standings(rows)) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
     }).join('');
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
     main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule'], ['sg', 'Singles'], ['db', 'Doubles']]) +
