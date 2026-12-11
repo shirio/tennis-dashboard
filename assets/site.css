@@ -132,7 +132,7 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .tag-Nationals { background: #FBE7B5; color: #7A4A00; }
 .st-pill { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .st-complete { background: #E5F4E9; color: #1E7B3A; }
-.st-progress { background: #FBEFD5; color: #8A5A00; }
+.st-progress, .st-registration { background: #FBEFD5; color: #8A5A00; }
 .cap { color: var(--label); font-size: 13px; font-weight: 400; white-space: nowrap; }
 .rt { color: var(--label); font-size: 13px; }
 .up { color: #1E7B3A; } .dn { color: #B3261E; }

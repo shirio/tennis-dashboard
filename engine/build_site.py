@@ -447,7 +447,7 @@ class SeasonBuilder:
             if not tag or not div or not lvl:
                 continue
             mids = self.team_mids(tid)
-            if not mids:
+            if not mids and not self.c.get("registration"):
                 continue
             if not self.section:
                 self.section = (t.get("section") or "").replace("USTA/", "").title()
@@ -669,7 +669,7 @@ class SeasonBuilder:
             dates = [self.matches[x]["date"] for x in all_mids]
             leagues[lid] = {"lid": lid, "season": g["season"], "tag": g["tag"], "div": g["div"], "level": g["level"],
                             "flights": flights, "n": len(g["teams"]),
-                            "status": "progress" if pending else "complete",
+                            "status": "registration" if self.c.get("registration") else "progress" if pending else "complete",
                             "from": min(dates, key=_dk) if dates else "", "to": max(dates, key=_dk) if dates else ""}
             self.attach_champs(lid, g, leagues[lid], teams, tid_short, matches, champs, people)
         self.raw_of = defaultdict(list)
@@ -1715,6 +1715,42 @@ class XpYear:
         return {"state": st.upper(), "year": year, "P": self.P, "T": self.T, "L": self.L, "M": self.M, "R": self.R}
 
 
+def registration_crawl(year: int, latest: dict) -> dict | None:
+    """Teams forming in registration (no matches yet), from data/tl_rosters_<year>_<st>.json (the Mac crawl), as a
+    crawl the season builder reads: the Schedule's registration chips open these league pages (Shirin, 2026-12-10).
+    Roster names link to a person only when the latest crawl has exactly one person of that name in the state."""
+    files = sorted(DATA_DIR.glob(f"tl_rosters_{year}_*.json"))
+    if not files:
+        return None
+    by_name: dict = defaultdict(set)
+    for key, pid in (latest.get("identity_person") or {}).items():
+        nm, _, tid = key.partition("#")
+        by_name[(tid.split("|")[0], nm)].add(pid)
+    teams, ident, people = {}, {}, {}
+    lp = latest.get("people") or {}
+    for f in files:
+        code = f.stem.rsplit("_", 1)[-1].upper()
+        area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
+        for t in (json.loads(f.read_text()).get("teams") or {}).values():
+            if not t.get("name") or not t.get("league"):
+                continue
+            flight = t.get("flight", "") + (" / " + t["subflight"] if t.get("subflight") else "")
+            tid = "|".join((area, t["league"], flight, t["name"])).upper()
+            teams[tid] = {"name": t["name"], "league": t["league"], "flight": flight, "kind": "league",
+                          "roster": t.get("roster") or [], "match_ids": [], "url": t.get("url"),
+                          **{k: t[k] for k in ("captain", "co_captain", "facility", "league_dates") if t.get(k)}}
+            for r in t.get("roster") or []:
+                nm = norm_name(r.get("name", ""))
+                pids = by_name.get((area, nm)) or set()
+                if len(pids) == 1:
+                    pid = next(iter(pids))
+                    ident[f"{nm}#{tid}"] = pid
+                    if pid in lp:
+                        people[pid] = lp[pid]
+    return {"year": year, "registration": True, "teams": teams, "matches": {}, "champ_flights": {},
+            "people": people, "identity_person": ident}
+
+
 def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl: dict,
                bump_watch: list | None = None, home_panel: dict | None = None) -> dict:
     """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
@@ -1742,6 +1778,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     if not mxq.N:  # build_directory runs it before player pages; standalone runs here
         print(f"  [mxQ] {mxq.compute(year_crawls, shiq_e, GENDER, ALIAS)} mixed lines rated")
     pending, xraw = [], []
+    year_crawls = dict(year_crawls)
+    ny = max(year_crawls) + 1 if year_crawls else None
+    reg = registration_crawl(ny, year_crawls[ny - 1]) if ny else None
+    if reg:
+        year_crawls[ny] = reg
     for st in states:
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
@@ -1843,15 +1884,16 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     MATCH_STATES.setdefault(mid, {})[st.lower()] = [st.lower(), year, season]
                 for t in tm.values():
                     rec = next((r[1:3] for f in lg[t["lid"]]["flights"] for r in f["st"] if r[0] == t["t"]), [0, 0])
-                    for raw_tid in sb.raw_of.get(t["t"], []):
+                    for raw_tid in ([] if crawl.get("registration") else sb.raw_of.get(t["t"], [])):  # no matches yet: player pages keep the played season as current
                         TEAM_LINKS[raw_tid] = [st.lower(), year, season, t["t"], t["lid"], rec[0], rec[1]]
                     search_teams.append([t["n"], year, season, t["t"], v["div"] if False else lg[t["lid"]]["div"],
                                          lg[t["lid"]]["level"], lg[t["lid"]]["tag"], t.get("cap")])
-            if xp.L:
+            if xp.L and not crawl.get("registration"):
                 (d / f"xp-{year}.js").write_text("TM.xp(" + json.dumps(xp.out(st, year), ensure_ascii=False,
                                                                    separators=(",", ":")) + ");\n", encoding="utf-8")
                 xp_years.append(year)
             stats[(st, year)] = (len(res["leagues"]), len(res["teams"]), len(res["matches"]))
+        index["reg"] = [str(y) for y, c in year_crawls.items() if c and c.get("registration") and str(y) in index["years"]]
         index["teams"] = search_teams
         index["xp"] = xp_years  # years with a Singles & Doubles explorer file
         # lefties (Shirin's list, data/lefties.json): the explorers put her L hand after their names (2026-12-09)
