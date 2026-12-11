@@ -675,6 +675,11 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(liftHeads);
   })();
 
+  // years with matches, newest first: a year whose teams are still forming in registration (IX.reg) is in the
+  // pickers but never the default (Shirin, 2026-12-10)
+  function playYears(IX) { var r = IX.reg || []; var ys = Object.keys(IX.years).sort().reverse(); var p = ys.filter(function (y) { return r.indexOf(y) < 0; }); return p.length ? p : ys; }
+  TM.playYears = playYears;
+
   // ---------- filter chips for a league context
   function leagueChips(D, IX, L, extra) {
     var ys = Object.keys(IX.years).sort().reverse();
@@ -762,12 +767,13 @@
     var head = '<section class="sec col">' + leagueChips(D, IX, L) +
       '<div class="col" style="gap:4px"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' +
       // the pills already say year, season, league and state: only what they don't (Shirin, 2026-12-02)
-      '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts ? '' : ' · No Districts') +
-      ' · <span class="st-pill st-' + L.status + '">' + (L.status === 'complete' ? 'Complete' : 'In progress') + '</span></div></div></section>';
+      '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts || L.status === 'registration' ? '' : ' · No Districts') +
+      ' · <span class="st-pill st-' + L.status + '">' + (L.status === 'complete' ? 'Complete' : L.status === 'registration' ? 'Registration' : 'In progress') + '</span></div></div></section>';
     var fl = L.flights.map(function (f, i) {
       var rows = f.st.map(function (r, j) {
         var t = D.teams[r[0]];
-        return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(t && t.far), st: r.slice(1) };
+        // teams still forming in registration have no places yet (Shirin, 2026-12-10)
+        return { place: L.status === 'registration' ? '' : j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(t && t.far), st: r.slice(1) };
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
@@ -1378,7 +1384,8 @@
     var tid = Q.get('t'), t = D.teams[tid];
     if (!t) return notFound('That team isn’t in our data.');
     var tm = teamMatches(D, tid), L = tm.L, f = tm.f;
-    var place = f ? f.st.findIndex(function (r) { return r[0] === tid; }) + 1 : 0;
+    // teams still forming in registration have no standing yet, so no "1st of 10"
+    var place = f && L.status !== 'registration' ? f.st.findIndex(function (r) { return r[0] === tid; }) + 1 : 0;
     var srow = f ? f.st[place - 1] : null, rec = srow ? srow.slice(1) : [0, 0, 0, 0, 0, 0];
     // another state's playoff team we only have a roster for (t.po = its championship): record and line stats come
     // from that playoff's matches (Shirin, 2026-12-09)
@@ -1457,7 +1464,7 @@
     }
     var roKey = 'q', roDesc = true, roKey2 = null, roDesc2 = false, rh = roHtml(roKey, roDesc);
     // the team page's Standings tab carries the same DQ mark and playoff tags as the league page (Shirin, 2026-12-08)
-    var srows = f ? f.st.map(function (r, j) { return { place: j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(D.teams[r[0]] && D.teams[r[0]].far), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
+    var srows = f ? f.st.map(function (r, j) { return { place: L.status === 'registration' ? '' : j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(D.teams[r[0]] && D.teams[r[0]].far), st: r.slice(1), me: r[0] === tid, href: D.teams[r[0]] ? teamUrl(D.year, D.season, r[0]) : '' }; }) : [];
     var played = tm.mids.filter(function (x) { return D.matches[x].r; });
     var mlist = played.map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h, r = m.r;
@@ -1719,6 +1726,7 @@
     var cols = SEAS.filter(function (s) { return Y[s] && (!f.season || f.season === s); }).map(function (s) {
       var lg = Y[s], keys = Object.keys(lg);
       var allDone = keys.every(function (k) { return lg[k].status === 'complete'; });
+      var allReg = keys.every(function (k) { return lg[k].status === 'registration'; });  // teams still forming: no matches yet
       var divs = ['W', 'M', 'X'].filter(function (d) { return (!f.div || f.div === d) && keys.some(function (k) { return lg[k].div === d; }); });
       var cards = divs.map(function (dv) {
         var tags = {};
@@ -1749,10 +1757,10 @@
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
       }).join('');
       if (!cards) return '';
-      var latest = Object.keys(IX.years).sort().pop();
+      var latest = playYears(IX)[0];
       var coll = allDone && String(y) === String(latest) && !(f.season || f.tag || f.level || f.div);  // a filter shows everything open  // phone: completed seasons of the current year start collapsed
       return '<div class="season' + (coll ? ' coll' : '') + '"><h3' + (coll ? ' class="szh" role="button" tabindex="0"' : '') + '>' +
-        (coll ? '<span class="sz-chev"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5l3.5 3.5L3 8.5" stroke="#66706A" stroke-width="1.8" fill="none"/></svg></span>' : '') + cap(s) + ' <span class="st-pill st-' + (allDone ? 'complete' : 'progress') + '">' + (allDone ? 'Complete' : 'In progress') + '</span></h3>' + cards + '</div>';
+        (coll ? '<span class="sz-chev"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5l3.5 3.5L3 8.5" stroke="#66706A" stroke-width="1.8" fill="none"/></svg></span>' : '') + cap(s) + ' <span class="st-pill st-' + (allDone ? 'complete' : allReg ? 'registration' : 'progress') + '">' + (allDone ? 'Complete' : allReg ? 'Registration' : 'In progress') + '</span></h3>' + cards + '</div>';
     }).join('');
     return '<div class="seasons" style="--cntw:' + Math.max(1, String(maxN).length) + 'ch">' + (cols || '<p class="mut">No leagues match.</p>') + '</div>';
   }
@@ -1886,7 +1894,7 @@
   // Home
   // =====================================================================
   function renderHome(IX) {
-    var ys = Object.keys(IX.years).sort().reverse(), y = Q.get('y') || ys[0], f = filtersFromQuery();
+    var ys = playYears(IX), y = Q.get('y') || ys[0], f = filtersFromQuery();
     // every follow shows in every region, each card drawn from its own state's data (Shirin, 2026-12-09:
     // "show followed players always on the homepage, no matter what region"; teams too: "feels weird to be inconsistent")
     var fol = follows();
@@ -1946,7 +1954,7 @@
     Promise.all(Object.keys(sts).map(function (st) {
       return (IXS[st] ? Promise.resolve(IXS[st]) : load(st + '/index')).then(function (ix) {
         if (!ix || !ix.years) return null;
-        IXS[st] = ix; YS[st] = Object.keys(ix.years).sort().reverse(); upto[st] = 1;
+        IXS[st] = ix; YS[st] = playYears(ix); upto[st] = 1;
         var needs = {};
         if (st === ST) fol.forEach(function (f) { if (f.type === 'team') needs[String(f.st || ST).toLowerCase() + '/' + f.y + '-' + f.s] = 1; });
         yearKeys(st, YS[st][0]).forEach(function (k) { needs[k] = 1; });
@@ -2221,7 +2229,7 @@
   // Leagues page
   // =====================================================================
   function renderLeagues(IX) {
-    var ys = Object.keys(IX.years).sort().reverse(), y = Q.get('y') || ys[0], f = filtersFromQuery();
+    var ys = playYears(IX), y = Q.get('y') || ys[0], f = filtersFromQuery();
     main().innerHTML = '<section class="sec col"><h1 class="t">Leagues</h1></section>' +
       '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'leagues.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
   }

@@ -160,8 +160,11 @@
   // 2026-12-10): the season's year is the entry deadline's year, else the event's own (Jan Sectionals close fall)
   var IXD = null;
   function evHref(lg, f) {
-    if (!lg.ev || !IXD || !IXD.years || !TM.urls) return '';
-    var d = (lg.deadline && pd(lg.deadline)) || (lg.start && pd(lg.start)); if (!d) return '';
+    if (!IXD || !IXD.years || !TM.urls) return '';
+    // a state league's chips open its own league, the teams forming while registration is open included
+    // (Shirin, 2026-12-10): its year is the first match's
+    var d = lg.ev ? (lg.deadline && pd(lg.deadline)) || (lg.start && pd(lg.start)) : (lg.start && pd(lg.start)) || (lg.deadline && pd(lg.deadline));
+    if (!d) return '';
     var y = String(d.getFullYear()), Y = IXD.years[y] || {};
     // events without a season (Nationals) use whichever season of that year runs the league
     var ss = lg.season ? [lg.season] : Object.keys(Y);
@@ -177,7 +180,7 @@
     var seen = {};
     return ['W', 'M', 'X'].map(function (dv) {
       var fl = lg.flights.filter(function (f) { var k = f.div + f.level; if (f.div !== dv || seen[k]) return false; seen[k] = 1; return true; });
-      return fl.length ? '<span class="sc-lvs">' + fl.map(function (f) { var h = evHref(lg, f); return h ? '<a class="sc-cl" href="' + esc(h) + '">' + chip(f) + '</a>' : chip(f); }).join('') + '</span>' : '';
+      return fl.length ? '<span class="sc-lvs">' + fl.map(function (f) { var h = evHref(f.lg || lg, f); return h ? '<a class="sc-cl" href="' + esc(h) + '">' + chip(f) + '</a>' : chip(f); }).join('') + '</span>' : '';
     }).join('');
   }
   function keyDates(L, t, y, E) {
@@ -270,7 +273,7 @@
         var clock = mins(it.f.time) < 9999 ? it.f.time : '', name = lgName(it.lg, { season: false }), k = clock + '|' + name;
         if (!rows[k]) { rows[k] = { clock: clock, name: name, note: '', fl: [] }; order.push(k); }
         if (!clock && it.f.time) rows[k].note = it.f.time;
-        rows[k].fl.push(it.f);
+        rows[k].fl.push(Object.assign({ lg: it.lg }, it.f));  // each chip opens its own league (Shirin, 2026-12-10)
       });
       var anyClock = order.some(function (k) { return rows[k].clock; });
       order.sort(function (a, b) { return mins(rows[a].clock) - mins(rows[b].clock); });  // stable: untimed rows keep their order, last
