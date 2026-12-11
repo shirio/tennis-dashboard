@@ -2674,7 +2674,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     c_hist, c_tl, core_of = {}, {}, {}
     if _CRAWL:
         c_tl = load_timelines(players, _CRAWL)
-        c_hist = crawl_histories(_CRAWL, c_tl, load_line_timelines(players, _CRAWL))
+        c_hist = crawl_histories(_CRAWL, c_tl, _with_mxq(load_line_timelines(players, _CRAWL)))
         # Earlier seasons' crawls add those years' matches to the same people
         # (TennisLink person ids are stable across years), so a page shows
         # every crawled season and the Year filter appears (Shirin, 2026-11-30).
@@ -2683,7 +2683,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             if not old_c:
                 continue
             o_tl = load_timelines(players, old_c)
-            o_hist = crawl_histories(old_c, o_tl, load_line_timelines(players, old_c))
+            o_hist = crawl_histories(old_c, o_tl, _with_mxq(load_line_timelines(players, old_c)))
             planners[y] = _folder_planner(old_c)
             for cpid, rows in o_hist.items():
                 if cpid not in c_hist:
@@ -3104,19 +3104,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             watch.append([usta, b.get("levels") or 1, _nc(v["p"]["name"]), rec["page"], b.get("margin") or 0, code])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
     home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
-    years = {}
-    line_tl: dict = {}
-    line_tl_e: dict = {}
-    for y in (2024, 2025, 2026):
-        c = load_crawl(y)
-        if not c:
-            continue
-        years[y] = c
-        for pid, d in load_line_timelines(players, c).items():
-            line_tl.setdefault(pid, {}).update(d)
-        # the same timelines on the engine scale: Sharks picks use engine numbers (Shirin, 2026-12-08)
-        for pid, d in load_line_timelines(list(_RAW_PLAYERS.values()), c, raw=True).items():
-            line_tl_e.setdefault(pid, {}).update(d)
+    years, line_tl, line_tl_e = _year_timelines(players)
     # partner chemistry: each doubles pair's game share vs what their ratings expected, per line, for the
     # team page's Sharks lineup (Shirin, 2026-12-04: "take into account the partners they played with and
     # those pairings' records")
@@ -3350,6 +3338,9 @@ def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
     out = []
     post_fn = getattr(pit, "post", None)
     for i, (r, before) in enumerate(zip(history, pits)):
+        if _row_mixed(r) and r.get("sq"):
+            out.append(r)  # a mixed line with its mxQ going in and after (Shirin, 2026-12-10)
+            continue
         if _row_mixed(r):
             # mixed lines don't count toward shIQ: no before/after pair (it showed a borrowed change), only the
             # going-in number for the "me line", whose change shows as a dash (Shirin, 2026-12-03)
@@ -3518,6 +3509,64 @@ def _dir_states() -> list[tuple[str, str]]:
     return out
 
 
+_YTL: dict = {}  # crawl years with their line timelines (display and engine scale), loaded once
+
+
+def _year_timelines(players: list[dict]):
+    """(years, display line timelines, engine line timelines) for the 2024-26 crawls."""
+    from engine.crawl_events import load_crawl
+    from engine.crawl_history import load_line_timelines
+    if not _YTL:
+        years, line_tl, line_tl_e = {}, {}, {}
+        for y in (2024, 2025, 2026):
+            c = load_crawl(y)
+            if not c:
+                continue
+            years[y] = c
+            for pid, d in load_line_timelines(players, c).items():
+                line_tl.setdefault(pid, {}).update(d)
+            # the same timelines on the engine scale: Sharks picks use engine numbers (Shirin, 2026-12-08)
+            for pid, d in load_line_timelines(list(_RAW_PLAYERS.values()), c, raw=True).items():
+                line_tl_e.setdefault(pid, {}).update(d)
+        _YTL.update(years=years, line_tl=line_tl, line_tl_e=line_tl_e)
+    return _YTL["years"], _YTL["line_tl"], _YTL["line_tl_e"]
+
+
+def _mxq_setup(players: list[dict]) -> None:
+    """mxQ for every mixed line (engine/mxq.py), before player pages are planned: mixed rows show it (Shirin,
+    2026-12-10: "show the mix rating instead for mixed matches")."""
+    from bisect import bisect_right
+    from engine import mxq
+    from engine.build_site import _dkey
+    years, line_tl, line_tl_e = _year_timelines(players)
+    dates = {mid: _dkey(m.get("date")) for c in years.values() for mid, m in (c.get("matches") or {}).items()}
+
+    def asof(src):
+        pts_by = {}
+        for pid, tl in src.items():
+            pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
+                         if v and v[1] is not None and dates.get(r.split("|")[0]))
+            if pts:
+                pts_by[pid] = pts
+
+        def f(pid, when):
+            pts = pts_by.get(pid)
+            i = bisect_right(pts, (when, float("inf"))) if pts else 0
+            return pts[i - 1][1] if i else None
+        return f
+    n = mxq.compute(years, asof(line_tl_e), _people_genders(years), shown_asof=asof(line_tl))
+    print(f"  [mxQ] {n} mixed lines rated")
+
+
+def _with_mxq(lines: dict) -> dict:
+    """Line timelines plus mixed lines' display mxQ."""
+    from engine import mxq
+    out = dict(lines)
+    for pid, d in mxq.LINE_D.items():
+        out[pid] = {**(out.get(pid) or {}), **d}
+    return out
+
+
 def build_directory() -> dict:
     global _RAW_PLAYERS
     _raw_players = _load(PLAYERS_JSON, [])
@@ -3530,6 +3579,7 @@ def build_directory() -> dict:
     histories, _ = _traverse_match_histories(db, "3.0", s30.get("subflights", []),
                                              s35.get("subflights", []), state_code=STATE)
     pit = _make_pit_rating(db, "30", "35")
+    _mxq_setup(players)
     pages, pid_page = _plan_pages(players, db, histories, pit)
     with_hist = {k: v["p"] for k, v in pages.items()}
     person_by_url = {}

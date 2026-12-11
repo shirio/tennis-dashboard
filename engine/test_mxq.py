@@ -38,3 +38,17 @@ def test_man_above_bonus():
     assert mxq.man_above(["m1", "w1"], {"m1": 4.0, "w1": 3.5}, GENDER) == 0.5
     assert mxq.man_above(["w1", "m1"], {"m1": 3.0, "w1": 3.5}, GENDER) == -0.5
     assert mxq.man_above(["m1", "m2"], {"m1": 4.0, "m2": 3.5}, GENDER) == 0.0
+
+
+def test_display_follows_shown_shiq():
+    # same engine numbers -> mxQ shows the site's shIQ; a positive offset shows above it
+    assert mxq.display(3.2, 3.2, 3.41) == 3.41
+    assert mxq.display(3.4, 3.2, 3.41) > 3.41
+
+
+def test_line_d_and_disp():
+    c = _crawl([("A", "1/5/2026", ["m1", "w1"], ["m2", "w2"], "6-1 6-1", "home")])
+    mxq.compute({2026: c}, lambda p, d: 3.5, GENDER, shown_asof=lambda p, d: 3.6)
+    pre, post = mxq.LINE_D["m1"]["A|#1 Doubles"]
+    assert pre == 3.6 and post > pre
+    assert mxq.disp_asof("m1", (2026, 1, 5)) == post and mxq.disp_asof("m1", (2026, 1, 4)) is None

@@ -2190,7 +2190,7 @@
       var lhref = L.level ? lUrl(r.D.year, r.D.season, lid) : null;
       if (!lvl && r.m.x) { var mx = /-([mwx])-(\d\.\d(?:-\d\.\d)*)(?:-|$)/.exec(r.m.x); if (mx) { div = mx[1].toUpperCase(); lvl = mx[2].replace(/-/g, '/'); } }
       var qq = ln.q || {}, mq = qq[r.me], dl = '';
-      if (div !== 'X' && mq && mq[1] != null && mq[0] != null) {  // mixed never moves shIQ: no delta at all
+      if (mq && mq[1] != null && mq[0] != null) {  // mixed lines carry mxQ, which mixed does move (Shirin, 2026-12-10)
         var d = Math.round((mq[1] - mq[0]) * 1000) / 1000;
         // a zero change shows ±0, same as the player page (Shirin, 2026-12-08); only mixed / unrated rows stay blank
         dl = !d ? '<span class="fd z">±0</span>' : '<span class="fd ' + (d > 0 ? 'up' : 'dn') + '">' + '<i>' + (d > 0 ? '\u25B2' : '\u25BC') + '</i>' + String(Math.abs(d).toFixed(3)).replace(/^0/, '') + '</span>';

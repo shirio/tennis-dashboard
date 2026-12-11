@@ -359,7 +359,9 @@
       // mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their gender's ink, no change
       // (Shirin, 2026-12-04)
       function uHtml(u) { if (!u) return ''; var ink = ratingInk(u[0], u[1]); return '<span class="rt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u[0]) + '</span>'; }
-      if (mixed && !wko) { before = r.mu ? uHtml(r.mu) : ''; dlt = ''; }
+      // mixed lines with mxQ show it like any other line (Shirin, 2026-12-10); older ones keep the USTA rating
+      var mxq = mixed && q;
+      if (mixed && !wko && !mxq) { before = r.mu ? uHtml(r.mu) : ''; dlt = ''; }
       var post = POSTSEASON[lg], lgh;
       if (post) {
         lgh = esc(lg) + (r.ls ? '<span class="lg2">' + esc(r.ls) + '</span>' : '');
@@ -377,10 +379,10 @@
       function names(side, us) {
         return (side || []).map(function (s, i) {
           var p = person(s[0]), rt = s[1], d = rt ? s[2] : null;
-          if (mixed && !wko) { var uh = uHtml((us || [])[i]); return '<span class="pn">' + nameLink(p) + (s[3] ? ' <span class="dqt">(DQ)</span>' : '') + (uh ? ' <span class="rp">' + uh + '</span>' : '') + '</span>'; }
+          if (mixed && !wko && !rt) { var uh = uHtml((us || [])[i]); return '<span class="pn">' + nameLink(p) + (s[3] ? ' <span class="dqt">(DQ)</span>' : '') + (uh ? ' <span class="rp">' + uh + '</span>' : '') + '</span>'; }
           return '<span class="pn">' + nameLink(p) +
             (s[3] ? ' <span class="dqt">(DQ)</span>' : '') +
-            (rt ? ' <span class="rp"><span class="rt">' + esc(rt) + '</span>' + (mixed || wko || d == null ? '' : '<span class="pd">' + delta(d) + '</span>') + '</span>' : '') +
+            (rt ? ' <span class="rp"><span class="rt">' + esc(rt) + '</span>' + (wko || d == null ? '' : '<span class="pd">' + delta(d) + '</span>') + '</span>' : '') +
             '</span>';
         }).join('');
       }

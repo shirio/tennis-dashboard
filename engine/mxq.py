@@ -24,6 +24,26 @@ OFF: dict = {}      # crawl pid -> [(date key, offset after that line)], date or
 BASE: dict = {}     # crawl pid -> starting rating for players with no shIQ (level - 0.25)
 N: dict = {}        # crawl pid -> mixed lines rated
 PCT: dict = {}      # "match id|line" -> home side's win chance (whole %), from mxQ before the match
+LINE_D: dict = {}   # crawl pid -> {"match id|line": [mxQ going in, after]} on the display scale
+DISP: dict = {}     # crawl pid -> [(date key, display mxQ after that line)], date order
+
+
+def display(eng_mx, eng_shiq, shiq_shown, level=None):
+    """Display mxQ: the shIQ the site shows, moved by what the mixed offset is worth on the display scale (so mxQ
+    reads like NTRP, like shIQ, and keeps shIQ's evidence ceiling). No shIQ: the map at the player's own level."""
+    from engine.shiq_display import to_display
+    if eng_shiq is None or shiq_shown is None:
+        return round(float(to_display(eng_mx, level)), 4)
+    return round(float(shiq_shown) + float(to_display(eng_mx)) - float(to_display(eng_shiq)), 4)
+
+
+def disp_asof(pid, when):
+    """pid's display mxQ after their last mixed line on or before `when`; None before any."""
+    pts = DISP.get(pid)
+    if not pts or not when:
+        return None
+    i = bisect_right(pts, (when, float("inf")))
+    return pts[i - 1][1] if i else None
 
 
 def _dkey(d):
@@ -59,12 +79,13 @@ def offset_asof(pid, when) -> float:
     return pts[i - 1][1] if i else 0.0
 
 
-def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = None) -> int:
+def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = None, shown_asof=None) -> int:
     """Walk every mixed line in date order and learn each player's offset. shiq_asof(pid, date key) gives the
-    engine-scale shIQ going into that date (None for a player with none). Fills OFF, BASE, N and PCT; returns
-    the number of lines rated."""
+    engine-scale shIQ going into that date (None for a player with none); shown_asof(pid, date key) the display
+    shIQ then. Fills OFF, BASE, N, PCT, LINE_D and DISP; returns the number of lines rated."""
     from engine.crawl_events import is_mixed
-    OFF.clear(); BASE.clear(); N.clear(); PCT.clear()
+    OFF.clear(); BASE.clear(); N.clear(); PCT.clear(); LINE_D.clear(); DISP.clear()
+    shown_asof = shown_asof or (lambda p, d: None)
     alias = alias or {}
     lines, seen = [], set()
     for year, c in sorted(year_crawls.items()):
@@ -103,13 +124,14 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
     for dk, ref, h, a, share, lvl in lines:
         before = (dk[0], dk[1], dk[2] - 1)
 
+        sh = {p: shiq_asof(p, before) for p in h + a}
+        for p in h + a:
+            if sh[p] is None and p not in BASE:
+                BASE[p] = (lvl[p] - 0.25) if lvl.get(p) else 3.0
+
         def rating(p):
-            s = shiq_asof(p, before)
-            if s is None:
-                if p not in BASE:
-                    BASE[p] = (lvl[p] - 0.25) if lvl.get(p) else 3.0
-                s = BASE[p]
-            return s + cur.get(p, 0.0)
+            return (BASE[p] if sh[p] is None else sh[p]) + cur.get(p, 0.0)
+        pre = {p: rating(p) for p in h + a}
         gap = (sum(map(rating, h)) - sum(map(rating, a))) / 2 \
             + MAN_ABOVE * (man_above(h, lvl, gender) - man_above(a, lvl, gender)) / 2
         n = min(N.get(p, 0) for p in h + a)
@@ -120,4 +142,9 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
             cur[p] = cur.get(p, 0.0) + LR * (BOOST if k < BOOST_LINES else 1.0) * sg * delta
             N[p] = k + 1
             OFF.setdefault(p, []).append((dk, cur[p]))
+            shown = shown_asof(p, before)
+            d0 = display(pre[p], sh[p], shown, lvl.get(p))
+            d1 = display(rating(p), sh[p], shown, lvl.get(p))
+            LINE_D.setdefault(p, {})[ref] = [d0, d1]
+            DISP.setdefault(p, []).append((dk, d1))
     return len(lines)
