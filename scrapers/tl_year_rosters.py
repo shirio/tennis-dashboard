@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -91,24 +92,35 @@ def open_standings(page, url):
     return False
 
 
-def walk_league(page, out, league, url, names, save):
+_REFRESHED: set = set()   # teams re-read in this --refresh run
+
+
+def walk_league(page, out, league, url, names, save, refresh=False):
     if not open_standings(page, url):
         print(f"  [warn] {league}: no Team Standings", flush=True)
         return
     links = standings_links(page)
+    seen = _REFRESHED if refresh else set()
     todo = [l for l in links if "HOLDING" not in l["team"].upper()]
     print(f"  league {league}: {len(todo)} teams", flush=True)
     for l in todo:
         tid = "|".join([league, l["flight"].upper() + ("/" + l["sub"].upper() if l["sub"] else ""),
                         l["team"].upper()])
-        if tid in out["teams"]:
+        known = out["teams"].get(tid)
+        if known and not (refresh and tid not in seen):
             continue
         try:
-            if not open_standings(page, url):
-                raise ValueError("standings did not open")
-            stt.click(page, "#" + l["id"])
-            if not wait_team(page):
-                raise ValueError(f"team page did not open ({page.url})")
+            if known and known.get("url"):   # refresh: open the team page directly
+                stt.goto(page, known["url"])
+                stt._check_blocked(page)
+                if "\nTeam: " not in page.inner_text("body"):
+                    raise ValueError(f"team page did not open ({page.url})")
+            else:
+                if not open_standings(page, url):
+                    raise ValueError("standings did not open")
+                stt.click(page, "#" + l["id"])
+                if not wait_team(page):
+                    raise ValueError(f"team page did not open ({page.url})")
             info = stt.parse_team_page(page)
         except RuntimeError:
             save()
@@ -119,7 +131,15 @@ def walk_league(page, out, league, url, names, save):
         rec = {"league": league, "flight": l["flight"], "subflight": l["sub"], "name": l["team"],
                "url": info["url"], "roster": [{"name": r["name"], "ntrp": r.get("ntrp")} for r in info["roster"]]}
         rec.update({k: v for k, v in info["head"].items() if v})
+        if known:
+            was = {stt.norm(r["name"]) for r in known.get("roster", [])}
+            add = [r["name"] for r in rec["roster"] if stt.norm(r["name"]) not in was]
+            if add:
+                print(f"    {tid}: +{', '.join(add)}", flush=True)
+        elif refresh:
+            print(f"    new team {tid}", flush=True)
         out["teams"][tid] = rec
+        seen.add(tid)
         for r in rec["roster"]:
             names.add(stt.norm(r["name"]))
         print(f"    {tid}: {len(rec['roster'])} players", flush=True)
@@ -131,6 +151,8 @@ def main():
     ap.add_argument("--year", type=int, required=True)
     ap.add_argument("--lists", required=True, help="comma list of ratings lists (.json or raw .html)")
     ap.add_argument("--district", default="NEVADA")
+    ap.add_argument("--refresh", action="store_true",
+                    help="re-read every team of the leagues already found (new teams and roster changes); no player pages")
     a = ap.parse_args()
     Y, dist = a.year, a.district.upper()
     out_p = ROOT / "data" / f"tl_rosters_{Y}_{'nv' if dist == 'NEVADA' else dist.lower()}.json"
@@ -150,6 +172,16 @@ def main():
             ctx.close()
             sys.exit(stt.CAPTCHA_EXIT)
         # leagues already found but not finished (resume)
+        if a.refresh:
+            before = len(out["teams"])
+            for lg, url in list(out["leagues"].items()):
+                walk_league(page, out, lg, url, names, save, refresh=True)
+            out["refreshed_at"] = time.strftime("%Y-%m-%dT%H:%M")
+            save()
+            ctx.close()
+            print(f"REFRESHED {Y}: {len(out['teams'])} teams ({len(out['teams']) - before} new), "
+                  f"{sum(len(t['roster']) for t in out['teams'].values())} roster rows", flush=True)
+            return
         for lg, url in list(out["leagues"].items()):
             walk_league(page, out, lg, url, names, save)
         skipped = 0
