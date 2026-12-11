@@ -235,13 +235,17 @@ def rec_years(code: str = STATE) -> list[int]:
 def record_by_year(history: list[dict], years: list[int]) -> list | None:
     """[wins, losses] for each of `years` (None when no lines that year) from a player page's history, counted
     like the page itself: calendar year of the match date, defaults and DQs left out. None when no lines at all."""
-    out = {y: [0, 0] for y in years}
+    # [wins, losses, mixed wins, mixed losses]: the mixed part feeds the "Mixed only" / "No mixed" picks (Shirin, 2026-12-11)
+    out = {y: [0, 0, 0, 0] for y in years}
     for r in history or []:
         if r.get("wko") or r.get("dq"):
             continue
         y = _year(r.get("date") or "")
         if y.isdigit() and int(y) in out:
-            out[int(y)][0 if r.get("won") else 1] += 1
+            i = 0 if r.get("won") else 1
+            out[int(y)][i] += 1
+            if _row_mixed(r):
+                out[int(y)][2 + i] += 1
     rec = [v if v[0] or v[1] else None for v in (out[y] for y in years)]
     return rec if any(rec) else None
 
@@ -774,11 +778,14 @@ function ntrp(l, t, cls, ap) {{
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
 }}
-// Record: r[10] = [wins, losses] per season in RYEARS (null: no lines); all time adds them up
+// Record: r[10] = [wins, losses, mixed wins, mixed losses] per season in RYEARS (null: no lines); all time adds them up.
+// recY: '' all time, a season, 'mx' all time mixed only, 'nx' all time without mixed (Shirin, 2026-12-11)
 function rec(r) {{
   var a = r[10]; if (!a) return null;
-  if (recY) {{ var x = a[RYEARS.indexOf(+recY)]; return x || null; }}
-  var w = 0, l = 0; a.forEach(function(x) {{ if (x) {{ w += x[0]; l += x[1]; }} }});
+  if (recY && recY !== 'mx' && recY !== 'nx') {{ var x = a[RYEARS.indexOf(+recY)]; return x && (x[0] || x[1]) ? [x[0], x[1]] : null; }}
+  var w = 0, l = 0; a.forEach(function(x) {{ if (x) {{
+    if (recY === 'mx') {{ w += x[2]; l += x[3]; }} else if (recY === 'nx') {{ w += x[0] - x[2]; l += x[1] - x[3]; }} else {{ w += x[0]; l += x[1]; }}
+  }} }});
   return (w || l) ? [w, l] : null;
 }}
 // WTN columns: r[7] = [singles NTRP, WTN, confidence, doubles NTRP, WTN, confidence]
@@ -1365,15 +1372,16 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {{
   var openAtDown = false;
   document.addEventListener('pointerdown', function(e) {{ if (e.target.closest && e.target.closest('#rsw')) openAtDown = !menu.hidden; }}, true);
   document.body.appendChild(menu);
-  try {{ var sv = localStorage.getItem(RKEY); if (sv && RYEARS.indexOf(+sv) >= 0) recY = sv; }} catch (e) {{}}
-  function label() {{ var l = document.getElementById('rlab'); if (l) l.textContent = recY || 'All time'; }}
+  try {{ var sv = localStorage.getItem(RKEY); if (sv && (RYEARS.indexOf(+sv) >= 0 || sv === 'mx' || sv === 'nx')) recY = sv; }} catch (e) {{}}
+  var RLAB = {{ '': 'All time', mx: 'Mixed only', nx: 'No mixed' }};
+  function label() {{ var l = document.getElementById('rlab'); if (l) l.textContent = RLAB[recY] || recY; }}
   label();
   function close() {{ menu.hidden = true; }}
   function open(btn) {{
     document.querySelectorAll('.menu').forEach(function(m) {{ if (m !== menu) m.hidden = true; }});
-    menu.innerHTML = [''].concat(RYEARS.slice().reverse().map(String)).map(function(y) {{
+    menu.innerHTML = ['', 'mx', 'nx'].concat(RYEARS.slice().reverse().map(String)).map(function(y) {{
       var on = y === recY;
-      return '<button type="button" role="option" data-y="' + y + '"' + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (y || 'All time') + '</span></button>';
+      return '<button type="button" role="option" data-y="' + y + '"' + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (RLAB[y] || y) + '</span></button>';
     }}).join('');
     menu.hidden = false;
     var b = btn.getBoundingClientRect();
