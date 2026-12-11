@@ -21,7 +21,8 @@ BOOST_LINES = 5
 MAN_ABOVE = 0.2     # pair sum bonus per NTRP level the man is above the woman
 
 OFF: dict = {}      # crawl pid -> [(date key, offset after that line)], date order
-BASE: dict = {}     # crawl pid -> starting rating for players with no shIQ (level - 0.25)
+BASE: dict = {}     # crawl pid -> starting rating for players with no shIQ (their NTRP level - 0.25)
+SEEDED: set = set() # ... of those, players with no NTRP level anywhere (started from the line's level)
 N: dict = {}        # crawl pid -> mixed lines rated
 PCT: dict = {}      # "match id|line" -> home side's win chance (whole %), from mxQ before the match
 LINE_D: dict = {}   # crawl pid -> {"match id|line": [mxQ going in, after]} on the display scale
@@ -55,10 +56,9 @@ def _dkey(d):
 
 
 def _level(person: dict):
-    try:
-        return float(str(person.get("ntrp") or "").split()[0])
-    except (ValueError, IndexError):
-        return None
+    """The person's NTRP level in that season's crawl (roster "ntrp", else their USTA "level")."""
+    from engine.crawl_events import _person_level
+    return _person_level(person)
 
 
 def line_level(m: dict, ln: dict):
@@ -70,14 +70,18 @@ def line_level(m: dict, ln: dict):
         return None
 
 
-def _seed(combo) -> float:
+MAN_SPLIT = 0.07  # unknown pair's split of a mixed line's level: identified 2024-26 pairs have the man 0.14 above
+                  # the woman on average (8.0: 55% two 4.0s, 25% man 4.5 + woman 3.5, 12% the other way)
+
+
+def _seed(combo, gender: str = "") -> float:
     """Start for a player with no shIQ and no NTRP level (mostly out-of-state playoff opponents): half the
     line's combined level - 0.25, so an 8.0 Nationals opponent starts at 3.75, not 3.0 (Shirin, 2026-12-10:
     Kyle's 8.0 Nationals opponents showed 3.00). Forward test 2026: Brier 0.1977 -> 0.1964 (identified lines),
     0.2145 -> 0.2091 (all lines)."""
     if combo is None:
         return 3.0
-    v = combo / 2 if combo > 5.5 else combo
+    v = combo / 2 + (MAN_SPLIT if gender == "M" else -MAN_SPLIT if gender == "F" else 0.0) if combo > 5.5 else combo
     return max(2.0, min(5.5, v - 0.25))
 
 
@@ -104,10 +108,16 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
     engine-scale shIQ going into that date (None for a player with none); shown_asof(pid, date key) the display
     shIQ then. Fills OFF, BASE, N, PCT, LINE_D and DISP; returns the number of lines rated."""
     from engine.crawl_events import is_mixed
-    OFF.clear(); BASE.clear(); N.clear(); PCT.clear(); LINE_D.clear(); DISP.clear()
+    OFF.clear(); BASE.clear(); SEEDED.clear(); N.clear(); PCT.clear(); LINE_D.clear(); DISP.clear()
     shown_asof = shown_asof or (lambda p, d: None)
     alias = alias or {}
     lines, seen = [], set()
+    any_lvl: dict = {}  # a level from any season, for a season whose crawl left it blank
+    for year, c in sorted(year_crawls.items()):
+        for pid, person in ((c or {}).get("people") or {}).items():
+            x = _level(person)
+            if x is not None:
+                any_lvl[alias.get(pid, pid)] = x
     for year, c in sorted(year_crawls.items()):
         if not c:
             continue
@@ -138,7 +148,7 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
                     continue
                 seen.add(ref)
                 share = w / (w + l_) if ln["winner"] == "home" else l_ / (w + l_)
-                lines.append((dk, ref, h, a, share, {p: lvl.get(p) for p in h + a}, line_level(m, ln)))
+                lines.append((dk, ref, h, a, share, {p: lvl.get(p) or any_lvl.get(p) for p in h + a}, line_level(m, ln)))
     lines.sort(key=lambda t: t[0])
     cur: dict = {}
     for dk, ref, h, a, share, lvl, combo in lines:
@@ -147,7 +157,9 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
         sh = {p: shiq_asof(p, before) for p in h + a}
         for p in h + a:
             if sh[p] is None and p not in BASE:
-                BASE[p] = (lvl[p] - 0.25) if lvl.get(p) else _seed(combo)
+                BASE[p] = (lvl[p] - 0.25) if lvl.get(p) else _seed(combo, gender.get(p, ''))
+                if not lvl.get(p):
+                    SEEDED.add(p)
 
         def rating(p):
             return (BASE[p] if sh[p] is None else sh[p]) + cur.get(p, 0.0)

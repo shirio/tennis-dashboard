@@ -55,4 +55,4 @@ def test_line_d_and_disp():
 
 
 def test_unknown_player_seeded_from_line_level():
-    assert mxq._seed(8.0) == 3.75 and mxq._seed(None) == 3.0 and mxq._seed(3.5) == 3.25
+    assert mxq._seed(8.0) == 3.75 and abs(mxq._seed(8.0, 'M') - 3.82) < 1e-9 and mxq._seed(None) == 3.0 and mxq._seed(3.5) == 3.25

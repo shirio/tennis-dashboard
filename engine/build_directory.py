@@ -3566,7 +3566,9 @@ def _mxq_setup(players: list[dict]) -> None:
             for pid, person in (c.get("people") or {}).items() if not str(pid).startswith("x:")}
     alias = _crawl_aliases(years, real, {pid: pid for pid in real}, gender)
     n = mxq.compute(years, asof(line_tl_e), gender, alias, shown_asof=asof(line_tl))
-    print(f"  [mxQ] {n} mixed lines rated")
+    print(f"  [mxQ] {n} mixed lines rated; {len(mxq.BASE)} players with no shIQ start at their NTRP level - 0.25, "
+          f"{len(mxq.SEEDED)} with no level anywhere ({sum(not str(p).startswith('x:') for p in mxq.SEEDED)} with a "
+          f"TennisLink id) at the line's level")
 
 
 _PID_PAGE: dict = {}  # crawl pid -> page id, once pages are planned
