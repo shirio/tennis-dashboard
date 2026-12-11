@@ -331,7 +331,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
     hi = len(years)
     years = years[lo:]
     n = len(years)
-    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] + (r[10:11] or [None]) for r in rows]
+    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] + (r[10:11] or [None]) + [_mxq_now(r[3])]
+            for r in rows]
     ryears = rec_years(code)
     # Rows sorted by name, so the rows in the page are the first ones the default sort shows.
     # A big state (Colorado: 13,603) loads the rest in chunks after the first paint (Shirin, 2026-12-02);
@@ -371,11 +372,11 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         if i:
             cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
             sec[f"d{i}"] = "h"
-    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
+    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("mx", "mxQ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
     # Record (W-L) sits in Win power, one plain right-aligned column; "All time" picker over "Record" (Shirin, 2026-12-07)
     if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
         cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
-    sec.update({"q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
+    sec.update({"q": "w", "mx": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
                 "r": "w", "rp": "w",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
                 "y%d" % L: "", f"d{L}": ""})
@@ -444,6 +445,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             heads.append(f'<th data-k="{k}" class="c-{k} num ctr">{lbl}</th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
+                         '<th data-k="mx" class="c-mx num">mxQ</th>' if k == "mx" else
                          '<th data-k="e" class="c-e num">EoY</th>' if k == "e" else
                          '<th data-k="b" class="c-b bump">forecast</th>')
     # Columns menu grouped by section: USTA (Sex), Rating history (every year and change,
@@ -1000,6 +1002,7 @@ function val(r, k) {{
   if (k === 'n') return r[0];
   if (k === 's') return r[1];
   if (k === 'q') return r[2];
+  if (k === 'mx') return r[11];
   if (k === 'b') return r[6] ? r[6][2] : null;
   if (k === 'e') return r[8] ? r[8][0] : null;
   if (k === 'r') {{ var w = rec(r); return w ? w[0] * 10000 - w[1] : null; }}  // most wins, then fewest losses (Shirin, 2026-12-07)
@@ -1091,6 +1094,8 @@ function render() {{
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       }} else if (k === 'q') {{
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
+      }} else if (k === 'mx') {{
+        h += '<td class="c-mx num">' + (r[11] == null ? '' : r[11].toFixed(2)) + '</td>';
       }} else if (k === 'r') {{ var w = rec(r);
         h += '<td class="c-r num">' + (w ? w[0] + '–' + w[1] : '') + '</td>';
       }} else if (k === 'rp') {{ var wp = rec(r);
@@ -1341,7 +1346,7 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function(e) {{
     if (e && e.target.closest && e.target.closest('.rsw')) return;  // the Record title's season picker
     var k = th.dataset.k;
-    if (sortK === k) sortDir = -sortDir; else {{ sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
+    if (sortK === k) sortDir = -sortDir; else {{ sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
     document.querySelectorAll('th').forEach(function(x) {{ x.classList.remove('sorted', 'desc'); }});
     th.classList.add('sorted'); if (sortDir < 0) th.classList.add('desc');
     apply();
@@ -1498,7 +1503,7 @@ function saveView() {{
     if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }}); k = th ? th.getAttribute('data-k') : null; }}
     if (k && document.querySelector('th[data-k="' + k + '"]')) {{
       var dd = U.get('dir');
-      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
+      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
       if (history.replaceState) history.replaceState(null, '', location.pathname);
     }}
   }}
@@ -3554,8 +3559,29 @@ def _mxq_setup(players: list[dict]) -> None:
             i = bisect_right(pts, (when, float("inf"))) if pts else 0
             return pts[i - 1][1] if i else None
         return f
-    n = mxq.compute(years, asof(line_tl_e), _people_genders(years), shown_asof=asof(line_tl))
+    gender = _people_genders(years)
+    # x: aliases folded into their real player on team evidence, as build_site's ALIAS does (pages aren't planned
+    # yet, so every crawled player with a TennisLink id stands in for one)
+    real = {pid: {"p": {"name": person.get("name") or ""}} for c in years.values()
+            for pid, person in (c.get("people") or {}).items() if not str(pid).startswith("x:")}
+    alias = _crawl_aliases(years, real, {pid: pid for pid in real}, gender)
+    n = mxq.compute(years, asof(line_tl_e), gender, alias, shown_asof=asof(line_tl))
     print(f"  [mxQ] {n} mixed lines rated")
+
+
+_PID_PAGE: dict = {}  # crawl pid -> page id, once pages are planned
+_MXQ_LINK: dict = {}
+
+
+def _mxq_now(link):
+    """Directory: the player's latest display mxQ (Shirin, 2026-12-10: "add mxQ to the players directory")."""
+    from engine import mxq
+    if not _MXQ_LINK and _PID_PAGE:
+        for cpid, pg in _PID_PAGE.items():
+            v = mxq.disp_asof(cpid, (9999, 12, 31))
+            if v is not None:
+                _MXQ_LINK["players/" + (pg if "/" in pg else "nv/" + pg) + ".html"] = round(v, 4)
+    return _MXQ_LINK.get(link) if link else None
 
 
 def _with_mxq(lines: dict) -> dict:
@@ -3581,6 +3607,8 @@ def build_directory() -> dict:
     pit = _make_pit_rating(db, "30", "35")
     _mxq_setup(players)
     pages, pid_page = _plan_pages(players, db, histories, pit)
+    global _PID_PAGE
+    _PID_PAGE = pid_page
     with_hist = {k: v["p"] for k, v in pages.items()}
     person_by_url = {}
     global _RAW_SHIQ
