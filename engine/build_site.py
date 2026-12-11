@@ -1164,7 +1164,9 @@ def _people_table(pids: set, crawl: dict, info: dict, year: int) -> dict:
         person = (crawl.get("people") or {}).get(pid) or {}
         i = info.get(pid) or {}
         row = [name_case(person.get("name") or i.get("name") or ""), i.get("page")]
-        row.append(season_level(person, year))
+        # teams forming in registration play on the newest year-end list (2027 rosters: the Dec 2026 ratings;
+        # Shirin, 2026-12-10), not the rating their last crawl showed
+        row.append((i.get("usta") or season_level(person, year)) if crawl.get("registration") else season_level(person, year))
         row.append(round(float(i["shiq"]), 2) if i.get("shiq") is not None else None)
         row.append(i.get("bump"))
         row.append(i.get("usta") or None)  # newest year-end rating we have ("USTA now" on rosters)
@@ -1733,6 +1735,11 @@ def registration_crawl(year: int, latest: dict) -> dict | None:
         area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
         for t in (json.loads(f.read_text()).get("teams") or {}).values():
             if not t.get("name") or not t.get("league"):
+                continue
+            # TennisLink pads a forming flight with numbered placeholder slots ("14", "15", "20"): skip a team whose
+            # name is only a number when it has no roster and no captain, so a real team named "20" still shows
+            # (Shirin, 2026-12-10)
+            if str(t["name"]).strip().isdigit() and not t.get("roster") and not t.get("captain"):
                 continue
             flight = t.get("flight", "") + (" / " + t["subflight"] if t.get("subflight") else "")
             tid = "|".join((area, t["league"], flight, t["name"])).upper()
