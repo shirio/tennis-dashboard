@@ -510,16 +510,42 @@
     return (opts.wrap ? '<div>' : '<div class="scroll-x">') + '<div class="sg" style="grid-template-columns:' + cols + '">' + h + '</div></div>';
   }
   // preseason (registration): no zeros; each forming team's roster size, team average and Sharks lineup average
-  // instead (Shirin, 2026-12-10)
-  function regTable(D, f) {
-    var h = '<span></span><span class="sh">Players</span><span class="sh">Team avg</span><span class="sh">Sharks</span>';
-    f.teams.forEach(function (tid) {
-      var t = D.teams[tid] || {}, n = (t.ro || []).length;
-      h += '<span class="nw">' + tlink(D, tid, '', { cap: true, both: true }) + '</span>' +
-        '<span class="w w1">' + n + '</span><span class="w w1">' + (t.ta != null ? f2(t.ta) : '–') + '</span><span class="w w1">' + (t.sk != null ? f2(t.sk) : '–') + '</span>';
+  // instead (Shirin, 2026-12-10), each column sortable like the roster (second sort = the previous column)
+  var REG = { D: null, st: {} };
+  function regTable(D, f, fi) {
+    REG.D = D;
+    var st = REG.st[fi] || (REG.st[fi] = { f: f, k: null, desc: true, k2: null, d2: true });
+    var SV = {
+      n: function (t) { return String(t.n || '').toLowerCase(); },
+      p: function (t) { return (t.ro || []).length; },
+      a: function (t) { return t.ta != null ? t.ta : null; },
+      s: function (t) { return t.sk != null ? t.sk : null; }
+    };
+    var ts = f.teams.map(function (tid, i) { return { tid: tid, t: D.teams[tid] || {}, i: i }; });
+    if (st.k) {
+      var sv = SV[st.k], sv2 = st.k2 && st.k2 !== st.k ? SV[st.k2] : null;
+      ts.sort(function (a, b) { return sortCmp(sv(a.t), sv(b.t), st.desc) || (sv2 ? sortCmp(sv2(a.t), sv2(b.t), st.d2) : 0) || a.i - b.i; });
+    }
+    var h = [['n', ''], ['p', 'Players'], ['a', 'Team avg'], ['s', 'Sharks']].map(function (x) {
+      return '<span class="h rs' + (x[0] === st.k ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + (x[1] || 'Team') + '</span></span>';
+    }).join('');
+    ts.forEach(function (x) {
+      var t = x.t;
+      h += '<span class="nw">' + tlink(D, x.tid, '', { cap: true, both: true }) + '</span>' +
+        '<span class="w w1">' + (t.ro || []).length + '</span><span class="w w1">' + (t.ta != null ? f2(t.ta) : '–') + '</span><span class="w w1">' + (t.sk != null ? f2(t.sk) : '–') + '</span>';
     });
-    return '<div class="scroll-x"><div class="sg sgr" style="grid-template-columns:minmax(min-content, max-content) repeat(3, max-content)">' + h + '</div></div>';
+    return '<div class="scroll-x"><div class="sg sgr" data-reg="' + fi + '" style="grid-template-columns:minmax(min-content, max-content) repeat(3, max-content)">' + h + '</div></div>';
   }
+  function regSort(e) {
+    var hd = e.target.closest && e.target.closest('.sgr .h[data-k]');
+    if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    var g = hd.closest('.sgr'), fi = g.dataset.reg, st = REG.st[fi], k = hd.dataset.k;
+    if (k === st.k) st.desc = !st.desc; else { st.k2 = st.k; st.d2 = st.desc; st.k = k; st.desc = k !== 'n'; }
+    g.parentNode.outerHTML = regTable(REG.D, st.f, fi);
+  }
+  document.addEventListener('click', regSort);
+  document.addEventListener('keydown', regSort);
   // players disqualified while on this team (the line's dq refs on the team's side), and whether the team had one
   // (Shirin, 2026-12-08: Mia Hatfield was DQ'd off DTC1)
   function dqPlayers(D, tid) {
@@ -788,7 +814,7 @@
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
-        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f) : standings(rows)) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
+        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows)) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
     }).join('');
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
     main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule'], ['sg', 'Singles'], ['db', 'Doubles']]) +
