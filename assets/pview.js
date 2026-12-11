@@ -310,13 +310,16 @@
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
       // collapsed rows say only what the "Fall teams" heading doesn't; expanded ("2026 teams") every row says its
       // season, "Fall Wkday" like "Spring Wkday" (Shirin, 2026-12-09)
+      if (x.mx && x.cur) lab = mxLab(x, 1);
       var lh = lab === x.s ? esc(lab) : '<span class="lc">' + esc(lab) + '</span><span class="le">' + esc(x.s) + '</span>';
       return hr('<span class="tl">' + lh + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr">' + (x.rec ? wl(x.rec) : '') + '</span>', x.th, cls);
     }
     function gcls(x, i) { return x.cur ? '' : 'xt'; }
     // a "Mixed" heading row above the mixed teams; collapsed, it shows only when this season has a mixed team
-    var mxAt = T.findIndex(function (x) { return x.mx; }), mxCur = T.some(function (x) { return x.mx && x.cur; });
-    function mxHead(i) { return i === mxAt ? '<div class="mxh' + (mxCur ? '' : ' xt') + '">Mixed</div>' : ''; }
+    var mxAt = T.findIndex(function (x) { return x.mx; });
+    // the heading shows only with Teams expanded; collapsed, mixed rows say Mixed themselves (Shirin, 2026-12-10)
+    function mxHead(i) { return i === mxAt ? '<div class="mxh xt">Mixed</div>' : ''; }
+    function mxLab(x, room) { return !room || x.l === '18+' ? 'Mixed' : 'Mixed ' + x.l; }
     var teamRows = nCur ? T.map(function (x, i) { return mxHead(i) + trow(x, dlab(x), gcls(x, i)); }).join('') : '';
     var teamsCard = teamRows ? '<div class="card pc-list"><div class="ct"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur, 1) + '</div><div class="tg">' + teamRows + '</div></div>' : '';
     var prow = '', mprow = '';
@@ -334,7 +337,7 @@
     // phone: one Teams | Partners card; collapsed teams = this season's only (Shirin, 2026-12-02)
     var mtrows = T.map(function (x, i) {
       var hid = gcls(x, i);
-      var short = x.cur ? x.l : x.s;  // the heading already says "Fall teams"; older rows say their season
+      var short = x.cur ? (x.mx ? mxLab(x, 0) : x.l) : x.s;  // the heading already says "Fall teams"; older rows say their season
       var tri = function (v) { return v === 'Tri-Level' ? '<span class="tlf">Tri-Level</span><span class="tls">Tri</span>' : esc(v); };
       var labH = '<span class="lc">' + tri(short) + '</span><span class="le">' + tri(x.s) + '</span>';
       var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
