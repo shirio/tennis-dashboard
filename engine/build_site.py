@@ -1711,6 +1711,11 @@ def registration_crawl(year: int, latest: dict) -> dict | None:
         for t in (json.loads(f.read_text()).get("teams") or {}).values():
             if not t.get("name") or not t.get("league"):
                 continue
+            # TennisLink pads a forming flight with numbered placeholder slots ("14", "15", "20"): skip a team whose
+            # name is only a number when it has no roster and no captain, so a real team named "20" still shows
+            # (Shirin, 2026-12-10)
+            if str(t["name"]).strip().isdigit() and not t.get("roster") and not t.get("captain"):
+                continue
             flight = t.get("flight", "") + (" / " + t["subflight"] if t.get("subflight") else "")
             tid = "|".join((area, t["league"], flight, t["name"])).upper()
             teams[tid] = {"name": t["name"], "league": t["league"], "flight": flight, "kind": "league",
