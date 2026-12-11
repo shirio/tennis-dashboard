@@ -1480,6 +1480,12 @@
     // shIQ column: same then/now toggle, "then" = as of the team's last match (Shirin, 2026-12-07)
     var sqNow = false;
     function qOf(p) { return sqNow || p.sqt == null ? p.sq : p.sqt; }
+    // each column offers then/now only once the two can differ (Shirin, 2026-12-11): USTA once a newer year-end list
+    // is out than the one the team played on (fall teams play on the previous year's list); shIQ/mxQ once the
+    // season is over ("then" = end of season, "now" = today). Until then the column shows the one value.
+    var uTN = people.some(function (p) { return !p.dq && p.usta && p.now && String(p.usta) !== String(p.now); });
+    var qTN = L.status === 'complete' && people.some(function (p) { return p.sqt != null; });
+    if (!qTN) sqNow = true;
     function roHtml(key, desc) {
       var ps = people.slice(), SV = {
         n: function (p) { return p.n.toLowerCase(); },
@@ -1491,7 +1497,7 @@
       if (sv) ps.sort(function (a, b) {
         return sortCmp(sv(a), sv(b), desc) || sortTie(sv2, roDesc2, a, b) || a.n.localeCompare(b.n);
       });
-      var heads = [['n', 'Player'], ['u', 'USTA<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>'], ['q', QLAB + '<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>'], ['w', 'W–L'], ['l', 'Lines']];
+      var heads = [['n', 'Player'], ['u', 'USTA' + (uTN ? '<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>' : '')], ['q', QLAB + (qTN ? '<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>' : '')], ['w', 'W–L'], ['l', 'Lines']];
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === key ? ' sorted' + (desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
       }).join('');
