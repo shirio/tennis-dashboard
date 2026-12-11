@@ -394,6 +394,37 @@ def knockout_order(matches: list[dict], st: dict, side_key) -> list:
     return base
 
 
+_SECTION_CHAMP = re.compile(r"(norcal|intermountain)\s*/", re.I)
+
+
+def sectional_order(matches: list[dict], st: dict, side_key) -> list:
+    """Sectionals: the winner is renamed "<Section>/<Captain>/<Division>", so that team is 1st even when a
+    pooled record ranks it lower. When its last match was a final on the last day (the opponent won a
+    semifinal earlier that day), the opponent is 2nd. Everyone else keeps the pooled order (Shirin,
+    2026-12-11: NorCal/Wang beat Walnut Creek in the final but was listed 2nd)."""
+    base = order(st)
+    champ = [n for n in base if _SECTION_CHAMP.match(n or "")]
+    if len(champ) != 1:
+        return base
+    c = champ[0]
+    top = [c]
+    pm = [m for m in matches if played(m)]
+    mine = [m for m in pm if c in (side_key(m, 0), side_key(m, 1))]
+    if mine:
+        last_day = max(_dk(m["date"]) for m in pm)
+        fin = [m for m in mine if _dk(m["date"]) == last_day]
+        if len(fin) == 1:
+            m = fin[0]
+            _, _, w = match_result(m)
+            opp = side_key(m, 1) if side_key(m, 0) == c else side_key(m, 0)
+            won_c = (w == "h") == (side_key(m, 0) == c)
+            semi = any(x is not m and _dk(x["date"]) == last_day and opp in (side_key(x, 0), side_key(x, 1))
+                       and ((match_result(x)[2] == "h") == (side_key(x, 0) == opp)) for x in pm)
+            if won_c and semi and opp in base:
+                top.append(opp)
+    return top + [n for n in base if n not in top]
+
+
 # ---------------------------------------------------------------------------
 # Builder
 # ---------------------------------------------------------------------------
@@ -926,7 +957,8 @@ class SeasonBuilder:
                 ms = [dict(self.matches[x], _id=x) for x in mids]
                 key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
                 st = tally(ms, key)
-                ordered = knockout_order(ms, st, key) if stage == "Nationals" else order(st)
+                ordered = (knockout_order(ms, st, key) if stage == "Nationals"
+                           else sectional_order(ms, st, key) if stage == "Sectionals" else order(st))
                 tlist = []
                 nmap = {}
                 for j, nm in enumerate(ordered):
