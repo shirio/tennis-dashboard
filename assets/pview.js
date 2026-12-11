@@ -286,6 +286,8 @@
     T.forEach(function (x) { x.cur = String(D.ly) === cy && x.season === curSeason; });
     // no team this season (NorCal's fall has few leagues): the card shows the player's newest season instead of
     // vanishing (Shirin, 2026-12-10: California profiles had no Teams section)
+    // ...but only within the current year: an older year's teams would read as current (Shirin, 2026-12-11)
+    if (String(D.ly) !== cy) T = [];
     if (T.length && !T.some(function (x) { return x.cur; })) {
       var SO = ['winter', 'spring', 'summer', 'fall'];
       curSeason = T.reduce(function (b, x) { return SO.indexOf(x.season) > SO.indexOf(b) ? x.season : b; }, T[0].season);
