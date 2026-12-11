@@ -27,6 +27,7 @@ the club name + captain locally and "State Captain" against other states.
 """
 from __future__ import annotations
 
+from engine import mxq as _mxq
 import json
 import os
 import re
@@ -554,7 +555,7 @@ class SeasonBuilder:
                 pid = self.pid(n, tids[side]) if tids[side] else None
                 if pid:
                     people.add(pid)
-                    v = (self.line_tl.get(pid) or {}).get(ref)
+                    v = (self.line_tl.get(pid) or {}).get(ref) or (_mxq.LINE_D.get(pid) or {}).get(ref)  # mixed: mxQ
                     if v:
                         q[pid] = [round(float(v[0]), 3), round(float(v[1]), 3)]
                     refs.append(pid)
@@ -572,6 +573,8 @@ class SeasonBuilder:
             hp = line_win_pct(sides[0], sides[1], q)
             if hp is not None:
                 o["p"] = hp
+        if ref in _mxq.PCT:  # mixed: home side's chance from mxQ (Shirin, 2026-12-10)
+            o["p"] = _mxq.PCT[ref]
         # USTA rating on the match date, only where it differs from the season's roster level (P[3])
         u = {}
         names = [ln.get("players_home") or [], ln.get("players_away") or []]
@@ -1256,9 +1259,9 @@ FAMILIAR_W = 2.0  # familiar pair: recency-weighted lines together (3 recent, or
 FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
 FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
                         # ratings by ~0.007 game share vs -0.002 for first-time pairs)
-MIXED_ORDER = 0.085   # mixed: pair sum + this per NTRP level the man is above the woman (2024-26 mixed
-                      # lines: man 1.0 above +0.022 game share, woman 1.0 above -0.012; Shirin, 2026-12-04:
-                      # "you want the man to be the higher rated player")
+MIXED_ORDER = 0.2     # mixed: pair sum + this per NTRP level the man is above the woman (Shirin, 2026-12-04:
+                      # "you want the man to be the higher rated player"); refit with mxQ on 2025-26 mixed lines
+                      # (engine/mxq.py MAN_ABOVE, was 0.085)
 
 
 def pair_count(a, b, when) -> float:
@@ -1318,6 +1321,10 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                 default=None)
 
     def shown(p, singles):
+        if league.get("div") == "X" and _mxq.DISP.get(p):  # mixed: display mxQ as of then
+            v = _mxq.disp_asof(p, last_)
+            if v is not None:
+                return round(v, 2)
         i = info.get(p) or {}
         v = _asof(p, last_, float(i["shiq"])) if i.get("shiq") is not None else None
         if v is None:
@@ -1370,6 +1377,10 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     pids = [p for p, _ in team.get("ro") or [] if p and not str(p).startswith("~")]
     pids += [p for p in lines_by if p not in pids]
     sq = {p: float((info.get(p) or {}).get("shiq")) for p in pids if (info.get(p) or {}).get("shiq") is not None}
+    mixed_t = league.get("div") == "X"
+    if mixed_t and not _ENGINE:
+        # mixed teams show mxQ (Shirin, 2026-12-10): each player's latest display mxQ, shIQ when they have none
+        sq = {p: v for p in pids if (v := _mxq.disp_asof(p, (9999, 12, 31)) if _mxq.DISP.get(p) else sq.get(p)) is not None}
     out = {"ta": round(sum(sq.values()) / len(sq), 3) if sq else None, "la": None, "lan": played,
            "sk": None, "skl": None}
     tot = sum(lines_by[p] for p in sq)
@@ -1377,12 +1388,24 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         out["la"] = round(sum(sq[p] * lines_by[p] for p in sq) / tot, 3)
     last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
                 default=None)
-    sq = {p: _asof(p, last_, v) for p, v in sq.items()}  # Sharks: ratings as of the team's last match
+    def _then(p, v):
+        x = _mxq.disp_asof(p, last_) if mixed_t and not _ENGINE else None
+        return x if x is not None else _asof(p, last_, v)
+    sq = {p: _then(p, v) for p, v in sq.items()}  # Sharks: ratings as of the team's last match
+    if _ENGINE and league.get("div") == "X":
+        # mixed Sharks pick on mxQ: shIQ plus each player's mixed offset as of then; mixed-only players (no
+        # shIQ) join at their mxQ (Shirin, 2026-12-10)
+        sq = {p: v + _mxq.offset_asof(p, last_) for p, v in sq.items()}
+        for p in pids:
+            if p not in sq and p in _mxq.BASE:
+                sq[p] = _mxq.BASE[p] + _mxq.offset_asof(p, last_)
     # roster "then" shIQ (Shirin, 2026-12-07: shIQ then and now on rosters, like USTA): the as-of number, or
     # None for players with no rated line on or before the team's last match
     from bisect import bisect_right
     out["_then"] = {p: (round(v, 2) if last_ and bisect_right(ASOF.get(p) or [], (last_, float("inf"))) else None)
                     for p, v in sq.items()}
+    if mixed_t and not _ENGINE:
+        out["_then"] = {p: (round(x, 2) if (x := _mxq.disp_asof(p, last_)) is not None else None) for p in sq}
     if not n_d and not n_s:
         n_s, n_d = 2, 3
     lvtxt = str(league.get("level") or "")
@@ -1752,6 +1775,15 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                          if v and v[1] is not None and dates.get(r.split("|")[0]))
             if pts:
                 dst[pid] = pts
+
+    def shiq_e(pid, when):
+        pts = ASOF_E.get(pid)
+        i = bisect_right(pts, (when, float("inf"))) if pts else 0
+        return pts[i - 1][1] if i else None
+    from bisect import bisect_right
+    from engine import mxq
+    if not mxq.N:  # build_directory runs it before player pages; standalone runs here
+        print(f"  [mxQ] {mxq.compute(year_crawls, shiq_e, GENDER, ALIAS)} mixed lines rated")
     pending, xraw = [], []
     year_crawls = dict(year_crawls)
     ny = max(year_crawls) + 1 if year_crawls else None
@@ -1827,7 +1859,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     st_["lv"] = line_view(k, ma_raw)
                 for k, st_ in strength.items():
                     then = st_.pop("_then", None) or {}
-                    tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)] for p, n in tm[k]["ro"]])
+                    mx_ = lg[tm[k]["lid"]].get("div") == "X"  # mixed rosters: mxQ now as a 4th field (Shirin, 2026-12-10)
+                    tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)]
+                                            + ([_mxq.disp_asof(ALIAS.get(p, p), (9999, 12, 31))] if mx_ else [])
+                                            for p, n in tm[k]["ro"]])
                 tm = {k: dict(v, **strength[k]) for k, v in tm.items()}
                 data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
                         "season": season, "leagues": lg, "teams": tm, "matches": ma, "champs": ch,

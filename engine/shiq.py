@@ -79,6 +79,24 @@ def tr_dec2023_starts(crawl: dict, keys: dict[str, str], pbn: dict) -> dict[str,
     return out
 
 
+def fill_line_starts(events: list, start: dict, have=()) -> int:
+    """Players with no starting guess at all (no TennisRecord number, USTA level or level played) start at their
+    first line's level - 0.25 (a combo line: half of it), never the engine's flat 3.0 (Shirin, 2026-12-10: no
+    baselines presumed 3.0). Returns how many were filled."""
+    n = 0
+    for e in events:
+        try:
+            lv = float(e.division)
+        except (TypeError, ValueError):
+            continue
+        v = (lv / 2 if lv > 5.5 else lv) - 0.25
+        for k in e.winner_keys + e.loser_keys:
+            if start.get(k) is None and k not in have:
+                start[k] = v
+                n += 1
+    return n
+
+
 def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
                   years: tuple[int, ...] = HISTORY_YEARS,
                   known_starts: Optional[dict[str, float]] = None,
@@ -125,6 +143,7 @@ def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
             e.loser_keys = [remap.get(x, x) for x in e.loser_keys]
             events.append(e)
     events.sort(key=R._date_sort_key)
+    fill_line_starts(events, start)
     known_starts = known_starts or {}
     start.update(known_starts)      # a real earlier rating beats a roster guess
     prov = frozenset(k for k in start if k not in known_starts)
@@ -304,6 +323,9 @@ def compute(players: list[dict], use_crawl: bool = True):
             else:
                 provisional.add(k)
     events.sort(key=R._date_sort_key)
+    before_fill = {k for k, v in baselines.items() if v is not None}
+    if fill_line_starts(events, baselines, have=set(state.rating) if state is not None else ()):
+        provisional |= {k for k, v in baselines.items() if v is not None and k not in before_fill}
     res = V9.run_v9(events, baselines, timelines=True,
                     provisional_keys=frozenset(provisional), state=state)
     if state is not None:
