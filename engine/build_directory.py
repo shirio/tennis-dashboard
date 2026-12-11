@@ -331,7 +331,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
     hi = len(years)
     years = years[lo:]
     n = len(years)
-    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] + (r[10:11] or [None]) for r in rows]
+    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] + (r[10:11] or [None]) + [_mxq_now(r[3])]
+            for r in rows]
     ryears = rec_years(code)
     # Rows sorted by name, so the rows in the page are the first ones the default sort shows.
     # A big state (Colorado: 13,603) loads the rest in chunks after the first paint (Shirin, 2026-12-02);
@@ -371,11 +372,11 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         if i:
             cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
             sec[f"d{i}"] = "h"
-    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
+    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("mx", "mxQ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
     # Record (W-L) sits in Win power, one plain right-aligned column; "All time" picker over "Record" (Shirin, 2026-12-07)
     if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
         cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
-    sec.update({"q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
+    sec.update({"q": "w", "mx": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
                 "r": "w", "rp": "w",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
                 "y%d" % L: "", f"d{L}": ""})
@@ -444,6 +445,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             heads.append(f'<th data-k="{k}" class="c-{k} num ctr">{lbl}</th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
+                         '<th data-k="mx" class="c-mx num">mxQ</th>' if k == "mx" else
                          '<th data-k="e" class="c-e num">EoY</th>' if k == "e" else
                          '<th data-k="b" class="c-b bump">forecast</th>')
     # Columns menu grouped by section: USTA (Sex), Rating history (every year and change,
@@ -631,9 +633,9 @@ th.c-e .hl {{ display: inline-block; text-align: right; }}
 td.ctr, th.ctr {{ text-align: center; }}
 /* Win power numbers sit centered in their columns, digits all one width so decimals line up; the
    #tbl prefix beats the table's own left alignment, which was winning (Shirin, 2026-12-02) */
-#tbl th.c-q, #tbl td.c-q, #tbl th.c-ws, #tbl td.c-ws, #tbl th.c-wd, #tbl td.c-wd {{ text-align: center; }}
-#tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd {{ font-variant-numeric: tabular-nums; }}
-th.c-q.sorted .hl {{ left: -5px; }}
+#tbl th.c-q, #tbl td.c-q, #tbl th.c-mx, #tbl td.c-mx, #tbl th.c-ws, #tbl td.c-ws, #tbl th.c-wd, #tbl td.c-wd {{ text-align: center; }}
+#tbl td.c-q, #tbl td.c-mx, #tbl td.c-ws, #tbl td.c-wd {{ font-variant-numeric: tabular-nums; }}
+th.c-q.sorted .hl, th.c-mx.sorted .hl {{ left: -5px; }}
 th.ctr.sorted .hl {{ left: -5px; }}
 .lt {{ color: inherit; text-transform: lowercase; cursor: help; }}
 td.num .lt {{ display: inline-block; width: 1.4em; text-align: left; }}
@@ -1000,6 +1002,7 @@ function val(r, k) {{
   if (k === 'n') return r[0];
   if (k === 's') return r[1];
   if (k === 'q') return r[2];
+  if (k === 'mx') return r[11];
   if (k === 'b') return r[6] ? r[6][2] : null;
   if (k === 'e') return r[8] ? r[8][0] : null;
   if (k === 'r') {{ var w = rec(r); return w ? w[0] * 10000 - w[1] : null; }}  // most wins, then fewest losses (Shirin, 2026-12-07)
@@ -1091,6 +1094,8 @@ function render() {{
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       }} else if (k === 'q') {{
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
+      }} else if (k === 'mx') {{
+        h += '<td class="c-mx num">' + (r[11] == null ? '' : r[11].toFixed(2)) + '</td>';
       }} else if (k === 'r') {{ var w = rec(r);
         h += '<td class="c-r num">' + (w ? w[0] + '–' + w[1] : '') + '</td>';
       }} else if (k === 'rp') {{ var wp = rec(r);
@@ -1341,7 +1346,7 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function(e) {{
     if (e && e.target.closest && e.target.closest('.rsw')) return;  // the Record title's season picker
     var k = th.dataset.k;
-    if (sortK === k) sortDir = -sortDir; else {{ sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
+    if (sortK === k) sortDir = -sortDir; else {{ sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
     document.querySelectorAll('th').forEach(function(x) {{ x.classList.remove('sorted', 'desc'); }});
     th.classList.add('sorted'); if (sortDir < 0) th.classList.add('desc');
     apply();
@@ -1498,7 +1503,7 @@ function saveView() {{
     if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }}); k = th ? th.getAttribute('data-k') : null; }}
     if (k && document.querySelector('th[data-k="' + k + '"]')) {{
       var dd = U.get('dir');
-      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
+      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
       if (history.replaceState) history.replaceState(null, '', location.pathname);
     }}
   }}
@@ -2674,7 +2679,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     c_hist, c_tl, core_of = {}, {}, {}
     if _CRAWL:
         c_tl = load_timelines(players, _CRAWL)
-        c_hist = crawl_histories(_CRAWL, c_tl, load_line_timelines(players, _CRAWL))
+        c_hist = crawl_histories(_CRAWL, c_tl, _with_mxq(load_line_timelines(players, _CRAWL)))
         # Earlier seasons' crawls add those years' matches to the same people
         # (TennisLink person ids are stable across years), so a page shows
         # every crawled season and the Year filter appears (Shirin, 2026-11-30).
@@ -2683,7 +2688,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             if not old_c:
                 continue
             o_tl = load_timelines(players, old_c)
-            o_hist = crawl_histories(old_c, o_tl, load_line_timelines(players, old_c))
+            o_hist = crawl_histories(old_c, o_tl, _with_mxq(load_line_timelines(players, old_c)))
             planners[y] = _folder_planner(old_c)
             for cpid, rows in o_hist.items():
                 if cpid not in c_hist:
@@ -3104,19 +3109,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             watch.append([usta, b.get("levels") or 1, _nc(v["p"]["name"]), rec["page"], b.get("margin") or 0, code])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
     home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
-    years = {}
-    line_tl: dict = {}
-    line_tl_e: dict = {}
-    for y in (2024, 2025, 2026):
-        c = load_crawl(y)
-        if not c:
-            continue
-        years[y] = c
-        for pid, d in load_line_timelines(players, c).items():
-            line_tl.setdefault(pid, {}).update(d)
-        # the same timelines on the engine scale: Sharks picks use engine numbers (Shirin, 2026-12-08)
-        for pid, d in load_line_timelines(list(_RAW_PLAYERS.values()), c, raw=True).items():
-            line_tl_e.setdefault(pid, {}).update(d)
+    years, line_tl, line_tl_e = _year_timelines(players)
     # partner chemistry: each doubles pair's game share vs what their ratings expected, per line, for the
     # team page's Sharks lineup (Shirin, 2026-12-04: "take into account the partners they played with and
     # those pairings' records")
@@ -3350,6 +3343,9 @@ def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
     out = []
     post_fn = getattr(pit, "post", None)
     for i, (r, before) in enumerate(zip(history, pits)):
+        if _row_mixed(r) and r.get("sq"):
+            out.append(r)  # a mixed line with its mxQ going in and after (Shirin, 2026-12-10)
+            continue
         if _row_mixed(r):
             # mixed lines don't count toward shIQ: no before/after pair (it showed a borrowed change), only the
             # going-in number for the "me line", whose change shows as a dash (Shirin, 2026-12-03)
@@ -3518,6 +3514,87 @@ def _dir_states() -> list[tuple[str, str]]:
     return out
 
 
+_YTL: dict = {}  # crawl years with their line timelines (display and engine scale), loaded once
+
+
+def _year_timelines(players: list[dict]):
+    """(years, display line timelines, engine line timelines) for the 2024-26 crawls."""
+    from engine.crawl_events import load_crawl
+    from engine.crawl_history import load_line_timelines
+    if not _YTL:
+        years, line_tl, line_tl_e = {}, {}, {}
+        for y in (2024, 2025, 2026):
+            c = load_crawl(y)
+            if not c:
+                continue
+            years[y] = c
+            for pid, d in load_line_timelines(players, c).items():
+                line_tl.setdefault(pid, {}).update(d)
+            # the same timelines on the engine scale: Sharks picks use engine numbers (Shirin, 2026-12-08)
+            for pid, d in load_line_timelines(list(_RAW_PLAYERS.values()), c, raw=True).items():
+                line_tl_e.setdefault(pid, {}).update(d)
+        _YTL.update(years=years, line_tl=line_tl, line_tl_e=line_tl_e)
+    return _YTL["years"], _YTL["line_tl"], _YTL["line_tl_e"]
+
+
+def _mxq_setup(players: list[dict]) -> None:
+    """mxQ for every mixed line (engine/mxq.py), before player pages are planned: mixed rows show it (Shirin,
+    2026-12-10: "show the mix rating instead for mixed matches")."""
+    from bisect import bisect_right
+    from engine import mxq
+    from engine.build_site import _dkey
+    years, line_tl, line_tl_e = _year_timelines(players)
+    dates = {mid: _dkey(m.get("date")) for c in years.values() for mid, m in (c.get("matches") or {}).items()}
+
+    def asof(src):
+        pts_by = {}
+        for pid, tl in src.items():
+            pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
+                         if v and v[1] is not None and dates.get(r.split("|")[0]))
+            if pts:
+                pts_by[pid] = pts
+
+        def f(pid, when):
+            pts = pts_by.get(pid)
+            i = bisect_right(pts, (when, float("inf"))) if pts else 0
+            return pts[i - 1][1] if i else None
+        return f
+    gender = _people_genders(years)
+    # x: aliases folded into their real player on team evidence, as build_site's ALIAS does (pages aren't planned
+    # yet, so every crawled player with a TennisLink id stands in for one)
+    real = {pid: {"p": {"name": person.get("name") or ""}} for c in years.values()
+            for pid, person in (c.get("people") or {}).items() if not str(pid).startswith("x:")}
+    alias = _crawl_aliases(years, real, {pid: pid for pid in real}, gender)
+    n = mxq.compute(years, asof(line_tl_e), gender, alias, shown_asof=asof(line_tl))
+    print(f"  [mxQ] {n} mixed lines rated; {len(mxq.BASE)} players with no shIQ start at their NTRP level - 0.25, "
+          f"{len(mxq.SEEDED)} with no level anywhere ({sum(not str(p).startswith('x:') for p in mxq.SEEDED)} with a "
+          f"TennisLink id) at the line's level")
+
+
+_PID_PAGE: dict = {}  # crawl pid -> page id, once pages are planned
+_MXQ_LINK: dict = {}
+
+
+def _mxq_now(link):
+    """Directory: the player's latest display mxQ (Shirin, 2026-12-10: "add mxQ to the players directory")."""
+    from engine import mxq
+    if not _MXQ_LINK and _PID_PAGE:
+        for cpid, pg in _PID_PAGE.items():
+            v = mxq.disp_asof(cpid, (9999, 12, 31))
+            if v is not None:
+                _MXQ_LINK["players/" + (pg if "/" in pg else "nv/" + pg) + ".html"] = round(v, 4)
+    return _MXQ_LINK.get(link) if link else None
+
+
+def _with_mxq(lines: dict) -> dict:
+    """Line timelines plus mixed lines' display mxQ."""
+    from engine import mxq
+    out = dict(lines)
+    for pid, d in mxq.LINE_D.items():
+        out[pid] = {**(out.get(pid) or {}), **d}
+    return out
+
+
 def build_directory() -> dict:
     global _RAW_PLAYERS
     _raw_players = _load(PLAYERS_JSON, [])
@@ -3530,7 +3607,10 @@ def build_directory() -> dict:
     histories, _ = _traverse_match_histories(db, "3.0", s30.get("subflights", []),
                                              s35.get("subflights", []), state_code=STATE)
     pit = _make_pit_rating(db, "30", "35")
+    _mxq_setup(players)
     pages, pid_page = _plan_pages(players, db, histories, pit)
+    global _PID_PAGE
+    _PID_PAGE = pid_page
     with_hist = {k: v["p"] for k, v in pages.items()}
     person_by_url = {}
     global _RAW_SHIQ
