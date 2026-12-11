@@ -3214,7 +3214,11 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
                 if into is not None:
                     into[cpid] = max(into.get(cpid, (0, 0, 0)), (yy, mo, dd))
                 if into is last_s:
-                    fl = re.search(r"\d\.\d", str((cm.get(mid) or {}).get("flight") or ""))
+                    # playoff flights are often blank: read the level from the league name then ("18 & Over Adult
+                    # 3.5W"; Shirin, 2026-12-11: Anne Kellogg's Districts singles in August counted for nothing)
+                    _m = cm.get(mid) or {}
+                    fl = (re.search(r"\d\.\d", str(_m.get("flight") or ""))
+                          or re.search(r"\d\.\d", str(_m.get("league") or "")))
                     if fl and float(fl.group()) <= 5.5:
                         sing_all.setdefault(cpid, set()).add((yy, mo, dd, float(fl.group())))
                         lvd = sing_lv.setdefault(cpid, {})

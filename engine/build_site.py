@@ -28,6 +28,7 @@ the club name + captain locally and "State Captain" against other states.
 from __future__ import annotations
 
 from engine import mxq as _mxq
+from datetime import date as _date
 import json
 import os
 import re
@@ -1419,6 +1420,11 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     # doubles line) doesn't get a doubles spot. Others fill in only when there aren't enough.
     last = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
                default=None)
+    if last is None:
+        # a team with no matches yet (a new season) judges singles duty from today, not from nothing (Shirin,
+        # 2026-12-11: Tanya Hale, 0 singles in 214 lines, at S1 on winter 2027 Red Rock 2)
+        _t = _date.today()
+        last = (_t.year, _t.month, _t.day)
 
     def within(k):
         return bool(k and last and (last[0] - k[0]) * 372 + (last[1] - k[1]) * 31 + (last[2] - k[2]) <= 372)
