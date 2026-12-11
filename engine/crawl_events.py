@@ -119,7 +119,57 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
         crawl_alias.fold(crawl, amap, crawl_alias.real_records())
         fix_tri_level_lines(crawl)
         tag_mixed_playoffs(crawl)
+        fill_roster_levels(crawl)
     return crawl
+
+
+_ROSTERS = None
+
+
+def _opponent_rosters() -> dict:
+    """team key -> {normalized name: level} from every data/opponent_rosters/*.json (TennisLink team rosters of
+    opponents we couldn't identify, crawled 2026-12-03 and 2026-12-11)."""
+    global _ROSTERS
+    if _ROSTERS is None:
+        from engine.crawl_history import norm_name
+        _ROSTERS = {}
+        d = Path(__file__).resolve().parent.parent / "data" / "opponent_rosters"
+        for f in sorted(d.glob("rosters_*.json")) if d.is_dir() else []:
+            for k, t in (json.loads(f.read_text()).get("teams") or {}).items():
+                got = _ROSTERS.setdefault(k, {})
+                for r in t.get("roster") or []:
+                    hit = re.match(r"\s*([1-5]\.[05])", str(r.get("level") or ""))
+                    if hit and r.get("name"):
+                        got.setdefault(norm_name(r["name"]), hit.group(1))
+    return _ROSTERS
+
+
+def fill_roster_levels(crawl: dict) -> int:
+    """Give each player with no level the level on their team's TennisLink roster (Shirin, 2026-12-11: "We
+    should always know the opponents ratings"), so ratings start them at their real NTRP instead of a guess.
+    Changes ``crawl`` in place; returns how many players got a level."""
+    rosters = _opponent_rosters()
+    if not rosters:
+        return 0
+    from engine.crawl_history import norm_name
+    matches = crawl.get("matches") or {}
+    n = 0
+    for person in (crawl.get("people") or {}).values():
+        if _person_level(person) is not None:
+            continue
+        key = norm_name(person.get("name") or "")
+        for mid, _line, side in person.get("matches") or []:
+            teams = (matches.get(mid) or {}).get("teams") or []
+            i = 0 if side == "home" else 1 if side == "away" else None
+            if i is None or i >= len(teams):
+                continue
+            lvl = (rosters.get(teams[i]) or {}).get(key)
+            if lvl:
+                person["level"] = lvl
+                person["level_source"] = "opponent_roster"
+                n += 1
+                break
+    return n
 
 
 def _person_level(person: dict) -> Optional[float]:
