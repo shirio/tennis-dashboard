@@ -2131,6 +2131,13 @@
       C.mids.forEach(function (x) { var m = D.matches[x]; if (m && m.r && (m.hk === k || m.ak === k)) played.push({ mid: x, C: C, k: k }); });
     });
     played.sort(function (a, b) { return dk(D.matches[a.mid]) - dk(D.matches[b.mid]) || (a.mid < b.mid ? -1 : 1); });
+    // a playoff team's header shows its place at the farthest stage it reached ("3rd at Nationals"), not its flight
+    // place (Shirin, 2026-12-10)
+    var far = null;
+    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+      var C = stageChamp(D, L, s, f.t), k = C ? C.teams.findIndex(function (r) { return r.t === f.t || r.r === f.t; }) : -1;
+      if (k >= 0) far = ord(k + 1) + ' at ' + s;
+    });
     // a past year's dates carry their year on one line, "10/27/24"; this year's stay m/d (Shirin, 2026-12-07)
     var thisYear = new Date().getFullYear();
     function fdate(m) { var y = Math.floor(dk(m) / 10000); return md(m.d) + (y && y !== thisYear ? '/' + String(y).slice(-2) : ''); }
@@ -2147,9 +2154,11 @@
       // a playoff match: the opponent as the playoff names it (state + captain), with its playoff record and place
       var m = D.matches[p.mid], C = p.C, home = m.hk === p.k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2];
       var o = C.teams[ok], info = o && o.st ? wl(o.st[0], o.st[1]) + ' · ' + ord(ok + 1) : '';
-      return '<div class="frow" data-href="' + esc(mUrl(D.year, D.season, p.mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' +
+      // the playoff look of the player follow card: lavender row, the stage at the right (Shirin, 2026-12-10)
+      return '<div class="frow post" data-href="' + esc(mUrl(D.year, D.season, p.mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' +
         '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span><span class="lab">vs</span>' +
-        '<span class="topp">' + champSide(D, C, ok, C.stage === 'Districts', true) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
+        '<span class="topp">' + champSide(D, C, ok, C.stage === 'Districts', true) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span>' +
+        '<span class="fstg">' + esc(C.stage) + '</span></div>';
     }
     function row(mid, upcoming) {
       // a 2–2 shows green or red by who won the match (r[2]: USTA tiebreak, sets then games, done in the build); neutral only when even on games too
@@ -2158,7 +2167,7 @@
       else { var won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2]; res = '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span>'; }
       var info = oppInfo(opp);
       return '<div class="frow" data-href="' + esc(mUrl(D.year, D.season, mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' + res + '<span class="lab">vs</span>' +
-        '<span class="topp">' + tlink(D, opp, home ? m.an : m.hn, { both: true }) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span></div>';
+        '<span class="topp">' + tlink(D, opp, home ? m.an : m.hn, { both: true }) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span><span></span></div>';
     }
     var rows = played.slice(-2).map(function (p) { return p.C ? prow(p) : row(p.mid, false); }).join('') + (next[0] ? row(next[0], true) : '');
     // a past year's card names its year in the league line: "Women · Spring 2024 18+" (Shirin, 2026-12-07)
@@ -2168,7 +2177,7 @@
     }
     var url = u('team.html', { st: tst, y: f.y, s: f.s, t: f.t });
     return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
-      '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + ord(place) + '</span>' : '') + '</div>' +
+      '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + (far || ord(place)) + '</span>' : '') + '</div>' +
       '<div class="tsub">' + triChips(L.level, L.div, u('league.html', { st: tst, y: f.y, s: f.s, l: t.lid })) + '<span class="mut">' + esc((folStName(f.st) ? folStName(f.st) + ' · ' : '') + lgLine()) + '</span></div>' +
       '<div class="ms tms">' + rows + '</div></div>';
   }
