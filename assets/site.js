@@ -2196,14 +2196,15 @@
         dl = !d ? '<span class="fd z">±0</span>' : '<span class="fd ' + (d > 0 ? 'up' : 'dn') + '">' + '<i>' + (d > 0 ? '\u25B2' : '\u25BC') + '</i>' + String(Math.abs(d).toFixed(3)).replace(/^0/, '') + '</span>';
       }
       var partner = mine.filter(function (x) { return x !== r.me; });
-      // a playoff match: lavender row like the player page's match table, the stage in place of the line chip
-      // (Shirin's pick, 2026-12-09)
+      // a playoff match: lavender row like the player page's match table; level + line chips side by side with the
+      // stage under them (Shirin, 2026-12-10: "8.0 D3 / Sectionals")
       var stg = /-(districts|sectionals|nationals)$/.exec(String(r.m.x || ''));
       stg = stg ? stg[1].charAt(0).toUpperCase() + stg[1].slice(1) : '';
       return '<div class="frow' + (stg ? ' post' : '') + '" data-href="' + esc(mUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
         '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') : '<em class="dfm">default</em>') + '</span>' +
-        '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div, lhref) : '') + (stg ? '<span class="fstg">' + stg + '</span>' : lnChip(ln.l)) + '</span></div>';
+        (stg ? '<span class="fch fpo"><span class="fpr">' + (lvl ? fcLevel(lvl, div, lhref) : '') + (ln.l ? lnChip(ln.l) : '') + '</span><span class="fstg">' + stg + '</span></span></div>'
+          : '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div, lhref) : '') + lnChip(ln.l) + '</span></div>');
     }).join('');
     var now = p.now || p.usta || '', r0 = rows[0], T0 = r0 ? (r0.D.teams[r0.m.h] || r0.D.teams[r0.m.a] || {}) : {};
     var hdiv = ((r0 && r0.D.leagues[T0.lid]) || {}).div;

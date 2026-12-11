@@ -1431,6 +1431,9 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 /* follow card: a playoff match row is lavender like the player page's playoff rows, its stage in place of the line
    chip (Shirin, 2026-12-09) */
 .fc .frow.post { margin: -6px -10px; padding: 6px 10px; border-radius: 10px; background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
+/* playoff rows: level + line chips on one line, the stage under them (Shirin, 2026-12-10) */
+.fc .fch.fpo, .fc:has(> .fh) .fch.fpo { flex-direction: column; align-items: center; gap: 4px; }
+.fc .fpr { display: inline-flex; gap: 4px; align-items: center; }
 .fc .fstg { font-size: 12px; font-weight: 600; color: #5E4E7A; background: #E3DBEE; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
 /* player Teams list: expanded rows say their season (lc = collapsed label, le = expanded); mixed teams sit in
    their own group under the women's/men's teams, a gap apart (Shirin, 2026-12-09) */
