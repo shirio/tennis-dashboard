@@ -1959,9 +1959,22 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         # [name, page, NTRP, registered city + state, gender, shIQ]: search rows show the NTRP in the person's
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
+        # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
+        # players with 10+ mixed lines in the newest played year
+        play_y = max([int(y) for y, c in year_crawls.items() if c and not c.get("registration")] or [0])
+
+        def _mx(cpid, sq):
+            pts = _mxq.DISP.get(cpid)
+            if not pts:
+                return None
+            ly = pts[-1][0][0]
+            if sq is None or (ly >= play_y and sum(1 for k, _ in pts if k[0] == ly) >= 10):
+                return round(pts[-1][1], 2)
+            return None
         plist = sorted({(name_case(v.get("name")), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "",
-                         round(v["shiq"], 2) if isinstance(v.get("shiq"), (int, float)) else None)
-                        for v in people_info.values() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
+                         round(v["shiq"], 2) if isinstance(v.get("shiq"), (int, float)) else None,
+                         _mx(cpid, v.get("shiq") if isinstance(v.get("shiq"), (int, float)) else None))
+                        for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
     # other states' playoff teams link their own state's team page, now that every state's teams are known
