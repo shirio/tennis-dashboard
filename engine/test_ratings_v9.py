@@ -62,10 +62,12 @@ class TestV9(unittest.TestCase):
         r2 = V9.run_v9([ev(["est"], ["y"], "6-2 6-2", line="1# Singles")], bl)
         self.assertGreater(r1.rating["new"] - 2.60, r2.rating["est"] - 2.63)
 
-    def test_confidence_grows_with_history(self):
+    def test_confidence_follows_history(self):
+        # 2026-12-12 refit: with roster-NTRP starts, new players' odds are about as sharp as settled ones'
         new = V9.win_probability(0.3, matches=0)
         settled = V9.win_probability(0.3, matches=50)
-        self.assertLess(new, settled)
+        self.assertAlmostEqual(new, V9.win_probability(0.3, V9.WIN_SLOPE_NEW))
+        self.assertAlmostEqual(settled, V9.win_probability(0.3, V9.WIN_SLOPE_SETTLED), places=6)
         self.assertAlmostEqual(V9.win_probability(0.3), V9.win_probability(0.3, V9.WIN_SLOPE))
 
     def test_pre_match_records_least_experienced_count(self):
