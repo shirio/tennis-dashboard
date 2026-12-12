@@ -151,11 +151,15 @@ def main():
     ap.add_argument("--year", type=int, required=True)
     ap.add_argument("--lists", required=True, help="comma list of ratings lists (.json or raw .html)")
     ap.add_argument("--district", default="NEVADA")
+    ap.add_argument("--code", help="file code (nv, ut, id, sf...); default nv for NEVADA")
+    ap.add_argument("--stop-after", type=int, default=0,
+                    help="stop looking for leagues after this many players in a row add none")
     ap.add_argument("--refresh", action="store_true",
                     help="re-read every team of the leagues already found (new teams and roster changes); no player pages")
     a = ap.parse_args()
     Y, dist = a.year, a.district.upper()
-    out_p = ROOT / "data" / f"tl_rosters_{Y}_{'nv' if dist == 'NEVADA' else dist.lower()}.json"
+    code = a.code or ("nv" if dist == "NEVADA" else re.sub(r"[^a-z]+", "", dist.lower()))
+    out_p = ROOT / "data" / f"tl_rosters_{Y}_{code}.json"
     out = json.loads(out_p.read_text()) if out_p.exists() else {"year": Y, "leagues": {}, "teams": {}, "_players_done": []}
     done = set(out["_players_done"])
     names = {stt.norm(r["name"]) for t in out["teams"].values() for r in t["roster"]}
@@ -185,9 +189,14 @@ def main():
         for lg, url in list(out["leagues"].items()):
             walk_league(page, out, lg, url, names, save)
         skipped = 0
+        dry = 0   # players in a row that added no league
         for i, pl in enumerate(players, 1):
+            if a.stop_after and dry >= a.stop_after:
+                print(f"[{i}/{len(players)}] no new league in {dry} players; stopping", flush=True)
+                break
             if pl["history_url"] in done:
                 continue
+            dry += 1
             if stt.norm(pl["name"]) in names:
                 skipped += 1
                 continue
@@ -213,6 +222,7 @@ def main():
                     if "t=4&" not in url:
                         raise ValueError(f"league page did not open ({page.url})")
                     out["leagues"][lg] = url
+                    dry = 0
                     print(f"[{i}/{len(players)}] {pl['name']}: new league {lg}", flush=True)
                     save()
                     walk_league(page, out, lg, url, names, save)
