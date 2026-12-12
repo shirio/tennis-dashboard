@@ -22,7 +22,7 @@
    "flight": "2.5W",
    "subflight": "",
    "name": "SM-Team Fun",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E1131BD07E86C5F40B4A79483F1E7D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Olivia Moreton",
@@ -39,7 +39,7 @@
    "flight": "3.0M",
    "subflight": "",
    "name": "Totally In",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006ABA6EE0A405B5D40B1A7948AFAE4D9C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Tate Olaveson",
@@ -48,6 +48,10 @@
     {
      "name": "Glenn Bailey",
      "ntrp": "3"
+    },
+    {
+     "name": "Timothy Jeffryes",
+     "ntrp": "2.5"
     }
    ],
    "captain": "Alfred Balch",
@@ -60,7 +64,7 @@
    "flight": "3.0M",
    "subflight": "",
    "name": "Team Visser",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E04BEB90C999F8B4554A09384F0E0D9C6382B1&par2=2027&par3=0",
    "roster": [],
    "captain": "Arnel Cruz",
    "co_captain": "Endhi Visser",
@@ -73,7 +77,7 @@
    "flight": "3.0M",
    "subflight": "",
    "name": "SunPro-Hanks",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00139ABAE00868B5D40B1A79682FBE3D3C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Shane Hanks",
@@ -90,19 +94,27 @@
    "flight": "3.0W",
    "subflight": "",
    "name": "TAOUwerTuff Girls",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F11CB3E0A567B5D40B1A7958AFBE7D8C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Amy Gillespie",
      "ntrp": "3"
     },
     {
+     "name": "Trish Smith",
+     "ntrp": "2.5"
+    },
+    {
+     "name": "Jennifer Tanner",
+     "ntrp": "2.5"
+    },
+    {
      "name": "Isabel Salay",
      "ntrp": "3"
     },
     {
-     "name": "Trish Smith",
-     "ntrp": "2.5"
+     "name": "Stephanie Coleman",
+     "ntrp": "3"
     }
    ],
    "captain": "Jennifer Tanner",
@@ -116,7 +128,7 @@
    "flight": "3.0W",
    "subflight": "",
    "name": "SLTHC-Bayna/Bickmore",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005A387090D82D98D6904A09384F0E0D9C6362D1&par2=2027&par3=0",
    "roster": [],
    "captain": "Delia Bayna",
    "co_captain": "Mari Bickmore",
@@ -129,7 +141,7 @@
    "flight": "3.0W",
    "subflight": "",
    "name": "IR-Live Laugh Lob-Money/Carmer",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EA698AD03986C5F40B4A79483F0E6D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Brynn Kelly",
@@ -140,12 +152,20 @@
      "ntrp": "3"
     },
     {
+     "name": "Aimee Carmer",
+     "ntrp": "3"
+    },
+    {
      "name": "Krystle Barnes",
      "ntrp": "2.5"
     },
     {
      "name": "Jennifer Rutter",
      "ntrp": "2.5"
+    },
+    {
+     "name": "Bree Mcdermott",
+     "ntrp": "3"
     }
    ],
    "captain": "Laura Money",
@@ -159,7 +179,7 @@
    "flight": "3.0W",
    "subflight": "",
    "name": "CCC Volley Parton",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008509A290785994FB6D4A09384F0E3D0CF3C241&par2=2027&par3=0",
    "roster": [],
    "captain": "Katie Lee",
    "facility": "Cottonwood Country Club",
@@ -171,14 +191,26 @@
    "flight": "3.0W",
    "subflight": "",
    "name": "SLTHC-Vogel/Pierce",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EE69DC9004EEBC5BAF4A09384F0E3D0CF3D2E1&par2=2027&par3=0",
    "roster": [
     {
      "name": "Diana Vogel",
      "ntrp": "3"
     },
     {
+     "name": "Kelly Singer",
+     "ntrp": "3"
+    },
+    {
+     "name": "Nancy Matz",
+     "ntrp": "3"
+    },
+    {
      "name": "Lexi Guild",
+     "ntrp": "3"
+    },
+    {
+     "name": "Cari Johnson",
      "ntrp": "3"
     }
    ],
@@ -193,7 +225,7 @@
    "flight": "3.0W",
    "subflight": "",
    "name": "SM-Tennisaurus",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DB2053D06686C5F40B4A7958AF0E9D&par2=2027&par3=0",
    "roster": [],
    "captain": "Hailey Jensen",
    "facility": "Sports Mall",
@@ -205,7 +237,7 @@
    "flight": "3.5M",
    "subflight": "",
    "name": "Eccles-3.5 Ballers",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D26E6C90575382D5984A09384F0E1D9C73A2C1&par2=2027&par3=0",
    "roster": [
     {
      "name": "Matthew Lee",
@@ -230,7 +262,7 @@
    "flight": "3.5M",
    "subflight": "",
    "name": "SLTHC-Haroldsen/Goulding",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C3A301D09B86C5F40B4A49D8AFAE8D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Dan Goulding",
@@ -252,7 +284,7 @@
    "flight": "3.5W",
    "subflight": "",
    "name": "Liberty Park-Causing A Racquet",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00081CF7E0765EB5D40B1A7948AFAE6D8C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Jennifer Kawakami",
@@ -270,18 +302,18 @@
    "flight": "3.5W",
    "subflight": "",
    "name": "SLTHC-Haroldsen",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A1B691E01E13B5D40B1A7958BFAE0D7C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Candace Haroldsen",
      "ntrp": "3.5"
     },
     {
-     "name": "Mckenna Kimball",
-     "ntrp": "3.5"
+     "name": "Diana Vogel",
+     "ntrp": "3"
     },
     {
-     "name": "Davinia Lyon",
+     "name": "Kelly Singer",
      "ntrp": "3"
     },
     {
@@ -289,8 +321,16 @@
      "ntrp": "3.5"
     },
     {
-     "name": "Diana Vogel",
+     "name": "Davinia Lyon",
      "ntrp": "3"
+    },
+    {
+     "name": "Nancy Matz",
+     "ntrp": "3"
+    },
+    {
+     "name": "Mckenna Kimball",
+     "ntrp": "3.5"
     },
     {
      "name": "Linda Byington",
@@ -307,7 +347,7 @@
    "flight": "3.5W",
    "subflight": "",
    "name": "SM Serve-Ivors-Jensen/Harris",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008015D590FC30C2EA664A09384F0E3D0CF3F251&par2=2027&par3=0",
    "roster": [],
    "captain": "Kyoko Jensen",
    "co_captain": "Jamie Harris",
@@ -320,7 +360,7 @@
    "flight": "3.5W",
    "subflight": "",
    "name": "SLTHC-Bayna",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00753572E0E67BB5D40B1A79683F2E3D0C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Delia Bayna",
@@ -341,6 +381,10 @@
     {
      "name": "Nancy Sparrer",
      "ntrp": "3"
+    },
+    {
+     "name": "Katrina Mills",
+     "ntrp": "3.5"
     }
    ],
    "captain": "Delia Bayna",
@@ -353,7 +397,7 @@
    "flight": "4.0M",
    "subflight": "",
    "name": "TAOU-Vorasane",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007E4142E0F63AB5D40B1A7948AFAE6D6C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Steven Vorasane",
@@ -383,7 +427,7 @@
    "flight": "4.0W",
    "subflight": "",
    "name": "SLTHC-Ribera/Smathers",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F6D11AE0FAE6B5D40B1A7948AFAE3D4C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Betsy Ostrander",
@@ -425,7 +469,7 @@
    "flight": "4.0W",
    "subflight": "",
    "name": "Ivory Ridge-Jensen",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000A9748909E2F766A8A4A09384F0E3D1C63C291&par2=2027&par3=0",
    "roster": [],
    "captain": "Heather Jensen",
    "facility": "Ivory Ridge Swim & Tennis Club",
@@ -437,7 +481,7 @@
    "flight": "4.5M",
    "subflight": "",
    "name": "Ivory Ridge-Beckstead",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C4E746903C427269054A09384F0E0D8CC3C2B1&par2=2027&par3=0",
    "roster": [],
    "captain": "Chris Beckstead",
    "facility": "Ivory Ridge Swim & Tennis Club",
@@ -449,7 +493,7 @@
    "flight": "4.5W",
    "subflight": "",
    "name": "SunPro-Meraki",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000DDB9BD0B986C5F40B4A7958AF0E3D&par2=2027&par3=0",
    "roster": [
     {
      "name": "SalleeAnn Miller",
@@ -458,6 +502,10 @@
     {
      "name": "Alessandra Nolan",
      "ntrp": "4.5"
+    },
+    {
+     "name": "Kimberlie Bayne",
+     "ntrp": "4"
     }
    ],
    "captain": "SalleeAnn Miller",
@@ -1377,5 +1425,5 @@
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=xJHhDjepbScZzcwfSIoHtQ%3d%3d&e=1",
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=SUXg3v6jf2HHnOClnEZ%2f%2fg%3d%3d&e=1"
  ],
- "refreshed_at": "2026-12-11T19:28"
+ "refreshed_at": "2026-12-12T12:19"
 }
