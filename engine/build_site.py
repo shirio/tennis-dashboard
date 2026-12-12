@@ -1131,7 +1131,10 @@ def _season_level(person: dict, year: int) -> str:
 
 SEASON_U: dict = {}  # (crawl pid, year) -> that season's USTA level ("3.5c")
 LINE_U: dict = {}  # (match id, crawl pid) -> USTA rating in effect on the match date
-XP_SLOPE_S, XP_SLOPE_D = 3.5, 4.0
+# refit 2026-12-12 on NV + NorCal lines through June 2026, checked on July-December (said 85%, won 87% before;
+# 84% now): singles 3.9 with a 3.5% upset floor, doubles 4.15 with 1%
+XP_SLOPE_S, XP_SLOPE_D = 3.9, 4.15
+XP_FLOOR_S, XP_FLOOR_D = 0.035, 0.01
 LEVEL_PLAYED: dict = {}  # crawl pid -> highest NTRP level played (the display scale's evidence ceiling)
 
 
@@ -1154,7 +1157,9 @@ def line_win_pct(home: list, away: list, q: dict) -> int | None:
         side.append(sum(v) / len(v))
     # slope fit on NV 2024-26 lines (40,860; Brier): singles 3.5 (.1888 vs .1907 at the engine's settled 4.5),
     # doubles 4.0 (.1853 vs .1858); the display->engine mapping flattens the gaps a little
-    return round(100 * win_probability(side[0] - side[1], XP_SLOPE_S if len(home) == 1 else XP_SLOPE_D))
+    s = len(home) == 1
+    return round(100 * win_probability(side[0] - side[1], XP_SLOPE_S if s else XP_SLOPE_D,
+                                       floor=XP_FLOOR_S if s else XP_FLOOR_D))
 
 
 ALIAS: dict = {}  # crawl alias pid -> the real person's crawl pid (build_directory._crawl_aliases)
