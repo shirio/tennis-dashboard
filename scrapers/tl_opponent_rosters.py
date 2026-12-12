@@ -11,6 +11,10 @@ as it goes, so a rerun picks up where it stopped.
 
     ~/.venvs/tennis-dashboard/bin/python scrapers/tl_opponent_rosters.py [--limit N]
 
+--targets / --out read and write other files, e.g. the mixed opponents
+(targets_mixed_2024_2026.json -> rosters_mixed_2024_2026.json), whose match
+refs are crawl keys ("2026:C3132548" championship, "2025:L1011..." league).
+
 Writes data/opponent_rosters/rosters_2024_2026.json (state-agnostic):
     {"teams": {team_key: {team_key, name, tl_match_id, team_url, local_team,
                           section, district, league, flight,
@@ -44,10 +48,15 @@ def key(n: str) -> str:
 
 
 def open_team_from_card(page, year: str, mid: str, name: str):
-    stt.goto(page, f"{stt.SS_URL}?t=12&par1={mid}&par2={year}&par3=0")
+    t = 12
+    if mid[:1] in "CL":           # crawl match key: C = championship, L = league scorecard
+        t, mid = (12 if mid[0] == "C" else 7), mid[1:]
+    stt.goto(page, f"{stt.SS_URL}?t={t}&par1={mid}&par2={year}&par3=0")
     stt._check_blocked(page)
     sides = {}
-    for sel in ("#ctl00_mainContent_lnkHomeTeam", "#ctl00_mainContent_lnkVisitingTeam"):
+    # championship cards (t=12) vs league cards (t=7) name the team links differently
+    for sel in ("#ctl00_mainContent_lnkHomeTeam", "#ctl00_mainContent_lnkVisitingTeam",
+                "#ctl00_mainContent_lnkHomeTeamForScoreCard", "#ctl00_mainContent_lnkVisitorTeamForScoreCard"):
         el = page.query_selector(sel)
         if el:
             sides[sel] = (el.inner_text() or "").strip()
@@ -67,13 +76,19 @@ def open_team_from_card(page, year: str, mid: str, name: str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--targets", default=str(TARGETS))
+    ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args()
-    tg = json.loads(TARGETS.read_text())
+    out_p = Path(a.out)
+    tg = json.loads(Path(a.targets).read_text())
     want_names = {}
-    for p in tg["players"]:
+    for p in tg.get("players", []):
         for tk in p["teams"]:
             want_names.setdefault(tk, set()).add(key(p["name"]))
-    out = json.loads(OUT.read_text()) if OUT.exists() else {"teams": {}, "failed": {}}
+    for t in tg["teams"]:           # targets that list their own players
+        for n in (t["players"] if isinstance(t.get("players"), list) else []):
+            want_names.setdefault(t["team_key"], set()).add(key(n))
+    out = json.loads(out_p.read_text()) if out_p.exists() else {"teams": {}, "failed": {}}
     todo = [t for t in tg["teams"] if t["team_key"] not in out["teams"]]
     if a.limit:
         todo = todo[:a.limit]
@@ -117,12 +132,12 @@ def main():
             else:
                 out["failed"][tk] = why
             if i % 10 == 0 or i == len(todo):
-                OUT.write_text(json.dumps(out, indent=1))
+                out_p.write_text(json.dumps(out, indent=1))
                 el = time.time() - t_start
                 print(f"  {i}/{len(todo)}  {el / i:.1f}s/team  last: {t['name']} -> "
                       f"{best and best['local_team']} {best and best['matched']}/{len(wn)}", flush=True)
         ctx.close()
-    OUT.write_text(json.dumps(out, indent=1))
+    out_p.write_text(json.dumps(out, indent=1))
     have = sum(1 for t in out["teams"].values())
     full = sum(1 for t in out["teams"].values() if t["matched"] >= t["wanted"])
     print(f"done: {have} teams with a roster ({full} with every wanted player), {len(out['failed'])} failed")
