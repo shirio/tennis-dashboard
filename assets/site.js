@@ -2012,7 +2012,8 @@
           return Promise.all(keys.map(load)).then(more);
         }
         return Promise.all(Object.keys(needs).map(load)).then(more).then(function () {
-          var noP = mine.some(function (f) { var P = rowsOf(f).P; return !P || P.sq == null; });
+          // the people list also carries mxQ for the card header (Shirin, 2026-12-11), so any player follow loads it
+          var noP = mine.length > 0;
           // each state's people list arrives through the one TM.people hook: keep it per state
           return noP ? load(st + '/people').then(function (pp) { PEOPLE[st] = pp || []; }) : null;
         });
@@ -2232,6 +2233,8 @@
     }
     rows.sort(function (a, b) { return dk(b.m.d) - dk(a.m.d); });
     var p = P || { n: f.n, usta: '', sq: null };
+    // mxQ beside shIQ, like the profile header: mixed-only players and heavy mixed players (Shirin, 2026-12-11)
+    var ppx = (people || cache._people || []).find(function (x) { return x[1] === f.page; }), pmx = ppx && ppx[6] != null ? ppx[6] : null;
     // Follow card (Shirin, 2026-12-03, "side by side"): header = name, USTA now · shIQ; each row = date with the
     // player's shIQ change for that line, set scores, partner then vs then opponents (each with the USTA rating in
     // effect that season and the shIQ going into the match), and the level + line chips side by side
@@ -2280,8 +2283,9 @@
     // the page path from this season's data wins: a follow saved before pages moved folders keeps working
     var home = ROOT + ((P && P.page) || f.page);
     return '<div class="card fc"' + cardLink(home) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(home) + '">' + esc(p.n) + '</a>' +
-      (now || p.sq != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, ownDiv(p, hdiv)) || 'inherit') + '">' + esc(now) + '</span>' : '') +
-        (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') + '</span>' : '') +
+      (now || p.sq != null || pmx != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, ownDiv(p, hdiv)) || 'inherit') + '">' + esc(now) + '</span>' : '') +
+        (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') +
+        (pmx != null ? '<span class="lab">' + (now || p.sq != null ? ' · ' : '') + 'mxQ ' + f2(pmx) + '</span>' : '') + '</span>' : '') +
       (TM.bumpSeason() && p.bump && p.bump[0] !== 'hold' ? ' ' + bumpHtml(p) : '') + (folStName(st) ? ' <span class="fst">' + esc(folStName(st)) + '</span>' : '') + '</div>' +  // in season: the forecast arrow beside the ratings
       '<div class="ms">' + ms + '</div></div>';
   }
