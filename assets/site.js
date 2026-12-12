@@ -2182,10 +2182,15 @@
       return L.div === 'X' && L.tag === '18+' ? DIVN.X + (yr ? ' · ' + cap(L.season) + yr : '') : DIVN[L.div] + ' · ' + cap(L.season) + yr + ' ' + L.tag;
     }
     var url = u('team.html', { st: tst, y: f.y, s: f.s, t: f.t });
+    var REGT = L.status === 'registration', nro = (t.ro || []).length;
+    if (REGT) rows = '<div class="freg">' + (nro ? '<span><span class="tnum">' + nro + '</span> <span class="lab">' + (nro === 1 ? 'player' : 'players') + '</span></span>' +
+      (t.ta != null ? '<span><span class="lab">Team avg</span> <span class="tnum">' + f2(t.ta) + '</span></span>' : '') +
+      (t.sk != null ? '<span><span class="lab">Sharks</span> <span class="tnum">' + f2(t.sk) + '</span></span>' : '') : '<span class="lab">No players yet</span>') + '</div>';
     return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
-      '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + (far || ord(place)) + '</span>' : '') + '</div>' +
+      // a team still forming says so, with its roster stats instead of a record and place (Shirin, 2026-12-11)
+      '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (REGT ? ' <span class="st-pill st-registration">Registration</span>' : rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + (far || ord(place)) + '</span>' : '') + '</div>' +
       '<div class="tsub">' + triChips(L.level, L.div, u('league.html', { st: tst, y: f.y, s: f.s, l: t.lid })) + '<span class="mut">' + esc((folStName(f.st) ? folStName(f.st) + ' · ' : '') + lgLine()) + '</span></div>' +
-      '<div class="ms tms">' + rows + '</div></div>';
+      (REGT ? rows : '<div class="ms tms">' + rows + '</div>') + '</div>';
   }
   // a player's lines in the given years' loaded seasons (newest year first), and the person record from the
   // newest year that has them
