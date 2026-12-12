@@ -216,7 +216,6 @@ def _mxq_tip(root: str) -> str:
     return ('<span class="tt" tabindex="0" role="button" aria-label="What is mxQ?"><span class="tq">mxQ</span>'
             '<span class="ttb" hidden><b>mxQ: who wins in mixed</b>'
             '<span>Our rating of how strong a player is in mixed doubles, on the NTRP scale and built to predict who wins a mixed line.</span>'
-            '<span>Mixed never moves sh<span class="iq">I</span>Q or Bump, and it isn’t USTA’s rating.</span>'
             f'<a href="{root}faq.html#faq-mx">More in the FAQ</a></span></span>')
 
 
