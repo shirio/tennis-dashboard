@@ -208,6 +208,26 @@ def _score(score: str, won: bool) -> str:
     return "".join(out)
 
 
+MXQ_HEADER_LINES = 10   # mixed lines in the header's year that earn mxQ a place beside shIQ
+
+
+def _mxq_tip(root: str) -> str:
+    """mxQ label with its own explainer card, the same dotted look as shIQ's (Shirin, 2026-12-11)."""
+    return ('<span class="tt" tabindex="0" role="button" aria-label="What is mxQ?"><span class="tq">mxQ</span>'
+            '<span class="ttb" hidden><b>mxQ: who wins in mixed</b>'
+            '<span>Our rating of how strong a player is in mixed doubles, on the NTRP scale and built to predict who wins a mixed line.</span>'
+            '<span>Mixed never moves sh<span class="iq">I</span>Q or Bump, and it isn’t USTA’s rating.</span>'
+            f'<a href="{root}faq.html#faq-mx">More in the FAQ</a></span></span>')
+
+
+def _mxq_now(cpid):
+    """The player's latest display mxQ (engine/mxq.py, filled before pages are drawn); None without mixed lines."""
+    if not cpid:
+        return None
+    from engine import mxq
+    return mxq.disp_asof(cpid, (9999, 12, 31))
+
+
 def _sq_tip(root: str, extra: str = "") -> str:
     """shIQ label that opens a tooltip on hover/focus (desktop) or tap (phone); never a link (Shirin, 2026-12-02)."""
     more = f'<span>{extra}</span>' if extra else ""
@@ -694,8 +714,19 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
               f'<span class="s">{(bval + " " + _e(bconf)) if bval else (_e(rdate) or "&nbsp;")}</span></div>')
     if cur:
         m_cols += f'<span class="msep"></span><div class="mc"><span class="l">{_e(ly)}</span><span class="v">{_wl(tot)}</span><span class="s">{sd or "&nbsp;"}</span></div>'
-    if sq is not None:
+    mq = _mxq_now(info.get("cpid"))
+    n_mx = sum(1 for r in cur if _row_mixed(r))
+    if sq is not None and mq is not None and n_mx >= MXQ_HEADER_LINES:
+        # plays a lot of mixed: shIQ and mxQ side by side in one column, WTN under both (Shirin, 2026-12-11: option D)
+        m_cols += (f'<span class="msep"></span><div class="mc"><div class="mc2"><div><span class="l">{_sq_tip(root)}</span><span class="v">{sq:.2f}</span></div>'
+                   f'<div><span class="l">{_mxq_tip(root)}</span><span class="v">{mq:.2f}</span></div></div>'
+                   f'<span class="s">{wtn_sd or "&nbsp;"}</span></div>')
+    elif sq is not None:
         m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_sq_tip(root)}</span><span class="v">{sq:.2f}</span>'
+                   f'<span class="s">{wtn_sd or "&nbsp;"}</span></div>')
+    elif mq is not None:
+        # a mixed-only player has no shIQ: their mxQ takes its place (Shirin, 2026-12-11: Tim Bavaro)
+        m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_mxq_tip(root)}</span><span class="v">{mq:.2f}</span>'
                    f'<span class="s">{wtn_sd or "&nbsp;"}</span></div>')
     m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div></div>'
     from engine.normalize import city_case
