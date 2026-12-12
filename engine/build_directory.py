@@ -3826,6 +3826,14 @@ def build_directory() -> dict:
     player_page.SITE["match_states"] = build_site.MATCH_STATES
     player_page.SITE["team_states"] = build_site.TEAM_STATES
     player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)
+    reg_by_page: dict = {}
+    for cpid_, rows_ in build_site.REG_TEAMS.items():
+        pg_ = pid_page.get(cpid_)
+        if pg_:
+            have_ = reg_by_page.setdefault(_page_href(pg_), [])
+            have_ += [r for r in rows_ if r not in have_]
+    player_page.SITE["reg"] = reg_by_page
+    print(f"  [reg] {len(build_site.REG_TEAMS)} people on registration rosters, {len(reg_by_page)} with pages")
 
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     for pid, v in pages.items():

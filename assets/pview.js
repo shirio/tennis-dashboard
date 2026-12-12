@@ -288,6 +288,8 @@
     // vanishing (Shirin, 2026-12-10: California profiles had no Teams section)
     // ...but only within the current year: an older year's teams would read as current (Shirin, 2026-12-11)
     if (String(D.ly) !== cy) T = [];
+    // registering for next year and no team this season: the card shows only Registering (Shirin, 2026-12-12)
+    if ((D.RT || []).length && !T.some(function (x) { return x.cur; })) T = [];
     if (T.length && !T.some(function (x) { return x.cur; })) {
       var SO = ['winter', 'spring', 'summer', 'fall'];
       curSeason = T.reduce(function (b, x) { return SO.indexOf(x.season) > SO.indexOf(b) ? x.season : b; }, T[0].season);
@@ -323,7 +325,21 @@
     function mxHead(i) { return i === mxAt ? '<div class="mxh xt">Mixed</div>' : ''; }
     function mxLab(x, room) { return !room || x.l === '18+' ? 'Mixed' : 'Mixed ' + x.l; }
     var teamRows = nCur ? T.map(function (x, i) { return mxHead(i) + trow(x, dlab(x), gcls(x, i)); }).join('') : '';
-    var teamsCard = teamRows ? '<div class="card pc-list"><div class="ct"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur, 1) + '</div><div class="tg">' + teamRows + '</div></div>' : '';
+    // teams being formed in registration: their own section under this season's teams; the whole card when the
+    // player has no team this season (Shirin, 2026-12-12)
+    var RG = (D.RT || []).map(function (t) {
+      var L = teamLabels(t, t.x ? 'X' : g, leagueHref(t.t));
+      return { s: t.x ? mxLab({ l: L[0] }, 1) : L[0], chip: L[2], nm: t.nm, th: teamHref(t.t) };
+    });
+    function rgRows() {
+      return RG.map(function (x) {
+        var nm = x.th ? '<a href="' + x.th + '">' + esc(x.nm) + '</a>' : esc(x.nm);
+        return hr('<span class="tl">' + esc(x.s) + '</span><span class="tc">' + x.chip + '</span><span>' + nm + '</span><span class="tr"></span>', x.th, '');
+      }).join('');
+    }
+    var rgHead = RG.length && nCur ? '<div class="mxh rgh">Registering</div>' : '';
+    var teamsCard = teamRows ? '<div class="card pc-list"><div class="ct"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur, 1) + '</div><div class="tg">' + teamRows + rgHead + rgRows() + '</div></div>'
+      : RG.length ? '<div class="card pc-list"><div class="ct">Registering</div><div class="tg">' + rgRows() + '</div></div>' : '';
     var prow = '', mprow = '';
     D.P.forEach(function (e, i) {
       var p = person(e.p), href = p.h, pu = e.u || '', psq = e.q != null ? fx(e.q, 2) : '', ink = ratingInk(pu, e.g);
@@ -347,7 +363,8 @@
     }).join('');
     // expanded, the list is every team of the year, so the title names the year: "2026 teams" (Shirin, 2026-12-08)
     var tTitle = '<span class="hd"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur) + '</span>';
-    var mTeams = nCur > 0 ? '<div class="mtg">' + tTitle + mtrows + '</div>' : '';
+    var mTeams = nCur > 0 ? '<div class="mtg">' + tTitle + mtrows + rgHead + rgRows() + '</div>'
+      : RG.length ? '<div class="mtg"><span class="hd">Registering</span>' + rgRows() + '</div>' : '';
     var pTitle = '<span class="hd">Partners' + tog('p', D.P.length, pTop) + '</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>' + TRI + '</span>';
     var mParts = mprow ? '<div class="mpl">' + pTitle + mprow + '</div>' : '';
     out.mc = (mTeams || mParts) ? '<div class="card mtp' + (mTeams && mParts ? '' : ' one') + '">' + mTeams + (mTeams && mParts ? '<span class="mdiv"></span>' : '') + mParts + '</div>' : '';

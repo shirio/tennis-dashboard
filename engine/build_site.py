@@ -40,6 +40,7 @@ from engine.crawl_history import _league_kind, norm_name
 OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
 TEAM_LINKS: dict[str, list] = {}
+REG_TEAMS: dict[str, list] = {}  # person -> teams forming in registration: [st, year, season, team id, league id, name, level, tag, div]
 MATCH_LINKS: dict[str, list] = {}  # match key -> [st, year, season]: every match with a match page, playoffs too
 TEAM_STATES: dict[str, dict] = {}  # playoff team key -> {st: [st, year, season, roster-only team, league]}: its pages per state file
 MATCH_STATES: dict[str, dict] = {}  # match key -> {st: [st, year, season]}: every state file that has the match
@@ -1826,8 +1827,12 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     year_crawls = dict(year_crawls)
     ny = max(year_crawls) + 1 if year_crawls else None
     reg = registration_crawl(ny, year_crawls[ny - 1]) if ny else None
+    REG_TEAMS.clear()
+    reg_pids = set()
     if reg:
         year_crawls[ny] = reg
+        reg_pids = {ALIAS.get(p, p) for p in reg["identity_person"].values()}
+        print(f"  [reg] {len(reg['teams'])} registration teams, {len(reg_pids)} linked people")
     for st in states:
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
@@ -1932,6 +1937,13 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     MATCH_STATES.setdefault(mid, {})[st.lower()] = [st.lower(), year, season]
                 for t in tm.values():
                     rec = next((r[1:3] for f in lg[t["lid"]]["flights"] for r in f["st"] if r[0] == t["t"]), [0, 0])
+                    if crawl.get("registration"):  # player pages list the teams they're registering on (Shirin, 2026-12-12)
+                        L_ = lg[t["lid"]]
+                        for p_, *_ in t.get("ro") or []:
+                            p_ = plist[p_] if isinstance(p_, int) else p_  # rosters hold people-table indices by now
+                            if p_ in reg_pids:
+                                REG_TEAMS.setdefault(p_, []).append([st.lower(), year, season, t["t"], t["lid"], t["n"],
+                                                                      L_["level"], L_["tag"], L_["div"]])
                     for raw_tid in ([] if crawl.get("registration") else sb.raw_of.get(t["t"], [])):  # no matches yet: player pages keep the played season as current
                         TEAM_LINKS[raw_tid] = [st.lower(), year, season, t["t"], t["lid"], rec[0], rec[1]]
                     search_teams.append([t["n"], year, season, t["t"], v["div"] if False else lg[t["lid"]]["div"],
