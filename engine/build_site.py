@@ -1359,10 +1359,11 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         return out
     last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
                 default=None)
+    mx_when = last_ or (9999, 12, 31)  # no match yet (registration): today's mxQ (Shirin, 2026-12-13: DTC3 showed shIQ)
 
     def shown(p, singles):
         if league.get("div") == "X" and _mxq.DISP.get(p):  # mixed: display mxQ as of then
-            v = _mxq.disp_asof(p, last_)
+            v = _mxq.disp_asof(p, mx_when)
             if v is not None:
                 return round(v, 2)
         i = info.get(p) or {}
@@ -1428,17 +1429,20 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         out["la"] = round(sum(sq[p] * lines_by[p] for p in sq) / tot, 3)
     last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
                 default=None)
+    # a team with no match yet (registration) rates on today's mxQ (Shirin, 2026-12-13: DTC3's Sharks showed shIQ)
+    mx_when = last_ or (9999, 12, 31)
+
     def _then(p, v):
-        x = _mxq.disp_asof(p, last_) if mixed_t and not _ENGINE else None
+        x = _mxq.disp_asof(p, mx_when) if mixed_t and not _ENGINE else None
         return x if x is not None else _asof(p, last_, v)
     sq = {p: _then(p, v) for p, v in sq.items()}  # Sharks: ratings as of the team's last match
     if _ENGINE and league.get("div") == "X":
         # mixed Sharks pick on mxQ: shIQ plus each player's mixed offset as of then; mixed-only players (no
         # shIQ) join at their mxQ (Shirin, 2026-12-10)
-        sq = {p: v + _mxq.offset_asof(p, last_) for p, v in sq.items()}
+        sq = {p: v + _mxq.offset_asof(p, mx_when) for p, v in sq.items()}
         for p in pids:
             if p not in sq and p in _mxq.BASE:
-                sq[p] = _mxq.BASE[p] + _mxq.offset_asof(p, last_)
+                sq[p] = _mxq.BASE[p] + _mxq.offset_asof(p, mx_when)
     # roster "then" shIQ (Shirin, 2026-12-07: shIQ then and now on rosters, like USTA): the as-of number, or
     # None for players with no rated line on or before the team's last match
     from bisect import bisect_right
