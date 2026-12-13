@@ -545,7 +545,8 @@ class SeasonBuilder:
         roster = []
         for r in t.get("roster") or []:
             pid = self.pid(r.get("name", ""), tid)
-            roster.append([pid or r.get("name"), r.get("ntrp")])
+            # TennisLink's 2027 rosters print "4" for 4.0: show it as a level (Shirin, 2026-12-13: Jay Hu "4")
+            roster.append([pid or r.get("name"), roster_level(r) or r.get("ntrp")])
         disp, sh = clean_team(raw, self.state), short_team(raw, self.state)
         if is_renamed(raw):  # TennisLink renamed the whole season: club name, else state + captain
             origin = self.origins.get(tid)
@@ -1756,19 +1757,27 @@ class XpYear:
         return {"state": st.upper(), "year": year, "P": self.P, "T": self.T, "L": self.L, "M": self.M, "R": self.R}
 
 
-def registration_crawl(year: int, latest: dict) -> dict | None:
+def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | None:
     """Teams forming in registration (no matches yet), from data/tl_rosters_<year>_<st>.json (the Mac crawl), as a
     crawl the season builder reads: the Schedule's registration chips open these league pages (Shirin, 2026-12-10).
     Roster names link to a person only when the latest crawl has exactly one person of that name in the state."""
     files = sorted(DATA_DIR.glob(f"tl_rosters_{year}_*.json"))
     if not files:
         return None
-    by_name: dict = defaultdict(set)
-    for key, pid in (latest.get("identity_person") or {}).items():
-        nm, _, tid = key.partition("#")
-        by_name[(tid.split("|")[0], nm)].add(pid)
+    # newest crawl first, then older years: a player who sat out the latest year still links (Shirin, 2026-12-13:
+    # Jay Hu played 2024-25, not 2026, and showed a bare "4" with no mxQ on Life Time 1's 2027 roster)
+    by_name: dict = {}
+    lp: dict = {}
+    for c in (latest,) + tuple(older):
+        seen: dict = defaultdict(set)
+        for key, pid in ((c or {}).get("identity_person") or {}).items():
+            nm, _, tid = key.partition("#")
+            seen[(tid.split("|")[0], nm)].add(pid)
+        for k, v in seen.items():
+            by_name.setdefault(k, v)
+        for pid, row in ((c or {}).get("people") or {}).items():
+            lp.setdefault(pid, row)
     teams, ident, people = {}, {}, {}
-    lp = latest.get("people") or {}
     for f in files:
         code = f.stem.rsplit("_", 1)[-1].upper()
         area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
@@ -1826,7 +1835,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     pending, xraw = [], []
     year_crawls = dict(year_crawls)
     ny = max(year_crawls) + 1 if year_crawls else None
-    reg = registration_crawl(ny, year_crawls[ny - 1]) if ny else None
+    reg = registration_crawl(ny, year_crawls[ny - 1], tuple(year_crawls[y] for y in sorted(year_crawls, reverse=True) if y < ny - 1)) if ny else None
     REG_TEAMS.clear()
     reg_pids = set()
     if reg:
