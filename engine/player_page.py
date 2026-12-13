@@ -682,12 +682,24 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             # (Shirin, 2026-12-03 for mixed; 2026-12-04 for women's and men's too)
             x["fn"] = sorted({z for z in re.findall(r"(?<![\d.])(\d\.\d)(?![\d.])", f'{r.get("flight", "")} {r.get("league_full", "")}')}, key=float)
         rows.append(x)
+    # teams being formed in registration (next year's rosters, no matches yet; Shirin, 2026-12-12)
+    rteams = []
+    for r in (SITE.get("reg") or {}).get(info.get("page") or "", []):
+        k = "reg:" + r[0] + "|" + r[3]
+        if k not in tt_ix:
+            tt_ix[k] = len(tt)
+            tt.append(list(r[:5]))
+        x = {"s": r[2], "v": r[6], "nm": abbrev_team(r[5]), "t": tt_ix[k], "lg": r[7], "y": r[1]}
+        if r[8] == "X":
+            x["x"] = 1
+        rteams.append(x)
+    rteams.sort(key=lambda x: (x["y"], _SEASON_RANK.get(x["s"], 9), "x" in x, x["lg"], x["v"]))
     cy, cur_season = _current_season()
     _cy = info.get("cur_year")
     pd = {"v": 1, "g": g, "nm": name, "ly": ly, "cs": [cy, cur_season], "cy": _cy,
           "yrs": [list(t) for t in (info.get("years") or [])], "lv": float(lvl) if lvl is not None else None, "lt": letter or "",
           "bp": {k: bump[k] for k in ("call", "levels") if bump.get(k) is not None} if bump else None, "bv": 1 if bval else 0,
-          "tt": tt, "pp": pp, "T": [z[3] for z in trows], "P": partners, "R": rows}
+          "tt": tt, "pp": pp, "T": [z[3] for z in trows], **({"RT": rteams} if rteams else {}), "P": partners, "R": rows}
 
     # ---- summary card (plain HTML; phone and desktop show the same card, Shirin 2026-12-03)
     # S / D records and WTN open the explorer on this player's singles lines or doubles pairs (Shirin, 2026-12-08)

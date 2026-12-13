@@ -40,6 +40,7 @@ from engine.crawl_history import _league_kind, norm_name
 OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
 TEAM_LINKS: dict[str, list] = {}
+REG_TEAMS: dict[str, list] = {}  # person -> teams forming in registration: [st, year, season, team id, league id, name, level, tag, div]
 MATCH_LINKS: dict[str, list] = {}  # match key -> [st, year, season]: every match with a match page, playoffs too
 TEAM_STATES: dict[str, dict] = {}  # playoff team key -> {st: [st, year, season, roster-only team, league]}: its pages per state file
 MATCH_STATES: dict[str, dict] = {}  # match key -> {st: [st, year, season]}: every state file that has the match
@@ -544,7 +545,8 @@ class SeasonBuilder:
         roster = []
         for r in t.get("roster") or []:
             pid = self.pid(r.get("name", ""), tid)
-            roster.append([pid or r.get("name"), r.get("ntrp")])
+            # TennisLink's 2027 rosters print "4" for 4.0: show it as a level (Shirin, 2026-12-13: Jay Hu "4")
+            roster.append([pid or r.get("name"), roster_level(r) or r.get("ntrp")])
         disp, sh = clean_team(raw, self.state), short_team(raw, self.state)
         if is_renamed(raw):  # TennisLink renamed the whole season: club name, else state + captain
             origin = self.origins.get(tid)
@@ -1760,19 +1762,27 @@ class XpYear:
         return {"state": st.upper(), "year": year, "P": self.P, "T": self.T, "L": self.L, "M": self.M, "R": self.R}
 
 
-def registration_crawl(year: int, latest: dict) -> dict | None:
+def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | None:
     """Teams forming in registration (no matches yet), from data/tl_rosters_<year>_<st>.json (the Mac crawl), as a
     crawl the season builder reads: the Schedule's registration chips open these league pages (Shirin, 2026-12-10).
     Roster names link to a person only when the latest crawl has exactly one person of that name in the state."""
     files = sorted(DATA_DIR.glob(f"tl_rosters_{year}_*.json"))
     if not files:
         return None
-    by_name: dict = defaultdict(set)
-    for key, pid in (latest.get("identity_person") or {}).items():
-        nm, _, tid = key.partition("#")
-        by_name[(tid.split("|")[0], nm)].add(pid)
+    # newest crawl first, then older years: a player who sat out the latest year still links (Shirin, 2026-12-13:
+    # Jay Hu played 2024-25, not 2026, and showed a bare "4" with no mxQ on Life Time 1's 2027 roster)
+    by_name: dict = {}
+    lp: dict = {}
+    for c in (latest,) + tuple(older):
+        seen: dict = defaultdict(set)
+        for key, pid in ((c or {}).get("identity_person") or {}).items():
+            nm, _, tid = key.partition("#")
+            seen[(tid.split("|")[0], nm)].add(pid)
+        for k, v in seen.items():
+            by_name.setdefault(k, v)
+        for pid, row in ((c or {}).get("people") or {}).items():
+            lp.setdefault(pid, row)
     teams, ident, people = {}, {}, {}
-    lp = latest.get("people") or {}
     for f in files:
         code = f.stem.rsplit("_", 1)[-1].upper()
         area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
@@ -1830,9 +1840,13 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     pending, xraw = [], []
     year_crawls = dict(year_crawls)
     ny = max(year_crawls) + 1 if year_crawls else None
-    reg = registration_crawl(ny, year_crawls[ny - 1]) if ny else None
+    reg = registration_crawl(ny, year_crawls[ny - 1], tuple(year_crawls[y] for y in sorted(year_crawls, reverse=True) if y < ny - 1)) if ny else None
+    REG_TEAMS.clear()
+    reg_pids = set()
     if reg:
         year_crawls[ny] = reg
+        reg_pids = {ALIAS.get(p, p) for p in reg["identity_person"].values()}
+        print(f"  [reg] {len(reg['teams'])} registration teams, {len(reg_pids)} linked people")
     for st in states:
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
@@ -1937,6 +1951,13 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     MATCH_STATES.setdefault(mid, {})[st.lower()] = [st.lower(), year, season]
                 for t in tm.values():
                     rec = next((r[1:3] for f in lg[t["lid"]]["flights"] for r in f["st"] if r[0] == t["t"]), [0, 0])
+                    if crawl.get("registration"):  # player pages list the teams they're registering on (Shirin, 2026-12-12)
+                        L_ = lg[t["lid"]]
+                        for p_, *_ in t.get("ro") or []:
+                            p_ = plist[p_] if isinstance(p_, int) else p_  # rosters hold people-table indices by now
+                            if p_ in reg_pids:
+                                REG_TEAMS.setdefault(p_, []).append([st.lower(), year, season, t["t"], t["lid"], t["n"],
+                                                                      L_["level"], L_["tag"], L_["div"]])
                     for raw_tid in ([] if crawl.get("registration") else sb.raw_of.get(t["t"], [])):  # no matches yet: player pages keep the played season as current
                         TEAM_LINKS[raw_tid] = [st.lower(), year, season, t["t"], t["lid"], rec[0], rec[1]]
                     search_teams.append([t["n"], year, season, t["t"], v["div"] if False else lg[t["lid"]]["div"],
