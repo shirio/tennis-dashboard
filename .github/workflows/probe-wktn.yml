@@ -1,0 +1,11 @@
+name: probe wk then-now
+on:
+  push:
+    branches: ['claude/project-thread-inr0fx-wktn1797281631']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i playwright@1 && npx playwright install --with-deps webkit
+      - run: (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2 && node probe/wktn.js
