@@ -3581,7 +3581,7 @@ def _mxq_setup(players: list[dict]) -> None:
     real = {pid: {"p": {"name": person.get("name") or ""}} for c in years.values()
             for pid, person in (c.get("people") or {}).items() if not str(pid).startswith("x:")}
     alias = _crawl_aliases(years, real, {pid: pid for pid in real}, gender)
-    n = mxq.compute(years, asof(line_tl_e), gender, alias, shown_asof=asof(line_tl))
+    n = mxq.compute(years, asof(line_tl_e), gender, alias)
     print(f"  [mxQ] {n} mixed lines rated; {len(mxq.BASE)} players with no shIQ start at their NTRP level - 0.25, "
           f"{len(mxq.SEEDED)} with no level anywhere ({sum(not str(p).startswith('x:') for p in mxq.SEEDED)} with a "
           f"TennisLink id) at the line's level")
