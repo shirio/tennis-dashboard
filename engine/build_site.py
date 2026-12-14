@@ -1577,6 +1577,12 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         # (10 lines, last one ten months ago) is in.
         return singles_points(p) >= SINGLES_POINTS
 
+    def singles_recent(p):
+        # at least one singles line in the last six months (a near miss must be playing singles now: Arika
+        # Carrier's four singles lines were all a year ago, at 3.0)
+        return any(0 <= (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 186
+                   for y, mo, d, fl in (info.get(p) or {}).get("sx") or []) if last else False
+
     def singles_points(p):
         if not last:
             return 0.0
@@ -1594,10 +1600,12 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     if len(cand) < n_s:
         cand += [p for p in sq if p not in cand and singles_now(p)]
     # a near miss (2+ points) who is clearly the better singles player than every qualifier can still play
-    # (Shirin, 2026-12-14: Jessica Berger, 2-1 with two recent wins, over Hayley Hollander, 1-6 in seven lines)
+    # and has singles in the last six months (Shirin, 2026-12-14: Jessica Berger, 2-1 with two recent wins, over
+    # Hayley Hollander, 1-6 in seven lines)
     top_c = max((ss[p] for p in cand), default=None)
     if top_c is not None:
-        cand += [p for p in sq if p not in cand and singles_points(p) >= SINGLES_NEAR and ss[p] >= top_c + 0.15]
+        cand += [p for p in sq if p not in cand and singles_points(p) >= SINGLES_NEAR and singles_recent(p)
+                 and ss[p] >= top_c + 0.15]
     if len(cand) < n_s:
         cand += [p for p in sq if p not in cand and singles_ok(p)]
     if len(cand) < n_s:
