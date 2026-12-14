@@ -40,17 +40,34 @@ def test_man_above_bonus():
     assert mxq.man_above(["m1", "m2"], {"m1": 4.0, "m2": 3.5}, GENDER) == 0.0
 
 
-def test_display_follows_shown_shiq():
-    # same engine numbers -> mxQ shows the site's shIQ; a positive offset shows above it
-    assert mxq.display(3.2, 3.2, 3.41) == 3.41
-    assert mxq.display(3.4, 3.2, 3.41) > 3.41
+def test_display_capped_by_mixed_evidence():
+    from engine.shiq_display import to_display
+    assert mxq.display(3.9) == to_display(3.9)
+    assert mxq.display(3.9, 3.0) < mxq.display(3.9, 4.0)
+    # facing 4.0 men in mixed lifts a 3.0 man's ceiling to 4.0 territory; own level when he's faced lower
+    day = 2026 * 372 + 6 * 31
+    assert mxq.mixed_anchor(3.0, [], day) == 3.0
+    assert mxq.mixed_anchor(3.5, [(day, 3.0, 0.9)], day) == 3.5
+    even = mxq.mixed_anchor(3.0, [(day, 4.0, 0.5)] * 6, day)
+    strong = mxq.mixed_anchor(3.0, [(day, 4.0, 0.7)] * 6, day)
+    assert 3.5 < even < strong < 4.15
+    old = mxq.mixed_anchor(3.0, [(day - 1000, 4.0, 0.2)] * 6, day)  # results there too old to move it
+    assert old == 4.0
+
+
+def test_faced_is_same_gender_opponent():
+    assert mxq._faced("m1", ["m2", "w2"], {"m2": 4.0, "w2": 3.0}, GENDER) == 4.0
+    assert mxq._faced("w1", ["m2", "w2"], {"m2": 4.0, "w2": 3.0}, GENDER) == 3.0
+    # out-of-state opponents with no gender: the man faces the higher level, the woman the lower
+    assert mxq._faced("w1", ["x1", "x2"], {"x1": 4.5, "x2": 3.5}, GENDER) == 3.5
+    assert mxq._faced("m1", ["x1", "x2"], {"x1": 4.5, "x2": 3.5}, GENDER) == 4.5
 
 
 def test_line_d_and_disp():
     c = _crawl([("A", "1/5/2026", ["m1", "w1"], ["m2", "w2"], "6-1 6-1", "home")])
-    mxq.compute({2026: c}, lambda p, d: 3.5, GENDER, shown_asof=lambda p, d: 3.6)
+    mxq.compute({2026: c}, lambda p, d: 3.5, GENDER)
     pre, post = mxq.LINE_D["m1"]["A|#1 Doubles"]
-    assert pre == 3.6 and post > pre
+    assert post > pre
     assert mxq.disp_asof("m1", (2026, 1, 5)) == post and mxq.disp_asof("m1", (2026, 1, 4)) is None
 
 
