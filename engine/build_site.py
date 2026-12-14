@@ -29,6 +29,7 @@ from __future__ import annotations
 
 from engine import mxq as _mxq
 from datetime import date as _date
+from engine import retire as _retire
 import json
 import os
 import re
@@ -602,6 +603,8 @@ class SeasonBuilder:
             sides.append(refs)
         w = {"home": "h", "away": "a"}.get(ln.get("winner"), "")
         o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
+        if w and sides[0] and sides[1] and _retire.is_retired(ln.get("score"), m.get("league")):
+            o["rt"] = 1  # the losing side retired: partial score (Shirin, 2026-12-14)
         if q:
             o["q"] = q
             hp = line_win_pct(sides[0], sides[1], q)
@@ -1838,6 +1841,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         i = bisect_right(pts, (when, float("inf"))) if pts else 0
         return pts[i - 1][1] if i else None
     from bisect import bisect_right
+    _retire.learn(year_crawls.values())
     from engine import mxq
     if not mxq.N:  # build_directory runs it before player pages; standalone runs here
         print(f"  [mxQ] {mxq.compute(year_crawls, shiq_e, GENDER, ALIAS)} mixed lines rated")

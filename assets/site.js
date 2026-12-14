@@ -1695,6 +1695,8 @@
         // a defaulted line: the empty side reads a small grey "default" where the player would be, the way the old
         // dashboard showed it; the score keeps TennisLink's 6-0 6-0 (Shirin, 2026-12-03)
         if (!(l[side] && l[side].length)) return '<div class="ps"><div class="p"><em class="dfm">default</em></div></div>';
+        // the losing side retired: a grey italic "retired" under its players, like a default (Shirin, 2026-12-14)
+        var ret = l.rt && l.w && side !== l.w ? '<div class="p"><em class="dfm">retired</em></div>' : '';
         return '<div class="ps">' + l[side].map(function (p) {
           var pre = q[p] ? q[p][0] : null;
           // USTA rating in effect on the match date (Shirin's option A, 2026-12-03): the line's own value when a
@@ -1704,11 +1706,11 @@
           var dqt = l.dq && l.dq.indexOf && l.dq.indexOf(p) >= 0 ? ' <span class="dqt">(DQ)</span>' : '';
           return '<div class="p">' + plink(D, p) + dqt + (u || pre != null ? '<span class="prt">' + (u ? '<span class="ru" style="color:' + (ratingInk(u, ownDiv(person(D, p), L && L.div)) || 'inherit') + '">' + esc(u) + '</span>' + (pre != null ? '<span class="rsep"> · </span>' : '') : '') +
             (pre != null ? '<span class="rt">' + pre.toFixed(2) + '</span><span class="pd">' + DELTA(q[p][1] - q[p][0]) + '</span>' : '') + '</span>' : '') + '</div>';
-        }).join('') + '</div>';
+        }).join('') + ret + '</div>';
       }
       var dq = l.dq ? ' dq' : '';
       // a default line's score isn't a real double bagel: grey italic sets (Shirin's pick C, 2026-12-03)
-      var dflt = !(l.h && l.h.length) || !(l.a && l.a.length);  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
+      var dflt = !(l.h && l.h.length) || !(l.a && l.a.length) || !!l.rt;  // retired: the partial score greys too  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
       return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
         '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + esc(s) + '</span>'; }).join('') + '</div>' +
         '<div class="mt-side r' + (l.w === Rs ? ' won' : '') + dq + '">' + ps(Rs) + '<span></span></div>';
@@ -2253,7 +2255,7 @@
         var q = x.split('-'); if (q.length !== 2) return x;
         var wf = ln.w === 'a' ? [q[1], q[0]] : q, mineFirst = r.side === 'h' ? wf : [wf[1], wf[0]];
         var wonSet = +mineFirst[0] > +mineFirst[1];
-        return '<span class="' + (!opp.length ? 'set dset' : won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
+        return '<span class="' + (!opp.length || ln.rt ? 'set dset' : won && wonSet ? 'sw' : !won && !wonSet ? 'sl' : '') + '">' + mineFirst[0] + '-' + mineFirst[1] + '</span>';
       }).join('<br>');
       // playoff matches carry the championship (x), not team ids: its league gives the level (Shirin, 2026-12-03: Seda's
       // Sectionals rows had no level chip); a championship from another season's file falls back to its id (winter-40-m-3.0-nationals)
@@ -2273,8 +2275,8 @@
       var stg = /-(districts|sectionals|nationals)$/.exec(String(r.m.x || ''));
       stg = stg ? stg[1].charAt(0).toUpperCase() + stg[1].slice(1) : '';
       return '<div class="frow' + (stg ? ' post' : '') + '" data-href="' + esc(mUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
-        partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') +
-        '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') : '<em class="dfm">default</em>') + '</span>' +
+        partner.map(function (x) { return rate(r.D, x, div, qq); }).join('') + (ln.rt && !won ? '<em class="dfm">retired</em>' : '') +
+        '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq); }).join('') : '<em class="dfm">default</em>') + (ln.rt && won ? '<em class="dfm">retired</em>' : '') + '</span>' +
         (stg ? '<span class="fch fpo"><span class="fpr">' + (lvl ? fcLevel(lvl, div, lhref) : '') + (ln.l ? lnChip(ln.l) : '') + '</span><span class="fstg">' + stg + '</span></span></div>'
           : '<span class="fch' + (String(lvl).split('/').length > 2 ? ' rng' : '') + '">' + (lvl ? fcLevel(lvl, div, lhref) : '') + lnChip(ln.l) + '</span></div>');
     }).join('');
