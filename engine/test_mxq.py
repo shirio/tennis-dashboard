@@ -73,3 +73,15 @@ def test_line_d_and_disp():
 
 def test_unknown_player_seeded_from_line_level():
     assert mxq._seed(8.0) == 3.75 and abs(mxq._seed(8.0, 'M') - 3.82) < 1e-9 and mxq._seed(None) == 3.0 and mxq._seed(3.5) == 3.25
+
+
+def test_today_follows_shiq_between_mixed_lines():
+    from datetime import date
+    c = _crawl([("A", "1/5/2026", ["m1", "w1"], ["m2", "w2"], "6-4 6-4", "home")])
+    # m1's shIQ climbs after his last mixed line; today's mxQ follows it, the line itself keeps its number
+    mxq.compute({2026: c}, lambda p, d: 3.8 if (p == "m1" and d > (2026, 6, 1)) else 3.5, GENDER)
+    t = date.today()
+    line_post = mxq.LINE_D["m1"]["A|#1 Doubles"][1]
+    assert mxq.disp_asof("m1", (2026, 1, 5)) == line_post
+    assert mxq.disp_asof("m1", (t.year, t.month, t.day)) > line_post
+    assert mxq.disp_asof("w1", (t.year, t.month, t.day)) == mxq.disp_asof("w1", (2026, 1, 5))
