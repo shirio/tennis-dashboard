@@ -186,6 +186,7 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
     lines.sort(key=lambda t: t[0])
     cur: dict = {}
     faced: dict = {}  # pid -> [(day, single level faced, game share)]
+    own: dict = {}    # pid -> NTRP level on their latest mixed line
     for dk, ref, h, a, share, lvl, combo in lines:
         day = dk[0] * 372 + dk[1] * 31 + dk[2]
         before = (dk[0], dk[1], dk[2] - 1)
@@ -211,6 +212,7 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
             cur[p] = cur.get(p, 0.0) + LR * (BOOST if k < BOOST_LINES else 1.0) * sg * delta
             N[p] = k + 1
             OFF.setdefault(p, []).append((dk, cur[p]))
+            own[p] = lvl.get(p)
             anc0 = mixed_anchor(lvl.get(p), faced.get(p, []), day)
             opp = a if sg > 0 else h
             faced.setdefault(p, []).append((day, _faced(p, opp, lvl, gender), share if sg > 0 else 1 - share))
@@ -218,4 +220,20 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
             d1 = display(rating(p), mixed_anchor(lvl.get(p), faced[p], day))
             LINE_D.setdefault(p, {})[ref] = [d0, d1]
             DISP.setdefault(p, []).append((dk, d1))
+    # today's mxQ: shIQ keeps moving with regular matches between mixed lines, so the latest display point
+    # follows it, like the internal mxQ Sharks picks on (Shirin, 2026-12-14: Nicole Palichat's mxQ sat at her
+    # Nov 12 number while her shIQ rose)
+    from datetime import date
+    t = date.today()
+    tk, tday = (t.year, t.month, t.day), t.year * 372 + t.month * 31 + t.day
+    for p, pts in DISP.items():
+        if pts[-1][0] >= tk:
+            continue
+        s_now = shiq_asof(p, tk)
+        base = s_now if s_now is not None else BASE.get(p)
+        if base is None:
+            continue
+        v = display(base + cur.get(p, 0.0), mixed_anchor(own.get(p), faced.get(p, []), tday))
+        if abs(v - pts[-1][1]) > 1e-4:
+            pts.append((tk, v))
     return len(lines)
