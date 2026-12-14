@@ -18,6 +18,7 @@ behavior in assets/player.js.
 from __future__ import annotations
 
 from engine.season import bump_season
+from engine import retire as _retire
 import html as _html
 import json
 from pathlib import Path
@@ -194,9 +195,7 @@ def _score(score: str, won: bool) -> str:
     sets she lost on a loss are red."""
     sets = (score or "").split()
     nums = [tuple(map(int, x.split("-"))) if re.fullmatch(r"\d+-\d+", x) else None for x in sets]
-    a = sum(1 for n in nums if n and n[0] > n[1])
-    b = sum(1 for n in nums if n and n[1] > n[0])
-    flip = (a >= b) != won
+    flip = not won  # stored winner first, even on a retirement ("2-3": the losers led and retired)
     out = []
     for x, n in zip(sets, nums):
         if n is None:
@@ -635,6 +634,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["dq"] = 1
         if r.get("score"):
             x["s"] = r["score"]
+            if not r.get("wko") and not r.get("no_win") and _retire.is_retired(r["score"], r.get("league_full")):
+                x["rt"] = 1  # the losing side retired (Shirin, 2026-12-14)
         dqs = set(r.get("dq") or [])  # disqualified players: a DQ tag after the name (Shirin, 2026-12-02)
         if name in dqs:
             x["md"] = 1

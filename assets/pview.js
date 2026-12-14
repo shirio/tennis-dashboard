@@ -124,9 +124,9 @@
   function score(sc, won) {
     var sets = String(sc || '').split(/\s+/).filter(Boolean);
     var nums = sets.map(function (x) { return /^\d+-\d+$/.test(x) ? x.split('-').map(Number) : null; });
-    var a = 0, b = 0;
-    nums.forEach(function (n) { if (n && n[0] > n[1]) a++; if (n && n[1] > n[0]) b++; });
-    var flip = (a >= b) !== won;
+    // TennisLink stores scores winner first, even when the loser retired ahead ("2-3": the losers led 3-2 and
+    // retired), so a loss always reads flipped (Shirin, 2026-12-14: Kristin's 2-3 win showed as 3-2)
+    var flip = !won;
     return sets.map(function (x, i) {
       var n = nums[i];
       if (!n) return '<span class="set">' + esc(x) + '</span>';
@@ -424,6 +424,14 @@
       var sc = r.s ? score(r.s, !!r.w) : '<em class="dfm">default</em>';
       // winner missing on the scorecard (NorCal area playoffs): the sets as printed, no win/loss color
       if (r.nw) sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { return '<span class="set">' + esc(x) + '</span>'; }).join('');
+      // the losing side retired (Shirin, 2026-12-14): the partial score keeps the win/loss color on every set so it's
+      // clear who won, and a grey italic "retired" sits next to the TEAM that retired the line (the data doesn't say
+      // which player stopped)
+      if (r.rt) {
+        sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); return '<span class="set ' + (r.w ? 'sw' : 'sl') + '">' + esc(p.length === 2 && !r.w ? p[1] + '-' + p[0] : x) + '</span>'; }).join('');
+        var retT = function (href, name) { return '<span class="tm tmr">' + (href ? '<a href="' + href + '">' + esc(name) + '</a>' : esc(name)) + ' <em class="dfm">retired</em></span>'; };
+        if (r.w) optH = retT(oth, r.ot); else mytH = retT(mth, r.mt);
+      }
       if (wko && !r.o) opps = '<span class="pn"><em class="dfm">default</em></span>';
       else if (wko && !r.p && ls.charAt(0) === 'D') partner = me + '<span class="pn"><em class="dfm">default</em></span>';
       var mhref = r.u ? ROOT + 'match.html?st=' + r.u[0] + '&y=' + r.u[1] + '&s=' + r.u[2] + '&m=' + esc(r.m) : null;

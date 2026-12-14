@@ -1626,14 +1626,10 @@ def _name_link(name: str, rating: str, link_for, key: str | None = None) -> str:
 def _score_html(score: str, won: bool) -> str:
     """Show the score from the player's side (her games first), one span per set.
     On a win, the sets she won are green; on a loss, the sets she lost are red.
-    Scores are usually stored winner-first; if the second number wins more sets,
-    the stored score is read the other way round."""
+    Scores are stored winner-first, also when the loser retired while ahead."""
     sets = score.split()
     nums = [tuple(map(int, x.split("-"))) if re.fullmatch(r"\d+-\d+", x) else None for x in sets]
-    a = sum(1 for n in nums if n and n[0] > n[1])
-    b = sum(1 for n in nums if n and n[1] > n[0])
-    winner_first = a >= b
-    flip = winner_first != won
+    flip = not won  # stored winner first, even on a retirement ("2-3": the losers led and retired)
     out = []
     for x, n in zip(sets, nums):
         if n is None:
