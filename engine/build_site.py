@@ -1342,6 +1342,8 @@ def _engine_info(info: dict) -> dict:
     return _INFO_E["view"]
 
 
+SINGLES_REGULAR = 3  # singles lines in the past year to count as on singles duty
+
 LINE_FMT: dict = defaultdict(Counter)  # (season, tag, div, level) and coarser keys -> Counter of (singles, doubles)
 
 
@@ -1567,11 +1569,14 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     def singles_now(p):
         if p in team_s:
             return True
-        for y, mo, d, fl in (info.get(p) or {}).get("sx") or []:
-            if last and (y, mo, d) <= last and \
-                    (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 186:
-                return True
-        return False
+        # "active duty" = a singles regular: a singles line within about a season (186 days) AND at least
+        # SINGLES_REGULAR singles lines in the year before (Shirin, 2026-12-14: Morgan Daley, 1 singles line in
+        # 2026 and 3 ever, was S1 over Rachel Calderon Young, 39 singles lines incl. Districts and Sectionals)
+        if not last:
+            return False
+        ago = [(last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d)
+               for y, mo, d, fl in (info.get(p) or {}).get("sx") or [] if (y, mo, d) <= last]
+        return any(a <= 186 for a in ago) and sum(a <= 372 for a in ago) >= SINGLES_REGULAR
 
     # players who played singles for THIS team come first; singles elsewhere only fills in (Shirin,
     # 2026-12-06: Stacia Walker at S1 on summer 4.0 DTC, where Samantha and Alex played the singles)
