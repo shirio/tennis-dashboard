@@ -1342,6 +1342,33 @@ def _engine_info(info: dict) -> dict:
     return _INFO_E["view"]
 
 
+LINE_FMT: dict = defaultdict(Counter)  # (season, tag, div, level) and coarser keys -> Counter of (singles, doubles)
+
+
+def _fmt_keys(lg: dict) -> list:
+    k = (lg.get("season"), lg.get("tag"), lg.get("div"), str(lg.get("level") or ""))
+    return [k, k[:3], k[1:3]]
+
+
+def note_line_format(lg: dict, m: dict) -> None:
+    """Count one played match's line format for its league (only matches with every line in)."""
+    labs = [ln.get("l") or "" for ln in m.get("lines") or []]
+    ns, nd = sum(x.startswith("S") for x in labs), sum(x.startswith("D") for x in labs)
+    if ns + nd:
+        for k in _fmt_keys(lg):
+            LINE_FMT[k][(ns, nd)] += 1
+
+
+def line_format(lg: dict) -> tuple:
+    """(singles, doubles) lines the league usually plays: same season + league + level, else the league at
+    any level, else the league in any season; 2 singles + 3 doubles when nothing has been played."""
+    for k in _fmt_keys(lg):
+        c = LINE_FMT.get(k)
+        if c:
+            return c.most_common(1)[0][0]
+    return 2, 3
+
+
 def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                   people: dict | None = None) -> dict:
     """See _team_strength. Sharks picks the lineup on engine-scale shIQ (Shirin, 2026-12-08: "the display
@@ -1451,7 +1478,8 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     if mixed_t and not _ENGINE:
         out["_then"] = {p: (round(x, 2) if (x := _mxq.disp_asof(p, last_)) is not None else None) for p in sq}
     if not n_d and not n_s:
-        n_s, n_d = 2, 3
+        # no matches yet: the league's usual format (Shirin, 2026-12-14: 40+ plays one singles line, not two)
+        n_s, n_d = line_format(league)
     lvtxt = str(league.get("level") or "")
     lv = _lvl_num(lvtxt.replace("/", " "))
     tri = "/" in lvtxt or "TRI" in str(league.get("tag") or "").upper()
@@ -1855,6 +1883,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
         index = {"state": st.upper(), "name": STATE_NAMES.get(st.upper(), st), "section": "", "years": {}}
+        LINE_FMT.clear()  # formats are per state
         search_teams = []
         xp_years = []
         for year, crawl in sorted(year_crawls.items()):
@@ -1913,6 +1942,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                                              **({"u": {ix[p]: u for p, u in ln["u"].items() if p in ix}} if ln.get("u") else {}),
                                              **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
                                         for ln in v["lines"]]) for k, v in ma.items()}
+                for m in ma_raw.values():
+                    t_ = tm.get(m.get("h")) or tm.get(m.get("a"))
+                    if t_ and t_["lid"] in lg:
+                        note_line_format(lg[t_["lid"]], m)
                 strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]], people) for k, v in tm.items()}
                 for k, st_ in strength.items():
                     if st_.get("skl"):
