@@ -30,13 +30,47 @@ LINE_D: dict = {}   # crawl pid -> {"match id|line": [mxQ going in, after]} on t
 DISP: dict = {}     # crawl pid -> [(date key, display mxQ after that line)], date order
 
 
-def display(eng_mx, eng_shiq, shiq_shown, level=None):
-    """Display mxQ: the shIQ the site shows, moved by what the mixed offset is worth on the display scale (so mxQ
-    reads like NTRP, like shIQ, and keeps shIQ's evidence ceiling). No shIQ: the map at the player's own level."""
+def display(eng_mx, anchor=None):
+    """Display mxQ: internal mxQ on the shIQ display scale, under a ceiling from mixed evidence (Shirin,
+    2026-12-13: Ryan Marchesi's mixed adjustment sat on a men's-3.0 display cap although in 7.0 mixed he
+    plays 4.0 men). anchor: mixed_anchor()."""
     from engine.shiq_display import to_display
-    if eng_shiq is None or shiq_shown is None:
-        return round(float(to_display(eng_mx, level)), 4)
-    return round(float(shiq_shown) + float(to_display(eng_mx)) - float(to_display(eng_shiq)), 4)
+    return round(float(to_display(eng_mx, anchor)), 4)
+
+
+def mixed_anchor(own, faced: list, day: int):
+    """Display ceiling anchor from mixed play, like shIQ's (engine/shiq._level_played) but on mixed lines: the
+    higher of the player's own level and the highest single level they've faced in mixed (the same-gender
+    opponent's NTRP); when that level is one they've faced, their game share against it over the FORM_DAYS
+    before `day` moves it. faced: [(day, level faced, game share)]."""
+    from engine import shiq as S
+    from engine.shiq_display import CEILING_UP
+    top = max((lv for _, lv, _ in faced if lv), default=None)
+    vals = [v for v in (top, own) if v]
+    if not vals:
+        return None
+    lv = max(vals)
+    if top != lv:
+        return lv
+    at = [sh for d, x, sh in faced if x == top and day - d <= S.FORM_DAYS]
+    if not at:
+        return lv
+    n, share = len(at), sum(at) / len(at)
+    s = 0.5 + (share - 0.5) * n / (n + S.FORM_PRIOR)
+    cap = lv + max(-0.45, min(CEILING_UP, S.FORM_AT_50 + S.FORM_SLOPE * (s - 0.5)))
+    return round(cap - CEILING_UP, 4)
+
+
+def _faced(p, opp: list, lvl: dict, gender: dict):
+    """The single NTRP level p faced on a mixed line: the same-gender opponent's level; when the opponents'
+    genders are unknown (out-of-state playoff teams), the higher of their levels for a man, the lower for a woman."""
+    same = [o for o in opp if gender.get(o) and gender.get(o) == gender.get(p)]
+    if same:
+        return lvl.get(same[0])
+    known = [lvl[o] for o in opp if lvl.get(o)]
+    if len(known) < 2 or gender.get(p) not in ("M", "F"):
+        return None
+    return max(known) if gender[p] == "M" else min(known)  # men usually the higher of a mixed pair
 
 
 def disp_asof(pid, when):
@@ -104,13 +138,12 @@ def offset_asof(pid, when) -> float:
     return pts[i - 1][1] if i else 0.0
 
 
-def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = None, shown_asof=None) -> int:
+def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = None) -> int:
     """Walk every mixed line in date order and learn each player's offset. shiq_asof(pid, date key) gives the
-    engine-scale shIQ going into that date (None for a player with none); shown_asof(pid, date key) the display
-    shIQ then. Fills OFF, BASE, N, PCT, LINE_D and DISP; returns the number of lines rated."""
+    engine-scale shIQ going into that date (None for a player with none). Fills OFF, BASE, N, PCT, LINE_D and
+    DISP; returns the number of lines rated."""
     from engine.crawl_events import is_mixed
     OFF.clear(); BASE.clear(); SEEDED.clear(); N.clear(); PCT.clear(); LINE_D.clear(); DISP.clear()
-    shown_asof = shown_asof or (lambda p, d: None)
     alias = alias or {}
     lines, seen = [], set()
     any_lvl: dict = {}  # a level from any season, for a season whose crawl left it blank
@@ -152,7 +185,9 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
                 lines.append((dk, ref, h, a, share, {p: lvl.get(p) or any_lvl.get(p) for p in h + a}, line_level(m, ln)))
     lines.sort(key=lambda t: t[0])
     cur: dict = {}
+    faced: dict = {}  # pid -> [(day, single level faced, game share)]
     for dk, ref, h, a, share, lvl, combo in lines:
+        day = dk[0] * 372 + dk[1] * 31 + dk[2]
         before = (dk[0], dk[1], dk[2] - 1)
 
         sh = {p: shiq_asof(p, before) for p in h + a}
@@ -176,9 +211,11 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
             cur[p] = cur.get(p, 0.0) + LR * (BOOST if k < BOOST_LINES else 1.0) * sg * delta
             N[p] = k + 1
             OFF.setdefault(p, []).append((dk, cur[p]))
-            shown = shown_asof(p, before)
-            d0 = display(pre[p], sh[p], shown, lvl.get(p))
-            d1 = display(rating(p), sh[p], shown, lvl.get(p))
+            anc0 = mixed_anchor(lvl.get(p), faced.get(p, []), day)
+            opp = a if sg > 0 else h
+            faced.setdefault(p, []).append((day, _faced(p, opp, lvl, gender), share if sg > 0 else 1 - share))
+            d0 = display(pre[p], anc0)
+            d1 = display(rating(p), mixed_anchor(lvl.get(p), faced[p], day))
             LINE_D.setdefault(p, {})[ref] = [d0, d1]
             DISP.setdefault(p, []).append((dk, d1))
     return len(lines)
