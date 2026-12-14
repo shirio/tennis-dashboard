@@ -778,11 +778,12 @@
       return '<div class="tl">' + lnChip(k) + '<div class="v">' + (v[0] != null ? f2(v[0]) : '–') + '</div><div class="s">' + wl(v[1], v[2]) + '</div></div>';
     }).join('') + '</div>' : '';
     var skHtml = col3 ? '<div class="tdraw tlu" data-pane="sk" hidden>' + (t.skl || []).map(function (r) {
-      var refs = r[1] || [], sq = r[2] || [];
+      // names only: each player's shIQ/mxQ is already in the roster below (Shirin, 2026-12-14)
+      var refs = r[1] || [];
       return '<div class="tlr">' + lnChip(r[0]) + '<span class="tln">' + refs.map(function (ref, i) {
         var p = person(D, ref);
         var nm = '<span class="nf">' + esc(p.n) + '</span><span class="ni" hidden>' + esc(initials(p.n)) + '</span>';
-        return '<span class="tlp">' + (p.page ? '<a href="' + esc(ROOT + p.page) + '">' + nm + '</a>' : nm) + (sq[i] != null ? ' <span class="mut">' + f2(sq[i]) + '</span>' : '') + '</span>';
+        return '<span class="tlp">' + (p.page ? '<a href="' + esc(ROOT + p.page) + '">' + nm + '</a>' : nm) + '</span>';
       }).join('<span class="mut"> · </span>') + '</span></div>';
     }).join('') + '</div>' : '';
     var cards = '<div class="card tsum"><div class="tcols" style="grid-template-columns:repeat(' + nCols + ',minmax(0,1fr))">' + col1 + col2 + col3 + '</div>' + lvHtml + skHtml + '</div>';
