@@ -1557,11 +1557,24 @@
       var hd = e.target.closest('.h[data-k]');
       if (!hd || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
-      if (e.target.closest('[data-now]')) { roNow = !roNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
-      if (e.target.closest('[data-sqnow]')) { sqNow = !sqNow; ro.innerHTML = roHtml(roKey, roDesc); return; }
+      if (e.target.closest('[data-now]')) { roNow = !roNow; redraw(); return; }
+      if (e.target.closest('[data-sqnow]')) { sqNow = !sqNow; redraw(); return; }
       var k = hd.dataset.k;
       if (k === roKey) roDesc = !roDesc; else { roKey2 = roKey; roDesc2 = roDesc; roKey = k; roDesc = k !== 'n'; }
+      redraw();
+    }
+    // redrawing the roster never moves the page: then/now and sorting keep the scroll where it was, and focus
+    // stays on the same header control (Shirin, 2026-12-14: then/now jumped her phone to the top)
+    function redraw() {
+      var a = document.activeElement, fk = a && ro.contains(a) ? (a.hasAttribute('data-now') ? '[data-now]' : a.hasAttribute('data-sqnow') ? '[data-sqnow]' : null) : null;
+      if (a && ro.contains(a)) a.blur();
+      var x = window.scrollX, y = window.scrollY, sx = ro.parentNode.scrollLeft;
       ro.innerHTML = roHtml(roKey, roDesc);
+      ro.parentNode.scrollLeft = sx;
+      window.scrollTo(x, y);
+      var f = fk && ro.querySelector(fk);
+      if (f) try { f.focus({ preventScroll: true }); } catch (err) { /* old browsers */ }
+      requestAnimationFrame(function () { if (window.scrollY !== y) window.scrollTo(x, y); });
     }
     ro.addEventListener('click', function (e) { if (e.target.closest('.h[data-k]')) resort(e); });
     pinNames(ro.parentNode);

@@ -1345,6 +1345,36 @@ def _engine_info(info: dict) -> dict:
     return _INFO_E["view"]
 
 
+SINGLES_POINTS = 3.0  # singles lines in the last 6 months count 1, older ones up to 2 years 0.5
+SINGLES_NEAR = 2.0  # a near miss can still play singles when clearly stronger than every qualifier
+
+LINE_FMT: dict = defaultdict(Counter)  # (season, tag, div, level) and coarser keys -> Counter of (singles, doubles)
+
+
+def _fmt_keys(lg: dict) -> list:
+    k = (lg.get("season"), lg.get("tag"), lg.get("div"), str(lg.get("level") or ""))
+    return [k, k[:3], k[1:3]]
+
+
+def note_line_format(lg: dict, m: dict) -> None:
+    """Count one played match's line format for its league (only matches with every line in)."""
+    labs = [ln.get("l") or "" for ln in m.get("lines") or []]
+    ns, nd = sum(x.startswith("S") for x in labs), sum(x.startswith("D") for x in labs)
+    if ns + nd:
+        for k in _fmt_keys(lg):
+            LINE_FMT[k][(ns, nd)] += 1
+
+
+def line_format(lg: dict) -> tuple:
+    """(singles, doubles) lines the league usually plays: same season + league + level, else the league at
+    any level, else the league in any season; 2 singles + 3 doubles when nothing has been played."""
+    for k in _fmt_keys(lg):
+        c = LINE_FMT.get(k)
+        if c:
+            return c.most_common(1)[0][0]
+    return 2, 3
+
+
 def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                   people: dict | None = None) -> dict:
     """See _team_strength. Sharks picks the lineup on engine-scale shIQ (Shirin, 2026-12-08: "the display
@@ -1454,7 +1484,8 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     if mixed_t and not _ENGINE:
         out["_then"] = {p: (round(x, 2) if (x := _mxq.disp_asof(p, last_)) is not None else None) for p in sq}
     if not n_d and not n_s:
-        n_s, n_d = 2, 3
+        # no matches yet: the league's usual format (Shirin, 2026-12-14: 40+ plays one singles line, not two)
+        n_s, n_d = line_format(league)
     lvtxt = str(league.get("level") or "")
     lv = _lvl_num(lvtxt.replace("/", " "))
     tri = "/" in lvtxt or "TRI" in str(league.get("tag") or "").upper()
@@ -1542,11 +1573,25 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     def singles_now(p):
         if p in team_s:
             return True
-        for y, mo, d, fl in (info.get(p) or {}).get("sx") or []:
-            if last and (y, mo, d) <= last and \
-                    (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 186:
-                return True
-        return False
+        # comfortable in singles (Shirin, 2026-12-14): "you've played it enough recently to be thrown in, or
+        # within recent enough history you played it all the time, like an old friend". Singles lines in the
+        # last six months count 1, older ones up to two years back count half; 3 points makes a singles player
+        # (3 in six months, or 6 in two years, or a mix). Morgan Daley (1 line in two years) is out; Tina Back
+        # (10 lines, last one ten months ago) is in.
+        return singles_points(p) >= SINGLES_POINTS
+
+    def singles_recent(p):
+        # at least one singles line in the last six months (a near miss must be playing singles now: Arika
+        # Carrier's four singles lines were all a year ago, at 3.0)
+        return any(0 <= (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 186
+                   for y, mo, d, fl in (info.get(p) or {}).get("sx") or []) if last else False
+
+    def singles_points(p):
+        if not last:
+            return 0.0
+        ago = [(last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d)
+               for y, mo, d, fl in (info.get(p) or {}).get("sx") or [] if (y, mo, d) <= last]
+        return sum(1.0 if a <= 186 else 0.5 for a in ago if a <= 744)
 
     # players who played singles for THIS team come first; singles elsewhere only fills in (Shirin,
     # 2026-12-06: Stacia Walker at S1 on summer 4.0 DTC, where Samantha and Alex played the singles)
@@ -1557,6 +1602,13 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     cand += [p for p in sq if p not in cand and singles_now(p) and top_team is not None and ss[p] >= top_team + 0.15]
     if len(cand) < n_s:
         cand += [p for p in sq if p not in cand and singles_now(p)]
+    # a near miss (2+ points) who is clearly the better singles player than every qualifier can still play
+    # and has singles in the last six months (Shirin, 2026-12-14: Jessica Berger, 2-1 with two recent wins, over
+    # Hayley Hollander, 1-6 in seven lines)
+    top_c = max((ss[p] for p in cand), default=None)
+    if top_c is not None:
+        cand += [p for p in sq if p not in cand and singles_points(p) >= SINGLES_NEAR and singles_recent(p)
+                 and ss[p] >= top_c + 0.15]
     if len(cand) < n_s:
         cand += [p for p in sq if p not in cand and singles_ok(p)]
     if len(cand) < n_s:
@@ -1859,6 +1911,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
         index = {"state": st.upper(), "name": STATE_NAMES.get(st.upper(), st), "section": "", "years": {}}
+        LINE_FMT.clear()  # formats are per state
         search_teams = []
         xp_years = []
         for year, crawl in sorted(year_crawls.items()):
@@ -1917,6 +1970,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                                              **({"u": {ix[p]: u for p, u in ln["u"].items() if p in ix}} if ln.get("u") else {}),
                                              **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
                                         for ln in v["lines"]]) for k, v in ma.items()}
+                for m in ma_raw.values():
+                    t_ = tm.get(m.get("h")) or tm.get(m.get("a"))
+                    if t_ and t_["lid"] in lg:
+                        note_line_format(lg[t_["lid"]], m)
                 strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]], people) for k, v in tm.items()}
                 for k, st_ in strength.items():
                     if st_.get("skl"):
