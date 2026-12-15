@@ -1526,7 +1526,8 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-sum .nm .nt { font-weight: 400; font-size: 14px; }
 .mu-sum .sub { grid-row: 2; white-space: nowrap; }
 .mu-sum .big { grid-row: 3; }
-.mu-sum .mid { grid-row: 3; grid-column: 1 / span 2; justify-self: center; }
+.mu-sum .mid { grid-row: 3 / span 2; grid-column: 1 / span 2; justify-self: center; }
+.mu-sum .mwp { grid-row: 4; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .mu-sum .nm a { color: var(--ink); }
 .mu-sum .sub { color: var(--muted); font-size: 13px; }
 .mu-sum .big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
