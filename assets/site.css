@@ -1558,6 +1558,8 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu .ex { background: #FBF8F1; border-radius: 12px; padding: 4px 6px; margin: 4px 0 10px; }
 .mu .foot { color: var(--muted); font-size: 12px; margin-top: 10px; }
 .mu table.mu-pm { width: 100%; }
+/* spare width goes equally to Partner and Opponents, so Score sits in the middle (Shirin, 2026-12-15) */
+.mu table.mu-pm td.c-pt, .mu table.mu-pm td.c-op { width: 50%; }
 @media (max-width: 600px) {
   .mu-pick { flex-direction: column; align-items: stretch; gap: 6px; }
   .mu-pick .mu-vs { text-align: center; }
