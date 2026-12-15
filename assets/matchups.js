@@ -256,7 +256,14 @@
     function tbl(ls) {
       var rows = ls.slice().sort(function (x, y) { return dkey(y.r.d) - dkey(x.r.d); });
       var phone = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
-      return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + rows.map(function (x) { return x.tr.outerHTML; }).join('') + '</tbody></table></div>';
+      // round the first and last row of each playoff run, as the profile does
+      var html = rows.map(function (x, i) {
+        var t = x.tr.cloneNode(true), po = t.classList.contains('post');
+        t.classList.toggle('pf', po && !(rows[i - 1] && rows[i - 1].tr.classList.contains('post')));
+        t.classList.toggle('pl', po && !(rows[i + 1] && rows[i + 1].tr.classList.contains('post')));
+        return t.outerHTML;
+      }).join('');
+      return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + html + '</tbody></table></div>';
     }
     function side(page, P, c) {
       return '<div class="nm" style="grid-column:' + c + '"><a href="' + esc(ROOT + page) + '">' + esc(P.nm) + '</a>' + ntrpTag(page) + '</div>' +
