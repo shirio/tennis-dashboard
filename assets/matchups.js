@@ -273,8 +273,9 @@
       '<div class="big" style="grid-column:1">' + wl(sa) + '</div>' +
       '<div class="mid">vs ' + keys.length + ' same opponent' + (keys.length === 1 ? '' : 's') + '</div>' +
       '<div class="big" style="grid-column:2">' + wl(sb) + '</div></div></div>';
-    var hw = tally(h2h), h2hCard = h2h.length ? '<div class="card mu-card"><div class="ct">Head to head · ' + esc(hw.w > hw.l ? fa + ' ' + hw.w + '–' + hw.l : hw.l > hw.w ? fb + ' ' + hw.l + '–' + hw.w : 'Even ' + hw.w + '–' + hw.l) + '</div>' + tbl(h2h) + '</div>' : '';
-    var mw = tally(mates), mateCard = mates.length ? '<div class="card mu-card"><div class="ct">As partners · ' + mw.w + '–' + mw.l + '</div>' + tbl(mates) + '</div>' : '';
+    function secHead(t, rec) { return '<div class="mtop mu-sec"><div class="mtt"><h2>' + t + '</h2><span class="mrec">' + esc(rec) + '</span></div></div>'; }
+    var hw = tally(h2h), h2hCard = h2h.length ? secHead('Head to head', hw.w > hw.l ? fa + ' ' + hw.w + '–' + hw.l : hw.l > hw.w ? fb + ' ' + hw.l + '–' + hw.w : 'Even ' + hw.w + '–' + hw.l) + '<div class="card mu-card">' + tbl(h2h) + '</div>' : '';
+    var mw = tally(mates), mateCard = mates.length ? secHead('As partners', mw.w + '–' + mw.l) + '<div class="card mu-card">' + tbl(mates) + '</div>' : '';
     var rows = '<div class="hd">' + esc(fa) + '</div><div class="hd">Opponent</div><div class="hd">' + esc(fb) + '</div>';
     CQ.forEach(function (c) {
       function cell(t, side) { return '<div class="s' + (c.e === side ? ' bt' : '') + '">' + wl(t) + '<small>' + (t.n ? t.gp + '% games' : '–') + '</small></div>'; }
