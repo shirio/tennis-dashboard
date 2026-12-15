@@ -173,8 +173,11 @@ def fill_roster_levels(crawl: dict) -> int:
 
 
 def _person_level(person: dict) -> Optional[float]:
-    for txt in (person.get("level"), person.get("ntrp")):
-        hit = re.match(r"\s*([1-5]\.[05])", str(txt or ""))
+    """The player's NTRP level for that season: the season's roster level ("ntrp", e.g. "3" or "3.5") first,
+    else their USTA "level". "level" is the level at crawl time, so on a past season's crawl it is today's level
+    (Shirin, 2026-12-14: Nicole Palichat, a 3.0 in 2024, was rated as a 3.5 in 2024 mixed)."""
+    for txt in (person.get("ntrp"), person.get("level")):
+        hit = re.match(r"\s*([1-5](?:\.[05])?)(?![\d.])", str(txt or ""))
         if hit:
             return float(hit.group(1))
     return None
