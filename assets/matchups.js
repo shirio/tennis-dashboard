@@ -149,10 +149,17 @@
   var S = hashGet(), A = null, B = null;
   function first(n) { return String(n || '').split(/\s+/)[0] || n; }
   function who(page) { var p = BYPAGE[page]; return p ? p[0] : ''; }
+  function ntrpTag(page) {
+    var p = BYPAGE[page]; if (!p || !p[2]) return '';
+    var ink = TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
+    return ' <span class="nt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2]) + '</span>';
+  }
   function ratingLine(page) {
     var p = BYPAGE[page]; if (!p) return '';
-    var ink = TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
-    return (p[2] ? '<span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2]) + '</span>' : '') + (p[5] != null ? (p[2] ? ' · ' : '') + 'sh<span class="iq">I</span>Q ' + p[5].toFixed(2) : '');
+    var q = [];
+    if (p[5] != null) q.push('sh<span class="iq">I</span>Q ' + p[5].toFixed(2));
+    if (p[6] != null) q.push('mxQ ' + p[6].toFixed(2));
+    return q.join(' · ');
   }
   function oppLabel(key, name) {
     var p = BYPAGE[key], ink = p && TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
@@ -251,9 +258,14 @@
       var phone = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
       return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + rows.map(function (x) { return x.tr.outerHTML; }).join('') + '</tbody></table></div>';
     }
-    var summary = '<div class="card mu-card"><div class="mu-sum"><div><div class="nm"><a href="' + esc(ROOT + S.a) + '">' + esc(A.nm) + '</a></div><div class="sub">' + ratingLine(S.a) + '</div><div class="big">' + wl(sa) + '</div></div>' +
-      '<div class="mid">vs ' + keys.length + ' same<br>opponent' + (keys.length === 1 ? '' : 's') + '</div>' +
-      '<div><div class="nm"><a href="' + esc(ROOT + S.b) + '">' + esc(B.nm) + '</a></div><div class="sub">' + ratingLine(S.b) + '</div><div class="big">' + wl(sb) + '</div></div></div></div>';
+    function side(page, P, c) {
+      return '<div class="nm" style="grid-column:' + c + '"><a href="' + esc(ROOT + page) + '">' + esc(P.nm) + '</a>' + ntrpTag(page) + '</div>' +
+        '<div class="sub" style="grid-column:' + c + '">' + ratingLine(page) + '</div>';
+    }
+    var summary = '<div class="card mu-card"><div class="mu-sum">' + side(S.a, A, 1) + side(S.b, B, 2) +
+      '<div class="big" style="grid-column:1">' + wl(sa) + '</div>' +
+      '<div class="mid">vs ' + keys.length + ' same opponent' + (keys.length === 1 ? '' : 's') + '</div>' +
+      '<div class="big" style="grid-column:2">' + wl(sb) + '</div></div></div>';
     var hw = tally(h2h), h2hCard = h2h.length ? '<div class="card mu-card"><div class="ct">Head to head · ' + esc(hw.w > hw.l ? fa + ' ' + hw.w + '–' + hw.l : hw.l > hw.w ? fb + ' ' + hw.l + '–' + hw.w : 'Even ' + hw.w + '–' + hw.l) + '</div>' + tbl(h2h) + '</div>' : '';
     var mw = tally(mates), mateCard = mates.length ? '<div class="card mu-card"><div class="ct">As partners · ' + mw.w + '–' + mw.l + '</div>' + tbl(mates) + '</div>' : '';
     var rows = '<div class="hd">' + esc(fa) + '</div><div class="hd">Opponent</div><div class="hd">' + esc(fb) + '</div>';

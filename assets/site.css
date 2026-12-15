@@ -1504,8 +1504,12 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-vs { font-weight: 600; color: var(--muted); }
 .mu-empty { margin: 8px 2px; }
 .mu-card { margin-bottom: 16px; }
-.mu-sum { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; }
-.mu-sum .nm { font-weight: 600; font-size: 16px; }
+.mu-sum { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; align-items: center; text-align: center; }
+.mu-sum .nm { font-weight: 600; font-size: 16px; grid-row: 1; align-self: end; }
+.mu-sum .nm .nt { font-weight: 400; font-size: 14px; }
+.mu-sum .sub { grid-row: 2; white-space: nowrap; }
+.mu-sum .big { grid-row: 3; }
+.mu-sum .mid { grid-row: 3; grid-column: 1 / span 2; justify-self: center; }
 .mu-sum .nm a { color: var(--ink); }
 .mu-sum .sub { color: var(--muted); font-size: 13px; }
 .mu-sum .big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -1535,5 +1539,6 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
   .mu-sb { flex: none; }
   .mu-h { font-size: 24px; }
   .mu-sum .big { font-size: 22px; }
+  .mu-sum .mid { max-width: 62px; line-height: 1.25; }
 }
 @media (max-width: 760px) { .mu-fil .qwrap { flex: 1 1 100%; order: 9; } }
