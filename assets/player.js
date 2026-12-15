@@ -37,12 +37,15 @@
     if (v === 'S' || v === 'D') return r.dataset.ln.charAt(0) === v;
     return r.dataset.ln === v;
   }
+  // a row's League filter values: its own league word, plus Mixed for every mixed line, so Mixed Tri shows under both
+  // Mixed and Tri-Level (Shirin, 2026-12-10)
+  function lgKeys(r) { var k = r.dataset.lg.split(' ')[0]; return r.dataset.x && k !== 'Mixed' ? [k, 'Mixed'] : [k]; }
   function pass(r, skip) {
     if (Q && skip !== 'q') { var h = hits(r); if (!Object.keys(h).length) return false; }
     for (var k in F) {
       if (k === skip || !F[k]) continue;
       if (k === 'ln') { if (!lineMatch(r, F.ln)) return false; }
-      else if (k === 'lg') { if (r.dataset.lg.split(' ')[0] !== F.lg) return false; }
+      else if (k === 'lg') { if (lgKeys(r).indexOf(F.lg) < 0) return false; }
       else if (r.dataset[k] !== F[k]) return false;
     }
     return true;
@@ -56,14 +59,13 @@
     var base = rows.filter(function (r) { return pass(r, key); });
     var seen = {}, out = [];
     base.forEach(function (r) {
-      var v = key === 'lg' ? r.dataset.lg.split(' ')[0] : r.dataset[key];
-      if (v && !seen[v]) { seen[v] = 1; out.push(v); }
+      (key === 'lg' ? lgKeys(r) : [r.dataset[key]]).forEach(function (v) { if (v && !seen[v]) { seen[v] = 1; out.push(v); } });
     });
     if (key === 'lv') out.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
     if (key === 'y') out.sort().reverse();
     var items = out.map(function (v) {
       return { v: v, label: key === 'lv' ? TM.lvChip(v, document.body.dataset.g || 'W') : key === 'pt' ? esc(ptName[v] || v) : esc(v),
-        rec: rec(base.filter(function (r) { return (key === 'lg' ? r.dataset.lg.split(' ')[0] : r.dataset[key]) === v; })) };
+        rec: rec(base.filter(function (r) { return key === 'lg' ? lgKeys(r).indexOf(v) >= 0 : r.dataset[key] === v; })) };
     });
     if (key === 'ln') {
       var order = ['S1', 'S2', 'S3', 'D1', 'D2', 'D3', 'D4', 'D5'];
@@ -268,7 +270,7 @@
   var cm = document.getElementById('colmenu'), cb = document.getElementById('colbtn');
   // Phones start with Level, League and the shIQ columns off; a choice made
   // in the menu wins on any screen, so the ticks always match what shows.
-  var PHONE_OFF = {'c-lg': 1};  // Level is on by default everywhere; on phones it shows under the date
+  var PHONE_OFF = {'c-lg': 1};  // Level is on by default everywhere; on phones it shows under the league, or under the date when League is off
   function off(k) {
     if (k in hidden) return !!hidden[k];
     return !!PHONE_OFF[k] && window.matchMedia('(max-width: 760px)').matches;
@@ -338,6 +340,11 @@
 // page (team, partner, match); links inside a row keep their own targets.
 document.addEventListener('click', function (e) {
   var r = e.target.closest('.hr[data-href], table.pm tr[data-href]');
+  // the card's padding beside a match row counts as that row (Shirin, 2026-12-07)
+  var card = !r && e.target.closest && !e.target.closest('table, a, button, input, select, label') && e.target.closest('.card');
+  if (card && card.querySelector('table.pm')) {
+    r = [].find.call(card.querySelectorAll('table.pm tr[data-href]'), function (tr) { var b = tr.getBoundingClientRect(); return b.height && e.clientY >= b.top && e.clientY < b.bottom; }) || null;
+  }
   if (!r || e.target.closest('a, button')) return;
   if (window.getSelection && String(window.getSelection())) return;  // let people select text
   var h = r.getAttribute('data-href');
@@ -388,6 +395,10 @@ document.addEventListener('click', function (e) {
     // phones: the level sits under the date (and year) instead of in its own column (Shirin, 2026-12-02)
     if (m) td.innerHTML = '<span class="dt">' + m[1] + (m[2] === yy ? '' : '<span class="yy">20' + m[2] + '</span>') +
       (lt ? '<span class="dlv">' + lt + '</span>' : '') + '</span>';  // older years: m/d over a centered yyyy
+    // phones: the level chip sits under the league name, since it describes the league (Shirin, 2026-12-10);
+    // the copy under the date only shows when the League column is turned off
+    var lg = td.parentNode.querySelector('td.c-lg');
+    if (lt && lg && !lg.querySelector('.dlv')) lg.insertAdjacentHTML('beforeend', '<span class="dlv">' + lt + '</span>');
   });
   // a Tri-Level range chip ("6.0–8.0") is wider than a level: the Date cell drops its inset to fit it (2026-12-04)
   document.querySelectorAll('table.pm').forEach(function (t) { if (t.querySelector('td.c-date .lvt')) t.classList.add('rng'); });
@@ -422,9 +433,15 @@ document.addEventListener('click', function (e) {
       cv.font = font;
       var need = cv.measureText(fn.textContent).width, sp = cv.measureText(' ').width;
       [p.querySelector('.rp'), p.querySelector('.dqt')].forEach(function (x) { if (x) need += sp + x.getBoundingClientRect().width; });
-      todo.push([p, need <= avail - 1]);
+      // a short name that alone is still wider than its column (S. LaGrange-Miranda) may break after its hyphen,
+      // so it never runs into the score (2026-12-10)
+      todo.push([p, need <= avail - 1, cv.measureText(sn.textContent).width > avail - 1]);
     });
-    todo.forEach(function (t) { t[0].classList.toggle('full', t[1]); });
+    todo.forEach(function (t) {
+      t[0].classList.toggle('full', t[1]);
+      t[0].classList.toggle('wr', !t[1] && t[2]);
+      if (t[2]) { var sn = t[0].querySelector('.sn'); sn.textContent = sn.textContent.replace(/^(\S+) /, '$1\u00A0'); }
+    });
   }
   if (window.TM) window.TM.fitNames = names;
   function even() {

@@ -560,11 +560,15 @@ def _parse_match_detail_page(page: Page) -> list[dict]:
                     const label = tds[0].innerText.trim();
                     if (!/#\\d+ (Singles|Doubles)/.test(label)) continue;
                     let winner = '';
+                    // NorCal playoff cards add a points column per side, so the
+                    // home mark can sit in column 3: split at the "Vs." cell.
+                    const vs = tds.findIndex(td => td.querySelector("span[id$='_lblVs']"));
                     tds.forEach((td, i) => {
                         const imgs = td.querySelectorAll('img');
                         for (const img of imgs) {
                             if (img.src && img.src.includes('mark.gif')) {
-                                if (i <= 2) winner = 'home';
+                                if (vs > 0) winner = i < vs ? 'home' : 'away';
+                                else if (i <= 2) winner = 'home';
                                 else if (i >= 4) winner = 'away';
                             }
                         }

@@ -27,7 +27,11 @@ the club name + captain locally and "State Captain" against other states.
 """
 from __future__ import annotations
 
+from engine import mxq as _mxq
+from datetime import date as _date
+from engine import retire as _retire
 import json
+import os
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -37,7 +41,9 @@ from engine.crawl_history import _league_kind, norm_name
 OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
 TEAM_LINKS: dict[str, list] = {}
+REG_TEAMS: dict[str, list] = {}  # person -> teams forming in registration: [st, year, season, team id, league id, name, level, tag, div]
 MATCH_LINKS: dict[str, list] = {}  # match key -> [st, year, season]: every match with a match page, playoffs too
+TEAM_STATES: dict[str, dict] = {}  # playoff team key -> {st: [st, year, season, roster-only team, league]}: its pages per state file
 MATCH_STATES: dict[str, dict] = {}  # match key -> {st: [st, year, season]}: every state file that has the match
 
 SEASONS = ["winter", "spring", "summer", "fall"]
@@ -54,7 +60,14 @@ STATE_NAMES = {
     "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas",
     "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia",
     "WI": "Wisconsin", "WY": "Wyoming",
+    # site areas outside Intermountain: USTA NorCal's San Francisco list (Shirin, 2026-12-08: NorCal on the site)
+    "SF": "San Francisco",
 }
+# an area's crawled teams are keyed by their TennisLink district (NEVADA|..., NO. CALIFORNIA|...): areas that
+# aren't a state name theirs here, with the USTA section they sit in
+AREA_DISTRICT = {"SF": "NO. CALIFORNIA"}
+SECTION_SHORT = {"NO. CALIFORNIA": "NorCal", "SO. CALIFORNIA": "SoCal", "INTERMOUNTAIN": "Intermountain"}
+AREA_SECTION = {"SF": "NorCal"}
 # Section spellings in renamed team names (NorCal/Chen/..., PacificNorthwest/Tong/...)
 SECTION_ALIASES = {
     "PACIFICNORTHWEST": "Pacific NW", "PACIFICNW": "Pacific NW", "MOVALLEY": "Missouri Valley",
@@ -178,11 +191,13 @@ def renamed_parts(name: str):
 
 def _division(text: str) -> str | None:
     u = (text or "").upper()
-    if "MIXED" in u:
+    if "MIXED" in u or re.search(r"MX(?=\d)", u):  # NorCal mixed flights and teams: "40&Over MX6.0", "40MX6.0A"
         return "X"
-    if re.search(r"WOMEN|LADIES|\bW\b|\d\.\dW\b|\bF\b", u):
+    # Utah writes the division before the levels ("W3.5/4.0/4.5", "M3.0"): its Tri-Level teams were left off
+    # the site (Shirin, 2026-12-08: Utah Leikin had no team page to link)
+    if re.search(r"WOMEN|LADIES|\bW\b|\d\.\dW\b|\bF\b|\bW(?=\d\.\d)", u):
         return "W"
-    if re.search(r"\bMEN|\bM\b|\d\.\dM\b", u):
+    if re.search(r"\bMEN|\bM\b|\d\.\dM\b|\bM(?=\d\.\d)", u):
         return "M"
     return None
 
@@ -192,7 +207,7 @@ def _level(text: str) -> str | None:
     t = re.search(r"(\d\.\d)\s*[/-]\s*(\d\.\d)\s*[/-]\s*(\d\.\d)", text or "")
     if t:
         return "/".join(t.groups())
-    lv = re.search(r"(\d\.\d)", text or "")
+    lv = re.search(r"(?<![\d.])(\d{1,2}\.\d)", text or "")  # NorCal mixed runs up to "MX10.0"
     return lv.group(1) if lv else None
 
 
@@ -245,6 +260,21 @@ def _sig(text: str):
     elif re.search(r"MEN|\d\.\dM\b|-M\d|\dM$|M\d\.\d", u):
         d = "M"
     return (age.group(1) if age else ("18" if tri else None), tri, lv, d)
+
+
+def _area_code(cf: dict) -> str:
+    """NorCal area playoff's area ("2026 ADULT 18&Over Women's 4.5 Area Playoff - SF" -> "SF"). An area's pool
+    flights, rounds and final are one Districts table: "SF - Flight 1", "SF - Finals", "7.0 - MA - MA-2",
+    "DN - DN - 2" -> the area; other words stay ("SA - Daytime")."""
+    m = re.search(r"Playoff\s*-\s*(.+)$", cf.get("name") or "")
+    if not m:
+        return ""
+    parts = [p.strip() for p in m.group(1).split(" - ") if p.strip()]
+    while len(parts) > 1 and re.fullmatch(r"\d+\.\d|(Men|Women)'?s?( \d+\.\d)?|Mixed( \d+\.\d)?", parts[0], re.I):
+        parts.pop(0)
+    area, rest = parts[0], parts[1:]
+    junk = re.compile(r"(%s(-?\s*\d+)?|\d+|Flight\s*\d+|Round\s*\d+|Finals?)$" % re.escape(area), re.I)
+    return " - ".join([area] + [p for p in rest if not junk.fullmatch(p)])
 
 
 def _stage(cf: dict) -> str:
@@ -367,6 +397,37 @@ def knockout_order(matches: list[dict], st: dict, side_key) -> list:
     return base
 
 
+_SECTION_CHAMP = re.compile(r"(norcal|intermountain)\s*/", re.I)
+
+
+def sectional_order(matches: list[dict], st: dict, side_key) -> list:
+    """Sectionals: the winner is renamed "<Section>/<Captain>/<Division>", so that team is 1st even when a
+    pooled record ranks it lower. When its last match was a final on the last day (the opponent won a
+    semifinal earlier that day), the opponent is 2nd. Everyone else keeps the pooled order (Shirin,
+    2026-12-11: NorCal/Wang beat Walnut Creek in the final but was listed 2nd)."""
+    base = order(st)
+    champ = [n for n in base if _SECTION_CHAMP.match(n or "")]
+    if len(champ) != 1:
+        return base
+    c = champ[0]
+    top = [c]
+    pm = [m for m in matches if played(m)]
+    mine = [m for m in pm if c in (side_key(m, 0), side_key(m, 1))]
+    if mine:
+        last_day = max(_dk(m["date"]) for m in pm)
+        fin = [m for m in mine if _dk(m["date"]) == last_day]
+        if len(fin) == 1:
+            m = fin[0]
+            _, _, w = match_result(m)
+            opp = side_key(m, 1) if side_key(m, 0) == c else side_key(m, 0)
+            won_c = (w == "h") == (side_key(m, 0) == c)
+            semi = any(x is not m and _dk(x["date"]) == last_day and opp in (side_key(x, 0), side_key(x, 1))
+                       and ((match_result(x)[2] == "h") == (side_key(x, 0) == opp)) for x in pm)
+            if won_c and semi and opp in base:
+                top.append(opp)
+    return top + [n for n in base if n not in top]
+
+
 # ---------------------------------------------------------------------------
 # Builder
 # ---------------------------------------------------------------------------
@@ -377,7 +438,7 @@ class SeasonBuilder:
         self.year = year
         self.state = state.upper()                     # NV
         self.state_name = STATE_NAMES.get(self.state, self.state.title())
-        self.prefix = self.state_name.upper() + "|"
+        self.prefix = AREA_DISTRICT.get(self.state, self.state_name.upper()) + "|"
         self.people_info = people_info                 # pid -> {page, usta, shiq, bump}
         self.line_tl = line_tl                         # pid -> {"mid|line": [b, a]}
         self.ident = crawl.get("identity_person", {})
@@ -415,12 +476,12 @@ class SeasonBuilder:
                 continue
             league, flight = t.get("league", ""), t.get("flight", "")
             tag = _league_tag(league)
-            div = _division(flight) or _division(tid.split("|")[2] if tid.count("|") >= 3 else "")
+            div = _division(flight) or _division(tid.split("|")[2] if tid.count("|") >= 3 else "") or _division(league)
             lvl = _level(flight) or _level(league)
             if not tag or not div or not lvl:
                 continue
             mids = self.team_mids(tid)
-            if not mids:
+            if not mids and not self.c.get("registration"):
                 continue
             if not self.section:
                 self.section = (t.get("section") or "").replace("USTA/", "").title()
@@ -474,7 +535,8 @@ class SeasonBuilder:
             return f"Flight {sub}"
         others = [k[1] for k in keys]
         lvl = _level(sub) or ""
-        rest = re.sub(r"\d\.\d|WOMEN|MEN|LADIES|\+|-|&|OVER|\b18\b|\b40\b|\b55\b|\b65\b", " ", sub.upper()).split()
+        # NorCal flights read "Women's 4.0 - MA - 1": drop the possessive with the division word
+        rest = re.sub(r"\d\.\d|WOMEN'S|MEN'S|WOMEN|MEN|LADIES|\+|-|&|OVER|\b18\b|\b40\b|\b55\b|\b65\b", " ", sub.upper()).split()
         lab = " ".join(w.title() if len(w) > 3 else w for w in rest) or sub
         return lab if len(set(others)) == len(others) else sub.title()
 
@@ -484,7 +546,8 @@ class SeasonBuilder:
         roster = []
         for r in t.get("roster") or []:
             pid = self.pid(r.get("name", ""), tid)
-            roster.append([pid or r.get("name"), r.get("ntrp")])
+            # TennisLink's 2027 rosters print "4" for 4.0: show it as a level (Shirin, 2026-12-13: Jay Hu "4")
+            roster.append([pid or r.get("name"), roster_level(r) or r.get("ntrp")])
         disp, sh = clean_team(raw, self.state), short_team(raw, self.state)
         if is_renamed(raw):  # TennisLink renamed the whole season: club name, else state + captain
             origin = self.origins.get(tid)
@@ -527,7 +590,7 @@ class SeasonBuilder:
                 pid = self.pid(n, tids[side]) if tids[side] else None
                 if pid:
                     people.add(pid)
-                    v = (self.line_tl.get(pid) or {}).get(ref)
+                    v = (self.line_tl.get(pid) or {}).get(ref) or (_mxq.LINE_D.get(pid) or {}).get(ref)  # mixed: mxQ
                     if v:
                         q[pid] = [round(float(v[0]), 3), round(float(v[1]), 3)]
                     refs.append(pid)
@@ -535,11 +598,20 @@ class SeasonBuilder:
                     refs.append("~" + n)
                 if n in dqn:
                     dqr.append(refs[-1])
+                    if pid:
+                        self.dq_pids.add(pid)
             sides.append(refs)
         w = {"home": "h", "away": "a"}.get(ln.get("winner"), "")
         o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
+        if w and sides[0] and sides[1] and _retire.is_retired(ln.get("score"), m.get("league")):
+            o["rt"] = 1  # the losing side retired: partial score (Shirin, 2026-12-14)
         if q:
             o["q"] = q
+            hp = line_win_pct(sides[0], sides[1], q, ref)
+            if hp is not None:
+                o["p"] = hp
+        if ref in _mxq.PCT:  # mixed: home side's chance from mxQ (Shirin, 2026-12-10)
+            o["p"] = _mxq.PCT[ref]
         # USTA rating on the match date, only where it differs from the season's roster level (P[3])
         u = {}
         names = [ln.get("players_home") or [], ln.get("players_away") or []]
@@ -591,6 +663,9 @@ class SeasonBuilder:
         groups = self.groups()
         people: set = set()
         leagues, teams, matches, champs = {}, {}, {}, {}
+        self.po_raw = []
+        self.dq_pids = set()
+        self.po_xraw = []
         tid_short = self.tid_short = {}
         for lid, g in sorted(groups.items()):
             self.fold_strays(g)
@@ -631,12 +706,15 @@ class SeasonBuilder:
             dates = [self.matches[x]["date"] for x in all_mids]
             leagues[lid] = {"lid": lid, "season": g["season"], "tag": g["tag"], "div": g["div"], "level": g["level"],
                             "flights": flights, "n": len(g["teams"]),
-                            "status": "progress" if pending else "complete",
+                            "status": "registration" if self.c.get("registration") else "progress" if pending else "complete",
                             "from": min(dates, key=_dk) if dates else "", "to": max(dates, key=_dk) if dates else ""}
             self.attach_champs(lid, g, leagues[lid], teams, tid_short, matches, champs, people)
         self.raw_of = defaultdict(list)
         for raw, site in tid_short.items():
             self.raw_of[site].append(raw)
+        for raw, site in self.po_raw:
+            if raw not in tid_short and raw not in self.raw_of[site]:
+                self.raw_of[site].append(raw)
         return {"leagues": leagues, "teams": teams, "matches": matches, "champs": champs, "people": people}
 
     # -- playoffs
@@ -669,24 +747,106 @@ class SeasonBuilder:
                 if (self.teams[tid].get("name") or "").upper() == name.upper():
                     e = tid_short[tid]
                     return clean_team(name, self.state), None, e
-            return clean_team(name, self.state), None, None
+            # renamed after winning Districts (Red Rock 2 became NV/WITHERSPOON/...): the league team whose roster
+            # its Districts players share (Shirin, 2026-12-07: team pages show their own postseason)
+            # NorCal-style areas keep club names through Sectionals, so another area's club sharing a few players
+            # (Walnut Creek RC) is not one of ours: exact names only there
+            if self.state in AREA_DISTRICT and stage in ("Sectionals", "Nationals"):
+                return clean_team(name, self.state), None, None
+            return clean_team(name, self.state), None, self.roster_match(champ_tid, group_tids, tid_short)
         area, cap = renamed_parts(name)
         alias = None
-        for tid in group_tids:
+        # only our own state's or section's renamed teams can be one of our league teams: Southwest/Martinez at
+        # Nationals is not LTF just because LTF's captain is also a Martinez (Hector Montalvo, Shirin 2026-12-08)
+        ours = not area or area in self.own_areas()
+        for tid in (group_tids if ours else []):
             for c in (self.teams[tid].get("captain") or "", self.teams[tid].get("co_captain") or ""):
                 if c and cap and c.split()[-1].lower() == cap.split()[-1].lower():
                     alias = tid_short[tid]
                     break
             if alias:
                 break
-        if not alias and champ_tid in self.origins:  # club team most of its players came from
+        if not alias and ours and champ_tid in self.origins:  # club team most of its players came from
             club = self.origins[champ_tid].upper()
             alias = next((tid_short[t] for t in group_tids if (self.teams[t].get("name") or "").upper() == club), None)
-        if (area in ("Intermountain",) or area == self.section) and stage != "Nationals":  # the section's name only at Nationals
+        if not alias and area in self.own_areas() and cap:
+            # our own renamed team with no captain on record (NV/WITHERSPOON/... at Sectionals, INTERMOUNTAIN/WITHERSPOON/...
+            # at Nationals): same captain in its renamed name, so the headline links its team page (Shirin, 2026-12-07)
+            for tid in group_tids:
+                tn = self.teams[tid].get("name") or ""
+                if is_renamed(tn) and (renamed_parts(tn)[1] or "").lower().split()[-1:] == cap.lower().split()[-1:] and renamed_parts(tn)[1]:
+                    alias = tid_short[tid]
+                    break
+        if area in self.own_areas() and area != self.state_name and stage != "Nationals":  # the section's name only at Nationals
             area = self.area_of(champ_tid) or area
         if local and alias:
             return None, None, alias
         return area, cap, alias
+
+    def own_areas(self) -> set:
+        """Area names a renamed playoff team of ours can carry: the state, its section, and the section's short
+        name (NORCAL/WANG/... is San Francisco's Goldman TC, Shirin 2026-12-09: its team page had no Sectionals
+        or Nationals and its player's Nationals rows opened Utah's copy)."""
+        s = {self.state_name, self.section, SECTION_SHORT.get((self.section or "").upper(), "")}
+        if self.state not in AREA_DISTRICT:
+            s.add("Intermountain")
+        return s - {"", None}
+
+    def xstate_team(self, champ_tid, name):
+        """Raw id of the other state's league team behind a playoff entry: the league team (not ours) that
+        TennisLink lists as advancing to this event, by the same team name or captain (Shirin, 2026-12-08:
+        Utah/Idaho/... playoff teams link their own state's team page)."""
+        if not champ_tid or not champ_tid.startswith("CHAMP|"):
+            return None
+        key = "|".join(champ_tid.split("|")[1:3])
+        cap = (renamed_parts(name)[1] or "").split()[-1:] if is_renamed(name) else []
+        ours = (self.state_name or "").upper()
+        cands = []
+        for tid, t in (self.c.get("teams") or {}).items():
+            if t.get("kind") != "league" or (t.get("district") or "").upper() in ("", ours):
+                continue
+            if not any(f"{c.get('name')}|{c.get('date')}" == key for c in t.get("champs") or []):
+                continue
+            cands.append(tid)
+        if len(cands) > 1 or (cands and cap):  # a renamed team must match by name or captain, even as the only candidate
+            nm = (name or "").upper()
+            same = [x for x in cands if (self.c["teams"][x].get("name") or "").upper() == nm]
+            if not same and cap:
+                same = [x for x in cands if cap[0].upper() in (self.c["teams"][x].get("name") or "").upper().replace("-", "/").split("/")]
+            if not same and cap:
+                # a renamed Nationals team ("NORCAL/WANG/18&OVER4.5W") is its league team with that captain
+                # (Shirin, 2026-12-09: NorCal's Nationals team opened a roster-only page with no USTA levels)
+                same = [x for x in cands if any((self.c["teams"][x].get(f) or "").upper().split()[-1:] == [cap[0].upper()]
+                                                for f in ("captain", "co_captain"))]
+            cands = same
+        return cands[0] if len(cands) == 1 else None
+
+    def roster_match(self, champ_tid, group_tids, tid_short, need=3):
+        """Site id of the league team sharing the most players with a playoff team (at least `need`), else None."""
+        if not champ_tid:
+            return None
+        have = set()
+        for m in self.matches.values():
+            ts = m.get("teams") or []
+            if champ_tid not in ts:
+                continue
+            side = ts.index(champ_tid)
+            for ln in m.get("lines") or []:
+                for n in ln.get("players_home" if side == 0 else "players_away") or []:
+                    pid = self.pid(n, champ_tid)
+                    if pid:
+                        have.add(pid)
+        if len(have) < need:
+            return None
+        best, bn, tie = None, 0, False
+        for tid in group_tids:
+            ro = {self.pid(r.get("name", ""), tid) for r in self.teams[tid].get("roster") or []} - {None}
+            n = len(have & ro)
+            if n > bn:
+                best, bn, tie = tid, n, False
+            elif n == bn and n:
+                tie = True
+        return tid_short.get(best) if best and bn >= need and not tie else None
 
     def area_of(self, champ_tid):
         if not champ_tid:
@@ -710,6 +870,32 @@ class SeasonBuilder:
         a = cnt.most_common(1)[0][0]
         return a.title() if a.isupper() else a
 
+    @staticmethod
+    def match_fits_league(m, lid, every_name=False):
+        """False when a playoff match's team names (NorCal/Yang/18&Over3.5W) name another age, level or division
+        than the league. Knockout flights carry generic names ("- National Semifinals/Final|10/27/2024") that
+        collide across events, so a flight key alone can pull in another event's matches (Shirin, 2026-12-07)."""
+        parts = lid.split("-")
+        div = next((p.upper() for p in parts if p in ("w", "m", "x")), None)
+        lv = set(re.findall(r"\d\.\d", lid))
+        age = "18" if "tri" in parts else next((p for p in parts if p.isdigit()), None)
+        # One side that fits is enough: TennisLink typos a team's name now and then (WY/FOSTER/TRILEVEL/3.5/4.0/4.5M
+        # played the women's Tri-Level Sectionals, Shirin 2026-12-08: Seda's 11/15 match was missing); an event
+        # collision has both sides from the other event.
+        fit = miss = False
+        for nm in (m.get("home"), m.get("away")):
+            if not every_name and not is_renamed(nm or ""):
+                continue
+            a, tri, lvs, d = _sig(nm)
+            if every_name and not a:  # NorCal team codes: "Napa Valley Tc 40AW3.5A" = 40+ women's 3.5
+                c = re.search(r"(18|40|55|65|70)[AM][WMX]\d", (nm or "").upper().replace(" ", ""))
+                a = c.group(1) if c else None
+            if (d and div and d != div) or (lvs and lv and not (set(lvs) & lv)) or (a and age and a != age):
+                miss = True
+            elif (d and div) or (lvs and lv) or (a and age):  # a name with nothing to compare proves nothing
+                fit = True
+        return fit or not miss
+
     def attach_champs(self, lid, g, league, teams, tid_short, matches, champs, people):
         keys = self.champ_keys_for(g)
         by_stage = defaultdict(list)
@@ -721,76 +907,120 @@ class SeasonBuilder:
         out = {}
         for stage in ("Districts", "Sectionals", "Nationals"):
             ks = by_stage.get(stage) or []
+            if self.state in AREA_DISTRICT and stage != "Nationals":
+                # generic flight keys ("Women's 4.5|8/14/2026") are shared by every section's championship: keep
+                # only our section's (Texas teams Houston and Abilene sat in NorCal's Sectionals)
+                ks = [k for k in ks if AREA_DISTRICT[self.state] in (self.champs[k].get("level") or "").upper()]
             if not ks:
                 continue
-            # one stage may be split over several TennisLink flights (pool + final rounds)
-            mids = []
-            for k in sorted(ks, key=lambda k: _dk(self.champs[k]["date"])):
-                for i in self.champs[k].get("match_ids") or []:
-                    if "C" + i in self.matches and "C" + i not in mids:
-                        mids.append("C" + i)
-            if not mids:
-                continue
-            first = self.champs[sorted(ks, key=lambda k: _dk(self.champs[k]["date"]))[0]]
-            cid = f"{lid}-{stage.lower()}"
-            local = stage == "Districts"
-            names = {}
-            for mid in mids:
-                m = self.matches[mid]
-                for i, side in enumerate(("home", "away")):
-                    ct = (m.get("teams") or [None, None])[i]
-                    nm = m.get(side, "")
-                    if nm not in names:
-                        names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
-            ms = [dict(self.matches[x], _id=x) for x in mids]
-            key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
-            st = tally(ms, key)
-            ordered = knockout_order(ms, st, key) if stage == "Nationals" else order(st)
-            tlist = []
-            nmap = {}
-            for j, nm in enumerate(ordered):
-                ct, (disp, cap, alias) = names.get(nm, (None, (nm, None, None)))
-                row = {"k": j, "st": st[nm]}
-                if alias:
-                    row["t"] = alias
-                if disp:
-                    row["n"] = disp
-                if cap:
-                    row["cap"] = cap
-                    if ct in self.origins:  # the club most of its players came from, shown under the state (Shirin, 2026-12-02)
-                        row["club"] = short_team(self.origins[ct], self.state)
-                tlist.append(row)
-                nmap[nm] = j
-            dates = [self.matches[x]["date"] for x in mids]
-            where = {"Districts": self.state_name, "Sectionals": self.section or "Section"}.get(stage, "")
-            if stage == "Nationals":
-                where = f"{len(ordered)} sections"
-            rounds = {}
-            if stage == "Nationals":
-                last = max(_dk(d) for d in dates)
-                lm = [x for x in mids if _dk(self.matches[x]["date"]) == last and played(self.matches[x])]
-                if 0 < len(lm) <= 4:
-                    for x in lm:
-                        h, a = nmap.get(self.matches[x]["home"]), nmap.get(self.matches[x]["away"])
-                        rounds[x] = ("Final" if {h, a} == {0, 1} else "3rd place" if {h, a} == {2, 3}
-                                     else "Semifinal" if len(lm) > 2 else "")
-            cms = []
-            for x in sorted(mids, key=lambda x: (_dk(self.matches[x]["date"]), x)):
-                m = self.matches[x]
-                mo = self.match_out(x, people, ctx=cid)
-                mo["hk"], mo["ak"] = nmap.get(m.get("home")), nmap.get(m.get("away"))
-                if rounds.get(x):
-                    mo["rd"] = rounds[x]
-                matches[x] = mo
-                cms.append(x)
-            champs[cid] = {"cid": cid, "lid": lid, "stage": stage, "where": where,
-                           "from": min(dates, key=_dk), "to": max(dates, key=_dk),
-                           "teams": tlist, "mids": cms, "name": first.get("name", "")}
-            out[stage] = cid
-            # how far each of our teams went (highest stage only)
-            for row in tlist:
-                if row.get("t") and row["t"] in teams:
-                    teams[row["t"]]["far"] = [stage, row["k"] + 1]
+            # NorCal holds one area playoff per area (SF, EB, LP, ...): each is its own Districts table, never one
+            # table of every area's teams (Shirin, 2026-12-09)
+            groups = [("", ks)]
+            if self.state in AREA_DISTRICT and stage == "Districts":
+                by_area = defaultdict(list)
+                for k in ks:
+                    by_area[_area_code(self.champs[k])].append(k)
+                if len(by_area) > 1:
+                    groups = sorted(by_area.items())
+            for area, ks in groups:
+                # one stage may be split over several TennisLink flights (pool + final rounds)
+                mids = []
+                for k in sorted(ks, key=lambda k: _dk(self.champs[k]["date"])):
+                    for i in self.champs[k].get("match_ids") or []:
+                        if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid, self.state in AREA_DISTRICT):
+                            mids.append("C" + i)
+                if not mids:
+                    continue
+                first = self.champs[sorted(ks, key=lambda k: _dk(self.champs[k]["date"]))[0]]
+                cid = f"{lid}-{stage.lower()}" + (f"-{_slug(area)}" if area else "")
+                local = stage == "Districts"
+                names = {}
+                # one team carries a different TennisLink key per flight of the stage (pool rounds 11/13, semifinal
+                # and final 11/15): every key must reach the same page (Shirin, 2026-12-10: Elaine's 11/15 rows
+                # were plain text)
+                more = defaultdict(list)
+                # NorCal-style areas keep club names at Sectionals and only exact names alias there, so those
+                # entries are our own teams too (Shirin, 2026-12-10: Sectionals rows on NorCal pages were plain text)
+                area_club = self.state in AREA_DISTRICT and stage == "Sectionals"
+                for mid in mids:
+                    m = self.matches[mid]
+                    for i, side in enumerate(("home", "away")):
+                        ct = (m.get("teams") or [None, None])[i]
+                        nm = m.get(side, "")
+                        if nm in names:
+                            if ct and ct != names[nm][0] and ct not in more[nm]:
+                                more[nm].append(ct)
+                                disp, _cap, alias = names[nm][1]
+                                if alias and (local or disp in self.own_areas() or area_club):
+                                    self.po_raw.append((ct, alias))
+                        else:
+                            names[nm] = (ct, self.champ_team_label(nm, local, g["teams"], tid_short, ct, stage))
+                            disp, _cap, alias = names[nm][1]
+                            # our own team's playoff entry links its league team from player pages too (Shirin, 2026-12-08:
+                            # playoff rows' team names weren't clickable); other states' teams never borrow a local page
+                            if ct and alias and (local or disp in self.own_areas() or area_club):
+                                self.po_raw.append((ct, alias))
+                ms = [dict(self.matches[x], _id=x) for x in mids]
+                key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
+                st = tally(ms, key)
+                ordered = (knockout_order(ms, st, key) if stage == "Nationals"
+                           else sectional_order(ms, st, key) if stage == "Sectionals" else order(st))
+                tlist = []
+                nmap = {}
+                for j, nm in enumerate(ordered):
+                    ct, (disp, cap, alias) = names.get(nm, (None, (nm, None, None)))
+                    row = {"k": j, "st": st[nm]}
+                    if alias:
+                        row["t"] = alias
+                    elif ct:
+                        row["ct"] = ct  # popped at write time: a roster-only page when no team page resolves
+                        if more.get(nm):
+                            row["cts"] = more[nm]  # the same team's keys from the stage's other flights
+                        xr = None if local else self.xstate_team(ct, nm)
+                        if xr:
+                            row["xr"] = xr  # resolved to [st, year, season, team] once every state is built
+                            for c in [ct] + more.get(nm, []):
+                                self.po_xraw.append((c, xr))
+                    if disp:
+                        row["n"] = disp
+                    if cap:
+                        row["cap"] = cap
+                        if ct in self.origins:  # the club most of its players came from, shown under the state (Shirin, 2026-12-02)
+                            row["club"] = short_team(self.origins[ct], self.state)
+                    tlist.append(row)
+                    nmap[nm] = j
+                dates = [self.matches[x]["date"] for x in mids]
+                where = {"Districts": area or self.state_name, "Sectionals": self.section or "Section"}.get(stage, "")
+                if stage == "Nationals":
+                    where = f"{len(ordered)} sections"
+                rounds = {}
+                if stage == "Nationals":
+                    last = max(_dk(d) for d in dates)
+                    lm = [x for x in mids if _dk(self.matches[x]["date"]) == last and played(self.matches[x])]
+                    if 0 < len(lm) <= 4:
+                        for x in lm:
+                            h, a = nmap.get(self.matches[x]["home"]), nmap.get(self.matches[x]["away"])
+                            rounds[x] = ("Final" if {h, a} == {0, 1} else "3rd place" if {h, a} == {2, 3}
+                                         else "Semifinal" if len(lm) > 2 else "")
+                cms = []
+                for x in sorted(mids, key=lambda x: (_dk(self.matches[x]["date"]), x)):
+                    m = self.matches[x]
+                    mo = self.match_out(x, people, ctx=cid)
+                    mo["hk"], mo["ak"] = nmap.get(m.get("home")), nmap.get(m.get("away"))
+                    if rounds.get(x):
+                        mo["rd"] = rounds[x]
+                    matches[x] = mo
+                    cms.append(x)
+                champs[cid] = {"cid": cid, "lid": lid, "stage": stage, "where": where, **({"area": area} if area else {}),
+                               "from": min(dates, key=_dk), "to": max(dates, key=_dk),
+                               "teams": tlist, "mids": cms, "name": first.get("name", "")}
+                out.setdefault(stage, cid)
+                if area:
+                    out.setdefault("areas", []).append(cid)  # every area's Districts table, in area order
+                # how far each of our teams went (highest stage only)
+                for row in tlist:
+                    if row.get("t") and row["t"] in teams:
+                        teams[row["t"]]["far"] = [stage, row["k"] + 1]
         league["champs"] = out
 
 
@@ -849,7 +1079,9 @@ def season_level(person: dict, year: int) -> str:
         n = float(person.get("ntrp") or 0)
     except ValueError:
         n = 0
-    if not lv or not (1.0 <= n <= 7.0) or abs(float(lv[:3]) - n) < 0.01:
+    if not lv:  # no rating on the list: the season's roster level (Shirin, 2026-12-09: Michele Kreuzberger)
+        return roster_level(person)
+    if not (1.0 <= n <= 7.0) or abs(float(lv[:3]) - n) < 0.01:
         return lv
     year_end_levels()
     dt = _LEVEL_DATE.get((person.get("tl_pid") or "", lv))
@@ -904,6 +1136,39 @@ def _season_level(person: dict, year: int) -> str:
 
 SEASON_U: dict = {}  # (crawl pid, year) -> that season's USTA level ("3.5c")
 LINE_U: dict = {}  # (match id, crawl pid) -> USTA rating in effect on the match date
+# refit 2026-12-12 on NV + NorCal lines through June 2026, checked on July-December (said 85%, won 87% before;
+# 84% now): singles 3.9 with a 3.5% upset floor, doubles 4.15 with 1%
+XP_SLOPE_S, XP_SLOPE_D = 3.9, 4.15
+XP_FLOOR_S, XP_FLOOR_D = 0.035, 0.01
+LEVEL_PLAYED: dict = {}  # crawl pid -> highest NTRP level played (the display scale's evidence ceiling)
+
+
+def line_win_pct(home: list, away: list, q: dict, ref: str | None = None) -> int | None:
+    """Home side's chance (whole %) to win a line, from everyone's pre-match shIQ: the display numbers go back to
+    the engine scale first, a pair is the mean of its two. Same curve as the old dashboard's explorer "fav %"
+    (Shirin, 2026-12-07: bring fav % back). None when anyone lacks a pre-match rating (mixed, unknowns)."""
+    from engine.shiq_display import from_display
+    from engine.ratings_v9 import win_probability
+    if not home or not away or len(home) != len(away):
+        return None
+    side = []
+    for ps in (home, away):
+        v = []
+        for p in ps:
+            pre = (q.get(p) or [None])[0]
+            if pre is None:
+                return None
+            # the engine number itself where we have it (display history is capped as of its date)
+            raw = ((LINE_TL_E.get(p) or {}).get(ref) or [None])[0] if ref else None
+            v.append(raw if raw is not None else from_display(pre, LEVEL_PLAYED.get(p)))
+        side.append(sum(v) / len(v))
+    # slope fit on NV 2024-26 lines (40,860; Brier): singles 3.5 (.1888 vs .1907 at the engine's settled 4.5),
+    # doubles 4.0 (.1853 vs .1858); the display->engine mapping flattens the gaps a little
+    s = len(home) == 1
+    return round(100 * win_probability(side[0] - side[1], XP_SLOPE_S if s else XP_SLOPE_D,
+                                       floor=XP_FLOOR_S if s else XP_FLOOR_D))
+
+
 ALIAS: dict = {}  # crawl alias pid -> the real person's crawl pid (build_directory._crawl_aliases)
 
 
@@ -944,7 +1209,9 @@ def _people_table(pids: set, crawl: dict, info: dict, year: int) -> dict:
         person = (crawl.get("people") or {}).get(pid) or {}
         i = info.get(pid) or {}
         row = [name_case(person.get("name") or i.get("name") or ""), i.get("page")]
-        row.append(season_level(person, year))
+        # teams forming in registration play on the newest year-end list (2027 rosters: the Dec 2026 ratings;
+        # Shirin, 2026-12-10), not the rating their last crawl showed
+        row.append((i.get("usta") or season_level(person, year)) if crawl.get("registration") else season_level(person, year))
         row.append(round(float(i["shiq"]), 2) if i.get("shiq") is not None else None)
         row.append(i.get("bump"))
         row.append(i.get("usta") or None)  # newest year-end rating we have ("USTA now" on rosters)
@@ -982,7 +1249,171 @@ def _lvl_num(text) -> float | None:
         return None
 
 
+_ENGINE = False  # True while team_strength picks Sharks on engine-scale numbers
+LINE_TL_E: dict = {}  # line_tl on the engine scale (build_directory fills it)
+ASOF_E: dict = {}  # ASOF on the engine scale, for Sharks picks
+ASOF: dict = {}  # pid -> [(date key, shIQ after that line), ...] sorted (build_site fills it)
+
+
+PAIR_RES: dict = {}  # (pid, pid) sorted -> [(date key, game share minus expected), ...] (build_directory fills it)
+PAIR_SLOPE = 0.4     # game share per rating point near an even match (0.5 * K)
+PAIR_PRIOR = 10      # shrink: a pair's chemistry = sum of residuals / (n + PAIR_PRIOR); 2-3 lines say little
+PAIR_CAP = 0.3       # rating points, either way
+
+
+PAIR_HALF = 120   # days: a line together counts half as much this long before `when` (Shirin, 2026-12-07:
+                  # "there should be a fall off")
+
+
+def _pair_w(d, when):
+    age = (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2])
+    return 0.5 ** (age / PAIR_HALF) if 0 <= age <= 372 else 0.0
+
+
+def pair_chem(a, b, when) -> float:
+    """How much better (+) or worse (-) a doubles pair has done together than their ratings expected, in
+    rating points, from their lines in the year up to `when`, recent lines weighing more; shrunk toward 0
+    for few (or old) matches."""
+    rs = PAIR_RES.get(tuple(sorted((a, b))))
+    if not rs or not when:
+        return 0.0
+    r = [(_pair_w(d, when), x) for d, x in rs if d <= when]
+    r = [(w, x) for w, x in r if w]
+    if len(r) < FAMILIAR_N:  # one or two lines together shouldn't push a weaker player in (Shirin, 2026-12-06:
+        return 0.0          # Val + Melissa Hicks on a 6-1 6-0 win last July)
+    sw = sum(w for w, _ in r)
+    return max(-PAIR_CAP, min(PAIR_CAP, sum(w * x for w, x in r) / (sw + PAIR_PRIOR) / PAIR_SLOPE))
+
+
+SING_RES: dict = {}; SING_PRIOR = 5; SING_CAP = 0.4; SING_DAYS = 744
+
+
+def singles_form(p, when) -> float:
+    """How much better (+) or worse (-) a player has done in singles than their rating expected, in rating
+    points, from their singles lines in the two years up to `when`; shrunk toward 0 for few lines."""
+    rs = SING_RES.get(p)
+    if not rs or not when:
+        return 0.0
+    r = [x for d, x in rs if d <= when and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= SING_DAYS]
+    if not r:
+        return 0.0
+    return max(-SING_CAP, min(SING_CAP, sum(r) / (len(r) + SING_PRIOR) / PAIR_SLOPE))
+
+
+FAMILIAR_W = 2.0  # familiar pair: recency-weighted lines together (3 recent, or more spread out)
+FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
+FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
+                        # ratings by ~0.007 game share vs -0.002 for first-time pairs)
+MIXED_ORDER = 0.2     # mixed: pair sum + this per NTRP level the man is above the woman (Shirin, 2026-12-04:
+                      # "you want the man to be the higher rated player"); refit with mxQ on 2025-26 mixed lines
+                      # (engine/mxq.py MAN_ABOVE, was 0.085)
+
+
+def pair_count(a, b, when) -> float:
+    """Lines together in the year up to `when`, recent ones counting more (see PAIR_HALF)."""
+    rs = PAIR_RES.get(tuple(sorted((a, b)))) or []
+    return sum(_pair_w(d, when) for d, _ in rs if when and d <= when)
+
+
+def _asof(pid, when, fallback):
+    """pid's shIQ after their last line on or before `when` (a date key); fallback when none."""
+    from bisect import bisect_right
+    pts = (ASOF_E if _ENGINE else ASOF).get(pid)
+    if not pts or not when:
+        return fallback
+    i = bisect_right(pts, (when, float("inf")))
+    if not i or i == len(pts):
+        return fallback
+    if _ENGINE:
+        return pts[i - 1][1]
+    # timelines are on the engine scale; the site shows the display scale. Move the current display number
+    # by the display-scale change since then.
+    from engine.shiq_display import to_display
+    try:
+        return fallback + float(to_display(pts[i - 1][1])) - float(to_display(pts[-1][1]))
+    except (TypeError, ValueError):
+        return fallback
+
+
+_INFO_E: dict = {"src": None, "view": None}
+
+
+def _engine_info(info: dict) -> dict:
+    """info with engine-scale shIQ and singles offset in place of the display ones (built once per info)."""
+    if _INFO_E["src"] is not info:
+        _INFO_E["view"] = {p: ({**v, "shiq": v["eq"], "so": v.get("eso", 0.0)} if v.get("eq") is not None else v)
+                           for p, v in info.items()}
+        _INFO_E["src"] = info
+    return _INFO_E["view"]
+
+
+SINGLES_POINTS = 3.0  # singles lines in the last 6 months count 1, older ones up to 2 years 0.5
+SINGLES_NEAR = 2.0  # a near miss can still play singles when clearly stronger than every qualifier
+
+LINE_FMT: dict = defaultdict(Counter)  # (season, tag, div, level) and coarser keys -> Counter of (singles, doubles)
+
+
+def _fmt_keys(lg: dict) -> list:
+    k = (lg.get("season"), lg.get("tag"), lg.get("div"), str(lg.get("level") or ""))
+    return [k, k[:3], k[1:3]]
+
+
+def note_line_format(lg: dict, m: dict) -> None:
+    """Count one played match's line format for its league (only matches with every line in)."""
+    labs = [ln.get("l") or "" for ln in m.get("lines") or []]
+    ns, nd = sum(x.startswith("S") for x in labs), sum(x.startswith("D") for x in labs)
+    if ns + nd:
+        for k in _fmt_keys(lg):
+            LINE_FMT[k][(ns, nd)] += 1
+
+
+def line_format(lg: dict) -> tuple:
+    """(singles, doubles) lines the league usually plays: same season + league + level, else the league at
+    any level, else the league in any season; 2 singles + 3 doubles when nothing has been played."""
+    for k in _fmt_keys(lg):
+        c = LINE_FMT.get(k)
+        if c:
+            return c.most_common(1)[0][0]
+    return 2, 3
+
+
 def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
+                  people: dict | None = None) -> dict:
+    """See _team_strength. Sharks picks the lineup on engine-scale shIQ (Shirin, 2026-12-08: "the display
+    number is ONLY for display; models and decisions use our internal numbers"); the averages, roster
+    "then" numbers and the numbers shown beside each Sharks player stay on the display scale."""
+    global _ENGINE
+    out = _team_strength(tid, team, matches, info, league, people)
+    _ENGINE = True
+    try:
+        eng = _team_strength(tid, team, matches, _engine_info(info), league, people)
+    finally:
+        _ENGINE = False
+    if not eng.get("skl"):
+        out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
+        return out
+    last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+                default=None)
+    mx_when = last_ or (9999, 12, 31)  # no match yet (registration): today's mxQ (Shirin, 2026-12-13: DTC3 showed shIQ)
+
+    def shown(p, singles):
+        if league.get("div") == "X" and _mxq.DISP.get(p):  # mixed: display mxQ as of then
+            v = _mxq.disp_asof(p, mx_when)
+            if v is not None:
+                return round(v, 2)
+        i = info.get(p) or {}
+        v = _asof(p, last_, float(i["shiq"])) if i.get("shiq") is not None else None
+        if v is None:
+            return None
+        return round(v + (float(i.get("so") or 0.0) if singles else 0.0), 2)
+    skl = [[ln, ps, [shown(p, ln.startswith("S")) for p in ps]] for ln, ps, _ in eng["skl"]]
+    vals = [x for _, _, vs in skl for x in vs if x is not None]
+    out["skl"] = skl
+    out["sk"] = round(sum(vals) / len(vals), 3) if vals else None
+    return out
+
+
+def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                   people: dict | None = None) -> dict:
     """Team strength numbers for the team page (Shirin, 2026-12-04; tested on 2024-26 team matches):
     ta  Team avg: mean shIQ of everyone on the roster or in its lines.
@@ -993,6 +1424,8 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         skl = [[line, [pids], [values]], ...]. Mixed, combo and Tri-Level flights use the
         strongest LEGAL lineup (_sharks_ruled)."""
     lines_by: dict = defaultdict(int)
+    d_use: dict = defaultdict(list)  # pid -> doubles line numbers played for this team
+    pair_use: dict = defaultdict(list)  # sorted pair -> doubles line numbers they played together for this team
     played = 0
     n_s = n_d = 0
     for m in matches.values():
@@ -1006,6 +1439,11 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                 n_s = max(n_s, num)
             elif lab.startswith("D"):
                 n_d = max(n_d, num)
+                if num:
+                    for p in ln.get(side) or []:
+                        d_use[p].append(num)
+                    if len(ln.get(side) or []) == 2:
+                        pair_use[tuple(sorted(ln[side]))].append(num)
             if ln.get("w") in ("h", "a"):
                 for p in ln.get(side) or []:
                     if not str(p).startswith("~"):
@@ -1015,53 +1453,197 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     pids = [p for p, _ in team.get("ro") or [] if p and not str(p).startswith("~")]
     pids += [p for p in lines_by if p not in pids]
     sq = {p: float((info.get(p) or {}).get("shiq")) for p in pids if (info.get(p) or {}).get("shiq") is not None}
+    mixed_t = league.get("div") == "X"
+    if mixed_t and not _ENGINE:
+        # mixed teams show mxQ (Shirin, 2026-12-10): each player's latest display mxQ, shIQ when they have none
+        sq = {p: v for p in pids if (v := _mxq.disp_asof(p, (9999, 12, 31)) if _mxq.DISP.get(p) else sq.get(p)) is not None}
     out = {"ta": round(sum(sq.values()) / len(sq), 3) if sq else None, "la": None, "lan": played,
            "sk": None, "skl": None}
     tot = sum(lines_by[p] for p in sq)
     if played >= 2 and tot:
         out["la"] = round(sum(sq[p] * lines_by[p] for p in sq) / tot, 3)
+    last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+                default=None)
+    # a team with no match yet (registration) rates on today's mxQ (Shirin, 2026-12-13: DTC3's Sharks showed shIQ)
+    mx_when = last_ or (9999, 12, 31)
+
+    def _then(p, v):
+        x = _mxq.disp_asof(p, mx_when) if mixed_t and not _ENGINE else None
+        return x if x is not None else _asof(p, last_, v)
+    sq = {p: _then(p, v) for p, v in sq.items()}  # Sharks: ratings as of the team's last match
+    if _ENGINE and league.get("div") == "X":
+        # mixed Sharks pick on mxQ: shIQ plus each player's mixed offset as of then; mixed-only players (no
+        # shIQ) join at their mxQ (Shirin, 2026-12-10)
+        sq = {p: v + _mxq.offset_asof(p, mx_when) for p, v in sq.items()}
+        for p in pids:
+            if p not in sq and p in _mxq.BASE:
+                sq[p] = _mxq.BASE[p] + _mxq.offset_asof(p, mx_when)
+    # roster "then" shIQ (Shirin, 2026-12-07: shIQ then and now on rosters, like USTA): the as-of number, or
+    # None for players with no rated line on or before the team's last match
+    from bisect import bisect_right
+    out["_then"] = {p: (round(v, 2) if last_ and bisect_right(ASOF.get(p) or [], (last_, float("inf"))) else None)
+                    for p, v in sq.items()}
+    if mixed_t and not _ENGINE:
+        out["_then"] = {p: (round(x, 2) if (x := _mxq.disp_asof(p, last_)) is not None else None) for p in sq}
     if not n_d and not n_s:
-        n_s, n_d = 2, 3
+        # no matches yet: the league's usual format (Shirin, 2026-12-14: 40+ plays one singles line, not two)
+        n_s, n_d = line_format(league)
     lvtxt = str(league.get("level") or "")
     lv = _lvl_num(lvtxt.replace("/", " "))
     tri = "/" in lvtxt or "TRI" in str(league.get("tag") or "").upper()
     mixed = league.get("div") == "X"
     combo = lv is not None and lv > 5.5 and not tri
+    # singles spots: not for a player whose last singles line was over a year before the team's last
+    # match AND at a lower level than the team's (Shirin, 2026-12-04: Mary Lind's last singles was 3.5
+    # in 9/2025, so not on a fall 2026 4.0 team). A player who played only singles that year (no
+    # doubles line) doesn't get a doubles spot. Others fill in only when there aren't enough.
+    last = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
+               default=None)
+    if last is None:
+        # a team with no matches yet (a new season) judges singles duty from today, not from nothing (Shirin,
+        # 2026-12-11: Tanya Hale, 0 singles in 214 lines, at S1 on winter 2027 Red Rock 2)
+        _t = _date.today()
+        last = (_t.year, _t.month, _t.day)
+
+    def within(k):
+        return bool(k and last and (last[0] - k[0]) * 372 + (last[1] - k[1]) * 31 + (last[2] - k[2]) <= 372)
+
+    def recent(p):
+        return within((info.get(p) or {}).get("ls"))
+
+    def singles_ok(p):
+        # within a year at any level, or within 18 months at the team's level or higher (Shirin, 2026-12-04:
+        # Christina Drees' last singles was spring 2024, so not on the spring 2026 3.5 team)
+        r = info.get(p) or {}
+        k = r.get("ls")
+        grace = bool(k and last and (last[0] - k[0]) * 372 + (last[1] - k[1]) * 31 + (last[2] - k[2]) <= 558)
+        return recent(p) or (grace and r.get("sl") is not None and lv is not None and r["sl"] >= lv - 1e-9)
+
+    def singles_only(p):
+        return recent(p) and not within((info.get(p) or {}).get("ld"))
+
+    def by_usage(skl):
+        """chosen doubles pairs onto the lines the team actually played them on most (Shirin, 2026-12-04:
+        Christine is a D3 player on a good team, not D1). A pair's spot = mean line of its players'
+        doubles lines for this team; a player with none counts at the pair's rating rank."""
+        d = [x for x in skl if x[0].startswith("D")]
+        if len(d) < 2:
+            return skl
+        def spot(rank, ps):
+            # a pair the captain has played together 2+ times for this team goes where the captain put them
+            # (Shirin, 2026-12-08: Shi/Darian played D1 3 of 4 times on spring 3.0 DTC3, so they're D1, not
+            # behind a new pair rated 0.05 higher)
+            pu = pair_use.get(tuple(sorted(ps))) or []
+            if len(pu) >= 2:
+                return sum(pu) / len(pu)
+            # otherwise: where each player played (only players with doubles lines for this team), and how
+            # strong the pair is
+            v = [sum(d_use[p]) / len(d_use[p]) for p in ps if d_use.get(p)]
+            return 0.5 * (sum(v) / len(v) if v else rank + 1) + 0.5 * (rank + 1)
+        d2 = sorted(enumerate(d), key=lambda t: (spot(t[0], t[1][1]), t[0]))
+        d = [[f"D{i + 1}", x[1], x[2]] for i, (_, x) in enumerate(d2)]
+        return [x for x in skl if not x[0].startswith("D")] + d
+
     if tri or mixed or combo:
-        out.update(_sharks_ruled(sq, people or {}, n_d, lvtxt, lv, tri, mixed))
+        ok_d = {p: v for p, v in sq.items() if not singles_only(p)}
+        out.update(_sharks_ruled(ok_d, people or {}, n_d, lvtxt, lv, tri, mixed, last)
+                   or _sharks_ruled(sq, people or {}, n_d, lvtxt, lv, tri, mixed, last))
+        if out.get("skl") and not tri:  # Tri-Level lines are fixed by level
+            out["skl"] = by_usage(out["skl"])
         return out
     if lv is None:
         return out
     need = n_s + 2 * n_d
     if len(sq) < need:
         return out
-    ss = {p: float((info.get(p) or {}).get("ss") or sq[p]) for p in sq}
-    # singles spots go to players with a singles line in the year before the team's last match;
-    # others only when there aren't enough of them (Shirin, 2026-12-04)
-    last = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
-               default=None)
-    def recent(p):
-        ls = (info.get(p) or {}).get("ls")
-        return bool(ls and last and (last[0] - ls[0]) * 372 + (last[1] - ls[1]) * 31 + (last[2] - ls[2]) <= 372)
-    cand = [p for p in sq if recent(p)]
+    # singles strength = the (as-of) shIQ plus the player's singles offset, shrunk toward 0 when it rests on few
+    # singles matches, all on the display scale
+    # ...minus how much worse than expected they've done in singles lines lately (a penalty only: a few good
+    # singles results shouldn't jump a player ahead; Stacia Walker over Samantha on summer 4.0 DTC)
+    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) + min(0.0, singles_form(p, last)) for p in sq}
+    # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
+    # singles on any other team (any level) within about a season (186 days) of this team's last match
+    # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
+    team_sn = Counter(p for m in matches.values() if tid in (m.get("h"), m.get("a"))
+                      for ln in m.get("lines") or [] if (ln.get("l") or "").startswith("S")
+                      for p in ln.get("h" if m.get("h") == tid else "a") or [])
+    team_s = set(team_sn)
+    # the captain's own choices count too: +0.02 per singles line played for this team, up to 5 (Shirin,
+    # 2026-12-04: Yari plays way more singles than Emmy)
+    spick = {p: ss[p] + 0.02 * min(team_sn.get(p, 0), 5) for p in ss}
+
+    def singles_now(p):
+        if p in team_s:
+            return True
+        # comfortable in singles (Shirin, 2026-12-14): "you've played it enough recently to be thrown in, or
+        # within recent enough history you played it all the time, like an old friend". Singles lines in the
+        # last six months count 1, older ones up to two years back count half; 3 points makes a singles player
+        # (3 in six months, or 6 in two years, or a mix). Morgan Daley (1 line in two years) is out; Tina Back
+        # (10 lines, last one ten months ago) is in.
+        return singles_points(p) >= SINGLES_POINTS
+
+    def singles_recent(p):
+        # at least one singles line in the last six months (a near miss must be playing singles now: Arika
+        # Carrier's four singles lines were all a year ago, at 3.0)
+        return any(0 <= (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 186
+                   for y, mo, d, fl in (info.get(p) or {}).get("sx") or []) if last else False
+
+    def singles_points(p):
+        if not last:
+            return 0.0
+        ago = [(last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d)
+               for y, mo, d, fl in (info.get(p) or {}).get("sx") or [] if (y, mo, d) <= last]
+        return sum(1.0 if a <= 186 else 0.5 for a in ago if a <= 744)
+
+    # players who played singles for THIS team come first; singles elsewhere only fills in (Shirin,
+    # 2026-12-06: Stacia Walker at S1 on summer 4.0 DTC, where Samantha and Alex played the singles)
+    cand = [p for p in sq if p in team_s]
+    # ...unless someone on singles duty elsewhere is clearly the better singles player (Shirin, 2026-12-06:
+    # Megan Bell over Michelle Meert on fall 3.5 DTC2; but Samantha, not Stacia, on summer 4.0 DTC)
+    top_team = max((ss[p] for p in cand), default=None)
+    cand += [p for p in sq if p not in cand and singles_now(p) and top_team is not None and ss[p] >= top_team + 0.15]
+    if len(cand) < n_s:
+        cand += [p for p in sq if p not in cand and singles_now(p)]
+    # a near miss (2+ points) who is clearly the better singles player than every qualifier can still play
+    # and has singles in the last six months (Shirin, 2026-12-14: Jessica Berger, 2-1 with two recent wins, over
+    # Hayley Hollander, 1-6 in seven lines)
+    top_c = max((ss[p] for p in cand), default=None)
+    if top_c is not None:
+        cand += [p for p in sq if p not in cand and singles_points(p) >= SINGLES_NEAR and singles_recent(p)
+                 and ss[p] >= top_c + 0.15]
+    if len(cand) < n_s:
+        cand += [p for p in sq if p not in cand and singles_ok(p)]
     if len(cand) < n_s:
         cand += sorted((p for p in sq if p not in cand), key=lambda p: -sq[p])[:n_s - len(cand)]
     best = None
     from itertools import combinations
     for singles in combinations(sorted(cand), n_s):
-        rest = sorted((p for p in sq if p not in singles), key=lambda p: -sq[p])[:2 * n_d]
-        total = sum(ss[p] for p in singles) + sum(sq[p] for p in rest)
+        rest = sorted((p for p in sq if p not in singles), key=lambda p: (singles_only(p), -sq[p]))[:2 * n_d]
+        # every line is one point: a singles player carries a whole line, a doubles player half of one
+        # (Shirin, 2026-12-05: why Michelle Meert at S1 over Val, Megan or Chantel?)
+        total = sum(spick[p] for p in singles) + 0.5 * sum(sq[p] for p in rest)
         if best is None or total > best[0]:
             best = (total, sorted(singles, key=lambda p: -ss[p]), rest)
     total, singles, dbl = best
-    out["sk"] = round(total / need, 3)
+    out["sk"] = round((sum(ss[p] for p in singles) + sum(sq[p] for p in dbl)) / need, 3)
+    # who plays with whom: the best pairing of the top doubles players plus a few more, counting each
+    # pair's chemistry (their record together vs what their ratings expected)
+    pool = sorted((p for p in sq if p not in singles), key=lambda p: (singles_only(p), -sq[p]))[:2 * n_d + 4]
+    dr = _sharks_ruled({p: sq[p] for p in pool}, people or {}, n_d, lvtxt, lv, False, False, last, plain=True)
+    if dr.get("skl"):
+        out["sk"] = round((sum(ss[p] for p in singles) + dr["sk"] * 2 * n_d) / need, 3)
+        out["skl"] = [[f"S{i + 1}", [p], [round(ss[p], 2)]] for i, p in enumerate(singles)] + dr["skl"]
+        out["skl"] = by_usage(out["skl"])
+        return out
     out["skl"] = ([[f"S{i + 1}", [p], [round(ss[p], 2)]] for i, p in enumerate(singles)] +
                   [[f"D{i + 1}", dbl[2 * i:2 * i + 2], [round(sq[x], 2) for x in dbl[2 * i:2 * i + 2]]]
                    for i in range(n_d)])
+    out["skl"] = by_usage(out["skl"])
     return out
 
 
-def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, mixed: bool) -> dict:
+def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, mixed: bool,
+                  when=None, plain: bool = False) -> dict:
     """Strongest legal doubles lineup for flights with level rules (Shirin, 2026-12-04), using each
     player's NTRP level for the season (people row [2]) and gender (row [6]):
       combo (e.g. 7.0): a pair's levels add up to at most the combo; no player above combo/2 + 0.5
@@ -1074,19 +1656,23 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
     for p in sq:
         row = people.get(p) or []
         x = _lvl_num(str(row[2] if len(row) > 2 else "")[:3])
-        if x is not None:
+        if x is not None or plain:
             lvl[p] = x
             gen[p] = (row[6] if len(row) > 6 else "") or ""
     pool = sorted(lvl, key=lambda p: -sq[p])
-    if tri:
+    if plain:  # no level rules: best pairing of these players (partner chemistry decides who plays with whom)
+        line_lv = [0.0] * n_d
+    elif tri:
         levels = sorted({float(x) for x in re.findall(r"\d\.\d", lvtxt)}, reverse=True)
         line_lv = (levels + [levels[-1]] * n_d)[:n_d] if levels else []
     else:
         line_lv = [lv] * n_d
-    if not line_lv or lv is None and not tri:
+    if not plain and (not line_lv or lv is None and not tri):
         return {}
 
     def ok(a, b, i):
+        if plain:
+            return True
         if mixed and ({gen[a], gen[b]} != {"M", "F"} or abs(lvl[a] - lvl[b]) > 1.0 + 1e-9):
             return False  # mixed pair: one man + one woman, at most 1.0 apart (Shirin, 2026-12-04)
         if tri and line_lv[i] > 5.5:
@@ -1100,7 +1686,16 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
         cap = line_lv[i]
         return lvl[a] + lvl[b] <= cap + 1e-9 and max(lvl[a], lvl[b]) <= cap / 2 + 0.5 + 1e-9
 
-    pairs = [[(sq[a] + sq[b], a, b) for i_a, a in enumerate(pool) for b in pool[i_a + 1:] if ok(a, b, i)]
+    def fit(a, b):
+        v = 2 * pair_chem(a, b, when) + (FAMILIAR_BONUS if pair_count(a, b, when) >= FAMILIAR_W else 0.0)
+        if plain:  # tie-break: partners of similar strength (Shirin, 2026-12-06: Val, the best, was paired
+            v -= 0.1 * abs(sq[a] - sq[b])  # with Melissa, one of the weakest, for no reason)
+        if mixed and lvl.get(a) is not None and lvl.get(b) is not None:
+            man, wom = (a, b) if gen[a] == "M" else (b, a)
+            v += MIXED_ORDER * (lvl[man] - lvl[wom])
+        return v
+
+    pairs = [[(sq[a] + sq[b] + fit(a, b), a, b) for i_a, a in enumerate(pool) for b in pool[i_a + 1:] if ok(a, b, i)]
              for i in range(n_d)]
     for pl in pairs:
         pl.sort(reverse=True)
@@ -1122,11 +1717,12 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
             go(i + 1, used, total + v, chosen)
             chosen.pop(); used.difference_update((a, b))
     go(0, set(), 0.0, [])
-    if best[1] is None:
+    if best[1] is None or not n_d:
         return {}
     order = list(range(n_d)) if tri else sorted(range(n_d), key=lambda i: -(sq[best[1][i][0]] + sq[best[1][i][1]]))
     lines = [best[1][i] for i in order]
-    return {"sk": round(best[0] / (2 * n_d), 3),
+    # the number is the plain mean shIQ of the chosen players; chemistry and mixed form only pick them
+    return {"sk": round(sum(sq[x] for pr in lines for x in pr) / (2 * n_d), 3),
             "skl": [[f"D{k + 1}", list(pr), [round(sq[x], 2) for x in pr]] for k, pr in enumerate(lines)]}
 
 
@@ -1150,27 +1746,204 @@ def line_view(tid: str, matches: dict) -> dict:
             sorted(acc.items(), key=lambda kv: (kv[0][:1] != "S", kv[0]))}
 
 
+class XpYear:
+    """One state's year of lines for the state-wide Singles & Doubles explorer (sitedata/<st>/xp-<year>.js).
+    Compact: P people [pid, name, page, season USTA, shIQ, gender, shIQ at that year's end]; T teams [season, tid, short name, lid];
+    L leagues [season, lid, tag, div, level]; M matches [date, league ix, home team ix or name, away ..., stage];
+    R lines [match ix, line, home P ixs, away P ixs (or "~name"), score, winner h/a, home fav % or null,
+    [pre, post] shIQ per player in home+away order (null when unknown)]."""
+
+    def __init__(self, crawl=None, year=None):
+        self.crawl = crawl or {}
+        self.year = year
+        self.P, self.pix, self.T, self.tix, self.L, self.lix, self.M, self.R = [], {}, [], {}, [], {}, [], []
+
+    def _p(self, pid, people):
+        if str(pid).startswith("~"):
+            return pid
+        if pid not in self.pix:
+            r = people.get(pid)
+            if not r:
+                return "~" + str(pid)
+            self.pix[pid] = len(self.P)
+            # no rating of their own that year (Erin Wilson 2026): the roster's level, no letter (Shirin, 2026-12-03)
+            lvl = r[2] or roster_level((self.crawl.get("people") or {}).get(pid) or {})
+            # P[6]: shIQ at the end of this year, so a past year shows the rating then (Shirin, 2026-12-08)
+            then = r[3]
+            if self.year and isinstance(r[3], (int, float)):
+                then = round(_asof(pid, (int(self.year), 12, 31), r[3]), 2)
+            self.P.append([pid, r[0], r[1], lvl, r[3], r[6] if len(r) > 6 else "", then])
+        return self.pix[pid]
+
+    def add(self, season, lg, tm, ch, ma, people):
+        for lid, v in lg.items():
+            if lid not in self.lix:
+                self.lix[lid] = len(self.L)
+                self.L.append([season, lid, v["tag"], v["div"], v["level"]])
+        for tid, t in tm.items():
+            if tid not in self.tix:
+                self.tix[tid] = len(self.T)
+                self.T.append([season, tid, t.get("sh") or t["n"], t["lid"]])
+        where = {}
+        for v in lg.values():
+            for f in v["flights"]:
+                for x in f["mids"]:
+                    where[x] = (v["lid"], None)
+        for c in ch.values():
+            for x in c["mids"]:
+                where[x] = (c["lid"], c)
+        for mid, m in ma.items():
+            if mid not in where:
+                continue
+            lid, C = where[mid]
+
+            def side(k):
+                if not C:
+                    return self.tix.get(m.get(k), m.get(k + "n") or "")
+                r = C["teams"][m[k + "k"]] if m.get(k + "k") is not None and m[k + "k"] < len(C["teams"]) else {}
+                return self.tix[r["t"]] if r.get("t") in self.tix else "~" + (r.get("n") or "")
+            mi = len(self.M)
+            self.M.append([mid, m.get("d") or "", self.lix[lid], side("h"), side("a"), C["stage"] if C else ""])
+            for ln in m.get("lines") or []:
+                if ln.get("w") not in ("h", "a"):
+                    continue
+                q = dict(ln.get("q") or {})
+                refs = ln["h"] + ln["a"]
+                # mixed lines don't feed shIQ, so they carry none: use each player's shIQ just before the match
+                # (their last line before that day), never a year-end number (Shirin, 2026-12-08)
+                dk = _dkey(m.get("d"))
+                for x in refs:
+                    if q.get(x) is None and dk and isinstance((people.get(x) or [None] * 4)[3], (int, float)):
+                        pre = round(_asof(x, (dk[0], dk[1], dk[2] - 1), people[x][3]), 3)
+                        q[x] = [pre, pre]
+                self.R.append([mi, ln["l"], [self._p(x, people) for x in ln["h"]], [self._p(x, people) for x in ln["a"]],
+                               ln.get("s") or "", ln["w"], ln.get("p"), [q.get(x) for x in refs]])
+
+    def out(self, st, year):
+        return {"state": st.upper(), "year": year, "P": self.P, "T": self.T, "L": self.L, "M": self.M, "R": self.R}
+
+
+def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | None:
+    """Teams forming in registration (no matches yet), from data/tl_rosters_<year>_<st>.json (the Mac crawl), as a
+    crawl the season builder reads: the Schedule's registration chips open these league pages (Shirin, 2026-12-10).
+    Roster names link to a person only when the latest crawl has exactly one person of that name in the state."""
+    files = sorted(DATA_DIR.glob(f"tl_rosters_{year}_*.json"))
+    if not files:
+        return None
+    # newest crawl first, then older years: a player who sat out the latest year still links (Shirin, 2026-12-13:
+    # Jay Hu played 2024-25, not 2026, and showed a bare "4" with no mxQ on Life Time 1's 2027 roster)
+    by_name: dict = {}
+    lp: dict = {}
+    for c in (latest,) + tuple(older):
+        seen: dict = defaultdict(set)
+        for key, pid in ((c or {}).get("identity_person") or {}).items():
+            nm, _, tid = key.partition("#")
+            seen[(tid.split("|")[0], nm)].add(pid)
+        for k, v in seen.items():
+            by_name.setdefault(k, v)
+        for pid, row in ((c or {}).get("people") or {}).items():
+            lp.setdefault(pid, row)
+    teams, ident, people = {}, {}, {}
+    seen_roster: set = set()
+    for f in files:
+        code = f.stem.rsplit("_", 1)[-1].upper()
+        area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
+        for t in (json.loads(f.read_text()).get("teams") or {}).values():
+            if not t.get("name") or not t.get("league"):
+                continue
+            # TennisLink pads a forming flight with numbered placeholder slots ("14", "15", "20"): skip a team whose
+            # name is only a number when it has no roster and no captain, so a real team named "20" still shows
+            # (Shirin, 2026-12-10)
+            if str(t["name"]).strip().isdigit() and not t.get("roster") and not t.get("captain"):
+                continue
+            flight = t.get("flight", "") + (" / " + t["subflight"] if t.get("subflight") else "")
+            # a team TennisLink renamed during registration ("DTC #1" -> "DTC") stays in the crawl file under both
+            # names with the same captain and roster: list it once, under the name seen first (Shirin, 2026-12-14:
+            # Bill Oakley's 40+ 4.0 team showed twice)
+            names = tuple(sorted(norm_name(r.get("name", "")) for r in t.get("roster") or []))
+            if names:
+                sig = (area, t["league"], flight, norm_name(t.get("captain") or ""), names)
+                if sig in seen_roster:
+                    continue
+                seen_roster.add(sig)
+            tid = "|".join((area, t["league"], flight, t["name"])).upper()
+            teams[tid] = {"name": t["name"], "league": t["league"], "flight": flight, "kind": "league",
+                          "roster": t.get("roster") or [], "match_ids": [], "url": t.get("url"),
+                          **{k: t[k] for k in ("captain", "co_captain", "facility", "league_dates") if t.get(k)}}
+            for r in t.get("roster") or []:
+                nm = norm_name(r.get("name", ""))
+                pids = by_name.get((area, nm)) or set()
+                if len(pids) == 1:
+                    pid = next(iter(pids))
+                    ident[f"{nm}#{tid}"] = pid
+                    if pid in lp:
+                        people[pid] = lp[pid]
+    return {"year": year, "registration": True, "teams": teams, "matches": {}, "champ_flights": {},
+            "people": people, "identity_person": ident}
+
+
 def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl: dict,
                bump_watch: list | None = None, home_panel: dict | None = None) -> dict:
     """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
     OUT.mkdir(exist_ok=True)
     stats = {}
+    # each person's shIQ after every crawled line, by date: a past season's Sharks lineup uses the ratings
+    # players had then, not today's (Shirin, 2026-12-04: Christine and Kim were rated lower in spring)
+    global ASOF, ASOF_E
+    dates = {mid: _dkey(m.get("date")) for c in year_crawls.values() if c
+             for mid, m in (c.get("matches") or {}).items()}
+    ASOF, ASOF_E = {}, {}
+    for dst, src in ((ASOF, line_tl), (ASOF_E, LINE_TL_E)):
+        for pid, tl in src.items():
+            pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
+                         if v and v[1] is not None and dates.get(r.split("|")[0]))
+            if pts:
+                dst[pid] = pts
+
+    def shiq_e(pid, when):
+        pts = ASOF_E.get(pid)
+        i = bisect_right(pts, (when, float("inf"))) if pts else 0
+        return pts[i - 1][1] if i else None
+    from bisect import bisect_right
+    _retire.learn(year_crawls.values())
+    from engine import mxq
+    if not mxq.N:  # build_directory runs it before player pages; standalone runs here
+        print(f"  [mxQ] {mxq.compute(year_crawls, shiq_e, GENDER, ALIAS)} mixed lines rated")
+    pending, xraw = [], []
+    year_crawls = dict(year_crawls)
+    ny = max(year_crawls) + 1 if year_crawls else None
+    reg = registration_crawl(ny, year_crawls[ny - 1], tuple(year_crawls[y] for y in sorted(year_crawls, reverse=True) if y < ny - 1)) if ny else None
+    REG_TEAMS.clear()
+    reg_pids = set()
+    if reg:
+        year_crawls[ny] = reg
+        reg_pids = {ALIAS.get(p, p) for p in reg["identity_person"].values()}
+        print(f"  [reg] {len(reg['teams'])} registration teams, {len(reg_pids)} linked people")
     for st in states:
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
         index = {"state": st.upper(), "name": STATE_NAMES.get(st.upper(), st), "section": "", "years": {}}
+        LINE_FMT.clear()  # formats are per state
         search_teams = []
+        xp_years = []
         for year, crawl in sorted(year_crawls.items()):
+            xp = XpYear(crawl, year)
             if not crawl:
                 continue
             sb = SeasonBuilder(crawl, year, st, people_info, line_tl)
             res = sb.build()
+            xraw += sb.po_xraw
             if not res["leagues"]:
                 continue
             index["section"] = index["section"] or sb.section
             people = _people_table(res["people"] | {p for t in res["teams"].values() for p, _ in t["ro"]
                                                     if p and not str(p).startswith("~") and p in (crawl.get("people") or {})},
                                    crawl, people_info, year)
+            # disqualified that year: her "then" rating carries the D (disqualification) letter on every team
+            # she played that year (Shirin, 2026-12-08)
+            for p in sb.dq_pids:
+                if p in people and people[p][2]:
+                    people[p][2] = re.sub(r"[A-Za-z]$", "", str(people[p][2])).strip() + "d"
             for a in [p for p in people if p in ALIAS]:  # aliases show as the real person (their page and rating)
                 real = ALIAS[a]
                 people.setdefault(real, _people_table({real}, crawl, people_info, year)[real])
@@ -1209,18 +1982,27 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                                              **({"u": {ix[p]: u for p, u in ln["u"].items() if p in ix}} if ln.get("u") else {}),
                                              **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
                                         for ln in v["lines"]]) for k, v in ma.items()}
+                for m in ma_raw.values():
+                    t_ = tm.get(m.get("h")) or tm.get(m.get("a"))
+                    if t_ and t_["lid"] in lg:
+                        note_line_format(lg[t_["lid"]], m)
                 strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]], people) for k, v in tm.items()}
                 for k, st_ in strength.items():
                     if st_.get("skl"):
                         st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
                     st_["lv"] = line_view(k, ma_raw)
-                tm = {k: dict(v, ro=[[ix[p] if p in ix else p, n] for p, n in v["ro"]], **strength[k]) for k, v in tm.items()}
+                for k, st_ in strength.items():
+                    then = st_.pop("_then", None) or {}
+                    mx_ = lg[tm[k]["lid"]].get("div") == "X"  # mixed rosters: mxQ now as a 4th field (Shirin, 2026-12-10)
+                    tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)]
+                                            + ([_mxq.disp_asof(ALIAS.get(p, p), (9999, 12, 31))] if mx_ else [])
+                                            for p, n in tm[k]["ro"]])
+                tm = {k: dict(v, **strength[k]) for k, v in tm.items()}
                 data = {"state": st.upper(), "stateName": index["name"], "section": sb.section, "year": year,
                         "season": season, "leagues": lg, "teams": tm, "matches": ma, "champs": ch,
                         "P": [[p] + people[p] for p in plist]}
-                (d / f"{year}-{season}.js").write_text(
-                    "TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
-                    encoding="utf-8")
+                xp.add(season, lg, tm, ch, ma_raw, people)
+                pending.append((d / f"{year}-{season}.js", data))  # written once every state is built (cross-state links)
                 summ = {}
                 for k, v in lg.items():
                     w = None
@@ -1246,12 +2028,30 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     MATCH_STATES.setdefault(mid, {})[st.lower()] = [st.lower(), year, season]
                 for t in tm.values():
                     rec = next((r[1:3] for f in lg[t["lid"]]["flights"] for r in f["st"] if r[0] == t["t"]), [0, 0])
-                    for raw_tid in sb.raw_of.get(t["t"], []):
+                    if crawl.get("registration"):  # player pages list the teams they're registering on (Shirin, 2026-12-12)
+                        L_ = lg[t["lid"]]
+                        for p_, *_ in t.get("ro") or []:
+                            p_ = plist[p_] if isinstance(p_, int) else p_  # rosters hold people-table indices by now
+                            if p_ in reg_pids:
+                                REG_TEAMS.setdefault(p_, []).append([st.lower(), year, season, t["t"], t["lid"], t["n"],
+                                                                      L_["level"], L_["tag"], L_["div"]])
+                    for raw_tid in ([] if crawl.get("registration") else sb.raw_of.get(t["t"], [])):  # no matches yet: player pages keep the played season as current
                         TEAM_LINKS[raw_tid] = [st.lower(), year, season, t["t"], t["lid"], rec[0], rec[1]]
                     search_teams.append([t["n"], year, season, t["t"], v["div"] if False else lg[t["lid"]]["div"],
                                          lg[t["lid"]]["level"], lg[t["lid"]]["tag"], t.get("cap")])
+            if xp.L and not crawl.get("registration"):
+                (d / f"xp-{year}.js").write_text("TM.xp(" + json.dumps(xp.out(st, year), ensure_ascii=False,
+                                                                   separators=(",", ":")) + ");\n", encoding="utf-8")
+                xp_years.append(year)
             stats[(st, year)] = (len(res["leagues"]), len(res["teams"]), len(res["matches"]))
+        index["reg"] = [str(y) for y, c in year_crawls.items() if c and c.get("registration") and str(y) in index["years"]]
         index["teams"] = search_teams
+        index["xp"] = xp_years  # years with a Singles & Doubles explorer file
+        # lefties (Shirin's list, data/lefties.json): the explorers put her L hand after their names (2026-12-09)
+        try:
+            index["lefty"] = json.loads((DATA_DIR / "lefties.json").read_text()).get("pages") or []
+        except (OSError, ValueError):
+            index["lefty"] = []
         # Home is per state: its own Bump watch and Bumped lists (Shirin, 2026-12-02)
         index["bumpWatch"] = (bump_watch.get(st.upper(), []) if isinstance(bump_watch, dict) else bump_watch) or []
         hp = (home_panel or {}).get(st.upper()) if isinstance(home_panel, dict) and "bumped" not in home_panel else (home_panel if st == "NV" else None)
@@ -1262,11 +2062,95 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         # [name, page, NTRP, registered city + state, gender, shIQ]: search rows show the NTRP in the person's
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
+        # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
+        # players with 10+ mixed lines in the newest played year
+        play_y = max([int(y) for y, c in year_crawls.items() if c and not c.get("registration")] or [0])
+
+        def _mx(cpid, sq):
+            pts = _mxq.DISP.get(cpid)
+            if not pts:
+                return None
+            ly = pts[-1][0][0]
+            if sq is None or (ly >= play_y and sum(1 for k, _ in pts if k[0] == ly) >= 10):
+                return round(pts[-1][1], 2)
+            return None
         plist = sorted({(name_case(v.get("name")), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "",
-                         round(v["shiq"], 2) if isinstance(v.get("shiq"), (int, float)) else None)
-                        for v in people_info.values() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
+                         round(v["shiq"], 2) if isinstance(v.get("shiq"), (int, float)) else None,
+                         _mx(cpid, v.get("shiq") if isinstance(v.get("shiq"), (int, float)) else None))
+                        for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
+    # other states' playoff teams link their own state's team page, now that every state's teams are known
+    for ct, xr in xraw:
+        if ct not in TEAM_LINKS and xr in TEAM_LINKS:
+            TEAM_LINKS[ct] = TEAM_LINKS[xr]  # player-page rows too
+    for path, data in pending:
+        for cid, C in (data.get("champs") or {}).items():
+            for k, row in enumerate(C.get("teams") or []):
+                xr = row.pop("xr", None)
+                ct = row.pop("ct", None)
+                cts = row.pop("cts", None) or []
+                if xr and xr in TEAM_LINKS:
+                    row["x"] = TEAM_LINKS[xr][:4]
+                elif ct and not row.get("t"):
+                    _roster_only_team(data, cid, C, k, row, ct)
+                    for c in cts:  # its other flights' keys open the same roster page
+                        TEAM_STATES.setdefault(c, {}).update(TEAM_STATES.get(ct) or {})
+        path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
+                        encoding="utf-8")
     from engine.site_pages import write_shells
     write_shells([(st.upper(), STATE_NAMES.get(st.upper(), st)) for st in states])
+    from engine.schedule import write_all as write_schedules
+    write_schedules()  # sitedata/<st>/schedule.js from data/schedule/ (league calendar)
     return stats
+
+def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str) -> None:
+    """Another state's playoff team with no team page of its own (we never crawled that state's season): a
+    roster-only team from the opponent rosters (data/opponent_rosters), so its name still opens a page with its
+    players and levels (Shirin, 2026-12-09: Montana Taylor at 2024 Sectionals). Players who played us link by
+    the season's people table; the rest show their name and roster level."""
+    from engine.crawl_history import norm_name
+    P = data.get("P") or []
+    played = set()
+    for mid in C.get("mids") or []:
+        m = (data.get("matches") or {}).get(mid) or {}
+        side = "h" if m.get("hk") == k else "a" if m.get("ak") == k else None
+        if side:
+            for ln in m.get("lines") or []:
+                played.update(x for x in ln.get(side) or [] if isinstance(x, int))
+    opp = _opp_rosters().get(ct)
+    ro = []
+    if opp and opp.get("roster"):
+        by_name = {norm_name(P[i][1]): i for i in played if i < len(P)}
+        for r in opp["roster"]:
+            nm = name_case(r.get("name") or "")
+            if not nm:
+                continue
+            ref = by_name.get(norm_name(nm), "~" + nm)
+            ro.append([ref, roster_level({"ntrp": r.get("level")}), None])
+    else:
+        # no roster crawled: every team we have matches for still gets a page, listing the players who played for
+        # it here (Shirin, 2026-12-09: "any team we've seen in matches should have a roster page")
+        ro = [[i, None, None] for i in sorted((i for i in played if i < len(P)), key=lambda i: str(P[i][1]))]
+    if not ro:
+        return
+    tid = f"{cid}-t{k}"
+    nm = "\u2009·\u2009".join(x for x in (row.get("n"), row.get("cap")) if x)  # "Montana · Taylor", like renamed teams
+    data.setdefault("teams", {})[tid] = {"n": nm, "sh": nm, "lid": C.get("lid"),
+                                          "ro": ro, "po": cid}
+    row["r"] = tid
+    # player-page rows link this page too, the player's own state's copy first (Shirin, 2026-12-09: Elaine's
+    # Nationals opponents were plain text)
+    st = str(data.get("state") or "").lower()
+    TEAM_STATES.setdefault(ct, {})[st] = [st, data.get("year"), data.get("season"), tid, C.get("lid")]
+
+
+_OPPR: dict | None = None
+
+
+def _opp_rosters() -> dict:
+    global _OPPR
+    if _OPPR is None:
+        f = DATA_DIR / "opponent_rosters" / "rosters_2024_2026.json"
+        _OPPR = (json.loads(f.read_text()).get("teams") or {}) if f.exists() else {}
+    return _OPPR

@@ -1434,9 +1434,9 @@
   "gender": "M",
   "city": "Las Vegas",
   "state": "NV",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=FLnWKKg1O7hU4C1Isgp%2bAg%3d%3d&e=1",
   "name": "Luis Barragan"
  },
@@ -3753,8 +3753,8 @@
  {
   "name_raw": "Chase, Alisa",
   "gender": "F",
-  "city": "SHAKOPEE",
-  "state": "MN",
+  "city": "Las Vegas",
+  "state": "NV",
   "level": "3.0",
   "rating_date": "12/31/2026",
   "rating_type": "C",
@@ -3764,8 +3764,8 @@
  {
   "name_raw": "Chase, Phillip",
   "gender": "M",
-  "city": "SHAKOPEE",
-  "state": "MN",
+  "city": "Las Vegas",
+  "state": "NV",
   "level": "4.5",
   "rating_date": "12/31/2026",
   "rating_type": "C",
@@ -3799,7 +3799,7 @@
   "gender": "M",
   "city": "Las Vegas",
   "state": "NV",
-  "level": "3.5",
+  "level": "3.0",
   "rating_date": "8/25/2025",
   "rating_type": "S",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=eI6x5ve2AK7aJJXOpmfDpw%3d%3d&e=1",
@@ -4178,6 +4178,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=2fW8GGvsC3x3wQ9r81ZlVg%3d%3d&e=1",
   "name": "Eric Chun"
+ },
+ {
+  "name_raw": "Chung, Cindy",
+  "gender": "F",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "2.5",
+  "rating_date": "12/10/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=IAXuXW1bbs8%2b9wc2ZHKn9g%3d%3d&e=1",
+  "name": "Cindy Chung"
  },
  {
   "name_raw": "Cimber, Tony",
@@ -4600,7 +4611,7 @@
  {
   "name_raw": "Counts, Raedene",
   "gender": "F",
-  "city": "Henderson",
+  "city": "Las Vegas",
   "state": "NV",
   "level": "3.0",
   "rating_date": "12/31/2026",
@@ -5163,9 +5174,9 @@
   "gender": "F",
   "city": "Henderson",
   "state": "NV",
-  "level": "3.0",
+  "level": "3.5",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=wgd15vnAohprC0EsnkDM0A%3d%3d&e=1",
   "name": "Robyn Davies"
  },
@@ -5366,6 +5377,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=I0gdI0z5Ji1akT33a3kaUQ%3d%3d&e=1",
   "name": "Stephen DeGuzman"
+ },
+ {
+  "name_raw": "del Alcazar, Sonny",
+  "gender": "M",
+  "city": "LAS VEGAS",
+  "state": "NV",
+  "level": "3.5",
+  "rating_date": "12/31/2025",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=mHpu1H0W6HfTZ0i3NabdfQ%3d%3d&e=1",
+  "name": "Sonny del Alcazar"
  },
  {
   "name_raw": "Del Vecchio, Gianni",
@@ -6010,9 +6032,9 @@
   "gender": "F",
   "city": "LAS VEGAS",
   "state": "NV",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=%2fdC1iR8Bmzz%2bbVvIQvbHkg%3d%3d&e=1",
   "name": "Jami Dynan"
  },
@@ -7374,9 +7396,9 @@
   "gender": "F",
   "city": "Las Vegas",
   "state": "NV",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=%2bGGELdXYnDVykO2ay8z61A%3d%3d&e=1",
   "name": "Toni Garza"
  },
@@ -7522,6 +7544,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=T14%2fn1ao2fL1BTnj5cnGFw%3d%3d&e=1",
   "name": "Heather George"
+ },
+ {
+  "name_raw": "George, Rachel",
+  "gender": "F",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "2.5",
+  "rating_date": "12/31/2026",
+  "rating_type": "T",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=UkRMw8euLSpnfEUnWIHgCQ%3d%3d&e=1",
+  "name": "Rachel George"
  },
  {
   "name_raw": "Gerber, Andrew",
@@ -7799,6 +7832,17 @@
   "name": "Kara Godfrey"
  },
  {
+  "name_raw": "Goeschel, Christopher",
+  "gender": "M",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "2.5",
+  "rating_date": "12/10/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=eL%2bRNERrdnqwTsxnHEIE7w%3d%3d&e=1",
+  "name": "Christopher Goeschel"
+ },
+ {
   "name_raw": "Golden, Chloe",
   "gender": "F",
   "city": "Las Vegas",
@@ -8067,9 +8111,9 @@
   "gender": "M",
   "city": "Henderson",
   "state": "NV",
-  "level": "3.0",
-  "rating_date": "12/31/2026",
-  "rating_type": "M",
+  "level": "3.5",
+  "rating_date": "6/17/2025",
+  "rating_type": "S",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=ugykRtoWi0JmM8W2z%2f%2fm1Q%3d%3d&e=1",
   "name": "Shane Gramling"
  },
@@ -9394,6 +9438,17 @@
   "name": "Ron Hofflander"
  },
  {
+  "name_raw": "Hoffman, Derek",
+  "gender": "M",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "4.0",
+  "rating_date": "12/12/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=%2bTDORZzj%2fvlzeXZU5luE4g%3d%3d&e=1",
+  "name": "Derek Hoffman"
+ },
+ {
   "name_raw": "Hogan, Jack",
   "gender": "M",
   "city": "Las Vegas",
@@ -9403,6 +9458,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=ORiXaxAR5cy%2bp60zV%2bviLg%3d%3d&e=1",
   "name": "Jack Hogan"
+ },
+ {
+  "name_raw": "Holalkere, Prakash",
+  "gender": "M",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "4.0",
+  "rating_date": "5/13/2025",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=naQ9XQ2MRkNRS6POqfeXLg%3d%3d&e=1",
+  "name": "Prakash Holalkere"
  },
  {
   "name_raw": "Holcomb, Michael",
@@ -9755,6 +9821,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=TWyNfHH%2fja86xKy2q4CePw%3d%3d&e=1",
   "name": "Han Hu"
+ },
+ {
+  "name_raw": "Hu, Jay",
+  "gender": "M",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "4.0",
+  "rating_date": "12/31/2025",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=ShBDcJvp7Nxbzx5UiWbzUA%3d%3d&e=1",
+  "name": "Jay Hu"
  },
  {
   "name_raw": "Huang, Henry",
@@ -10661,8 +10738,8 @@
  {
   "name_raw": "Joyce, Ryan",
   "gender": "M",
-  "city": "Henderson",
-  "state": "NV",
+  "city": "Coronado",
+  "state": "CA",
   "level": "3.5",
   "rating_date": "12/31/2026",
   "rating_type": "C",
@@ -13017,9 +13094,9 @@
   "gender": "M",
   "city": "Las Vegas",
   "state": "NV",
-  "level": "3.5",
-  "rating_date": "12/7/2024",
-  "rating_type": "S",
+  "level": null,
+  "rating_date": "",
+  "rating_type": null,
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Lkoe6IncJ9ulR%2bXT3KP%2fDA%3d%3d&e=1",
   "name": "Carson Lujan"
  },
@@ -14166,6 +14243,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=9LJZc0jvR%2fK0lzYzdm6ODA%3d%3d&e=1",
   "name": "Stephanie McGregor"
+ },
+ {
+  "name_raw": "Mcgurty, Blaine",
+  "gender": "M",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "4.5",
+  "rating_date": "12/11/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=lDha0OppM9zpd8ZHdghJxA%3d%3d&e=1",
+  "name": "Blaine Mcgurty"
  },
  {
   "name_raw": "McIlvain, Samuel",
@@ -15972,6 +16060,17 @@
   "name": "Carolina Nigro"
  },
  {
+  "name_raw": "Nigro, Eduardo",
+  "gender": "M",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "3.0",
+  "rating_date": "12/11/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=MX3VhcMsPwJs%2fZGE8syreA%3d%3d&e=1",
+  "name": "Eduardo Nigro"
+ },
+ {
   "name_raw": "Nigro, Nathan",
   "gender": "M",
   "city": "Las Vegas",
@@ -16218,9 +16317,9 @@
   "gender": "F",
   "city": "Las Vegas",
   "state": "NV",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=24uTeISAINEIdpjkw%2bespA%3d%3d&e=1",
   "name": "Janie Oceguera"
  },
@@ -16907,6 +17006,17 @@
   "name": "Elis Desiree Peetsalu"
  },
  {
+  "name_raw": "Peltz, Michael",
+  "gender": "M",
+  "city": "Irvine",
+  "state": "CA",
+  "level": "4.5",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=PuFpzaWRY5HyFWdXQ8xgcg%3d%3d&e=1",
+  "name": "Michael Peltz"
+ },
+ {
   "name_raw": "Penesa, Jenny",
   "gender": "F",
   "city": "Las Vegas",
@@ -17059,6 +17169,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=dhkut6rkP6H7HQ%2fRWKAWkg%3d%3d&e=1",
   "name": "Joan Perricone"
+ },
+ {
+  "name_raw": "Pervaiz, Syed",
+  "gender": "M",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "3.0",
+  "rating_date": "7/6/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=nlndjyFypiNVEqAuslguDQ%3d%3d&e=1",
+  "name": "Syed Pervaiz"
  },
  {
   "name_raw": "Petersen, Karen",
@@ -17593,9 +17714,9 @@
   "gender": "M",
   "city": "Las Vegas",
   "state": "NV",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=6%2f0livF9%2bxbnuXYA2Ot20Q%3d%3d&e=1",
   "name": "Jerry Prodoehl"
  },
@@ -17681,9 +17802,9 @@
   "gender": "M",
   "city": "Las Vegas",
   "state": "NV",
-  "level": "3.0",
+  "level": "3.5",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=13r4czhZd%2bOOeqGH37ZeoQ%3d%3d&e=1",
   "name": "Daniel Pursel"
  },
@@ -19085,6 +19206,17 @@
   "name": "Richard Sacca"
  },
  {
+  "name_raw": "Sadeghi, Maryam",
+  "gender": "F",
+  "city": "Henderson",
+  "state": "NV",
+  "level": "3.0",
+  "rating_date": "10/10/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=ymf5OKiAUOty1in7XMsCqg%3d%3d&e=1",
+  "name": "Maryam Sadeghi"
+ },
+ {
   "name_raw": "Sadler, Wendy",
   "gender": "F",
   "city": "Henderson",
@@ -19538,8 +19670,8 @@
  {
   "name_raw": "Schnabel, Sara",
   "gender": "F",
-  "city": "HENDERSON",
-  "state": "NV",
+  "city": "Kapolei",
+  "state": "HI",
   "level": "3.5",
   "rating_date": "12/31/2026",
   "rating_type": "C",
@@ -19644,6 +19776,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=IE%2bfriD%2fL%2bNaMZ%2fEfiWmhw%3d%3d&e=1",
   "name": "Jason Schrock"
+ },
+ {
+  "name_raw": "Schuchmann, Brian",
+  "gender": "M",
+  "city": "Henderson",
+  "state": "NV",
+  "level": "4.5",
+  "rating_date": "12/31/2025",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=hHbURGVoH5hmmfPBKn1msw%3d%3d&e=1",
+  "name": "Brian Schuchmann"
  },
  {
   "name_raw": "Schultz, Jaqueline",
@@ -20451,7 +20594,7 @@
  {
   "name_raw": "Smallwood, Jacqueline",
   "gender": "F",
-  "city": "HENDERSON",
+  "city": "Henderson",
   "state": "NV",
   "level": "4.0",
   "rating_date": "12/31/2026",
@@ -20942,6 +21085,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=StnHFebA4tFz9PGJM21qyQ%3d%3d&e=1",
   "name": "Riley Stahley"
+ },
+ {
+  "name_raw": "Stahley, Rob",
+  "gender": "M",
+  "city": "Saint Paul",
+  "state": "MN",
+  "level": "3.5",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=aN5XTSuYGqwK%2bjptvVKNpA%3d%3d&e=1",
+  "name": "Rob Stahley"
  },
  {
   "name_raw": "Standish, Thomas",
@@ -21982,9 +22136,9 @@
   "gender": "M",
   "city": "HENDERSON",
   "state": "NV",
-  "level": "4.0",
+  "level": "3.5",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=nDFJXLsGINiPIjtgL%2bRYKA%3d%3d&e=1",
   "name": "Mark Tetzlaff"
  },
@@ -22616,6 +22770,17 @@
   "name": "Joey Tsuchiyama"
  },
  {
+  "name_raw": "Tsukamoto, Heather",
+  "gender": "F",
+  "city": "Las Vegas",
+  "state": "NV",
+  "level": "3.5",
+  "rating_date": "12/31/2025",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=n1Lu6NnJkrWSwjuNRWpBdg%3d%3d&e=1",
+  "name": "Heather Tsukamoto"
+ },
+ {
   "name_raw": "Tsveniashvili, Carine",
   "gender": "F",
   "city": "Las Vegas",
@@ -22845,6 +23010,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=rnljVegYHV86jkqi3IuaoQ%3d%3d&e=1",
   "name": "Marcela Urcia"
+ },
+ {
+  "name_raw": "Utech, John",
+  "gender": "M",
+  "city": "Henderson",
+  "state": "NV",
+  "level": "3.5",
+  "rating_date": "12/8/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=VxSiHsLoEZr1E8hgXy7FQA%3d%3d&e=1",
+  "name": "John Utech"
  },
  {
   "name_raw": "Uyeno, Yan",
@@ -23148,9 +23324,9 @@
   "gender": "F",
   "city": "Henderson",
   "state": "NV",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Lvl6e%2b631hZ9K7rgvIj07g%3d%3d&e=1",
   "name": "Connie Vento"
  },
@@ -23864,8 +24040,8 @@
   "city": "Las Vegas",
   "state": "NV",
   "level": "4.5",
-  "rating_date": "12/31/2026",
-  "rating_type": "M",
+  "rating_date": "12/9/2026",
+  "rating_type": "S",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=4VsaV5r0ZSZU1KzQNaRV7Q%3d%3d&e=1",
   "name": "Tyler Weekes"
  },
@@ -24055,6 +24231,17 @@
   "rating_type": "S",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=tpXA9qBNhE6qIx6Pim29Wg%3d%3d&e=1",
   "name": "Tong Wen"
+ },
+ {
+  "name_raw": "Wertin, Frank",
+  "gender": "M",
+  "city": "Henderson",
+  "state": "NV",
+  "level": "3.5",
+  "rating_date": "12/11/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=MX3VhcMsPwJFptTi%2bYPTkA%3d%3d&e=1",
+  "name": "Frank Wertin"
  },
  {
   "name_raw": "Wertzler, Cindy",
@@ -24369,9 +24556,9 @@
   "gender": "M",
   "city": "HENDERSON",
   "state": "NV",
-  "level": "4.0",
+  "level": "3.5",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=CaCGdLc20sWAriUCjNtGyQ%3d%3d&e=1",
   "name": "Donnis Willis"
  },

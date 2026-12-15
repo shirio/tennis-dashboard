@@ -840,9 +840,9 @@
   "gender": "F",
   "city": "Bozeman",
   "state": "MT",
-  "level": "3.5",
+  "level": "4.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=xaYPLaVyg%2fzYi88A9rb1Tg%3d%3d&e=1",
   "name": "Jan DeCosse"
  },
@@ -906,9 +906,9 @@
   "gender": "F",
   "city": "Billings",
   "state": "MT",
-  "level": "3.0",
+  "level": "3.5",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=6wBi3zlHoyjL2YEZDxiIJA%3d%3d&e=1",
   "name": "Cyndy Desin"
  },
@@ -1555,9 +1555,9 @@
   "gender": "F",
   "city": "Bozeman",
   "state": "MT",
-  "level": "3.5",
+  "level": "4.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=fglCJ37vzew12bvevZad5g%3d%3d&e=1",
   "name": "Gatchina Hessler"
  },
@@ -2391,9 +2391,9 @@
   "gender": "F",
   "city": "Missoula",
   "state": "MT",
-  "level": "3.0",
+  "level": "3.5",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=LVHiEZDxPKSE%2f769S0sR8A%3d%3d&e=1",
   "name": "Rita Meyer-lott"
  },
@@ -2935,6 +2935,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=s5lE37uHfRE6wIyEs3kGHg%3d%3d&e=1",
   "name": "Ritva Porter"
+ },
+ {
+  "name_raw": "Potter, Scott",
+  "gender": "M",
+  "city": "Missoula",
+  "state": "MT",
+  "level": "4.5",
+  "rating_date": "10/27/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=23gpDwJQLV2oNcCr5Be3uA%3d%3d&e=1",
+  "name": "Scott Potter"
  },
  {
   "name_raw": "Puglisi, Doris",

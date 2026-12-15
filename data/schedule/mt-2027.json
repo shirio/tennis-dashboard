@@ -1,0 +1,257 @@
+{
+ "state": "MT",
+ "year": 2027,
+ "source": "https://www.ustamontana.com/leagues/",
+ "_notes": [
+  "USTA Montana 2027 leagues page (read 2026-12-09). Every Montana league is one weekend in one city: Mixed 18+ Billings, 18+ and 65+ Bozeman, 55+ Helena, 40+ Missoula, Mixed 40+ and Tri-Level Butte, ITA Mixed Kalispell, Mixed 55+ Great Falls. No registration deadlines posted.",
+  "Levels: Montana's 2026 levels (TennisLink crawl), widened to the Intermountain set where 2026 had only a few teams; mixed leagues (not crawled for Montana) use the Intermountain levels (Wyoming's 2026 list).",
+  "From 2027 Montana District leagues are Montana teams only (at least 60% in-state roster).",
+  "70+ is in development (no dates)."
+ ],
+ "leagues": [
+  {
+   "season": "spring",
+   "tag": "18+",
+   "start": "2027-03-05",
+   "end": "2027-03-07",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0"
+    },
+    {
+     "div": "X",
+     "level": "7.0"
+    },
+    {
+     "div": "X",
+     "level": "8.0"
+    },
+    {
+     "div": "X",
+     "level": "9.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "18+",
+   "start": "2027-06-11",
+   "end": "2027-06-13",
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5"
+    },
+    {
+     "div": "W",
+     "level": "3.0"
+    },
+    {
+     "div": "W",
+     "level": "3.5"
+    },
+    {
+     "div": "W",
+     "level": "4.0"
+    },
+    {
+     "div": "W",
+     "level": "4.5"
+    },
+    {
+     "div": "M",
+     "level": "3.0"
+    },
+    {
+     "div": "M",
+     "level": "3.5"
+    },
+    {
+     "div": "M",
+     "level": "4.0"
+    },
+    {
+     "div": "M",
+     "level": "4.5"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "65+",
+   "start": "2027-06-11",
+   "end": "2027-06-13",
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0"
+    },
+    {
+     "div": "W",
+     "level": "7.0"
+    },
+    {
+     "div": "W",
+     "level": "8.0"
+    },
+    {
+     "div": "M",
+     "level": "7.0"
+    },
+    {
+     "div": "M",
+     "level": "8.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "55+",
+   "start": "2027-06-25",
+   "end": "2027-06-27",
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0"
+    },
+    {
+     "div": "W",
+     "level": "7.0"
+    },
+    {
+     "div": "W",
+     "level": "8.0"
+    },
+    {
+     "div": "M",
+     "level": "7.0"
+    },
+    {
+     "div": "M",
+     "level": "8.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "40+",
+   "start": "2027-07-23",
+   "end": "2027-07-25",
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0"
+    },
+    {
+     "div": "W",
+     "level": "3.5"
+    },
+    {
+     "div": "W",
+     "level": "4.0"
+    },
+    {
+     "div": "W",
+     "level": "4.5"
+    },
+    {
+     "div": "M",
+     "level": "3.5"
+    },
+    {
+     "div": "M",
+     "level": "4.0"
+    },
+    {
+     "div": "M",
+     "level": "4.5"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "40+",
+   "start": "2027-08-13",
+   "end": "2027-08-15",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0"
+    },
+    {
+     "div": "X",
+     "level": "7.0"
+    },
+    {
+     "div": "X",
+     "level": "8.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "Tri-Level",
+   "start": "2027-08-13",
+   "end": "2027-08-15",
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0/3.5/4.0"
+    },
+    {
+     "div": "W",
+     "level": "3.5/4.0/4.5"
+    },
+    {
+     "div": "M",
+     "level": "3.5/4.0/4.5"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "18+",
+   "start": "2027-08-27",
+   "end": "2027-08-29",
+   "flights": [
+    {
+     "div": "X",
+     "level": "5.5"
+    },
+    {
+     "div": "X",
+     "level": "6.5"
+    },
+    {
+     "div": "X",
+     "level": "7.5"
+    },
+    {
+     "div": "X",
+     "level": "8.5"
+    }
+   ]
+  },
+  {
+   "season": "fall",
+   "tag": "55+",
+   "start": "2027-09-17",
+   "end": "2027-09-19",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0"
+    },
+    {
+     "div": "X",
+     "level": "7.0"
+    },
+    {
+     "div": "X",
+     "level": "8.0"
+    }
+   ]
+  }
+ ]
+}

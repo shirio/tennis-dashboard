@@ -16,8 +16,8 @@ shows about 3.25.
 Evidence ceiling (Shirin, 2026-11-30): a number like 4.21 tells users "plays
 like a 4.5", which needs evidence. So the display never goes more than one
 level above the highest level a player has played (or their own level, if
-higher): above that level L it eases smoothly toward L + 0.5 and never
-reaches it. Players at or below L are unchanged, and order within a ceiling
+higher): above that level L it eases smoothly toward L + 0.25 and never
+reaches it (a low number of the next level at most; Shirin 2026-12-07). Players at or below L are unchanged, and order within a ceiling
 is kept.
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ from typing import Iterable, Optional
 MAP_JSON = Path("data") / "shiq_display_map.json"
 KNOTS = 101            # stored quantiles (0%, 1%, ... 100%)
 TAIL_SLOPE = 0.5       # beyond the fitted range, move half as fast as the engine number
-CEILING_UP = 0.5       # display stays below (highest level played) + this
+CEILING_UP = 0.15      # display stays below its anchor + this (Shirin 2026-12-07: 0.5 let Arika Carrier, never at 4.0, show 3.98)
 MIN_PLAYERS = 50
 
 _knots: Optional[tuple[list[float], list[float]]] = None
@@ -146,6 +146,22 @@ def _map_value(v, level=None):
     return v
 
 
+def lp_pack(m: dict) -> str:
+    """{key: anchor} as one compact string ("key=anchor;..."), to keep the ratings files small."""
+    return ";".join(f"{k}={v:.3f}" for k, v in m.items())
+
+
+def lp_unpack(s) -> dict:
+    if isinstance(s, dict):
+        return s
+    out = {}
+    for part in (s or "").split(";"):
+        k, _, v = part.rpartition("=")
+        if k:
+            out[k] = float(v)
+    return out
+
+
 def display_player(p: dict) -> dict:
     """Copy of a players.json / shiq_crawl_people record with every shIQ value
     on the display scale (scalars, per-date timelines, per-line timelines)."""
@@ -156,10 +172,14 @@ def display_player(p: dict) -> dict:
     for f in _PLAYER_SCALARS:
         if q.get(f) is not None:
             q[f] = _map_value(q[f], level)
+    # history is capped by what the player had played by then, not by today's evidence (Shirin, 2026-12-15)
+    by_date = lp_unpack(p.get("shiq_lp_dates") or p.get("lp_dates"))
+    by_line = lp_unpack(p.get("shiq_lp_lines") or p.get("lp_lines"))
     for f, v in p.items():
         if (f.startswith("rating_timeline_") or f.startswith("rating_post_timeline_")
                 or f in ("shiq_timeline", "shiq_lines", "timeline", "lines")) and isinstance(v, dict):
-            q[f] = {d: _map_value(x, level) for d, x in v.items()}
+            asof = by_line if f in ("shiq_lines", "lines") else by_date
+            q[f] = {d: _map_value(x, asof.get(d, level)) for d, x in v.items()}
     return q
 
 

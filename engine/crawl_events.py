@@ -119,12 +119,65 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
         crawl_alias.fold(crawl, amap, crawl_alias.real_records())
         fix_tri_level_lines(crawl)
         tag_mixed_playoffs(crawl)
+        fill_roster_levels(crawl)
     return crawl
 
 
+_ROSTERS = None
+
+
+def _opponent_rosters() -> dict:
+    """team key -> {normalized name: level} from every data/opponent_rosters/*.json (TennisLink team rosters of
+    opponents we couldn't identify, crawled 2026-12-03 and 2026-12-11)."""
+    global _ROSTERS
+    if _ROSTERS is None:
+        from engine.crawl_history import norm_name
+        _ROSTERS = {}
+        d = Path(__file__).resolve().parent.parent / "data" / "opponent_rosters"
+        for f in sorted(d.glob("rosters_*.json")) if d.is_dir() else []:
+            for k, t in (json.loads(f.read_text()).get("teams") or {}).items():
+                got = _ROSTERS.setdefault(k, {})
+                for r in t.get("roster") or []:
+                    hit = re.match(r"\s*([1-5]\.[05])", str(r.get("level") or ""))
+                    if hit and r.get("name"):
+                        got.setdefault(norm_name(r["name"]), hit.group(1))
+    return _ROSTERS
+
+
+def fill_roster_levels(crawl: dict) -> int:
+    """Give each player with no level the level on their team's TennisLink roster (Shirin, 2026-12-11: "We
+    should always know the opponents ratings"), so ratings start them at their real NTRP instead of a guess.
+    Changes ``crawl`` in place; returns how many players got a level."""
+    rosters = _opponent_rosters()
+    if not rosters:
+        return 0
+    from engine.crawl_history import norm_name
+    matches = crawl.get("matches") or {}
+    n = 0
+    for person in (crawl.get("people") or {}).values():
+        if _person_level(person) is not None:
+            continue
+        key = norm_name(person.get("name") or "")
+        for mid, _line, side in person.get("matches") or []:
+            teams = (matches.get(mid) or {}).get("teams") or []
+            i = 0 if side == "home" else 1 if side == "away" else None
+            if i is None or i >= len(teams):
+                continue
+            lvl = (rosters.get(teams[i]) or {}).get(key)
+            if lvl:
+                person["level"] = lvl
+                person["level_source"] = "opponent_roster"
+                n += 1
+                break
+    return n
+
+
 def _person_level(person: dict) -> Optional[float]:
-    for txt in (person.get("level"), person.get("ntrp")):
-        hit = re.match(r"\s*([1-5]\.[05])", str(txt or ""))
+    """The player's NTRP level for that season: the season's roster level ("ntrp", e.g. "3" or "3.5") first,
+    else their USTA "level". "level" is the level at crawl time, so on a past season's crawl it is today's level
+    (Shirin, 2026-12-14: Nicole Palichat, a 3.0 in 2024, was rated as a 3.5 in 2024 mixed)."""
+    for txt in (person.get("ntrp"), person.get("level")):
+        hit = re.match(r"\s*([1-5](?:\.[05])?)(?![\d.])", str(txt or ""))
         if hit:
             return float(hit.group(1))
     return None
@@ -269,6 +322,30 @@ def played_level(person: dict, matches: Optional[dict] = None) -> Optional[float
     return min(found) if found else None
 
 
+def combo_level(person: dict, matches: Optional[dict] = None) -> Optional[float]:
+    """Lowest combo level (6.0-10.0) a crawled player played at in non-mixed leagues, from the levels printed
+    on their match lines (or the league name); None if they played none."""
+    if not matches:
+        return None
+    found = []
+    for mid, line, _side in person.get("matches") or []:
+        m = matches.get(mid) or {}
+        if "MIXED" in (m.get("league") or "").upper():
+            continue
+        lv = next((l.get("level") for l in m.get("lines") or []
+                   if l.get("line") == line and l.get("level")), None)
+        if not lv:
+            hit = re.search(r"(?<![\d.])(\d{1,2}\.[05])(?![\d/])", m.get("league") or "")
+            lv = hit.group(1) if hit else None
+        try:
+            v = float(lv)
+        except (TypeError, ValueError):
+            continue
+        if 6.0 <= v <= 10.0:
+            found.append(v)
+    return min(found) if found else None
+
+
 OOS_TR_FILE = ROOT / "data" / "oos_playoff_opponents_tr.json"
 _oos_tr: Optional[dict] = None
 
@@ -304,7 +381,13 @@ def baseline_for(person: dict, matches: Optional[dict] = None) -> Optional[float
     except (TypeError, ValueError):
         pass
     played = played_level(person, matches)
-    return None if played is None else played - 0.25
+    if played is not None:
+        return played - 0.25
+    # only combo leagues (e.g. 65+ 9.0): start at half the combo, a quarter down (9.0 -> 4.25), not the
+    # engine's 3.0 default (Shirin, 2026-12-08: Kurt Chan, a 4.5, crashed to 2.59 after four 9.0 Nationals
+    # losses to opponents who all started at 3.0)
+    combo = combo_level(person, matches)
+    return None if combo is None else combo / 2 - 0.25
 
 
 def _sig(winners: list[str], losers: list[str]) -> tuple:

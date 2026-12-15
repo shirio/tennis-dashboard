@@ -28,12 +28,16 @@ def _is_mixed(m: dict) -> bool:
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _disp(tl: dict, level=None) -> dict:
-    """A {key: [before, after]} timeline on the shIQ display scale. Players.json
-    timelines arrive already mapped (callers pass display_players)."""
+from engine.shiq_display import lp_unpack  # noqa: E402
+
+
+def _disp(tl: dict, level=None, asof: dict | None = None) -> dict:
+    """A {key: [before, after]} timeline on the shIQ display scale, each key capped by the anchor it had then
+    (asof, else level). Players.json timelines arrive already mapped (callers pass display_players)."""
     from engine.shiq_display import to_display
-    return {d: [to_display(x, level) for x in v] if isinstance(v, list) else to_display(v, level)
-            for d, v in tl.items()}
+    asof = asof or {}
+    return {d: [to_display(x, asof.get(d, level)) for x in v] if isinstance(v, list)
+            else to_display(v, asof.get(d, level)) for d, v in tl.items()}
 
 
 def _js(v):
@@ -57,6 +61,12 @@ def level_of(m: dict, line: dict) -> str:
     if not lv:  # local playoffs ('Flight D'): the level is in the flight path, '... 18 & Over - 2.5W AM'
         x = re.search(r"(\d\.\d)\s*[WMF]?\b[^\d]*$", m.get("level") or "")
         lv = x.group(1) if x else ""
+    if not lv:  # NorCal area playoffs (league 'UP'): the team codes carry it, 'Bay Club 40AW3.0A', 'Club CW6.5A-DT'
+        for nm in (m.get("home"), m.get("away")):
+            x = re.search(r"(?:\d\d[AM]|C)[WMX](\d{1,2}\.\d)", (nm or "").upper().replace(" ", ""))
+            if x:
+                lv = x.group(1)
+                break
     return lv
 
 
@@ -78,9 +88,10 @@ def league_tag(m: dict) -> str:
     return _league_kind(lg)
 
 
-_LEAGUE_PATS = [(r"TRI-?LEVEL", "Tri-Level"), (r"\b18 ?& ?OVER", "18+"), (r"\b40 ?& ?OVER", "40+"),
+_LEAGUE_PATS = [(r"TRI[- ]?LEVEL", "Tri-Level"), (r"\b18 ?& ?OVER", "18+"), (r"\b40 ?& ?OVER", "40+"),
                 (r"\b55 ?& ?OVER", "55+"), (r"\b65 ?& ?OVER", "65+"), (r"\b70 ?& ?OVER", "70+"),
                 (r"ADULT (18|40|55|65)\b", None),  # 'League National Adult 40 3.5F'
+                (r"\bCOMBO\b", "Combo"),  # NorCal "2026 COMBO - Daytime" (age-group combos above stay 40+/55+)
                 (r"WEEKDAY", "Weekday"), (r"SENIOR", "Senior"), (r"SUMMER", "Summer"),
                 (r"FLEX", "Flex"), (r"MIXED", "Mixed"), (r"FALL", "Fall"), (r"SPRING", "Spring")]
 
@@ -255,13 +266,14 @@ def load_timelines(players: list[dict], crawl: dict, crawl_people_path: Path | N
     if path.exists():
         for pid, v in json.loads(path.read_text()).items():
             if pid not in out and v.get("timeline"):
-                out[pid] = _disp(_js(v["timeline"]), v.get("level_played"))
+                out[pid] = _disp(_js(v["timeline"]), v.get("level_played"), lp_unpack(v.get("lp_dates")))
     return out
 
 
 def load_line_timelines(players: list[dict], crawl: dict,
-                        crawl_people_path: Path | None = None) -> dict[str, dict]:
-    """{crawl person id: {"match id|line": [before, after]}}: each line's own change."""
+                        crawl_people_path: Path | None = None, raw: bool = False) -> dict[str, dict]:
+    """{crawl person id: {"match id|line": [before, after]}}: each line's own change. raw=True keeps crawl
+    people on the engine scale (pass raw players.json records too)."""
     from engine import ratings as R
     from engine.crawl_events import person_keys
     pbn = R._build_players_by_name(players)
@@ -274,7 +286,16 @@ def load_line_timelines(players: list[dict], crawl: dict,
     if path.exists():
         for pid, v in json.loads(path.read_text()).items():
             if pid not in out and v.get("lines"):
-                out[pid] = _disp(_js(v["lines"]), v.get("level_played"))
+                tl = _js(v["lines"])
+                if raw:
+                    out[pid] = tl
+                    continue
+                # each line capped as of its match date
+                byd = lp_unpack(v.get("lp_dates"))
+                cm = crawl.get("matches") or {}
+                asof = {ref: byd[d] for ref in tl
+                        if (d := (cm.get(ref.split("|")[0]) or {}).get("date")) in byd}
+                out[pid] = _disp(tl, v.get("level_played"), asof)
     return out
 
 
@@ -419,6 +440,9 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
             o_ids = [pid_of(n, op_tid) for n in theirs]
             date = m.get("date", "")
             wko = not mine or not theirs or not line.get("winner")
+            # a played line whose winner the scorecard left out (NorCal area playoffs): kept out of records like a
+            # default, but shown as played (Shirin, 2026-12-09: the 4/4 Districts row looked like a DQ)
+            no_win = bool(mine and theirs and line.get("score") and not line.get("winner"))
             rows.append({
                 "date": date, "mid": mid, "div": level_of(m, line) or "?", "league": league_tag(m),
                 "league_sub": league_sub(m, crawl) if league_tag(m) in POSTSEASON else "",
@@ -429,7 +453,7 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
                 "opp_team_full": m.get("away" if side == "home" else "home", ""),
                 "my_tid": my_tid, "opp_tid": op_tid,
                 "line": _line_label(lbl), "score": line.get("score", ""),
-                "won": line.get("winner") == side, "wko": wko,
+                "won": line.get("winner") == side, "wko": wko, "no_win": no_win,
                 "dq": line.get("dq") or [],
                 "partners": partners, "partner_ids": p_ids, "partner_r": [pre(x, date, f"{mid}|{lbl}") for x in p_ids],
                 "partner_d": [chg(x, date, f"{mid}|{lbl}") for x in p_ids],

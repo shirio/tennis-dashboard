@@ -21,6 +21,7 @@ Nevada player directory + per-player match-history pages.
 from __future__ import annotations
 
 from engine.season import bump_season
+import functools
 import hashlib
 import html as _html
 import json
@@ -225,6 +226,39 @@ def compute_records(history: list[dict]) -> dict:
     return rec
 
 
+def rec_years(code: str = STATE) -> list[int]:
+    """Seasons the directory's Record column can switch to (Shirin, 2026-12-07): Nevada back to 2024 (its crawls
+    start then), other states only the current season."""
+    return list(range(CRAWL_FIRST_YEAR, YEAR_FROM + 1)) if code.upper() == STATE else [YEAR_FROM]
+
+
+def record_by_year(history: list[dict], years: list[int]) -> list | None:
+    """[wins, losses] for each of `years` (None when no lines that year) from a player page's history, counted
+    like the page itself: calendar year of the match date, defaults and DQs left out. None when no lines at all."""
+    # [wins, losses, mixed wins, mixed losses]: the mixed part feeds the "Mixed only" / "No mixed" picks (Shirin, 2026-12-11)
+    out = {y: [0, 0, 0, 0] for y in years}
+    for r in history or []:
+        if r.get("wko") or r.get("dq"):
+            continue
+        y = _year(r.get("date") or "")
+        if y.isdigit() and int(y) in out:
+            i = 0 if r.get("won") else 1
+            out[int(y)][i] += 1
+            if _row_mixed(r):
+                out[int(y)][2 + i] += 1
+    rec = [v if v[0] or v[1] else None for v in (out[y] for y in years)]
+    return rec if any(rec) else None
+
+
+def add_records(rows: list[list], pages: dict, code: str = STATE) -> None:
+    """Append each directory row's W-L by season (index 10), matched to its player page by link."""
+    ys = rec_years(code)
+    by_href = {_page_href(pid): record_by_year(v.get("hist"), ys) for pid, v in pages.items()}
+    for r in rows:
+        del r[10:]
+        r.append(by_href.get(r[3]) if r[3] else None)
+
+
 def _wl(pair) -> str:
     return f"{pair[0]}–{pair[1]}"
 
@@ -288,6 +322,7 @@ DIR_CHUNK = 2500  # rows inline in the page; the rest load right after in siteda
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: str = STATE,
                     state_name: str = "Nevada", states: list | None = None) -> str:
     from engine.site_pages import icons_html, header_html, asset_v
+    from engine.build_site import AREA_SECTION as _AREA_SECTION
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
     # ratings come out); the year and its change column come back once data exists.
@@ -300,7 +335,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
     hi = len(years)
     years = years[lo:]
     n = len(years)
-    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] for r in rows]
+    rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] + (r[10:11] or [None]) + [_mxq_now(r[3])]
+            for r in rows]
+    ryears = rec_years(code)
     # Rows sorted by name, so the rows in the page are the first ones the default sort shows.
     # A big state (Colorado: 13,603) loads the rest in chunks after the first paint (Shirin, 2026-12-02);
     # every state uses the same loader, Nevada just fits in one chunk.
@@ -339,17 +376,21 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         if i:
             cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
             sec[f"d{i}"] = "h"
-    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("ws", "Singles"), ("wd", "Doubles"), ("p2b", "")]
+    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("mx", "mxQ"), ("qd", "QΔ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
+    # Record (W-L) sits in Win power, one plain right-aligned column; "All time" picker over "Record" (Shirin, 2026-12-07)
     if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
         cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
-    sec.update({"q": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
+    sec.update({"q": "w", "mx": "w", "qd": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
+                "r": "w", "rp": "w",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
                 "y%d" % L: "", f"d{L}": ""})
     SECS = {"h": "Rating history", "w": "Win power", "b": "Bump"}
     # g = white gaps between sections; p = 10px shaded padding at each end of a section's band
     gaps = ("g1", "g2", "g3", "p1a", "p1b", "p2a", "p2b", "p3a", "p3b")
+    # past years are one Columns row now, so they're all on or all off: on for desktop, off on phones (set in the
+    # page, like Sex); past changes off (Shirin, 2026-12-08)
     default_on = {k: 1 for k, _ in cols
-                  if not ((k[0] == "y" and int(k[1:]) < i_from) or (k[0] == "d" and int(k[1:]) <= i_from) or k in ("b", "e", "s"))}
+                  if not ((k[0] == "y" and int(k[1:]) < L) or (k[0] == "d" and int(k[1:]) < L) or k in ("b", "e", "s", "rp", "qd"))}  # QΔ hidden by default (Shirin, 2026-12-11)
     # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
     ckeys = [k for k, _ in cols if k not in gaps]
     _ks = ["s", "n"] + [k for k, _ in cols if k not in ("s", "n")]  # pads count: the hover strip's ends are the row's ends
@@ -390,8 +431,17 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         elif k[0] == "y":
             # history years read 'yy everywhere (desktop clipped the full years); the latest year-end column
             # keeps its full year (Shirin, 2026-12-02)
-            yl = lbl if k == "y%d" % L else f'’{lbl[-2:]}'
+            yl = "NTRP" if k == "y%d" % L else f'’{lbl[-2:]}'  # the latest column is NTRP, backfilled (2026-12-10)
             heads.append(f'<th data-k="{k}" class="c-{k} num yr">{yl}</th>')
+        elif k == "r":
+            # "All time" season picker (placed by JS over the column) above "Record", which sorts (Shirin, 2026-12-07)
+            pick = ('<button type="button" class="rsw" id="rsw" aria-haspopup="listbox" aria-controls="rmenu" aria-label="Record season">'
+                    '<span id="rlab">All time</span><svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true">'
+                    '<path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>')
+            heads.append(f'<th data-k="r" class="c-r num rec">{pick}W–L</th>')
+        elif k == "rp":
+            # Win % for the same season pick; off by default (Shirin, 2026-12-08)
+            heads.append('<th data-k="rp" class="c-rp num">Win %</th>')
         elif k in ("ws", "wd"):
             fmt_name = "singles" if k == "ws" else "doubles"
             # sort-only titles: the explanation sits on the "Win power" group title (Shirin, 2026-12-04: sorting
@@ -399,24 +449,51 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             heads.append(f'<th data-k="{k}" class="c-{k} num ctr">{lbl}</th>')
         else:
             heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
+                         '<th data-k="mx" class="c-mx num">mxQ</th>' if k == "mx" else
+                         '<th data-k="qd" class="c-qd num" aria-label="mxQ minus shIQ"><span class=\"dtri\" aria-label=\"Change\"><svg width=\"9\" height=\"8\" viewBox=\"0 0 8 7\" aria-hidden=\"true\"><path d=\"M4 0.5L7.5 6.5H0.5Z\" fill=\"currentColor\"/></svg></span> Q</th>' if k == "qd" else
                          '<th data-k="e" class="c-e num">EoY</th>' if k == "e" else
                          '<th data-k="b" class="c-b bump">forecast</th>')
     # Columns menu grouped by section: USTA (Sex), Rating history (every year and change,
     # newest first, though the latest year sits by Name in the table), Win power, Bump
-    msec = dict(sec, s="u", **{"y%d" % L: "h", f"d{L}": "h"})
+    # the latest year-end level and its change are USTA's own numbers: listed there as NTRP and Δ NTRP (Shirin, 2026-12-08)
+    msec = dict(sec, s="u", **{"y%d" % L: "u", f"d{L}": "u"})
     MSECS = dict(SECS, u="USTA")
     morder = [c for c in cols if msec.get(c[0]) == "u"] + [c for c in cols if msec.get(c[0]) == "h"] \
         + [c for c in cols if msec.get(c[0]) not in ("u", "h")]
     menu, last = [], None
+    # Every past year is one row, and every past change one row; the latest year and its change keep their own
+    # rows (Shirin, 2026-12-08)
+    hist_y = [f"y{i}" for i in range(L - 1, -1, -1)]
+    hist_d = [f"d{i}" for i in range(L - 1, 0, -1)]
+    span = f"{years[0]}–{str(years[L - 1])[-2:]}" if L > 1 else (str(years[0]) if L else "")
+    grouped = False
     for k, lbl in morder:
         if k in gaps:
+            continue
+        if k in hist_y or k in hist_d:
+            if grouped:
+                continue
+            grouped = True
+            if last != "h":
+                menu.append(f'<div class="mh">{MSECS["h"]}</div>')
+                last = "h"
+            menu.append(f'<label><input type="checkbox" class="vh" data-c="{",".join(hist_y)}"><span class="cl">{span}</span>'
+                        '<span class="ck" aria-hidden="true">✓</span></label>')
+            if hist_d:
+                menu.append(f'<label><input type="checkbox" class="vh" data-c="{",".join(hist_d)}"><span class="cl">'
+                            '<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> '
+                            f'{span}</span><span class="ck" aria-hidden="true">✓</span></label>')
             continue
         s = msec.get(k, "")
         if s != last and s in MSECS:
             menu.append(f'<div class="mh">{MSECS[s]}</div>')
         last = s
         # Δ rows use the site's small triangle, in muted ink (Shirin, 2026-12-02)
-        _lab = ('sh<span class="iq">I</span>Q' if k == "q" else
+        if k == "y%d" % L:
+            lbl = "NTRP"
+        elif k == f"d{L}":
+            lbl = "Δ NTRP"
+        _lab = ('sh<span class="iq">I</span>Q' if k == "q" else '<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> Q' if k == "qd" else
                 ('<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> '
                  + _esc(lbl[2:]) if lbl.startswith("Δ ") else _esc(lbl)))
         menu.append(f'<label><input type="checkbox" class="vh" data-c="{k}"><span class="cl">'
@@ -444,6 +521,17 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
   padding: 6px 30px 6px 12px; background: var(--pill-off); box-shadow: 0 1px 2px rgba(50,45,30,.08); }}
 .dpill select.on {{ background: var(--pill-on); color: #FFFFFF; }}
 .dpill svg {{ position: absolute; right: 12px; pointer-events: none; }}
+th.rec .rsw {{ position: absolute; top: 4px; right: 10px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }}
+th.rec .rsw svg {{ flex: none; }}
+/* years are labels, not math: the regular font, not the fixed-width number font (Shirin, 2026-12-08) */
+#tbl th.yr, #rlab, .rmenu button {{ font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal; font-feature-settings: normal; }}
+#tbl thead tr.ch th.rec {{ padding-top: 22px; }}
+/* phones: more room between the "All time" picker and "Record" (sort) so taps don't hit the wrong one (Shirin, 2026-12-08) */
+@media (max-width: 760px) {{ th.rec .rsw {{ top: 8px; right: 6px; padding: 4px 0 2px; }} #tbl thead tr.ch th.rec {{ padding-top: 33px; }} }}
+#tbl th.c-r, #tbl td.c-r, #tbl th.c-rp, #tbl td.c-rp {{ text-align: right; font-variant-numeric: tabular-nums; }}
+
+.rmenu {{ z-index: 60; }}
 .dmenu .mgh {{ display: block; padding: 8px 10px 2px; font-size: 12px; color: var(--muted); }}
 /* Special: compact rows so the whole list fits on one screen, a check on the chosen one */
 .dmenu.dsp {{ padding: 4px; }}
@@ -451,6 +539,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
 .dmenu.dsp .mgh ~ button {{ padding-left: 20px; }}  /* values indented under their NTRP / Bump sub-header (Shirin, 2026-12-02) */
 .dmenu.dsp button {{ min-height: 23px; padding: 1px 8px; line-height: 1.3; gap: 14px; justify-content: flex-start; }}
 .dmenu.dsp button svg {{ display: block; position: static; }}  /* not the pill chevron rule */
+.dmenu.dsp button img.lefty {{ display: block; height: 17px; width: auto; }}
+.dmenu.dsp .lfgap {{ display: block; height: 6px; }}
+.dpill.lf::before {{ content: ''; position: absolute; right: 27px; top: 50%; width: 12px; height: 17px; margin-top: -9px; background: url(assets/lefty.png) center / contain no-repeat; pointer-events: none; z-index: 1; }}
 .dmenu.dsp button::after {{ content: ''; width: 8px; height: 4px; margin: 0 2px -1px auto; flex: none; }}
 .dmenu.dsp button.on::after {{ border-left: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: translateY(-2px) rotate(-45deg); }}
 .dpill select.on + svg path {{ stroke: #FFFFFF; }}
@@ -470,6 +561,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
 .colmenu {{ position: absolute; right: 0; left: auto; top: calc(100% + 6px); z-index: 25; background: #FFFDF8; border-radius: 12px; padding: 6px; width: max-content;
   box-shadow: 0 10px 30px rgba(50,45,30,.18); }}
 .colmenu[hidden] {{ display: none; }}
+.colmenu {{ overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }}
 .colmenu label {{ display: flex; gap: 16px; justify-content: space-between; align-items: center; box-sizing: border-box; min-height: 30px; padding: 0 8px; line-height: 1.3; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }}
 /* rows like the player page Columns menu: label left, ✓ right, plain UI font (Shirin, 2026-12-02) */
 @media (hover: hover) {{ .colmenu label:hover {{ background: #F3EFE4; }} }}
@@ -546,9 +638,9 @@ th.c-e .hl {{ display: inline-block; text-align: right; }}
 td.ctr, th.ctr {{ text-align: center; }}
 /* Win power numbers sit centered in their columns, digits all one width so decimals line up; the
    #tbl prefix beats the table's own left alignment, which was winning (Shirin, 2026-12-02) */
-#tbl th.c-q, #tbl td.c-q, #tbl th.c-ws, #tbl td.c-ws, #tbl th.c-wd, #tbl td.c-wd {{ text-align: center; }}
-#tbl td.c-q, #tbl td.c-ws, #tbl td.c-wd {{ font-variant-numeric: tabular-nums; }}
-th.c-q.sorted .hl {{ left: -5px; }}
+#tbl th.c-q, #tbl td.c-q, #tbl th.c-mx, #tbl td.c-mx, #tbl th.c-qd, #tbl td.c-qd, #tbl th.c-ws, #tbl td.c-ws, #tbl th.c-wd, #tbl td.c-wd {{ text-align: center; }}
+#tbl td.c-q, #tbl td.c-mx, #tbl td.c-qd, #tbl td.c-ws, #tbl td.c-wd {{ font-variant-numeric: tabular-nums; }}
+th.c-q.sorted .hl, th.c-mx.sorted .hl, th.c-qd.sorted .hl {{ left: -5px; }}
 th.ctr.sorted .hl {{ left: -5px; }}
 .lt {{ color: inherit; text-transform: lowercase; cursor: help; }}
 td.num .lt {{ display: inline-block; width: 1.4em; text-align: left; }}
@@ -572,7 +664,8 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 @media (max-width: 760px) {{
   #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] {{ padding-left: 0 !important; padding-right: 0 !important; width: 10px; min-width: 10px; max-width: 10px; }}
   /* history-year carets get 2px on each side; the {years[L]} change column stays tight (Shirin, 2026-12-02) */
-  #tbl td.delta:not(.c-d{L}), #tbl th[data-k^="d"]:not([data-k="d{L}"]) {{ padding-left: 2px !important; padding-right: 2px !important; }}
+  #tbl td.delta:not(.c-d{L}), #tbl th[data-k^="d"]:not([data-k="d{L}"]) {{ padding-left: 2px !important; padding-right: 2px !important; box-sizing: border-box; width: 14px; min-width: 14px; max-width: 14px; }}  /* 10px of room for the Δ title, so it never spills out of its column (Shirin, 2026-12-08) */
+  #tbl td.delta:not(.c-d{L}) svg.caret {{ margin-left: -2px; margin-right: -2px; }}  /* the 14px caret box centers in that 10px, under its title */
   /* the letter slot after each rating only needs room for one narrow letter */
   td.num .lt {{ width: .75em; }}
   /* ...unless it also holds an appeal arrow: room for the arrow; the cell's own 2px padding is the gap before the change caret */
@@ -581,7 +674,11 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   #tbl th.pad, #tbl td.pad {{ width: 4px !important; min-width: 4px !important; padding: 0 !important; }}
   #tbl th.c-n, #tbl td.c-n {{ position: sticky; left: 0; z-index: 3; background: #FFFFFF; }}
   /* narrow bands: section titles wrap onto two lines instead of running into the next band */
-  #tbl thead tr.gh th .gl {{ left: 0; right: 0; transform: none; white-space: normal; line-height: 1.15; }}
+  #tbl thead tr.gh th .gl {{ left: 0; right: 0; bottom: 6px; transform: none; line-height: 1.15; }}
+  /* only a title too wide for its band wraps ("Win power" never does), inside the same 41px shade, bottom-aligned (Shirin, 2026-12-08) */
+  #tbl thead tr.gh th .gl.wr {{ white-space: normal; box-sizing: border-box; padding: 0 6px; }}  /* a wrapped title keeps 6px from its band's edges */
+  table.pin-copy thead tr.gh th {{ padding-bottom: 6px !important; }}
+  table.pin-copy thead tr.gh th .gl.wr {{ display: block; width: auto; }}
   #tbl thead th {{ z-index: 5; }} #tbl thead th.c-n {{ z-index: 6; }}  /* titles stay above the frozen names */
   #tbl tbody tr:hover td.c-n {{ background: #F3EFE4; }}
   .tbl-wrap.xs #tbl td.c-n {{ box-shadow: 1px 0 0 #E4DFD2; }}
@@ -590,8 +687,8 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
   .tbl-wrap.xs #tbl thead tr.ch th.c-n {{ box-shadow: 0 -20px 0 #FFFFFF, 0 -41px 0 #FFFFFF, 1px 0 0 #E4DFD2; }}
   #tbl.stuck thead tr.ch th.c-n {{ background: var(--pinbg) !important; box-shadow: 0 -20px 0 var(--pinbg), 0 -41px 0 var(--pinbg); }}
 }}
-</style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name)}<main class="dir">
-<div class="dir-top"><h1>Players</h1><span class="count" id="count"></span></div>
+</style></head><body data-page="static">{header_html("", "players", states=states, state_name=state_name, section=_AREA_SECTION.get(code, "Intermountain"))}<main class="dir">
+<div class="dir-top"><span class="pill on xp-vp" data-menu="1" role="button" tabindex="0" aria-haspopup="true">All players <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#FFFFFF" stroke-width="1.5" fill="none"/></svg><span class="menu" hidden><a class="on" href="{code.lower()}_directory.html"><span>All players</span></a><a href="explorer.html?st={code.lower()}#v=sg"><span>Singles</span></a><a href="explorer.html?st={code.lower()}#v=db"><span>Doubles</span></a></span></span><span class="tabs ptabs dir-tabs"><a class="xtb on" href="{code.lower()}_directory.html">All<span class="xtb-pl"> players</span></a><a class="xtb" href="explorer.html?st={code.lower()}#v=sg">Singles</a><a class="xtb" href="explorer.html?st={code.lower()}#v=db">Doubles</a></span><span class="count" id="count"></span></div>
 {note}
 <div class="controls pinrow">
   <span class="dpill"><select id="fgs" aria-label="Gender"><option value="">Gender</option><option value="M">Men</option><option value="F">Women</option></select>{_CHEV}</span>
@@ -604,6 +701,18 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 <div class="dir-card">
 <div class="tbl-wrap"><table id="tbl" class="pinhead">
 <thead><tr class="gh" id="gh"></tr><tr class="ch">{"".join(heads)}</tr></thead><tbody id="tb"></tbody></table></div>
+<script>
+// Hide the columns that aren't chosen right away, before the page's data and main script arrive, so the first paint
+// already shows the right titles and no column flashes (Shirin, 2026-12-08). The main script re-applies the same choice.
+(function() {{
+  var t = document.getElementById('tbl'), C = {json.dumps(ckeys)}, D = {json.dumps(default_on)}, L = {L}, on = null;
+  if (window.matchMedia('(min-width: 761px)').matches) {{ D.s = 1; C.forEach(function(k) {{ if (k[0] === 'y' && +k.slice(1) < L) D[k] = 1; }}); }}
+  try {{ on = JSON.parse(localStorage.getItem('{code.lower()}DirCols7')); }} catch (e) {{}}
+  if (!on || typeof on !== 'object') on = D;
+  C.forEach(function(k) {{ t.classList.toggle('h-' + k, !(k in on ? on[k] : D[k])); }});
+  t.classList.toggle('show-s', !!on.s); t.classList.toggle('show-w', on._w === 1);
+}})();
+</script>
 </div>
 <div><button class="more" id="more" type="button" hidden>Show more</button></div>
 </main>
@@ -612,6 +721,8 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 var ROWS = {data};
 var DIRMORE = {json.dumps(more)}, DIRTOTAL = {total}, DIRGOT = 0;
 var YEARS = {json.dumps(years)};
+// lefties (Shirin, 2026-12-09): no column, only a secret choice at the bottom of Special
+var LEFTY = {json.dumps({x: 1 for x in _lefty_pages()})};
 var IFROM = {i_from};
 var TYPES = {types_json};
 var COLS = {json.dumps(ckeys)};
@@ -619,10 +730,14 @@ var ORDER = {json.dumps([k for k, _ in cols])};
 var SEC = {json.dumps(sec)};
 var SECN = {json.dumps(SECS)};
 var DEF = {json.dumps(default_on)};
+var RYEARS = {json.dumps(ryears)}, recY = '';  // Record column: '' = all time, else one season
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
 var LAST = YEARS.length - 1;
-function cur(r) {{ return r[4][LAST] != null ? r[4][LAST] : r[4][IFROM]; }}
+// The latest column is the NTRP column: a player with no rating for the newest year shows their last official
+// one (USTA lists it the same way, with its date); Δ still compares real year-end ratings (Shirin, 2026-12-10)
+function bf(r, i) {{ if (i !== LAST || r[4][i] != null) return i; for (var j = i - 1; j >= 0; j--) if (r[4][j] != null) return j; return i; }}
+function cur(r) {{ return r[4][bf(r, LAST)]; }}
 // Stacked carets (like a fast-forward icon turned up/down): one per 0.5 level.
 function caret(up, n) {{
   var shapes = n >= 2 ? '<polyline points="2.5,12.5 7,8.5 11.5,12.5"/><polyline points="2.5,7 7,3 11.5,7"/>'
@@ -663,6 +778,16 @@ function ntrp(l, t, cls, ap) {{
     : '<span class="lt"></span>');
   return '<span class="nw' + (cls ? ' ' + cls : '') + '">' + s + '</span>';
 }}
+// Record: r[10] = [wins, losses, mixed wins, mixed losses] per season in RYEARS (null: no lines); all time adds them up.
+// recY: '' all time, a season, 'mx' all time mixed only, 'nx' all time without mixed (Shirin, 2026-12-11)
+function rec(r) {{
+  var a = r[10]; if (!a) return null;
+  if (recY && recY !== 'mx' && recY !== 'nx') {{ var x = a[RYEARS.indexOf(+recY)]; return x && (x[0] || x[1]) ? [x[0], x[1]] : null; }}
+  var w = 0, l = 0; a.forEach(function(x) {{ if (x) {{
+    if (recY === 'mx') {{ w += x[2]; l += x[3]; }} else if (recY === 'nx') {{ w += x[0] - x[2]; l += x[1] - x[3]; }} else {{ w += x[0]; l += x[1]; }}
+  }} }});
+  return (w || l) ? [w, l] : null;
+}}
 // WTN columns: r[7] = [singles NTRP, WTN, confidence, doubles NTRP, WTN, confidence]
 function wtnCell(r, o, k, f) {{
   var w = r[7];
@@ -691,6 +816,7 @@ fillLevels();
 // Special cases (Shirin, 2026-12-02): the current year-end column's rating letter, or its change
 // caret (the computer's move, with \u2299 for a hold the appeal still moved). One list, two groups.
 function spLetter(r, i) {{
+  i = bf(r, i);
   var t = r[5][i];
   if (r[4][i] == null || !t) return null;
   return t;  // one A for every appeal (Shirin, 2026-12-02)
@@ -717,12 +843,22 @@ function spVis() {{
     if (td && getComputedStyle(td).display !== 'none') spDs.push(i);
   }});
 }}
+// Special is multi-select (Shirin, 2026-12-09): the value is the picks joined by commas. Picks in
+// one group (NTRP letters, Bump marks) mean either one; groups narrow each other (SP_ALL)
+var SP_ALL = true;
 function spOf(r, v) {{
+  var g = {{}};
+  v.split(',').forEach(function(x) {{ if (x) (g[x[0]] = g[x[0]] || []).push(x); }});
+  var ks = Object.keys(g), one = function(k) {{ return g[k].some(function(x) {{ return sp1(r, x); }}); }};
+  return SP_ALL ? ks.every(one) : ks.some(one);
+}}
+function sp1(r, v) {{
+  if (v === 'X:L') return !!LEFTY[r[3]];
   var x = v.slice(2);
   return v[0] === 'L' ? spYs.some(function(i) {{ return spMatch(r, i, x); }})
                       : spDs.some(function(i) {{ return spBump(r, i) === x; }});
 }}
-var fillSpecial;
+var fillSpecial, setSp;
 (function() {{
   var el = document.getElementById('fsp'), have = {{}};
   // re-run once every chunk of rows is in
@@ -745,7 +881,25 @@ var fillSpecial;
   }}
   grp('NTRP', lord.concat(extra).filter(function(l) {{ return lord.indexOf(l) >= 0 || have['L:' + l]; }}).map(function(l) {{ return ['L:' + l, l]; }}));
   grp('Bump', BL.filter(function(b) {{ return have['B:' + b[0]]; }}).map(function(b) {{ return ['B:' + b[0], b[1], b[2]]; }}));
-  el.value = keep;
+  Array.prototype.forEach.call(el.querySelectorAll('option[value="X:L"]'), function(o) {{ o.remove(); }});
+  if (ROWS.some(function(r) {{ return LEFTY[r[3]]; }})) {{
+    var lo = document.createElement('option'); lo.value = 'X:L'; lo.textContent = '\u2003'; lo.setAttribute('aria-label', 'Lefty'); el.appendChild(lo);
+  }}
+  setSp(keep);
+  }};
+  // the picks live in one extra option whose value lists them all; its text is what the pill shows
+  // (the lefty hand is drawn over the em space the pill keeps for it)
+  setSp = function(v) {{
+    Array.prototype.forEach.call(el.querySelectorAll('option[data-multi]'), function(o) {{ o.remove(); }});
+    var ps = String(v || '').split(',').filter(function(x) {{ return x && el.querySelector('option[value="' + x + '"]'); }});
+    if (ps.length > 1) {{
+      var o = document.createElement('option'); o.dataset.multi = '1'; o.hidden = true; o.value = ps.join(',');
+      o.textContent = ps.map(function(x) {{ return x === 'X:L' ? '\u2003' : el.querySelector('option[value="' + x + '"]').textContent; }}).join(' ');
+      el.appendChild(o);
+    }}
+    el.value = ps.join(',');
+    if (el.fit) el.fit();
+    if (typeof lfPill === 'function') lfPill();
   }};
   fillSpecial();
   // a select is as wide as its longest option; size this pill to what it shows instead
@@ -772,14 +926,13 @@ var fillSpecial;
   document.addEventListener('touchstart', function(e) {{ if (document.activeElement === el && e.target !== el) {{ el.blur(); shut(); }} }}, {{ passive: true }});
 }});
 // Mouse and trackpad: the pills open the site's own menu right under the pill instead of the
-// browser's native list, which covers the pill on a Mac (Shirin, 2026-12-01). Phones keep
-// their native picker.
+// browser's native list, which covers the pill on a Mac (Shirin, 2026-12-01), and on phones too.
 // Special uses this menu on phones too: the native picker's rows are far too tall (Shirin, 2026-12-02)
 Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function(el) {{
-  return el.id === 'fsp' || window.matchMedia('(pointer: fine)').matches;
+  return true;  // Gender and Rating too: the phone's own picker covered the pill and ran too wide (Shirin, 2026-12-08)
 }}).forEach(function(el) {{
   var wrap = el.parentNode, menu = document.createElement('span');
-  menu.className = 'menu dmenu' + (el.id === 'fsp' ? ' dsp' : ''); menu.hidden = true; menu.setAttribute('role', 'listbox');
+  menu.className = 'menu dmenu dsp'; menu.hidden = true; menu.setAttribute('role', 'listbox');
   // touch: keep the native picker from opening; a tap on the pill opens this menu instead
   if (!window.matchMedia('(pointer: fine)').matches) {{
     el.style.pointerEvents = 'none';
@@ -794,10 +947,12 @@ Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function
     menu.innerHTML = Array.prototype.map.call(el.options, function(o, i) {{
       if (o.hidden) return '';
       var lab = o.value === '' && el.options.length > 1 ? 'All' : o.textContent;
-      var on = el.selectedIndex === i, g = o.parentNode;
+      var picks = el.value.split(',');
+      var on = el.id === 'fsp' ? (o.value ? picks.indexOf(o.value) >= 0 : !el.value) : el.selectedIndex === i, g = o.parentNode;
       var hd = g.tagName === 'OPTGROUP' && g.firstElementChild === o ? '<span class="mgh">' + esc(g.label) + '</span>' : '';
       var bv = /^B:(-?\\d)$/.exec(o.value), ic = bv ? (bv[1] === '0' ? holdMark() : caret(+bv[1] > 0, Math.abs(+bv[1]))) : '';
       var al = o.getAttribute('aria-label');
+      if (o.value === 'X:L') {{ ic = '<img class="lefty" src="assets/lefty.png" alt="Lefty" width="12" height="17">'; al = 'Lefty'; hd = '<span class="lfgap"></span>'; }}
       return hd + '<button type="button" role="option" data-i="' + i + '"' + (al ? ' aria-label="' + esc(al) + '"' : '') + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (ic || esc(lab)) + '</span></button>';
     }}).join('');
     menu.hidden = false;
@@ -812,6 +967,18 @@ Array.prototype.filter.call(document.querySelectorAll('.dpill select'), function
   menu.addEventListener('click', function(e) {{
     e.stopPropagation();
     var b = e.target.closest('button[data-i]'); if (!b) return;
+    var ov = el.options[+b.dataset.i].value;
+    if (el.id === 'fsp' && ov) {{  // Special: each pick toggles, and the menu stays open for more
+      var ps = el.value ? el.value.split(',') : [], k = ps.indexOf(ov);
+      if (k >= 0) ps.splice(k, 1); else ps.push(ov);
+      var order = Array.prototype.map.call(el.options, function(o) {{ return o.value; }});
+      ps.sort(function(a, c) {{ return order.indexOf(a) - order.indexOf(c); }});
+      setSp(ps.join(',')); el.dispatchEvent(new Event('change', {{ bubbles: true }}));
+      var fi = +b.dataset.i; open();
+      var nb = menu.querySelector('button[data-i="' + fi + '"]'); if (nb) nb.focus();
+      return;
+    }}
+    if (el.id === 'fsp') {{ setSp(''); el.dispatchEvent(new Event('change', {{ bubbles: true }})); close(e.detail === 0); return; }}
     if (el.selectedIndex !== +b.dataset.i) {{ el.selectedIndex = +b.dataset.i; el.dispatchEvent(new Event('change', {{ bubbles: true }})); }}
     close(e.detail === 0);  // Enter/Space on an item is a click with detail 0
   }});
@@ -843,13 +1010,17 @@ function val(r, k) {{
   if (k === 'n') return r[0];
   if (k === 's') return r[1];
   if (k === 'q') return r[2];
+  if (k === 'mx') return r[11];
+  if (k === 'qd') return (r[11] == null || r[2] == null) ? null : r[11] - r[2];  // mxQ minus shIQ
   if (k === 'b') return r[6] ? r[6][2] : null;
   if (k === 'e') return r[8] ? r[8][0] : null;
+  if (k === 'r') {{ var w = rec(r); return w ? w[0] * 10000 - w[1] : null; }}  // most wins, then fewest losses (Shirin, 2026-12-07)
+  if (k === 'rp') {{ var p = rec(r); return p ? p[0] / (p[0] + p[1]) + p[0] / 1e7 : null; }}  // win %, then most wins (Shirin, 2026-12-08)
   if (k === 'ws') return r[7] ? r[7][0] : null;
   if (k === 'wd') return r[7] ? r[7][3] : null;
   if (k[0] === 'y') {{
     // Level first, then the rating letter within a level: D > M > A↓ > C > A↑ > A > S (others after S)
-    var i = +k.slice(1), v = r[4][i];
+    var i = bf(r, +k.slice(1)), v = r[4][i];
     // An appeal down ranks just above C, an appeal up just below C.
     var t = r[5][i], ap = r[9] && r[9][i];
     if (t === 'A' && ap && ap[0] !== '?') t = ap[0] === '↓' ? 'A↓' : 'A↑';
@@ -870,7 +1041,12 @@ function bgrp(r, i) {{
   return ap && ap[0] === '↓' ? 3 : 2;
 }}
 var LETTER_RANK = {{ D: 5, M: 4, 'A↓': 3.5, C: 3, 'A↑': 2.5, A: 2, S: 1 }};
+// a new sort keeps the previous column as its tiebreaker (Shirin, 2026-12-09)
+var sortK2 = null, sortDir2 = 1;
 function cmp(a, b) {{
+  return cmpK(a, b, sortK, sortDir) || (sortK2 && sortK2 !== sortK ? cmpK(a, b, sortK2, sortDir2) : 0);
+}}
+function cmpK(a, b, sortK, sortDir) {{
   var x, y;
   if (sortK[0] === 'd') {{ var i = +sortK.slice(1);
     // Within a group: the new rating high to low by the rating column's own order (level, then letter:
@@ -901,7 +1077,7 @@ function apply() {{
   shown = PAGE; render();
 }}
 function render() {{
-  var out = [], spv = (document.getElementById('fsp') || {{}}).value || '', spL = spv[0] === 'L' ? spv.slice(2) : '';
+  var out = [], spv = (document.getElementById('fsp') || {{}}).value || '', spLs = spv.split(',').filter(function(x) {{ return x[0] === 'L'; }}).map(function(x) {{ return x.slice(2); }});
   view.slice(0, shown).forEach(function(r) {{
     var full = esc(r[0]), sn = esc(shortName(r));
     // full name in our tooltip only when it's shortened (Shirin, 2026-12-02)
@@ -922,11 +1098,19 @@ function render() {{
         var dd = i ? delta(r, i) : 0;
         var cls = (i === LAST && i && on['d' + i]) ? (dd > 0 ? 'mv-up' : dd < 0 ? 'mv-down' : '') : '';
         // an NTRP letter picked in Special marks every rating with that letter, like the player page's search hits (Shirin, 2026-12-02)
-        var cell = ntrp(r[4][i], r[5][i], cls, r[9] && r[9][i]);
-        if (spL && spMatch(r, i, spL)) cell = '<mark class="hit">' + cell + '</mark>';
+        var bi = bf(r, i), cell = ntrp(r[4][bi], r[5][bi], bi === i ? cls : '', r[9] && r[9][bi]);
+        if (spLs.length && spLs.some(function(l) {{ return spMatch(r, i, l); }})) cell = '<mark class="hit">' + cell + '</mark>';
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       }} else if (k === 'q') {{
         h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
+      }} else if (k === 'mx') {{
+        h += '<td class="c-mx num">' + (r[11] == null ? '' : r[11].toFixed(2)) + '</td>';
+      }} else if (k === 'qd') {{ var qd = val(r, 'qd'), qr = qd == null ? 0 : Math.round(qd * 100);
+        h += '<td class="c-qd num">' + (qd == null ? '' : (qr > 0 ? '+' : qr < 0 ? '\u2212' : '') + (Math.abs(qr) / 100).toFixed(2)) + '</td>';
+      }} else if (k === 'r') {{ var w = rec(r);
+        h += '<td class="c-r num">' + (w ? w[0] + '–' + w[1] : '') + '</td>';
+      }} else if (k === 'rp') {{ var wp = rec(r);
+        h += '<td class="c-rp num">' + (wp ? Math.round(100 * wp[0] / (wp[0] + wp[1])) + '%' : '') + '</td>';
       }} else if (k === 'ws') {{ h += wtnCell(r, 0, 'ws', 'singles');
       }} else if (k === 'wd') {{ h += wtnCell(r, 3, 'wd', 'doubles');
       }} else if (k === 'b') {{
@@ -980,7 +1164,14 @@ function centerCarets(again) {{
   // room added below for appeal arrows is worked out afresh for each view
   var grow = document.getElementById('dgrow');
   if (!grow) {{ grow = document.createElement('style'); grow.id = 'dgrow'; document.head.appendChild(grow); }}
-  if (again !== true) grow.textContent = '';
+  if (again !== true) {{
+    grow.textContent = '';
+    // start each view from scratch: offsets left over from another column choice put carets and Δ titles
+    // under the wrong column (Shirin, 2026-12-08: only the Δ columns picked)
+    document.querySelectorAll('#tb td.delta svg').forEach(function(svg) {{ svg.style.left = ''; }});
+    document.querySelectorAll('#tbl th.delta').forEach(function(th) {{ th.style.removeProperty('--dx'); }});
+    document.querySelectorAll('#tbl th.yr').forEach(function(th) {{ th.style.removeProperty('--cx'); }});
+  }}
   document.querySelectorAll('#tb td.delta svg').forEach(function(svg) {{
     var td = svg.parentNode, a = td.previousElementSibling, b = td.nextElementSibling;
     var an = a && a.querySelector('.nw'), bn = b && b.querySelector('.nv');
@@ -1072,13 +1263,26 @@ function groupHead() {{
     if (lb && r.s === 'w') lb = '<span class="tt" tabindex="0" role="button"><span class="tq">' + lb + '</span><span class="ttb" hidden>' + WTIP + '</span></span>';
     return '<th colspan="' + r.n + '"' + (lb ? ' class="lb" data-s="' + r.s + '"><span class="gl">' + lb + '</span>' : '>') + '</th>';
   }}).join('');
-  // a band is never narrower than its label + 10px each side: widen its end pads evenly
+  // a band is never narrower than its label + 10px each side (phones: 6px): widen its end pads evenly.
+  // Phones: "Win power" always stays on one line; another title wraps only if it can't fit its band on one
+  // line, and its band is never narrower than its longest word (Shirin, 2026-12-08)
+  var phone = window.matchMedia('(max-width: 760px)').matches;
   gh.querySelectorAll('th.lb').forEach(function(th) {{
-    var need = th.querySelector('.gl').getBoundingClientRect().width + 20 - th.getBoundingClientRect().width;
+    var g = th.querySelector('.gl'), tw = th.getBoundingClientRect().width, need;
+    if (phone) {{
+      var rg = document.createRange(); rg.selectNodeContents(g.querySelector('.tq') || g);
+      var want = rg.getBoundingClientRect().width + 12;
+      if (want > tw && th.getAttribute('data-s') !== 'w') {{
+        g.classList.add('wr');
+        want = Math.max.apply(null, Array.prototype.map.call(rg.getClientRects(), function(r) {{ return r.width; }})) + 12;
+      }}
+      need = want - tw;
+    }} else need = g.getBoundingClientRect().width + 20 - tw;
     if (need <= 0) return;
     var n = {{ h: '1', w: '2', b: '3' }}[th.getAttribute('data-s')];
     tbl.querySelectorAll('tr.ch th.c-p' + n + 'a, tr.ch th.c-p' + n + 'b').forEach(function(p) {{
-      var w = (10 + need / 2) + 'px'; p.style.minWidth = p.style.width = w; }});
+      var w = (p.getBoundingClientRect().width + need / 2).toFixed(1) + 'px';
+      p.style.setProperty('min-width', w, 'important'); p.style.setProperty('width', w, 'important'); }});
   }});
   tbl.style.setProperty('--gh', gh.getBoundingClientRect().height + 'px');
 }}
@@ -1086,8 +1290,8 @@ window.addEventListener('resize', centerCarets);
 // Columns menu: choice saved per browser (key bumped when the defaults change)
 (function() {{
   // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
-  if (window.matchMedia('(min-width: 761px)').matches) DEF.s = 1;
-  var KEY = '{code.lower()}DirCols6', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  if (window.matchMedia('(min-width: 761px)').matches) {{ DEF.s = 1; COLS.forEach(function(k) {{ if (k[0] === 'y' && +k.slice(1) < LAST) DEF[k] = 1; }}); }}
+  var KEY = '{code.lower()}DirCols7', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
@@ -1101,7 +1305,7 @@ window.addEventListener('resize', centerCarets);
     COLS.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
     tbl.classList.toggle('show-s', !!on.s);
     tbl.classList.toggle('show-w', on._w === 1);
-    menu.querySelectorAll('input').forEach(function(i) {{ i.checked = !!on[i.dataset.c]; }});
+    menu.querySelectorAll('input').forEach(function(i) {{ i.checked = i.dataset.c.split(',').every(function(c) {{ return !!on[c]; }}); }});
     ends();
   }};
   // first / last column actually showing (desktop shows them all), for the
@@ -1117,10 +1321,15 @@ window.addEventListener('resize', centerCarets);
   }}
   window.addEventListener('resize', ends);
   function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(on)); }} catch (e) {{}} }}
-  function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && window.TM && TM.fitMenu) TM.fitMenu(menu); }}
-  btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); }};
+  function setOpen(v) {{ menu.hidden = !v; btn.setAttribute('aria-expanded', v); if (v && window.TM && TM.fitMenu) TM.fitMenu(menu);
+    // a long menu scrolls inside itself instead of running off the screen; scrolling it never moves the page (Shirin, 2026-12-08)
+    if (v) menu.style.maxHeight = Math.max(220, window.innerHeight - menu.getBoundingClientRect().top - 12) + 'px'; }}
+  btn.onclick = function(e) {{ e.stopPropagation(); setOpen(menu.hidden); openY = window.scrollY; }};
+  // closes when the page scrolls, like every other dropdown; the pinned titles would cover it (Shirin, 2026-12-08)
+  var openY = 0;
+  window.addEventListener('scroll', function() {{ if (!menu.hidden && Math.abs(window.scrollY - openY) > 24) setOpen(false); }}, {{ passive: true }});
   menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
-    on[c] = e.target.checked ? 1 : 0; if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); }});
+    c.split(',').forEach(function(x) {{ on[x] = e.target.checked ? 1 : 0; }}); if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); }});
   document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths();
     try {{ localStorage.removeItem(KEY); }} catch (e) {{}} }};
   document.addEventListener('click', function(e) {{ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); }});
@@ -1142,15 +1351,57 @@ function pillOn() {{ ['fgs', 'fr', 'fsp'].forEach(function(id) {{ var el = docum
 document.getElementById('fgs').addEventListener('change', function() {{ sex = this.value; this.blur(); pillOn(); apply(); if (window.saveView) saveView(); }});
 document.getElementById('fr').addEventListener('change', pillOn);
 document.getElementById('fsp').addEventListener('change', pillOn);
+function lfPill() {{ var f = document.getElementById('fsp'), ps = f.value.split(','); f.parentNode.classList.toggle('lf', ps.indexOf('X:L') >= 0); f.parentNode.classList.toggle('lfo', f.value === 'X:L'); }}
+document.getElementById('fsp').addEventListener('change', lfPill);
 document.querySelectorAll('th[data-k]').forEach(function(th) {{
-  th.onclick = function() {{
+  th.onclick = function(e) {{
+    if (e && e.target.closest && e.target.closest('.rsw')) return;  // the Record title's season picker
     var k = th.dataset.k;
-    if (sortK === k) sortDir = -sortDir; else {{ sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'b' || k === 'e' || k[0] === 'w') ? -1 : 1; }}
+    if (sortK === k) sortDir = -sortDir; else {{ sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'qd' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
     document.querySelectorAll('th').forEach(function(x) {{ x.classList.remove('sorted', 'desc'); }});
     th.classList.add('sorted'); if (sortDir < 0) th.classList.add('desc');
     apply();
   }};
 }});
+// Record title: tap "All time" (or the season shown) for a menu of All time + each season with data in this
+// state; "Record" under it sorts as usual. The pick is remembered per browser.
+(function() {{
+  var RKEY = '{code.lower()}DirRecY', menu = document.createElement('span');
+  menu.className = 'menu dmenu dsp rmenu'; menu.id = 'rmenu'; menu.hidden = true; menu.setAttribute('role', 'listbox');
+  // was it open when the tap began? the site's close-other-menus click can hide it before ours runs, so a second tap would reopen it
+  var openAtDown = false;
+  document.addEventListener('pointerdown', function(e) {{ if (e.target.closest && e.target.closest('#rsw')) openAtDown = !menu.hidden; }}, true);
+  document.body.appendChild(menu);
+  try {{ var sv = localStorage.getItem(RKEY); if (sv && (RYEARS.indexOf(+sv) >= 0 || sv === 'mx' || sv === 'nx')) recY = sv; }} catch (e) {{}}
+  var RLAB = {{ '': 'All time', mx: 'Mixed only', nx: 'No mixed' }};
+  function label() {{ var l = document.getElementById('rlab'); if (l) l.textContent = RLAB[recY] || recY; }}
+  label();
+  function close() {{ menu.hidden = true; }}
+  function open(btn) {{
+    document.querySelectorAll('.menu').forEach(function(m) {{ if (m !== menu) m.hidden = true; }});
+    menu.innerHTML = ['', 'mx', 'nx'].concat(RYEARS.slice().reverse().map(String)).map(function(y) {{
+      var on = y === recY;
+      return '<button type="button" role="option" data-y="' + y + '"' + (on ? ' class="on" aria-selected="true"' : '') + '><span>' + (RLAB[y] || y) + '</span></button>';
+    }}).join('');
+    menu.hidden = false;
+    var b = btn.getBoundingClientRect();
+    menu.style.position = 'fixed'; menu.style.top = (b.bottom + 6) + 'px';
+    menu.style.left = Math.max(8, Math.min(b.left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+    (menu.querySelector('button.on') || menu.querySelector('button')).focus({{ preventScroll: true }});
+  }}
+  document.addEventListener('click', function(e) {{
+    var btn = e.target.closest && e.target.closest('#rsw');
+    if (btn) {{ e.stopPropagation(); var was = openAtDown || !menu.hidden; openAtDown = false; setTimeout(function() {{ if (was) close(); else open(btn); }}, 0); return; }}  // after the site's close-other-menus click
+    var b = e.target.closest && e.target.closest('.rmenu button[data-y]');
+    if (b) {{
+      recY = b.dataset.y; label(); close();
+      try {{ localStorage.setItem(RKEY, recY); }} catch (x) {{}}
+      e.stopPropagation();
+      if (sortK === 'r' || sortK === 'rp') apply(); else render();
+    }}
+  }}, true);  // capture: ahead of the site's close-every-menu click (and the title's sort); site.js also closes it on scroll
+  document.addEventListener('keydown', function(e) {{ if (e.key === 'Escape' && !menu.hidden) close(); }});
+}})();
 // Lock column widths: measure every column over ALL rows once (all columns on;
 // the sort arrow is drawn outside the layout), then pin those as min-widths so sorting,
 // filtering or paging never moves the columns. On a narrow screen the Name
@@ -1179,11 +1430,16 @@ function fitWidths() {{
   var pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   // Name column fits the 98th-percentile name, not the longest (Shirin, 2026-12-01);
   // longer names are shortened by shortName() to fit
-  var nw = Math.max(110, Math.min(ncap() + pad, lockW.n, room));
+  var nw = Math.max(110, Math.min(ncap() + pad, room));
   thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px';
+  // then true it up against the real layout (gap/pad columns and the phone's own font metrics aren't in the
+  // estimate): any room left in the card goes to names, up to the longest; an overflow takes it back
+  // (Shirin, 2026-12-08: Witherspoon cut off with space to spare)
+  var diff = Math.floor(tbl.parentNode.clientWidth - tbl.offsetWidth);
+  if (diff) {{ nw = Math.max(110, Math.min(nmax() + pad, nw + diff)); thn.style.minWidth = thn.style.width = thn.style.maxWidth = nw + 'px'; }}
   document.getElementById('nmcap').textContent =
     '#tbl td.c-n {{ max-width: ' + nw + 'px; overflow: hidden; text-overflow: ellipsis; }}';
-  var fit = Math.floor(nw - pad);
+  var fit = Math.floor(nw - pad) - 3;  // a little slack: the canvas measure can run narrower than the page's text
   if (fit !== NFIT) {{ NFIT = fit; render(); }}
   centerCarets();
   if (window.TM && TM.fitPins) TM.fitPins();
@@ -1198,6 +1454,9 @@ function nameW(s) {{
   }}
   return NCTX.measureText(s).width;
 }}
+// the longest name: the Name column never needs more (a narrow screen measures the column itself squeezed)
+var NMAX = null;
+function nmax() {{ if (NMAX == null) NMAX = Math.ceil(Math.max.apply(null, ROWS.map(function(r) {{ return nameW(r[0]); }}).concat([0]))); return NMAX; }}
 function ncap() {{
   if (NCAP == null) {{
     var w = ROWS.map(function(r) {{ return nameW(r[0]); }}).sort(function(a, b) {{ return a - b; }});
@@ -1228,9 +1487,12 @@ function shortName(r) {{
   }}
   return (r._sn = p[0][0] + '. ' + last);
 }}
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() {{ NCTX = null; NCAP = null; NFIT = -1; ROWS.forEach(function(r) {{ r._fit = null; }}); fitWidths(); }});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() {{ NCTX = null; NCAP = null; NMAX = null; NFIT = -1; ROWS.forEach(function(r) {{ r._fit = null; }}); fitWidths(); }});
 document.querySelectorAll('#tbl th[data-k]').forEach(function(th) {{ th.innerHTML = '<span class="hl">' + th.innerHTML + '</span>';
  }});
+// the All time picker hangs from the W–L title's top right corner, outside the part that slides over for the sort arrow,
+// so sorting never moves it (Shirin, 2026-12-08)
+(function() {{ var rs = document.getElementById('rsw'); if (rs && rs.parentNode.classList.contains('hl')) rs.parentNode.parentNode.insertBefore(rs, rs.parentNode); }})();
 var nmcap = document.createElement('style'); nmcap.id = 'nmcap'; document.head.appendChild(nmcap);
 fitWidths();
 window.addEventListener('resize', fitWidths);
@@ -1238,7 +1500,7 @@ window.addEventListener('resize', fitWidths);
 // coming back from a player page puts you exactly where you were.
 var VKEY = '{code.lower()}DirView';
 function saveView() {{
-  try {{ sessionStorage.setItem(VKEY, JSON.stringify({{ k: sortK, d: sortDir, sex: sex,
+  try {{ sessionStorage.setItem(VKEY, JSON.stringify({{ k: sortK, d: sortDir, k2: sortK2, d2: sortDir2, sex: sex,
     q: document.getElementById('q').value, fr: document.getElementById('fr').value, sp: document.getElementById('fsp').value,
     shown: shown, y: window.scrollY }})); }} catch (e) {{}}
 }}
@@ -1253,16 +1515,16 @@ function saveView() {{
     if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }}); k = th ? th.getAttribute('data-k') : null; }}
     if (k && document.querySelector('th[data-k="' + k + '"]')) {{
       var dd = U.get('dir');
-      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
+      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'qd' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
       if (history.replaceState) history.replaceState(null, '', location.pathname);
     }}
   }}
   var th0 = v && document.querySelector('th[data-k="' + v.k + '"]');
   if (th0) {{
-    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
+    sortK = v.k; sortDir = v.d === -1 ? -1 : 1; sortK2 = v.k2 || null; sortDir2 = v.d2 === -1 ? -1 : 1; sex = v.sex === 'A' ? '' : (v.sex || '');
     document.getElementById('q').value = v.q || '';
     document.getElementById('fr').value = v.fr || '';
-    document.getElementById('fsp').value = v.sp || ''; document.getElementById('fsp').fit();
+    setSp(v.sp || '');
     document.getElementById('fgs').value = sex; pillOn();
     th0.classList.add('sorted'); if (sortDir < 0) th0.classList.add('desc');
     apply();
@@ -1284,7 +1546,7 @@ function saveView() {{
       Array.prototype.push.apply(ROWS, more);
       if (++DIRGOT < DIRMORE.length) return;
       var keepShown = shown, keepY = window.scrollY;
-      fillLevels(); fillSpecial(); NCAP = null; lockW = null; NFIT = -1;
+      fillLevels(); fillSpecial(); NCAP = null; NMAX = null; lockW = null; NFIT = -1;
       fitWidths(); apply();
       var want = Math.max(keepShown, (v && v.shown) || 0);
       if (want > shown) {{ shown = want; render(); }}
@@ -1364,14 +1626,10 @@ def _name_link(name: str, rating: str, link_for, key: str | None = None) -> str:
 def _score_html(score: str, won: bool) -> str:
     """Show the score from the player's side (her games first), one span per set.
     On a win, the sets she won are green; on a loss, the sets she lost are red.
-    Scores are usually stored winner-first; if the second number wins more sets,
-    the stored score is read the other way round."""
+    Scores are stored winner-first, also when the loser retired while ahead."""
     sets = score.split()
     nums = [tuple(map(int, x.split("-"))) if re.fullmatch(r"\d+-\d+", x) else None for x in sets]
-    a = sum(1 for n in nums if n and n[0] > n[1])
-    b = sum(1 for n in nums if n and n[1] > n[0])
-    winner_first = a >= b
-    flip = winner_first != won
+    flip = not won  # stored winner first, even on a retirement ("2-3": the losers led and retired)
     out = []
     for x, n in zip(sets, nums):
         if n is None:
@@ -1874,8 +2132,8 @@ _TL_YEAR: dict[int, dict] = {}
 
 
 def _tl_year_levels(year: int) -> dict[str, dict]:
-    """{TennisLink par1: {"level", "rating_type"?}} for Nevada people in that
-    year's team crawl. The level is the one on her latest roster of the year
+    """{TennisLink par1: {"level", "rating_type"?}} for everyone in that
+    year's team crawl (every state: 2026-12-09, Shirin wants each region's rosters filled like Nevada's). The level is the one on her latest roster of the year
     (team rosters list each player's NTRP for that season). When an earlier
     roster that year shows a lower level, she was moved up mid-year: a D
     (disqualification) rating (Shirin, 2026-11-26: Courtney Long 2024 = 3.0 D)."""
@@ -1883,6 +2141,12 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
         return _TL_YEAR[year]
     from engine.crawl_events import load_crawl
     crawl = load_crawl(year) or {}
+    if not crawl.get("people"):
+        # years we never crawled match by match (2022, 2023): the team rosters TennisLink kept, with each player's
+        # NTRP when the roster formed (Shirin, 2026-12-09: "pull the 2022 and 2023 NTRP list ... follow each player
+        # to a roster from that year and grab the rating")
+        _TL_YEAR[year] = _roster_year_levels(year)
+        return _TL_YEAR[year]
     first: dict[str, tuple] = {}
     for m in crawl.get("matches", {}).values():
         k = _mdy_key(m.get("date"))
@@ -1893,7 +2157,7 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
     out = {}
     for person in crawl.get("people", {}).values():
         pid = _par1(person.get("history_url"))
-        if not pid or person.get("area") != "NEVADA":
+        if not pid:
             continue
         seq = []
         for t in person.get("teams", []):
@@ -1914,6 +2178,175 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
         out[pid] = rec
     _TL_YEAR[year] = out
     return out
+
+
+_NAME_STOP = {"adult", "over", "usta", "league", "ladies", "women", "men", "mixed", "team", "tennis", "club",
+              "the", "and", "spring", "fall", "summer", "winter", "weekday", "intermountain"}
+
+
+def _name_tokens(s: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]+", (s or "").lower()) if len(w) > 2 and w not in _NAME_STOP}
+
+
+@functools.lru_cache(maxsize=1)
+def _nv_name_candidates() -> dict[str, dict[str, dict]]:
+    """{name key: {par1: {"g", "levels": {year: level}, "teams": set of team-name/captain words, "city"}}} for every
+    NV person: the NV year-end lists plus the NV crawls. Other states' crawls are left out (region), so a NorCal
+    namesake never takes an NV roster spot."""
+    out: dict[str, dict[str, dict]] = defaultdict(dict)
+
+    def cand(name, pid):
+        return out[_nkey(name)].setdefault(pid, {"g": None, "levels": {}, "teams": set(), "city": None})
+    for f in sorted(DATA_DIR.glob("ntrp_nv_20[0-9][0-9].json")):
+        y = int(re.search(r"(\d{4})", f.name).group(1))
+        for r in _load(f, []) or []:
+            pid = _par1(r.get("history_url"))
+            if not (pid and r.get("name")):
+                continue
+            c = cand(r["name"], pid)
+            c["g"] = c["g"] or r.get("gender")
+            c["city"] = c["city"] or r.get("city")
+            try:
+                c["levels"][y] = float(r.get("level"))
+            except (TypeError, ValueError):
+                pass
+    for y in range(CRAWL_FIRST_YEAR, YEAR_FROM + 1):
+        cr = _load(DATA_DIR / "crawl" / str(y) / "nv.json", None) or {}
+        teams = cr.get("teams") or {}
+        for person in (cr.get("people") or {}).values():
+            pid = _par1(person.get("history_url"))
+            if not (pid and person.get("name")):
+                continue
+            # the NV crawl also holds every out-of-area playoff opponent: only Nevada people count
+            if not person.get("on_nv_list") and (person.get("area") or "NEVADA").upper() != "NEVADA":
+                continue
+            c = cand(person["name"], pid)
+            c["city"] = c["city"] or person.get("city")
+            for tid in person.get("teams") or []:
+                t = teams.get(tid) or {}
+                c["teams"] |= _name_tokens(t.get("name") or tid)
+    return out
+
+
+def _name_overrides(year: int) -> dict[str, dict]:
+    """Shirin's picks for same-name roster players the build can't tell apart: data/name_overrides.json
+    {"<year>": {"<name key>": {"<roster team key>": [par1, ...]}}}. Several ids = one person with several
+    TennisLink ids; [] = none of them (that spot stays unmatched)."""
+    return (_load(DATA_DIR / "name_overrides.json", {}) or {}).get(str(year)) or {}
+
+
+def _roster_gender(flight: str) -> str | None:
+    f = (flight or "").upper()
+    if "MIXED" in f or "COMBO" in f:
+        return None
+    return "F" if "WOMEN" in f else "M" if "MEN" in f else None
+
+
+def resolve_roster_names(year: int, data: dict) -> tuple[dict, dict]:
+    """Match the roster names in data/tl_rosters_<year>_nv.json to NV TennisLink ids.
+    Returns ({(name key, team key): [par1, ...]}, {name key: [(team key, team, roster row), ...]} left for
+    Shirin's review). A name one NV person has maps to them. A shared name is narrowed by, in order: gender (the
+    flight), roster level vs the person's earliest known level (within 0.5), then team/captain words shared with
+    their crawled teams. Team words alone don't decide, and a name whose rosters are 1.0+ apart (two people) goes
+    to review. Shirin's overrides win."""
+    cands = _nv_name_candidates()
+    over = _name_overrides(year)
+    ents: dict[str, list] = defaultdict(list)
+    for tk, t in (data.get("teams") or {}).items():
+        for x in t.get("roster") or []:
+            ents[_nkey(x.get("name") or "")].append((tk, t, x))
+    out, review = {}, {}
+
+    def lv_of(x):
+        try:
+            return float(x.get("ntrp"))
+        except (TypeError, ValueError):
+            return None
+    for k, es in ents.items():
+        cs = cands.get(k) or {}
+        if not cs:
+            continue
+        if len(cs) == 1:
+            for tk, _, _ in es:
+                out[(k, tk)] = list(cs)
+            continue
+        if k in over:
+            for tk, _, _ in es:
+                if tk in over[k]:
+                    out[(k, tk)] = [p for p in over[k][tk] if p in cs]
+            if all((k, tk) in out for tk, _, _ in es):
+                continue
+        keep, why = list(cs), []
+        gs = {_roster_gender(t.get("flight")) for _, t, _ in es} - {None}
+        if len(gs) == 1:
+            g = next(iter(gs))
+            k2 = [p for p in keep if cs[p]["g"] in (g, None)]
+            if 0 < len(k2) < len(keep):
+                keep, why = k2, why + ["gender"]
+        lvs = [lv_of(x) for _, t, x in es if _roster_gender(t.get("flight")) and lv_of(x)]
+        if len(gs) > 1 or (lvs and max(lvs) - min(lvs) >= 1.0):
+            keep = keep * 2  # looks like two people: review
+        elif len(keep) > 1 and lvs:
+            lv = max(lvs)
+            first = {p: cs[p]["levels"][min(cs[p]["levels"])] for p in keep if cs[p]["levels"]}
+            near = [p for p in keep if p in first and abs(first[p] - lv) <= 0.5]
+            if 0 < len(near) < len(keep):
+                keep, why = near, why + ["rating"]
+        if len(keep) > 1 and "rating" not in why and len(set(keep)) == len(keep):
+            words = set().union(*(_name_tokens((t.get("name") or "") + " " + (t.get("captain") or ""))
+                                  for _, t, _ in es))
+            sc = {p: len(words & cs[p]["teams"]) for p in keep}
+            best = max(sc.values())
+            win = [p for p in keep if sc[p] == best]
+            if best > 0 and len(win) == 1:
+                # team words alone never decide (DTC is half of Las Vegas): they need gender narrowing first,
+                # or the same person to also be the closest rating
+                lv = max(lvs) if lvs else None
+                dist = {p: abs(cs[p]["levels"][min(cs[p]["levels"])] - lv) for p in keep if lv is not None and cs[p]["levels"]}
+                closest = [p for p in dist if dist[p] == min(dist.values())] if dist else []
+                if why or closest == win:
+                    keep, why = win, why + ["team"]
+        if len(keep) == 1:
+            for tk, _, _ in es:
+                out.setdefault((k, tk), keep)
+        else:
+            review[k] = [e for e in es if (k, e[0]) not in out]
+    return out, review
+
+
+def _roster_year_levels(year: int) -> dict[str, dict]:
+    """{par1: {"level", "rating_type"?}} from data/tl_rosters_<year>_nv.json (every NV team's roster that year,
+    each player's NTRP at roster time). Latest roster of the year wins; a lower level on an earlier roster that
+    year = moved up mid-year, a D, as in the crawled years."""
+    data = _load(DATA_DIR / f"tl_rosters_{year}_nv.json", None)
+    if not data:
+        return {}
+    n2p, _ = resolve_roster_names(year, data)
+    seqs: dict[str, list] = defaultdict(list)
+    for tk, t in (data.get("teams") or {}).items():
+        dates = re.findall(r"(\d+)/(\d+)/(\d{4})", t.get("league_dates") or "")
+        end = tuple(int(x) for x in (dates[-1][2], dates[-1][0], dates[-1][1])) if dates else (year, 12, 31)
+        for x in t.get("roster") or []:
+            try:
+                lv = float(x.get("ntrp"))
+            except (TypeError, ValueError):
+                continue
+            if not 1.0 <= lv <= 7.0:
+                continue
+            for pid in n2p.get((_nkey(x.get("name") or ""), tk), []):
+                seqs[pid].append((end, lv))
+    out = {}
+    for pid, seq in seqs.items():
+        seq.sort()
+        rec = {"level": seq[-1][1]}
+        if any(lv < seq[-1][1] for _, lv in seq[:-1]) and seq[0][1] < seq[-1][1]:
+            rec["rating_type"] = "D"
+        out[pid] = rec
+    return out
+
+
+def _lefty_pages() -> list:
+    return list((_load(DATA_DIR / "lefties.json", {}) or {}).get("pages") or [])
 
 
 def _mdy_key(s):
@@ -2212,6 +2645,7 @@ def _slug(s: str) -> str:
 
 
 def _guess_gender(hist: list[dict]):
+    """F/M from the player's women's or men's leagues; None when they only play mixed (no guess)."""
     txt = " ".join(r.get("league_full", "") + " " + r.get("flight", "") for r in hist).upper()
     w = len(re.findall(r"WOMEN|LADIES|\d\.\dW\b|- W\d", txt))
     m = len(re.findall(r"(?<!WO)MEN\b|\d\.\dM\b|- M\d", txt))
@@ -2253,7 +2687,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     c_hist, c_tl, core_of = {}, {}, {}
     if _CRAWL:
         c_tl = load_timelines(players, _CRAWL)
-        c_hist = crawl_histories(_CRAWL, c_tl, load_line_timelines(players, _CRAWL))
+        c_hist = crawl_histories(_CRAWL, c_tl, _with_mxq(load_line_timelines(players, _CRAWL)))
         # Earlier seasons' crawls add those years' matches to the same people
         # (TennisLink person ids are stable across years), so a page shows
         # every crawled season and the Year filter appears (Shirin, 2026-11-30).
@@ -2262,7 +2696,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             if not old_c:
                 continue
             o_tl = load_timelines(players, old_c)
-            o_hist = crawl_histories(old_c, o_tl, load_line_timelines(players, old_c))
+            o_hist = crawl_histories(old_c, o_tl, _with_mxq(load_line_timelines(players, old_c)))
             planners[y] = _folder_planner(old_c)
             for cpid, rows in o_hist.items():
                 if cpid not in c_hist:
@@ -2343,7 +2777,10 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         nl = newest.get(person.get("tl_pid") or cpid)
         if nl:
             info.update(level=nl["level"], rating_type=nl.get("rating_type"), rating_date=nl.get("rating_date"))
-        by_year = _crawl_page_years(_par1(person.get("history_url")) or person.get("tl_pid"), nl, nm)
+            if nl.get("gender") in ("F", "M"):
+                info["gender"] = nl["gender"]  # the year-end list knows; team names only hint (Tim Bavaro, mixed-only, showed Woman)
+        by_year = _crawl_page_years(_par1(person.get("history_url")) or person.get("tl_pid"), nl, nm,
+                                    _area_first_year(area))
         if any(v.get("level") is not None for v in by_year.values()):
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
             info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
@@ -2352,7 +2789,44 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     return pages, pid_page
 
 
-def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str) -> dict[int, dict]:
+@functools.lru_cache(maxsize=None)
+def _manual_history() -> dict:
+    """Season levels Shirin looked up by hand, keyed by TennisLink player id (data/manual_rating_history.json)."""
+    return {k: v for k, v in _load(DATA_DIR / "manual_rating_history.json", {}).items() if not k.startswith("_")}
+
+
+@functools.lru_cache(maxsize=None)
+def _overrides_by_id() -> dict:
+    return _load(DATA_DIR / "rating_overrides.json", {}).get("_by_id") or {}
+
+
+def _fill_manual(by_year: dict, tl_id: str | None) -> None:
+    """Blank seasons take the hand-looked-up level (no letter); seasons we already know keep theirs."""
+    for ys, lvl in ((_manual_history().get(tl_id) or {}).get("years") or {}).items():
+        y = int(ys)
+        if y in by_year and (by_year[y] or {}).get("level") is None and lvl is not None:
+            by_year[y] = {"level": str(lvl)}
+
+
+def _apply_id_overrides(by_year: dict, tl_id: str | None) -> None:
+    for ys, fix in (_overrides_by_id().get(tl_id) or {}).items():
+        if int(ys) in by_year:
+            by_year[int(ys)] = dict(fix)
+
+
+@functools.lru_cache(maxsize=None)
+def _area_first_year(area: str) -> int:
+    """First season our crawls cover for a player's home area (Nevada 2024; most other areas only the
+    current season). Unknown areas: none, so a first season there is never assumed to be a self-rate."""
+    from engine.build_site import STATE_NAMES, AREA_DISTRICT
+    from engine.crawl_events import crawl_dir
+    a = (area or "").upper()
+    codes = {c for c, n in STATE_NAMES.items() if n.upper() == a} | {c for c, d in AREA_DISTRICT.items() if d.upper() == a}
+    ys = [y for y in range(CRAWL_FIRST_YEAR, YEAR_FROM + 1) for c in codes if (crawl_dir(y) / f"{c.lower()}.json").exists()]
+    return min(ys) if ys else YEAR_FROM + 1
+
+
+def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str, first_year: int = CRAWL_FIRST_YEAR) -> dict[int, dict]:
     """Year rows for a player who has a crawl page but isn't on this year's list, the same way the
     directory builds them (Shirin, 2026-12-03: Tamara Vargas showed one '26 dot):
     - each past season's level from that year's TennisLink rosters (a mid-year move up = D);
@@ -2379,14 +2853,21 @@ def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str) -> dict[in
                 if y > ry and v.get("level") is not None and not v.get("rating_type") \
                         and float(v["level"]) == float(nl["level"]):
                     by_year[y] = dict(v, rating_type=nl.get("rating_type"))
+    _fill_manual(by_year, tl_pid)
     _self_rate_after_gap(by_year)
     played = sorted(y for y, v in by_year.items() if v.get("level") is not None)
-    if played and played[0] - 1 >= CRAWL_FIRST_YEAR and not by_year[played[0]].get("rating_type"):
+    # a first season is only a self-rate when we'd have seen her earlier seasons (Shirin, 2026-12-10: NorCal's
+    # Elaine Smith showed 4.5 S in 2026, but NorCal is only crawled for 2026)
+    if played and played[0] - 1 >= first_year and not by_year[played[0]].get("rating_type"):
         by_year[played[0]] = dict(by_year[played[0]], rating_type="S")
-    fixes = _load(DATA_DIR / "rating_overrides.json", {}).get(name) or {}
-    for ys, fix in fixes.items():
-        if int(ys) in by_year:
-            by_year[int(ys)] = dict(fix)
+    # name-keyed fixes are Nevada players: on a page outside Nevada a same-name player would get them
+    # (Shirin, 2026-12-10: identify people by id, not name)
+    if first_year <= CRAWL_FIRST_YEAR:
+        fixes = _load(DATA_DIR / "rating_overrides.json", {}).get(name) or {}
+        for ys, fix in fixes.items():
+            if int(ys) in by_year:
+                by_year[int(ys)] = dict(fix)
+    _apply_id_overrides(by_year, tl_pid)
     return by_year
 
 
@@ -2565,12 +3046,22 @@ def _search_place(i: dict, p: dict, page: str = "") -> str:
     return ", ".join(x for x in (city_case(i.get("city") or ""), st) if x)
 
 
+_RAW_SHIQ: dict = {}
+_RAW_PLAYERS: dict = {}  # player id -> engine-scale record
+
+
 def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
-    from engine.build_site import build_site, _bump_brief, STATE_NAMES
+    from engine.build_site import build_site, _bump_brief, STATE_NAMES, _dkey as _bs_dkey
     from engine.crawl_events import load_crawl, crawl_dir
     from engine.crawl_history import load_line_timelines
     info: dict[str, dict] = {}
+
+    def _shrunk_so(off, n):
+        """singles offset (singles shIQ - shIQ), shrunk toward 0 by n/(n+10) singles matches: 6 singles
+        matches shouldn't outweigh 50 (Shirin, 2026-12-04: Yari plays far more singles than Emmy)"""
+        return round(off * n / (n + 10.0), 4)
+
     def _num(x):
         try:
             return float(x)
@@ -2578,8 +3069,17 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             return None
     for cpid, v in crawl_shiq.items():
         info[cpid] = {"name": v.get("name"), "shiq": v.get("shiq")}
-        if _num(v.get("singles_matches")) and _num(v.get("shiq_singles")) is not None:
+        n_s = _num(v.get("singles_matches"))
+        if n_s and _num(v.get("shiq_singles")) is not None and _num(v.get("shiq")) is not None:
             info[cpid]["ss"] = _num(v.get("shiq_singles"))  # singles shIQ, for the team page's Sharks lineup
+            info[cpid]["so"] = _shrunk_so(_num(v.get("shiq_singles")) - _num(v.get("shiq")), n_s)
+        # engine-scale numbers: Sharks picks lineups on these; the display scale is only for showing (Shirin,
+        # 2026-12-08: Darian McCauley shows 2.94 but rates 3.12, so Shi/Darian looked weaker than they are)
+        raw = _RAW_SHIQ.get(cpid) or {}
+        if _num(raw.get("shiq")) is not None:
+            info[cpid]["eq"] = _num(raw.get("shiq"))
+            if n_s and _num(raw.get("shiq_singles")) is not None:
+                info[cpid]["eso"] = _shrunk_so(_num(raw.get("shiq_singles")) - _num(raw.get("shiq")), n_s)
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     watch = []
     for pg, v in pages.items():
@@ -2595,45 +3095,151 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         rec = info.setdefault(cpid, {})
         if v["p"].get("shiq_singles") not in (None, "", "None"):
             rec["ss"] = float(v["p"]["shiq_singles"])
+            if _num(v["p"].get("global_rating")) is not None:
+                rec["so"] = _shrunk_so(float(v["p"]["shiq_singles"]) - float(v["p"]["global_rating"]),
+                                       _num(v["p"].get("shiq_singles_matches")) or 0)
+        rp = _RAW_PLAYERS.get(v["p"].get("id"))  # engine scale, for Sharks decisions
+        if rp and _num(rp.get("global_rating")) is not None:
+            rec["eq"] = _num(rp["global_rating"])
+            if _num(rp.get("shiq_singles")) is not None:
+                rec["eso"] = _shrunk_so(_num(rp["shiq_singles"]) - rec["eq"], _num(rp.get("shiq_singles_matches")) or 0)
+            else:
+                rec.pop("eso", None)
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))
         if b and b.get("call") == "up" and usta:
             # each state's Home lists its own players (Shirin, 2026-12-02)
             area = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("area") or "NEVADA"
-            code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "")
+            from engine.build_site import AREA_DISTRICT
+            code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "") \
+                or next((c for c, d in AREA_DISTRICT.items() if d == area.upper().replace("USTA/", "")), "")
             watch.append([usta, b.get("levels") or 1, _nc(v["p"]["name"]), rec["page"], b.get("margin") or 0, code])
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
     home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
-    years = {}
-    line_tl: dict = {}
-    for y in (2024, 2025, 2026):
-        c = load_crawl(y)
-        if not c:
-            continue
-        years[y] = c
-        for pid, d in load_line_timelines(players, c).items():
-            line_tl.setdefault(pid, {}).update(d)
+    years, line_tl, line_tl_e = _year_timelines(players)
+    # partner chemistry: each doubles pair's game share vs what their ratings expected, per line, for the
+    # team page's Sharks lineup (Shirin, 2026-12-04: "take into account the partners they played with and
+    # those pairings' records")
+    from engine.ratings_v9 import games_won, expected_game_share, K as _GK
+    pair_res: dict = {}
+    for c in years.values():
+        sides: dict = {}
+        for cpid, person in (c.get("people") or {}).items():
+            for mid, line, side in person.get("matches") or []:
+                if "Doubles" in (line or ""):
+                    sides.setdefault((mid, line, side), []).append(cpid)
+        for (mid, line, side), ps in sides.items():
+            if len(ps) != 2:
+                continue
+            m = (c.get("matches") or {}).get(mid) or {}
+            ln = next((x for x in m.get("lines") or [] if x.get("line") == line), None)
+            opp = sides.get((mid, line, "away" if side == "home" else "home")) or []
+            dk = _bs_dkey(m.get("date"))
+            if not ln or len(opp) != 2 or not dk or ln.get("winner") not in ("home", "away"):
+                continue
+            w, l = games_won(ln.get("score") or "")
+            if w + l == 0:
+                continue
+            pre = [(line_tl.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]
+            if not all(v and v[0] is not None for v in pre):
+                # mixed lines aren't rated, so no pre-match values: use everyone's current shIQ
+                cur = [(info.get(x) or {}).get("shiq") for x in ps + opp]
+                if None in cur:
+                    continue
+                pre = [[float(v)] for v in cur]
+            gap = (pre[0][0] + pre[1][0] - pre[2][0] - pre[3][0]) / 2.0
+            share = w / (w + l) if ln["winner"] == side else l / (w + l)
+            r_ = round(share - expected_game_share(gap, _GK), 4)
+            pair_res.setdefault(tuple(sorted(ps)), []).append((dk, r_))
+    # singles form: each singles line's game share vs what the players' ratings expected, per player, so a
+    # player who keeps losing singles badly isn't put in a singles spot (Shirin, 2026-12-06: Kara Gaston at S2
+    # on spring 3.5 DTC3, 2-8 in singles). The engine's singles offset only takes a quarter of each miss.
+    sing_res: dict = {}
+    for c in years.values():
+        sides = {}
+        for cpid, person in (c.get("people") or {}).items():
+            for mid, line, side in person.get("matches") or []:
+                if "Singles" in (line or ""):
+                    sides.setdefault((mid, line, side), []).append(cpid)
+        for (mid, line, side), ps in sides.items():
+            opp = sides.get((mid, line, "away" if side == "home" else "home")) or []
+            if len(ps) != 1 or len(opp) != 1:
+                continue
+            m = (c.get("matches") or {}).get(mid) or {}
+            ln = next((x for x in m.get("lines") or [] if x.get("line") == line), None)
+            dk = _bs_dkey(m.get("date"))
+            if not ln or not dk or ln.get("winner") not in ("home", "away"):
+                continue
+            w, l = games_won(ln.get("score") or "")
+            if w + l == 0:
+                continue
+            pre = [(line_tl.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]
+            if not all(v and v[0] is not None for v in pre):
+                continue
+            share = w / (w + l) if ln["winner"] == side else l / (w + l)
+            sing_res.setdefault(ps[0], []).append((dk, round(share - expected_game_share(pre[0][0] - pre[1][0], _GK), 4)))
+    import engine.build_site as _bs0
+    _bs0.SING_RES = sing_res
+    _bs0.PAIR_RES = pair_res
+    _bs0.PAIR_SLOPE = 0.5 * _GK
+    # each person's evidence ceiling (highest level played), so a line's fav % can take the display shIQ back to
+    # the engine scale (Shirin, 2026-12-07: fav % in the Singles & Doubles explorer)
+    from engine.crawl_history import person_player_keys
+    lvp: dict = {}
+    _cpp = Path("data/shiq_crawl_people.json")
+    if _cpp.exists():
+        for _pid, _v in json.loads(_cpp.read_text()).items():
+            if _v.get("level_played") is not None:
+                lvp[_pid] = _v["level_played"]
+    for c in years.values():
+        for _pid, _pl in person_player_keys(players, c).items():
+            if _pl.get("shiq_level_played") is not None:
+                lvp[_pid] = _pl["shiq_level_played"]
+    _bs0.LEVEL_PLAYED = lvp
     # last date each person played a singles line (any season we crawled): the team page's Sharks lineup only
     # puts recent singles players in singles spots (Shirin, 2026-12-04: Mary Lind hadn't played singles in a year)
     last_s: dict = {}
+    last_d: dict = {}  # and last doubles line, so a singles-only player isn't put in a doubles spot
+    sing_all: dict = {}  # cpid -> {(y, m, d, flight level)} of singles lines
+    sing_lv: dict = {}  # cpid -> {flight level: last date of a singles line at that level}
     for c in years.values():
         cm = c.get("matches") or {}
         for cpid, person in (c.get("people") or {}).items():
             for mid, line, _side in person.get("matches") or []:
                 d = (cm.get(mid) or {}).get("date")
-                if "Singles" in (line or "") and d:
-                    try:
-                        mo, dd, yy = (int(x) for x in d.split("/"))
-                    except ValueError:
-                        continue
-                    last_s[cpid] = max(last_s.get(cpid, (0, 0, 0)), (yy, mo, dd))
+                if not d or not line:
+                    continue
+                try:
+                    mo, dd, yy = (int(x) for x in d.split("/"))
+                except ValueError:
+                    continue
+                into = last_s if "Singles" in line else last_d if "Doubles" in line else None
+                if into is not None:
+                    into[cpid] = max(into.get(cpid, (0, 0, 0)), (yy, mo, dd))
+                if into is last_s:
+                    # playoff flights are often blank: read the level from the league name then ("18 & Over Adult
+                    # 3.5W"; Shirin, 2026-12-11: Anne Kellogg's Districts singles in August counted for nothing)
+                    _m = cm.get(mid) or {}
+                    fl = (re.search(r"\d\.\d", str(_m.get("flight") or ""))
+                          or re.search(r"\d\.\d", str(_m.get("league") or "")))
+                    if fl and float(fl.group()) <= 5.5:
+                        sing_all.setdefault(cpid, set()).add((yy, mo, dd, float(fl.group())))
+                        lvd = sing_lv.setdefault(cpid, {})
+                        lvd[float(fl.group())] = max(lvd.get(float(fl.group()), (0, 0, 0)), (yy, mo, dd))
     for cpid, k in last_s.items():
         info.setdefault(cpid, {})["ls"] = k
+    for cpid, sx in sing_all.items():
+        info.setdefault(cpid, {})["sx"] = sorted(sx)
+    for cpid, lvd in sing_lv.items():
+        info.setdefault(cpid, {})["sl"] = max(lvd)  # highest level they've played singles at
+    for cpid, k in last_d.items():
+        info.setdefault(cpid, {})["ld"] = k
     # each person's own gender, so their rating takes the men's or women's ink wherever it shows, mixed flights
     # included (Shirin, 2026-12-03: Tyler on Rachel's page had the women's color). The year-end list says it;
     # otherwise the men's/women's teams they played on.
     import engine.build_site as _bs
+    _bs.LINE_TL_E = line_tl_e
     _bs.GENDER = _people_genders(years)
     for cpid, rec in info.items():
         if cpid in _bs.GENDER:
@@ -2749,6 +3355,9 @@ def _with_shiq(p: dict, history: list[dict], pit) -> list[dict]:
     out = []
     post_fn = getattr(pit, "post", None)
     for i, (r, before) in enumerate(zip(history, pits)):
+        if _row_mixed(r) and r.get("sq"):
+            out.append(r)  # a mixed line with its mxQ going in and after (Shirin, 2026-12-10)
+            continue
         if _row_mixed(r):
             # mixed lines don't count toward shIQ: no before/after pair (it showed a borrowed change), only the
             # going-in number for the "me line", whose change shows as a dash (Shirin, 2026-12-03)
@@ -2799,6 +3408,10 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
         lv = [None] * len(DIR_YEARS)
         lt = [None] * len(DIR_YEARS)
         lv[iy], lt[iy] = r.get("level"), r.get("rating_type")
+        if lv[iy] is None:  # on the list with no level: the season's team rosters say what they played at
+            ros = _tl_year_levels(YEAR_FROM).get(k)
+            if ros:
+                lv[iy], lt[iy] = ros["level"], ros.get("rating_type")
         lv[it], lt[it] = r27.get("level"), r27.get("rating_type")
         bump = None if r27.get("level") is not None else (crawl_bumps.get(cpid) if cpid else None)
         w = wtn_tl.get(k)
@@ -2839,13 +3452,21 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
             pr = (c.get("people") or {}).get(cpid)
             if not pr or not pr.get("matches"):
                 continue
-            ros = _tl_year_levels(y).get(k) if nv else None
+            ros = _tl_year_levels(y).get(k)
             if ros:
                 lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = ros["level"], ros.get("rating_type")
             else:
                 m = re.match(r"(\d\.\d)", pr.get("level") or "")
                 if m:
                     lv[DIR_YEARS.index(y)] = float(m.group(1))
+        # seasons we never crawled match by match (2022, 2023): that year's team rosters, the same way the player
+        # page fills them (Shirin's same-name picks, 2026-12-10: Hannah Tang and Miguel Becerra showed 2022 on their
+        # pages but not in the directory)
+        for y in DIR_YEARS:
+            if y < YEAR_FROM and y not in crawls and lv[DIR_YEARS.index(y)] is None:
+                ros = _tl_year_levels(y).get(k)
+                if ros:
+                    lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = ros["level"], ros.get("rating_type")
         nl = newest.get(k)
         if nl:
             d = nl.get("rating_date") or ""
@@ -2895,16 +3516,102 @@ def _site_state_codes() -> list[str]:
 
 def _dir_states() -> list[tuple[str, str]]:
     """Intermountain states with a year-end list for YEAR_FROM, Nevada first."""
-    from engine.build_site import STATE_NAMES
+    from engine.build_site import STATE_NAMES, AREA_SECTION
+    # only site areas: data/ntrp_nc_*.json is USTA NorCal's list, not North Carolina's (its players show under SF)
+    areas = {c.upper() for c in IM_AREAS.values()} | set(AREA_SECTION)
     out = [(STATE, "Nevada")]
     for c, nm in STATE_NAMES.items():
-        if c != STATE and (DATA_DIR / f"ntrp_{c.lower()}_{YEAR_FROM}.json").exists():
+        if c != STATE and c in areas and (DATA_DIR / f"ntrp_{c.lower()}_{YEAR_FROM}.json").exists():
             out.append((c, nm))
     return out
 
 
+_YTL: dict = {}  # crawl years with their line timelines (display and engine scale), loaded once
+
+
+def _year_timelines(players: list[dict]):
+    """(years, display line timelines, engine line timelines) for the 2024-26 crawls."""
+    from engine.crawl_events import load_crawl
+    from engine.crawl_history import load_line_timelines
+    if not _YTL:
+        years, line_tl, line_tl_e = {}, {}, {}
+        for y in (2024, 2025, 2026):
+            c = load_crawl(y)
+            if not c:
+                continue
+            years[y] = c
+            for pid, d in load_line_timelines(players, c).items():
+                line_tl.setdefault(pid, {}).update(d)
+            # the same timelines on the engine scale: Sharks picks use engine numbers (Shirin, 2026-12-08)
+            for pid, d in load_line_timelines(list(_RAW_PLAYERS.values()), c, raw=True).items():
+                line_tl_e.setdefault(pid, {}).update(d)
+        _YTL.update(years=years, line_tl=line_tl, line_tl_e=line_tl_e)
+    return _YTL["years"], _YTL["line_tl"], _YTL["line_tl_e"]
+
+
+def _mxq_setup(players: list[dict]) -> None:
+    """mxQ for every mixed line (engine/mxq.py), before player pages are planned: mixed rows show it (Shirin,
+    2026-12-10: "show the mix rating instead for mixed matches")."""
+    from bisect import bisect_right
+    from engine import mxq
+    from engine.build_site import _dkey
+    years, line_tl, line_tl_e = _year_timelines(players)
+    dates = {mid: _dkey(m.get("date")) for c in years.values() for mid, m in (c.get("matches") or {}).items()}
+
+    def asof(src):
+        pts_by = {}
+        for pid, tl in src.items():
+            pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
+                         if v and v[1] is not None and dates.get(r.split("|")[0]))
+            if pts:
+                pts_by[pid] = pts
+
+        def f(pid, when):
+            pts = pts_by.get(pid)
+            i = bisect_right(pts, (when, float("inf"))) if pts else 0
+            return pts[i - 1][1] if i else None
+        return f
+    gender = _people_genders(years)
+    # x: aliases folded into their real player on team evidence, as build_site's ALIAS does (pages aren't planned
+    # yet, so every crawled player with a TennisLink id stands in for one)
+    real = {pid: {"p": {"name": person.get("name") or ""}} for c in years.values()
+            for pid, person in (c.get("people") or {}).items() if not str(pid).startswith("x:")}
+    alias = _crawl_aliases(years, real, {pid: pid for pid in real}, gender)
+    n = mxq.compute(years, asof(line_tl_e), gender, alias)
+    print(f"  [mxQ] {n} mixed lines rated; {len(mxq.BASE)} players with no shIQ start at their NTRP level - 0.25, "
+          f"{len(mxq.SEEDED)} with no level anywhere ({sum(not str(p).startswith('x:') for p in mxq.SEEDED)} with a "
+          f"TennisLink id) at the line's level")
+
+
+_PID_PAGE: dict = {}  # crawl pid -> page id, once pages are planned
+_MXQ_LINK: dict = {}
+
+
+def _mxq_now(link):
+    """Directory: the player's latest display mxQ (Shirin, 2026-12-10: "add mxQ to the players directory")."""
+    from engine import mxq
+    if not _MXQ_LINK and _PID_PAGE:
+        for cpid, pg in _PID_PAGE.items():
+            v = mxq.disp_asof(cpid, (9999, 12, 31))
+            if v is not None:
+                _MXQ_LINK["players/" + (pg if "/" in pg else "nv/" + pg) + ".html"] = round(v, 4)
+    return _MXQ_LINK.get(link) if link else None
+
+
+def _with_mxq(lines: dict) -> dict:
+    """Line timelines plus mixed lines' display mxQ."""
+    from engine import mxq
+    out = dict(lines)
+    for pid, d in mxq.LINE_D.items():
+        out[pid] = {**(out.get(pid) or {}), **d}
+    return out
+
+
 def build_directory() -> dict:
-    players = display_players(_load(PLAYERS_JSON, []))   # shIQ on the display scale
+    global _RAW_PLAYERS
+    _raw_players = _load(PLAYERS_JSON, [])
+    players = display_players(_raw_players)   # shIQ on the display scale
+    _RAW_PLAYERS = {r["id"]: r for r in _raw_players if r.get("id")}  # player id -> engine-scale record
     db = [p for p in players if p.get("state") == STATE and p.get("id")]
 
     s30 = _load(DATA_DIR / f"standings_{STATE.lower()}_30.json", {"subflights": []})
@@ -2912,10 +3619,15 @@ def build_directory() -> dict:
     histories, _ = _traverse_match_histories(db, "3.0", s30.get("subflights", []),
                                              s35.get("subflights", []), state_code=STATE)
     pit = _make_pit_rating(db, "30", "35")
+    _mxq_setup(players)
     pages, pid_page = _plan_pages(players, db, histories, pit)
+    global _PID_PAGE
+    _PID_PAGE = pid_page
     with_hist = {k: v["p"] for k, v in pages.items()}
     person_by_url = {}
-    crawl_shiq = display_crawl_people(_load(DATA_DIR / "shiq_crawl_people.json", {}))
+    global _RAW_SHIQ
+    _RAW_SHIQ = _load(DATA_DIR / "shiq_crawl_people.json", {})  # engine scale, for Sharks decisions
+    crawl_shiq = display_crawl_people(_RAW_SHIQ)
     for cpid, person in (_CRAWL.get("people") or {}).items():
         if person.get("history_url") and cpid in pid_page:
             person_by_url.setdefault(person["history_url"], cpid)
@@ -3015,6 +3727,13 @@ def build_directory() -> dict:
                 lvl = th.get(y)
                 if lvl is not None:
                     by_year[y] = {"level": lvl}  # roster level, no rating letter
+        # On this year's list with no level (Michele Kreuzberger, Kimberly Kehoe 2026): the season's team rosters
+        # still say what she played at, same as past years (Shirin, 2026-12-09: fill every NV player's gaps)
+        if by_year[YEAR_FROM].get("level") is None:
+            tl = _tl_year_levels(YEAR_FROM).get(_par1(r.get("history_url")))
+            if tl:
+                by_year[YEAR_FROM] = dict(r, rating_type=None, **tl)
+        _fill_manual(by_year, _par1(r.get("history_url")))
         # Two blank seasons since she last played: the rating expired, so the
         # season she comes back in is a self-rate (Shirin: Darian McCauley 2025 = 3.0 S).
         _self_rate_after_gap(by_year)
@@ -3034,6 +3753,7 @@ def build_directory() -> dict:
         for ys, fix in (overrides.get(r["name"]) or {}).items():
             if int(ys) in by_year:
                 by_year[int(ys)] = dict(fix)
+        _apply_id_overrides(by_year, _par1(r.get("history_url")))
         # Appeal direction for each year with an A rating
         appeals = []
         for y in DIR_YEARS:
@@ -3100,7 +3820,16 @@ def build_directory() -> dict:
     player_page.SITE["teams"] = build_site.TEAM_LINKS
     player_page.SITE["matches"] = build_site.MATCH_LINKS
     player_page.SITE["match_states"] = build_site.MATCH_STATES
+    player_page.SITE["team_states"] = build_site.TEAM_STATES
     player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)
+    reg_by_page: dict = {}
+    for cpid_, rows_ in build_site.REG_TEAMS.items():
+        pg_ = pid_page.get(cpid_)
+        if pg_:
+            have_ = reg_by_page.setdefault(_page_href(pg_), [])
+            have_ += [r for r in rows_ if r not in have_]
+    player_page.SITE["reg"] = reg_by_page
+    print(f"  [reg] {len(build_site.REG_TEAMS)} people on registration rosters, {len(reg_by_page)} with pages")
 
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     for pid, v in pages.items():
@@ -3126,9 +3855,11 @@ def build_directory() -> dict:
     # The header's state menu lists the states the site has data for (all six on the live site)
     from engine.build_site import STATE_NAMES
     site_states = [(c, STATE_NAMES.get(c, c)) for c in _site_state_codes()]
+    add_records(rows, pages)
     DIRECTORY_HTML.write_text(_directory_html(rows, placeholder, n_linked, states=site_states), encoding="utf-8")
     for code, nm in _dir_states()[1:]:
         srows = _state_dir_rows(code, players, pid_page, crawl_shiq, crawl_bumps, wtn_tl, pages)
+        add_records(srows, pages, code)
         out = Path(f"{code.lower()}_directory.html")
         out.write_text(_directory_html(srows, False, sum(1 for r in srows if r[3]), code=code, state_name=nm,
                                        states=site_states), encoding="utf-8")

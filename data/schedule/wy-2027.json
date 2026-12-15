@@ -1,0 +1,282 @@
+{
+ "state": "WY",
+ "year": 2027,
+ "source": "https://www.facebook.com/USTAWyoming",
+ "estimated": true,
+ "_notes": [
+  "ESTIMATE (2026-12-09): USTA Wyoming posts its schedule around March. Dates are 2026's same weekends moved to 2027 (52 weeks later), from USTA Wyoming's 2026 league interest survey (surveymonkey.com/r/2026USTAWYLeagueInterest).",
+  "2026: Mixed 18+ Apr 24-25 and 18+ Apr 25-26 Laramie (deadline Apr 10); Mixed 40+ Jun 12-13 and 40+ Jun 13-14 Casper (May 22); Tri-Level local season Jun 22-Jul 26 (Jun 5), Districts Oct 2-4 Casper; Mixed 55+ Jun 26-27 and 55+ Jun 27-28 Casper (Jun 12); ITA Mixed Jul 17-19 Casper (Jul 6); 65+ Aug 7-9 Casper (Jul 24).",
+  "Replace with the real 2027 dates when Shirin sends the announcement (reminder set for March 15, 2027)."
+ ],
+ "leagues": [
+  {
+   "season": "spring",
+   "tag": "18+",
+   "deadline": "2027-04-09",
+   "start": "2027-04-23",
+   "end": "2027-04-24",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0"
+    },
+    {
+     "div": "X",
+     "level": "7.0"
+    },
+    {
+     "div": "X",
+     "level": "8.0"
+    },
+    {
+     "div": "X",
+     "level": "9.0"
+    }
+   ]
+  },
+  {
+   "season": "spring",
+   "tag": "18+",
+   "deadline": "2027-04-09",
+   "start": "2027-04-24",
+   "end": "2027-04-25",
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5"
+    },
+    {
+     "div": "W",
+     "level": "3.0"
+    },
+    {
+     "div": "W",
+     "level": "3.5"
+    },
+    {
+     "div": "W",
+     "level": "4.0"
+    },
+    {
+     "div": "W",
+     "level": "4.5"
+    },
+    {
+     "div": "M",
+     "level": "3.0"
+    },
+    {
+     "div": "M",
+     "level": "3.5"
+    },
+    {
+     "div": "M",
+     "level": "4.0"
+    },
+    {
+     "div": "M",
+     "level": "4.5"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "40+",
+   "deadline": "2027-05-21",
+   "start": "2027-06-11",
+   "end": "2027-06-12",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0"
+    },
+    {
+     "div": "X",
+     "level": "7.0"
+    },
+    {
+     "div": "X",
+     "level": "8.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "40+",
+   "deadline": "2027-05-21",
+   "start": "2027-06-12",
+   "end": "2027-06-13",
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0"
+    },
+    {
+     "div": "W",
+     "level": "3.5"
+    },
+    {
+     "div": "W",
+     "level": "4.0"
+    },
+    {
+     "div": "M",
+     "level": "3.0"
+    },
+    {
+     "div": "M",
+     "level": "3.5"
+    },
+    {
+     "div": "M",
+     "level": "4.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "Tri-Level",
+   "deadline": "2027-06-04",
+   "start": "2027-06-21",
+   "end": "2027-07-25",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-10-01",
+     "end": "2027-10-03",
+     "where": "Casper"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0/3.5/4.0"
+    },
+    {
+     "div": "W",
+     "level": "3.5/4.0/4.5"
+    },
+    {
+     "div": "M",
+     "level": "3.0/3.5/4.0"
+    },
+    {
+     "div": "M",
+     "level": "3.5/4.0/4.5"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "55+",
+   "deadline": "2027-06-11",
+   "start": "2027-06-25",
+   "end": "2027-06-26",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0"
+    },
+    {
+     "div": "X",
+     "level": "7.0"
+    },
+    {
+     "div": "X",
+     "level": "8.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "55+",
+   "deadline": "2027-06-11",
+   "start": "2027-06-26",
+   "end": "2027-06-27",
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0"
+    },
+    {
+     "div": "W",
+     "level": "7.0"
+    },
+    {
+     "div": "W",
+     "level": "8.0"
+    },
+    {
+     "div": "M",
+     "level": "6.0"
+    },
+    {
+     "div": "M",
+     "level": "7.0"
+    },
+    {
+     "div": "M",
+     "level": "8.0"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "18+",
+   "deadline": "2027-07-05",
+   "start": "2027-07-16",
+   "end": "2027-07-18",
+   "flights": [
+    {
+     "div": "X",
+     "level": "5.5"
+    },
+    {
+     "div": "X",
+     "level": "6.5"
+    },
+    {
+     "div": "X",
+     "level": "7.5"
+    },
+    {
+     "div": "X",
+     "level": "8.5"
+    }
+   ]
+  },
+  {
+   "season": "summer",
+   "tag": "65+",
+   "deadline": "2027-07-23",
+   "start": "2027-08-06",
+   "end": "2027-08-08",
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0"
+    },
+    {
+     "div": "W",
+     "level": "7.0"
+    },
+    {
+     "div": "W",
+     "level": "8.0"
+    },
+    {
+     "div": "M",
+     "level": "6.0"
+    },
+    {
+     "div": "M",
+     "level": "7.0"
+    },
+    {
+     "div": "M",
+     "level": "8.0"
+    }
+   ]
+  }
+ ]
+}

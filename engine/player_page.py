@@ -18,8 +18,10 @@ behavior in assets/player.js.
 from __future__ import annotations
 
 from engine.season import bump_season
+from engine import retire as _retire
 import html as _html
 import json
+from pathlib import Path
 import math
 import re
 from collections import defaultdict
@@ -89,10 +91,7 @@ def lv_chip(level: str, gender: str = "W", href: str | None = None) -> str:
         return (f'<{tag} class="lv" style="background:linear-gradient(90deg,{c[0]},{c[1]},{c[2]});color:{"#3E2D58" if x < 7 else "#FFF"}">{_e(level)}'
                 f'</{"a" if href else "span"}>')
     g = "M" if gender == "M" else "W"
-    if x > 5:
-        i = round((min(9, max(5, x)) - 5) * 5 / 4)
-    else:
-        i = round((min(5, max(2.5, x)) - 2.5) * 2)
+    i = _lv_ix(x / 2 if x > 5 else x)  # combo 6.0-10.0 = its average single level's shade (9.0 = 4.5; Shirin, 2026-12-08)
     a, b = GBG[g][i]
     tag = f'a href="{_e(href)}"' if href else "span"
     return (f'<{tag} class="lv" style="background:linear-gradient(135deg,{a} 0%,{b} 100%);color:{GFG[g][i]}">{_e(level)}'
@@ -184,9 +183,11 @@ def _caret(up: bool, n: int = 1) -> str:
             + "".join(f'<polyline points="{q}"/>' for q in pts) + '</g></svg>')
 
 
-def _sd_pair(lab: str, val: str) -> str:
-    """[S] 4-5 / [D] 17-3: a small line-style chip (S1's dark chip, D2's light one) before the value (Shirin, 2026-12-03)."""
-    return f'<span class="sdp"><span class="ln sdc ln-{"S1" if lab == "S" else "D2"}">{lab}</span>{val}</span>'
+def _sd_pair(lab: str, val: str, href: str = "") -> str:
+    """[S] 4-5 / [D] 17-3: a small line-style chip (S1's dark chip, D2's light one) before the value (Shirin, 2026-12-03).
+    With href it links to the Singles / Doubles explorer for this player (Shirin, 2026-12-08)."""
+    inner = f'<span class="ln sdc ln-{"S1" if lab == "S" else "D2"}">{lab}</span>{val}'
+    return f'<a class="sdp sdl" href="{href}">{inner}</a>' if href else f'<span class="sdp">{inner}</span>'
 
 
 def _score(score: str, won: bool) -> str:
@@ -194,9 +195,7 @@ def _score(score: str, won: bool) -> str:
     sets she lost on a loss are red."""
     sets = (score or "").split()
     nums = [tuple(map(int, x.split("-"))) if re.fullmatch(r"\d+-\d+", x) else None for x in sets]
-    a = sum(1 for n in nums if n and n[0] > n[1])
-    b = sum(1 for n in nums if n and n[1] > n[0])
-    flip = (a >= b) != won
+    flip = not won  # stored winner first, even on a retirement ("2-3": the losers led and retired)
     out = []
     for x, n in zip(sets, nums):
         if n is None:
@@ -206,6 +205,25 @@ def _score(score: str, won: bool) -> str:
         cls = " sw" if won and mine > theirs else (" sl" if not won and mine < theirs else "")
         out.append(f'<span class="set{cls}">{mine}-{theirs}</span>')
     return "".join(out)
+
+
+MXQ_HEADER_LINES = 10   # mixed lines in the header's year that earn mxQ a place beside shIQ
+
+
+def _mxq_tip(root: str) -> str:
+    """mxQ label with its own explainer card, the same dotted look as shIQ's (Shirin, 2026-12-11)."""
+    return ('<span class="tt" tabindex="0" role="button" aria-label="What is mxQ?"><span class="tq">mxQ</span>'
+            '<span class="ttb" hidden><b>mxQ: who wins in mixed</b>'
+            '<span>Our rating of how strong a player is in mixed doubles, on the NTRP scale and built to predict who wins a mixed line.</span>'
+            f'<a href="{root}faq.html#faq-mx">More in the FAQ</a></span></span>')
+
+
+def _mxq_now(cpid):
+    """The player's latest display mxQ (engine/mxq.py, filled before pages are drawn); None without mixed lines."""
+    if not cpid:
+        return None
+    from engine import mxq
+    return mxq.disp_asof(cpid, (9999, 12, 31))
 
 
 def _sq_tip(root: str, extra: str = "") -> str:
@@ -338,12 +356,26 @@ def _bump_html(bump: dict | None, level) -> tuple[str, str]:
     return f'<span class="bump {cls}">{_caret(up, n)} {to:.1f}</span>', ("likely" if sure else "maybe")
 
 
-_STATE_CODES = {"NV": "nv", "NEVADA": "nv", "UTAH": "ut", "UT": "ut", "IDAHO": "id", "ID": "id", "COLORADO": "co",
+_FOLDER_ST = {"norcal": "sf"}  # player-page folder -> its area's sitedata code (Shirin, 2026-12-09: Elaine's Nationals row opened Utah)
+_STATE_CODES = {"SF": "sf", "SAN FRANCISCO": "sf", "NV": "nv", "NEVADA": "nv", "UTAH": "ut", "UT": "ut", "IDAHO": "id", "ID": "id", "COLORADO": "co",
                 "CO": "co", "MONTANA": "mt", "MT": "mt", "WYOMING": "wy", "WY": "wy"}
 
 
 def _site_team(tid):
     return SITE["teams"].get(tid or "")
+
+
+_LEFTIES = None
+
+
+def _lefties() -> set:
+    global _LEFTIES
+    if _LEFTIES is None:
+        try:
+            _LEFTIES = set(json.load(open(Path(__file__).resolve().parent.parent / "data" / "lefties.json")).get("pages") or [])
+        except (OSError, ValueError):
+            _LEFTIES = set()
+    return _LEFTIES
 
 
 def _team_href(tid, root):
@@ -438,7 +470,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     from engine.normalize import name_case
     name = name_case(p["name"])
     _pg = str(info.get("page") or "").split("/")
-    home_st = _pg[1] if len(_pg) > 2 and len(_pg[1]) == 2 else _STATE_CODES.get(str(info.get("state") or p.get("state") or "").upper(), "")
+    _fd = _FOLDER_ST.get(_pg[1], _pg[1]) if len(_pg) > 2 else ""  # players/norcal/ = San Francisco's area file (sf)
+    home_st = _fd if len(_fd) == 2 else _STATE_CODES.get(str(info.get("state") or p.get("state") or "").upper(), "")
     # ---- ratings
     from engine.ntrp_defs import parse_ntrp
     lvl, letter = info.get("cur_level", info.get("level")), info.get("cur_type", info.get("rating_type"))
@@ -473,6 +506,13 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     def tix(tid):
         """Index of a team in the page's team table ([st, year, season, site team id, league id]), -1 = no page."""
         t = _site_team(tid)
+        # another section's playoff team: its roster-only page, in the player's own state's file when it has one,
+        # even if another state's file links it too (Shirin, 2026-12-09: Elaine's Nationals opponents opened Utah)
+        ts = (SITE.get("team_states") or {}).get(tid or "") or {}
+        if ts.get(home_st) and (not t or t[0] != home_st):
+            t = ts[home_st]
+        elif not t:
+            t = next(iter(ts.values()), None)
         if not t:
             return -1
         k = tid or ""
@@ -494,7 +534,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 
     # teams (latest year): season + level label, team, record (Shirin v221-v235)
     teams = {}
-    for r in played if played else history:
+    # a team she was disqualified from still lists (its lines are left out of her W-L, not off the card;
+    # Shirin, 2026-12-08: Kimberly Lippisch's 2.5 teams were missing)
+    for r in [r for r in history if not r.get("wko")] or history:
         if _year(r["date"]) != ly or r.get("league") in POSTSEASON:
             continue
         k = r.get("my_tid") or r.get("my_team")
@@ -586,10 +628,14 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["x"] = 1
         if r.get("wko"):
             x["k"] = 1
+        if r.get("no_win"):
+            x["nw"] = 1  # played, winner unknown: no W/L, but not drawn as a default
         if r.get("dq"):
             x["dq"] = 1
         if r.get("score"):
             x["s"] = r["score"]
+            if not r.get("wko") and not r.get("no_win") and _retire.is_retired(r["score"], r.get("league_full")):
+                x["rt"] = 1  # the losing side retired (Shirin, 2026-12-14)
         dqs = set(r.get("dq") or [])  # disqualified players: a DQ tag after the name (Shirin, 2026-12-02)
         if name in dqs:
             x["md"] = 1
@@ -637,37 +683,78 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             # (Shirin, 2026-12-03 for mixed; 2026-12-04 for women's and men's too)
             x["fn"] = sorted({z for z in re.findall(r"(?<![\d.])(\d\.\d)(?![\d.])", f'{r.get("flight", "")} {r.get("league_full", "")}')}, key=float)
         rows.append(x)
+    # teams being formed in registration (next year's rosters, no matches yet; Shirin, 2026-12-12)
+    rteams = []
+    for r in (SITE.get("reg") or {}).get(info.get("page") or "", []):
+        k = "reg:" + r[0] + "|" + r[3]
+        if k not in tt_ix:
+            tt_ix[k] = len(tt)
+            tt.append(list(r[:5]))
+        x = {"s": r[2], "v": r[6], "nm": abbrev_team(r[5]), "t": tt_ix[k], "lg": r[7], "y": r[1]}
+        if r[8] == "X":
+            x["x"] = 1
+        rteams.append(x)
+    rteams.sort(key=lambda x: (x["y"], _SEASON_RANK.get(x["s"], 9), "x" in x, x["lg"], x["v"]))
     cy, cur_season = _current_season()
     _cy = info.get("cur_year")
     pd = {"v": 1, "g": g, "nm": name, "ly": ly, "cs": [cy, cur_season], "cy": _cy,
           "yrs": [list(t) for t in (info.get("years") or [])], "lv": float(lvl) if lvl is not None else None, "lt": letter or "",
           "bp": {k: bump[k] for k in ("call", "levels") if bump.get(k) is not None} if bump else None, "bv": 1 if bval else 0,
-          "tt": tt, "pp": pp, "T": [z[3] for z in trows], "P": partners, "R": rows}
+          "tt": tt, "pp": pp, "T": [z[3] for z in trows], **({"RT": rteams} if rteams else {}), "P": partners, "R": rows}
 
     # ---- summary card (plain HTML; phone and desktop show the same card, Shirin 2026-12-03)
+    # S / D records and WTN open the explorer on this player's singles lines or doubles pairs (Shirin, 2026-12-08)
+    from urllib.parse import urlencode
+    _xcp = info.get("cpid")
+    def _xp(lab):
+        if not (_xcp and home_st):
+            return ""
+        h = {"v": "sg" if lab == "S" else "db", "with": _xcp}
+        if ly:
+            h = {"y": ly, **h}
+        return _e(f"{root}explorer.html?st={home_st.lower()}#" + urlencode(h))
     wtn_sd = ""
     if w:
         _ws = [(lab, w[f]["ntrp"]) for f, lab in (("singles", "S"), ("doubles", "D")) if w.get(f) and w[f].get("ntrp") is not None]
         # "WTN [S] 4.12 [D] 3.94": the S / D chips are the site's singles / doubles standard (Shirin, 2026-12-03)
-        wtn_sd = ('<span class="sdw">WTN</span>' + "".join(_sd_pair(lab, f"{float(v):.2f}") for lab, v in _ws)) if _ws else ""
-    sd = ("No singles" if has_d else "No doubles") if only_one else "".join(x for x in ((_sd_pair("S", _wl(s_tot)) if (s_tot[0] or s_tot[1]) else ""), (_sd_pair("D", _wl(d_tot)) if (d_tot[0] or d_tot[1]) else "")) if x)
+        wtn_sd = ('<span class="sdw">WTN</span>' + "".join(_sd_pair(lab, f"{float(v):.2f}", _xp(lab)) for lab, v in _ws)) if _ws else ""
+    sd = ("No singles" if has_d else "No doubles") if only_one else "".join(x for x in ((_sd_pair("S", _wl(s_tot), _xp("S")) if (s_tot[0] or s_tot[1]) else ""), (_sd_pair("D", _wl(d_tot), _xp("D")) if (d_tot[0] or d_tot[1]) else "")) if x)
+    # the rating's date under it, M/YYYY ("12/2025"), like USTA lists it next to the name (Shirin, 2026-12-10)
+    _rd = re.match(r"(\d{1,2})/\d{1,2}/(\d{4})$", str(info.get("cur_date") or info.get("rating_date") or "").strip())
+    rdate = f"{int(_rd.group(1))}/{_rd.group(2)}" if _rd and lvl is not None else ""
     m_cols = (f'<div class="mc"><span class="l">USTA</span><span class="v">{_e(usta)}</span>'
-              f'<span class="s">{(bval + " " + _e(bconf)) if bval else "&nbsp;"}</span></div>')
+              f'<span class="s">{(bval + " " + _e(bconf)) if bval else (_e(rdate) or "&nbsp;")}</span></div>')
     if cur:
         m_cols += f'<span class="msep"></span><div class="mc"><span class="l">{_e(ly)}</span><span class="v">{_wl(tot)}</span><span class="s">{sd or "&nbsp;"}</span></div>'
-    if sq is not None:
+    mq = _mxq_now(info.get("cpid"))
+    n_mx = sum(1 for r in cur if _row_mixed(r))
+    if sq is not None and mq is not None and n_mx >= MXQ_HEADER_LINES:
+        # plays a lot of mixed: shIQ and mxQ side by side in one column, WTN under both (Shirin, 2026-12-11: option D)
+        m_cols += (f'<span class="msep"></span><div class="mc"><div class="mc2"><div><span class="l">{_sq_tip(root)}</span><span class="v">{sq:.2f}</span></div>'
+                   f'<div><span class="l">{_mxq_tip(root)}</span><span class="v">{mq:.2f}</span></div></div>'
+                   f'<span class="s">{wtn_sd or "&nbsp;"}</span></div>')
+    elif sq is not None:
         m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_sq_tip(root)}</span><span class="v">{sq:.2f}</span>'
+                   f'<span class="s">{wtn_sd or "&nbsp;"}</span></div>')
+    elif mq is not None:
+        # a mixed-only player has no shIQ: their mxQ takes its place (Shirin, 2026-12-11: Tim Bavaro)
+        m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_mxq_tip(root)}</span><span class="v">{mq:.2f}</span>'
                    f'<span class="s">{wtn_sd or "&nbsp;"}</span></div>')
     m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div></div>'
     from engine.normalize import city_case
     city_state = ", ".join(x for x in [city_case(info.get("city") or ""), info.get("state")] if x) or p.get("state", "")
-    gword = {"F": "Woman", "M": "Man"}.get(gender, "")
+    gword = {"F": "Woman", "M": "Man"}.get(info.get("gender") or "", "")  # unknown (mixed only, no list row): say nothing
     sub = " · ".join(x for x in (city_state, gword) if x)
     follow = json.dumps({"id": "p:" + p.get("id", ""), "type": "player", "page": info.get("page") or f'players/nv/{p.get("id", "")}.html',
                          "n": name, "pid": info.get("cpid")})
     # the follow star rides with the last word of the name, so it never wraps onto a line by itself
     # (Shirin, 2026-12-03)
     # (a hyphenated last name may still break after its last hyphen: "LaGrange-" / "Miranda ☆")
+    # lefties (Shirin's list, data/lefties.json) get her Charlie's Angels L hand, in muted gold, at the end of the
+    # city and gender line under the name (2026-12-09, moved off the name 2026-12-10)
+    page = info.get("page") or f'players/nv/{p.get("id", "")}.html'
+    lefty = (f'<img class="lefty" src="{root}assets/lefty.png" alt="Lefty" width="17" height="24">'
+             if page in _lefties() else "")
     _cut = max(name.rfind(" "), name.rfind("-")) + 1
     name_head, name_last = name[:_cut], name[_cut:]
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
@@ -678,7 +765,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 <body data-page="player" data-g="{g}">{header_html(root)}
 <main id="main">
 <section class="sec phd">
-  <div class="who"><h1 class="t">{_e(name_head)}<span class="nmw">{_e(name_last)} {star}</span></h1><div class="sub">{_e(sub)}</div><i data-pv="dh"></i></div><i data-pv="mh"></i>
+  <div class="who"><h1 class="t">{_e(name_head)}<span class="nmw">{_e(name_last)} {star}</span></h1><div class="sub">{_e(sub)}{lefty}</div><i data-pv="dh"></i></div><i data-pv="mh"></i>
   <div class="pcards">{m_sum.replace('class="card msum"', 'class="card msum dsum"', 1)}</div>
 </section>
 <section class="sec row pdesk" style="gap:16px"><i data-pv="dc"></i></section>
@@ -693,7 +780,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 </main>
 <script type="application/json" id="pd">{_pd_json(pd)}</script>
 <script src="{root}assets/pview.js"></script>
-<script>window.TM_STATES=[["NV","Nevada"]];</script>
+<script src="{root}sitedata/states.js"></script>
 <script src="{root}assets/site.js"></script>
 <script src="{root}assets/player.js"></script>
 </body></html>

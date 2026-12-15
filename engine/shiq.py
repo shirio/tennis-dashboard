@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Optional
 
 from engine import ratings as R
@@ -78,9 +79,28 @@ def tr_dec2023_starts(crawl: dict, keys: dict[str, str], pbn: dict) -> dict[str,
     return out
 
 
+def fill_line_starts(events: list, start: dict, have=()) -> int:
+    """Players with no starting guess at all (no TennisRecord number, USTA level or level played) start at their
+    first line's level - 0.25 (a combo line: half of it), never the engine's flat 3.0 (Shirin, 2026-12-10: no
+    baselines presumed 3.0). Returns how many were filled."""
+    n = 0
+    for e in events:
+        try:
+            lv = float(e.division)
+        except (TypeError, ValueError):
+            continue
+        v = (lv / 2 if lv > 5.5 else lv) - 0.25
+        for k in e.winner_keys + e.loser_keys:
+            if start.get(k) is None and k not in have:
+                start[k] = v
+                n += 1
+    return n
+
+
 def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
                   years: tuple[int, ...] = HISTORY_YEARS,
-                  known_starts: Optional[dict[str, float]] = None) -> V9.V9Result:
+                  known_starts: Optional[dict[str, float]] = None,
+                  warm: Optional[dict[str, float]] = None, warm_prov: frozenset = frozenset()) -> V9.V9Result:
     """v9 run over every earlier crawled season, keyed like this year's
     events. People are matched across years by their TennisLink history link
     (stable per person), NV names by players.json key. Lines already in this
@@ -123,11 +143,16 @@ def history_state(crawl: dict, keys: dict[str, str], pbn: dict, skip_refs: set,
             e.loser_keys = [remap.get(x, x) for x in e.loser_keys]
             events.append(e)
     events.sort(key=R._date_sort_key)
+    fill_line_starts(events, start)
     known_starts = known_starts or {}
     start.update(known_starts)      # a real earlier rating beats a roster guess
-    res = V9.run_v9(events, start, timelines=True,
-                    provisional_keys=frozenset(k for k in start if k not in known_starts))
+    prov = frozenset(k for k in start if k not in known_starts)
+    if warm:
+        start.update(warm)
+        prov = frozenset(k for k in prov if k not in warm or k in warm_prov)
+    res = V9.run_v9(events, start, timelines=True, provisional_keys=prov)
     res.past_people = past
+    res.events, res.start, res.provisional_keys = events, start, prov
     return res
 
 
@@ -195,6 +220,60 @@ def placement_adjustments(crawl: dict, keys: dict[str, str]) -> dict[str, float]
     return out
 
 
+# Rolling restart (Shirin, 2026-12-09, after how USTA sets a new player's rating): nobody's first matches
+# lock in a guessed start. Every 3 months, a player still in their first year gets a new starting rating
+# from all their matches so far (shrunk toward the old guess by n/(n+5)), and the whole history is rerun,
+# so everyone who played them is re-scored against that number too. Graded forward (each quarter predicted
+# from the run at its start): Brier 2025 0.2103 -> 0.2099, 2026 0.1990 -> 0.1985.
+ROLL_MONTHS = 3
+ROLL_SHRINK = 5.0
+ROLL_ITERS = 2
+
+
+def _event_day(e) -> Optional["datetime.date"]:
+    import datetime
+    m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", str(e.date))
+    if m:
+        return datetime.date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", str(e.date))
+    return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+
+
+def rolling_starts(events: list, start: dict, provisional: set) -> tuple[dict[str, float], frozenset]:
+    """Warm starting ratings from quarterly restarts over ``events`` (chronological): {key: start}, and the
+    keys still provisional at the end."""
+    import datetime
+    days = [_event_day(e) for e in events]
+    first: dict[str, "datetime.date"] = {}
+    for e, d in zip(events, days):
+        if d:
+            for k in e.winner_keys + e.loser_keys:
+                first.setdefault(k, d)
+    if not first:
+        return {}, frozenset(provisional)
+    lo, hi = min(first.values()), max(d for d in days if d)
+    bounds, y, m = [], lo.year, ((lo.month - 1) // ROLL_MONTHS) * ROLL_MONTHS + 1
+    while datetime.date(y, m, 1) <= hi:
+        y, m = (y + 1, m + ROLL_MONTHS - 12) if m + ROLL_MONTHS > 12 else (y, m + ROLL_MONTHS)
+        bounds.append(datetime.date(y, m, 1))
+    cur, prov, frozen = dict(start), set(provisional), set()
+    for b in bounds:
+        before = [e for e, d in zip(events, days) if d and d < b]
+        if not before:
+            continue
+        for _ in range(ROLL_ITERS):
+            r = V9.run_v9(before, cur, provisional_keys=frozenset(prov))
+            for k, n in r.matches.items():
+                if k in frozen or k not in first:
+                    continue
+                w = n / (n + ROLL_SHRINK)
+                cur[k] = w * r.rating[k] + (1 - w) * (start.get(k) or 3.0)
+                if n >= SETTLED_MATCHES:
+                    prov.discard(k)
+        frozen |= {k for k, f in first.items() if (b - f).days >= 365}
+    return {k: v for k, v in cur.items() if k in first}, frozenset(prov)
+
+
 def compute(players: list[dict], use_crawl: bool = True):
     """Run v9 over the standings data plus the TennisLink team crawl."""
     from engine import crawl_events as C
@@ -214,8 +293,20 @@ def compute(players: list[dict], use_crawl: bool = True):
                 provisional.add(k)
                 people[k] = crawl["people"][pid]
         dec23 = tr_dec2023_starts(crawl, keys, pbn)
-        state = history_state(crawl, keys, pbn, {V9.line_ref(e) for e in events},
-                              known_starts=dec23)
+        skip = {V9.line_ref(e) for e in events}
+        state = history_state(crawl, keys, pbn, skip, known_starts=dec23)
+        # rolling restart: warm starts from quarterly reruns over every season, then the real run
+        allev = sorted(state.events + [e for e in events if e.winner_keys and len(e.winner_keys) == len(e.loser_keys)],
+                       key=R._date_sort_key)
+        warm, warm_prov = rolling_starts(allev, {**baselines, **state.start},
+                                         set(state.provisional_keys) | provisional)
+        state = history_state(crawl, keys, pbn, skip, known_starts=dec23,
+                              warm={k: v for k, v in warm.items() if k in state.start}, warm_prov=warm_prov)
+        for k, v in warm.items():
+            if k not in state.start:
+                baselines[k] = v
+                if k not in warm_prov:
+                    provisional.discard(k)
         for k in list(state.rating):
             n = state.matches.get(k, 0)
             # Out-of-state playoff opponents with a hand-collected TennisRecord
@@ -232,6 +323,9 @@ def compute(players: list[dict], use_crawl: bool = True):
             else:
                 provisional.add(k)
     events.sort(key=R._date_sort_key)
+    before_fill = {k for k, v in baselines.items() if v is not None}
+    if fill_line_starts(events, baselines, have=set(state.rating) if state is not None else ()):
+        provisional |= {k for k, v in baselines.items() if v is not None and k not in before_fill}
     res = V9.run_v9(events, baselines, timelines=True,
                     provisional_keys=frozenset(provisional), state=state)
     if state is not None:
@@ -276,8 +370,11 @@ def _line_timeline(res, k: str) -> dict[str, list[float]]:
 
 def _write_crawl_people(res) -> int:
     """ShiQ for crawled players who aren't in players.json."""
+    from engine.shiq_display import lp_pack
     out = {}
     top = _levels_played(res)
+    form = _level_form(res, top)
+    asof = _level_played_asof(res)
     for k, person in getattr(res, "crawl_people", {}).items():
         if k not in res.matches:
             continue
@@ -289,7 +386,8 @@ def _write_crawl_people(res) -> int:
                       "singles_matches": sm,
                       "timeline": _all_levels_timeline(res, k),
                       "lines": _line_timeline(res, k),
-                      "level_played": _level_played(top, k, person.get("level"))}
+                      "level_played": _level_played(top, k, person.get("level"), form),
+                      "lp_dates": lp_pack(asof.get(k, ({}, {}))[0])}
     st = getattr(res, "past_state", None)
     for k, (pid, person) in (getattr(st, "past_people", None) or {}).items():
         # this season's run carries the earlier seasons' state, so their numbers are in res as well
@@ -304,7 +402,8 @@ def _write_crawl_people(res) -> int:
                     "singles_matches": sm,
                     "timeline": _all_levels_timeline(res, k),
                     "lines": _line_timeline(res, k),
-                    "level_played": _level_played(top, k, person.get("level")),
+                    "level_played": _level_played(top, k, person.get("level"), form),
+                    "lp_dates": lp_pack(asof.get(k, ({}, {}))[0]),
                     "past": True}
     (R.PLAYERS_JSON.parent / "shiq_crawl_people.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False))
@@ -333,11 +432,117 @@ def _levels_played(res) -> dict[str, float]:
     return top
 
 
-def _level_played(top: dict, k: str, own) -> Optional[float]:
-    """Display ceiling anchor: the higher of the player's own level and the
-    highest level they've played. shIQ shows at most one level above it."""
+FORM_DAYS = 744      # results at the top level played: lines in the two years before the player's last line
+FORM_PRIOR = 5       # game share shrunk toward 50% by n / (n + FORM_PRIOR) lines
+FORM_SLOPE = 1.4     # display ceiling vs that game share: 50% -> level - 0.20, 60% -> level - 0.06, 75% -> level + 0.15
+FORM_AT_50 = -0.20
+
+
+def _level_form(res, top: dict) -> dict[str, tuple[int, float]]:
+    """{player: (lines, game share)} at their top level played, over the FORM_DAYS
+    before their last line (Shirin, 2026-12-07: showing 3.5-4.0 says "a 4.0
+    player", which needs results at 3.5 to back it, not just a high engine number)."""
+    from engine.ratings_v9 import games_won
+
+    def day(d):
+        try:
+            m, dd, y = (int(x) for x in d.split("/"))
+            return y * 372 + m * 31 + dd
+        except (ValueError, AttributeError):
+            return None
+    st = getattr(res, "past_state", None)   # earlier seasons are a separate run: count their lines too
+    events = list(getattr(st, "pre_match", None) or []) + list(res.pre_match)
+    last: dict[str, int] = {}
+    for e, _ in events:
+        t = day(e.date)
+        if t is not None:
+            for k in e.winner_keys + e.loser_keys:
+                last[k] = max(last.get(k, t), t)
+    acc: dict[str, list] = {}
+    for e, _ in events:
+        lv, t = _level_num(e.division), day(e.date)
+        if lv is None or t is None:
+            continue
+        w, l = games_won(e.score or "")
+        if w + l == 0:
+            continue
+        for k, g in [(k, w) for k in e.winner_keys] + [(k, l) for k in e.loser_keys]:
+            if top.get(k) == lv and last[k] - t <= FORM_DAYS:
+                a = acc.setdefault(k, [0, 0, 0])
+                a[0] += 1; a[1] += g; a[2] += w + l
+    return {k: (n, g / tot) for k, (n, g, tot) in acc.items() if tot}
+
+
+def _level_played(top: dict, k: str, own, form: Optional[dict] = None) -> Optional[float]:
+    """Display ceiling anchor (shiq_display eases anything above it toward
+    anchor + CEILING_UP). Starts from the higher of the player's own level and
+    the highest level they've played; when that is the level they've played,
+    their game share there over the last year moves it: about 50% keeps them
+    inside that level's band, about 75% lets them show as a low next level."""
     vals = [v for v in (top.get(k), _level_num(own)) if v]
-    return max(vals) if vals else None
+    if not vals:
+        return None
+    lv = max(vals)
+    f = (form or {}).get(k)
+    if not f or top.get(k) != lv:
+        return lv
+    from engine.shiq_display import CEILING_UP
+    n, share = f
+    s = 0.5 + (share - 0.5) * n / (n + FORM_PRIOR)
+    cap = lv + max(-0.45, min(CEILING_UP, FORM_AT_50 + FORM_SLOPE * (s - 0.5)))
+    return round(cap - CEILING_UP, 4)
+
+
+def _level_played_asof(res) -> dict[str, tuple[dict, dict]]:
+    """{player: ({date: anchor}, {"match id|line": anchor})}: the display ceiling anchor as it stood on each date the
+    player played, from the levels they had played up to that day and their results at the top one over the
+    FORM_DAYS before it (Shirin, 2026-12-15: Nicole Palichat's January 2024 lines were capped by her 2026 play at
+    3.5; you can't show a level you hadn't played yet). Same rule as _level_played, without hindsight."""
+    from engine.ratings_v9 import games_won, line_ref
+    from engine.shiq_display import CEILING_UP
+
+    def day(d):
+        try:
+            m, dd, y = (int(x) for x in d.split("/"))
+            return y * 372 + m * 31 + dd
+        except (ValueError, AttributeError):
+            return None
+    st = getattr(res, "past_state", None)
+    events = [e for e, _ in list(getattr(st, "pre_match", None) or []) + list(res.pre_match)]
+    events = [(day(e.date), e) for e in events]
+    events = sorted((t, i, e) for i, (t, e) in enumerate(events) if t is not None)
+    top: dict[str, float] = {}
+    seen: dict[str, list] = {}   # player -> [(day, level, games won, games played)]
+    out: dict[str, tuple[dict, dict]] = {}
+    # a date's anchor counts every line played that day (they're on court at that level)
+    by_day: dict[int, list] = {}
+    for t, _i, e in events:
+        by_day.setdefault(t, []).append(e)
+    for t in sorted(by_day):
+        es = by_day[t]
+        for e in es:
+            lv = _level_num(e.division)
+            w, l = games_won(e.score or "")
+            for k, g in [(k, w) for k in e.winner_keys] + [(k, l) for k in e.loser_keys]:
+                if lv is not None and lv > top.get(k, 0.0):
+                    top[k] = lv
+                if lv is not None and w + l:
+                    seen.setdefault(k, []).append((t, lv, g, w + l))
+        for e in es:
+            for k in e.winner_keys + e.loser_keys:
+                lv = top.get(k)
+                if lv is None:
+                    continue
+                at = [(g, n) for d, x, g, n in seen.get(k, []) if x == lv and t - d <= FORM_DAYS]
+                anc = lv
+                if at:
+                    n, share = len(at), sum(g for g, _ in at) / sum(n_ for _, n_ in at)
+                    sv = 0.5 + (share - 0.5) * n / (n + FORM_PRIOR)
+                    anc = round(lv + max(-0.45, min(CEILING_UP, FORM_AT_50 + FORM_SLOPE * (sv - 0.5))) - CEILING_UP, 4)
+                dates, refs = out.setdefault(k, ({}, {}))
+                dates[e.date] = anc
+                refs[line_ref(e)] = anc
+    return out
 
 
 def _c_level(ntrp: Optional[str]) -> Optional[float]:
@@ -369,11 +574,14 @@ def _fit_display_map(pbn: dict, res) -> None:
 
 
 def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
+    from engine.shiq_display import lp_pack
     own = players is None
     if own:
         players = R._load(R.PLAYERS_JSON, [])
     pbn, res = compute(players)
     top = _levels_played(res)
+    form = _level_form(res, top)
+    asof = _level_played_asof(res)
     n = 0
     for k, p in pbn.items():
         # Call right after run_ratings(), while global_rating is still v8's.
@@ -381,7 +589,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
         if k not in res.matches:
             for f in ("shiq_singles", "shiq_doubles", "shiq_matches",
                       "shiq_singles_matches", "shiq_timeline", "shiq_lines",
-                      "shiq_level_played"):
+                      "shiq_level_played", "shiq_lp_dates", "shiq_lp_lines"):
                 p.pop(f, None)
             bl = p.get("dynamic_rating_baseline")
             if bl is not None:
@@ -392,7 +600,8 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
                     p[f"rating_timeline_{div}"] = {}
                     p[f"rating_post_timeline_{div}"] = {}
             continue
-        p["shiq_level_played"] = _level_played(top, k, p.get("ntrp_rating"))
+        p["shiq_level_played"] = _level_played(top, k, p.get("ntrp_rating"), form)
+        p["shiq_lp_dates"], p["shiq_lp_lines"] = (lp_pack(x) for x in asof.get(k, ({}, {})))
         r = round(res.rating[k], 4)
         for f in ("global_rating", "current_division_rating", "rating_30", "rating_35"):
             p[f] = r

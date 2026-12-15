@@ -1,0 +1,774 @@
+{
+ "state": "NV",
+ "year": 2027,
+ "source": "https://files.constantcontact.com/25926b44701/3ace4409-8ba0-48b1-be70-38fe8af1d064.pdf?rdr=true",
+ "_notes": [
+  "2027 TENTATIVE USTA Nevada adult league schedule (10.1.27), transcribed 2026-12-07 from Shirin's screenshot.",
+  "Levels: from the schedule's days-of-play / match-time lines where given; otherwise the levels Nevada ran in 2026 (40+, 70+, Fall 18+).",
+  "No end dates are published. Days from the schedule; 40+ and 18+ on Saturdays and non-Tri Mixed on Sundays (Shirin, 2026-12-07); 2.5 flights on Wednesday, their published start day.",
+  "est_end: USTA publishes no end dates. Estimated per gender as the median of each level's last 2026 match date, plus 52 weeks (same weekday)."
+ ],
+ "leagues": [
+  {
+   "season": "winter",
+   "tag": "40+",
+   "deadline": "2026-12-15",
+   "start": "2027-01-02",
+   "note": "Team numbers open after NTRP ratings are published.",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-04-05",
+     "end": "2027-04-09",
+     "where": "Las Vegas"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5",
+     "start": "2027-01-06",
+     "day": "Wed"
+    },
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Sat"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Sat"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Sat"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "3.0",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "3.5",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "4.0",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "4.5",
+     "day": "Sat"
+    }
+   ],
+   "est_end": {
+    "M": "2027-03-06",
+    "W": "2027-03-06"
+   }
+  },
+  {
+   "season": "winter",
+   "tag": "40+",
+   "numbers": "2026-12-04",
+   "deadline": "2026-12-18",
+   "start": "2027-01-03",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "7.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "8.0",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "9.0",
+     "day": "Sun",
+     "time": "12 PM"
+    }
+   ],
+   "est_end": {
+    "X": "2027-03-07"
+   }
+  },
+  {
+   "season": "winter",
+   "tag": "65+",
+   "numbers": "2026-12-09",
+   "deadline": "2026-12-23",
+   "start": "2027-01-06",
+   "start_week": true,
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0",
+     "day": "Fri"
+    },
+    {
+     "div": "W",
+     "level": "7.0",
+     "day": "Thu"
+    },
+    {
+     "div": "W",
+     "level": "8.0"
+    },
+    {
+     "div": "W",
+     "level": "9.0"
+    },
+    {
+     "div": "M",
+     "level": "6.0",
+     "day": "Wed"
+    },
+    {
+     "div": "M",
+     "level": "7.0",
+     "day": "Fri"
+    },
+    {
+     "div": "M",
+     "level": "8.0",
+     "day": "Sun"
+    },
+    {
+     "div": "M",
+     "level": "9.0"
+    }
+   ],
+   "est_end": {
+    "M": "2027-03-24",
+    "W": "2027-03-25"
+   }
+  },
+  {
+   "season": "spring",
+   "tag": "Weekday",
+   "numbers": "2027-01-04",
+   "deadline": "2027-01-15",
+   "start": "2027-01-25",
+   "start_week": true,
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Thu"
+    },
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Tue"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Wed"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Mon"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Fri"
+    }
+   ],
+   "est_end": {
+    "W": "2027-05-06"
+   }
+  },
+  {
+   "season": "spring",
+   "tag": "18+",
+   "numbers": "2027-01-22",
+   "deadline": "2027-02-12",
+   "start": "2027-03-13",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-06-14",
+     "end": "2027-06-19",
+     "where": "Las Vegas"
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Wed",
+     "start": "2027-03-17"
+    },
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Sat"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Sat"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Sat"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "3.0",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "3.5",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "4.0",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "4.5",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "5.0",
+     "day": "Fri",
+     "start": "2027-03-19"
+    }
+   ],
+   "est_end": {
+    "M": "2027-06-05",
+    "W": "2027-06-05"
+   }
+  },
+  {
+   "season": "spring",
+   "tag": "55+",
+   "numbers": "2027-02-10",
+   "deadline": "2027-02-24",
+   "start": "2027-03-24",
+   "start_week": true,
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0",
+     "day": "Fri"
+    },
+    {
+     "div": "W",
+     "level": "7.0",
+     "day": "Thu"
+    },
+    {
+     "div": "W",
+     "level": "8.0",
+     "day": "Thu"
+    },
+    {
+     "div": "W",
+     "level": "9.0"
+    },
+    {
+     "div": "M",
+     "level": "6.0",
+     "day": "Wed"
+    },
+    {
+     "div": "M",
+     "level": "7.0",
+     "day": "Fri"
+    },
+    {
+     "div": "M",
+     "level": "8.0",
+     "day": "Sun"
+    },
+    {
+     "div": "M",
+     "level": "9.0"
+    }
+   ],
+   "est_end": {
+    "M": "2027-05-19",
+    "W": "2027-06-04"
+   }
+  },
+  {
+   "season": "spring",
+   "tag": "18+",
+   "numbers": "2027-02-10",
+   "deadline": "2027-02-24",
+   "start": "2027-03-14",
+   "playoffs": [
+    {
+     "kind": "districts",
+     "start": "2027-05-24",
+     "end": "2027-05-27",
+     "where": "Las Vegas"
+    }
+   ],
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "7.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "8.0",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "9.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "10.0",
+     "day": "Sun",
+     "time": "3 PM"
+    }
+   ],
+   "est_end": {
+    "X": "2027-05-16"
+   }
+  },
+  {
+   "season": "summer",
+   "tag": "18+",
+   "numbers": "2027-06-04",
+   "deadline": "2027-06-18",
+   "start": "2027-07-05",
+   "start_week": true,
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Wed"
+    },
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Mon"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Wed"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Mon"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Thu"
+    },
+    {
+     "div": "M",
+     "level": "3.0",
+     "day": "Tue"
+    },
+    {
+     "div": "M",
+     "level": "3.5",
+     "day": "Thu"
+    },
+    {
+     "div": "M",
+     "level": "4.0",
+     "day": "Tue"
+    },
+    {
+     "div": "M",
+     "level": "4.5",
+     "day": "Thu"
+    }
+   ],
+   "est_end": {
+    "M": "2027-09-02",
+    "W": "2027-09-08"
+   }
+  },
+  {
+   "season": "summer",
+   "tag": "18+",
+   "numbers": "2027-06-04",
+   "deadline": "2027-06-18",
+   "start": "2027-07-11",
+   "flights": [
+    {
+     "div": "X",
+     "level": "5.5",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "6.5",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "7.5",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "8.5",
+     "day": "Sun",
+     "time": "3 PM"
+    },
+    {
+     "div": "X",
+     "level": "9.5",
+     "day": "Sun",
+     "time": "12 PM"
+    }
+   ],
+   "est_end": {
+    "X": "2027-09-26"
+   }
+  },
+  {
+   "season": "summer",
+   "tag": "Tri-Level",
+   "numbers": "2027-06-11",
+   "deadline": "2027-06-25",
+   "start": "2027-07-13",
+   "playoffs": [
+    {
+     "kind": "sectionals",
+     "start": "2027-11-05",
+     "end": "2027-11-07",
+     "where": "Las Vegas",
+     "levels": [
+      "3.0/3.5/4.0",
+      "4.0/4.5/5.0"
+     ]
+    },
+    {
+     "kind": "sectionals",
+     "start": "2027-11-12",
+     "end": "2027-11-14",
+     "where": "Las Vegas",
+     "levels": [
+      "3.5/4.0/4.5"
+     ]
+    }
+   ],
+   "flights": [
+    {
+     "div": "W",
+     "level": "3.0/3.5/4.0",
+     "day": "Tue",
+     "time": "evenings",
+     "start": "2027-07-13"
+    },
+    {
+     "div": "W",
+     "level": "3.5/4.0/4.5",
+     "day": "Wed",
+     "time": "evenings",
+     "start": "2027-07-14"
+    },
+    {
+     "div": "W",
+     "level": "4.0/4.5/5.0",
+     "day": "Thu",
+     "time": "evenings",
+     "start": "2027-07-15"
+    },
+    {
+     "div": "M",
+     "level": "3.0/3.5/4.0",
+     "day": "Tue",
+     "time": "evenings",
+     "start": "2027-07-13"
+    },
+    {
+     "div": "M",
+     "level": "3.5/4.0/4.5",
+     "day": "Wed",
+     "time": "evenings",
+     "start": "2027-07-14"
+    },
+    {
+     "div": "M",
+     "level": "4.0/4.5/5.0",
+     "day": "Thu",
+     "time": "evenings",
+     "start": "2027-07-15"
+    }
+   ],
+   "est_end": {
+    "M": "2027-10-01",
+    "W": "2027-09-15"
+   }
+  },
+  {
+   "season": "fall",
+   "tag": "18+",
+   "numbers": "2027-07-22",
+   "deadline": "2027-08-12",
+   "start": "2027-09-11",
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5",
+     "start": "2027-09-15",
+     "day": "Wed"
+    },
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Sat"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Sat"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Sat"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "3.0",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "3.5",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "4.0",
+     "day": "Sat"
+    },
+    {
+     "div": "M",
+     "level": "4.5",
+     "day": "Sat"
+    }
+   ],
+   "est_end": {
+    "M": "2027-12-11",
+    "W": "2027-12-11"
+   }
+  },
+  {
+   "season": "fall",
+   "tag": "Weekday",
+   "numbers": "2027-08-06",
+   "deadline": "2027-08-20",
+   "start": "2027-09-13",
+   "start_week": true,
+   "flights": [
+    {
+     "div": "W",
+     "level": "2.5",
+     "day": "Thu"
+    },
+    {
+     "div": "W",
+     "level": "3.0",
+     "day": "Tue"
+    },
+    {
+     "div": "W",
+     "level": "3.5",
+     "day": "Wed"
+    },
+    {
+     "div": "W",
+     "level": "4.0",
+     "day": "Mon"
+    },
+    {
+     "div": "W",
+     "level": "4.5",
+     "day": "Fri"
+    }
+   ],
+   "est_end": {
+    "W": "2027-12-03"
+   }
+  },
+  {
+   "season": "fall",
+   "tag": "Senior",
+   "numbers": "2027-09-03",
+   "deadline": "2027-09-17",
+   "start": "2027-09-29",
+   "start_week": true,
+   "flights": [
+    {
+     "div": "W",
+     "level": "6.0",
+     "day": "Fri"
+    },
+    {
+     "div": "W",
+     "level": "7.0",
+     "day": "Thu"
+    },
+    {
+     "div": "W",
+     "level": "8.0"
+    },
+    {
+     "div": "W",
+     "level": "9.0"
+    },
+    {
+     "div": "M",
+     "level": "6.0",
+     "day": "Wed"
+    },
+    {
+     "div": "M",
+     "level": "7.0",
+     "day": "Fri"
+    },
+    {
+     "div": "M",
+     "level": "8.0"
+    },
+    {
+     "div": "M",
+     "level": "9.0"
+    }
+   ],
+   "est_end": {
+    "M": "2027-12-10",
+    "W": "2027-12-17"
+   }
+  },
+  {
+   "season": "fall",
+   "tag": "70+",
+   "numbers": "2027-09-03",
+   "deadline": "2027-09-17",
+   "start": "2027-10-05",
+   "flights": [
+    {
+     "div": "W",
+     "level": "7.0"
+    }
+   ],
+   "est_end": {
+    "W": "2027-11-30"
+   }
+  },
+  {
+   "season": "fall",
+   "tag": "Tri-Level",
+   "numbers": "2027-09-10",
+   "deadline": "2027-09-24",
+   "start": "2027-10-03",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0/7.0/8.0",
+     "day": "Sun",
+     "time": "3 PM"
+    }
+   ],
+   "est_end": {
+    "X": "2027-12-19"
+   }
+  },
+  {
+   "season": "fall",
+   "tag": "55+",
+   "numbers": "2027-09-03",
+   "deadline": "2027-09-17",
+   "start": "2027-10-10",
+   "flights": [
+    {
+     "div": "X",
+     "level": "6.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "7.0",
+     "day": "Sun",
+     "time": "10 AM"
+    },
+    {
+     "div": "X",
+     "level": "8.0",
+     "day": "Sun",
+     "time": "12 PM"
+    },
+    {
+     "div": "X",
+     "level": "9.0",
+     "day": "Sun",
+     "time": "10 AM"
+    }
+   ],
+   "est_end": {
+    "X": "2027-12-19"
+   }
+  }
+ ]
+}

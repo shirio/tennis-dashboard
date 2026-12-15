@@ -10,7 +10,9 @@ lists every match of the subflight (ViewScore(<id>,7,...)). Flat flights use
 the flight Match Summary; if neither lists matches, each team page's own list
 is used. Match ids we don't have yet, and ones saved before a score was
 entered, are fetched. Championship flights dated on or after --since are
-re-collected too. Progress is saved as it goes.
+re-collected too. Then every active team's Players list is re-read
+(--no-rosters skips it), since players can join until late in the season.
+Progress is saved as it goes.
 
     ~/.venvs/tennis-dashboard/bin/python scrapers/tl_update.py --year 2026 --state NEVADA [--since 2026-11-01]
 
@@ -103,6 +105,8 @@ def main():
     ap.add_argument("--year", type=int, default=2026)
     ap.add_argument("--state", required=True, help="district, e.g. NEVADA")
     ap.add_argument("--since", default="2026-11-01")
+    ap.add_argument("--no-rosters", action="store_true",
+                    help="skip re-reading each active team's Players list")
     ap.add_argument("--skip-list", action="store_true",
                     help="don't re-read match lists; only refetch pending known matches")
     a = ap.parse_args()
@@ -187,6 +191,33 @@ def main():
             if i % 25 == 0:
                 print(f"  {i}/{len(todo)}", flush=True)
                 stt.save_store(d)
+        if not a.no_rosters:   # players can join a team until late in the season
+            added = changed = 0
+            for i, tid in enumerate(teams, 1):
+                t = d["teams"][tid]
+                if not t.get("url"):
+                    continue
+                try:
+                    stt.goto(page, t["url"])
+                    stt._check_blocked(page)
+                    roster = stt._extract_roster(page)
+                except RuntimeError:
+                    raise
+                except Exception as e:
+                    print(f"  [warn] roster {tid}: {e}", flush=True)
+                    continue
+                if not roster or roster == t.get("roster"):
+                    continue
+                old = {stt.norm(r["name"]) for r in t.get("roster", [])}
+                new = [r["name"] for r in roster if stt.norm(r["name"]) not in old]
+                if new:
+                    print(f"  {t.get('name')}: +{', '.join(new)}", flush=True)
+                added += len(new)
+                changed += 1
+                t["roster"] = roster
+                if i % 25 == 0:
+                    stt.save_store(d)
+            print(f"  rosters: {changed} teams changed, {added} players added", flush=True)
         ctx.close()
     stt.clean_store(d)
     stt.save_store(d)
