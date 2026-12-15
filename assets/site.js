@@ -547,18 +547,41 @@
     g.parentNode.outerHTML = regTable(REG.D, st.f, fi);
   }
   document.addEventListener('click', regSort);
+  // A row opens its page from ANYWHERE across its card, including the blank space past its last cell, not only
+  // on its cells (Shirin, 2026-12-14). Rows are .hr[data-href], or registration cells that share a data-href.
+  // A card with data-cardlink opens that link's target from any other blank spot (Home Bumped card -> its "All N").
+  var NOROW = 'a, button, input, select, textarea, label, [data-k], .hseg, .dpill, .scroll-x[data-drag]';
+  function bandRow(card, y) {
+    var hit = null;
+    card.querySelectorAll('.hr[data-href], .sgr [data-href]').forEach(function (el) {
+      if (hit) return;
+      var r = el.getBoundingClientRect();
+      if (r.height && y >= r.top && y < r.bottom) hit = el;
+    });
+    return hit;
+  }
+  function bandTarget(e) {
+    var card = e.target.closest && e.target.closest('.card');
+    if (!card || e.target.closest(NOROW)) return null;
+    var row = bandRow(card, e.clientY);
+    if (row) return { row: row, href: row.getAttribute('data-href') };
+    var more = card.getAttribute('data-cardlink'), m = more && card.querySelector(more);
+    return m ? { href: m.getAttribute('href') } : null;
+  }
   document.addEventListener('click', function (e) {
-    var c = e.target.closest && e.target.closest('.sgr [data-href]');
-    if (!c || e.target.closest('a') || (window.getSelection && String(window.getSelection()))) return;
-    var h = c.getAttribute('data-href');
-    if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
+    if (e.defaultPrevented || (window.getSelection && String(window.getSelection()))) return;
+    var t = bandTarget(e);
+    if (!t) return;
+    if (e.metaKey || e.ctrlKey) window.open(t.href, '_blank'); else location.href = t.href;
   });
-  // the row lights up together on hover, like other team rows
+  // the whole row lights up while the pointer is anywhere on its band
   document.addEventListener('mouseover', function (e) {
-    var c = e.target.closest && e.target.closest('.sgr [data-href]'), g = c && c.parentNode;
-    document.querySelectorAll('.sgr .rowhov').forEach(function (x) { x.classList.remove('rowhov'); });
-    if (!c) return;
-    g.querySelectorAll('[data-href="' + c.getAttribute('data-href').replace(/"/g, '\\"') + '"]').forEach(function (x) { x.classList.add('rowhov'); });
+    document.querySelectorAll('.rowhov').forEach(function (x) { x.classList.remove('rowhov'); });
+    var t = bandTarget(e);
+    if (!t || !t.row) return;
+    var g = t.row.closest('.sgr');
+    if (g) g.querySelectorAll('[data-href="' + t.href.replace(/"/g, '\\"') + '"]').forEach(function (x) { x.classList.add('rowhov'); });
+    else t.row.classList.add('rowhov');
   });
   document.addEventListener('keydown', regSort);
   // players disqualified while on this team (the line's dq refs on the team's side), and whether the team had one
@@ -825,11 +848,11 @@
       var rows = f.st.map(function (r, j) {
         var t = D.teams[r[0]];
         // teams still forming in registration have no places yet (Shirin, 2026-12-10)
-        return { place: L.status === 'registration' ? '' : j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(t && t.far), st: r.slice(1) };
+        return { place: L.status === 'registration' ? '' : j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(t && t.far), st: r.slice(1), href: t ? teamUrl(D.year, D.season, r[0]) : '' };
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
-        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows)) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
+        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
     }).join('');
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
     main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule'], ['sg', 'Singles'], ['db', 'Doubles']]) +
@@ -1598,14 +1621,6 @@
     var mn = main();
     if (!mn._rows) {
       mn._rows = 1;
-      mn.addEventListener('click', function (e) {
-        if (document.body.dataset.page !== 'team') return;
-        var r = e.target.closest('.hr[data-href]');
-        if (!r || e.target.closest('a, button, [data-k]')) return;
-        if (window.getSelection && String(window.getSelection())) return;
-        var h = r.getAttribute('data-href');
-        if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
-      });
       mn.addEventListener('auxclick', function (e) {
         var r = e.target.closest('.hr[data-href]');
         if (document.body.dataset.page === 'team' && e.button === 1 && r && !e.target.closest('a')) window.open(r.getAttribute('data-href'), '_blank');
@@ -1927,7 +1942,7 @@
   function homePanel(IX) {
     var mode = homeMode(IX), H = IX.home || {};
     if (mode === 'bumped')
-      return '<div class="card watch hpanel" data-mode="bumped"><div class="ct">Bumped</div><div class="hsub">' + H.y + ' year-end ratings vs ' + (H.y - 1) + '</div>' +
+      return '<div class="card watch hpanel" data-mode="bumped" data-cardlink=".hmore"><div class="ct">Bumped</div><div class="hsub">' + H.y + ' year-end ratings vs ' + (H.y - 1) + '</div>' +
         '<div class="hbody">' + hpBumpedBody(IX, '') + '</div></div>';
     if (mode === 'shiq')
       return '<div class="card watch hpanel" data-mode="shiq"><div class="ct">sh<span class="iq">I</span>Q watch</div><div class="hsub" data-r="' + esc(H.season) + ' · last 30 days" data-w="' + esc(H.season) + '">' + esc(H.season) + ' · last 30 days</div>' +
@@ -1951,13 +1966,6 @@
     var card = document.querySelector('.hpanel');
     if (!card) return;
     card.addEventListener('click', function (e) {
-      var r = e.target.closest('.hr[data-href]');
-      if (r && !e.target.closest('a, button')) {  // whole row opens the player (links keep their own target)
-        if (window.getSelection && String(window.getSelection())) return;
-        var h = r.getAttribute('data-href');
-        if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h;
-        return;
-      }
       var b = e.target.closest('.hseg button');
       if (!b) return;
       var body = card.querySelector('.hbody');

@@ -326,6 +326,8 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .hseg button { font: inherit; font-size: 13px; padding: 3px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
 .hseg button.on { background: #FFFFFF; box-shadow: 0 1px 2px rgba(50,45,30,.1); color: var(--ink); }
 .watch .g .hr { padding-top: 4px; padding-bottom: 4px; align-items: center; }
+/* a name link is only as wide as the name: the blank space past it belongs to the row (Shirin, 2026-12-14) */
+.watch .g .hr > a { justify-self: start; max-width: 100%; }
 .hpanel .g3 { grid-template-columns: max-content minmax(0,1fr) max-content; }
 .hpanel .g .r { text-align: right; white-space: nowrap; }
 .hpanel .hdl { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; color: #1E7B3A; }
@@ -482,7 +484,7 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .tg, .pg, .mtg, .mpl { row-gap: 0 !important; }
 .hr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; margin: 0 -12px; padding: 2px 12px; border-radius: 8px; transition: background-color 100ms; }
 .hr[data-href] { cursor: pointer; }
-.hr[data-href]:hover, .hr[data-href]:focus-within { background: #F3EFE4; }
+.hr[data-href]:hover, .hr[data-href]:focus-within, .hr.rowhov { background: #F3EFE4; }
 table.pm tr[data-href] { cursor: pointer; }
 table.pm tr[data-href] td { transition: background-color 100ms; }
 table.pm tr[data-href]:hover td, table.pm tr[data-href]:focus-within td { background: #F3EFE4; }
@@ -1494,4 +1496,5 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 
 /* registration table: the whole row opens the team (Shirin, 2026-12-14) */
 .sgr [data-href] { cursor: pointer; }
+.card[data-cardlink], .card:has(.rowhov) { cursor: pointer; }
 .sgr .rowhov { background: #F3EFE4; }
