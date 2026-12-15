@@ -1842,6 +1842,7 @@ def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | Non
         for pid, row in ((c or {}).get("people") or {}).items():
             lp.setdefault(pid, row)
     teams, ident, people = {}, {}, {}
+    seen_roster: set = set()
     for f in files:
         code = f.stem.rsplit("_", 1)[-1].upper()
         area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
@@ -1854,6 +1855,15 @@ def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | Non
             if str(t["name"]).strip().isdigit() and not t.get("roster") and not t.get("captain"):
                 continue
             flight = t.get("flight", "") + (" / " + t["subflight"] if t.get("subflight") else "")
+            # a team TennisLink renamed during registration ("DTC #1" -> "DTC") stays in the crawl file under both
+            # names with the same captain and roster: list it once, under the name seen first (Shirin, 2026-12-14:
+            # Bill Oakley's 40+ 4.0 team showed twice)
+            names = tuple(sorted(norm_name(r.get("name", "")) for r in t.get("roster") or []))
+            if names:
+                sig = (area, t["league"], flight, norm_name(t.get("captain") or ""), names)
+                if sig in seen_roster:
+                    continue
+                seen_roster.add(sig)
             tid = "|".join((area, t["league"], flight, t["name"])).upper()
             teams[tid] = {"name": t["name"], "league": t["league"], "flight": flight, "kind": "league",
                           "roster": t.get("roster") or [], "match_ids": [], "url": t.get("url"),
