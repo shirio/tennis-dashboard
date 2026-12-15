@@ -1498,3 +1498,14 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .sgr [data-href] { cursor: pointer; }
 .card[data-cardlink], .card:has(.rowhov) { cursor: pointer; }
 .sgr .rowhov { background: #F3EFE4; }
+
+/* phones: registration table number columns are only as wide as their numbers, so team + captain stay on one
+   line: "Players" spills left over the blank Team header, "Team avg" wraps, 12px between columns (Shirin, 2026-12-14) */
+@media (max-width: 760px) {
+  .sg.sgr { grid-template-columns: minmax(min-content, max-content) max-content min-content max-content !important; }
+  .sgr .w, .sgr .h { padding-left: 12px; }
+  .sgr .h[data-k="n"] { padding-left: 0; }
+  .sgr .h { align-self: end; }
+  .sgr .h[data-k="p"] { position: relative; }
+  .sgr .h[data-k="p"] .hl { position: absolute; right: 0; bottom: 0; white-space: nowrap; }
+}

@@ -399,6 +399,11 @@
     root.classList.add('measure');  // names on one line: the max-content column is the longest full name
     var want = parseFloat(getComputedStyle(root).gridTemplateColumns.split(' ')[0]) || 0;
     root.classList.remove('measure');
+    // names stay on one line while the Lines column is empty (registration) or the roster fits the card that way;
+    // once line chips fill in and need the room, the column caps and long names wrap (Shirin, 2026-12-14)
+    root.style.gridTemplateColumns = getComputedStyle(root).gridTemplateColumns.split(' ').map(function (w, k) { return k ? 'max-content' : Math.ceil(want) + 'px'; }).join(' ');
+    var box = root.closest('.scroll-x') || root.parentNode, fits = box.scrollWidth <= box.clientWidth + 1;
+    if (fits || !root.querySelector('.chipsrow > *')) return;
     root.style.gridTemplateColumns = getComputedStyle(root).gridTemplateColumns.split(' ').map(function (w, k) { return k ? 'max-content' : Math.ceil(Math.min(cap, want)) + 'px'; }).join(' ');
   }
   function plink(D, ref, short) {
