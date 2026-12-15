@@ -146,6 +146,22 @@ def _map_value(v, level=None):
     return v
 
 
+def lp_pack(m: dict) -> str:
+    """{key: anchor} as one compact string ("key=anchor;..."), to keep the ratings files small."""
+    return ";".join(f"{k}={v:.3f}" for k, v in m.items())
+
+
+def lp_unpack(s) -> dict:
+    if isinstance(s, dict):
+        return s
+    out = {}
+    for part in (s or "").split(";"):
+        k, _, v = part.rpartition("=")
+        if k:
+            out[k] = float(v)
+    return out
+
+
 def display_player(p: dict) -> dict:
     """Copy of a players.json / shiq_crawl_people record with every shIQ value
     on the display scale (scalars, per-date timelines, per-line timelines)."""
@@ -157,8 +173,8 @@ def display_player(p: dict) -> dict:
         if q.get(f) is not None:
             q[f] = _map_value(q[f], level)
     # history is capped by what the player had played by then, not by today's evidence (Shirin, 2026-12-15)
-    by_date = p.get("shiq_lp_dates") or p.get("lp_dates") or {}
-    by_line = p.get("shiq_lp_lines") or p.get("lp_lines") or {}
+    by_date = lp_unpack(p.get("shiq_lp_dates") or p.get("lp_dates"))
+    by_line = lp_unpack(p.get("shiq_lp_lines") or p.get("lp_lines"))
     for f, v in p.items():
         if (f.startswith("rating_timeline_") or f.startswith("rating_post_timeline_")
                 or f in ("shiq_timeline", "shiq_lines", "timeline", "lines")) and isinstance(v, dict):

@@ -370,6 +370,7 @@ def _line_timeline(res, k: str) -> dict[str, list[float]]:
 
 def _write_crawl_people(res) -> int:
     """ShiQ for crawled players who aren't in players.json."""
+    from engine.shiq_display import lp_pack
     out = {}
     top = _levels_played(res)
     form = _level_form(res, top)
@@ -386,7 +387,7 @@ def _write_crawl_people(res) -> int:
                       "timeline": _all_levels_timeline(res, k),
                       "lines": _line_timeline(res, k),
                       "level_played": _level_played(top, k, person.get("level"), form),
-                      "lp_dates": asof.get(k, ({}, {}))[0], "lp_lines": asof.get(k, ({}, {}))[1]}
+                      "lp_dates": lp_pack(asof.get(k, ({}, {}))[0])}
     st = getattr(res, "past_state", None)
     for k, (pid, person) in (getattr(st, "past_people", None) or {}).items():
         # this season's run carries the earlier seasons' state, so their numbers are in res as well
@@ -402,7 +403,7 @@ def _write_crawl_people(res) -> int:
                     "timeline": _all_levels_timeline(res, k),
                     "lines": _line_timeline(res, k),
                     "level_played": _level_played(top, k, person.get("level"), form),
-                    "lp_dates": asof.get(k, ({}, {}))[0], "lp_lines": asof.get(k, ({}, {}))[1],
+                    "lp_dates": lp_pack(asof.get(k, ({}, {}))[0]),
                     "past": True}
     (R.PLAYERS_JSON.parent / "shiq_crawl_people.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False))
@@ -573,6 +574,7 @@ def _fit_display_map(pbn: dict, res) -> None:
 
 
 def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
+    from engine.shiq_display import lp_pack
     own = players is None
     if own:
         players = R._load(R.PLAYERS_JSON, [])
@@ -599,7 +601,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
                     p[f"rating_post_timeline_{div}"] = {}
             continue
         p["shiq_level_played"] = _level_played(top, k, p.get("ntrp_rating"), form)
-        p["shiq_lp_dates"], p["shiq_lp_lines"] = asof.get(k, ({}, {}))
+        p["shiq_lp_dates"], p["shiq_lp_lines"] = (lp_pack(x) for x in asof.get(k, ({}, {})))
         r = round(res.rating[k], 4)
         for f in ("global_rating", "current_division_rating", "rating_30", "rating_35"):
             p[f] = r
