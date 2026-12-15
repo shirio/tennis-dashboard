@@ -1,3 +1,4 @@
+import math
 from engine import mxq
 
 
@@ -58,9 +59,18 @@ def test_display_capped_by_mixed_evidence():
 def test_faced_is_same_gender_opponent():
     assert mxq._faced("m1", ["m2", "w2"], {"m2": 4.0, "w2": 3.0}, GENDER) == 4.0
     assert mxq._faced("w1", ["m2", "w2"], {"m2": 4.0, "w2": 3.0}, GENDER) == 3.0
-    # out-of-state opponents with no gender: the man faces the higher level, the woman the lower
-    assert mxq._faced("w1", ["x1", "x2"], {"x1": 4.5, "x2": 3.5}, GENDER) == 3.5
-    assert mxq._faced("m1", ["x1", "x2"], {"x1": 4.5, "x2": 3.5}, GENDER) == 4.5
+    # out-of-state opponents with no gender: nothing to judge by
+    assert mxq._faced("w1", ["x1", "x2"], {"x1": 4.5, "x2": 3.5}, GENDER) is None
+
+
+def test_faced_by_actual_strength():
+    # a "3.5" woman who rates like a 3.0 counts as a 3.0 faced (Nicole Palichat, 2024)
+    from engine.shiq_display import to_display
+    pre = {"w2": 2.7, "m2": 3.9}
+    got = mxq._faced("w1", ["m2", "w2"], {"m2": 4.0, "w2": 3.5}, GENDER, pre)
+    assert got == math.ceil(float(to_display(2.7, 3.5)) * 2 - 1e-9) / 2
+    assert got <= 3.0
+
 
 
 def test_line_d_and_disp():
