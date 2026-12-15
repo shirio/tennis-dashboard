@@ -164,7 +164,7 @@
   }
   function oppLabel(key, name) {
     var p = BYPAGE[key], ink = p && TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
-    var nm = p ? '<a href="' + esc(ROOT + key) + '">' + esc(p[0]) + '</a>' : esc(name);
+    var nm = esc(p ? p[0] : name);
     return '<div class="n">' + nm + '</div>' + (p ? '<span class="rt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2] || '') + '</span>' + (p[5] != null ? ' <span class="q">' + p[5].toFixed(2) + '</span>' : '') : '');
   }
   function searchBox(k) {
@@ -214,7 +214,7 @@
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) sug.hidden = true; });
   }
 
-  var OPEN = {};
+  var OPEN = {}, TAB = 'so';  // TAB: which section tab is showing when the pair has more than one section
   function draw() {
     loadPeople().then(function () {
       if (!S.a || !S.b) { shell('<section class="sec last"><p class="mut mu-empty">Pick two players to compare their matches against the same opponents.</p></section>'); return; }
@@ -260,6 +260,7 @@
       // round the first and last row of each playoff run, as the profile does
       var html = rows.map(function (x, i) {
         var t = x.tr.cloneNode(true), po = t.classList.contains('post');
+        if (x.both) t.querySelectorAll('a[href]').forEach(function (a) { if (a.href.slice(-S.b.length) === S.b) a.classList.add('mu-me'); });
         t.classList.toggle('pf', po && !(rows[i - 1] && rows[i - 1].tr.classList.contains('post')));
         t.classList.toggle('pl', po && !(rows[i + 1] && rows[i + 1].tr.classList.contains('post')));
         return t.outerHTML;
@@ -277,21 +278,36 @@
       // win % under each record (Shirin, 2026-12-15)
       '<div class="mwp" style="grid-column:1">' + wpct(sa) + '</div><div class="mwp" style="grid-column:2">' + wpct(sb) + '</div></div></div>';
     function secHead(t, rec) { return '<div class="mtop mu-sec"><div class="mtt"><h2>' + t + '</h2><span class="mrec">' + esc(rec) + '</span></div></div>'; }
-    var hw = tally(h2h), h2hCard = h2h.length ? secHead('Head to head', hw.w > hw.l ? fa + ' ' + hw.w + '–' + hw.l : hw.l > hw.w ? fb + ' ' + hw.l + '–' + hw.w : 'Even ' + hw.w + '–' + hw.l) + '<div class="card mu-card">' + tbl(h2h) + '</div>' : '';
-    var mw = tally(mates), mateCard = mates.length ? secHead('As partners', mw.w + '–' + mw.l) + '<div class="card mu-card">' + tbl(mates) + '</div>' : '';
-    var rows = '<div class="hd">' + esc(fa) + '</div><div class="hd">Opponent</div><div class="hd">' + esc(fb) + '</div>';
+    var hw = tally(h2h), hrec = hw.w > hw.l ? fa + ' ' + hw.w + '–' + hw.l : hw.l > hw.w ? fb + ' ' + hw.l + '–' + hw.w : 'Even ' + hw.w + '–' + hw.l;
+    var mw = tally(mates), mrec = mw.w + '–' + mw.l;
+    // more than one section -> tabs under the summary, like league and team pages (Shirin's pick A, 2026-12-15)
+    var tabs = [['so', 'Same opponents', String(C.length)]];
+    if (h2h.length) tabs.push(['hh', 'Head to head', hrec]);
+    if (mates.length) tabs.push(['ap', 'As partners', mrec]);
+    var tabbed = tabs.length > 1;
+    if (!tabbed || !tabs.some(function (t) { return t[0] === TAB; })) TAB = 'so';
+    var tabBar = tabbed ? '<div class="mu-tabs"><span class="tabs ptabs" role="tablist">' + tabs.map(function (t) {
+      return '<button role="tab" data-mtab="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '"' + (t[0] === TAB ? ' class="on"' : '') + '>' + t[1] + ' <span class="mu-tc">' + esc(t[2]) + '</span></button>';
+    }).join('') + '</span></div>' : '';
+    var h2hCard = h2h.length ? (tabbed ? '' : secHead('Head to head', hrec)) + '<div class="card mu-card">' + tbl(h2h) + '</div>' : '';
+    var mateCard = mates.length ? (tabbed ? '' : secHead('As partners', mrec)) + '<div class="card mu-card">' + tbl(mates) + '</div>' : '';
+    var rows = '<div class="hd nmh">' + esc(fa) + '</div><div class="hd">Opponent</div><div class="hd nmh">' + esc(fb) + '</div>';
     CQ.forEach(function (c) {
       function cell(t, side) { return '<div class="s' + (c.e === side ? ' bt' : '') + '">' + wl(t) + '<small>' + (t.n ? t.gp + '% games' : '–') + '</small></div>'; }
       rows += '<div class="mu-row' + (OPEN[c.k] ? ' open' : '') + '" data-k="' + esc(c.k) + '">' + cell(c.a, 'a') + '<div class="o">' + oppLabel(c.k, c.name) + '</div>' + cell(c.b, 'b') + '</div>';
-      if (OPEN[c.k]) rows += '<div class="full"><div class="ex">' + tbl(c.la.concat(c.lb)) + '</div></div>';
+      // a line the two played together is in both lists: show it once, from the left player's side, with the right
+      // player's name bold beside hers so it reads as a shared match (Shirin, 2026-12-15)
+      if (OPEN[c.k]) rows += '<div class="full"><div class="ex">' + tbl(c.la.map(function (x) {
+        return x.part.indexOf(S.b) >= 0 ? { r: x.r, tr: x.tr, both: true } : x;
+      }).concat(c.lb.filter(function (x) { return x.part.indexOf(S.a) < 0; }))) + '</div></div>';
     });
     var list = C.length ? '<div class="card mu-card"><div class="mi">' + rows + '</div>' + (CQ.length ? '' : '<p class="mut">No opponent matches the filter.</p>') + (anyRt ? '<div class="foot">* Not counting lines where a side retired.</div>' : '') + '</div>'
       : '<div class="card mu-card"><p class="mut">' + esc(fa) + ' and ' + esc(fb) + ' have no opponents in common' + (F.y || F.lv || F.lg || F.ln ? ' with these filters' : '') + '.</p></div>';
-    var same = '<div class="mtop"><div class="mtt"><h2>Same opponents</h2><span class="mrec">' + C.length + '</span></div>' +
+    var same = '<div class="mtop">' + (tabbed ? '' : '<div class="mtt"><h2>Same opponents</h2><span class="mrec">' + C.length + '</span></div>') +
       '<div class="mfil mu-fil"><nav class="chips" id="pf">' + pills(la.concat(lb).filter(function (x) { return x.played; }), g) + '</nav>' +
       '<span class="qwrap">' + MAG + '<input type="search" id="mq" placeholder="Filter" aria-label="Filter opponents" autocomplete="off" value="' + esc(Q) + '"><button type="button" id="mqx" class="qx" aria-label="Clear search"' + (Q ? '' : ' hidden') + '>×</button></span></div></div>';
     var y = window.scrollY, foc = document.activeElement && document.activeElement.id === 'mq', pos = foc ? document.activeElement.selectionStart : 0;
-    shell('<section class="sec last mu">' + summary + h2hCard + mateCard + same + list + '</section>');
+    shell('<section class="sec last mu">' + summary + (tabbed ? tabBar + (TAB === 'hh' ? h2hCard : TAB === 'ap' ? mateCard : same + list) : h2hCard + mateCard + same + list) + '</section>');
     window.scrollTo(0, y);
     if (foc) { var q = document.getElementById('mq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} }
     if (TM.fitPins) TM.fitPins();
@@ -304,6 +320,8 @@
     if (e.target.closest('#mqx')) { Q = ''; render(); return; }
     var tr = e.target.closest('tr[data-href]');
     if (tr && !e.target.closest('a')) { var h = tr.getAttribute('data-href'); if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h; return; }
+    var tb = e.target.closest('button[data-mtab]');
+    if (tb) { TAB = tb.getAttribute('data-mtab'); render(); return; }
     var r = e.target.closest('.mu-row');
     if (r && !e.target.closest('a')) { var k = r.getAttribute('data-k'); OPEN[k] = !OPEN[k]; render(); }
   });

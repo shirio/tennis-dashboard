@@ -1531,7 +1531,13 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-sum .nm a { color: var(--ink); }
 .mu-sum .sub { color: var(--muted); font-size: 13px; }
 .mu-sum .big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* the two players' names over their columns: bold and dark, like the opponent names (Shirin, 2026-12-15) */
+.mi .hd.nmh { color: var(--ink); font-weight: 600; font-size: 15px; }
+.mu table.pm a.mu-me { font-weight: 600; color: var(--ink); }
 .mu-sum .mid { color: var(--muted); font-size: 13px; line-height: 1.3; }
+.mu-tabs { margin: 22px 0 4px; }
+.mu-tabs .mu-tc { opacity: .6; font-weight: 400; font-variant-numeric: tabular-nums; }
+.mu-tabs + .mtop, .mu-tabs + .card { margin-top: 12px; }
 .mu .st { color: var(--muted); font-size: 11px; margin-left: 1px; font-weight: 400; }
 .mu .mtop { margin: 22px 2px 0; }
 .mu .mtop .mtt { flex-wrap: nowrap; align-items: center; }
@@ -1541,7 +1547,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mi .mu-row { display: contents; cursor: pointer; }
 .mi .s { text-align: center; border-radius: 10px; padding: 6px 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .mi .s small { display: block; font-size: 12px; color: var(--muted); }
-.mi .s.bt { background: linear-gradient(180deg, #E8F5EC, #DDF0E3); }
+/* record cells are raised chips so the row reads as tappable (Shirin's pick C, 2026-12-15) */
+.mi .s { background: linear-gradient(180deg, #FFFFFF, #F4F0E8); box-shadow: 0 1px 2px rgba(60,40,20,.12), 0 0 0 1px rgba(60,40,20,.05); }
+.mi .s.bt { background: linear-gradient(180deg, #EAF6EE, #D9EEE0); box-shadow: 0 1px 2px rgba(30,80,50,.16), 0 0 0 1px rgba(30,80,50,.06); }
 .mi .o { text-align: center; line-height: 1.25; font-size: 14px; }
 .mi .o .n { font-weight: 500; font-size: 15px; }
 .mi .o .n a { color: var(--ink); }
@@ -1551,6 +1559,10 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu .ex { background: #FBF8F1; border-radius: 12px; padding: 4px 6px; margin: 4px 0 10px; }
 .mu .foot { color: var(--muted); font-size: 12px; margin-top: 10px; }
 .mu table.mu-pm { width: 100%; }
+/* spare width goes equally to Partner and Opponents, so Score sits in the middle (Shirin, 2026-12-15) */
+.mu table.mu-pm td.c-pt, .mu table.mu-pm td.c-op { width: 50%; }
+/* phones have no spare width: the partner text is ragged on the right, so move the score column's left padding to its right */
+@media (max-width: 760px) { .mu table.mu-pm .c-sc { padding-left: 0; padding-right: 18px; } }
 @media (max-width: 600px) {
   .mu-pick { flex-direction: column; align-items: stretch; gap: 6px; }
   .mu-pick .mu-vs { text-align: center; }
