@@ -259,6 +259,7 @@
       // round the first and last row of each playoff run, as the profile does
       var html = rows.map(function (x, i) {
         var t = x.tr.cloneNode(true), po = t.classList.contains('post');
+        if (x.both) t.querySelectorAll('a[href]').forEach(function (a) { if (a.href.slice(-S.b.length) === S.b) a.classList.add('mu-me'); });
         t.classList.toggle('pf', po && !(rows[i - 1] && rows[i - 1].tr.classList.contains('post')));
         t.classList.toggle('pl', po && !(rows[i + 1] && rows[i + 1].tr.classList.contains('post')));
         return t.outerHTML;
@@ -280,7 +281,11 @@
     CQ.forEach(function (c) {
       function cell(t, side) { return '<div class="s' + (c.e === side ? ' bt' : '') + '">' + wl(t) + '<small>' + (t.n ? t.gp + '% games' : '–') + '</small></div>'; }
       rows += '<div class="mu-row' + (OPEN[c.k] ? ' open' : '') + '" data-k="' + esc(c.k) + '">' + cell(c.a, 'a') + '<div class="o">' + oppLabel(c.k, c.name) + '</div>' + cell(c.b, 'b') + '</div>';
-      if (OPEN[c.k]) rows += '<div class="full"><div class="ex">' + tbl(c.la.concat(c.lb)) + '</div></div>';
+      // a line the two played together is in both lists: show it once, from the left player's side, with the right
+      // player's name bold beside hers so it reads as a shared match (Shirin, 2026-12-15)
+      if (OPEN[c.k]) rows += '<div class="full"><div class="ex">' + tbl(c.la.map(function (x) {
+        return x.part.indexOf(S.b) >= 0 ? { r: x.r, tr: x.tr, both: true } : x;
+      }).concat(c.lb.filter(function (x) { return x.part.indexOf(S.a) < 0; }))) + '</div></div>';
     });
     var list = C.length ? '<div class="card mu-card"><div class="mi">' + rows + '</div>' + (CQ.length ? '' : '<p class="mut">No opponent matches the filter.</p>') + (anyRt ? '<div class="foot">* Not counting lines where a side retired.</div>' : '') + '</div>'
       : '<div class="card mu-card"><p class="mut">' + esc(fa) + ' and ' + esc(fb) + ' have no opponents in common' + (F.y || F.lv || F.lg || F.ln ? ' with these filters' : '') + '.</p></div>';
