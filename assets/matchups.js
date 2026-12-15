@@ -1,0 +1,314 @@
+/* Tennis Menace: Matchups (matchups.html). Two players side by side: their records against the same opponents,
+   head to head, and as partners (Shirin, 2026-12-14, board option A1). Each player's matches come from their own
+   player page's inline data (<script id="pd">), drawn with the profile's own match rows (assets/pview.js, TMPV).
+   Rules (Shirin, 2026-12-14): beating a pair counts as beating each player; mixed is included; retired lines don't
+   count toward records or game % (a "*" says so); a side is green only when its win % and game % both favor it, or
+   the win % ties and game % decides. Needs site.js and pview.js first. */
+(function () {
+  'use strict';
+  var TM = window.TM = window.TM || {};
+  if (document.body.getAttribute('data-page') !== 'matchups') return;
+  var esc = TM.esc, ROOT = '';
+  var main = document.getElementById('main');
+  var CHEV = function (c) { return '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="' + c + '" stroke-width="1.5" fill="none"/></svg>'; };
+  var MAG = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg>';
+  var THEAD = '<thead><tr><th class="c-date"><span class="hl">Date</span></th><th class="c-lv"><span class="hl">Level</span></th><th class="c-lg"><span class="hl">League</span></th><th class="c-line"><span class="hl">Line</span></th>' +
+    '<th class="c-pt">Partner</th><th class="c-sc"><span class="hl">Score</span><span class="hl hl-m">Score</span></th><th class="c-op">Opponents</th></tr></thead>';
+  function st() { try { return (localStorage.getItem('tmState') || 'nv').toLowerCase(); } catch (e) { return 'nv'; } }
+
+  // ---------- the pair lives in the URL hash (#a=players/nv/x.html&b=...), which the staging viewer keeps
+  function hashGet() {
+    var o = {}, q = new URLSearchParams(location.search);
+    ['a', 'b'].forEach(function (k) { if (q.get(k)) o[k] = q.get(k); });
+    location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0] && p[1]) o[p[0]] = decodeURIComponent(p[1]); });
+    return o;
+  }
+  function hashSet(o) {
+    var h = ['a', 'b'].filter(function (k) { return o[k]; }).map(function (k) { return k + '=' + encodeURIComponent(o[k]).replace(/%2F/g, '/'); }).join('&');
+    history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
+  }
+
+  // ---------- people (search + current ratings): sitedata/<st>/people.js -> TM.people
+  var PEOPLE = null, BYPAGE = {};
+  var hook = TM.people;
+  TM.people = function (d) { PEOPLE = d; (d || []).forEach(function (p) { BYPAGE[p[1]] = p; }); if (hook) hook(d); };
+  var peopleReady = null;
+  function loadPeople() { return peopleReady || (peopleReady = TM.load(st() + '/people').then(function () { return PEOPLE || []; })); }
+
+  // ---------- one player's data from their page
+  var DATA = {};
+  function loadPlayer(page) {
+    if (DATA[page]) return DATA[page];
+    return (DATA[page] = fetch(ROOT + page).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+      var m = /<script type="application\/json" id="pd">([\s\S]*?)<\/script>/.exec(html);
+      if (!m) throw new Error('no data');
+      var D = JSON.parse(m[1]), base = new URL(ROOT + page, location.href);
+      // the page's people links are relative to players/<area>/: make them work from here
+      D.pp = D.pp.map(function (p) { return [p[0], p[1] ? pagePath(new URL(p[1], base)) : null]; });
+      D._page = page;
+      var tb = document.createElement('tbody');
+      tb.innerHTML = window.TMPV(D, ROOT).tb;
+      D._tr = Array.prototype.slice.call(tb.rows);
+      D._tr.forEach(prep);
+      return D;
+    }));
+  }
+  // the profile's own touches on each match row (assets/player.js): the line chip over the score, m/d dates with older
+  // years under them and the level chip under the date / league, and the name stacks in their .cw boxes
+  var YY = String(new Date().getFullYear() % 100);
+  function prep(tr) {
+    var ln = tr.querySelector('td.c-line .ln'), sc = tr.querySelector('td.c-sc');
+    if (ln && sc) { var c = ln.cloneNode(true); c.classList.add('sc-ln'); var host = sc.querySelector('.scl') || sc; host.insertBefore(c, host.firstChild); }
+    var td = tr.querySelector('td.c-date'), m = td && /^(\d+\/\d+)\/(\d\d)$/.exec(td.textContent.trim());
+    var lv = tr.querySelector('td.c-lv .lv'), lt = lv ? lv.outerHTML.replace(/class="lv/, 'class="lv lvx') : '';
+    if (m) td.innerHTML = '<span class="dt">' + m[1] + (m[2] === YY ? '' : '<span class="yy">20' + m[2] + '</span>') + (lt ? '<span class="dlv">' + lt + '</span>' : '') + '</span>';
+    var lg = tr.querySelector('td.c-lg');
+    if (lt && lg) lg.insertAdjacentHTML('beforeend', '<span class="dlv">' + lt + '</span>');
+    tr.querySelectorAll('td.c-pt, td.c-op').forEach(function (c) { var w = document.createElement('div'); w.className = 'cw'; while (c.firstChild) w.appendChild(c.firstChild); c.appendChild(w); });
+  }
+  function pagePath(u) { var i = u.pathname.indexOf('/players/'); return i >= 0 ? u.pathname.slice(i + 1) : u.href; }
+
+  // ---------- lines: each row of a player's Matches, with its opponents and whether it counts
+  function games(r) {  // scores are stored winner first
+    var a = 0, b = 0;
+    String(r.s || '').split(/\s+/).forEach(function (x) { var p = x.split('-'); if (p.length === 2 && !isNaN(+p[0])) { a += +p[0]; b += +p[1]; } });
+    return r.w ? [a, b] : [b, a];
+  }
+  function lines(D) {
+    return D.R.map(function (r, i) {
+      var tr = D._tr[i], wko = r.k && !r.nw;
+      var opp = (r.o || []).map(function (s) { var p = D.pp[s[0]] || ['']; return p[1] || 'n:' + p[0]; });
+      var part = (r.p || []).map(function (s) { var p = D.pp[s[0]] || ['']; return p[1] || 'n:' + p[0]; });
+      var oppName = {};
+      (r.o || []).forEach(function (s, k) { oppName[opp[k]] = (D.pp[s[0]] || [''])[0]; });
+      return { r: r, tr: tr, opp: opp, part: part, oppName: oppName, played: !wko && !r.nw && !r.dq && tr.dataset.w !== '', rt: !!r.rt, w: !!r.w, g: games(r) };
+    });
+  }
+  function tally(ls) {
+    var w = 0, l = 0, gw = 0, gt = 0, rt = 0;
+    ls.forEach(function (x) {
+      if (!x.played) return;
+      if (x.rt) { rt++; return; }
+      if (x.w) w++; else l++;
+      gw += x.g[0]; gt += x.g[0] + x.g[1];
+    });
+    return { w: w, l: l, n: w + l, gp: gt ? Math.round(100 * gw / gt) : null, rt: rt };
+  }
+  function pct(t) { return t.n ? t.w / t.n : null; }
+  // green only when win % and game % agree, or win % ties and games decide (Shirin's pick A1, 2026-12-14)
+  function edge(a, b) {
+    var pa = pct(a), pb = pct(b);
+    if (pa == null || pb == null) return '';
+    var g = a.gp === b.gp || a.gp == null || b.gp == null ? '' : a.gp > b.gp ? 'a' : 'b';
+    if (Math.abs(pa - pb) < 1e-9) return g;
+    var r = pa > pb ? 'a' : 'b';
+    return g === r ? r : '';
+  }
+  function wl(t) { return t.w + '–' + t.l + (t.rt ? '<sup class="st">*</sup>' : ''); }
+
+  // ---------- filters: the profile's Year, Level, League, Line pills, over both players' lines
+  var F = { y: '', lv: '', lg: '', ln: '' }, Q = '';
+  var LAB = { y: ['Year', 'All years'], lv: ['Level', 'All levels'], lg: ['League', 'All leagues'], ln: ['Line', 'All lines'] };
+  function lgKeys(tr) { var k = tr.dataset.lg.split(' ')[0]; return tr.dataset.x && k !== 'Mixed' ? [k, 'Mixed'] : [k]; }
+  function pass(x, skip) {
+    var d = x.tr.dataset;
+    for (var k in F) {
+      if (k === skip || !F[k]) continue;
+      if (k === 'ln') { if (F.ln === 'S' || F.ln === 'D' ? d.ln.charAt(0) !== F.ln : d.ln !== F.ln) return false; }
+      else if (k === 'lg') { if (lgKeys(x.tr).indexOf(F.lg) < 0) return false; }
+      else if (d[k] !== F[k]) return false;
+    }
+    return true;
+  }
+  function pills(all, g) {
+    var html = '';
+    ['y', 'lv', 'lg', 'ln'].forEach(function (k) {
+      var base = all.filter(function (x) { return pass(x, k); }), seen = {}, vals = [];
+      base.forEach(function (x) { (k === 'lg' ? lgKeys(x.tr) : [x.tr.dataset[k]]).forEach(function (v) { if (v && !seen[v]) { seen[v] = 1; vals.push(v); } }); });
+      if (k === 'lv') vals.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
+      if (k === 'y') vals.sort().reverse();
+      var items = vals.map(function (v) { return { v: v, label: k === 'lv' ? TM.lvChip(v, g) : k === 'ln' ? TM.lnChip(v) : esc(v) }; });
+      if (k === 'ln') {
+        var order = ['S1', 'S2', 'S3', 'D1', 'D2', 'D3', 'D4', 'D5'];
+        items.sort(function (a, b) { return order.indexOf(a.v) - order.indexOf(b.v); });
+        var pre = [];
+        if (vals.some(function (v) { return v.charAt(0) === 'S'; })) pre.push({ v: 'S', label: 'Singles' });
+        if (vals.some(function (v) { return v.charAt(0) === 'D'; })) pre.push({ v: 'D', label: 'Doubles' });
+        items = pre.concat(pre.length && items.length ? [{ hr: 1 }] : [], items);
+      }
+      if (items.filter(function (i) { return !i.hr; }).length < 2 && !F[k]) return;
+      var on = !!F[k], label = on ? (k === 'ln' ? ({ S: 'Singles', D: 'Doubles' }[F[k]] || F[k]) : F[k]) : LAB[k][0];
+      var menu = '<span class="menu" hidden><button type="button" data-k="' + k + '" data-v=""' + (on ? '' : ' class="on"') + '><span>' + LAB[k][1] + '</span><span></span></button>' +
+        items.map(function (it) { return it.hr ? '<hr>' : '<button type="button" data-k="' + k + '" data-v="' + esc(it.v) + '"' + (F[k] === it.v ? ' class="on"' : '') + '><span>' + it.label + '</span><span></span></button>'; }).join('') + '</span>';
+      html += '<span class="pill' + (on ? ' on' : '') + '" data-menu="1" role="button" tabindex="0">' + esc(label) + ' ' + CHEV(on ? '#FFFFFF' : '#A84C1C') + menu + '</span>';
+    });
+    return html;
+  }
+
+  // ---------- page
+  var S = hashGet(), A = null, B = null;
+  function first(n) { return String(n || '').split(/\s+/)[0] || n; }
+  function who(page) { var p = BYPAGE[page]; return p ? p[0] : ''; }
+  function ntrpTag(page) {
+    var p = BYPAGE[page]; if (!p || !p[2]) return '';
+    var ink = TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
+    return ' <span class="nt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2]) + '</span>';
+  }
+  function ratingLine(page) {
+    var p = BYPAGE[page]; if (!p) return '';
+    var q = [];
+    if (p[5] != null) q.push('sh<span class="iq">I</span>Q ' + p[5].toFixed(2));
+    if (p[6] != null) q.push('mxQ ' + p[6].toFixed(2));
+    return q.join(' · ');
+  }
+  function oppLabel(key, name) {
+    var p = BYPAGE[key], ink = p && TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
+    var nm = p ? '<a href="' + esc(ROOT + key) + '">' + esc(p[0]) + '</a>' : esc(name);
+    return '<div class="n">' + nm + '</div>' + (p ? '<span class="rt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2] || '') + '</span>' + (p[5] != null ? ' <span class="q">' + p[5].toFixed(2) + '</span>' : '') : '');
+  }
+  function searchBox(k) {
+    var page = S[k], nm = page ? who(page) || page.split('/').pop().replace(/\.html$/, '').replace(/-/g, ' ') : '';
+    return '<div class="mu-sb" data-k="' + k + '">' + MAG + '<input type="search" placeholder="Player" autocomplete="off" value="' + esc(nm) + '">' +
+      (page ? '<button type="button" class="mu-x" aria-label="Clear">×</button>' : '') + '<div class="tm-sugg" hidden></div></div>';
+  }
+  function shell(body) {
+    main.innerHTML = '<section class="sec col mu"><h1 class="mu-h">Matchups</h1><div class="mu-pick">' + searchBox('a') + '<span class="mu-vs">vs</span>' + searchBox('b') + '</div></section>' + (body || '');
+    ['a', 'b'].forEach(wireBox);
+  }
+  function wireBox(k) {
+    var box = main.querySelector('.mu-sb[data-k="' + k + '"]'), inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), x = box.querySelector('.mu-x'), sel = -1;
+    if (x) x.addEventListener('click', function () { delete S[k]; hashSet(S); draw(); });
+    inp.addEventListener('focus', function () { loadPeople(); if (S[k]) inp.select(); });
+    inp.addEventListener('input', function () {
+      var q = TM.fold ? TM.fold(inp.value.trim()) : inp.value.trim().toLowerCase();
+      if (q.length < 2) { sug.hidden = true; return; }
+      loadPeople().then(function (P) {
+        var words = q.split(/\s+/), other = S[k === 'a' ? 'b' : 'a'], ranked = [];
+        P.forEach(function (p) {
+          if (!p[1] || p[1] === other) return;  // the other side's player can't be picked twice
+          var n = TM.fold ? TM.fold(p[0]) : String(p[0]).toLowerCase();
+          if (!words.every(function (w) { return n.indexOf(w) >= 0; })) return;
+          var parts = n.split(/[\s\-]+/), lv = parseFloat(p[2]);
+          var r = n === q ? 0 : n.indexOf(q) === 0 ? 1 : words.every(function (w) { return parts.some(function (z) { return z.indexOf(w) === 0; }); }) ? 2 : 3;
+          ranked.push([r, p[1].indexOf('players/' + st() + '/') === 0 ? 0 : 1, isNaN(lv) ? -1 : lv, n, p]);
+        });
+        ranked.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || b[2] - a[2] || (a[3] < b[3] ? -1 : 1); });
+        sug.innerHTML = ranked.slice(0, 8).map(function (z) {
+          var p = z[4], ink = TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
+          return '<a class="sp" href="#" data-page="' + esc(p[1]) + '"><span class="spn"><span class="spt">' + esc(p[0]) + '</span>' + (p[2] ? '<span class="spr"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2]) + '</span>' : '') + '</span>' + (p[3] ? '<span class="k">' + esc(p[3]) + '</span>' : '') + '</a>';
+        }).join('') || '<span class="mut" style="padding:6px 10px;display:block">No matches</span>';
+        sug.hidden = false; sel = -1;
+      });
+    });
+    sug.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-page]'); if (!a) return;
+      e.preventDefault(); S[k] = a.getAttribute('data-page'); hashSet(S); draw();
+    });
+    inp.addEventListener('keydown', function (e) {
+      var as = sug.querySelectorAll('a'); if (!as.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + as.length) % as.length; as.forEach(function (a, i) { a.classList.toggle('sel', i === sel); }); }
+      if (e.key === 'Enter') { e.preventDefault(); as[Math.max(0, sel)].click(); }
+      if (e.key === 'Escape') sug.hidden = true;
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) sug.hidden = true; });
+  }
+
+  var OPEN = {};
+  function draw() {
+    loadPeople().then(function () {
+      if (!S.a || !S.b) { shell('<section class="sec last"><p class="mut mu-empty">Pick two players to compare their matches against the same opponents.</p></section>'); return; }
+      shell('<section class="sec last"><div class="loading">Loading…</div></section>');
+      Promise.all([loadPlayer(S.a), loadPlayer(S.b)]).then(function (d) {
+        A = d[0]; B = d[1];
+        A._ls = A._ls || lines(A); B._ls = B._ls || lines(B);
+        render();
+      }).catch(function (e) {
+        if (window.console) console.error(e);
+        shell('<section class="sec last"><p class="mut mu-empty">Couldn’t load these players’ matches.</p></section>');
+      });
+    });
+  }
+  function render() {
+    var fa = first(A.nm), fb = first(B.nm), g = A.g || 'W';
+    var la = A._ls, lb = B._ls;
+    // head to head and as partners: the left player's lines with the right player across the net or beside her
+    var h2h = la.filter(function (x) { return x.opp.indexOf(S.b) >= 0; }), mates = la.filter(function (x) { return x.part.indexOf(S.b) >= 0; });
+    // same opponents, under the pills
+    var fla = la.filter(function (x) { return x.played && pass(x); }), flb = lb.filter(function (x) { return x.played && pass(x); });
+    function byOpp(ls, skip) {
+      var o = {};
+      ls.forEach(function (x) { x.opp.forEach(function (k) { if (k === skip) return; (o[k] = o[k] || { ls: [], name: x.oppName[k] }).ls.push(x); }); });
+      return o;
+    }
+    var oa = byOpp(fla, S.b), ob = byOpp(flb, S.a);
+    var keys = Object.keys(oa).filter(function (k) { return ob[k]; });
+    var C = keys.map(function (k) {
+      var ta = tally(oa[k].ls), tb = tally(ob[k].ls);
+      return { k: k, name: (BYPAGE[k] || [oa[k].name])[0], a: ta, b: tb, la: oa[k].ls, lb: ob[k].ls, e: edge(ta, tb), n: oa[k].ls.length + ob[k].ls.length };
+    });
+    C.sort(function (x, y) { return y.n - x.n || (x.name < y.name ? -1 : 1); });
+    var CQ = Q ? C.filter(function (c) { return (TM.fold ? TM.fold(c.name) : c.name.toLowerCase()).indexOf(Q) >= 0; }) : C;
+    // the summary: each player's lines against any of these opponents, a line once even against two of them
+    function sumOf(ls, opps) { var u = ls.filter(function (x) { return x.opp.some(function (k) { return opps[k]; }); }); return tally(u); }
+    var set = {}; keys.forEach(function (k) { set[k] = 1; });
+    var sa = sumOf(fla, set), sb = sumOf(flb, set);
+    var anyRt = sa.rt || sb.rt || C.some(function (c) { return c.a.rt || c.b.rt; });
+    function tbl(ls) {
+      var rows = ls.slice().sort(function (x, y) { return dkey(y.r.d) - dkey(x.r.d); });
+      var phone = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+      // round the first and last row of each playoff run, as the profile does
+      var html = rows.map(function (x, i) {
+        var t = x.tr.cloneNode(true), po = t.classList.contains('post');
+        t.classList.toggle('pf', po && !(rows[i - 1] && rows[i - 1].tr.classList.contains('post')));
+        t.classList.toggle('pl', po && !(rows[i + 1] && rows[i + 1].tr.classList.contains('post')));
+        return t.outerHTML;
+      }).join('');
+      return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + html + '</tbody></table></div>';
+    }
+    function side(page, P, c) {
+      return '<div class="nm" style="grid-column:' + c + '"><a href="' + esc(ROOT + page) + '">' + esc(P.nm) + '</a>' + ntrpTag(page) + '</div>' +
+        '<div class="sub" style="grid-column:' + c + '">' + ratingLine(page) + '</div>';
+    }
+    var summary = '<div class="card mu-card"><div class="mu-sum">' + side(S.a, A, 1) + side(S.b, B, 2) +
+      '<div class="big" style="grid-column:1">' + wl(sa) + '</div>' +
+      '<div class="mid">vs ' + keys.length + ' same opponent' + (keys.length === 1 ? '' : 's') + '</div>' +
+      '<div class="big" style="grid-column:2">' + wl(sb) + '</div></div></div>';
+    function secHead(t, rec) { return '<div class="mtop mu-sec"><div class="mtt"><h2>' + t + '</h2><span class="mrec">' + esc(rec) + '</span></div></div>'; }
+    var hw = tally(h2h), h2hCard = h2h.length ? secHead('Head to head', hw.w > hw.l ? fa + ' ' + hw.w + '–' + hw.l : hw.l > hw.w ? fb + ' ' + hw.l + '–' + hw.w : 'Even ' + hw.w + '–' + hw.l) + '<div class="card mu-card">' + tbl(h2h) + '</div>' : '';
+    var mw = tally(mates), mateCard = mates.length ? secHead('As partners', mw.w + '–' + mw.l) + '<div class="card mu-card">' + tbl(mates) + '</div>' : '';
+    var rows = '<div class="hd">' + esc(fa) + '</div><div class="hd">Opponent</div><div class="hd">' + esc(fb) + '</div>';
+    CQ.forEach(function (c) {
+      function cell(t, side) { return '<div class="s' + (c.e === side ? ' bt' : '') + '">' + wl(t) + '<small>' + (t.n ? t.gp + '% games' : '–') + '</small></div>'; }
+      rows += '<div class="mu-row' + (OPEN[c.k] ? ' open' : '') + '" data-k="' + esc(c.k) + '">' + cell(c.a, 'a') + '<div class="o">' + oppLabel(c.k, c.name) + '</div>' + cell(c.b, 'b') + '</div>';
+      if (OPEN[c.k]) rows += '<div class="full"><div class="ex">' + tbl(c.la.concat(c.lb)) + '</div></div>';
+    });
+    var list = C.length ? '<div class="card mu-card"><div class="mi">' + rows + '</div>' + (CQ.length ? '' : '<p class="mut">No opponent matches the filter.</p>') + (anyRt ? '<div class="foot">* Not counting lines where a side retired.</div>' : '') + '</div>'
+      : '<div class="card mu-card"><p class="mut">' + esc(fa) + ' and ' + esc(fb) + ' have no opponents in common' + (F.y || F.lv || F.lg || F.ln ? ' with these filters' : '') + '.</p></div>';
+    var same = '<div class="mtop"><div class="mtt"><h2>Same opponents</h2><span class="mrec">' + C.length + '</span></div>' +
+      '<div class="mfil mu-fil"><nav class="chips" id="pf">' + pills(la.concat(lb).filter(function (x) { return x.played; }), g) + '</nav>' +
+      '<span class="qwrap">' + MAG + '<input type="search" id="mq" placeholder="Filter" aria-label="Filter opponents" autocomplete="off" value="' + esc(Q) + '"><button type="button" id="mqx" class="qx" aria-label="Clear search"' + (Q ? '' : ' hidden') + '>×</button></span></div></div>';
+    var y = window.scrollY, foc = document.activeElement && document.activeElement.id === 'mq', pos = foc ? document.activeElement.selectionStart : 0;
+    shell('<section class="sec last mu">' + summary + h2hCard + mateCard + same + list + '</section>');
+    window.scrollTo(0, y);
+    if (foc) { var q = document.getElementById('mq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} }
+    if (TM.fitPins) TM.fitPins();
+  }
+  function dkey(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
+
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest('#pf button[data-k]');
+    if (b) { e.stopPropagation(); F[b.dataset.k] = b.dataset.v; if (TM.closePopups) TM.closePopups(); render(); return; }
+    if (e.target.closest('#mqx')) { Q = ''; render(); return; }
+    var tr = e.target.closest('tr[data-href]');
+    if (tr && !e.target.closest('a')) { var h = tr.getAttribute('data-href'); if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h; return; }
+    var r = e.target.closest('.mu-row');
+    if (r && !e.target.closest('a')) { var k = r.getAttribute('data-k'); OPEN[k] = !OPEN[k]; render(); }
+  });
+  main.addEventListener('input', function (e) {
+    if (e.target.id !== 'mq') return;
+    Q = TM.fold ? TM.fold(e.target.value.trim()) : e.target.value.trim().toLowerCase();
+    render();
+  });
+  window.addEventListener('hashchange', function () { var h = hashGet(); if (h.a !== S.a || h.b !== S.b) { S = h; OPEN = {}; draw(); } });
+  draw();
+})();
