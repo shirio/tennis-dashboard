@@ -1873,6 +1873,13 @@ def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | Non
             for r in t.get("roster") or []:
                 nm = norm_name(r.get("name", ""))
                 pids = by_name.get((area, nm)) or set()
+                # a scorecard-only alias (x:..., never on a TennisLink roster or rating list) doesn't make a name
+                # ambiguous when exactly one real TennisLink person has it (Shirin, 2026-12-15: Jason Roberts on
+                # DTC1's 2027 Mixed 7.0 roster showed a bare 3.0 with no page because of a one-line "x:" alias)
+                if len(pids) > 1:
+                    real = {p for p in pids if not str(p).startswith("x:")}
+                    if len(real) == 1:
+                        pids = real
                 if len(pids) == 1:
                     pid = next(iter(pids))
                     ident[f"{nm}#{tid}"] = pid

@@ -1,0 +1,92 @@
+{
+ "2026 ADULT 18&Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00961DEF907281354F227A59387F7E7D&par2=2026&par3=0",
+  "teams": 735,
+  "subflights": 136
+ },
+ "2026 ADULT 18&Over - Daytime": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB004D04FBD0BAB695F43B0A19&par2=2026&par3=0",
+  "teams": 149,
+  "subflights": 28
+ },
+ "2026 ADULT 40&Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB000379FEE0903C85840B2A0978&par2=2026&par3=0",
+  "teams": 661,
+  "subflights": 120
+ },
+ "2026 ADULT 40&Over - Daytime": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00AAD94DE0FDDE85840B2A39D8&par2=2026&par3=0",
+  "teams": 155,
+  "subflights": 26
+ },
+ "2026 ADULT 40&Over - Reno": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00073BB8D044B695F43B0A59&par2=2026&par3=0",
+  "teams": 12,
+  "subflights": 4
+ },
+ "2026 ADULT 55&Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB006ED0A5E0825C85840B2A09D8&par2=2026&par3=0",
+  "teams": 292,
+  "subflights": 64
+ },
+ "2026 ADULT 65&Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00A530CA90B0B89E60397A59387F7E9D&par2=2026&par3=0",
+  "teams": 92,
+  "subflights": 27
+ },
+ "2026 ADULT 70&Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00F26FCA90F21038A7A47A59387F4E3D&par2=2026&par3=0",
+  "teams": 41,
+  "subflights": 14
+ },
+ "2026 COMBO": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB004E724E9050B6C7BA757A59387F4E0D&par2=2026&par3=0",
+  "teams": 666,
+  "subflights": 110
+ },
+ "2026 COMBO - Daytime": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0003B4A090D456C4E9BA7A59387F5E1D&par2=2026&par3=0",
+  "teams": 137,
+  "subflights": 26
+ },
+ "2026 MIXED 18&Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB000B5926908D14E95E727A59387F7E5D&par2=2026&par3=0",
+  "teams": 317,
+  "subflights": 55
+ },
+ "2026 MIXED 40&Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00AEDFA3E0DF2E85840B2A0918&par2=2026&par3=0",
+  "teams": 300,
+  "subflights": 51
+ },
+ "2026 MIXED 55&Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00B134E1E05CF685840B2A3978&par2=2026&par3=0",
+  "teams": 137,
+  "subflights": 33
+ },
+ "2026 MIXED 65&Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB006EB435D0A6B685E40B7A19&par2=2026&par3=0",
+  "teams": 10,
+  "subflights": 2
+ },
+ "2026 Tri-Level 3.0/3.5/4.0": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00D96555E00B4585840B2A2978&par2=2026&par3=0",
+  "teams": 30,
+  "subflights": 2
+ },
+ "2026 Tri-Level 3.5/4.0/4.5": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00C34B77E0FC7985941B2A29C8&par2=2026&par3=0",
+  "teams": 30,
+  "subflights": 2
+ },
+ "2026 Tri-Level 4.0/4.5/5.0": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00FE297DE0603385840B2A2958&par2=2026&par3=0",
+  "teams": 21,
+  "subflights": 2
+ },
+ "2026 Tri-Level Singles 3.0/3.5/4.0": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00729B80D037B685E4FB4A19&par2=2026&par3=0",
+  "teams": 16,
+  "subflights": 4
+ }
+}
