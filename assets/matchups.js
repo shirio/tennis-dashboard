@@ -104,6 +104,7 @@
     var r = pa > pb ? 'a' : 'b';
     return g === r ? r : '';
   }
+  function wpct(t) { return t.n ? Math.round(100 * t.w / t.n) + '% wins' : '–'; }
   function wl(t) { return t.w + '–' + t.l + (t.rt ? '<sup class="st">*</sup>' : ''); }
 
   // ---------- filters: the profile's Year, Level, League, Line pills, over both players' lines
@@ -272,7 +273,9 @@
     var summary = '<div class="card mu-card"><div class="mu-sum">' + side(S.a, A, 1) + side(S.b, B, 2) +
       '<div class="big" style="grid-column:1">' + wl(sa) + '</div>' +
       '<div class="mid">vs ' + keys.length + ' same opponent' + (keys.length === 1 ? '' : 's') + '</div>' +
-      '<div class="big" style="grid-column:2">' + wl(sb) + '</div></div></div>';
+      '<div class="big" style="grid-column:2">' + wl(sb) + '</div>' +
+      // win % under each record (Shirin, 2026-12-15)
+      '<div class="mwp" style="grid-column:1">' + wpct(sa) + '</div><div class="mwp" style="grid-column:2">' + wpct(sb) + '</div></div></div>';
     function secHead(t, rec) { return '<div class="mtop mu-sec"><div class="mtt"><h2>' + t + '</h2><span class="mrec">' + esc(rec) + '</span></div></div>'; }
     var hw = tally(h2h), h2hCard = h2h.length ? secHead('Head to head', hw.w > hw.l ? fa + ' ' + hw.w + '–' + hw.l : hw.l > hw.w ? fb + ' ' + hw.l + '–' + hw.w : 'Even ' + hw.w + '–' + hw.l) + '<div class="card mu-card">' + tbl(h2h) + '</div>' : '';
     var mw = tally(mates), mateCard = mates.length ? secHead('As partners', mw.w + '–' + mw.l) + '<div class="card mu-card">' + tbl(mates) + '</div>' : '';
