@@ -1534,6 +1534,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mi .hd.nmh { color: var(--ink); font-weight: 600; font-size: 15px; }
 .mu table.pm a.mu-me { font-weight: 600; color: var(--ink); }
 .mu-sum .mid { color: var(--muted); font-size: 13px; line-height: 1.3; }
+.mu-tabs { margin: 22px 0 4px; }
+.mu-tabs .mu-tc { opacity: .6; font-weight: 400; font-variant-numeric: tabular-nums; }
+.mu-tabs + .mtop, .mu-tabs + .card { margin-top: 12px; }
 .mu .st { color: var(--muted); font-size: 11px; margin-left: 1px; font-weight: 400; }
 .mu .mtop { margin: 22px 2px 0; }
 .mu .mtop .mtt { flex-wrap: nowrap; align-items: center; }
