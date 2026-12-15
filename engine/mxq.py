@@ -61,16 +61,20 @@ def mixed_anchor(own, faced: list, day: int):
     return round(cap - CEILING_UP, 4)
 
 
-def _faced(p, opp: list, lvl: dict, gender: dict):
-    """The single NTRP level p faced on a mixed line: the same-gender opponent's level; when the opponents'
-    genders are unknown (out-of-state playoff teams), the higher of their levels for a man, the lower for a woman."""
+def _faced(p, opp: list, lvl: dict, gender: dict, pre: dict | None = None):
+    """The single level p faced on a mixed line: the same-gender opponent, judged by how strong they actually
+    are going into the line (their rating on the display scale, as the NTRP band it falls in: 3.01-3.50 is a
+    3.5), not by their NTRP (Shirin, 2026-12-15: a "3.5" woman rated about 2.6 lifted Nicole Palichat's mixed
+    ceiling to 3.5; 2026 mixed lines, Brier .1959 by NTRP vs .1953 by actual strength). With no rating to go
+    on, their NTRP; when the opponents' genders are unknown (out-of-state playoff teams), nothing."""
     same = [o for o in opp if gender.get(o) and gender.get(o) == gender.get(p)]
-    if same:
-        return lvl.get(same[0])
-    known = [lvl[o] for o in opp if lvl.get(o)]
-    if len(known) < 2 or gender.get(p) not in ("M", "F"):
+    if not same:
         return None
-    return max(known) if gender[p] == "M" else min(known)  # men usually the higher of a mixed pair
+    o = same[0]
+    if pre and pre.get(o) is not None:
+        from engine.shiq_display import to_display
+        return math.ceil(float(to_display(pre[o], lvl.get(o))) * 2 - 1e-9) / 2
+    return lvl.get(o)
 
 
 def disp_asof(pid, when):
@@ -215,7 +219,7 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
             own[p] = lvl.get(p)
             anc0 = mixed_anchor(lvl.get(p), faced.get(p, []), day)
             opp = a if sg > 0 else h
-            faced.setdefault(p, []).append((day, _faced(p, opp, lvl, gender), share if sg > 0 else 1 - share))
+            faced.setdefault(p, []).append((day, _faced(p, opp, lvl, gender, pre), share if sg > 0 else 1 - share))
             d0 = display(pre[p], anc0)
             d1 = display(rating(p), mixed_anchor(lvl.get(p), faced[p], day))
             LINE_D.setdefault(p, {})[ref] = [d0, d1]

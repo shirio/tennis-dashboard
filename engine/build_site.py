@@ -607,7 +607,7 @@ class SeasonBuilder:
             o["rt"] = 1  # the losing side retired: partial score (Shirin, 2026-12-14)
         if q:
             o["q"] = q
-            hp = line_win_pct(sides[0], sides[1], q)
+            hp = line_win_pct(sides[0], sides[1], q, ref)
             if hp is not None:
                 o["p"] = hp
         if ref in _mxq.PCT:  # mixed: home side's chance from mxQ (Shirin, 2026-12-10)
@@ -1143,7 +1143,7 @@ XP_FLOOR_S, XP_FLOOR_D = 0.035, 0.01
 LEVEL_PLAYED: dict = {}  # crawl pid -> highest NTRP level played (the display scale's evidence ceiling)
 
 
-def line_win_pct(home: list, away: list, q: dict) -> int | None:
+def line_win_pct(home: list, away: list, q: dict, ref: str | None = None) -> int | None:
     """Home side's chance (whole %) to win a line, from everyone's pre-match shIQ: the display numbers go back to
     the engine scale first, a pair is the mean of its two. Same curve as the old dashboard's explorer "fav %"
     (Shirin, 2026-12-07: bring fav % back). None when anyone lacks a pre-match rating (mixed, unknowns)."""
@@ -1158,7 +1158,9 @@ def line_win_pct(home: list, away: list, q: dict) -> int | None:
             pre = (q.get(p) or [None])[0]
             if pre is None:
                 return None
-            v.append(from_display(pre, LEVEL_PLAYED.get(p)))
+            # the engine number itself where we have it (display history is capped as of its date)
+            raw = ((LINE_TL_E.get(p) or {}).get(ref) or [None])[0] if ref else None
+            v.append(raw if raw is not None else from_display(pre, LEVEL_PLAYED.get(p)))
         side.append(sum(v) / len(v))
     # slope fit on NV 2024-26 lines (40,860; Brier): singles 3.5 (.1888 vs .1907 at the engine's settled 4.5),
     # doubles 4.0 (.1853 vs .1858); the display->engine mapping flattens the gaps a little
