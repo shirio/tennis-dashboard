@@ -3,9 +3,9 @@
 // which then work on the finished page. Template + data (Shirin, 2026-12-03): a UI change to these parts is an
 // edit here (or in site.css), with no page rebuild.
 (function () {
-  var D;
-  try { D = JSON.parse(document.getElementById('pd').textContent); } catch (e) { return; }
-  var ROOT = '../../';
+  // make(D, ROOT) holds every helper for one player's data; the Matchups page (assets/matchups.js) calls it through
+  // window.TMPV for two players at once, with ROOT '' and hrefs made absolute (Shirin, 2026-12-14)
+  function make(D, ROOT) {
   var POSTSEASON = { Playoff: 1, Districts: 1, Sectionals: 1, Nationals: 1 };
   var GBG = { W: [['#EDD4DF', '#E9C9D7'], ['#DB99B8', '#D27FA6'], ['#C66E9B', '#B84A82'], ['#A85685', '#922C67'], ['#8B4A73', '#6E1D50'], ['#6E415E', '#4A1236']],
     M: [['#D4DFEE', '#C9D7EA'], ['#99B5DD', '#7FA3D4'], ['#658FC8', '#3F73BA'], ['#5179AB', '#255796'], ['#48658F', '#1A3F73'], ['#405372', '#10284F']] };
@@ -454,6 +454,12 @@
     return out;
   }
 
+  return render;
+  }
+  window.TMPV = function (D, root) { return make(D, root)(); };
+  var D, pd = document.getElementById('pd');
+  if (!pd) return;
+  try { D = JSON.parse(pd.textContent); } catch (e) { return; }
   function fill(out) {
     Array.prototype.forEach.call(document.querySelectorAll('[data-pv]'), function (el) {
       var k = el.getAttribute('data-pv');
@@ -463,7 +469,7 @@
     });
   }
   try {
-    fill(render());
+    fill(make(D, '../../')());
   } catch (e) {
     // a broken render still leaves the header and summary card; the table says so instead of sitting empty
     try { fill({ tb: '<tr><td colspan="7" class="mut">Matches didn’t load. Try reloading the page.</td></tr>' }); } catch (e2) {}

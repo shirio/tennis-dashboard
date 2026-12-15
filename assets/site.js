@@ -1601,6 +1601,7 @@
   // a person's rating takes the ink of their OWN gender (Shirin, 2026-12-03: Tyler had the women's color in a
   // mixed flight); the flight's division only when we don't know theirs
   function ownDiv(p, div) { return p && p.g ? (p.g === 'M' ? 'M' : 'W') : div; }
+  TM.ratingInk = function (u, d) { return ratingInk(u, d); };
   function ratingInk(usta, div) {
     var x = parseFloat(usta); if (isNaN(x)) return '';
     var g = div === 'M' ? 'M' : 'W', c = GBG[g][Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2)][1];
@@ -2543,6 +2544,13 @@
     }, true);
     secPill(ST);
     if (document.body.getAttribute('data-page') === 'player') {
+      // Compare: opens Matchups with this player on the left (Shirin, 2026-12-14)
+      (function () {
+        var sub = document.querySelector('.phd .who .sub'), i = location.pathname.indexOf('/players/');
+        if (!sub || i < 0 || sub.querySelector('.cmp')) return;
+        var me = location.pathname.slice(i + 1);
+        sub.insertAdjacentHTML('beforeend', '<a class="cmp" href="' + esc(ROOT + 'matchups.html#a=' + me) + '">Compare</a>');
+      })();
       var nm = mapStates()[ST.toUpperCase()];
       if (nm) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = nm + ' '; });
     }
@@ -2564,8 +2572,9 @@
     // Players is a menu: All players, Singles, Doubles (Shirin, 2026-12-07). Phones' ball menu lists the three.
     document.querySelectorAll('.tm-nav a[href$="_directory.html"]').forEach(function (a) {
       var base = a.getAttribute('href').replace(/[a-z]{2}_directory\.html$/, ''), pg = document.body.getAttribute('data-page');
-      var here = a.classList.contains('on') || pg === 'explorer', xv = pg === 'explorer' ? (xpHash().v === 'db' ? 'db' : 'sg') : '';
-      var it = [['All', base + dirFile(ST), a.classList.contains('on')], ['Singles', base + 'explorer.html?st=' + ST + '#v=sg', xv === 'sg'], ['Doubles', base + 'explorer.html?st=' + ST + '#v=db', xv === 'db']];
+      var here = a.classList.contains('on') || pg === 'explorer' || pg === 'matchups', xv = pg === 'explorer' ? (xpHash().v === 'db' ? 'db' : 'sg') : '';
+      // Matchups compares two players (Shirin, 2026-12-14)
+      var it = [['All', base + dirFile(ST), a.classList.contains('on')], ['Singles', base + 'explorer.html?st=' + ST + '#v=sg', xv === 'sg'], ['Doubles', base + 'explorer.html?st=' + ST + '#v=db', xv === 'db'], ['Matchups', base + 'matchups.html', pg === 'matchups']];
       var pm = document.createElement('span');
       pm.className = 'tm-pm' + (here ? ' on' : ''); pm.setAttribute('data-menu', '1'); pm.setAttribute('role', 'button'); pm.setAttribute('tabindex', '0'); pm.setAttribute('aria-haspopup', 'true');
       pm.innerHTML = 'Players ' + CHEV(here ? '#A84C1C' : '#3F5244') + '<span class="menu" hidden>' + it.map(function (x) { return '<a' + (x[2] ? ' class="on"' : '') + ' href="' + esc(x[1]) + '"><span>' + x[0] + '</span></a>'; }).join('') + '</span>';
@@ -2642,7 +2651,7 @@
       var sa = (window.TM_STATES || []).filter(function (s) { return s[0].toLowerCase() === ST; })[0];
       if (sa) { document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = sa[1] + ' '; }); secPill(sa[0]); }
     }
-    if (!page || page === 'player' || page === 'static' || page === 'schedule') return;  // schedule.html: assets/schedule.js
+    if (!page || page === 'player' || page === 'static' || page === 'schedule' || page === 'matchups') return;  // schedule.html: assets/schedule.js; matchups.html: assets/matchups.js
     if (page === 'explorer') {
       load(ST + '/index').then(function (IX) {
         if (!IX) return notFound('No data for this state yet.');
