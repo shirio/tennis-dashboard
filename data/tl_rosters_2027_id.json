@@ -11,7 +11,7 @@
    "flight": "Mixed 6.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Ice Breakers*",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00215F6ED00686C5F43B4A49C81FBE2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Heather Gunter",
@@ -33,7 +33,7 @@
    "flight": "Mixed 7.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Slam & Jam*",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EC9EAAE0ACC4B5D40B2A7958BF6E4D1C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Darren Hansen",
@@ -47,7 +47,7 @@
    "flight": "Mixed 7.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Ballerz",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E15DA1906645ABB1164A09387F0E0D8CB36251&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "LEIF TAPANILA",
@@ -86,7 +86,7 @@
    "flight": "Mixed 8.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Power Aces*",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C3E88FE091BEB5D40B2A7958BF1E1D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/25/2027 - 03/07/2027"
   },
@@ -95,7 +95,7 @@
    "flight": "Men 3.0/3.5/4.0",
    "subflight": "",
    "name": "Triceratops",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005C688390CB3657382E4A09387F0E0D7C93E2B1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Eric Sauder",
@@ -142,10 +142,14 @@
    "flight": "Men 3.0/3.5/4.0",
    "subflight": "",
    "name": "Live Free or Tri Hard",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00FFEA9ED0A186C5F43B4A49D8AF1E7D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Chadd Cripe",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Eric Forte",
      "ntrp": "3.5"
     }
    ],
@@ -157,7 +161,7 @@
    "flight": "Men 4.0/4.5/5.0",
    "subflight": "",
    "name": "Spin Doctors Tri-Level",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0003F98190533BCA27344A09387F0E0D8CC3C241&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Adam Martin",
@@ -184,7 +188,7 @@
    "flight": "Men 4.0/4.5/5.0",
    "subflight": "",
    "name": "Pocket Aces",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005BCEAC90E736A9FC524A09387F0E0D8C83E281&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Rick Roby",
@@ -227,7 +231,7 @@
    "flight": "Women 3.0/3.5/4.0",
    "subflight": "",
    "name": "We're Tri-ing",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B469B5D0F086C5F43B4A49C84F2E9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Lori Ewing",
@@ -278,7 +282,7 @@
    "flight": "Women 3.0/3.5/4.0",
    "subflight": "",
    "name": "Vamos",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0027BD42D0DB86C5F43B4A49D85F0E9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Wendy Bee Ping Ong Mullin",
@@ -321,7 +325,7 @@
    "flight": "Women 3.0/3.5/4.0",
    "subflight": "",
    "name": "After Hours Tri Club",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00386B7690F7F9BFEA2A4A09387F0E0D9C8392E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Angie Magnuson",
@@ -348,7 +352,7 @@
    "flight": "Mixed 6.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Volley Llamas",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DBCEA6D0B786C5F43B4A49C87F3E9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Steve Warner",
@@ -363,7 +367,7 @@
    "flight": "Mixed 6.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "SAY WHEN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0025AF2CE0665FB5D40B2A7958BFAE8D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Bob Boozer Jr",
@@ -390,7 +394,7 @@
    "flight": "Mixed 7.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Net Ninjas*",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00361805D07E86C5F43B4A49C81FBE5D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Heidi Dillard",
@@ -408,7 +412,7 @@
    "flight": "Mixed 7.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Volley Llamas",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0037015790B8DCE2392B4A09387F0E0D8CB3C2D1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Steve Warner",
@@ -423,7 +427,7 @@
    "flight": "Mixed 7.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Meikle",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006F525BE08210B5D40B2A7958BFBE2D6C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Ryan Meikle",
@@ -431,6 +435,10 @@
     },
     {
      "name": "Mark Chambers",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Dutch Dutcher",
      "ntrp": "3.5"
     },
     {
@@ -450,7 +458,7 @@
    "flight": "Mixed 8.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Mixed Dynamos*",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00329EBCE074CEB5D40B2A7958BF1E3D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Heidi Dillard",
@@ -464,7 +472,7 @@
    "flight": "Women 3.0/3.5/4.0",
    "subflight": "",
    "name": "Smash Squad",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002005B4D0F486C5F43B4A79680F6E4D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Courtney Hobbs",
@@ -487,6 +495,10 @@
      "ntrp": "4"
     },
     {
+     "name": "Esther Rowland",
+     "ntrp": "3.5"
+    },
+    {
      "name": "Mandy Bergstrom",
      "ntrp": "3.5"
     },
@@ -503,7 +515,7 @@
    "flight": "Men 3.0/3.5/4.0",
    "subflight": "",
    "name": "MSA (Mas Serve Aces)",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DF196790E5D3C4C7C04A09387F0E3D2CB3E2E1&par2=2027&par3=0",
    "roster": [
     {
      "name": "Bryan Dingel",
@@ -550,7 +562,7 @@
    "flight": "Mixed 7.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Aceholes",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008C2035D01586C5F43B4A7968BF1E9D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Jedediah Bigelow",
@@ -565,7 +577,7 @@
    "flight": "Women 3.0/3.5/4.0",
    "subflight": "",
    "name": "After Dark Aces",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007873DFE0B8B9B5D40B2A79680F1E1D8C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Hillary Lilya",
@@ -580,19 +592,23 @@
    "flight": "Mixed 8.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Zero Faults to Give",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007EE904907DE8BD3EE24A09387F0E3D3CC392D1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Melissa Brake",
      "ntrp": "4"
     },
     {
+     "name": "Nathan Richardson",
+     "ntrp": "3.5"
+    },
+    {
      "name": "LEIF TAPANILA",
      "ntrp": "3.5"
     },
     {
-     "name": "Nathan Richardson",
-     "ntrp": "3.5"
+     "name": "David Brake",
+     "ntrp": "4"
     }
    ],
    "captain": "Melissa Brake",
@@ -603,8 +619,19 @@
    "flight": "Mixed 6.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Net Gain*",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000A2BA89003852708DE4A09387F0E3D3CB382A1&par2=2027&par3=0",
+   "url": "",
    "roster": [],
+   "league_dates": "01/25/2027 - 03/07/2027"
+  },
+  "2027 USTA MIXED 18 & OVER - IDAHO FALLS|MIXED 8.0 - MIXED 18 & OVER|THOMPSON": {
+   "league": "2027 USTA MIXED 18 & OVER - IDAHO FALLS",
+   "flight": "Mixed 8.0 - MIXED 18 & OVER",
+   "subflight": "",
+   "name": "Thompson",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00474C40E0B692B5D40B2A79680F5E3D8C&par2=2027&par3=0",
+   "roster": [],
+   "facility": "Club Apple Tennis Facility",
+   "facility_address": "1710 E 16TH ST IDAHO FALLS ID 83404",
    "league_dates": "01/25/2027 - 03/07/2027"
   }
  },
@@ -1591,5 +1618,5 @@
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=SVHbGxoveN7nwB2CDOC%2ftQ%3d%3d&e=1",
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=BAU4rqLexRPtK4Fpdpl7Pw%3d%3d&e=1"
  ],
- "refreshed_at": "2026-12-14T19:32"
+ "refreshed_at": "2026-12-15T12:29"
 }
