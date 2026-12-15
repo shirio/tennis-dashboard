@@ -1543,7 +1543,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mi .mu-row { display: contents; cursor: pointer; }
 .mi .s { text-align: center; border-radius: 10px; padding: 6px 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .mi .s small { display: block; font-size: 12px; color: var(--muted); }
-.mi .s.bt { background: linear-gradient(180deg, #E8F5EC, #DDF0E3); }
+/* record cells are raised chips so the row reads as tappable (Shirin's pick C, 2026-12-15) */
+.mi .s { background: linear-gradient(180deg, #FFFFFF, #F4F0E8); box-shadow: 0 1px 2px rgba(60,40,20,.12), 0 0 0 1px rgba(60,40,20,.05); }
+.mi .s.bt { background: linear-gradient(180deg, #EAF6EE, #D9EEE0); box-shadow: 0 1px 2px rgba(30,80,50,.16), 0 0 0 1px rgba(30,80,50,.06); }
 .mi .o { text-align: center; line-height: 1.25; font-size: 14px; }
 .mi .o .n { font-weight: 500; font-size: 15px; }
 .mi .o .n a { color: var(--ink); }
