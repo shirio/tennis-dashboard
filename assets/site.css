@@ -1491,3 +1491,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 /* Home team card for a team still in registration: roster stats instead of matches (Shirin, 2026-12-11) */
 .fc .freg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .fc .fh .st-pill { margin-left: 8px; vertical-align: 2px; }
+
+/* registration table: the whole row opens the team (Shirin, 2026-12-14) */
+.sgr [data-href] { cursor: pointer; }
+.sgr .rowhov { background: #F3EFE4; }
