@@ -1586,7 +1586,7 @@
     });
     var item = { id: 't:' + ST + ':' + tid, type: 'team', st: ST, y: D.year, s: D.season, t: tid, n: t.n };
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L, f && f.name ? '<span class="crumb">›</span><a href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">' + esc(f.name) + '</a>' : '') +
-      '<div class="row" style="align-items:center;gap:28px"><div class="col" style="gap:4px">' + lgLink + '<h1 class="t" style="display:flex;align-items:center;gap:10px">' + esc(t.n) + ' ' + TM.starButton(item, 26) + '</h1>' +
+      '<div class="row" style="align-items:center;column-gap:28px;row-gap:16px"><div class="col" style="gap:4px">' + lgLink + '<h1 class="t" style="display:flex;align-items:center;gap:10px">' + esc(t.n) + ' ' + TM.starButton(item, 26) + '</h1>' +
       (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div><div class="tcards">' + cards + '</div></div></section>' +
       // one tab per section, so nothing waits below the fold (Shirin, 2026-12-02); the tab is the title
       pageTabs([['ro', 'Roster']].concat(f || PO ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
