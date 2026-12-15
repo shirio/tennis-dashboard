@@ -1560,6 +1560,8 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu table.mu-pm { width: 100%; }
 /* spare width goes equally to Partner and Opponents, so Score sits in the middle (Shirin, 2026-12-15) */
 .mu table.mu-pm td.c-pt, .mu table.mu-pm td.c-op { width: 50%; }
+/* phones have no spare width: the partner text is ragged on the right, so move the score column's left padding to its right */
+@media (max-width: 760px) { .mu table.mu-pm .c-sc { padding-left: 0; padding-right: 18px; } }
 @media (max-width: 600px) {
   .mu-pick { flex-direction: column; align-items: stretch; gap: 6px; }
   .mu-pick .mu-vs { text-align: center; }
