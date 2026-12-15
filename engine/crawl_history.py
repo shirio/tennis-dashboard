@@ -28,12 +28,13 @@ def _is_mixed(m: dict) -> bool:
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _disp(tl: dict, level=None) -> dict:
-    """A {key: [before, after]} timeline on the shIQ display scale. Players.json
-    timelines arrive already mapped (callers pass display_players)."""
+def _disp(tl: dict, level=None, asof: dict | None = None) -> dict:
+    """A {key: [before, after]} timeline on the shIQ display scale, each key capped by the anchor it had then
+    (asof, else level). Players.json timelines arrive already mapped (callers pass display_players)."""
     from engine.shiq_display import to_display
-    return {d: [to_display(x, level) for x in v] if isinstance(v, list) else to_display(v, level)
-            for d, v in tl.items()}
+    asof = asof or {}
+    return {d: [to_display(x, asof.get(d, level)) for x in v] if isinstance(v, list)
+            else to_display(v, asof.get(d, level)) for d, v in tl.items()}
 
 
 def _js(v):
@@ -262,7 +263,7 @@ def load_timelines(players: list[dict], crawl: dict, crawl_people_path: Path | N
     if path.exists():
         for pid, v in json.loads(path.read_text()).items():
             if pid not in out and v.get("timeline"):
-                out[pid] = _disp(_js(v["timeline"]), v.get("level_played"))
+                out[pid] = _disp(_js(v["timeline"]), v.get("level_played"), v.get("lp_dates"))
     return out
 
 
@@ -283,7 +284,7 @@ def load_line_timelines(players: list[dict], crawl: dict,
         for pid, v in json.loads(path.read_text()).items():
             if pid not in out and v.get("lines"):
                 tl = _js(v["lines"])
-                out[pid] = tl if raw else _disp(tl, v.get("level_played"))
+                out[pid] = tl if raw else _disp(tl, v.get("level_played"), v.get("lp_lines"))
     return out
 
 

@@ -373,6 +373,7 @@ def _write_crawl_people(res) -> int:
     out = {}
     top = _levels_played(res)
     form = _level_form(res, top)
+    asof = _level_played_asof(res)
     for k, person in getattr(res, "crawl_people", {}).items():
         if k not in res.matches:
             continue
@@ -384,7 +385,8 @@ def _write_crawl_people(res) -> int:
                       "singles_matches": sm,
                       "timeline": _all_levels_timeline(res, k),
                       "lines": _line_timeline(res, k),
-                      "level_played": _level_played(top, k, person.get("level"), form)}
+                      "level_played": _level_played(top, k, person.get("level"), form),
+                      "lp_dates": asof.get(k, ({}, {}))[0], "lp_lines": asof.get(k, ({}, {}))[1]}
     st = getattr(res, "past_state", None)
     for k, (pid, person) in (getattr(st, "past_people", None) or {}).items():
         # this season's run carries the earlier seasons' state, so their numbers are in res as well
@@ -400,6 +402,7 @@ def _write_crawl_people(res) -> int:
                     "timeline": _all_levels_timeline(res, k),
                     "lines": _line_timeline(res, k),
                     "level_played": _level_played(top, k, person.get("level"), form),
+                    "lp_dates": asof.get(k, ({}, {}))[0], "lp_lines": asof.get(k, ({}, {}))[1],
                     "past": True}
     (R.PLAYERS_JSON.parent / "shiq_crawl_people.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False))
@@ -489,6 +492,58 @@ def _level_played(top: dict, k: str, own, form: Optional[dict] = None) -> Option
     return round(cap - CEILING_UP, 4)
 
 
+def _level_played_asof(res) -> dict[str, tuple[dict, dict]]:
+    """{player: ({date: anchor}, {"match id|line": anchor})}: the display ceiling anchor as it stood on each date the
+    player played, from the levels they had played up to that day and their results at the top one over the
+    FORM_DAYS before it (Shirin, 2026-12-15: Nicole Palichat's January 2024 lines were capped by her 2026 play at
+    3.5; you can't show a level you hadn't played yet). Same rule as _level_played, without hindsight."""
+    from engine.ratings_v9 import games_won, line_ref
+    from engine.shiq_display import CEILING_UP
+
+    def day(d):
+        try:
+            m, dd, y = (int(x) for x in d.split("/"))
+            return y * 372 + m * 31 + dd
+        except (ValueError, AttributeError):
+            return None
+    st = getattr(res, "past_state", None)
+    events = [e for e, _ in list(getattr(st, "pre_match", None) or []) + list(res.pre_match)]
+    events = [(day(e.date), e) for e in events]
+    events = sorted((t, i, e) for i, (t, e) in enumerate(events) if t is not None)
+    top: dict[str, float] = {}
+    seen: dict[str, list] = {}   # player -> [(day, level, games won, games played)]
+    out: dict[str, tuple[dict, dict]] = {}
+    # a date's anchor counts every line played that day (they're on court at that level)
+    by_day: dict[int, list] = {}
+    for t, _i, e in events:
+        by_day.setdefault(t, []).append(e)
+    for t in sorted(by_day):
+        es = by_day[t]
+        for e in es:
+            lv = _level_num(e.division)
+            w, l = games_won(e.score or "")
+            for k, g in [(k, w) for k in e.winner_keys] + [(k, l) for k in e.loser_keys]:
+                if lv is not None and lv > top.get(k, 0.0):
+                    top[k] = lv
+                if lv is not None and w + l:
+                    seen.setdefault(k, []).append((t, lv, g, w + l))
+        for e in es:
+            for k in e.winner_keys + e.loser_keys:
+                lv = top.get(k)
+                if lv is None:
+                    continue
+                at = [(g, n) for d, x, g, n in seen.get(k, []) if x == lv and t - d <= FORM_DAYS]
+                anc = lv
+                if at:
+                    n, share = len(at), sum(g for g, _ in at) / sum(n_ for _, n_ in at)
+                    sv = 0.5 + (share - 0.5) * n / (n + FORM_PRIOR)
+                    anc = round(lv + max(-0.45, min(CEILING_UP, FORM_AT_50 + FORM_SLOPE * (sv - 0.5))) - CEILING_UP, 4)
+                dates, refs = out.setdefault(k, ({}, {}))
+                dates[e.date] = anc
+                refs[line_ref(e)] = anc
+    return out
+
+
 def _c_level(ntrp: Optional[str]) -> Optional[float]:
     parts = (ntrp or "").split()
     if len(parts) == 2 and parts[1] == "C":
@@ -524,6 +579,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
     pbn, res = compute(players)
     top = _levels_played(res)
     form = _level_form(res, top)
+    asof = _level_played_asof(res)
     n = 0
     for k, p in pbn.items():
         # Call right after run_ratings(), while global_rating is still v8's.
@@ -531,7 +587,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
         if k not in res.matches:
             for f in ("shiq_singles", "shiq_doubles", "shiq_matches",
                       "shiq_singles_matches", "shiq_timeline", "shiq_lines",
-                      "shiq_level_played"):
+                      "shiq_level_played", "shiq_lp_dates", "shiq_lp_lines"):
                 p.pop(f, None)
             bl = p.get("dynamic_rating_baseline")
             if bl is not None:
@@ -543,6 +599,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
                     p[f"rating_post_timeline_{div}"] = {}
             continue
         p["shiq_level_played"] = _level_played(top, k, p.get("ntrp_rating"), form)
+        p["shiq_lp_dates"], p["shiq_lp_lines"] = asof.get(k, ({}, {}))
         r = round(res.rating[k], 4)
         for f in ("global_rating", "current_division_rating", "rating_30", "rating_35"):
             p[f] = r

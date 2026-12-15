@@ -156,10 +156,14 @@ def display_player(p: dict) -> dict:
     for f in _PLAYER_SCALARS:
         if q.get(f) is not None:
             q[f] = _map_value(q[f], level)
+    # history is capped by what the player had played by then, not by today's evidence (Shirin, 2026-12-15)
+    by_date = p.get("shiq_lp_dates") or p.get("lp_dates") or {}
+    by_line = p.get("shiq_lp_lines") or p.get("lp_lines") or {}
     for f, v in p.items():
         if (f.startswith("rating_timeline_") or f.startswith("rating_post_timeline_")
                 or f in ("shiq_timeline", "shiq_lines", "timeline", "lines")) and isinstance(v, dict):
-            q[f] = {d: _map_value(x, level) for d, x in v.items()}
+            asof = by_line if f in ("shiq_lines", "lines") else by_date
+            q[f] = {d: _map_value(x, asof.get(d, level)) for d, x in v.items()}
     return q
 
 
