@@ -163,7 +163,7 @@
   }
   function oppLabel(key, name) {
     var p = BYPAGE[key], ink = p && TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
-    var nm = p ? '<a href="' + esc(ROOT + key) + '">' + esc(p[0]) + '</a>' : esc(name);
+    var nm = esc(p ? p[0] : name);
     return '<div class="n">' + nm + '</div>' + (p ? '<span class="rt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2] || '') + '</span>' + (p[5] != null ? ' <span class="q">' + p[5].toFixed(2) + '</span>' : '') : '');
   }
   function searchBox(k) {
