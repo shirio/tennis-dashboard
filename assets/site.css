@@ -1426,6 +1426,7 @@ a.sdl { color: inherit; text-decoration: none; } a.sdl:hover { color: var(--acce
    overscroll stays inside so a flick ends cleanly at either edge */
 .xp-dw.own { position: sticky; left: 0; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; border-radius: 8px; }
 .xp-dw.own::-webkit-scrollbar { display: none; }
+.xp-card.wide { flex: 1 1 auto !important; }
 @media (max-width: 760px) { .xp-card .ro.xp { width: max-content; min-width: 100%; } }  /* the grid spans its columns, so the open-row panel has room to stay put */
 /* a team label lights up as one on hover: state + captain + club line inside one link, and a name with its grey
    captain beside it (the captain opens the team too) (Shirin, 2026-12-08) */

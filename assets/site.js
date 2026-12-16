@@ -1157,6 +1157,8 @@
     // always open at the left edge whatever the table's scroll (Shirin, 2026-12-08)
     function sizeOpen() {
       var sc = grid.parentNode, ph = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+      // an open player widens the card to the whole screen, so its matches aren't cut at the table's width (Shirin, 2026-12-16)
+      var card = grid.closest('.xp-card'); if (card) card.classList.toggle('wide', !!(ph && grid.querySelector('.xp-dw')));
       var w = sc.clientWidth - (parseFloat(getComputedStyle(sc).paddingLeft) || 0) - (parseFloat(getComputedStyle(sc).paddingRight) || 0);
       grid.querySelectorAll('.xp-dw').forEach(function (d) { d.classList.toggle('own', !!ph); d.style.width = ph ? w + 'px' : ''; d.scrollLeft = 0; });
     }
