@@ -92,6 +92,53 @@ def open_standings(page, url):
     return False
 
 
+_SCHEDULE = r"""() => {
+  if (document.getElementById('ctl00_mainContent_tbodayNoMatchesForTeam')) return null;
+  const t = document.getElementById('ctl00_mainContent_tblTeamsummaryForMatches');
+  if (!t) return null;
+  let el = t.nextElementSibling;
+  while (el && !el.querySelector('table') && el.tagName !== 'TABLE') el = el.nextElementSibling;
+  const tbl = el && (el.tagName === 'TABLE' ? el : el.querySelector('table'));
+  if (!tbl || tbl.id === 'ctl00_mainContent_tblTeamsummaryForPlayers') return null;
+  const rows = [...tbl.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.innerText.trim()));
+  const head = rows.find(r => r.length > 2) || [];
+  const body = rows.filter(r => r.length > 2 && r !== head && r.some(Boolean));
+  return body.length ? {header: head, rows: body} : null;
+}"""
+
+
+def team_schedule(page):
+    """The team's Team Matches rows once the league office posts the schedule
+    (date, opponent, home/away as TennisLink lists them), else None."""
+    try:
+        got = page.evaluate(_SCHEDULE)
+    except Exception:
+        return None
+    if not got:
+        return None
+    # TennisLink lays the matches out two to a row: Date | (home/away) | Opponent | Result
+    w = len(got["header"]) // 2 if len(got["header"]) % 2 == 0 and got["header"][:len(got["header"]) // 2] == got["header"][len(got["header"]) // 2:] else len(got["header"])
+    hdr = [h.lower() or f"c{i}" for i, h in enumerate(got["header"][:w])]
+    rows = []
+    for r in got["rows"]:
+        for i in range(0, len(r), w):
+            cells = r[i:i + w]
+            if any(cells):
+                rows.append(dict(zip(hdr, cells)))
+    return {"header": got["header"][:w], "rows": rows} if rows else None
+
+
+def league_started(out, league, today):
+    """True once the league's first play date (from its teams' League Date) has come."""
+    starts = []
+    for t in out["teams"].values():
+        if t["league"].upper() == league.upper() and t.get("league_dates"):
+            m = re.match(r"(\d\d)/(\d\d)/(\d{4})", t["league_dates"])
+            if m:
+                starts.append(f"{m.group(3)}-{m.group(1)}-{m.group(2)}")
+    return bool(starts) and min(starts) <= today
+
+
 _REFRESHED: set = set()   # teams re-read in this --refresh run
 
 
@@ -123,12 +170,13 @@ def walk_league(page, out, league, url, names, save, refresh=False):
         if known and not (refresh and tid not in seen):
             continue
         try:
+            opened = False
             if known and known.get("url"):   # refresh: open the team page directly
                 stt.goto(page, known["url"])
                 stt._check_blocked(page)
-                if "\nTeam: " not in page.inner_text("body"):
-                    raise ValueError(f"team page did not open ({page.url})")
-            else:
+                # a team re-created by the league office gets a new id; then go by standings
+                opened = "\nTeam: " in page.inner_text("body")
+            if not opened:
                 if not open_standings(page, url):
                     raise ValueError("standings did not open")
                 stt.click(page, "#" + l["id"])
@@ -144,6 +192,13 @@ def walk_league(page, out, league, url, names, save, refresh=False):
         rec = {"league": league, "flight": l["flight"], "subflight": l["sub"], "name": l["team"],
                "url": info["url"], "roster": [{"name": r["name"], "ntrp": r.get("ntrp")} for r in info["roster"]]}
         rec.update({k: v for k, v in info["head"].items() if v})
+        sched = team_schedule(page)
+        if sched:
+            rec["schedule"] = sched
+            posted = out.setdefault("schedule_posted", {})
+            if league not in posted:
+                posted[league] = time.strftime("%Y-%m-%dT%H:%M")
+                print(f"SCHEDULE POSTED: {league} ({len(sched['rows'])} matches for {l['team']})", flush=True)
         if known:
             was = {stt.norm(r["name"]) for r in known.get("roster", [])}
             add = [r["name"] for r in rec["roster"] if stt.norm(r["name"]) not in was]
@@ -192,13 +247,18 @@ def main():
         # leagues already found but not finished (resume)
         if a.refresh:
             before = len(out["teams"])
+            today = time.strftime("%Y-%m-%d")
             for lg, url in list(out["leagues"].items()):
+                if league_started(out, lg, today):   # results crawl keeps its rosters from here on
+                    print(f"  league {lg}: started; no registration refresh", flush=True)
+                    continue
                 walk_league(page, out, lg, url, names, save, refresh=True)
             out["refreshed_at"] = time.strftime("%Y-%m-%dT%H:%M")
             save()
             ctx.close()
             print(f"REFRESHED {Y}: {len(out['teams'])} teams ({len(out['teams']) - before} new), "
-                  f"{sum(len(t['roster']) for t in out['teams'].values())} roster rows", flush=True)
+                  f"{sum(len(t['roster']) for t in out['teams'].values())} roster rows, "
+                  f"schedules posted: {len(out.get('schedule_posted', {}))} of {len(out['leagues'])} leagues", flush=True)
             return
         for lg, url in list(out["leagues"].items()):
             walk_league(page, out, lg, url, names, save)
