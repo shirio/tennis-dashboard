@@ -1324,15 +1324,9 @@ def _asof(pid, when, fallback):
     i = bisect_right(pts, (when, float("inf")))
     if not i or i == len(pts):
         return fallback
-    if _ENGINE:
-        return pts[i - 1][1]
-    # timelines are on the engine scale; the site shows the display scale. Move the current display number
-    # by the display-scale change since then.
-    from engine.shiq_display import to_display
-    try:
-        return fallback + float(to_display(pts[i - 1][1])) - float(to_display(pts[-1][1]))
-    except (TypeError, ValueError):
-        return fallback
+    # ASOF is already on the display scale, each line capped by the level evidence the player had then
+    # (Shirin, 2026-12-15: date-by-date caps), so the number then is just that line's after-value
+    return pts[i - 1][1]
 
 
 _INFO_E: dict = {"src": None, "view": None}
