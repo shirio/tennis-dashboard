@@ -1099,7 +1099,11 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
    buttons open their pane inside the card, no arrows */
 .tsumw { flex: 0 1 640px; min-width: 0; }
 .tsum { padding: 12px; max-width: 640px; box-sizing: border-box; }
-.tsum .tcols { display: grid; gap: 10px; align-items: stretch; }
+.tsum .tcols { display: grid; gap: 10px; align-items: stretch; grid-template-columns: repeat(var(--nc, 3), minmax(0, 1fr)); }
+@media (min-width: 761px) {  /* desktop: the card is as wide as its numbers, not a fixed 640px (Shirin, 2026-12-16) */
+  .tsumw { flex: 0 0 auto; }
+  .tsum .tcols { grid-template-columns: repeat(var(--nc, 3), minmax(120px, auto)); column-gap: 28px; }
+}
 .tsum .tc { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; text-align: center; min-width: 0;
   padding: 8px 4px; border-radius: 10px; font: inherit; color: inherit; border: 1px solid transparent; background: none; }
 .tsum .tc .l { font-size: 13px; color: var(--muted); }

@@ -1533,7 +1533,7 @@
         return '<span class="tlp">' + (p.page ? '<a href="' + esc(ROOT + p.page) + '">' + nm + '</a>' : nm) + '</span>';
       }).join('<span class="mut"> · </span>') + '</span></div>';
     }).join('') + '</div>' : '';
-    var cards = '<div class="card tsum"><div class="tcols" style="grid-template-columns:repeat(' + nCols + ',minmax(0,1fr))">' + col1 + col2 + col3 + '</div>' + lvHtml + skHtml + '</div>';
+    var cards = '<div class="card tsum"><div class="tcols" style="--nc:' + nCols + '">' + col1 + col2 + col3 + '</div>' + lvHtml + skHtml + '</div>';
     // the sub-line links back to the league (Shirin, 2026-12-02); say the captain once
     // league link sits above the title, same as the playoff pages' back link (Shirin, 2026-12-02)
     var lgLink = '<a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>';
