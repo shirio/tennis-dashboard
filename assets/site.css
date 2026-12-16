@@ -1098,6 +1098,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 /* team page summary card, L4 (Shirin, 2026-12-04): like the player summary card; gold Lineup Avg and peach Sharks
    buttons open their pane inside the card, no arrows */
 .tsumw { flex: 0 1 640px; min-width: 0; }
+@media (min-width: 761px) { .tsumw { margin-top: 22px; } }  /* desktop: card top lines up with the team name, clear of the pill row (Shirin, 2026-12-16) */
 .tsum { padding: 12px; max-width: 640px; box-sizing: border-box; }
 .tsum .tcols { display: grid; gap: 10px; align-items: stretch; }
 .tsum .tc { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; text-align: center; min-width: 0;
