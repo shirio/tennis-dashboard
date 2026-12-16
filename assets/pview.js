@@ -390,7 +390,8 @@
         var lgd = lg;
         if (mixed) {  // mixed lines say Mixed: "Mixed Tri" / "Mixed 40+", "Mixed" on phones (Shirin, 2026-12-03)
           lgd = lg === 'Tri-Level' ? 'Mixed Tri' : (!lg || SEASONS[lg] || lg === 'Mixed' || lg === '18+') ? 'Mixed' : lg.indexOf('Mixed') === 0 ? lg : 'Mixed ' + lg;
-          sh = lgd !== 'Mixed' ? 'Mixed' : null;
+          // phones keep the age group, not the word Mixed: the level chip already says mixed (Shirin, 2026-12-16)
+          sh = lgd !== 'Mixed' ? lgd.replace(/^Mixed\s+/, '') : null;
         }
         var lgt = sh ? '<span class="lgf">' + esc(lgd) + '</span><span class="lgs">' + esc(sh) + '</span>' : esc(lgd);
         lgh = lhref ? '<a href="' + lhref + '">' + lgt + '</a>' : lgt;
