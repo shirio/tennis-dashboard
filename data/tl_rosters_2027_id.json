@@ -18,12 +18,16 @@
      "ntrp": "3"
     },
     {
+     "name": "Alli Gunter",
+     "ntrp": "3.5"
+    },
+    {
      "name": "Joe Gunter",
      "ntrp": "3"
     },
     {
-     "name": "Alli Gunter",
-     "ntrp": "3.5"
+     "name": "Camille Aguinaga",
+     "ntrp": "2.5"
     }
    ],
    "league_dates": "01/25/2027 - 03/07/2027"
@@ -151,6 +155,10 @@
     {
      "name": "Eric Forte",
      "ntrp": "3.5"
+    },
+    {
+     "name": "Tim Cowles",
+     "ntrp": "3.5"
     }
    ],
    "captain": "Chadd Cripe",
@@ -195,11 +203,11 @@
      "ntrp": "4"
     },
     {
-     "name": "Victor Do",
+     "name": "Sean McDaniel",
      "ntrp": "4.5"
     },
     {
-     "name": "Zachary Fohn",
+     "name": "Josh Johnson",
      "ntrp": "4.5"
     },
     {
@@ -207,19 +215,27 @@
      "ntrp": "4"
     },
     {
-     "name": "Sean McDaniel",
-     "ntrp": "4.5"
+     "name": "Ryan van de Graaff",
+     "ntrp": "4"
     },
     {
-     "name": "Connor Rice",
-     "ntrp": "4"
+     "name": "Anthony Hunt",
+     "ntrp": "5"
     },
     {
      "name": "Alec Tzeng",
      "ntrp": "5"
     },
     {
-     "name": "Ryan van de Graaff",
+     "name": "Zachary Fohn",
+     "ntrp": "4.5"
+    },
+    {
+     "name": "Victor Do",
+     "ntrp": "4.5"
+    },
+    {
+     "name": "Connor Rice",
      "ntrp": "4"
     }
    ],
@@ -289,31 +305,39 @@
      "ntrp": "3.5"
     },
     {
-     "name": "Alexandra Hodson",
+     "name": "Sonia Ivanova",
      "ntrp": "4"
     },
     {
-     "name": "Stefanie Glaspell",
-     "ntrp": "3"
+     "name": "Abbie Hover",
+     "ntrp": "3.5"
     },
     {
      "name": "Cathy Johnson",
      "ntrp": "3"
     },
     {
-     "name": "Sonia Ivanova",
-     "ntrp": "4"
+     "name": "Debbie Kadziauskas",
+     "ntrp": "3"
     },
     {
-     "name": "Michelle Francel",
-     "ntrp": "3"
+     "name": "Kristina Winterling",
+     "ntrp": "3.5"
     },
     {
      "name": "Delaney Seymour",
      "ntrp": "3.5"
     },
     {
-     "name": "Debbie Kadziauskas",
+     "name": "Stefanie Glaspell",
+     "ntrp": "3"
+    },
+    {
+     "name": "Alexandra Hodson",
+     "ntrp": "4"
+    },
+    {
+     "name": "Michelle Francel",
      "ntrp": "3"
     }
    ],
@@ -515,7 +539,7 @@
    "flight": "Men 3.0/3.5/4.0",
    "subflight": "",
    "name": "MSA (Mas Serve Aces)",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DF196790E5D3C4C7C04A09387F0E3D2CB3E2E1&par2=2027&par3=0",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0002117FD0E986C5F43B4A79687F2E2D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Bryan Dingel",
@@ -562,7 +586,7 @@
    "flight": "Mixed 7.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Aceholes",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008C2035D01586C5F43B4A7968BF1E9D&par2=2027&par3=0",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007999E3D03086C5F43B4A7968BF1E9D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Jedediah Bigelow",
@@ -577,11 +601,15 @@
    "flight": "Women 3.0/3.5/4.0",
    "subflight": "",
    "name": "After Dark Aces",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007873DFE0B8B9B5D40B2A79680F1E1D8C&par2=2027&par3=0",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E2B6A6E02ADFB5D40B2A79680F1E1D8C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Hillary Lilya",
      "ntrp": "3.5"
+    },
+    {
+     "name": "Saundra Coronado",
+     "ntrp": "3"
     }
    ],
    "captain": "Hillary Lilya",
@@ -620,7 +648,12 @@
    "subflight": "",
    "name": "Net Gain*",
    "url": "",
-   "roster": [],
+   "roster": [
+    {
+     "name": "Camille Aguinaga",
+     "ntrp": "2.5"
+    }
+   ],
    "league_dates": "01/25/2027 - 03/07/2027"
   },
   "2027 USTA MIXED 18 & OVER - IDAHO FALLS|MIXED 8.0 - MIXED 18 & OVER|THOMPSON": {
@@ -628,10 +661,86 @@
    "flight": "Mixed 8.0 - MIXED 18 & OVER",
    "subflight": "",
    "name": "Thompson",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00474C40E0B692B5D40B2A79680F5E3D8C&par2=2027&par3=0",
-   "roster": [],
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006139F4904C55A375EF4A09387F0E3D3C83C251&par2=2027&par3=0",
+   "roster": [
+    {
+     "name": "Dallas Rodabough",
+     "ntrp": "4"
+    }
+   ],
    "facility": "Club Apple Tennis Facility",
    "facility_address": "1710 E 16TH ST IDAHO FALLS ID 83404",
+   "league_dates": "01/25/2027 - 03/07/2027"
+  },
+  "2027 USTA MIXED 18 & OVER - IDAHO FALLS|MIXED 8.0 - MIXED 18 & OVER|MEIKLE": {
+   "league": "2027 USTA MIXED 18 & OVER - IDAHO FALLS",
+   "flight": "Mixed 8.0 - MIXED 18 & OVER",
+   "subflight": "",
+   "name": "Meikle",
+   "url": "",
+   "roster": [
+    {
+     "name": "Ryan Meikle",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Mark Chambers",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Dutch Dutcher",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Tyson Parker",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Lindsey Stevens",
+     "ntrp": "3.5"
+    }
+   ],
+   "captain": "Ryan Meikle",
+   "league_dates": "01/25/2027 - 03/07/2027"
+  },
+  "2027 USTA MIXED 18 & OVER - IDAHO FALLS|MIXED 8.0 - MIXED 18 & OVER|STOSICH": {
+   "league": "2027 USTA MIXED 18 & OVER - IDAHO FALLS",
+   "flight": "Mixed 8.0 - MIXED 18 & OVER",
+   "subflight": "",
+   "name": "Stosich",
+   "url": "",
+   "roster": [
+    {
+     "name": "Travis Baker",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Kelly Somsen",
+     "ntrp": "4.5"
+    },
+    {
+     "name": "Scott Stosich",
+     "ntrp": "4"
+    }
+   ],
+   "captain": "Scott Stosich",
+   "facility": "Club Apple Tennis Facility",
+   "facility_address": "1710 E 16TH ST IDAHO FALLS ID 83404",
+   "league_dates": "01/25/2027 - 03/07/2027"
+  },
+  "2027 USTA MIXED 18 & OVER - IDAHO FALLS|MIXED 6.0 - MIXED 18 & OVER|AXOLOTL": {
+   "league": "2027 USTA MIXED 18 & OVER - IDAHO FALLS",
+   "flight": "Mixed 6.0 - MIXED 18 & OVER",
+   "subflight": "",
+   "name": "Axolotl",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB004E433ED09E86C5F43B4A79081F4E7D&par2=2027&par3=0",
+   "roster": [
+    {
+     "name": "Travis Baker",
+     "ntrp": "3.5"
+    }
+   ],
+   "captain": "Travis Baker",
    "league_dates": "01/25/2027 - 03/07/2027"
   }
  },
@@ -1618,5 +1727,5 @@
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=SVHbGxoveN7nwB2CDOC%2ftQ%3d%3d&e=1",
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=BAU4rqLexRPtK4Fpdpl7Pw%3d%3d&e=1"
  ],
- "refreshed_at": "2026-12-15T12:29"
+ "refreshed_at": "2026-12-16T12:22"
 }

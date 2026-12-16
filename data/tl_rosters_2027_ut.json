@@ -29,11 +29,15 @@
      "ntrp": "2.5"
     },
     {
+     "name": "Eunae Park",
+     "ntrp": "2.5"
+    },
+    {
      "name": "Christina Jones",
      "ntrp": "2.5"
     },
     {
-     "name": "Eunae Park",
+     "name": "Crystal Bell",
      "ntrp": "2.5"
     }
    ],
@@ -139,6 +143,10 @@
     },
     {
      "name": "Stephanie Coleman",
+     "ntrp": "3"
+    },
+    {
+     "name": "Amy Gadberry",
      "ntrp": "3"
     }
    ],
@@ -387,27 +395,15 @@
      "ntrp": "3.5"
     },
     {
-     "name": "Diana Vogel",
-     "ntrp": "3"
-    },
-    {
-     "name": "Kelly Singer",
-     "ntrp": "3"
-    },
-    {
-     "name": "Paige Smathers",
-     "ntrp": "3.5"
-    },
-    {
      "name": "Davinia Lyon",
      "ntrp": "3"
     },
     {
-     "name": "Nancy Matz",
-     "ntrp": "3"
+     "name": "Nicole Leatham",
+     "ntrp": "3.5"
     },
     {
-     "name": "Mckenna Kimball",
+     "name": "Paige Smathers",
      "ntrp": "3.5"
     },
     {
@@ -415,8 +411,24 @@
      "ntrp": "3"
     },
     {
-     "name": "Nicole Leatham",
+     "name": "Lisa Johannessen",
      "ntrp": "3.5"
+    },
+    {
+     "name": "Mckenna Kimball",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Kelly Singer",
+     "ntrp": "3"
+    },
+    {
+     "name": "Diana Vogel",
+     "ntrp": "3"
+    },
+    {
+     "name": "Nancy Matz",
+     "ntrp": "3"
     }
    ],
    "captain": "Candace Haroldsen",
@@ -431,7 +443,12 @@
    "subflight": "",
    "name": "SM Serve-Ivors-Jensen/Harris",
    "url": "",
-   "roster": [],
+   "roster": [
+    {
+     "name": "Jennifer Sweat",
+     "ntrp": "3.5"
+    }
+   ],
    "captain": "Kyoko Jensen",
    "co_captain": "Jamie Harris",
    "facility": "Sports Mall",
@@ -611,6 +628,10 @@
      "ntrp": "4"
     },
     {
+     "name": "Angela Bleak",
+     "ntrp": "4"
+    },
+    {
      "name": "Summer Clawson",
      "ntrp": "4.5"
     },
@@ -647,6 +668,14 @@
     {
      "name": "Matt Lyon",
      "ntrp": "3.5"
+    },
+    {
+     "name": "Donald Bayna",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Matt Rupert",
+     "ntrp": "3"
     }
    ],
    "captain": "Matt Rupert",
@@ -689,7 +718,7 @@
    "flight": "3.0M",
    "subflight": "",
    "name": "SLTHC-Dansie",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0017FD019051BAFEF82B4A09384F0E3D3CD362A1&par2=2027&par3=0",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0046D64BD0D686C5F40B4A79781FAE6D&par2=2027&par3=0",
    "roster": [],
    "captain": "John Dansie",
    "facility": "Salt Lake Tennis and Health Club",
@@ -701,7 +730,7 @@
    "flight": "4.0W",
    "subflight": "",
    "name": "LP-Hurd/Maxfield",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0069221E909E2FFAEA724A09384F0E3D3CD3B2D1&par2=2027&par3=0",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B1CE50E04DF2B5D40B1A79680F0E4D0C&par2=2027&par3=0",
    "roster": [],
    "captain": "Chandi Hurd",
    "co_captain": "Michelle Maxfield",
@@ -714,7 +743,7 @@
    "flight": "4.0W",
    "subflight": "",
    "name": "LP-Gladiatrix",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D27DE290B9B0E54DF54A09384F0E3D3CD3B2C1&par2=2027&par3=0",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DC0B8CD02986C5F40B4A79781F7E0D&par2=2027&par3=0",
    "roster": [],
    "captain": "Katie Leikin",
    "co_captain": "Jennie Stacey",
@@ -727,15 +756,27 @@
    "flight": "3.0M",
    "subflight": "",
    "name": "LP-Cruz/Visser",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009F20B7906DDF1C63024A09384F0E0D9C6382B1&par2=2027&par3=0",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D48F6390D376DEDB064A09384F0E0D9C6382B1&par2=2027&par3=0",
    "roster": [
     {
      "name": "Samuel Bant",
      "ntrp": "3"
     },
     {
+     "name": "Arnel Cruz",
+     "ntrp": "3"
+    },
+    {
+     "name": "Nigel Munasque",
+     "ntrp": "3"
+    },
+    {
      "name": "Michael Fordham",
      "ntrp": "2.5"
+    },
+    {
+     "name": "Kendall Schmalz",
+     "ntrp": "3"
     }
    ],
    "captain": "Arnel Cruz",
@@ -749,7 +790,7 @@
    "flight": "3.5W",
    "subflight": "",
    "name": "SunPro-Winkel",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0024C9BC9026C3E1D7DC4A09384F0E3D3C83A2A1&par2=2027&par3=0",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0058701190558777E7904A09384F0E3D3C83A2A1&par2=2027&par3=0",
    "roster": [],
    "captain": "Cherylin Winkel",
    "facility": "SunPro Tennis and Pickle Ball Club",
@@ -1668,5 +1709,5 @@
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=xJHhDjepbScZzcwfSIoHtQ%3d%3d&e=1",
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=SUXg3v6jf2HHnOClnEZ%2f%2fg%3d%3d&e=1"
  ],
- "refreshed_at": "2026-12-15T12:27"
+ "refreshed_at": "2026-12-16T12:25"
 }

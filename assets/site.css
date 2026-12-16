@@ -176,7 +176,7 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .sg.sgr { padding-right: 12px; }  /* room for the Sharks sort arrow inside the scroll box, numbers stay under their headers */
 .sg .me { font-weight: 600; }
 .sg .sep { grid-column: 1 / -1; border-top: 1px dashed #D3CABD; margin: 2px 0; }
-.scroll-x { overflow-x: auto; }
+.scroll-x { overflow-x: auto; overflow-y: hidden; }  /* never a vertical scroller: a pinned name 1-2px taller made phones catch page swipes in the roster (Shirin, 2026-12-16) */
 .tabs { display: flex; gap: 6px; }
 .tabs button { padding: 4px 12px; border: 0; border-radius: 999px; font-size: 13px; cursor: pointer; background: #ECE8DC; color: var(--ink2); }
 .tabs button:hover { background: #E2DCCD; }
@@ -532,8 +532,8 @@ table.pm tr[hidden] { display: none; }
 table.pm tr.post td { background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
 table.pm tr.post.pf td:first-child { border-top-left-radius: 8px; }
 table.pm tr.post.pf td:last-child { border-top-right-radius: 8px; }
-table.pm tr.post.pl td:first-child { border-bottom-left-radius: 8px; }
-table.pm tr.post.pl td:last-child { border-bottom-right-radius: 8px; }
+table.pm tr.post.po-l td:first-child { border-bottom-left-radius: 8px; }
+table.pm tr.post.po-l td:last-child { border-bottom-right-radius: 8px; }
 table.pm tr.wko td { opacity: .7; }
 table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-sq, table.no-c-pt .c-pt, table.no-c-op .c-op { display: none; }
 @media (max-width: 760px) {
@@ -702,11 +702,11 @@ table.pm tr.post[data-href]:hover td.c-date, table.pm tr.post[data-href]:focus-w
 table.pm:not(.no-c-op) tr.post[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post[data-href]:focus-within td.c-op,
 table.pm.no-c-op tr.post[data-href]:hover td.c-sc, table.pm.no-c-op tr.post[data-href]:focus-within td.c-sc { border-radius: 0; }
 table.pm tr.post.pf[data-href]:hover td.c-date, table.pm tr.post.pf[data-href]:focus-within td.c-date { border-top-left-radius: 8px; }
-table.pm tr.post.pl[data-href]:hover td.c-date, table.pm tr.post.pl[data-href]:focus-within td.c-date { border-bottom-left-radius: 8px; }
+table.pm tr.post.po-l[data-href]:hover td.c-date, table.pm tr.post.po-l[data-href]:focus-within td.c-date { border-bottom-left-radius: 8px; }
 table.pm:not(.no-c-op) tr.post.pf[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pf[data-href]:focus-within td.c-op,
 table.pm.no-c-op tr.post.pf[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pf[data-href]:focus-within td.c-sc { border-top-right-radius: 8px; }
-table.pm:not(.no-c-op) tr.post.pl[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pl[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr.post.pl[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pl[data-href]:focus-within td.c-sc { border-bottom-right-radius: 8px; }
+table.pm:not(.no-c-op) tr.post.po-l[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.po-l[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr.post.po-l[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.po-l[data-href]:focus-within td.c-sc { border-bottom-right-radius: 8px; }
 /* every pill menu, including the Players selects, uses the player page's menu rows */
 .menu button { width: 100%; font: inherit; font-size: 14px; align-items: center; }
 /* every menu row highlights on hover and keyboard focus, in the tables' row-highlight color (Shirin, 2026-12-01);
@@ -1091,7 +1091,18 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .pin { position: sticky; z-index: 1; background-color: #FFFFFF; }
 .pin-e { padding-right: var(--pg, 12px); margin-right: calc(-1 * var(--pg, 12px)); }
 .hr > .pin { margin-top: -4.5px; margin-bottom: -4.5px; padding-top: 4.5px; padding-bottom: 4.5px; }
-.hr[data-href]:hover > .pin, .hr[data-href]:focus-within > .pin { background: #F3EFE4 !important; }
+.hr[data-href]:hover > .pin, .hr[data-href]:focus-within > .pin, .hr.rowhov > .pin {
+  /* the wash stops where the row does: a pinned cell reaches 1.5px past its row to hide the gap */
+  background: linear-gradient(transparent 1.5px, #F3EFE4 1.5px, #F3EFE4 calc(100% - 1.5px), transparent calc(100% - 1.5px)) !important; }
+/* team page tables (roster, standings): the row's rounded ends show, 12px past the text, like on the player page
+   (Shirin, 2026-12-16: the hover was a square block that skipped the pinned name when the pointer was past the
+   last column). The scroller takes the card's padding back, and a pinned name fills the gutter on its left so
+   scrolled columns can't show there. */
+.card > .scroll-x:has(> .ro), .card > .scroll-x:has(> .sg > .hr) { margin: 0 -12px; padding: 0 12px; }
+.card > .scroll-x:has(> .ro) .hr > .pin:first-child::before, .card > .scroll-x:has(> .sg > .hr) .hr > .pin:first-child::before {
+  content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 12px; background: inherit; }
+.card > .scroll-x .hr:hover > .pin:first-child::before, .card > .scroll-x .hr:focus-within > .pin:first-child::before,
+.card > .scroll-x .hr.rowhov > .pin:first-child::before { border-radius: 8px 0 0 8px; }
 .scroll-x.sx .pin-e { box-shadow: 6px 0 6px -4px rgba(50,45,30,.16); }
 .ro > .h.pin { align-self: stretch; display: flex; align-items: center; }  /* covers the two-line USTA title */
 
@@ -1208,6 +1219,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 /* explorer: search beside the Singles/Doubles tabs; one control row; Columns menu like Players' */
 .xp-top { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
 .xp-top .xp-q { flex: 0 1 260px; }
+.xp-srow .xp-q { flex: 1 1 auto; min-width: 0; }  /* a league tab's filter spans the card (Shirin, 2026-12-16) */
 .xp-ctl .xp-pick { flex: 0 1 170px; }
 .xp-ctl .xp-pick input { padding: 0; box-shadow: none; width: 100%; background: transparent; }
 .xp-pick .tm-sugg { top: calc(100% + 4px); left: 0; right: auto; min-width: 220px; }
@@ -1430,9 +1442,9 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .xp-det2 { row-gap: 0; }
 .xp-det2 .xg { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 3px 8px; margin: 0 -8px; }
 .xp-det2 .xg.post { background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
-.xp-det2 .xg.post.pf { border-top-left-radius: 8px; border-top-right-radius: 8px; }
-.xp-det2 .xg.post.pl { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
-.xp-det2.noln { grid-template-columns: repeat(7, max-content); }
+.xp-det2 .xg.post.po-f { border-top-left-radius: 8px; border-top-right-radius: 8px; }
+.xp-det2 .xg.post.po-l {  /* not .pl: that's the proportional-font label class, which turned the last playoff score's digits proportional (Shirin, 2026-12-16) */  border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+.xp-det2.noln, .xp-det2.nolv { grid-template-columns: repeat(7, max-content); }
 /* phones: tighter column gaps in the explorer (Shirin, 2026-12-08) */
 @media (max-width: 760px) { .ro.xp { column-gap: 12px; } .ro.xp .pin-e { padding-right: 12px; } }
 .ro.xp .h[data-k="o"] { justify-self: stretch; text-align: center; }  /* Opp avg title centered over its column (Shirin, 2026-12-08) */
@@ -1467,7 +1479,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   .xp-det2 .xg.post:hover { background: linear-gradient(180deg, #E9E3F1 0%, #E4DDEE 100%); }
 }
 .xp-det2 { grid-template-columns: repeat(8, max-content) 1fr; }
-.xp-det2.noln { grid-template-columns: repeat(7, max-content) 1fr; }  /* spare width goes to an empty last column, so a row's hover wash spans the whole panel */
+.xp-det2.noln, .xp-det2.nolv { grid-template-columns: repeat(7, max-content) 1fr; }  /* spare width goes to an empty last column, so a row's hover wash spans the whole panel */
 /* the profile's S / D records and WTN open the explorer (Shirin, 2026-12-08): same look, accent on hover */
 a.sdl { color: inherit; text-decoration: none; } a.sdl:hover { color: var(--accent); }
 /* the explorer card's scroller keeps a 12px gutter left of the pinned names; fill it with the name cell's own
@@ -1479,6 +1491,7 @@ a.sdl { color: inherit; text-decoration: none; } a.sdl:hover { color: var(--acce
    overscroll stays inside so a flick ends cleanly at either edge */
 .xp-dw.own { position: sticky; left: 0; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; border-radius: 8px; }
 .xp-dw.own::-webkit-scrollbar { display: none; }
+.xp-card.wide { flex: 1 1 auto !important; }
 @media (max-width: 760px) { .xp-card .ro.xp { width: max-content; min-width: 100%; } }  /* the grid spans its columns, so the open-row panel has room to stay put */
 /* a team label lights up as one on hover: state + captain + club line inside one link, and a name with its grey
    captain beside it (the captain opens the team too) (Shirin, 2026-12-08) */
@@ -1552,6 +1565,16 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .sgr [data-href] { cursor: pointer; }
 .card[data-cardlink], .card:has(.rowhov) { cursor: pointer; }
 .sgr .rowhov { background: #F3EFE4; }
+/* the hovered row is one wash end to end (Shirin, 2026-12-16: it was a strip per cell with gaps): cells pad
+   vertically instead of the grid's row gap, the column gap is filled from the left, and the row's ends round off
+   8px past the text, in room the scroller gives back from the card's padding */
+.scroll-x:has(> .sg.sgr) { margin: 0 -8px; padding: 0 8px; }
+.sg.sgr { row-gap: 0; }
+.sgr > .h { padding-bottom: 5px; }
+.sgr > [data-href] { padding-top: 5px; padding-bottom: 5px; }
+.sgr > .nw[data-href] { margin-left: -8px; padding-left: 8px; border-radius: 8px 0 0 8px; }
+.sgr > .le[data-href] { margin-right: -8px; padding-right: 8px; border-radius: 0 8px 8px 0; }
+.sgr > .w.rowhov { box-shadow: -4px 0 0 #F3EFE4; }
 
 /* phones: registration table number columns are only as wide as their numbers, so team + captain stay on one
    line: "Players" spills left over the blank Team header, "Team avg" wraps, 12px between columns (Shirin, 2026-12-14) */
@@ -1580,11 +1603,18 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-sum .nm .nt { font-weight: 400; font-size: 14px; }
 .mu-sum .sub { grid-row: 2; white-space: nowrap; }
 .mu-sum .big { grid-row: 3; }
-.mu-sum .mid { grid-row: 3; grid-column: 1 / span 2; justify-self: center; }
+.mu-sum .mid { grid-row: 3 / span 2; grid-column: 1 / span 2; justify-self: center; }
+.mu-sum .mwp { grid-row: 4; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .mu-sum .nm a { color: var(--ink); }
 .mu-sum .sub { color: var(--muted); font-size: 13px; }
 .mu-sum .big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* the two players' names over their columns: bold and dark, like the opponent names (Shirin, 2026-12-15) */
+.mi .hd.nmh { color: var(--ink); font-weight: 600; font-size: 15px; }
+.mu table.pm a.mu-me { font-weight: 600; color: var(--ink); }
 .mu-sum .mid { color: var(--muted); font-size: 13px; line-height: 1.3; }
+.mu-tabs { margin: 22px 0 4px; }
+.mu-tabs .mu-tc { opacity: .6; font-weight: 400; font-variant-numeric: tabular-nums; }
+.mu-tabs + .mtop, .mu-tabs + .card { margin-top: 12px; }
 .mu .st { color: var(--muted); font-size: 11px; margin-left: 1px; font-weight: 400; }
 .mu .mtop { margin: 22px 2px 0; }
 .mu .mtop .mtt { flex-wrap: nowrap; align-items: center; }
@@ -1594,7 +1624,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mi .mu-row { display: contents; cursor: pointer; }
 .mi .s { text-align: center; border-radius: 10px; padding: 6px 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .mi .s small { display: block; font-size: 12px; color: var(--muted); }
-.mi .s.bt { background: linear-gradient(180deg, #E8F5EC, #DDF0E3); }
+/* record cells are raised chips so the row reads as tappable (Shirin's pick C, 2026-12-15) */
+.mi .s { background: linear-gradient(180deg, #FFFFFF, #F4F0E8); box-shadow: 0 1px 2px rgba(60,40,20,.12), 0 0 0 1px rgba(60,40,20,.05); }
+.mi .s.bt { background: linear-gradient(180deg, #EAF6EE, #D9EEE0); box-shadow: 0 1px 2px rgba(30,80,50,.16), 0 0 0 1px rgba(30,80,50,.06); }
 .mi .o { text-align: center; line-height: 1.25; font-size: 14px; }
 .mi .o .n { font-weight: 500; font-size: 15px; }
 .mi .o .n a { color: var(--ink); }
@@ -1604,6 +1636,10 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu .ex { background: #FBF8F1; border-radius: 12px; padding: 4px 6px; margin: 4px 0 10px; }
 .mu .foot { color: var(--muted); font-size: 12px; margin-top: 10px; }
 .mu table.mu-pm { width: 100%; }
+/* spare width goes equally to Partner and Opponents, so Score sits in the middle (Shirin, 2026-12-15) */
+.mu table.mu-pm td.c-pt, .mu table.mu-pm td.c-op { width: 50%; }
+/* phones have no spare width: the partner text is ragged on the right, so move the score column's left padding to its right */
+@media (max-width: 760px) { .mu table.mu-pm .c-sc { padding-left: 0; padding-right: 18px; } }
 @media (max-width: 600px) {
   .mu-pick { flex-direction: column; align-items: stretch; gap: 6px; }
   .mu-pick .mu-vs { text-align: center; }

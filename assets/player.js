@@ -126,7 +126,7 @@
     vis.forEach(function (r, i) {
       var p = r.classList.contains('post');
       r.classList.toggle('pf', p && !(vis[i - 1] && vis[i - 1].classList.contains('post')));
-      r.classList.toggle('pl', p && !(vis[i + 1] && vis[i + 1].classList.contains('post')));
+      r.classList.toggle('po-l', p && !(vis[i + 1] && vis[i + 1].classList.contains('post')));
     });
   }
 

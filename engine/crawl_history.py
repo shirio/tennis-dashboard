@@ -290,9 +290,12 @@ def load_line_timelines(players: list[dict], crawl: dict,
                 if raw:
                     out[pid] = tl
                     continue
-                # each line capped as of its match date
+                # each line capped as of its match date; only this crawl's lines (a person's other years come
+                # from those years' crawls: here they'd have no date and fall back to TODAY's cap, and
+                # callers merge the years, so the last year's call overwrote earlier lines with today's cap)
                 byd = lp_unpack(v.get("lp_dates"))
                 cm = crawl.get("matches") or {}
+                tl = {ref: x for ref, x in tl.items() if ref.split("|")[0] in cm}
                 asof = {ref: byd[d] for ref in tl
                         if (d := (cm.get(ref.split("|")[0]) or {}).get("date")) in byd}
                 out[pid] = _disp(tl, v.get("level_played"), asof)
