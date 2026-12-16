@@ -1091,7 +1091,18 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .pin { position: sticky; z-index: 1; background-color: #FFFFFF; }
 .pin-e { padding-right: var(--pg, 12px); margin-right: calc(-1 * var(--pg, 12px)); }
 .hr > .pin { margin-top: -4.5px; margin-bottom: -4.5px; padding-top: 4.5px; padding-bottom: 4.5px; }
-.hr[data-href]:hover > .pin, .hr[data-href]:focus-within > .pin { background: #F3EFE4 !important; }
+.hr[data-href]:hover > .pin, .hr[data-href]:focus-within > .pin, .hr.rowhov > .pin {
+  /* the wash stops where the row does: a pinned cell reaches 1.5px past its row to hide the gap */
+  background: linear-gradient(transparent 1.5px, #F3EFE4 1.5px, #F3EFE4 calc(100% - 1.5px), transparent calc(100% - 1.5px)) !important; }
+/* team page tables (roster, standings): the row's rounded ends show, 12px past the text, like on the player page
+   (Shirin, 2026-12-16: the hover was a square block that skipped the pinned name when the pointer was past the
+   last column). The scroller takes the card's padding back, and a pinned name fills the gutter on its left so
+   scrolled columns can't show there. */
+.card > .scroll-x:has(> .ro), .card > .scroll-x:has(> .sg > .hr) { margin: 0 -12px; padding: 0 12px; }
+.card > .scroll-x:has(> .ro) .hr > .pin:first-child::before, .card > .scroll-x:has(> .sg > .hr) .hr > .pin:first-child::before {
+  content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 12px; background: inherit; }
+.card > .scroll-x .hr:hover > .pin:first-child::before, .card > .scroll-x .hr:focus-within > .pin:first-child::before,
+.card > .scroll-x .hr.rowhov > .pin:first-child::before { border-radius: 8px 0 0 8px; }
 .scroll-x.sx .pin-e { box-shadow: 6px 0 6px -4px rgba(50,45,30,.16); }
 .ro > .h.pin { align-self: stretch; display: flex; align-items: center; }  /* covers the two-line USTA title */
 
