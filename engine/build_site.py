@@ -1876,6 +1876,30 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
             by_name.setdefault(k, v)
         for pid, row in ((c or {}).get("people") or {}).items():
             lp.setdefault(pid, row)
+    # people on a state's year-end list who never played a crawled match (a new self-rate): their TennisLink id is
+    # their person id, and a unique name on the state's list links them (Shirin, 2026-12-16: Prakash Holalkere
+    # showed a bare "4.0" with no page on Whitney's 2027 roster)
+    from urllib.parse import parse_qs, unquote, urlparse
+    for code in sorted({f.stem.rsplit("_", 1)[-1].upper() for f in files}):
+        area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
+        by_list: dict = defaultdict(set)
+        rows_by: dict = {}
+        for ly in (year, year - 1):
+            for r in json.loads((DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").read_text()) \
+                    if (DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").exists() else []:
+                q = parse_qs(urlparse(r.get("history_url") or "").query).get("par1")
+                if q and r.get("name"):
+                    k = unquote(q[0])
+                    by_list[norm_name(r["name"])].add(k)
+                    rows_by.setdefault(k, r)
+        for nm, ks in by_list.items():
+            if (area, nm) not in by_name and len(ks) == 1:
+                k = next(iter(ks))
+                by_name[(area, nm)] = {k}
+                r = rows_by[k]
+                lp.setdefault(k, {"name": r["name"], "area": area, "tl_pid": k, "history_url": r.get("history_url"),
+                                  "level": f"{r.get('level') or ''} {r.get('rating_type') or ''}".strip(),
+                                  "on_list": True, "teams": [], "matches": []})
     teams, ident, people = {}, {}, {}
     seen_roster: set = set()
     for f in files:

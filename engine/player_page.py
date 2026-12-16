@@ -482,6 +482,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     bval, bconf = _bump_html(bump, lvl)
     # ---- records (latest year with matches)
     played = [r for r in history if not r.get("wko") and not r.get("dq")]
+    # a player with no crawled match (on a year-end list only) shows no empty Matches table (Shirin, 2026-12-16)
+    no_m = "" if history else ' style="display:none"'
     years = sorted({_year(r["date"]) for r in history if _year(r["date"])})
     ly = years[-1] if years else ""
     cur = [r for r in played if _year(r["date"]) == ly]
@@ -770,10 +772,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
 </section>
 <section class="sec row pdesk" style="gap:16px"><i data-pv="dc"></i></section>
 <section class="sec pmob">{m_sum}<i data-pv="mc"></i></section>
-<section class="sec mtop"><div class="mtt"><h2>Matches</h2><span class="mrec" id="cnt"></span></div>
+<section class="sec mtop"{no_m}><div class="mtt"><h2>Matches</h2><span class="mrec" id="cnt"></span></div>
 <div class="mfil"><nav class="chips" id="pf"></nav><span class="qwrap"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg><input type="search" id="mq" placeholder="Filter partner, opponent, team" aria-label="Filter partner, opponent, team" autocomplete="off"><button type="button" id="mqx" class="qx" aria-label="Clear search" hidden>×</button></span><span class="colw"><button class="colbtn" id="colbtn" type="button" aria-haspopup="true">Columns ▾</button><span class="menu colmenu" id="colmenu" hidden style="right:0;left:auto"></span></span>
 </div></section>
-<section class="sec last"><div class="card mcard">
+<section class="sec last"{no_m}><div class="card mcard">
 <div class="scroll-x"><table class="pm pinhead"><thead><tr><th class="c-date"><span class="hl">Date</span></th><th class="c-lv"><span class="hl">Level</span></th><th class="c-lg"><span class="hl">League</span></th><th class="c-line"><span class="hl">Line</span></th>
 <th class="c-pt">Partner</th><th class="c-sc"><span class="hl">Score</span></th><th class="c-op">Opponents</th></tr></thead>
 <tbody data-pv="tb"></tbody></table></div></div></section>
