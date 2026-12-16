@@ -1074,7 +1074,8 @@
       '</div><div class="scroll-x"><div class="ro xp xps' + (kind === 'db' ? ' xpd' : '') + '"></div></div></div></section><div style="height:40px"></div>';
     var grid = R.querySelector('.xp'), inp = R.querySelector('.xp-q input'), qx = R.querySelector('.xp-q .qx');
     function detail(r) {
-      return '<div class="xp-dw"><div class="xp-det xp-det2">' + r.games.map(function (g, gi) {
+      // a league's own tab drops the level chip: the league already names its level (Shirin, 2026-12-16)
+      return '<div class="xp-dw"><div class="xp-det xp-det2' + (opt ? ' nolv' : '') + '">' + r.games.map(function (g, gi) {
         // playoff rows sit on lavender like a player's postseason run; the run's outer corners round (Shirin, 2026-12-08)
         var pp = gi > 0 && !!r.games[gi - 1].stage, pn = gi < r.games.length - 1 && !!r.games[gi + 1].stage;
         var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.slice().sort(pairOrder).map(function (x) { return plk(x, 'xp-l'); }).join(' / ');
@@ -1083,7 +1084,7 @@
         var dq = g.q.map(function (x) { return x ? x[1] - x[0] : null; }).filter(function (x) { return x != null; });
         var mu = esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid }));
         var lgl = lvChip(xpLineLevel(g.lg[4], g.l), g.lg[3]);  // the level's colored chip (Shirin, 2026-12-08)
-        return '<div class="xg' + (g.stage ? ' post' + (pp ? '' : ' pf') + (pn ? '' : ' pl') : '') + '"><a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a><span class="nw xp-lv">' + lgl + '</span>' +
+        return '<div class="xg' + (g.stage ? ' post' + (pp ? '' : ' pf') + (pn ? '' : ' pl') : '') + '"><a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a>' + (opt ? '' : '<span class="nw xp-lv">' + lgl + '</span>') +
           '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
           '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
           '<a class="xp-sc" href="' + mu + '">' + esc(g.s) + '</a><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
