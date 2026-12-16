@@ -1848,8 +1848,15 @@ def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | Non
     for f in files:
         code = f.stem.rsplit("_", 1)[-1].upper()
         area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
-        for t in (json.loads(f.read_text()).get("teams") or {}).values():
+        # a team re-read with a URL (a live TennisLink page) wins over an older copy without one, so it is the copy
+        # kept when the same team is in the file twice (see the roster check below)
+        recs = sorted((json.loads(f.read_text()).get("teams") or {}).values(), key=lambda t: not t.get("url"))
+        split = {(t.get("league"), t.get("flight"), t.get("name")) for t in recs if t.get("subflight")}
+        for t in recs:
             if not t.get("name") or not t.get("league"):
+                continue
+            # the pre-split copy of a team whose flight TennisLink has since split into subflights
+            if not t.get("subflight") and (t["league"], t.get("flight"), t["name"]) in split:
                 continue
             # TennisLink pads a forming flight with numbered placeholder slots ("14", "15", "20"): skip a team whose
             # name is only a number when it has no roster and no captain, so a real team named "20" still shows
@@ -1862,7 +1869,10 @@ def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | Non
             # Bill Oakley's 40+ 4.0 team showed twice)
             names = tuple(sorted(norm_name(r.get("name", "")) for r in t.get("roster") or []))
             if names:
-                sig = (area, t["league"], flight, norm_name(t.get("captain") or ""), names)
+                # keyed on the flight WITHOUT its subflight: when TennisLink splits a forming flight into
+                # subflights ("3.5 WOMEN- 40 & OVER" -> ".../A"), the crawl file keeps the old copy too, and every
+                # NV team showed twice (Shirin, 2026-12-16: LTF1 M. Fenn twice)
+                sig = (area, t["league"], t.get("flight", ""), norm_name(t.get("captain") or ""), names)
                 if sig in seen_roster:
                     continue
                 seen_roster.add(sig)
