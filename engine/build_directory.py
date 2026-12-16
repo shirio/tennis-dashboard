@@ -3141,7 +3141,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             w, l = games_won(ln.get("score") or "")
             if w + l == 0:
                 continue
-            pre = [(line_tl.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]
+            pre = [(line_tl_e.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]  # engine scale (Sharks rule)
             if not all(v and v[0] is not None for v in pre):
                 # mixed lines aren't rated, so no pre-match values: use everyone's current shIQ
                 cur = [(info.get(x) or {}).get("shiq") for x in ps + opp]
@@ -3174,7 +3174,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             w, l = games_won(ln.get("score") or "")
             if w + l == 0:
                 continue
-            pre = [(line_tl.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]
+            pre = [(line_tl_e.get(x) or {}).get(f"{mid}|{line}") for x in ps + opp]  # engine scale (Sharks rule)
             if not all(v and v[0] is not None for v in pre):
                 continue
             share = w / (w + l) if ln["winner"] == side else l / (w + l)
