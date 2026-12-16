@@ -1154,6 +1154,7 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 /* explorer: search beside the Singles/Doubles tabs; one control row; Columns menu like Players' */
 .xp-top { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
 .xp-top .xp-q { flex: 0 1 260px; }
+.xp-srow .xp-q { flex: 1 1 auto; min-width: 0; }  /* a league tab's filter spans the card (Shirin, 2026-12-16) */
 .xp-ctl .xp-pick { flex: 0 1 170px; }
 .xp-ctl .xp-pick input { padding: 0; box-shadow: none; width: 100%; background: transparent; }
 .xp-pick .tm-sugg { top: calc(100% + 4px); left: 0; right: auto; min-width: 220px; }
