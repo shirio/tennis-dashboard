@@ -16,7 +16,8 @@ from bisect import bisect_right
 import math
 from engine import ratings_v9 as V9
 
-LR = 0.3            # offset step per unit of game share above/below expected
+# 0.3 -> 0.4 (2026-12-16): with the slower shIQ, 2026 mixed Brier .19754 -> .19652 (0.5 ~same, 0.6 worse)
+LR = 0.4            # offset step per unit of game share above/below expected
 BOOST = 2.0         # ... doubled for a player's first BOOST_LINES mixed lines
 BOOST_LINES = 5
 MAN_ABOVE = 0.2     # pair sum bonus per NTRP level the man is above the woman
