@@ -943,7 +943,7 @@
   }
   function xpSection(D, L, kind, rows) {
     var flights = L.flights.length > 1 ? L.flights.map(function (f) { return f.name; }).filter(Boolean) : [];
-    var st = { key: 'q', desc: true, f: '', min: kind === 'db' ? 2 : 1, q: '', open: {} };
+    var st = { key: 'w', desc: true, f: '', min: kind === 'db' ? 2 : 1,  /* by record (Shirin, 2026-12-16) */ q: '', open: {} };
     var mins = [1, 2, 3];
     var sec = document.createElement('section');
     sec.className = 'sec row last';
@@ -964,14 +964,14 @@
       t: function (r) { return teamName(D, r.tid, '', true).toLowerCase(); },
       f: function (r) { return r.flight; },
       q: function (r) { return r.sq; },
-      w: function (r) { return r.w - r.lo + (r.w + r.lo) / 1000; },
+      w: function (r) { return r.w - r.lo / 1000; },  // most wins, then fewest losses (Shirin, 2026-12-16)
       p: function (r) { return r.w / (r.w + r.lo) + (r.w + r.lo) / 1e4; },
       o: function (r) { return r.opp; },
       l: function (r) { return r.games.length; },
       r: function (r) { return r.games.length; }
     };
     function detail(r) {
-      return '<div class="xp-det">' + r.games.map(function (g) {
+      return '<div class="xp-dw"><div class="xp-det">' + r.games.map(function (g) {
         var opp = g.dflt ? '<em class="dfm">default</em>' : g.opp.map(function (x) { return plink(D, x).replace('class="nw"', 'class="xp-l"'); }).join(' / ');
         var oq = g.oq.length && g.oq.every(function (x) { return x != null; }) ? f2(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length) : '';
         var ot = g.ot.t && D.teams[g.ot.t] ? teamName(D, g.ot.t, '', true) : (g.ot.n || '');
@@ -982,8 +982,16 @@
           '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (ot ? ' <span class="lab">· ' + esc(ot) + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
           '<span class="xp-sc">' + esc(g.s) + '</span><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
           '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div>';
     }
+    // phones: an open row's matches get their own sideways scroll at the card's visible width, so they always open
+    // at the left edge whatever the table's scroll, like the state explorer (Shirin, 2026-12-16)
+    function sizeOpen() {
+      var sc = grid.parentNode, ph = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+      var w = sc.clientWidth - (parseFloat(getComputedStyle(sc).paddingLeft) || 0) - (parseFloat(getComputedStyle(sc).paddingRight) || 0);
+      grid.querySelectorAll('.xp-dw').forEach(function (d) { d.classList.toggle('own', !!ph); d.style.width = ph ? w + 'px' : ''; d.scrollLeft = 0; });
+    }
+    window.addEventListener('resize', sizeOpen);
     function draw() {
       var q = st.q.toLowerCase().split(/\s+/).filter(Boolean);
       var list = rows.filter(function (r) {
@@ -1016,6 +1024,7 @@
       });
       if (!list.length) h += '<span class="mut xp-none">' + (rows.length ? 'No one matches.' : kind === 'db' ? 'No doubles lines yet.' : 'No singles lines yet.') + '</span>';
       grid.innerHTML = h;
+      if (grid.offsetParent) sizeOpen();
       if (grid.offsetParent) pinNames(grid.parentNode);
     }
     function resort(e) {
@@ -1199,7 +1208,7 @@
       u: function (r) { var xs = r.refs.map(function (x) { var p = pref(x); return p ? parseFloat(p[3]) : NaN; }); if (xs.some(isNaN)) return null; return xs.reduce(function (a, b) { return a + b; }, 0) / xs.length; },
       v: function (r) { return r.lvl; },
       q: function (r) { return r.sq; },
-      w: function (r) { return r.w - r.lo + (r.w + r.lo) / 1000; },
+      w: function (r) { return r.w - r.lo / 1000; },  // most wins, then fewest losses (Shirin, 2026-12-16)
       p: function (r) { return r.w / (r.w + r.lo) + (r.w + r.lo) / 1e4; },
       o: function (r) { return r.opp; },
       l: function (r) { return r.games.length; },
