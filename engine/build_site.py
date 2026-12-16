@@ -1348,7 +1348,7 @@ def _engine_info(info: dict) -> dict:
 
 
 SINGLES_POINTS = 3.0  # singles lines in the last 6 months count 1, older ones up to 2 years 0.5
-SINGLES_TIE = float(os.environ.get("SINGLES_TIE", 0.05))  # lineup totals this close count as a tie, broken by singles experience
+SINGLES_TIE = 0.05  # lineup totals this close count as a tie, broken by singles experience
 SINGLES_NEAR = 2.0  # a near miss can still play singles when clearly stronger than every qualifier
 
 LINE_FMT: dict = defaultdict(Counter)  # (season, tag, div, level) and coarser keys -> Counter of (singles, doubles)
@@ -1629,8 +1629,6 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     # singles points, over Shi, 7.5, on 2027 40+ 3.5 All In 1; singles experience doesn't predict singles
     # results either way once the rating is known, so it only breaks ties)
     total, _pts, singles, dbl = max((c for c in combos if c[0] >= top - SINGLES_TIE), key=lambda c: (c[1], c[0]))
-    if os.environ.get("SDBG") and tid in os.environ["SDBG"].split(","):
-        print("SDBG", tid, last, sorted(((round(c[0], 3), c[1], c[2]) for c in combos), reverse=True)[:4], flush=True)
     out["sk"] = round((sum(ss[p] for p in singles) + sum(sq[p] for p in dbl)) / need, 3)
     # who plays with whom: the best pairing of the top doubles players plus a few more, counting each
     # pair's chemistry (their record together vs what their ratings expected)
