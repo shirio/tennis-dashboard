@@ -3853,6 +3853,8 @@ def build_directory() -> dict:
             appeals.append(_appeal_cell(a))
         if href:  # History card on the player page: the same levels as the year columns
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
+            # appeal direction per year: the level chart rings where the computer had them (Shirin, 2026-12-16, option C)
+            info["ap"] = {y: ("u" if a[0] == "↑" else "d") for y, a in zip(DIR_YEARS, appeals) if a and a[0] in ("↑", "↓")}
         if href and appeals[DIR_YEARS.index(info.get("cur_year") or YEAR_FROM)]:
             info["appeal"] = appeals[DIR_YEARS.index(info.get("cur_year") or YEAR_FROM)]
         rows.append([_nc(r["name"]), r.get("gender"), dyn, href,

@@ -700,7 +700,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     cy, cur_season = _current_season()
     _cy = info.get("cur_year")
     pd = {"v": 1, "g": g, "nm": name, "ly": ly, "cs": [cy, cur_season], "cy": _cy,
-          "yrs": [list(t) for t in (info.get("years") or [])], "lv": float(lvl) if lvl is not None else None, "lt": letter or "",
+          "yrs": [list(t) + ([(info.get("ap") or {})[t[0]]] if t[0] in (info.get("ap") or {}) else []) for t in (info.get("years") or [])], "lv": float(lvl) if lvl is not None else None, "lt": letter or "",
           "bp": {k: bump[k] for k in ("call", "levels") if bump.get(k) is not None} if bump else None, "bv": 1 if bval else 0,
           "tt": tt, "pp": pp, "T": [z[3] for z in trows], **({"RT": rteams} if rteams else {}), "P": partners, "R": rows}
 

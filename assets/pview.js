@@ -156,7 +156,10 @@
   function histSvg(yrsIn, bump, level, letter, gender) {
     var g = gender === 'M' ? 'M' : 'W', ink = g === 'M' ? '#0E1A2E' : '#2A0E1E', cur = D.cy;
     var known = [];
-    (yrsIn || []).forEach(function (t) { if (t[1] != null && (!cur || t[0] <= cur)) known.push([t[0], +t[1], String(t[2] || '').toLowerCase()]); });
+    // k[3] = the computer's level for an appealed year: an appeal down moved them 0.5 below it, an appeal up 0.5 above
+    (yrsIn || []).forEach(function (t) {
+      if (t[1] != null && (!cur || t[0] <= cur)) known.push([t[0], +t[1], String(t[2] || '').toLowerCase(), t[3] === 'd' ? +t[1] + 0.5 : (t[3] === 'u' ? +t[1] - 0.5 : null)]);
+    });
     var est = null;
     if (bump && /^(up|lean_up|down|lean_down)$/.test(bump.call) && level != null) {
       var n0 = bump.levels || 1;
@@ -168,7 +171,7 @@
     for (var y = known[0][0]; y <= known[known.length - 1][0]; y++) years.push(y);
     if (est != null) years.push(years[years.length - 1] + 1);
     var w = Math.max(140, 44 * years.length);
-    var vals = known.map(function (k) { return k[1]; }).concat(est != null ? [est] : []);
+    var vals = known.map(function (k) { return k[1]; }).concat(known.filter(function (k) { return k[3] != null; }).map(function (k) { return k[3]; }), est != null ? [est] : []);
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = Math.max(hi - lo, 0.5);
     var top = 20, ph = 18, h = top + ph + 18, xs = {};
     years.forEach(function (yy, i) { xs[yy] = 16 + i * (w - 32) / Math.max(1, years.length - 1); });
@@ -212,8 +215,17 @@
         '<text x="' + fx(x1, 1) + '" y="' + fx(yv(est) - 8, 1) + '" font-size="12" font-weight="500" text-anchor="middle" fill="' + c + '">' + fx(est, 1) + '</text>';
     }
     known.forEach(function (k) {
-      out += '<circle cx="' + fx(xs[k[0]], 1) + '" cy="' + fx(yv(k[1]), 1) + '" r="4" fill="' + col(k[1]) + '" stroke="#FFFFFF" stroke-width="1.5"/>' +
-        '<text x="' + fx(xs[k[0]], 1) + '" y="' + fx(yv(k[1]) - 8, 1) + '" font-size="12" font-weight="500" text-anchor="middle" fill="' + labCol(k[1]) + '">' + fx(k[1], 1) + k[2] + '</text>';
+      var x = xs[k[0]], yd = yv(k[1]), ly = yd;
+      // appealed year: a faint dashed ring at the computer's level, dotted to the level after the appeal (option C, Shirin 2026-12-16)
+      if (k[3] != null) {
+        var yg = yv(k[3]), sg = yg < yd ? 1 : -1;
+        out += '<line x1="' + fx(x, 1) + '" x2="' + fx(x, 1) + '" y1="' + fx(yg + sg * 4, 1) + '" y2="' + fx(yd - sg * 5.5, 1) + '" stroke="' + col(k[1]) +
+          '" stroke-width="1.3" stroke-dasharray="2 2"/>' +
+          '<circle cx="' + fx(x, 1) + '" cy="' + fx(yg, 1) + '" r="3.5" fill="#FFFFFF" stroke="' + col(k[1]) + '" stroke-width="1.3" stroke-dasharray="2 1.6"/>';
+        ly = Math.min(yg, yd);
+      }
+      out += '<circle cx="' + fx(x, 1) + '" cy="' + fx(yd, 1) + '" r="4" fill="' + col(k[1]) + '" stroke="#FFFFFF" stroke-width="1.5"/>' +
+        '<text x="' + fx(x, 1) + '" y="' + fx(ly - 8, 1) + '" font-size="12" font-weight="500" text-anchor="middle" fill="' + labCol(k[1]) + '">' + fx(k[1], 1) + k[2] + '</text>';
     });
     out += years.map(function (yy) { return '<text x="' + fx(xs[yy], 1) + '" y="' + (h - 3) + '" font-size="11" text-anchor="middle" fill="#8E978B">’' + String(yy).slice(2) + '</text>'; }).join('');
     return '<svg class="hist-svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" font-family="Inter, sans-serif" ' +
