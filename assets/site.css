@@ -1500,6 +1500,16 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .sgr [data-href] { cursor: pointer; }
 .card[data-cardlink], .card:has(.rowhov) { cursor: pointer; }
 .sgr .rowhov { background: #F3EFE4; }
+/* the hovered row is one wash end to end (Shirin, 2026-12-16: it was a strip per cell with gaps): cells pad
+   vertically instead of the grid's row gap, the column gap is filled from the left, and the row's ends round off
+   8px past the text, in room the scroller gives back from the card's padding */
+.scroll-x:has(> .sg.sgr) { margin: 0 -8px; padding: 0 8px; }
+.sg.sgr { row-gap: 0; }
+.sgr > .h { padding-bottom: 5px; }
+.sgr > [data-href] { padding-top: 5px; padding-bottom: 5px; }
+.sgr > .nw[data-href] { margin-left: -8px; padding-left: 8px; border-radius: 8px 0 0 8px; }
+.sgr > .le[data-href] { margin-right: -8px; padding-right: 8px; border-radius: 0 8px 8px 0; }
+.sgr > .w.rowhov { box-shadow: -4px 0 0 #F3EFE4; }
 
 /* phones: registration table number columns are only as wide as their numbers, so team + captain stay on one
    line: "Players" spills left over the blank Team header, "Team avg" wraps, 12px between columns (Shirin, 2026-12-14) */
