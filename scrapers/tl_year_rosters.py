@@ -95,6 +95,19 @@ def open_standings(page, url):
 _REFRESHED: set = set()   # teams re-read in this --refresh run
 
 
+def drop_subflight_twins(out, tid, seen=()):
+    """TennisLink sometimes splits a forming flight into subflights ("3.5 WOMEN- 40 & OVER" -> ".../A") or merges
+    them back. The same team then has a second key that differs only by subflight: drop the copy not just read, so
+    the file holds each team once (2026-12-16: every NV team showed twice on the site)."""
+    t = out["teams"][tid]
+    me = (t["league"], t["flight"].upper(), t["name"].upper())
+    for k, o in list(out["teams"].items()):
+        if k != tid and k not in seen and (o.get("league"), (o.get("flight") or "").upper(),
+                                            (o.get("name") or "").upper()) == me:
+            print(f"    dropped {k} (now {tid})", flush=True)
+            del out["teams"][k]
+
+
 def walk_league(page, out, league, url, names, save, refresh=False):
     if not open_standings(page, url):
         print(f"  [warn] {league}: no Team Standings", flush=True)
@@ -140,6 +153,7 @@ def walk_league(page, out, league, url, names, save, refresh=False):
             print(f"    new team {tid}", flush=True)
         out["teams"][tid] = rec
         seen.add(tid)
+        drop_subflight_twins(out, tid, seen)
         for r in rec["roster"]:
             names.add(stt.norm(r["name"]))
         print(f"    {tid}: {len(rec['roster'])} players", flush=True)
