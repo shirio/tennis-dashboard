@@ -539,7 +539,7 @@
       // a click anywhere on the row opens the team, not only on its name (Shirin, 2026-12-14)
       var th = D.teams[x.tid] ? ' data-href="' + esc(teamUrl(D.year, D.season, x.tid)) + '"' : '';
       h += '<span class="nw"' + th + '>' + tlink(D, x.tid, '', { cap: true, both: true }) + '</span>' +
-        '<span class="w w1"' + th + '>' + (t.ro || []).length + '</span><span class="w w1"' + th + '>' + (t.ta != null ? f2(t.ta) : '–') + '</span><span class="w w1"' + th + '>' + (t.sk != null ? f2(t.sk) : '–') + '</span>';
+        '<span class="w w1"' + th + '>' + (t.ro || []).length + '</span><span class="w w1"' + th + '>' + (t.ta != null ? f2(t.ta) : '–') + '</span><span class="w w1 le"' + th + '>' + (t.sk != null ? f2(t.sk) : '–') + '</span>';
     });
     return '<div class="scroll-x"><div class="sg sgr" data-reg="' + fi + '" style="grid-template-columns:minmax(min-content, max-content) repeat(3, max-content)">' + h + '</div></div>';
   }
@@ -582,7 +582,10 @@
   // the whole row lights up while the pointer is anywhere on its band
   document.addEventListener('mouseover', function (e) {
     document.querySelectorAll('.rowhov').forEach(function (x) { x.classList.remove('rowhov'); });
-    var t = bandTarget(e);
+    // on a registration row's own link (team or captain) too: the row lights up wherever the pointer is on it
+    // (Shirin, 2026-12-16: hovering the team name lit only the name)
+    var own = e.target.closest && e.target.closest('.sgr [data-href]');
+    var t = own ? { row: own, href: own.getAttribute('data-href') } : bandTarget(e);
     if (!t || !t.row) return;
     var g = t.row.closest('.sgr');
     if (g) g.querySelectorAll('[data-href="' + t.href.replace(/"/g, '\\"') + '"]').forEach(function (x) { x.classList.add('rowhov'); });
