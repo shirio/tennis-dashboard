@@ -1851,12 +1851,14 @@ def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | Non
         # a team re-read with a URL (a live TennisLink page) wins over an older copy without one, so it is the copy
         # kept when the same team is in the file twice (see the roster check below)
         recs = sorted((json.loads(f.read_text()).get("teams") or {}).values(), key=lambda t: not t.get("url"))
-        split = {(t.get("league"), t.get("flight"), t.get("name")) for t in recs if t.get("subflight")}
+        split = {(t.get("league"), t.get("flight")) for t in recs if t.get("subflight")}
         for t in recs:
             if not t.get("name") or not t.get("league"):
                 continue
-            # the pre-split copy of a team whose flight TennisLink has since split into subflights
-            if not t.get("subflight") and (t["league"], t.get("flight"), t["name"]) in split:
+            # once TennisLink splits a flight into subflights (at registration close), only the subflights' teams
+            # are real: a copy without a subflight is either a pre-split copy of one of them or a team that didn't
+            # make the roster minimum and was dropped (Shirin, 2026-12-16: 7 zero-player 40+ W 3.5 teams)
+            if not t.get("subflight") and (t["league"], t.get("flight")) in split:
                 continue
             # TennisLink pads a forming flight with numbered placeholder slots ("14", "15", "20"): skip a team whose
             # name is only a number when it has no roster and no captain, so a real team named "20" still shows

@@ -35,6 +35,15 @@ class TestRegistrationDupes(unittest.TestCase):
         self.assertEqual(sorted(t["name"] for t in out.values()), ["EMPTY", "LTF #1"])
         self.assertTrue(all(t["flight"] == "3.5 W / A" for t in out.values()))
 
+    def test_teams_dropped_at_split_go(self):
+        out = self.run_crawl({
+            "a": team("3.5 W", "A", "LTF #1", "http://x", ["Ann A"]),
+            "b": team("3.5 W", "", "LVCC", "http://w", []),
+            "c": team("3.5 W", "", "RED ROCK #1", "http://v", ["Bea B"]),
+            "d": team("3.5 W", "A", "RED ROCK", "http://u", ["Bea B"]),
+        })
+        self.assertEqual(sorted(t["name"] for t in out.values()), ["LTF #1", "RED ROCK"])
+
     def test_unsplit_flight_kept(self):
         out = self.run_crawl({"a": team("3.0 W", "", "DTC", "http://z", ["Ann A"])})
         self.assertEqual(len(out), 1)
