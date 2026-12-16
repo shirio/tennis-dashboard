@@ -1823,7 +1823,42 @@ class XpYear:
         return {"state": st.upper(), "year": year, "P": self.P, "T": self.T, "L": self.L, "M": self.M, "R": self.R}
 
 
-def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | None:
+def _cal_divs(lg: dict) -> set:
+    """Genders a league-calendar entry covers (W, M, X), from its div, its flights or its estimated ends."""
+    if lg.get("div"):
+        return {lg["div"]}
+    return {f.get("div") for f in lg.get("flights") or [] if f.get("div")} | set(lg.get("est_end") or {})
+
+
+def _registration_closed(code: str, year: int, today: _date | None = None):
+    """A test: has this registration team's league passed its team registration deadline? The deadline comes from
+    the state's league calendar (data/schedule/<st>-<year>.json): the league with the team's tag whose first match is
+    the team's league start date, else the only league with that tag that season. Unknown league -> still open."""
+    today = today or _date.today()
+    try:
+        cal = json.loads((DATA_DIR / "schedule" / f"{code.lower()}-{year}.json").read_text()).get("leagues") or []
+    except (OSError, ValueError):
+        cal = []
+
+    def closed(t: dict) -> bool:
+        tag = _league_tag(t.get("league", ""))
+        m = re.match(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})", t.get("league_dates") or "")
+        start = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}" if m else None
+        same = [lg for lg in cal if lg.get("tag") == tag and lg.get("deadline")]
+        hit = [lg for lg in same if start and lg.get("start") == start]
+        if not hit and start:
+            season = _season(t.get("league", ""), [], t.get("league_dates", ""))
+            hit = [lg for lg in same if lg.get("season") == season]
+            div = _division(t.get("flight", "")) or _division(t.get("league", ""))
+            if len(hit) > 1 and div:   # e.g. 40+ (women and men) vs 40+ Mixed: same tag and season
+                hit = [lg for lg in hit if div in _cal_divs(lg)] or hit
+        if len({lg["deadline"] for lg in hit}) != 1:
+            return False
+        return today.isoformat() > hit[0]["deadline"]
+    return closed
+
+
+def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date | None = None) -> dict | None:
     """Teams forming in registration (no matches yet), from data/tl_rosters_<year>_<st>.json (the Mac crawl), as a
     crawl the season builder reads: the Schedule's registration chips open these league pages (Shirin, 2026-12-10).
     Roster names link to a person only when the latest crawl has exactly one person of that name in the state."""
@@ -1852,11 +1887,17 @@ def registration_crawl(year: int, latest: dict, older: tuple = ()) -> dict | Non
         # kept when the same team is in the file twice (see the roster check below)
         recs = sorted((json.loads(f.read_text()).get("teams") or {}).values(), key=lambda t: not t.get("url"))
         split = {(t.get("league"), t.get("flight"), t.get("name")) for t in recs if t.get("subflight")}
+        closed = _registration_closed(code, year, today)
         for t in recs:
             if not t.get("name") or not t.get("league"):
                 continue
             # the pre-split copy of a team whose flight TennisLink has since split into subflights
             if not t.get("subflight") and (t["league"], t.get("flight"), t["name"]) in split:
+                continue
+            # once a league's registration deadline has passed, TennisLink drops every team that didn't reach its
+            # roster minimum: a team with no players is gone (Shirin, 2026-12-16: 7 zero-player 40+ W 3.5 teams
+            # still showed after the Dec 15 deadline)
+            if not t.get("roster") and closed(t):
                 continue
             # TennisLink pads a forming flight with numbered placeholder slots ("14", "15", "20"): skip a team whose
             # name is only a number when it has no roster and no captain, so a real team named "20" still shows

@@ -155,6 +155,16 @@ def drop_subflight_twins(out, tid, seen=()):
             del out["teams"][k]
 
 
+def drop_gone_teams(out, league, listed):
+    """When registration closes, TennisLink drops every team that didn't reach its minimum roster (and a flight
+    split into subflights lists only the teams that made it). A team of this league that its standings no longer
+    list is gone: drop it from the file (Shirin, 2026-12-16: 7 zero-player 40+ W 3.5 teams still showed)."""
+    for k, t in list(out["teams"].items()):
+        if t.get("league") == league and k not in listed:
+            print(f"    gone from TennisLink: {k} ({len(t.get('roster') or [])} players)", flush=True)
+            del out["teams"][k]
+
+
 def walk_league(page, out, league, url, names, save, refresh=False):
     if not open_standings(page, url):
         print(f"  [warn] {league}: no Team Standings", flush=True)
@@ -163,9 +173,12 @@ def walk_league(page, out, league, url, names, save, refresh=False):
     seen = _REFRESHED if refresh else set()
     todo = [l for l in links if "HOLDING" not in l["team"].upper()]
     print(f"  league {league}: {len(todo)} teams", flush=True)
+    tid_of = lambda l: "|".join([league, l["flight"].upper() + ("/" + l["sub"].upper() if l["sub"] else ""),
+                                 l["team"].upper()])
+    if refresh and todo:
+        drop_gone_teams(out, league, {tid_of(l) for l in todo})
     for l in todo:
-        tid = "|".join([league, l["flight"].upper() + ("/" + l["sub"].upper() if l["sub"] else ""),
-                        l["team"].upper()])
+        tid = tid_of(l)
         known = out["teams"].get(tid)
         if known and not (refresh and tid not in seen):
             continue
