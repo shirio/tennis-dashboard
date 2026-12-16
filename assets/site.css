@@ -532,8 +532,8 @@ table.pm tr[hidden] { display: none; }
 table.pm tr.post td { background: linear-gradient(180deg, #F3F0F7 0%, #EFEBF4 100%); }
 table.pm tr.post.pf td:first-child { border-top-left-radius: 8px; }
 table.pm tr.post.pf td:last-child { border-top-right-radius: 8px; }
-table.pm tr.post.pl td:first-child { border-bottom-left-radius: 8px; }
-table.pm tr.post.pl td:last-child { border-bottom-right-radius: 8px; }
+table.pm tr.post.po-l td:first-child { border-bottom-left-radius: 8px; }
+table.pm tr.post.po-l td:last-child { border-bottom-right-radius: 8px; }
 table.pm tr.wko td { opacity: .7; }
 table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-sq, table.no-c-pt .c-pt, table.no-c-op .c-op { display: none; }
 @media (max-width: 760px) {
@@ -702,11 +702,11 @@ table.pm tr.post[data-href]:hover td.c-date, table.pm tr.post[data-href]:focus-w
 table.pm:not(.no-c-op) tr.post[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post[data-href]:focus-within td.c-op,
 table.pm.no-c-op tr.post[data-href]:hover td.c-sc, table.pm.no-c-op tr.post[data-href]:focus-within td.c-sc { border-radius: 0; }
 table.pm tr.post.pf[data-href]:hover td.c-date, table.pm tr.post.pf[data-href]:focus-within td.c-date { border-top-left-radius: 8px; }
-table.pm tr.post.pl[data-href]:hover td.c-date, table.pm tr.post.pl[data-href]:focus-within td.c-date { border-bottom-left-radius: 8px; }
+table.pm tr.post.po-l[data-href]:hover td.c-date, table.pm tr.post.po-l[data-href]:focus-within td.c-date { border-bottom-left-radius: 8px; }
 table.pm:not(.no-c-op) tr.post.pf[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pf[data-href]:focus-within td.c-op,
 table.pm.no-c-op tr.post.pf[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pf[data-href]:focus-within td.c-sc { border-top-right-radius: 8px; }
-table.pm:not(.no-c-op) tr.post.pl[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pl[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr.post.pl[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pl[data-href]:focus-within td.c-sc { border-bottom-right-radius: 8px; }
+table.pm:not(.no-c-op) tr.post.po-l[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.po-l[data-href]:focus-within td.c-op,
+table.pm.no-c-op tr.post.po-l[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.po-l[data-href]:focus-within td.c-sc { border-bottom-right-radius: 8px; }
 /* every pill menu, including the Players selects, uses the player page's menu rows */
 .menu button { width: 100%; font: inherit; font-size: 14px; align-items: center; }
 /* every menu row highlights on hover and keyboard focus, in the tables' row-highlight color (Shirin, 2026-12-01);

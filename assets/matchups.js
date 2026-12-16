@@ -262,7 +262,7 @@
         var t = x.tr.cloneNode(true), po = t.classList.contains('post');
         if (x.both) t.querySelectorAll('a[href]').forEach(function (a) { if (a.href.slice(-S.b.length) === S.b) a.classList.add('mu-me'); });
         t.classList.toggle('pf', po && !(rows[i - 1] && rows[i - 1].tr.classList.contains('post')));
-        t.classList.toggle('pl', po && !(rows[i + 1] && rows[i + 1].tr.classList.contains('post')));
+        t.classList.toggle('po-l', po && !(rows[i + 1] && rows[i + 1].tr.classList.contains('post')));
         return t.outerHTML;
       }).join('');
       return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + html + '</tbody></table></div>';
