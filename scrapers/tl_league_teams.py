@@ -95,8 +95,9 @@ def team_groups(page, league_url: str):
 
 def fetch_queue(page, d) -> None:
     prog = d["_progress"]
-    queue = [(k, q) for k, q in prog["match_queue"].items()
-             if not d["matches"].get(k, {}).get("lines")]
+    # only scorecards never opened; ones read with no lines (defaults, no team reported,
+    # unplayed) are left to the results pull (tl_update), so a restart doesn't redo them
+    queue = [(k, q) for k, q in prog["match_queue"].items() if k not in d["matches"]]
     print(f"fetching {len(queue)} matches", flush=True)
     for j, (k, q) in enumerate(queue, 1):
         try:
