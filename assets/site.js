@@ -1109,18 +1109,25 @@
     var withIx = f.with != null ? pidIx[f.with] : null, vsIx = f.vs != null && kind === 'db' ? pidIx[f.vs] : null;  // singles has no opponent search: a player's own page covers it (Shirin, 2026-12-08)
     // ---- filter pills, built from what this year has
     var Ls = X.L, seasons = [], divs = [], tags = [], lvls = [];
-    Ls.forEach(function (l) {
-      if (f.season && l[0] !== f.season) return;
-      if (seasons.indexOf(l[0]) < 0) seasons.push(l[0]);
+    // menus offer only leagues and levels that have lines of this kind: no singles at combo levels like 9.0
+    // (Shirin, 2026-12-16)
+    var kindCh = kind === 'db' ? 'D' : 'S', hasL = {}, lineLv = {};
+    X.R.forEach(function (r) {
+      if (r[1].charAt(0) !== kindCh) return;
+      var li = X.M[r[0]][2], l = Ls[li];
+      hasL[li] = 1;
+      (lineLv[li] || (lineLv[li] = {}))[xpLineLevel(l[4], r[1])] = 1;
     });
-    seasons = SEAS.filter(function (s) { return Ls.some(function (l) { return l[0] === s; }); });
-    Ls.forEach(function (l) {
+    var Lk = Ls.map(function (l, i) { return hasL[i] ? [l, i] : null; }).filter(Boolean);
+    seasons = SEAS.filter(function (s) { return Lk.some(function (x) { return x[0][0] === s; }); });
+    Lk.forEach(function (x) {
+      var l = x[0];
       if (f.season && l[0] !== f.season) return;
       if (divs.indexOf(l[3]) < 0) divs.push(l[3]);
       if (f.div && l[3] !== f.div) return;
       if (tags.indexOf(l[2]) < 0) tags.push(l[2]);
       if (f.tag && l[2] !== f.tag) return;
-      l[4].split('/').forEach(function (v) { if (lvls.indexOf(v) < 0) lvls.push(v); });
+      Object.keys(lineLv[x[1]]).forEach(function (v) { if (lvls.indexOf(v) < 0) lvls.push(v); });
     });
     divs = ['W', 'M', 'X'].filter(function (d) { return divs.indexOf(d) >= 0; });
     tags.sort(tagCmp); lvls.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
