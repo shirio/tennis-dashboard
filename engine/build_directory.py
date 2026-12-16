@@ -2560,6 +2560,7 @@ def _nv_bumps(players: list[dict], links: dict, usta: list[dict]) -> tuple[dict,
 _CRAWL: dict = {}
 # crawl people seen only in an earlier season's crawl: {cpid: (year, person)}
 _PAST_PEOPLE: dict[str, tuple] = {}
+_LIST_PEOPLE: dict = {}  # TennisLink id -> person stub, for list-only pages (no crawled match)
 
 # Player page folders (Shirin, 2026-12-03): Nevada players stay in players/nv/, the other Intermountain
 # states get players/<st>/, and everyone else a folder per USTA section. A page id with a folder
@@ -2786,7 +2787,69 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
         pages[pg] = {"p": p, "hist": c_hist[cpid], "pit": TimelinePit(c_tl.get(cpid)), "info": info}
         pid_page[cpid] = pg
+    _plan_list_pages(db, pages, pid_page, newest, shiq)
     return pages, pid_page
+
+
+def _plan_list_pages(db: list, pages: dict, pid_page: dict, newest: dict, shiq: dict) -> None:
+    """Pages for people on a state's year-end list who never played a crawled match, e.g. a new self-rate
+    registering for 2027 (Shirin, 2026-12-16: Prakash Holalkere showed a bare "4.0" with no page on Whitney's
+    2027 roster; "If we have someone at all they need to be searchable with a page", 2026-12-03). The page id is
+    keyed by the TennisLink id, which is what a crawl person id is, so registration rosters link to it too.
+    Nevada always; the other Intermountain states in the all-states build."""
+    from engine.crawl_history import TimelinePit
+    _LIST_PEOPLE.clear()
+    have = set(pid_page)
+    for p in db:
+        if p.get("id") in pages:
+            k = _par1(p.get("history_url"))
+            if k:
+                have.add(k)
+    codes = [c for c in IM_AREAS.values() if ALL_STATES or c == STATE.lower()]
+    lists = {c: {y: {_par1(r.get("history_url")): r for r in _load(DATA_DIR / f"ntrp_{c}_{y}.json", [])}
+                 for y in (YEAR_FROM, YEAR_TO)} for c in codes}
+    n = 0
+    for code in codes:
+        seen: set = set()
+        for year in (YEAR_TO, YEAR_FROM):
+            for r in _load(DATA_DIR / f"ntrp_{code}_{year}.json", []):
+                k = _par1(r.get("history_url"))
+                if not k or k in have or k in seen or not r.get("name"):
+                    continue
+                seen.add(k)
+                nl = newest.get(k) or r
+                if not nl.get("level"):
+                    continue  # on the list with no level: nothing to show yet
+                base = _slug(r["name"]) if code == STATE.lower() else f"{code}/{_slug(r['name'])}"
+                pg, i = base, 2
+                while pg in pages:
+                    pg, i = f"{base}-{i}", i + 1
+                sq = shiq.get(k) or {}
+                p = {"name": _nc(r["name"]), "id": pg, "global_rating": sq.get("shiq"),
+                     "shiq_singles": sq.get("shiq_singles"),
+                     "ntrp_rating": f"{nl['level']} {nl.get('rating_type') or ''}".strip(),
+                     "history_url": r.get("history_url")}
+                info = {"city": (r.get("city") or "").title() or None, "state": code.upper(),
+                        "gender": nl.get("gender") if nl.get("gender") in ("F", "M") else (r.get("gender") or "F"),
+                        "level": nl["level"], "rating_type": nl.get("rating_type"),
+                        "rating_date": nl.get("rating_date")}
+                by_year = _crawl_page_years(k, nl, r["name"], _area_first_year(
+                    next((a for a, c in IM_AREAS.items() if c == code), "")))
+                # every year-end list they're on is that year's level (Prakash: S 5/13/2025, on the 2027 list)
+                for ly in (YEAR_FROM, YEAR_TO):
+                    lr = lists[code][ly].get(k)
+                    if lr and lr.get("level"):
+                        by_year[ly] = {"level": lr["level"], "rating_type": lr.get("rating_type")}
+                if any(v.get("level") is not None for v in by_year.values()):
+                    info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
+                    info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
+                pages[pg] = {"p": p, "hist": [], "pit": TimelinePit(None), "info": info}
+                pid_page[k] = pg
+                _LIST_PEOPLE[k] = {"name": r["name"], "tl_pid": k, "history_url": r.get("history_url"),
+                                   "area": next((a for a, c in IM_AREAS.items() if c == code), "")}
+                have.add(k)
+                n += 1
+    print(f"  [pages] {n} list-only players (on a year-end list, no crawled match) get a page")
 
 
 @functools.lru_cache(maxsize=None)
@@ -3399,7 +3462,7 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
     rows = []
     for r in usta:
         k = _par1(r.get("history_url")) or ""
-        cpid = by_tl.get(k)
+        cpid = by_tl.get(k) or (k if k in _LIST_PEOPLE else None)
         page = pid_page.get(cpid) if cpid else None
         sq = (crawl_shiq.get(cpid) or {}).get("shiq") if cpid else None
         if sq is None and cpid in core:
@@ -3419,7 +3482,9 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
                      _page_href(page) if page else None, lv, lt,
                      _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
                      _bump_est_data(bump), [None] * len(DIR_YEARS)])
-    listed = {_par1(r.get("history_url")) for r in usta} | set(nxt)
+    # only this year's list counts as listed: people new on next year's list get their row below
+    # (Shirin, 2026-12-16: new 2027 players had no Players row at all)
+    listed = {_par1(r.get("history_url")) for r in usta}
     return rows + _unlisted_dir_rows(code, listed, pages or {}, pid_page, crawl_shiq, crawl_bumps, wtn_tl)
 
 
@@ -3438,7 +3503,8 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
     for cpid, pg in sorted(pid_page.items(), key=lambda x: x[1]):
         if ("/" in pg) == nv or (not nv and not pg.startswith(code.lower() + "/")):
             continue
-        y0, person = _PAST_PEOPLE.get(cpid) or (YEAR_FROM, (_CRAWL.get("people") or {}).get(cpid) or {})
+        y0, person = _PAST_PEOPLE.get(cpid) or (YEAR_FROM, (_CRAWL.get("people") or {}).get(cpid)
+                                                or _LIST_PEOPLE.get(cpid) or {})
         k = person.get("tl_pid") or _par1(person.get("history_url")) or ""
         if not k or k in listed or not person.get("name"):
             continue
@@ -3467,8 +3533,12 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
                 ros = _tl_year_levels(y).get(k)
                 if ros:
                     lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = ros["level"], ros.get("rating_type")
+        if cpid in _LIST_PEOPLE:  # a list-only page: the same years its History card shows
+            for y, l_, t_ in (v.get("info") or {}).get("years") or []:
+                if l_ is not None:
+                    lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = float(l_), t_
         nl = newest.get(k)
-        if nl:
+        if nl and cpid not in _LIST_PEOPLE:
             d = nl.get("rating_date") or ""
             ny = int(d[-4:]) + 1 if d[-4:].isdigit() else None
             if ny in DIR_YEARS and ny <= YEAR_TO:
@@ -3684,6 +3754,8 @@ def build_directory() -> dict:
         page_id = p["id"] if p and p["id"] in with_hist else None
         if not page_id:  # not a core player: the crawl's person with this TennisLink page
             cpid = person_by_url.get(r.get("history_url"))
+            if cpid is None and _par1(r.get("history_url")) in _LIST_PEOPLE:
+                cpid = _par1(r.get("history_url"))  # a list-only page (no crawled match)
             page_id = pid_page.get(cpid)
             if not bump:
                 bump = crawl_bumps.get(cpid)
@@ -3790,7 +3862,7 @@ def build_directory() -> dict:
                      _bump_est_data(bump), appeals])
 
     if not placeholder:
-        listed = {_par1(r.get("history_url")) for r in usta} | {_par1(r.get("history_url")) for r in nxt}
+        listed = {_par1(r.get("history_url")) for r in usta}  # next year's newcomers get rows below
         rows += _unlisted_dir_rows(STATE, listed, pages, pid_page, crawl_shiq, crawl_bumps, wtn_tl)
 
     # Player pages

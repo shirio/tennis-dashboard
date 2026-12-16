@@ -1315,13 +1315,27 @@ def pair_count(a, b, when) -> float:
     return sum(_pair_w(d, when) for d, _ in rs if when and d <= when)
 
 
+SMOOTH_DAYS = 365  # Sharks: engine number averaged over the year before the team's last match
+
+
 def _asof(pid, when, fallback):
     """pid's shIQ after their last line on or before `when` (a date key); fallback when none."""
     from bisect import bisect_right
     pts = (ASOF_E if _ENGINE else ASOF).get(pid)
+    if _ENGINE and not when and SMOOTH_DAYS:
+        _t = _date.today()  # a team with no match yet: the year up to today
+        when = (_t.year, _t.month, _t.day)
     if not pts or not when:
         return fallback
     i = bisect_right(pts, (when, float("inf")))
+    if _ENGINE and i and SMOOTH_DAYS:
+        # Sharks picks on the player's average over the past year, not one hot or cold streak (Shirin,
+        # 2026-12-16: Suzette's 4.64 peak put her at S1 over Tharika on winter 40+ 4.0 DTC3; on 2026 lines
+        # the year's average predicts better than the latest number, Brier .1598 -> .1528 in doubles)
+        cut = when[0] * 372 + when[1] * 31 + when[2] - SMOOTH_DAYS
+        xs = [v for k, v in pts[:i] if k[0] * 372 + k[1] * 31 + k[2] > cut]
+        if xs:
+            return sum(xs) / len(xs)
     if not i or i == len(pts):
         return fallback
     # ASOF is already on the display scale, each line capped by the level evidence the player had then
@@ -1553,9 +1567,9 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         return out
     # singles strength = the (as-of) shIQ plus the player's singles offset, shrunk toward 0 when it rests on few
     # singles matches, all on the display scale
-    # ...minus how much worse than expected they've done in singles lines lately (a penalty only: a few good
-    # singles results shouldn't jump a player ahead; Stacia Walker over Samantha on summer 4.0 DTC)
-    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) + min(0.0, singles_form(p, last)) for p in sq}
+    # (no singles-form penalty any more: it didn't predict singles results once the rating is known, and it kept
+    # Tharika Irvin, 47-9 in singles, off S1 on winter 40+ 4.0 DTC3; Shirin, 2026-12-16)
+    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) for p in sq}
     # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
     # singles on any other team (any level) within about a season (186 days) of this team's last match
     # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
@@ -1876,6 +1890,30 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
             by_name.setdefault(k, v)
         for pid, row in ((c or {}).get("people") or {}).items():
             lp.setdefault(pid, row)
+    # people on a state's year-end list who never played a crawled match (a new self-rate): their TennisLink id is
+    # their person id, and a unique name on the state's list links them (Shirin, 2026-12-16: Prakash Holalkere
+    # showed a bare "4.0" with no page on Whitney's 2027 roster)
+    from urllib.parse import parse_qs, unquote, urlparse
+    for code in sorted({f.stem.rsplit("_", 1)[-1].upper() for f in files}):
+        area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
+        by_list: dict = defaultdict(set)
+        rows_by: dict = {}
+        for ly in (year, year - 1):
+            for r in json.loads((DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").read_text()) \
+                    if (DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").exists() else []:
+                q = parse_qs(urlparse(r.get("history_url") or "").query).get("par1")
+                if q and r.get("name"):
+                    k = unquote(q[0])
+                    by_list[norm_name(r["name"])].add(k)
+                    rows_by.setdefault(k, r)
+        for nm, ks in by_list.items():
+            if (area, nm) not in by_name and len(ks) == 1:
+                k = next(iter(ks))
+                by_name[(area, nm)] = {k}
+                r = rows_by[k]
+                lp.setdefault(k, {"name": r["name"], "area": area, "tl_pid": k, "history_url": r.get("history_url"),
+                                  "level": f"{r.get('level') or ''} {r.get('rating_type') or ''}".strip(),
+                                  "on_list": True, "teams": [], "matches": []})
     teams, ident, people = {}, {}, {}
     seen_roster: set = set()
     for f in files:
