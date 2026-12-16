@@ -176,7 +176,7 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .sg.sgr { padding-right: 12px; }  /* room for the Sharks sort arrow inside the scroll box, numbers stay under their headers */
 .sg .me { font-weight: 600; }
 .sg .sep { grid-column: 1 / -1; border-top: 1px dashed #D3CABD; margin: 2px 0; }
-.scroll-x { overflow-x: auto; }
+.scroll-x { overflow-x: auto; overflow-y: hidden; }  /* never a vertical scroller: a pinned name 1-2px taller made phones catch page swipes in the roster (Shirin, 2026-12-16) */
 .tabs { display: flex; gap: 6px; }
 .tabs button { padding: 4px 12px; border: 0; border-radius: 999px; font-size: 13px; cursor: pointer; background: #ECE8DC; color: var(--ink2); }
 .tabs button:hover { background: #E2DCCD; }
