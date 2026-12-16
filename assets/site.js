@@ -860,11 +860,15 @@
         '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
     }).join('');
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
-    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule'], ['sg', 'Singles'], ['db', 'Doubles']]) +
+    // Singles / Doubles tabs appear only once the league has played lines (Shirin, 2026-12-16)
+    var xd = xpData(D, L), xpOn = xd.S.length + xd.D.length > 0;
+    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) +
       '<section class="sec row" data-psec="st sc">' + fl + '</section><div data-psec="st sc">' + playoffs(D, L) + '</div><div style="height:40px"></div>';
-    var xd = xpData(D, L), tail = main().lastElementChild;
-    main().insertBefore(xpSection(D, L, 'sg', xd.S), tail);
-    main().insertBefore(xpSection(D, L, 'db', xd.D), tail);
+    var tail = main().lastElementChild;
+    if (xpOn) {
+      main().insertBefore(xpSection(D, L, 'sg', xd.S), tail);
+      main().insertBefore(xpSection(D, L, 'db', xd.D), tail);
+    }
     wireTabs('st');
   }
 
@@ -988,9 +992,9 @@
         if (q.length) { var hay = (r.n + ' ' + teamName(D, r.tid, '') + ' ' + teamName(D, r.tid, '', true)).toLowerCase(); if (!q.every(function (w) { return hay.indexOf(w) >= 0; })) return false; }
         return true;
       });
-      var f = sv[st.key], f2 = st.k2 && st.k2 !== st.key ? sv[st.k2] : null;
+      var f = sv[st.key], fk2 = st.k2 && st.k2 !== st.key ? sv[st.k2] : null;  // not f2: that name is the number formatter used below
       list.sort(function (a, b) {
-        return sortCmp(f(a), f(b), st.desc) || sortTie(f2, st.d2, a, b) || a.n.localeCompare(b.n);
+        return sortCmp(f(a), f(b), st.desc) || sortTie(fk2, st.d2, a, b) || a.n.localeCompare(b.n);
       });
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === st.key ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
