@@ -2149,7 +2149,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 if xr and xr in TEAM_LINKS:
                     row["x"] = TEAM_LINKS[xr][:4]
                 elif ct and not row.get("t"):
-                    _roster_only_team(data, cid, C, k, row, ct)
+                    _roster_only_team(data, cid, C, k, row, ct, people_info)
                     for c in cts:  # its other flights' keys open the same roster page
                         TEAM_STATES.setdefault(c, {}).update(TEAM_STATES.get(ct) or {})
         path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
@@ -2160,7 +2160,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     write_schedules()  # sitedata/<st>/schedule.js from data/schedule/ (league calendar)
     return stats
 
-def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str) -> None:
+def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str, people_info: dict | None = None) -> None:
     """Another state's playoff team with no team page of its own (we never crawled that state's season): a
     roster-only team from the opponent rosters (data/opponent_rosters), so its name still opens a page with its
     players and levels (Shirin, 2026-12-09: Montana Taylor at 2024 Sectionals). Players who played us link by
@@ -2192,13 +2192,46 @@ def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str)
         return
     tid = f"{cid}-t{k}"
     nm = "\u2009·\u2009".join(x for x in (row.get("n"), row.get("cap")) if x)  # "Montana · Taylor", like renamed teams
-    data.setdefault("teams", {})[tid] = {"n": nm, "sh": nm, "lid": C.get("lid"),
-                                          "ro": ro, "po": cid}
+    team = {"n": nm, "sh": nm, "lid": C.get("lid"), "ro": ro, "po": cid}
+    lg = (data.get("leagues") or {}).get(C.get("lid"))
+    if people_info is not None and lg:
+        team.update(_roster_only_strength(data, C, k, tid, ro, lg, people_info))
+    data.setdefault("teams", {})[tid] = team
     row["r"] = tid
     # player-page rows link this page too, the player's own state's copy first (Shirin, 2026-12-09: Elaine's
     # Nationals opponents were plain text)
     st = str(data.get("state") or "").lower()
     TEAM_STATES.setdefault(ct, {})[st] = [st, data.get("year"), data.get("season"), tid, C.get("lid")]
+
+
+def _roster_only_strength(data: dict, C: dict, k: int, tid: str, ro: list, lg: dict, people_info: dict) -> dict:
+    """Team avg, Lineup Avg and Sharks for a roster-only team, from the players we have ratings for and the
+    playoff matches it played here (Shirin, 2026-12-16: "yes to team/lineup avg and sharks for roster only
+    teams"). Works on raw ids like team_strength, then maps back to this season's P indexes."""
+    P = data.get("P") or []
+    raw = lambda x: P[x][0] if isinstance(x, int) and x < len(P) else x  # noqa: E731
+    ms = {}
+    for mid in C.get("mids") or []:
+        m = (data.get("matches") or {}).get(mid) or {}
+        side = "h" if m.get("hk") == k else "a" if m.get("ak") == k else None
+        if not side:
+            continue
+        other = "a" if side == "h" else "h"
+        ms[mid] = dict(m, **{side: tid, other: "~opp"}, lines=[
+            dict(ln, h=[raw(x) for x in ln.get("h") or []], a=[raw(x) for x in ln.get("a") or []],
+                 **({"q": {raw(x): q for x, q in ln["q"].items()}} if ln.get("q") else {}))
+            for ln in m.get("lines") or []])
+    team = {"ro": [[raw(p), n] for p, n, _ in ro]}
+    people = {r[0]: r[1:] for r in P}
+    st_ = team_strength(tid, team, ms, people_info, lg, people)
+    ix = {r[0]: i for i, r in enumerate(P)}
+    if st_.get("skl"):
+        st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
+    st_["lv"] = line_view(tid, ms)
+    then = st_.pop("_then", None) or {}
+    for r in ro:  # roster "then" numbers, like league teams
+        r[2] = then.get(raw(r[0]))
+    return st_
 
 
 _OPPR: dict | None = None
