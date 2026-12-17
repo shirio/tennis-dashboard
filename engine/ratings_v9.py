@@ -51,13 +51,15 @@ LR_SINGLES_OFFSET = 0.10  # (kept for reference; see the split below)
 # Fully separate ratings were worse (Brier 0.2062): most players have few
 # singles lines. This split: Brier 0.2027 -> 0.1995 (singles 0.1995 -> 0.1988,
 # doubles 0.2038 -> 0.1998).
-LR_DOUBLES = 0.50
-LR_SINGLES = 0.60
+# Slowed to 70% (Shirin, 2026-12-16: a player's number swung ~0.4 within months; Suzette's 4.64 peak): forward
+# test (quarterly restarts, each quarter predicted from what came before) 2026 Brier .1636 -> .1625; 60-80% ~same.
+LR_DOUBLES = 0.35
+LR_SINGLES = 0.42
 SINGLES_TO_DOUBLES = 0.75
 K_DOUBLES = 0.7         # doubles game shares follow the gap a bit more loosely
 PROVISIONAL_BOOST = 2.0   # step multiplier for players starting on an NTRP default
 PROVISIONAL_MATCHES = 5   # ... for this many matches
-WIN_SLOPE = 3.9          # logistic slope when we don't know how much history the players have
+WIN_SLOPE = 4.49         # logistic slope when we don't know how much history the players have
 # Confidence grows with history (Shirin 2026-11-28: the odds must match reality).
 # One slope was too cautious for players with history (said 85%, won 92%) and
 # too confident for new ones (said 90%+, won 78%). The slope now runs from
@@ -68,8 +70,9 @@ WIN_SLOPE = 3.9          # logistic slope when we don't know how much history th
 # Refit 2026-12-12 (Shirin: "retune the cautiousness") once opponents start from their roster NTRP: fit on
 # forward predictions through June 2026, checked on July-December 2026 (55,744 lines): Brier 0.1720 -> 0.1662,
 # and every band lands within a point (said 85%, won 85%). New players no longer need a flatter curve.
-WIN_SLOPE_NEW = 4.2
-WIN_SLOPE_SETTLED = 3.9
+# x1.15 with the slower update speed (2026-12-16): fit on Jan-Jun 2026, Jul-Dec Brier .1654 -> .1649
+WIN_SLOPE_NEW = 4.83
+WIN_SLOPE_SETTLED = 4.49
 WIN_SLOPE_TAU = 0.7
 UPSET_FLOOR = 0.01       # even a lopsided matchup is an upset now and then
 # (refit 2026-11-25 on 13,852 lines: the plain curve said 97% where favourites

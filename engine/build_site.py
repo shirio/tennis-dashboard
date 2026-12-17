@@ -1138,7 +1138,7 @@ SEASON_U: dict = {}  # (crawl pid, year) -> that season's USTA level ("3.5c")
 LINE_U: dict = {}  # (match id, crawl pid) -> USTA rating in effect on the match date
 # refit 2026-12-12 on NV + NorCal lines through June 2026, checked on July-December (said 85%, won 87% before;
 # 84% now): singles 3.9 with a 3.5% upset floor, doubles 4.15 with 1%
-XP_SLOPE_S, XP_SLOPE_D = 3.9, 4.15
+XP_SLOPE_S, XP_SLOPE_D = 4.49, 4.77  # x1.15 with the slower shIQ update speed (2026-12-16)
 XP_FLOOR_S, XP_FLOOR_D = 0.035, 0.01
 LEVEL_PLAYED: dict = {}  # crawl pid -> highest NTRP level played (the display scale's evidence ceiling)
 
