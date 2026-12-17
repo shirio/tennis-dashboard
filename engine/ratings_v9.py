@@ -53,13 +53,16 @@ LR_SINGLES_OFFSET = 0.10  # (kept for reference; see the split below)
 # doubles 0.2038 -> 0.1998).
 # Slowed to 70% (Shirin, 2026-12-16: a player's number swung ~0.4 within months; Suzette's 4.64 peak): forward
 # test (quarterly restarts, each quarter predicted from what came before) 2026 Brier .1636 -> .1625; 60-80% ~same.
-LR_DOUBLES = 0.35
-LR_SINGLES = 0.42
+# 60% (2026-12-16): that test leaked (warm starts had seen the season's later results). On a clean forward test
+# (rolling restarts rerun each quarter from only earlier lines; 127,850 2026 lines): speed 1.0 .1964, 0.7 .1931,
+# 0.6 .1926, 0.5 .1927, 0.4 .1936.
+LR_DOUBLES = 0.30
+LR_SINGLES = 0.36
 SINGLES_TO_DOUBLES = 0.75
 K_DOUBLES = 0.7         # doubles game shares follow the gap a bit more loosely
 PROVISIONAL_BOOST = 2.0   # step multiplier for players starting on an NTRP default
 PROVISIONAL_MATCHES = 5   # ... for this many matches
-WIN_SLOPE = 4.49         # logistic slope when we don't know how much history the players have
+WIN_SLOPE = 4.39         # logistic slope when we don't know how much history the players have
 # Confidence grows with history (Shirin 2026-11-28: the odds must match reality).
 # One slope was too cautious for players with history (said 85%, won 92%) and
 # too confident for new ones (said 90%+, won 78%). The slope now runs from
@@ -71,9 +74,11 @@ WIN_SLOPE = 4.49         # logistic slope when we don't know how much history th
 # forward predictions through June 2026, checked on July-December 2026 (55,744 lines): Brier 0.1720 -> 0.1662,
 # and every band lands within a point (said 85%, won 85%). New players no longer need a flatter curve.
 # x1.15 with the slower update speed (2026-12-16): fit on Jan-Jun 2026, Jul-Dec Brier .1654 -> .1649
-WIN_SLOPE_NEW = 4.83
-WIN_SLOPE_SETTLED = 4.49
-WIN_SLOPE_TAU = 0.7
+# Refit on the clean forward test (2026-12-16): fit on half of 2026's lines, checked on the other half: Brier
+# .1935 -> .1928; bands now land within a point (said 85%, won 84%).
+WIN_SLOPE_NEW = 3.71
+WIN_SLOPE_SETTLED = 4.39
+WIN_SLOPE_TAU = 1.39
 UPSET_FLOOR = 0.01       # even a lopsided matchup is an upset now and then
 # (refit 2026-11-25 on 13,852 lines: the plain curve said 97% where favourites
 #  won 93%; slope 8 with a 4% floor tops out at 96% and matches actual rates)

@@ -1138,7 +1138,7 @@ SEASON_U: dict = {}  # (crawl pid, year) -> that season's USTA level ("3.5c")
 LINE_U: dict = {}  # (match id, crawl pid) -> USTA rating in effect on the match date
 # refit 2026-12-12 on NV + NorCal lines through June 2026, checked on July-December (said 85%, won 87% before;
 # 84% now): singles 3.9 with a 3.5% upset floor, doubles 4.15 with 1%
-XP_SLOPE_S, XP_SLOPE_D = 4.49, 4.77  # x1.15 with the slower shIQ update speed (2026-12-16)
+XP_SLOPE_S, XP_SLOPE_D = 4.04, 4.21  # refit on the clean forward test (2026-12-16), half of 2026 / other half
 XP_FLOOR_S, XP_FLOOR_D = 0.035, 0.01
 LEVEL_PLAYED: dict = {}  # crawl pid -> highest NTRP level played (the display scale's evidence ceiling)
 
@@ -1315,7 +1315,9 @@ def pair_count(a, b, when) -> float:
     return sum(_pair_w(d, when) for d, _ in rs if when and d <= when)
 
 
-SMOOTH_DAYS = 365  # Sharks: engine number averaged over the year before the team's last match
+# Sharks: 0 = the engine number after the player's last line (a 365-day average looked better on 2026-12-16 but
+# only on leaky numbers; on the clean forward test the latest number wins: .1924 vs .1955)
+SMOOTH_DAYS = 0
 
 
 def _asof(pid, when, fallback):
