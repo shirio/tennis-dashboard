@@ -1717,10 +1717,11 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
 
     def fit(a, b):
         n_tog = pair_count(a, b, when)
-        # an established pair gets more the more they've played together (Shirin, 2026-12-16: Kami/Christina,
-        # 12 lines on fall 3.5 DTC1, were split over a 0.03 chemistry difference)
-        v = 2 * pair_chem(a, b, when) + (min(FAMILIAR_MAX, FAMILIAR_PER * n_tog)
-                                         if n_tog >= FAMILIAR_W else 0.0)
+        # a pair gets more the more they've played together (Shirin, 2026-12-16: Kami/Christina, 12 lines on
+        # fall 3.5 DTC1, were split over a 0.03 chemistry difference), from the first line: otherwise two
+        # pairings of the same four players tie and the search order picks (Summerlin 7.5: Val/Caleb +
+        # Scott/Seda, 1.8 + 1.4 lines, lost a dead tie to Scott/Val + Caleb/Seda, 0.9 + 1.0)
+        v = 2 * pair_chem(a, b, when) + min(FAMILIAR_MAX, FAMILIAR_PER * n_tog)
         if plain:  # tie-break: partners of similar strength (Shirin, 2026-12-06: Val, the best, was paired
             v -= 0.1 * abs(sq[a] - sq[b])  # with Melissa, one of the weakest, for no reason)
         if mixed and lvl.get(a) is not None and lvl.get(b) is not None:
