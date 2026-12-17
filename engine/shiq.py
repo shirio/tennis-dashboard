@@ -239,9 +239,41 @@ def _event_day(e) -> Optional["datetime.date"]:
     return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
 
 
-def rolling_starts(events: list, start: dict, provisional: set) -> tuple[dict[str, float], frozenset]:
+def appeal_downs(key_par1: dict) -> dict[str, tuple[float, int]]:
+    """{key: (appealed level - 0.25, first year it applies)} for players whose newest year-end rating is an
+    appeal (A). rolling_starts uses it only when it's below the player's start: an appeal down is USTA saying
+    the old level was too high (Shirin, 2026-12-16: Jill Spencer self-rated 4.0, appealed down to 3.5, plays
+    like a 3.1, but her 3-line start kept most of the 4.0)."""
+    import glob
+    from urllib.parse import unquote
+    by_par1: dict[str, tuple[float, int]] = {}
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "data", "ntrp_*_20*.json"))):
+        if "computer" in f:
+            continue
+        try:
+            rows = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        for r in rows:
+            m = re.search(r"par1=([^&]+)", r.get("history_url") or "")
+            d = str(r.get("rating_date") or "")
+            if not m or r.get("rating_type") != "A" or not d[-4:].isdigit():
+                continue
+            try:
+                lv = float(r.get("level"))
+            except (TypeError, ValueError):
+                continue
+            by_par1[unquote(m.group(1))] = (lv - 0.25, int(d[-4:]) + (1 if d.startswith("12/31") else 0))
+    return {k: by_par1[p] for k, p in key_par1.items() if p in by_par1}
+
+
+def rolling_starts(events: list, start: dict, provisional: set,
+                   appeals: Optional[dict] = None) -> tuple[dict[str, float], frozenset]:
     """Warm starting ratings from quarterly restarts over ``events`` (chronological): {key: start}, and the
-    keys still provisional at the end."""
+    keys still provisional at the end. ``appeals`` (appeal_downs): from the year an appeal down applies, the
+    player's restarts lean on the appealed level instead of the old one, even after their start froze.
+    Clean forward test (2026-12-16): 2026 Brier unchanged (.19306 vs .19307); Jill Spencer 3.35 -> 3.17."""
+    appeals = appeals or {}
     import datetime
     days = [_event_day(e) for e in events]
     first: dict[str, "datetime.date"] = {}
@@ -256,7 +288,13 @@ def rolling_starts(events: list, start: dict, provisional: set) -> tuple[dict[st
     while datetime.date(y, m, 1) <= hi:
         y, m = (y + 1, m + ROLL_MONTHS - 12) if m + ROLL_MONTHS > 12 else (y, m + ROLL_MONTHS)
         bounds.append(datetime.date(y, m, 1))
-    cur, prov, frozen = dict(start), set(provisional), set()
+    cur, prov = dict(start), set(provisional)
+    frozen: dict[str, float] = {}  # key -> the prior its start froze with
+
+    def prior(k, b):
+        a = appeals.get(k)
+        s0 = start.get(k) or 3.0
+        return a[0] if a and b.year >= a[1] and a[0] < s0 - 1e-9 else s0
     for b in bounds:
         before = [e for e, d in zip(events, days) if d and d < b]
         if not before:
@@ -264,13 +302,20 @@ def rolling_starts(events: list, start: dict, provisional: set) -> tuple[dict[st
         for _ in range(ROLL_ITERS):
             r = V9.run_v9(before, cur, provisional_keys=frozenset(prov))
             for k, n in r.matches.items():
-                if k in frozen or k not in first:
+                if k not in first:
                     continue
+                pr = prior(k, b)
+                if k in frozen:
+                    if frozen[k] == pr:
+                        continue
+                    frozen[k] = pr
                 w = n / (n + ROLL_SHRINK)
-                cur[k] = w * r.rating[k] + (1 - w) * (start.get(k) or 3.0)
+                cur[k] = w * r.rating[k] + (1 - w) * pr
                 if n >= SETTLED_MATCHES:
                     prov.discard(k)
-        frozen |= {k for k, f in first.items() if (b - f).days >= 365}
+        for k, f in first.items():
+            if (b - f).days >= 365 and k not in frozen:
+                frozen[k] = prior(k, b)
     return {k: v for k, v in cur.items() if k in first}, frozenset(prov)
 
 
@@ -298,8 +343,14 @@ def compute(players: list[dict], use_crawl: bool = True):
         # rolling restart: warm starts from quarterly reruns over every season, then the real run
         allev = sorted(state.events + [e for e in events if e.winner_keys and len(e.winner_keys) == len(e.loser_keys)],
                        key=R._date_sort_key)
+        key_par1 = {k: pid for pid, k in keys.items()}
+        for k in {x for e in allev for x in e.winner_keys + e.loser_keys if x.startswith("url:")}:
+            m = re.search(r"par1=([^&]+)", k)
+            if m:
+                from urllib.parse import unquote
+                key_par1[k] = unquote(m.group(1))
         warm, warm_prov = rolling_starts(allev, {**baselines, **state.start},
-                                         set(state.provisional_keys) | provisional)
+                                         set(state.provisional_keys) | provisional, appeal_downs(key_par1))
         state = history_state(crawl, keys, pbn, skip, known_starts=dec23,
                               warm={k: v for k, v in warm.items() if k in state.start}, warm_prov=warm_prov)
         for k, v in warm.items():
