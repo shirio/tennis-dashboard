@@ -398,6 +398,7 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
   .tm-gold { order: 1; margin-left: auto; gap: 6px; }
   .tm-gold .gpill { font-size: 12px; height: 28px; padding: 0 8px; gap: 4px; box-sizing: border-box; }
   .tm-logo { font-size: 15px; }
+  .tm-hdr.nowm .tm-wm { display: none; }
 }
 /* narrow phones: the ball alone, so Section and State fit on the logo row (Shirin, 2026-12-02) */
 @media (max-width: 399px) {

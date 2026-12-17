@@ -2508,6 +2508,15 @@
       var hdr = document.querySelector('.tm-hdr'), btn = hdr && hdr.querySelector('.tm-sbtn'), box = hdr && hdr.querySelector('.tm-search');
       if (!btn || !box) return;
       var inp = box.querySelector('input'), x = box.querySelector('.tm-sx');
+      // the wordmark gives way when Section + State are too long for the logo row, so the magnifier never wraps under
+      // the ball (Shirin, 2026-12-17: "NorCal" + "Northern California" on a 430px iPhone)
+      var logo = hdr.querySelector('.tm-logo');
+      function fitRow() {
+        hdr.classList.remove('nowm');
+        if (logo && btn.offsetParent && btn.getBoundingClientRect().top > logo.getBoundingClientRect().bottom - 4) hdr.classList.add('nowm');
+      }
+      fitRow(); setTimeout(fitRow, 0); window.addEventListener('resize', fitRow);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitRow);
       function close() { hdr.classList.remove('sopen'); var sg = box.querySelector('.tm-sugg'); if (sg) sg.hidden = true; }
       btn.addEventListener('click', function (e) { e.stopPropagation(); hdr.classList.add('sopen'); inp.focus(); });
       if (x) x.addEventListener('click', function (e) { e.stopPropagation(); inp.value = ''; close(); });
