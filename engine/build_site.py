@@ -1304,6 +1304,9 @@ FAMILIAR_W = 2.0  # familiar pair: recency-weighted lines together (3 recent, or
 FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
 FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
                         # ratings by ~0.007 game share vs -0.002 for first-time pairs)
+# familiar pairs: 0.01 per recency-weighted line together, up to 0.10 (Shirin, 2026-12-16: Kami/Christina, 12
+# lines on fall 3.5 DTC1, were split over a 0.03 chemistry difference); replaces the flat FAMILIAR_BONUS in Sharks
+FAMILIAR_PER, FAMILIAR_MAX = 0.01, 0.10
 MIXED_ORDER = 0.2     # mixed: pair sum + this per NTRP level the man is above the woman (Shirin, 2026-12-04:
                       # "you want the man to be the higher rated player"); refit with mxQ on 2025-26 mixed lines
                       # (engine/mxq.py MAN_ABOVE, was 0.085)
@@ -1318,6 +1321,7 @@ def pair_count(a, b, when) -> float:
 # Sharks: 0 = the engine number after the player's last line (a 365-day average looked better on 2026-12-16 but
 # only on leaky numbers; on the clean forward test the latest number wins: .1924 vs .1955)
 SMOOTH_DAYS = 0
+LINE_NEAR = 0.10  # Sharks line order: pairs this close (mean engine shIQ) go where the captain played them
 
 
 def _asof(pid, when, fallback):
@@ -1534,25 +1538,36 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         return recent(p) and not within((info.get(p) or {}).get("ld"))
 
     def by_usage(skl):
-        """chosen doubles pairs onto the lines the team actually played them on most (Shirin, 2026-12-04:
-        Christine is a D3 player on a good team, not D1). A pair's spot = mean line of its players'
-        doubles lines for this team; a player with none counts at the pair's rating rank."""
+        """chosen doubles pairs onto lines: strongest pair first; among pairs within LINE_NEAR of each other,
+        the one the captain played on a higher line goes first (Shirin, 2026-12-04, Christine; 2026-12-16)."""
         d = [x for x in skl if x[0].startswith("D")]
         if len(d) < 2:
             return skl
-        def spot(rank, ps):
-            # a pair the captain has played together 2+ times for this team goes where the captain put them
-            # (Shirin, 2026-12-08: Shi/Darian played D1 3 of 4 times on spring 3.0 DTC3, so they're D1, not
-            # behind a new pair rated 0.05 higher)
+        def use(ps):
+            # where the captain played this pair: together 2+ times for this team -> their mean line there;
+            # otherwise the mean line of whichever of them has doubles lines for this team; None if neither
             pu = pair_use.get(tuple(sorted(ps))) or []
             if len(pu) >= 2:
                 return sum(pu) / len(pu)
-            # otherwise: where each player played (only players with doubles lines for this team), and how
-            # strong the pair is
             v = [sum(d_use[p]) / len(d_use[p]) for p in ps if d_use.get(p)]
-            return 0.5 * (sum(v) / len(v) if v else rank + 1) + 0.5 * (rank + 1)
-        d2 = sorted(enumerate(d), key=lambda t: (spot(t[0], t[1][1]), t[0]))
-        d = [[f"D{i + 1}", x[1], x[2]] for i, (_, x) in enumerate(d2)]
+            return sum(v) / len(v) if v else None
+
+        def strength(ps):
+            return sum(sq.get(p, 0.0) for p in ps) / len(ps)
+        # strongest pair on D1 (Shirin, 2026-12-16: Shi/Rachel, far the stronger pair, sat at D2 on fall 3.0
+        # DTC2 because one D3 night pulled their mean line down); the captain's usage only breaks near-ties
+        # (pairs within LINE_NEAR of each other: Shi/Darian at D1 on spring 3.0 DTC3, rated 0.05 lower)
+        d = sorted(d, key=lambda x: -strength(x[1]))
+        moved = True
+        while moved:
+            moved = False
+            for i in range(len(d) - 1):
+                ua, ub = use(d[i][1]), use(d[i + 1][1])
+                if strength(d[i][1]) - strength(d[i + 1][1]) <= LINE_NEAR + 1e-9 and ua is not None \
+                        and ub is not None and ub < ua - 1e-9:
+                    d[i], d[i + 1] = d[i + 1], d[i]
+                    moved = True
+        d = [[f"D{i + 1}", x[1], x[2]] for i, x in enumerate(d)]
         return [x for x in skl if not x[0].startswith("D")] + d
 
     if tri or mixed or combo:
@@ -1701,7 +1716,11 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
         return lvl[a] + lvl[b] <= cap + 1e-9 and max(lvl[a], lvl[b]) <= cap / 2 + 0.5 + 1e-9
 
     def fit(a, b):
-        v = 2 * pair_chem(a, b, when) + (FAMILIAR_BONUS if pair_count(a, b, when) >= FAMILIAR_W else 0.0)
+        n_tog = pair_count(a, b, when)
+        # an established pair gets more the more they've played together (Shirin, 2026-12-16: Kami/Christina,
+        # 12 lines on fall 3.5 DTC1, were split over a 0.03 chemistry difference)
+        v = 2 * pair_chem(a, b, when) + (min(FAMILIAR_MAX, FAMILIAR_PER * n_tog)
+                                         if n_tog >= FAMILIAR_W else 0.0)
         if plain:  # tie-break: partners of similar strength (Shirin, 2026-12-06: Val, the best, was paired
             v -= 0.1 * abs(sq[a] - sq[b])  # with Melissa, one of the weakest, for no reason)
         if mixed and lvl.get(a) is not None and lvl.get(b) is not None:
