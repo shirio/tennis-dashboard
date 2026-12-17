@@ -20,6 +20,7 @@ from engine import ratings_v9 as V9
 LR = 0.4            # offset step per unit of game share above/below expected
 BOOST = 2.0         # ... doubled for a player's first BOOST_LINES mixed lines
 BOOST_LINES = 5
+MX_SLOPE, MX_FLOOR = 1.47, 0.073  # mixed win-chance curve: slope multiplier and upset floor (see PCT)
 MAN_ABOVE = 0.2     # pair sum bonus per NTRP level the man is above the woman
 
 OFF: dict = {}      # crawl pid -> [(date key, offset after that line)], date order
@@ -209,8 +210,9 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
         gap = (sum(map(rating, h)) - sum(map(rating, a))) / 2 \
             + MAN_ABOVE * (man_above(h, lvl, gender) - man_above(a, lvl, gender)) / 2
         n = min(N.get(p, 0) for p in h + a)
-        # mixed keeps the curve it was graded on (FAQ mxQ table); the 2026-12-12 refit was for shIQ lines
-        PCT[ref] = round(100 * V9.win_probability(gap, 2.0 + 2.5 * (1 - math.exp(-n / 3.0)), floor=0.04))
+        # mixed's own curve, refit 2026-12-16 on a clean forward test (shIQ as known on each day; fit on half of
+        # 2026's mixed lines, checked on the other half): Brier .2034 -> .2017 (it was too cautious)
+        PCT[ref] = round(100 * V9.win_probability(gap, MX_SLOPE * (2.0 + 2.5 * (1 - math.exp(-n / 3.0))), floor=MX_FLOOR))
         delta = share - V9.expected_game_share(gap, V9.K_DOUBLES)
         for p, sg in [(p, 1.0) for p in h] + [(p, -1.0) for p in a]:
             k = N.get(p, 0)
