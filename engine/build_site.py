@@ -60,8 +60,9 @@ STATE_NAMES = {
     "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas",
     "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia",
     "WI": "Wisconsin", "WY": "Wyoming",
-    # site areas outside Intermountain: USTA NorCal's San Francisco list (Shirin, 2026-12-08: NorCal on the site)
-    "SF": "San Francisco",
+    # site areas outside Intermountain (Shirin, 2026-12-08: NorCal on the site). "SF" started as USTA NorCal's
+    # San Francisco list; since the Dec 17 crawl (all 3,801 NorCal league teams) it is the whole section.
+    "SF": "Northern California",
 }
 # an area's crawled teams are keyed by their TennisLink district (NEVADA|..., NO. CALIFORNIA|...): areas that
 # aren't a state name theirs here, with the USTA section they sit in
