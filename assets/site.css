@@ -1552,7 +1552,8 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-sum .nm { font-weight: 600; font-size: 16px; }
 .mu-sum .nm .nt { font-weight: 400; font-size: 14px; }
 .mu-sum .nm a { color: var(--ink); }
-.mu-sum .sub { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.mu-sum .sub { color: var(--muted); font-size: 13px; white-space: nowrap; display: flex; justify-content: center; gap: 12px; margin-top: 2px; }
+.mu-sum .sub .mq-v { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 4px; }
 .mu-sb2 { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; position: relative; border-radius: 14px; overflow: hidden;
   box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05); }
 .mu-sb2 .h { padding: 12px 10px 30px; background: linear-gradient(170deg, #FFFFFF, #F2EDE2); }
