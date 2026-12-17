@@ -158,9 +158,12 @@
   function ratingLine(page) {
     var p = BYPAGE[page]; if (!p) return '';
     var q = [];
-    if (p[5] != null) q.push('sh<span class="iq">I</span>Q ' + p[5].toFixed(2));
-    if (p[6] != null) q.push('mxQ ' + p[6].toFixed(2));
-    return q.join(' · ');
+    // label beside each value, the value in its rating's color: shIQ on the gender level ramp, mxQ on the mixed ramp
+    // (Shirin's pick Q1c, 2026-12-17)
+    function v(x, ink) { return '<span class="mq-v"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + x.toFixed(2) + '</span>'; }
+    if (p[5] != null) q.push('<span>sh<span class="iq">I</span>Q ' + v(p[5], TM.ratingInk ? TM.ratingInk(p[5], p[4] === 'M' ? 'M' : 'W') : '') + '</span>');
+    if (p[6] != null) q.push('<span>mxQ ' + v(p[6], TM.mixedInk ? TM.mixedInk(p[6]) : '') + '</span>');
+    return q.join('');
   }
   function oppLabel(key, name) {
     var p = BYPAGE[key], ink = p && TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;

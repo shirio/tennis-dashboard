@@ -1517,6 +1517,9 @@
   // mixed flight); the flight's division only when we don't know theirs
   function ownDiv(p, div) { return p && p.g ? (p.g === 'M' ? 'M' : 'W') : div; }
   TM.ratingInk = function (u, d) { return ratingInk(u, d); };
+  // text color for a player's mxQ: the middle (violet) stop of the mixed chip ramp at the pair level (2 x mxQ),
+  // deepened toward ink like ratingInk (Matchups Q1c, Shirin 2026-12-17)
+  TM.mixedInk = function (x) { x = parseFloat(x); return isNaN(x) ? '' : hexMix(xStops(2 * x)[1], '#2A1E3E', .18); };
   function ratingInk(usta, div) {
     var x = parseFloat(usta); if (isNaN(x)) return '';
     var g = div === 'M' ? 'M' : 'W', c = GBG[g][Math.round((Math.min(5, Math.max(2.5, x)) - 2.5) * 2)][1];
