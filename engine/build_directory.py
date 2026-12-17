@@ -3077,8 +3077,8 @@ def _state_bumped(code: str, pid_page: dict) -> dict | None:
     bumped = []
     for k, r in new.items():
         o = old.get(k)
-        if not o:
-            continue
+        if not o or o.get("source"):
+            continue  # last year's level must be an official list row (NorCal's 2026 list fills gaps from rosters)
         a, b = float(o["level"]), float(r["level"])
         n = round((b - a) * 2)
         if not n:
