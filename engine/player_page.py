@@ -357,7 +357,7 @@ def _bump_html(bump: dict | None, level) -> tuple[str, str]:
 
 
 _FOLDER_ST = {"norcal": "sf"}  # player-page folder -> its area's sitedata code (Shirin, 2026-12-09: Elaine's Nationals row opened Utah)
-_STATE_CODES = {"SF": "sf", "SAN FRANCISCO": "sf", "NV": "nv", "NEVADA": "nv", "UTAH": "ut", "UT": "ut", "IDAHO": "id", "ID": "id", "COLORADO": "co",
+_STATE_CODES = {"SF": "sf", "SAN FRANCISCO": "sf", "NORTHERN CALIFORNIA": "sf", "NO. CALIFORNIA": "sf", "NV": "nv", "NEVADA": "nv", "UTAH": "ut", "UT": "ut", "IDAHO": "id", "ID": "id", "COLORADO": "co",
                 "CO": "co", "MONTANA": "mt", "MT": "mt", "WYOMING": "wy", "WY": "wy"}
 
 
@@ -470,7 +470,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     from engine.normalize import name_case
     name = name_case(p["name"])
     _pg = str(info.get("page") or "").split("/")
-    _fd = _FOLDER_ST.get(_pg[1], _pg[1]) if len(_pg) > 2 else ""  # players/norcal/ = San Francisco's area file (sf)
+    _fd = _FOLDER_ST.get(_pg[1], _pg[1]) if len(_pg) > 2 else ""  # players/norcal/ = NorCal's area file (sf)
     home_st = _fd if len(_fd) == 2 else _STATE_CODES.get(str(info.get("state") or p.get("state") or "").upper(), "")
     # ---- ratings
     from engine.ntrp_defs import parse_ntrp

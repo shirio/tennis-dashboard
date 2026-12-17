@@ -27,7 +27,7 @@ def test_norcal_renamed_team_is_ours():
     """NORCAL/WANG/18&OVER4.5W is San Francisco's own team (Goldman TC), not another section's (Shirin, 2026-12-09)."""
     from engine.build_site import SeasonBuilder, renamed_parts
     sb = SeasonBuilder.__new__(SeasonBuilder)
-    sb.state, sb.state_name, sb.section = "SF", "San Francisco", "No. California"
+    sb.state, sb.state_name, sb.section = "SF", "Northern California", "No. California"
     assert renamed_parts("NorCal/Wang/18&Over4.5W")[0] in sb.own_areas()
     assert "Intermountain" not in sb.own_areas() and "Texas" not in sb.own_areas()
     sb.state, sb.state_name, sb.section = "NV", "Nevada", "Intermountain"
