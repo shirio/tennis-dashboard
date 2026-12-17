@@ -2566,6 +2566,9 @@ _LIST_PEOPLE: dict = {}  # TennisLink id -> person stub, for list-only pages (no
 # states get players/<st>/, and everyone else a folder per USTA section. A page id with a folder
 # ("co/erin-smith") lives at players/<id>.html; a plain id is a Nevada page.
 IM_AREAS = {"NEVADA": "nv", "UTAH": "ut", "IDAHO": "id", "COLORADO": "co", "MONTANA": "mt", "WYOMING": "wy"}
+# site areas outside Intermountain whose year-end list (data/ntrp_<code>_<year>.json) places players: list code ->
+# (crawl area, page folder). NorCal's list is "sf" and its pages live in players/norcal/ (the section folder).
+LIST_AREAS = {"sf": ("NO. CALIFORNIA", "norcal")}
 SECTION_SLUGS = {
     "USTA/CARIBBEAN": "caribbean", "USTA/EASTERN": "eastern", "USTA/FLORIDA": "florida", "USTA/HAWAII": "hawaii",
     "USTA/MID ATLANTIC": "midatlantic", "USTA/MIDDLE STATES": "middlestates", "USTA/MIDWEST": "midwest",
@@ -2609,14 +2612,16 @@ def _folder_planner(crawl: dict):
             area_folder[area] = SECTION_SLUGS[sec]
     for sec, slug in SECTION_SLUGS.items():
         area_folder.setdefault(sec, slug)
-    # a TennisLink year-end list of an Intermountain state wins over the crawl's area
+    # a TennisLink year-end list (an Intermountain state's, then NorCal's) wins over the crawl's area
     list_state: dict[str, str] = {}
-    for code in IM_AREAS.values():
+    for code in list(IM_AREAS.values()) + list(LIST_AREAS):
         for f in sorted(DATA_DIR.glob(f"ntrp_{code}_*.json")):
             if re.match(r"ntrp_[a-z]{2}_\d{4}\.json$", f.name):
                 for r in _load(f, []):
                     k = _par1(r.get("history_url"))
-                    if k:
+                    if k and code in LIST_AREAS:
+                        list_state.setdefault(k, LIST_AREAS[code][1])  # an Intermountain list wins
+                    elif k:
                         list_state[k] = code
 
     def folder(cpid: str):
@@ -2805,7 +2810,8 @@ def _plan_list_pages(db: list, pages: dict, pid_page: dict, newest: dict, shiq: 
             k = _par1(p.get("history_url"))
             if k:
                 have.add(k)
-    codes = [c for c in IM_AREAS.values() if ALL_STATES or c == STATE.lower()]
+    codes = [c for c in list(IM_AREAS.values()) + list(LIST_AREAS) if ALL_STATES or c == STATE.lower()]
+    area_of = {c: a for a, c in IM_AREAS.items()} | {c: v[0] for c, v in LIST_AREAS.items()}
     lists = {c: {y: {_par1(r.get("history_url")): r for r in _load(DATA_DIR / f"ntrp_{c}_{y}.json", [])}
                  for y in (YEAR_FROM, YEAR_TO)} for c in codes}
     n = 0
@@ -2820,7 +2826,7 @@ def _plan_list_pages(db: list, pages: dict, pid_page: dict, newest: dict, shiq: 
                 nl = newest.get(k) or r
                 if not nl.get("level"):
                     continue  # on the list with no level: nothing to show yet
-                base = _slug(r["name"]) if code == STATE.lower() else f"{code}/{_slug(r['name'])}"
+                base = _slug(r["name"]) if code == STATE.lower() else f"{LIST_AREAS.get(code, ('', code))[1]}/{_slug(r['name'])}"
                 pg, i = base, 2
                 while pg in pages:
                     pg, i = f"{base}-{i}", i + 1
@@ -2834,7 +2840,7 @@ def _plan_list_pages(db: list, pages: dict, pid_page: dict, newest: dict, shiq: 
                         "level": nl["level"], "rating_type": nl.get("rating_type"),
                         "rating_date": nl.get("rating_date")}
                 by_year = _crawl_page_years(k, nl, r["name"], _area_first_year(
-                    next((a for a, c in IM_AREAS.items() if c == code), "")))
+                    area_of.get(code, "")))
                 # every year-end list they're on is that year's level (Prakash: S 5/13/2025, on the 2027 list)
                 for ly in (YEAR_FROM, YEAR_TO):
                     lr = lists[code][ly].get(k)
@@ -2846,7 +2852,7 @@ def _plan_list_pages(db: list, pages: dict, pid_page: dict, newest: dict, shiq: 
                 pages[pg] = {"p": p, "hist": [], "pit": TimelinePit(None), "info": info}
                 pid_page[k] = pg
                 _LIST_PEOPLE[k] = {"name": r["name"], "tl_pid": k, "history_url": r.get("history_url"),
-                                   "area": next((a for a, c in IM_AREAS.items() if c == code), "")}
+                                   "area": area_of.get(code, "")}
                 have.add(k)
                 n += 1
     print(f"  [pages] {n} list-only players (on a year-end list, no crawled match) get a page")

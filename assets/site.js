@@ -307,7 +307,7 @@
         var t = e.target.closest('[data-sec], [data-st]'); if (!t) return;
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
         if (k === MAP_SEC) { show('st'); return; }
-        if (k && secHasData(k)) {  // a section with one area (NorCal: San Francisco) goes straight to it
+        if (k && secHasData(k)) {  // a section with one area (NorCal) goes straight to it
           var a = (window.TM_STATES || []).filter(function (x) { return secOf(x[0]) === k; })[0];
           if (a) st = a[0];
         }
@@ -1900,9 +1900,9 @@
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/schedule.js'; sc.onload = go; document.head.appendChild(sc);
   }
 
-  // the state whose data has a followed player's matches: their page's folder (players/norcal/... = San Francisco)
+  // the state whose data has a followed player's matches: their page's folder (players/norcal/... = NorCal, sf)
   // when the site has that state, else the selected one
-  // a follow from another area than the one picked names its area on the card ("Nevada", "San Francisco"), like the
+  // a follow from another area than the one picked names its area on the card ("Nevada", "Northern California"), like the
   // State pill (Shirin, 2026-12-09: cross-region follows on Home)
   function folStName(st) {
     if (!st || String(st).toLowerCase() === String(ST).toLowerCase()) return '';
