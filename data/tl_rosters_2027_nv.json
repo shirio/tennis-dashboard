@@ -13,7 +13,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006AF49BE0CB60B5D40B7A79483F0E9D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "James Campbell",
@@ -78,7 +78,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000548F190BB19C27FA84A09382F0E1D0CD36251&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Benjamin Lengson",
@@ -143,7 +143,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB004C8F46D0D186C5F46B4A59481FBE1D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Monte Bridges",
@@ -196,7 +196,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00CB0987E090C9B5D40B7A79483F1E3D2C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Keith Kirby",
@@ -231,6 +231,10 @@
      "ntrp": "3"
     },
     {
+     "name": "Lance Allgower",
+     "ntrp": "3"
+    },
+    {
      "name": "Dale Haines",
      "ntrp": "3"
     },
@@ -249,7 +253,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB001A05E090982D6A89914A09382F0E1D0CC3C2A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Darrell Luzzo",
@@ -306,7 +310,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0007EE07D0DE86C5F46B4A59481FBE6D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Corey Brill",
@@ -363,7 +367,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0049B3E3E09FE4B5D40B7A79483F0E8D8C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Ken Kesick",
@@ -408,6 +412,10 @@
     {
      "name": "Ren Lopez",
      "ntrp": "3.5"
+    },
+    {
+     "name": "Blair McPhail",
+     "ntrp": "3.5"
     }
    ],
    "captain": "Ken Kesick",
@@ -420,7 +428,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "CLUB RIDGES",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EF462CD03A86C5F46B4A59480F6E9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Sean Ono",
@@ -481,7 +489,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00CD375CD05C86C5F46B4A59480F6E8D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Roger Martinez",
@@ -538,7 +546,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB001986BB90ED7D5A44224A09382F0E1D0CC3B2D1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "COLE BOREN",
@@ -611,7 +619,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0098E6B2D09586C5F46B4A59480F7E3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Steven McCrary",
@@ -689,7 +697,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "WHITNEY MESA PARK",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005ADD5BE0009CB5D40B7A79483F1E4D3C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Carlos Hinojosa",
@@ -745,7 +753,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C15963D04D86C5F46B4A59480F7E4D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Onidio Mirabal",
@@ -806,7 +814,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EB4027D08F86C5F46B4A59480F5E5D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Philip Luna",
@@ -863,7 +871,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A0B5A9905603289B1C4A09382F0E1D0CC392A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Mike Little",
@@ -925,7 +933,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F99857E0ADFFB5D40B7A79483F1E6D8C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marcello Cardenas",
@@ -991,7 +999,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "SPANISH TRAIL",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009B6185E035EEB5D40B7A79483F1E6D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Robert Martin",
@@ -1057,7 +1065,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00FC3BBF906846427DB84A09382F0E1D0CC362C1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Larry Tombari",
@@ -1114,7 +1122,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "WHITNEY MESA PARK",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F5B9CDE09CD6B5D40B7A79483F1E9D2C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Michael Springer",
@@ -1173,7 +1181,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00FC6C83909AABAB0E474A09382F0E1D0CB3E2F1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brad Golomb",
@@ -1230,7 +1238,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "SUMMERLIN ARBORS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB004ED4BBD04D86C5F46B4A59487F2E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Clinten Butts",
@@ -1279,7 +1287,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E1A604E032F5B5D40B7A79483F6E1D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Mark Norman",
@@ -1328,7 +1336,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A178C3902C1211D6154A09382F0E1D0CB3E281&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Michael Crandall",
@@ -1389,7 +1397,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0023240EE035DBB5D40B7A79483F6E0D0C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Philip Luna",
@@ -1446,7 +1454,7 @@
    "flight": "4.5 WOMEN- 40 & OVER",
    "subflight": "",
    "name": "ALL IN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007743CF90CBAD6D9FE74A09382F0E1D0CB3F2E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brigitte Fallon",
@@ -1504,7 +1512,7 @@
    "flight": "4.5 WOMEN- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00511581908E5D7570BE4A09382F0E1D0CB3F281&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jennifer Cox",
@@ -1569,14 +1577,22 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A1809CE099EDB5D40B7A79481F4E0D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "DC Collins",
      "ntrp": "2.5"
     },
     {
-     "name": "Craig Slayter",
+     "name": "Fernando Prieto",
+     "ntrp": "3"
+    },
+    {
+     "name": "Stephen Cereghino",
+     "ntrp": "3"
+    },
+    {
+     "name": "Jose Avila",
      "ntrp": "3"
     },
     {
@@ -1584,11 +1600,7 @@
      "ntrp": "3.5"
     },
     {
-     "name": "Jose Avila",
-     "ntrp": "3"
-    },
-    {
-     "name": "Fernando Prieto",
+     "name": "Craig Slayter",
      "ntrp": "3"
     },
     {
@@ -1606,7 +1618,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EF6ED9902E9F9E7D1A4A09382F0E1D2C93F251&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
@@ -1617,7 +1629,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "SUN CITY SUMMERLIN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006204D69030A41A86E24A09382F0E1D2C93C241&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Sun City Summerlin",
    "facility_address": "9107 DEL WEBB BLVD LAS VEGAS NV 89134",
@@ -1628,7 +1640,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A062F8E07296B5D40B7A79481F4E2D0C&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -1637,7 +1649,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "5",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C757F6D06986C5F46B4A59685F1E0D&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -1646,7 +1658,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "6",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0066794A90617FE2464D4A09382F0E1D2C93D2F1&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -1655,7 +1667,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00FD4709E049B9B5D40B7A79481F4E0D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Vikki Doak",
@@ -1700,7 +1712,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0088399DD0D186C5F46B4A59685F0E1D&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
@@ -1711,7 +1723,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00BA51A4904637C5E4CF4A09382F0E1D2C93D2E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marie Ramsey",
@@ -1745,7 +1757,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D7252B90EE283550034A09382F0E1D2C93D291&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Patricia Braganza",
@@ -1802,7 +1814,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "SUN CITY ANTHEM",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00780F10E0C165B5D40B7A79481F4E2D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Mary Anne van Liere",
@@ -1859,22 +1871,10 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB004572A7E01E96B5D40B7A79481F4E2D6C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Deborah Davis",
-     "ntrp": "3"
-    },
-    {
-     "name": "Terry Powers",
-     "ntrp": "3"
-    },
-    {
-     "name": "Carol Rapp",
-     "ntrp": "3"
-    },
-    {
-     "name": "Patty Yamano",
      "ntrp": "3"
     },
     {
@@ -1882,11 +1882,11 @@
      "ntrp": "3"
     },
     {
-     "name": "Valorie Tobler",
+     "name": "Angela Zobrist",
      "ntrp": "3"
     },
     {
-     "name": "Suni Chabrow",
+     "name": "Patty Yamano",
      "ntrp": "3"
     },
     {
@@ -1894,7 +1894,23 @@
      "ntrp": "3"
     },
     {
-     "name": "Angela Zobrist",
+     "name": "Minette Curnutt",
+     "ntrp": "3"
+    },
+    {
+     "name": "Suni Chabrow",
+     "ntrp": "3"
+    },
+    {
+     "name": "Carol Rapp",
+     "ntrp": "3"
+    },
+    {
+     "name": "Terry Powers",
+     "ntrp": "3"
+    },
+    {
+     "name": "Valorie Tobler",
      "ntrp": "3"
     }
    ],
@@ -1906,7 +1922,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "7",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00BE83229041651318D84A09382F0E1D2C93D2A1&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -1915,7 +1931,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "8",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E81D329009B236CB994A09382F0E1D2C93D251&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -1924,7 +1940,7 @@
    "flight": "7.0 MEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0043D49BD0DE86C5F46B4A59685F0E0D&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
@@ -1935,7 +1951,7 @@
    "flight": "7.0 MEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A8430BE0E8A6B5D40B7A79481F4E3D2C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Robert Campbell",
@@ -1976,7 +1992,7 @@
    "flight": "7.0 MEN",
    "subflight": "",
    "name": "4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00217AE3905CC9AC7D2F4A09382F0E1D2C93A2D1&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -1985,7 +2001,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0079F67ED00D86C5F46B4A59685F0E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Nancy Holland",
@@ -2034,7 +2050,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E6B25890186D3DB32B4A09382F0E1D2C93C291&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
@@ -2045,7 +2061,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DF282FE0DC58B5D40B7A79481F4E4D0C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Annette Whiteside",
@@ -2086,7 +2102,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E6A862D03986C5F46B4A59685F6E3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Joann Komanowski",
@@ -2144,7 +2160,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0018D6A2D0C486C5F46B4A59685F6E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marie Ramsey",
@@ -2190,7 +2206,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0080CFE2902596F5EF2F4A09382F0E1D2C93A291&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Deborah Davis",
@@ -2225,6 +2241,10 @@
      "ntrp": "3.5"
     },
     {
+     "name": "Terri Green",
+     "ntrp": "3.5"
+    },
+    {
      "name": "Janet Spelman",
      "ntrp": "3.5"
     },
@@ -2243,7 +2263,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "SUN CITY ANTHEM",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009CC5E4E084F7B5D40B7A79481F4E5D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Ginger Nakamura",
@@ -2305,7 +2325,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "SIENA SUMMERLIN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EF0996E0A137B5D40B7A79481F4E5D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Cynthia Whyte",
@@ -2363,7 +2383,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "11",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002961BEE02B74B5D40B7A79481F4E4D1C&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -2372,7 +2392,7 @@
    "flight": "8.0 MEN",
    "subflight": "",
    "name": "2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0018B6D7D07986C5F46B4A59685F0E7D&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -2381,7 +2401,7 @@
    "flight": "8.0 WOMEN",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008FCC07904FFD7DBB9B4A09382F0E1D2C93C2A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marcy Saxe",
@@ -2414,105 +2434,18 @@
    "flight": "8.0 WOMEN",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0005A15790E8C6E5B46E4A09382F0E1D2C93C251&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Life Time Fitness - Henderson",
    "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
    "league_dates": "01/06/2027 - 05/31/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|DTC #1": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 6.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00237EFCE07A6FB5D40B7A79481F7E1D1C&par2=2027&par3=0",
-   "roster": [
-    {
-     "name": "Jonathan Fish",
-     "ntrp": "3"
-    },
-    {
-     "name": "Elsy Flores Rojas",
-     "ntrp": "3"
-    },
-    {
-     "name": "Julie Brown",
-     "ntrp": "3"
-    },
-    {
-     "name": "Venetia Espinueva",
-     "ntrp": "3"
-    },
-    {
-     "name": "Lisa Schnitz",
-     "ntrp": "3"
-    },
-    {
-     "name": "Mike Baraiolo",
-     "ntrp": "3"
-    },
-    {
-     "name": "Brian Brancato",
-     "ntrp": "3"
-    },
-    {
-     "name": "George Baggott",
-     "ntrp": "3"
-    },
-    {
-     "name": "Maryna Post",
-     "ntrp": "3"
-    },
-    {
-     "name": "Darren Rouvi",
-     "ntrp": "3.5"
-    }
-   ],
-   "captain": "Brian Brancato",
-   "co_captain": "Lisa Schnitz",
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|DTC #2": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 6.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009091F59040D4949EAC4A09382F0E1D2CA3E2F1&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|DTC #3": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 6.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0008FF52D0AD86C5F46B4A59686F2E2D&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|DTC #4": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 6.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009AF216E03517B5D40B7A79481F7E1D4C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|ALL IN": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "ALL IN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D5CDFC90FF2574CF5F4A09382F0E1D2CA3F2A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Natasha Kattau",
@@ -2552,45 +2485,23 @@
    "facility_address": "5765 S Mann St Las Vegas NV 89118",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|SOUTHERN HIGHLANDS": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 6.0- 40 & OVER",
-   "subflight": "",
-   "name": "SOUTHERN HIGHLANDS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009118319043F2BF8B8B4A09382F0E1D2CA3C2F1&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Spa Southern Highlands Racquets",
-   "facility_address": "1 Robert Trent Jones St Las Vegas NV 89141",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|SPANISH OAKS": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 6.0- 40 & OVER",
-   "subflight": "",
-   "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0042C027E04D29B5D40B7A79481F7E3D3C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Spanish Oaks Tennis Club",
-   "facility_address": "2201 SPANISH OAKS DR LAS VEGAS NV 89102",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|TPC": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DE6259D05086C5F46B4A59686F0E5D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Aaron Jones",
      "ntrp": "3"
     },
     {
-     "name": "Danielle Caswell",
-     "ntrp": "3"
+     "name": "Joseph D'Amato",
+     "ntrp": "3.5"
     },
     {
-     "name": "Stephanie Stern",
+     "name": "Debbie D'Amato",
      "ntrp": "3"
     },
     {
@@ -2598,11 +2509,11 @@
      "ntrp": "2.5"
     },
     {
-     "name": "Joseph D'Amato",
-     "ntrp": "3.5"
+     "name": "Daniel Wadhams",
+     "ntrp": "3"
     },
     {
-     "name": "Kristen Radlosky",
+     "name": "Matt Sloustcher",
      "ntrp": "3"
     },
     {
@@ -2610,11 +2521,15 @@
      "ntrp": "3"
     },
     {
-     "name": "Daniel Wadhams",
+     "name": "Stephanie Stern",
      "ntrp": "3"
     },
     {
-     "name": "Debbie D'Amato",
+     "name": "Danielle Caswell",
+     "ntrp": "3"
+    },
+    {
+     "name": "Kristen Radlosky",
      "ntrp": "3"
     }
    ],
@@ -2628,7 +2543,7 @@
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0064B60B905A2878E4314A09382F0E1D2CA3C281&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Darrell Luzzo",
@@ -2697,7 +2612,7 @@
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "SPANISH TRAIL #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0057A26FD07086C5F46B4A59686F0E7D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Mich LeRoy",
@@ -2741,6 +2656,7 @@
     }
    ],
    "captain": "Stacy Sheeley Reyes",
+   "co_captain": "Roslyn Katz",
    "facility": "Spanish Trail Country Club",
    "facility_address": "7450 MISSION HILLS DR LAS VEGAS NV 89113",
    "league_dates": "01/03/2027 - 03/08/2027"
@@ -2750,34 +2666,22 @@
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "SPANISH TRAIL #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0049EBACE0ACC0B5D40B7A79481F7E3D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Kenda Nayef",
      "ntrp": "2.5"
     },
     {
-     "name": "Joseph Weidhaas",
-     "ntrp": "3"
-    },
-    {
-     "name": "Curt Reynolds",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Rosemarie Caspary",
-     "ntrp": "3"
-    },
-    {
      "name": "Paola Docter",
      "ntrp": "2.5"
     },
     {
-     "name": "Dorothy Urban",
+     "name": "Michael Urban",
      "ntrp": "3"
     },
     {
-     "name": "Elis Desiree Peetsalu",
+     "name": "Rosemarie Caspary",
      "ntrp": "3"
     },
     {
@@ -2785,30 +2689,29 @@
      "ntrp": "2.5"
     },
     {
-     "name": "Michael Urban",
+     "name": "Dominik Karelus",
+     "ntrp": "3"
+    },
+    {
+     "name": "Elis Desiree Peetsalu",
+     "ntrp": "3"
+    },
+    {
+     "name": "Curt Reynolds",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Joseph Weidhaas",
+     "ntrp": "3"
+    },
+    {
+     "name": "Dorothy Urban",
      "ntrp": "3"
     }
    ],
+   "captain": "Paola Docter",
    "facility": "Spanish Trail Country Club",
    "facility_address": "7450 MISSION HILLS DR LAS VEGAS NV 89113",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|13": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 6.0- 40 & OVER",
-   "subflight": "",
-   "name": "13",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F16533E0CD72B5D40B7A79481F7E2D2C&par2=2027&par3=0",
-   "roster": [],
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|14": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 6.0- 40 & OVER",
-   "subflight": "",
-   "name": "14",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00312A4FD01886C5F46B4A59686F1E2D&par2=2027&par3=0",
-   "roster": [],
    "league_dates": "01/03/2027 - 03/08/2027"
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|DTC #1": {
@@ -2816,7 +2719,7 @@
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006AFDDDD02886C5F46B4A59686F2E6D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Daigo Ishikawa",
@@ -2865,7 +2768,7 @@
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009B5B86E04EC8B5D40B7A79481F7E1D8C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Thomas Paszek",
@@ -2886,6 +2789,10 @@
     {
      "name": "Tharika Irvin",
      "ntrp": "4"
+    },
+    {
+     "name": "Maryna Post",
+     "ntrp": "3"
     }
    ],
    "captain": "Thomas Paszek",
@@ -2898,7 +2805,7 @@
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "",
    "name": "DTC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002CE515E0CBCBB5D40B7A79481F7E1D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jeralyn Marchesi",
@@ -2954,23 +2861,12 @@
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|DTC #4": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0010D282D03B86C5F46B4A59686F3E1D&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|ALL IN": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "",
    "name": "ALL IN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D691BED00086C5F46B4A59686F3E9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brett Wachter",
@@ -3015,174 +2911,12 @@
    "facility_address": "5765 S Mann St Las Vegas NV 89118",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|DRAGONRIDGE CC": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00980BDAD08E86C5F46B4A59686F0E9D&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Dragon Ridge Country Club",
-   "facility_address": "1400 FOOTHILLS VILLAGE DR HENDERSON NV 89012",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|LAKE LAS VEGAS SPORTS CLUB": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "LAKE LAS VEGAS SPORTS CLUB",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0007E47E90FD2980CE064A09382F0E1D2CA3C241&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Lake Las Vegas Sports Club",
-   "facility_address": "101 Via Vin Santo Henderson NV 89011",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|LIFE TIME FITNESS/GV #1": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "LIFE TIME FITNESS/GV #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007E9C7FE0956BB5D40B7A79481F7E2D0C&par2=2027&par3=0",
-   "roster": [
-    {
-     "name": "Marilyn Fenn",
-     "ntrp": "3"
-    },
-    {
-     "name": "Donnis Willis",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Daniel Dragnev",
-     "ntrp": "4"
-    },
-    {
-     "name": "Linda Guastella",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Troy Fenn",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Katrin Dragnev",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Jan Willis",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Raj Singh",
-     "ntrp": "4"
-    },
-    {
-     "name": "Hong Lee",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Jane Doe",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Onidio Mirabal",
-     "ntrp": "3.5"
-    }
-   ],
-   "captain": "Marilyn Fenn",
-   "facility": "Life Time Fitness - Henderson",
-   "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|LIFE TIME FITNESS/GV #2": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "LIFE TIME FITNESS/GV #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005B9149D09F86C5F46B4A59686F1E0D&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Life Time Fitness - Henderson",
-   "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|SOUTHERN HIGHLANDS": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "SOUTHERN HIGHLANDS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005C6E80E0A9BFB5D40B7A79481F7E2D4C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Spa Southern Highlands Racquets",
-   "facility_address": "1 Robert Trent Jones St Las Vegas NV 89141",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|SPANISH OAKS #1": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "SPANISH OAKS #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000B21979024CCFA39914A09382F0E1D2CA3D281&par2=2027&par3=0",
-   "roster": [
-    {
-     "name": "Jeremy Christensen",
-     "ntrp": "4"
-    },
-    {
-     "name": "Michael Springer",
-     "ntrp": "4"
-    },
-    {
-     "name": "Joseph DeMilliano",
-     "ntrp": "4"
-    },
-    {
-     "name": "Lisa Schnitz",
-     "ntrp": "3"
-    },
-    {
-     "name": "Brent Muir",
-     "ntrp": "4"
-    },
-    {
-     "name": "Michael Delozier",
-     "ntrp": "4"
-    },
-    {
-     "name": "Kim Springer",
-     "ntrp": "3"
-    },
-    {
-     "name": "Venetia Espinueva",
-     "ntrp": "3"
-    },
-    {
-     "name": "Richard van Diepen",
-     "ntrp": "4"
-    }
-   ],
-   "captain": "Jeremy Christensen",
-   "co_captain": "Lisa Schnitz",
-   "facility": "Spanish Oaks Tennis Club",
-   "facility_address": "2201 SPANISH OAKS DR LAS VEGAS NV 89102",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|SPANISH OAKS #2": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "SPANISH OAKS #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B428C9D0E886C5F46B4A59686F1E7D&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Spanish Oaks Tennis Club",
-   "facility_address": "2201 SPANISH OAKS DR LAS VEGAS NV 89102",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|RED ROCK CC": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB001CA5C290C4D309BD534A09382F0E1D2CA3D2A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Karen Watts",
@@ -3232,7 +2966,7 @@
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "",
    "name": "WHITNEY MESA PARK",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009FBB3890A6DEAC83554A09382F0E1D2CA3D241&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Tomas Reyes Castellanos",
@@ -3267,6 +3001,10 @@
      "ntrp": "3"
     },
     {
+     "name": "RACQUEL DIZON",
+     "ntrp": "3.5"
+    },
+    {
      "name": "Susan Long",
      "ntrp": "3"
     },
@@ -3278,34 +3016,12 @@
    "captain": "Lana Penrose",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|TPC": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0013E5C2E08759B5D40B7A79481F7E5D1C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "TPC @ Summerlin",
-   "facility_address": "1700 VILLAGE CENTER CIR LAS VEGAS NV 89134",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|ANTHEM CC": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "ANTHEM CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0006E459D0FD86C5F46B4A59686F6E3D&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Anthem Country Club",
-   "facility_address": "1 CLUB SIDE DR HENDERSON NV 89052",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|DESERT PALM #1": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "",
    "name": "DESERT PALM #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DDC9D0E0DDFDB5D40B7A79481F7E5D3C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "James Izeluk",
@@ -3354,7 +3070,7 @@
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "",
    "name": "SPANISH TRAIL",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00AC15D6D06786C5F46B4A59686F6E5D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Catherine Fadrowsky",
@@ -3416,7 +3132,7 @@
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "",
    "name": "DESERT PALM #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A1F25D908E66AF022D4A09382F0E1D2CA3A281&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Scot Martin",
@@ -3483,21 +3199,12 @@
    "co_captain": "Karen Hom",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|20": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 7.0- 40 & OVER",
-   "subflight": "",
-   "name": "20",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D49827D0C986C5F46B4A59686F6E7D&par2=2027&par3=0",
-   "roster": [],
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|DTC #1": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009F5D5E90BE197CEFAB4A09382F0E1D2CA3F2C1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Lisa Ross",
@@ -3538,7 +3245,7 @@
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00191CDB906D9D12AF734A09382F0E1D2CA3F2F1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jason Schieck",
@@ -3579,56 +3286,12 @@
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|DTC #3": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 8.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D024F1E0D0B8B5D40B7A79481F7E0D3C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|DTC #4": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 8.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C3DEA09023C216DC694A09382F0E1D2CA3F291&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|ALL IN": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 8.0- 40 & OVER",
-   "subflight": "",
-   "name": "ALL IN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009A17E790A6AB581E6B4A09382F0E1D2CA3F241&par2=2027&par3=0",
-   "roster": [],
-   "facility": "All In Tennis Academy",
-   "facility_address": "5765 S Mann St Las Vegas NV 89118",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|ANTHEM CC": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 8.0- 40 & OVER",
-   "subflight": "",
-   "name": "ANTHEM CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00519ADF90788464AA454A09382F0E1D2CA3A2A1&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Anthem Country Club",
-   "facility_address": "1 CLUB SIDE DR HENDERSON NV 89052",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|LIFE TIME FITNESS/GV #1": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00472676D07486C5F46B4A59686F6E9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Aaron Schnitz",
@@ -3693,7 +3356,7 @@
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F8090A90937DA6A9114A09382F0E1D2CA3A241&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brad Golomb",
@@ -3745,49 +3408,15 @@
    "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|RED ROCK CC #1": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 8.0- 40 & OVER",
-   "subflight": "",
-   "name": "RED ROCK CC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00207164D02E86C5F46B4A59686F7E1D&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Red Rock Country Club",
-   "facility_address": "2250B RED SPRINGS DR LAS VEGAS NV 89135",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|RED ROCK CC #2": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 8.0- 40 & OVER",
-   "subflight": "",
-   "name": "RED ROCK CC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009E8ACFE05167B5D40B7A79481F7E4D1C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Red Rock Country Club",
-   "facility_address": "2250B RED SPRINGS DR LAS VEGAS NV 89135",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|TPC": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EE6E3FE0EBB0B5D40B7A79481F7E4D2C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Audrey Chin",
-     "ntrp": "4"
-    },
-    {
-     "name": "Kelly Elwart",
-     "ntrp": "4.5"
-    },
-    {
-     "name": "Scott Hopson",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Lauren Bucquet",
      "ntrp": "4"
     },
     {
@@ -3795,11 +3424,11 @@
      "ntrp": "4"
     },
     {
-     "name": "Amy Graybeal",
-     "ntrp": "4.5"
+     "name": "Chris Stimson",
+     "ntrp": "4"
     },
     {
-     "name": "Jeremy Christensen",
+     "name": "Lauren Bucquet",
      "ntrp": "4"
     },
     {
@@ -3807,7 +3436,31 @@
      "ntrp": "4"
     },
     {
-     "name": "Chris Stimson",
+     "name": "Kellen Cornett",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Jeremy Christensen",
+     "ntrp": "4"
+    },
+    {
+     "name": "Scott Hopson",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Sherill Herzfeld",
+     "ntrp": "4"
+    },
+    {
+     "name": "Kelly Elwart",
+     "ntrp": "4.5"
+    },
+    {
+     "name": "Amy Graybeal",
+     "ntrp": "4.5"
+    },
+    {
+     "name": "Gary Herzfeld",
      "ntrp": "4"
     }
    ],
@@ -3822,7 +3475,7 @@
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00323AF1906698D826204A09382F0E1D2CA3B2E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Albert Ferguson",
@@ -3888,7 +3541,7 @@
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "SUMMERLIN ARBORS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DA4778D0C186C5F46B4A59686F7E5D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Alex Farley Messer",
@@ -3928,107 +3581,12 @@
    "facility_address": "610 Sageberry Dr Las Vegas NV 89144",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|14": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 8.0- 40 & OVER",
-   "subflight": "",
-   "name": "14",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C23455909D67F17B094A09382F0E1D2CA3B281&par2=2027&par3=0",
-   "roster": [],
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|15": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 8.0- 40 & OVER",
-   "subflight": "",
-   "name": "15",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C863F89089F158B08A4A09382F0E1D2CA3B2B1&par2=2027&par3=0",
-   "roster": [],
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|DTC #1": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 9.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00784952D01C86C5F46B4A59686F3E4D&par2=2027&par3=0",
-   "roster": [
-    {
-     "name": "Audrey Chin",
-     "ntrp": "4"
-    },
-    {
-     "name": "Lauren Bucquet",
-     "ntrp": "4"
-    },
-    {
-     "name": "Brian Allen",
-     "ntrp": "5"
-    },
-    {
-     "name": "Kelly Elwart",
-     "ntrp": "4.5"
-    },
-    {
-     "name": "Philip Tompkins",
-     "ntrp": "4.5"
-    }
-   ],
-   "captain": "Audrey Chin",
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|DTC #2": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 9.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007653FFE0DBBDB5D40B7A79481F7E0D6C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|ALL IN": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 9.0- 40 & OVER",
-   "subflight": "",
-   "name": "ALL IN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C81099E0AFD9B5D40B7A79481F7E3D0C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "All In Tennis Academy",
-   "facility_address": "5765 S Mann St Las Vegas NV 89118",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|DTC #3": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 9.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C6CB43D0FC86C5F46B4A59686F7E6D&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|DTC #4": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 9.0- 40 & OVER",
-   "subflight": "",
-   "name": "DTC #4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B14F3190E64CC626174A09382F0E1D2CA3B251&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Darling Memorial Tennis Center",
-   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|LIFE TIME FITNESS/GV": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 9.0- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006385AAD08D86C5F46B4A59686F7E8D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brad Golomb",
@@ -4068,43 +3626,12 @@
    "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|RED ROCK CC": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 9.0- 40 & OVER",
-   "subflight": "",
-   "name": "RED ROCK CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00225C4BE021B2B5D40B7A79481F7E7D0C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Red Rock Country Club",
-   "facility_address": "2250B RED SPRINGS DR LAS VEGAS NV 89135",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|WHITNEY MESA PARK": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 9.0- 40 & OVER",
-   "subflight": "",
-   "name": "WHITNEY MESA PARK",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F7580BD07086C5F46B4A59686F4E0D&par2=2027&par3=0",
-   "roster": [],
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|DRAGONRIDGE CC": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 9.0- 40 & OVER",
-   "subflight": "",
-   "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0079A372E08B03B5D40B7A79481F7E7D2C&par2=2027&par3=0",
-   "roster": [],
-   "facility": "Dragon Ridge Country Club",
-   "facility_address": "1400 FOOTHILLS VILLAGE DR HENDERSON NV 89012",
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|SPANISH OAKS": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 9.0- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002EF27190CDF2091E904A09382F0E1D2CA382E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Bill Oakley",
@@ -4139,6 +3666,10 @@
      "ntrp": "4.5"
     },
     {
+     "name": "Nevin Sahni",
+     "ntrp": "5"
+    },
+    {
      "name": "Mindy Creamer",
      "ntrp": "4.5"
     },
@@ -4158,7 +3689,7 @@
    "flight": "MIXED 9.0- 40 & OVER",
    "subflight": "",
    "name": "SUMMERLIN ARBORS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00BCDDAEE0BB1BB5D40B7A79481F7E7D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Morgan Daley",
@@ -4198,21 +3729,12 @@
    "facility_address": "610 Sageberry Dr Las Vegas NV 89144",
    "league_dates": "01/03/2027 - 03/08/2027"
   },
-  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|12": {
-   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
-   "flight": "MIXED 9.0- 40 & OVER",
-   "subflight": "",
-   "name": "12",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00ECCECED04286C5F46B4A59686F4E4D&par2=2027&par3=0",
-   "roster": [],
-   "league_dates": "01/03/2027 - 03/08/2027"
-  },
   "2027 USTA ADULT LEAGUE 40 & OVER- W2.5|2.5 WOMEN|DTC #1": {
    "league": "2027 USTA ADULT LEAGUE 40 & OVER- W2.5",
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00057A09E03CD6B5D40B7A79483F0E9D2C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Kenda Nayef",
@@ -4257,7 +3779,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB003624B5E09D09B5D40B7A79483F0E9D3C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Cheryl Cooley",
@@ -4303,7 +3825,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "DTC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00CE8261E00CE8B5D40B7A79483F0E9D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
@@ -4314,7 +3836,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "DTC #4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A44F07D09A86C5F46B4A59481FAE7D&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
@@ -4325,7 +3847,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E0CC0C90EDA9C360164A09382F0E1D0CC3F251&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Sharon Edwards",
@@ -4379,7 +3901,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "STIRLING CLUB",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00785C18D0E186C5F46B4A59480F3E8D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jill Dale",
@@ -4416,7 +3938,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D87159D0FF86C5F46B4A59480F0E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Life Time Fitness - Henderson",
    "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
@@ -4427,7 +3949,7 @@
    "flight": "WOMEN",
    "subflight": "",
    "name": "USTA ADULT 40 & OVER",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006D02AAD0EF86C5F46B4A49C87FAE3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Allison Festa",
@@ -4445,7 +3967,7 @@
    "flight": "WOMEN",
    "subflight": "",
    "name": "NTA 65 & OVER",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C51D14E089DEB5D40B7A79682F4E1D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Sally Morley",
@@ -4459,7 +3981,7 @@
    "flight": "7.0 MEN",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A7CC61E0EE7EB5D40B7A79481F4E2D9C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Steven McCrary",
@@ -4498,7 +4020,7 @@
    "flight": "8.0 MEN",
    "subflight": "",
    "name": "SANDY'S TEAM",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00792A02D09E86C5F46B4A59685F0E4D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Sandy Milmeister",
@@ -4533,7 +4055,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "ALL IN",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00133025E00406B5D40B7A79483F1E3D4C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Jennifer Hurt",
@@ -4569,7 +4091,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D3F25E90256D723AB04A09382F0E1D0CC3E2B1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Bill Oakley",
@@ -4622,7 +4144,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB004A728590DABD45C2374A09382F0E1D0CC3F291&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "James Strasser",
@@ -4675,7 +4197,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00BF58B99033E0AEE3D54A09382F0E1D0CC392B1&par2=2027&par3=0",
    "roster": [
     {
      "name": "Aaron Schnitz",
@@ -4722,6 +4244,10 @@
      "ntrp": "4"
     },
     {
+     "name": "Rocco Santini",
+     "ntrp": "4"
+    },
+    {
      "name": "Daniel Dragnev",
      "ntrp": "4"
     },
@@ -4740,7 +4266,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00BA1285D07286C5F46B4A59481FBE2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Stacey Welling",
@@ -4793,7 +4319,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DTC #4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000313E590BB8D8D91F84A09382F0E1D0CD37281&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Maryna Post",
@@ -4855,7 +4381,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C15C0E9000738A19B54A09382F0E1D0CC3D2A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Geraldine Wright",
@@ -4904,7 +4430,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002BEAC890EA14FA9F1E4A09382F0E1D0CC3A2D1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Shawanna Johnson",
@@ -4966,7 +4492,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "SPANISH TRAIL #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DEDC5FE0AECCB5D40B7A79483F1E5D1C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Rosemarie Caspary",
@@ -5040,7 +4566,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "WHITNEY MESA PARK",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB001298B1D01586C5F46B4A59480F6E3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Francie Angelov",
@@ -5103,7 +4629,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A1D57D90D3A6C894FD4A09382F0E1D0CC3A2E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Priscilla Gaughan",
@@ -5172,7 +4698,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00974B2FD08E86C5F46B4A59480F2E3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Maria Lowry",
@@ -5238,7 +4764,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DESERT PALM",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0015EDC7D07086C5F46B4A59480F7E8D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Tracey Willson",
@@ -5300,7 +4826,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00025B53900AEA1B7EEE4A09382F0E1D0CC382D1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Anne Gumm",
@@ -5374,7 +4900,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "LIFE TIME FITNESS/GV #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005E8271D04986C5F46B4A59480F4E0D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marilyn Fenn",
@@ -5452,7 +4978,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "RED ROCK CC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0083153CE00A14B5D40B7A79483F1E7D3C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Courtney Long",
@@ -5514,7 +5040,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "SPANISH TRAIL",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B21FE590231D8811534A09382F0E1D0CC38281&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jenny Mulopulos",
@@ -5567,7 +5093,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "ALL IN #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0089E3F2D09486C5F46B4A59480F4E9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Tina Nathalia",
@@ -5624,7 +5150,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E6072C90490EFB8A244A09382F0E1D0CC3F2D1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Charlene Rath",
@@ -5693,7 +5219,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "ALL IN #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B6B7DAE0A731B5D40B7A79483F1E9D8C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Julieanna Edge",
@@ -5762,7 +5288,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002B7980D07A86C5F46B4A59480FBE0D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Esther Tan",
@@ -5827,7 +5353,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "RED ROCK CC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0044D42FD01586C5F46B4A59480FBE3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Hayley Hollander",
@@ -5885,7 +5411,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "RED ROCK CC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00198BD8D0CD86C5F46B4A59480FBE5D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Francie Doak",
@@ -5958,7 +5484,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "CANYON GATE",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D1E43ED00086C5F46B4A59480FBE8D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marcy Saxe",
@@ -6015,7 +5541,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00776A29E02D8DB5D40B7A79483F1E0D1C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Alex Farley Messer",
@@ -6072,22 +5598,10 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "ALL IN #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008AB813E06538B5D40B7A79483F1E9D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Tricia Miller",
-     "ntrp": "4"
-    },
-    {
-     "name": "Marijo Peterson",
-     "ntrp": "4"
-    },
-    {
-     "name": "Sophy Feng",
-     "ntrp": "4"
-    },
-    {
-     "name": "Ashley Marx",
      "ntrp": "4"
     },
     {
@@ -6095,11 +5609,11 @@
      "ntrp": "4"
     },
     {
-     "name": "Shi L Oskooi",
-     "ntrp": "3.5"
+     "name": "Jordan Bosnos",
+     "ntrp": "4"
     },
     {
-     "name": "Josephine McPeak",
+     "name": "Ashley Marx",
      "ntrp": "4"
     },
     {
@@ -6107,11 +5621,11 @@
      "ntrp": "4"
     },
     {
-     "name": "Jordan Bosnos",
+     "name": "Jonna Gilmore",
      "ntrp": "4"
     },
     {
-     "name": "Kayla Blum",
+     "name": "Josephine McPeak",
      "ntrp": "4"
     },
     {
@@ -6119,8 +5633,24 @@
      "ntrp": "4"
     },
     {
-     "name": "Jonna Gilmore",
+     "name": "Nicole Austin",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Kayla Blum",
      "ntrp": "4"
+    },
+    {
+     "name": "Sophy Feng",
+     "ntrp": "4"
+    },
+    {
+     "name": "Marijo Peterson",
+     "ntrp": "4"
+    },
+    {
+     "name": "Shi L Oskooi",
+     "ntrp": "3.5"
     }
    ],
    "captain": "Josephine McPeak",
@@ -6134,7 +5664,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "ANTHEM CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00AAB7A0906EA48D5ABD4A09382F0E1D0CC372D1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Christine McNaught",
@@ -6207,7 +5737,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "RED ROCK CC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A1DAADE0467BB5D40B7A79483F1E8D3C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Patti Oakes",
@@ -6276,7 +5806,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DB4FE0E0454BB5D40B7A79483F6E1D0C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Gabriela Resh",
@@ -6342,7 +5872,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DTC #1",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB004781B7E0D947B5D40B7A79483F0E8D2C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Wendy Cashin",
@@ -6400,7 +5930,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DTC #3",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0057992FD01586C5F46B4A59481FBE5D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Lisa Schnitz",
@@ -6470,7 +6000,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DESERT PALM",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0011AF7F905CE086217E4A09382F0E1D0CC3D2F1&par2=2027&par3=0",
    "roster": [
     {
      "name": "Eva Gryczon",
@@ -6520,7 +6050,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "RED ROCK CC",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EAC8DB90A5EBD267724A09382F0E1D0CC3A291&par2=2027&par3=0",
    "roster": [
     {
      "name": "Golssa Moridi",
@@ -6581,7 +6111,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005142A7E0DB61B5D40B7A79483F1E5D5C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Lisa Williams",
@@ -6654,7 +6184,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "SPANISH TRAIL #1",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EBB920E057EAB5D40B7A79483F1E5D7C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Stacy Sheeley Reyes",
@@ -6716,22 +6246,10 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0041224BD02686C5F46B4A59480F2E0D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Christina Drees",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Kelly McPherson",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Carrie Whipple",
-     "ntrp": "3.5"
-    },
-    {
-     "name": "Karen Kiyono",
      "ntrp": "3.5"
     },
     {
@@ -6739,11 +6257,11 @@
      "ntrp": "3.5"
     },
     {
-     "name": "Michelle Jarvis",
+     "name": "Sunny Glendon",
      "ntrp": "3.5"
     },
     {
-     "name": "Claudia Hernandez",
+     "name": "Karen Kiyono",
      "ntrp": "3.5"
     },
     {
@@ -6751,7 +6269,19 @@
      "ntrp": "3.5"
     },
     {
-     "name": "Sunny Glendon",
+     "name": "Karen Miller",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Claudia Hernandez",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Valeria Perdomo",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Abbi Jaster",
      "ntrp": "3.5"
     },
     {
@@ -6759,7 +6289,19 @@
      "ntrp": "3.5"
     },
     {
-     "name": "Valeria Perdomo",
+     "name": "Carrie Whipple",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "EMELIA ALLEN",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Kelly McPherson",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Michelle Jarvis",
      "ntrp": "3.5"
     }
    ],
@@ -6773,7 +6315,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "RED ROCK CC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00BC062E9087884B063E4A09382F0E1D0CC38291&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Travis Azous",
@@ -6842,7 +6384,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "SUMMERLIN ARBORS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006FAF6ED02786C5F46B4A59480F4E7D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Rowena Messner",
@@ -6903,7 +6445,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00FD8A86909AE62D8D254A09382F0E1D0CC382A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Arika Carrier",
@@ -6956,7 +6498,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "LIFE TIME FITNESS/GV #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005D835CD08186C5F46B4A49484F0E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Sally Zimmerman",
@@ -7018,7 +6560,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "ALL IN #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007B689FD02A86C5F46B4A49484F0E5D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jeralyn Marchesi",
@@ -7081,6 +6623,220 @@
    "facility": "All In Tennis Academy",
    "facility_address": "5765 S Mann St Las Vegas NV 89118",
    "league_dates": "01/02/2027 - 03/10/2027"
+  },
+  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|DTC": {
+   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
+   "flight": "MIXED 6.0- 40 & OVER",
+   "subflight": "",
+   "name": "DTC",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005868B09014AB3B54C44A09382F0E1D2CA3E2C1&par2=2027&par3=0",
+   "roster": [
+    {
+     "name": "Jonathan Fish",
+     "ntrp": "3"
+    },
+    {
+     "name": "Elsy Flores Rojas",
+     "ntrp": "3"
+    },
+    {
+     "name": "Julie Brown",
+     "ntrp": "3"
+    },
+    {
+     "name": "Venetia Espinueva",
+     "ntrp": "3"
+    },
+    {
+     "name": "Lisa Schnitz",
+     "ntrp": "3"
+    },
+    {
+     "name": "Mike Baraiolo",
+     "ntrp": "3"
+    },
+    {
+     "name": "Brian Brancato",
+     "ntrp": "3"
+    },
+    {
+     "name": "George Baggott",
+     "ntrp": "3"
+    },
+    {
+     "name": "Maryna Post",
+     "ntrp": "3"
+    },
+    {
+     "name": "Darren Rouvi",
+     "ntrp": "3.5"
+    }
+   ],
+   "captain": "Brian Brancato",
+   "co_captain": "Lisa Schnitz",
+   "facility": "Darling Memorial Tennis Center",
+   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
+   "league_dates": "01/03/2027 - 03/08/2027"
+  },
+  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|LIFE TIME FITNESS/GV": {
+   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
+   "flight": "MIXED 7.0- 40 & OVER",
+   "subflight": "",
+   "name": "LIFE TIME FITNESS/GV",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0028E2C5E0B8B2B5D40B7A79481F7E2D0C&par2=2027&par3=0",
+   "roster": [
+    {
+     "name": "Marilyn Fenn",
+     "ntrp": "3"
+    },
+    {
+     "name": "Donnis Willis",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Daniel Dragnev",
+     "ntrp": "4"
+    },
+    {
+     "name": "Linda Guastella",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Troy Fenn",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Katrin Dragnev",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Jan Willis",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Raj Singh",
+     "ntrp": "4"
+    },
+    {
+     "name": "Hong Lee",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Jane Doe",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Onidio Mirabal",
+     "ntrp": "3.5"
+    },
+    {
+     "name": "Michelle Elliott",
+     "ntrp": "3"
+    }
+   ],
+   "captain": "Marilyn Fenn",
+   "facility": "Life Time Fitness - Henderson",
+   "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
+   "league_dates": "01/03/2027 - 03/08/2027"
+  },
+  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER|SPANISH OAKS": {
+   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
+   "flight": "MIXED 7.0- 40 & OVER",
+   "subflight": "",
+   "name": "SPANISH OAKS",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0070D52B90F734EC04494A09382F0E1D2CA3D281&par2=2027&par3=0",
+   "roster": [
+    {
+     "name": "Jeremy Christensen",
+     "ntrp": "4"
+    },
+    {
+     "name": "Brent Muir",
+     "ntrp": "4"
+    },
+    {
+     "name": "Richard van Diepen",
+     "ntrp": "4"
+    },
+    {
+     "name": "Lisa Schnitz",
+     "ntrp": "3"
+    },
+    {
+     "name": "Venetia Espinueva",
+     "ntrp": "3"
+    },
+    {
+     "name": "Ruth Tang",
+     "ntrp": "3"
+    },
+    {
+     "name": "Kim Springer",
+     "ntrp": "3"
+    },
+    {
+     "name": "Joseph DeMilliano",
+     "ntrp": "4"
+    },
+    {
+     "name": "Alisia Pulella",
+     "ntrp": "3"
+    },
+    {
+     "name": "Michael Springer",
+     "ntrp": "4"
+    },
+    {
+     "name": "Michael Delozier",
+     "ntrp": "4"
+    },
+    {
+     "name": "Julie Brown",
+     "ntrp": "3"
+    }
+   ],
+   "captain": "Jeremy Christensen",
+   "co_captain": "Lisa Schnitz",
+   "facility": "Spanish Oaks Tennis Club",
+   "facility_address": "2201 SPANISH OAKS DR LAS VEGAS NV 89102",
+   "league_dates": "01/03/2027 - 03/08/2027"
+  },
+  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|DTC": {
+   "league": "2027 USTA MIXED LEAGUE 40 & OVER",
+   "flight": "MIXED 9.0- 40 & OVER",
+   "subflight": "",
+   "name": "DTC",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009B6B32E0B01AB5D40B7A79481F7E0D5C&par2=2027&par3=0",
+   "roster": [
+    {
+     "name": "Audrey Chin",
+     "ntrp": "4"
+    },
+    {
+     "name": "Lauren Bucquet",
+     "ntrp": "4"
+    },
+    {
+     "name": "Brian Allen",
+     "ntrp": "5"
+    },
+    {
+     "name": "Kelly Elwart",
+     "ntrp": "4.5"
+    },
+    {
+     "name": "Philip Tompkins",
+     "ntrp": "4.5"
+    },
+    {
+     "name": "Jenny Grob",
+     "ntrp": "4"
+    }
+   ],
+   "captain": "Audrey Chin",
+   "facility": "Darling Memorial Tennis Center",
+   "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
+   "league_dates": "01/03/2027 - 03/08/2027"
   }
  },
  "_players_done": [
@@ -8952,5 +8708,5 @@
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=aFl1iqEGRa1VYBHUWZu8FQ%3d%3d&e=1",
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Su%2bw6bepmzy6D9eGXuaJDw%3d%3d&e=1"
  ],
- "refreshed_at": "2026-12-17T19:21"
+ "refreshed_at": "2026-12-18T12:11"
 }
