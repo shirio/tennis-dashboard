@@ -504,6 +504,29 @@ def is_nv_crawl_key(k: str) -> bool:
     return k.startswith("tl::") and (TL_AREA.get(k) == "NEVADA" or "|NEVADA|" in k)
 
 
+# Areas we crawl in full (data/crawl/<year>/<code>.json): their people get Bump calls, like Nevada's
+# (Shirin, 2026-12-17: every state gets Bump). Levels stay centered on Nevada's players and only Nevada's
+# playoff opponents count as known: centering each area on its own players and treating every crawled area
+# as known scored the same (2027 lists, 34,538 computer-rated players: 89.9% vs 90.0% right).
+HOME_AREAS = {"NEVADA", "UTAH", "IDAHO", "COLORADO", "MONTANA", "WYOMING", "NO. CALIFORNIA"}
+
+
+def home_area(k: str) -> Optional[str]:
+    """The area of a player we crawl in full: Nevada for players.json keys, the TennisLink area for crawl
+    keys from a HOME_AREAS area, else None."""
+    if not k.startswith("tl::"):
+        return "NEVADA"
+    if "|NEVADA|" in k:
+        return "NEVADA"
+    a = TL_AREA.get(k)
+    return a if a in HOME_AREAS else None
+
+
+def is_home_crawl_key(k: str) -> bool:
+    """A crawl-only key for a person from an area we crawl in full."""
+    return k.startswith("tl::") and home_area(k) is not None
+
+
 def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_YEAR):
     """(events, starts, letters, playoffs) for the year-end fit: standings
     data plus the TennisLink team crawl, filtered to matches USTA counts."""
@@ -693,7 +716,7 @@ def compute_bumps(players: list[dict], events: Optional[list] = None,
     out = {}
     keys = list(pbn)
     if include_crawl:
-        keys += [k for k in levels if is_nv_crawl_key(k)]
+        keys += [k for k in levels if is_home_crawl_key(k)]
     for k in keys:
         st = strikes.get(k)
         out[k] = year_end_call(year_end.get(k), counts.get(k, 0), *levels[k],
