@@ -1549,7 +1549,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 @media (min-width: 761px) { .mu-card { width: fit-content; min-width: 470px; padding-left: 26px; padding-right: 26px; } }
 .mu-sum { text-align: center; }
 .mu-nms { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: end; }
-.mu-nms .nb { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.mu-nms .nb { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
 .mu-sum .nm { font-weight: 600; font-size: 16px; }
 .mu-sum .nm .nt { font-weight: 400; font-size: 14px; }
 .mu-sum .nm a { color: var(--ink); }
