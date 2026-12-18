@@ -208,9 +208,17 @@
     if (!(trig && trig.classList.contains('gpill'))) { var pp = document.querySelector('.mp-pop'); if (pp) pp.remove(); }
     if (!t.closest('.tm-search-box, .tm-search, input')) document.querySelectorAll('.tm-sugg:not([hidden])').forEach(function (g) { g.hidden = true; });
   }, true);
+  // a scroll that starts ON an open dropdown (finger or wheel over it) keeps it open, e.g. scrolling down to
+  // the Bay Area close-up of the NorCal map on a phone (Shirin, 2026-12-17)
+  var gestIn = false, POPS = '.mp-pop, .menu:not([hidden]), .tm-sugg:not([hidden])';
+  function gest(e) { gestIn = !!(e.target && e.target.closest && e.target.closest(POPS)); }
+  document.addEventListener('touchstart', gest, { passive: true, capture: true });
+  document.addEventListener('wheel', gest, { passive: true, capture: true });
+  document.addEventListener('mousedown', gest, { capture: true });
   window.addEventListener('scroll', function (e) {
     var t = e.target;
     if (t && t.nodeType === 1 && t !== document.scrollingElement) return;  // a list or box scrolling inside the page
+    if (gestIn) { openY = window.scrollY; return; }
     if (Math.abs(window.scrollY - openY) < 24) return;
     closeAll();
   }, { passive: true, capture: true });
