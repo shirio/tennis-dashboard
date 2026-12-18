@@ -69,6 +69,21 @@ STATE_NAMES = {
 AREA_DISTRICT = {"SF": "NO. CALIFORNIA"}
 SECTION_SHORT = {"NO. CALIFORNIA": "NorCal", "SO. CALIFORNIA": "SoCal", "INTERMOUNTAIN": "Intermountain"}
 AREA_SECTION = {"SF": "NorCal"}
+# NorCal's USTA areas (Shirin, 2026-12-17: split NorCal into its areas, like Intermountain's states). A flight names
+# its area ("Women's 4.0 - SF - 1", "Men 8.5 / MA"); Tri-Level, Mixed 65+ and a few 70+ flights are section-wide.
+NC_AREAS = json.loads((Path(__file__).resolve().parent.parent / "data" / "norcal_areas.json").read_text())["names"]
+
+
+def flight_area(league: str, sub: str) -> str:
+    """A NorCal flight's area code, or "" for a section-wide flight."""
+    for tok in re.split(r"[^A-Za-z]+", sub or ""):
+        if tok in NC_AREAS:
+            return tok
+    if re.search(r"DIABLO NORTH", sub or "", re.I):
+        return "DN"
+    if re.search(r"\bRENO\b", league or "", re.I):  # "2026 ADULT 40&Over - Reno"
+        return "RT"
+    return ""
 # Section spellings in renamed team names (NorCal/Chen/..., PacificNorthwest/Tong/...)
 SECTION_ALIASES = {
     "PACIFICNORTHWEST": "Pacific NW", "PACIFICNW": "Pacific NW", "MOVALLEY": "Missouri Valley",
@@ -686,6 +701,8 @@ class SeasonBuilder:
                 for tid in ftids:
                     fm.update(self.team_mids(tid))
                 flights.append({"name": lab, "teams": ft, "mids": sorted(fm)})
+                if self.state in AREA_DISTRICT:
+                    flights[-1]["ar"] = flight_area(*fk)
                 all_mids |= fm
             for mid in all_mids:
                 m = self.matches[mid]
@@ -1999,6 +2016,37 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
             "people": people, "identity_person": ident}
 
 
+def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
+    """{area: [teams, winner or None, status]} for a NorCal league. Section-wide flights ("ar" "") count under "".
+    An area's winner is its Districts playoff winner once played, else its best flight finisher when complete."""
+    out: dict = {}
+    for f in lg["flights"]:
+        a = f.get("ar") or ""
+        o = out.setdefault(a, [0, None, "complete"])
+        o[0] += len(f["teams"])
+        if lg["status"] != "complete":
+            o[2] = lg["status"]
+    for cid in (lg.get("champs") or {}).get("areas") or []:
+        C = ch.get(cid) or {}
+        a = re.split(r"\s*-\s*", C.get("area") or "")[0]
+        if a not in out or not C.get("teams"):
+            continue
+        if not _playoff_done(C, ma):
+            out[a][2] = "progress"
+            continue
+        r0 = C["teams"][0]
+        tt = tm.get(r0.get("t") or "")
+        out[a][1] = [r0.get("t"), (tt or {}).get("n") or r0.get("n"), (tt or {}).get("cap") or r0.get("cap"),
+                     bool(tt and (tt.get("far") or [""])[0] == "Nationals")]
+    for a, o in out.items():
+        if o[1] is None and o[2] == "complete":
+            best = max((f["st"][0] for f in lg["flights"] if (f.get("ar") or "") == a and f["st"]),
+                       key=lambda r: (r[1], -r[2]), default=None)
+            if best and best[0] in tm:
+                o[1] = [best[0], tm[best[0]]["n"], tm[best[0]].get("cap"), False]
+    return out
+
+
 def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl: dict,
                bump_watch: list | None = None, home_panel: dict | None = None) -> dict:
     """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
@@ -2139,6 +2187,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                             w = [best[0], tt["n"], tt.get("cap"), False]
                     summ[k] = {"tag": v["tag"], "div": v["div"], "level": v["level"], "n": v["n"],
                                "status": status, "win": w, "champs": v.get("champs") or {}}
+                    if any(f.get("ar") for f in v["flights"]):  # NorCal: teams and winner per area
+                        summ[k]["ar"] = _area_summary(v, ch, ma, tm)
                 ys[season] = summ
                 for mid in ma:
                     MATCH_LINKS[mid] = [st.lower(), year, season]

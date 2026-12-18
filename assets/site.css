@@ -1604,3 +1604,22 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
   .mu-sum .big { font-size: 22px; }
 }
 @media (max-width: 760px) { .mu-fil .qwrap { flex: 1 1 100%; order: 9; } }
+/* NorCal area picker (Shirin's board pick A2, 2026-12-17): the areas on a real map cropped to them, beside a blown-up
+   Bay Area on desktop and under it on phones, so every area is one tap; "All areas" in the header */
+.mp-nc .mp-hd { flex-wrap: wrap; }
+.nc-all { margin-left: auto; border: 0; border-radius: 999px; padding: 4px 12px; background: #F1ECE0; color: var(--accent);
+  font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.nc-all:hover { background: #E9E2D2; }
+.nc-all.on { color: #FFFFFF; background: linear-gradient(135deg, #E39A4C, #B4521F); }
+.mp-nc .mp-hov { order: 3; }
+.nc-maps { display: flex; flex-direction: column-reverse; gap: 12px; margin-top: 8px; }
+.nc-maps .mp-svg { margin-top: 0; }
+.nc-bay { background: #EAF0F2; border-radius: 12px; box-shadow: inset 0 0 0 1.2px rgba(180, 82, 31, .45); }
+.nc-box { fill: none; stroke: #B4521F; stroke-opacity: .6; stroke-width: 1.3; pointer-events: none; }
+.nc-maps .mp-t.nc-t { font-size: 13px; font-weight: 500; fill: var(--ink); pointer-events: none; }
+.nc-maps .mp-t.nc-t.on { fill: #FFFFFF; font-weight: 600; }
+@media (min-width: 761px) {
+  .nc-maps { flex-direction: row; align-items: center; }
+  .nc-maps .mp-svg { flex: 1 1 0; min-width: 0; }
+  .nc-maps .mp-t.nc-t { font-size: 14px; }
+}
