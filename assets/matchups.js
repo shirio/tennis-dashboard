@@ -46,6 +46,7 @@
       // the page's people links are relative to players/<area>/: make them work from here
       D.pp = D.pp.map(function (p) { return [p[0], p[1] ? pagePath(new URL(p[1], base)) : null]; });
       D._page = page;
+      D._lefty = /<img class="lefty"/.test(html);  // the profile header carries the lefty hand (Shirin's list)
       var tb = document.createElement('tbody');
       tb.innerHTML = window.TMPV(D, ROOT).tb;
       D._tr = Array.prototype.slice.call(tb.rows);
@@ -271,7 +272,8 @@
       return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + html + '</tbody></table></div>';
     }
     function side(page, P) {
-      return '<div class="nb"><div class="nm"><a href="' + esc(ROOT + page) + '">' + esc(P.nm) + '</a>' + ntrpTag(page) + '</div>' +
+      return '<div class="nb"><div class="nm"><a href="' + esc(ROOT + page) + '">' + esc(P.nm) +
+        (P._lefty ? '<img class="lefty" src="' + esc(ROOT) + 'assets/lefty.png" alt="Lefty" width="10" height="14">' : '') + '</a>' + ntrpTag(page) + '</div>' +
         '<div class="sub">' + ratingLine(page) + '</div></div>';
     }
     // R1 scoreboard (Shirin's pick, 2026-12-17): names + ratings above; the records sit in one raised band with a vs
