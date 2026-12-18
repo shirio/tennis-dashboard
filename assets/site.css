@@ -1615,7 +1615,8 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mp-nc .mp-hov { order: 3; }
 .nc-maps { display: flex; flex-direction: column-reverse; gap: 12px; margin-top: 8px; }
 .nc-maps .mp-svg { margin-top: 0; }
-.nc-bay { background: #EAF0F2; border-radius: 12px; box-shadow: inset 0 0 0 1.2px rgba(180, 82, 31, .45); }
+.nc-sea { fill: #EAF0F2; }
+.nc-ol { fill: none; stroke: #B4521F; stroke-opacity: .45; stroke-width: 1.2; vector-effect: non-scaling-stroke; pointer-events: none; }
 .nc-box { fill: none; stroke: #B4521F; stroke-opacity: .6; stroke-width: 1.3; pointer-events: none; }
 .nc-maps .mp-t.nc-t { font-size: 13px; font-weight: 500; fill: var(--ink); pointer-events: none; }
 .nc-maps .mp-t.nc-t.on { fill: #FFFFFF; font-weight: 600; }

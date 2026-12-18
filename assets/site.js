@@ -14,7 +14,12 @@
   TM.season = function (d) { var k = d.state.toLowerCase() + '/' + d.year + '-' + d.season; cache[k] = d; };
   TM.index = function (d) { cache[d.state.toLowerCase() + '/index'] = d; };
   TM.people = function (d) { cache._people = d; };
-  TM.xp = function (d) { cache[d.state.toLowerCase() + '/xp-' + d.year] = d; };
+  TM.xp = function (d) {
+    // NorCal: keep the picked area's lines; section-wide flights and playoffs (no area) stay in every area (Shirin, 2026-12-17)
+    var a = hasAreas(d.state) ? areaNow() : '';
+    if (a) d.R = d.R.filter(function (r) { var m = d.M[r[0]]; return !m[6] || m[6] === a; });
+    cache[d.state.toLowerCase() + '/xp-' + d.year] = d;
+  };
   function load(path) {
     if (cache[path]) return Promise.resolve(cache[path]);
     if (waiting[path]) return waiting[path];
@@ -290,7 +295,13 @@
       return '<svg class="mp-svg ' + cls + '" viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="NorCal areas"><defs>' + MAP_GRAD + '</defs>' + sh + lb + '</svg>';
     }
     var b = M.main.box;
-    return '<div class="nc-maps">' + part(M.inset, function (a) { return bay[a]; }, 'nc-bay') +
+    // the close-up's outline is drawn ON TOP of the areas, inside a rounded clip, so no shape covers it (Shirin, 2026-12-17)
+    var iw = M.inset.w, ih = M.inset.h, r = 14;
+    var bayClip = '<clipPath id="ncbc"><rect width="' + iw + '" height="' + ih + '" rx="' + r + '"/></clipPath>';
+    var baySvg = part(M.inset, function (a) { return bay[a]; }, 'nc-bay')
+      .replace('</defs>', bayClip + '</defs><g clip-path="url(#ncbc)"><rect class="nc-sea" width="' + iw + '" height="' + ih + '"/>')
+      .replace('</svg>', '</g><rect class="nc-ol" x="1" y="1" width="' + (iw - 2) + '" height="' + (ih - 2) + '" rx="' + (r - 1) + '"/></svg>');
+    return '<div class="nc-maps">' + baySvg +
       part(M.main, function (a) { return !bay[a]; }, 'nc-main').replace('</svg>', '<rect class="nc-box" x="' + b[0] + '" y="' + b[1] + '" width="' + (b[2] - b[0]) + '" height="' + (b[3] - b[1]) + '" rx="3"/></svg>') + '</div>';
   }
   function mapStates() { var o = {}; (window.TM_STATES || [['NV', 'Nevada']]).forEach(function (s) { o[s[0]] = s[1]; }); return o; }

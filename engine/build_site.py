@@ -1836,14 +1836,18 @@ class XpYear:
             if tid not in self.tix:
                 self.tix[tid] = len(self.T)
                 self.T.append([season, tid, t.get("sh") or t["n"], t["lid"]])
-        where = {}
+        where, mar = {}, {}  # mar: NorCal area of the match's flight or area playoff ("" = section-wide)
         for v in lg.values():
             for f in v["flights"]:
                 for x in f["mids"]:
                     where[x] = (v["lid"], None)
+                    mar[x] = f.get("ar") or ""
         for c in ch.values():
+            a = str(c.get("area") or "").split("-")[0].strip()
             for x in c["mids"]:
                 where[x] = (c["lid"], c)
+                mar[x] = a if a in NC_AREAS else ""
+        tag_area = any(mar.values())
         for mid, m in ma.items():
             if mid not in where:
                 continue
@@ -1855,7 +1859,8 @@ class XpYear:
                 r = C["teams"][m[k + "k"]] if m.get(k + "k") is not None and m[k + "k"] < len(C["teams"]) else {}
                 return self.tix[r["t"]] if r.get("t") in self.tix else "~" + (r.get("n") or "")
             mi = len(self.M)
-            self.M.append([mid, m.get("d") or "", self.lix[lid], side("h"), side("a"), C["stage"] if C else ""])
+            self.M.append([mid, m.get("d") or "", self.lix[lid], side("h"), side("a"), C["stage"] if C else ""]
+                          + ([mar.get(mid, "")] if tag_area else []))
             for ln in m.get("lines") or []:
                 if ln.get("w") not in ("h", "a"):
                     continue
