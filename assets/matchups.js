@@ -158,9 +158,12 @@
   function ratingLine(page) {
     var p = BYPAGE[page]; if (!p) return '';
     var q = [];
-    if (p[5] != null) q.push('sh<span class="iq">I</span>Q ' + p[5].toFixed(2));
-    if (p[6] != null) q.push('mxQ ' + p[6].toFixed(2));
-    return q.join(' · ');
+    // label beside each value, the value in its rating's color: shIQ on the gender level ramp, mxQ on the mixed ramp
+    // (Shirin's pick Q1c, 2026-12-17)
+    function v(x, ink) { return '<span class="mq-v"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + x.toFixed(2) + '</span>'; }
+    if (p[5] != null) q.push('<span>sh<span class="iq">I</span>Q ' + v(p[5], TM.ratingInk ? TM.ratingInk(p[5], p[4] === 'M' ? 'M' : 'W') : '') + '</span>');
+    if (p[6] != null) q.push('<span>mxQ ' + v(p[6], TM.mixedInk ? TM.mixedInk(p[6]) : '') + '</span>');
+    return q.join('');
   }
   function oppLabel(key, name) {
     var p = BYPAGE[key], ink = p && TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
@@ -267,16 +270,18 @@
       }).join('');
       return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + html + '</tbody></table></div>';
     }
-    function side(page, P, c) {
-      return '<div class="nm" style="grid-column:' + c + '"><a href="' + esc(ROOT + page) + '">' + esc(P.nm) + '</a>' + ntrpTag(page) + '</div>' +
-        '<div class="sub" style="grid-column:' + c + '">' + ratingLine(page) + '</div>';
+    function side(page, P) {
+      return '<div class="nb"><div class="nm"><a href="' + esc(ROOT + page) + '">' + esc(P.nm) + '</a>' + ntrpTag(page) + '</div>' +
+        '<div class="sub">' + ratingLine(page) + '</div></div>';
     }
-    var summary = '<div class="card mu-card"><div class="mu-sum">' + side(S.a, A, 1) + side(S.b, B, 2) +
-      '<div class="big" style="grid-column:1">' + wl(sa) + '</div>' +
-      '<div class="mid">vs ' + keys.length + ' same opponent' + (keys.length === 1 ? '' : 's') + '</div>' +
-      '<div class="big" style="grid-column:2">' + wl(sb) + '</div>' +
-      // win % under each record (Shirin, 2026-12-15)
-      '<div class="mwp" style="grid-column:1">' + wpct(sa) + '</div><div class="mwp" style="grid-column:2">' + wpct(sb) + '</div></div></div>';
+    // R1 scoreboard (Shirin's pick, 2026-12-17): names + ratings above; the records sit in one raised band with a vs
+    // medallion, and the same-opponents count runs along the band's bottom, since it only describes the records.
+    // The higher win % half is green; a tie stays neutral.
+    var ra = sa.n ? sa.w / sa.n : -1, rb = sb.n ? sb.w / sb.n : -1;
+    function half(t, win) { return '<div class="h' + (win ? ' win' : '') + '"><div class="big">' + wl(t) + '</div><div class="mwp">' + wpct(t) + '</div></div>'; }
+    var summary = '<div class="card mu-card"><div class="mu-sum"><div class="mu-nms">' + side(S.a, A) + side(S.b, B) + '</div>' +
+      '<div class="mu-sb2">' + half(sa, ra > rb) + half(sb, rb > ra) + '<div class="med">vs</div>' +
+      '<div class="cn">' + keys.length + ' same opponent' + (keys.length === 1 ? '' : 's') + '</div></div></div></div>';
     function secHead(t, rec) { return '<div class="mtop mu-sec"><div class="mtt"><h2>' + t + '</h2><span class="mrec">' + esc(rec) + '</span></div></div>'; }
     var hw = tally(h2h), hrec = hw.w > hw.l ? fa + ' ' + hw.w + '–' + hw.l : hw.l > hw.w ? fb + ' ' + hw.l + '–' + hw.w : 'Even ' + hw.w + '–' + hw.l;
     var mw = tally(mates), mrec = mw.w + '–' + mw.l;
