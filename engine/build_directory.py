@@ -3234,6 +3234,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     # player who keeps losing singles badly isn't put in a singles spot (Shirin, 2026-12-06: Kara Gaston at S2
     # on spring 3.5 DTC3, 2-8 in singles). The engine's singles offset only takes a quarter of each miss.
     sing_res: dict = {}
+    sing_win: dict = {}
     for c in years.values():
         sides = {}
         for cpid, person in (c.get("people") or {}).items():
@@ -3257,8 +3258,14 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
                 continue
             share = w / (w + l) if ln["winner"] == side else l / (w + l)
             sing_res.setdefault(ps[0], []).append((dk, round(share - expected_game_share(pre[0][0] - pre[1][0], _GK), 4)))
+            # and the win itself vs the chance the ratings gave (Sharks' singles near-tie key; Shirin, 2026-12-19)
+            from engine.ratings_v9 import win_probability as _wp
+            import engine.build_site as _bsx
+            sing_win.setdefault(ps[0], []).append(
+                (dk, round((ln["winner"] == side) - _wp(pre[0][0] - pre[1][0], _bsx.XP_SLOPE_S, floor=_bsx.XP_FLOOR_S), 4)))
     import engine.build_site as _bs0
     _bs0.SING_RES = sing_res
+    _bs0.SING_WIN = sing_win
     _bs0.PAIR_RES = pair_res
     _bs0.PAIR_SLOPE = 0.5 * _GK
     # each person's evidence ceiling (highest level played), so a line's fav % can take the display shIQ back to
