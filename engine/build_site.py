@@ -1330,6 +1330,17 @@ def singles_form(p, when) -> float:
     return max(-SING_CAP, min(SING_CAP, sum(r) / (len(r) + SING_PRIOR) / PAIR_SLOPE))
 
 
+SING_WIN: dict = {}  # pid -> [(date key, won - win chance)] per singles line (build_directory)
+
+
+def singles_won_over(p, when) -> float:
+    """Singles lines won beyond what the ratings expected, in the two years up to `when` (Sharks' near-tie key)."""
+    if not when:
+        return 0.0
+    return sum(x for d, x in SING_WIN.get(p) or [] if d <= when
+               and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= SING_DAYS)
+
+
 FAMILIAR_W = 2.0  # familiar pair: recency-weighted lines together (3 recent, or more spread out)
 FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
 FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
@@ -1634,9 +1645,14 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
                       for ln in m.get("lines") or [] if (ln.get("l") or "").startswith("S")
                       for p in ln.get("h" if m.get("h") == tid else "a") or [])
     team_s = set(team_sn)
-    # the captain's own choices count too: +0.02 per singles line played for this team, up to 5 (Shirin,
-    # 2026-12-04: Yari plays way more singles than Emmy)
-    spick = {p: ss[p] + 0.02 * min(team_sn.get(p, 0), 5) for p in ss}
+    # the captain's own choices count too: +0.02 per singles line WON for this team, up to 5 (Shirin, 2026-12-04:
+    # Yari plays way more singles than Emmy; 2026-12-19: Michelle Meert, 2-3 at S1 on fall 3.5 DTC2, shouldn't
+    # earn the full bonus for being sent out and losing)
+    team_sw = Counter(p for m in matches.values() if tid in (m.get("h"), m.get("a"))
+                      for ln in m.get("lines") or [] if (ln.get("l") or "").startswith("S")
+                      and ln.get("w") == ("h" if m.get("h") == tid else "a")
+                      for p in ln.get("h" if m.get("h") == tid else "a") or [])
+    spick = {p: ss[p] + 0.02 * min(team_sw.get(p, 0), 5) for p in ss}
 
     def singles_now(p):
         if p in team_s:
@@ -1688,9 +1704,11 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         # every line is one point: a singles player carries a whole line, a doubles player half of one
         # (Shirin, 2026-12-05: why Michelle Meert at S1 over Val, Megan or Chantel?)
         total = sum(spick[p] for p in singles) + 0.5 * sum(sq[p] for p in rest)
-        combos.append((total, sum(singles_points(p) for p in singles), sorted(singles, key=lambda p: -ss[p]), rest))
+        # near-tie key: singles wins beyond what the ratings expected over two years (Shirin, 2026-12-19: Michelle
+        # Meert, 2-3 in 2026 singles against 4.2 expected, took S1 over Megan Bell on singles "experience")
+        combos.append((total, sum(singles_won_over(p, last) for p in singles), sorted(singles, key=lambda p: -ss[p]), rest))
     top = max(c[0] for c in combos)
-    # near tie: the more experienced singles players take the singles spots (Shirin, 2026-12-16: Yari, 27.5
+    # near tie: the players who have beaten their singles odds most take the singles spots (Shirin, 2026-12-16: Yari, 27.5
     # singles points, over Shi, 7.5, on 2027 40+ 3.5 All In 1; singles experience doesn't predict singles
     # results either way once the rating is known, so it only breaks ties)
     total, _pts, singles, dbl = max((c for c in combos if c[0] >= top - SINGLES_TIE), key=lambda c: (c[1], c[0]))
