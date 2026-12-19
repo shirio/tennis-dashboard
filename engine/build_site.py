@@ -1273,6 +1273,13 @@ def _lvl_num(text) -> float | None:
 
 
 _ENGINE = False  # True while team_strength picks Sharks on engine-scale numbers
+# Sharks plays against a presumed strong opponent (Shirin, 2026-12-18: "your best lineup against presumed strong
+# opponents"): the strongest other team in the flight, as its own Sharks doubles lines (engine mean per pair).
+# tid -> [pair means], strongest first (Tri-Level: by line). Filled between two team_strength passes.
+SHARKS_OPP: dict = {}
+_OPP_CUR = None  # the opponent lines for the team being picked (engine pass only)
+SHARKS_SPREAD_MIN = 0.05  # expected lines won a different lineup must add to replace the strongest one
+SHARKS_KEEP = 0.25  # lineups within this pair-sum total of the strongest are rescored on expected lines won
 LINE_TL_E: dict = {}  # line_tl on the engine scale (build_directory fills it)
 ASOF_E: dict = {}  # ASOF on the engine scale, for Sharks picks
 ASOF: dict = {}  # pid -> [(date key, shIQ after that line), ...] sorted (build_site fills it)
@@ -1427,13 +1434,15 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     """See _team_strength. Sharks picks the lineup on engine-scale shIQ (Shirin, 2026-12-08: "the display
     number is ONLY for display; models and decisions use our internal numbers"); the averages, roster
     "then" numbers and the numbers shown beside each Sharks player stay on the display scale."""
-    global _ENGINE
+    global _ENGINE, _OPP_CUR
     out = _team_strength(tid, team, matches, info, league, people)
-    _ENGINE = True
+    _ENGINE, _OPP_CUR = True, SHARKS_OPP.get(tid)
     try:
         eng = _team_strength(tid, team, matches, _engine_info(info), league, people)
     finally:
-        _ENGINE = False
+        _ENGINE, _OPP_CUR = False, None
+    # engine doubles lines (mean per pair, in line order), for this team's flight-mates' opponent profile
+    out["_eskl"] = [sum(v) / len(v) for ln, _, v in eng.get("skl") or [] if ln.startswith("D") and v and None not in v]
     if not eng.get("skl"):
         out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
         return out
@@ -1575,12 +1584,13 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
             return skl
         def use(ps):
             # where the captain played this pair: together 2+ times for this team -> their mean line there;
-            # otherwise the mean line of whichever of them has doubles lines for this team; None if neither
+            # otherwise the usual line of the partner who plays higher (Shirin, 2026-12-19: averaging put Anna/Emmy
+            # above Shi/Kim on spring 3.0 DTC3, though Shi played D1 in 4 of 5 lines); None if neither has lines
             pu = pair_use.get(tuple(sorted(ps))) or []
             if len(pu) >= 2:
                 return sum(pu) / len(pu)
             v = [sum(d_use[p]) / len(d_use[p]) for p in ps if d_use.get(p)]
-            return sum(v) / len(v) if v else None
+            return min(v) if v else None
 
         def strength(ps):
             return sum(sq.get(p, 0.0) for p in ps) / len(ps)
@@ -1751,8 +1761,8 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
         # ties between two pairings of the same four players, which the search order would otherwise pick
         # (Summerlin 7.5, 2026-12-16: Val/Caleb + Scott/Seda lost a dead tie to Scott/Val + Caleb/Seda)
         v = FAMILIAR_FLAT * min(n_tog, FAMILIAR_FULL) / FAMILIAR_FULL
-        if plain:  # tie-break: partners of similar strength (Shirin, 2026-12-06: Val, the best, was paired
-            v -= 0.1 * abs(sq[a] - sq[b])  # with Melissa, one of the weakest, for no reason)
+        # (no "partners of similar strength" tie-break any more: 2025-26 doubles pairs win as often as expected
+        # whatever their partner gap, Shirin 2026-12-19)
         if mixed and lvl.get(a) is not None and lvl.get(b) is not None:
             man, wom = (a, b) if gen[a] == "M" else (b, a)
             v += MIXED_ORDER * (lvl[man] - lvl[wom])
@@ -1763,25 +1773,58 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
     for pl in pairs:
         pl.sort(reverse=True)
     best = [None, None]
+    opp = _OPP_CUR if _ENGINE and _OPP_CUR else None
+    keep = SHARKS_KEEP if opp else 0.0
+    near: list = []  # (total, chosen) within keep of the best total
+    rank = {p: i for i, p in enumerate(pool)}
 
     def go(i, used, total, chosen):
         if i == n_d:
             if best[0] is None or total > best[0]:
                 best[0], best[1] = total, list(chosen)
+            if opp:
+                near.append((total, list(chosen)))
             return
         bound = total + sum(next((v for v, a, b in pairs[j] if a not in used and b not in used), -1e9)
                             for j in range(i, n_d))
-        if best[0] is not None and bound <= best[0]:
+        if best[0] is not None and bound <= best[0] - keep:
             return
         for v, a, b in pairs[i]:
             if a in used or b in used:
                 continue
+            if opp and plain and chosen and rank[min(a, b, key=rank.get)] < rank[min(chosen[-1], key=rank.get)]:
+                continue  # plain lines are interchangeable: each set of pairs once (rescored in strength order)
             chosen.append((a, b)); used.update((a, b))
             go(i + 1, used, total + v, chosen)
             chosen.pop(); used.difference_update((a, b))
     go(0, set(), 0.0, [])
     if best[1] is None or not n_d:
         return {}
+    if opp:
+        # against the presumed strong opponent: the lineup that wins the most lines on average, our strongest
+        # pair against theirs and so on (Tri-Level: line against line). Two pairings of the same players have
+        # the same total, but spreading strength can win more lines than stacking it (Shirin, 2026-12-19: "it
+        # doesn't always make sense to put the strongest players together at D1"). Ties go to the higher total.
+        from engine.ratings_v9 import win_probability
+        o = list(opp) + [opp[-1]] * max(0, n_d - len(opp))
+
+        def won(ch):
+            ms = [(sq[a] + sq[b] + fit(a, b)) / 2 for a, b in ch]
+            if not tri:
+                ms.sort(reverse=True)
+            if mixed:  # mixed lines on mixed's own settled curve (engine.mxq PCT)
+                return sum(win_probability(m - o[k], _mxq.MX_SLOPE * 4.5, floor=_mxq.MX_FLOOR) for k, m in enumerate(ms))
+            return sum(win_probability(m - o[k], XP_SLOPE_D, floor=XP_FLOOR_D) for k, m in enumerate(ms))
+        cut = best[0] - keep - 1e-9
+        top = max((c for c in near if c[0] >= cut), key=lambda c: (round(won(c[1]), 6), c[0]))
+        # only for a real gain: the strongest lineup (with its familiar pairs) stands unless another wins at
+        # least SHARKS_SPREAD_MIN more lines on average (tiny gains reshuffled long-standing pairs like Val/Caleb)
+        gain = won(top[1]) - won(best[1])
+        if os.environ.get("SHARKS_LOG"):
+            with open(os.environ["SHARKS_LOG"], "a") as fh:
+                fh.write(f"{gain:.4f}\n")
+        if gain >= SHARKS_SPREAD_MIN:
+            best[1] = list(top[1])
     order = list(range(n_d)) if tri else sorted(range(n_d), key=lambda i: -(sq[best[1][i][0]] + sq[best[1][i][1]]))
     lines = [best[1][i] for i in order]
     # the number is the plain mean shIQ of the chosen players; chemistry and mixed form only pick them
@@ -2168,6 +2211,24 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     if t_ and t_["lid"] in lg:
                         note_line_format(lg[t_["lid"]], m)
                 strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]], people) for k, v in tm.items()}
+                # second pass: each team's Sharks against the strongest other team in its flight (SHARKS_OPP)
+                SHARKS_OPP.clear()
+                for k, v in tm.items():
+                    for f in lg[v["lid"]].get("flights") or []:
+                        if k not in f.get("teams") or []:
+                            continue
+                        rivals = [strength[t]["_eskl"] for t in f["teams"] if t != k and t in strength
+                                  and strength[t].get("_eskl")]
+                        if rivals:
+                            best_ = max(rivals, key=lambda e: sum(e) / len(e))
+                            SHARKS_OPP[k] = best_ if "/" in str(lg[v["lid"]].get("level") or "") or \
+                                "TRI" in str(lg[v["lid"]].get("tag") or "").upper() else \
+                                sorted(best_, reverse=True)
+                strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]], people) if k in SHARKS_OPP
+                            else strength[k] for k, v in tm.items()}
+                SHARKS_OPP.clear()
+                for st_ in strength.values():
+                    st_.pop("_eskl", None)
                 for k, st_ in strength.items():
                     if st_.get("skl"):
                         st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
@@ -2351,6 +2412,7 @@ def _roster_only_strength(data: dict, C: dict, k: int, tid: str, ro: list, lg: d
     team = {"ro": [[raw(p), n] for p, n, _ in ro]}
     people = {r[0]: r[1:] for r in P}
     st_ = team_strength(tid, team, ms, people_info, lg, people)
+    st_.pop("_eskl", None)
     ix = {r[0]: i for i, r in enumerate(P)}
     if st_.get("skl"):
         st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
