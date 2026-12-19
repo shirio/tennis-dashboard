@@ -173197,11 +173197,101 @@
   },
   {
    "name": "Dustin Tran",
-   "status": "error",
-   "error": "Page.evaluate: TypeError: Failed to fetch\n    at En.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:46741)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
-   "candidates": [],
+   "city_hint": "NEWARK",
+   "candidates": [
+    {
+     "uaid": "2019252640",
+     "search_city": "NEWARK",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Dustin Tran",
+     "city": "NEWARK",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA7432196",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.33,
+      "confidence": 10,
+      "gameZoneLower": 33.47,
+      "gameZoneUpper": 27.24,
+      "lastPlayed": "2025-06-07",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.42,
+      "confidence": 90,
+      "gameZoneLower": 25.42,
+      "gameZoneUpper": 19.61,
+      "lastPlayed": "2026-10-25",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2010518133",
+     "search_city": "Irvine",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Dustin Tran",
+     "city": "Irvine",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA4058786",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 32.69,
+      "confidence": 10,
+      "gameZoneLower": 35.84,
+      "gameZoneUpper": 29.56,
+      "lastPlayed": "2017-05-20",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 30.13,
+      "confidence": 10,
+      "gameZoneLower": 33.65,
+      "gameZoneUpper": 26.68,
+      "lastPlayed": "2017-05-20",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "SEED",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2007944358",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Dustin Tran",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Dustin Tran",
+   "picked_by": "city",
+   "seconds": 28.25,
    "id": "9UCnazRDkMrZ17iYYJutyg==",
-   "snapshot_at": "2026-12-19T07:27:59"
+   "snapshot_at": "2026-12-19T15:24:40"
   },
   {
    "name": "Narayana Rao Surapaneni",
@@ -220015,11 +220105,52 @@
   },
   {
    "name": "Dinh Tran",
-   "status": "error",
-   "error": "Page.evaluate: TypeError: Failed to fetch\n    at En.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:46741)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
-   "candidates": [],
+   "city_hint": "Elk Grove",
+   "candidates": [
+    {
+     "uaid": "2018596751",
+     "search_city": "Elk Grove",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Dinh Tran",
+     "city": "Elk Grove",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA9352109",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 22.98,
+      "confidence": 40,
+      "gameZoneLower": 25.8,
+      "gameZoneUpper": 20.32,
+      "lastPlayed": "2026-06-07",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.78,
+      "confidence": 90,
+      "gameZoneLower": 24.74,
+      "gameZoneUpper": 19.01,
+      "lastPlayed": "2026-10-10",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Dinh Tran",
+   "seconds": 2.42,
    "id": "CNVstj0f/KoMajrpFb7zkQ==",
-   "snapshot_at": "2026-12-19T07:27:51"
+   "snapshot_at": "2026-12-19T15:24:11"
   },
   {
    "name": "Calvin Spanbauer",
@@ -229429,11 +229560,42 @@
   },
   {
    "name": "Gwen Tran",
-   "status": "error",
-   "error": "Page.evaluate: TypeError: Failed to fetch\n    at En.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:46741)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
-   "candidates": [],
+   "city_hint": "San Jose",
+   "candidates": [
+    {
+     "uaid": "2010699711",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Gwen Tran",
+     "city": "San Jose",
+     "gender": "FEMALE",
+     "itf_tennis_id": "TRA6534372",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 30.15,
+      "confidence": 80,
+      "gameZoneLower": 33.41,
+      "gameZoneUpper": 26.94,
+      "lastPlayed": "2026-09-24",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Gwen Tran",
+   "seconds": 2.01,
    "id": "D199pnboq0z1blzGzKePiA==",
-   "snapshot_at": "2026-12-19T07:28:06"
+   "snapshot_at": "2026-12-19T15:24:44"
   },
   {
    "name": "Scott Jorgensen",
@@ -283436,11 +283598,85 @@
   },
   {
    "name": "Hoang Tran",
-   "status": "error",
-   "error": "Page.evaluate: TypeError: Failed to fetch\n    at En.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:46741)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
-   "candidates": [],
+   "city_hint": "Castro Valley",
+   "candidates": [
+    {
+     "uaid": "920753335",
+     "search_city": "Castro Valley",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Hoang Tran",
+     "city": "Castro Valley",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA5129183",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 27.0,
+      "confidence": 10,
+      "gameZoneLower": 30.08,
+      "gameZoneUpper": 24.03,
+      "lastPlayed": "2018-05-13",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.94,
+      "confidence": 50,
+      "gameZoneLower": 25.02,
+      "gameZoneUpper": 19.06,
+      "lastPlayed": "2026-03-14",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2006719641",
+     "search_city": "Antioch",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Hoang Tran",
+     "city": "Antioch",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2010237417",
+     "search_city": "Hayward",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Hoang Tran",
+     "city": "Hayward",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "S",
+      "ratingDate": "2012-02-16T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Hoang Tran",
+   "picked_by": "city",
+   "seconds": 50.31,
    "id": "GXlULS27AE0qpOFsG2axkQ==",
-   "snapshot_at": "2026-12-19T07:28:14"
+   "snapshot_at": "2026-12-19T15:25:36"
   },
   {
    "name": "Kurt Thomson",
@@ -382146,11 +382382,52 @@
   },
   {
    "name": "Judy Tran",
-   "status": "error",
-   "error": "Page.evaluate: TypeError: Failed to fetch\n    at En.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:46741)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
-   "candidates": [],
+   "city_hint": "FAIRVIEW",
+   "candidates": [
+    {
+     "uaid": "2019372919",
+     "search_city": "Pleasanton",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "JUDY TRAN",
+     "city": "Pleasanton",
+     "gender": "FEMALE",
+     "itf_tennis_id": "TRA3568110",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 33.42,
+      "confidence": 40,
+      "gameZoneLower": 36.47,
+      "gameZoneUpper": 30.37,
+      "lastPlayed": "2026-06-10",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 29.27,
+      "confidence": 80,
+      "gameZoneLower": 32.52,
+      "gameZoneUpper": 26.08,
+      "lastPlayed": "2026-09-23",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Judy Tran",
+   "seconds": 2.18,
    "id": "NWeFmEYMJDtG5WgVO0FyPw==",
-   "snapshot_at": "2026-12-19T02:50:18"
+   "snapshot_at": "2026-12-19T15:26:43"
   },
   {
    "name": "Anil Kumar VEMULAPALLI",
@@ -405487,7 +405764,7 @@
    "error": "Page.evaluate: TypeError: Failed to fetch\n    at En.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:46741)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
    "candidates": [],
    "id": "PKvCoasfvf3rfJndgIdSBg==",
-   "snapshot_at": "2026-12-19T02:50:34"
+   "snapshot_at": "2026-12-19T15:34:19"
   },
   {
    "name": "Shrinivas Venkatraman",
@@ -432266,11 +432543,179 @@
   },
   {
    "name": "Justin Tran",
-   "status": "error",
-   "error": "Page.evaluate: TypeError: Failed to fetch\n    at En.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:46741)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
-   "candidates": [],
+   "city_hint": "San Lorenzo",
+   "candidates": [
+    {
+     "uaid": "2020356519",
+     "search_city": "San Lorenzo",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "error": ""
+    },
+    {
+     "uaid": "2010173194",
+     "search_city": "Huntington Beach",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Justin Tran",
+     "city": "Huntington Beach",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2011-09-09T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2019477842",
+     "search_city": "Huntington Beach",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Justin Tran",
+     "city": "Huntington Beach",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA2381800",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 35.35,
+      "confidence": 10,
+      "gameZoneLower": 38.47,
+      "gameZoneUpper": 32.2,
+      "lastPlayed": "2024-05-04",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2019459996",
+     "search_city": "Los Angeles",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Justin Tran",
+     "city": "Los Angeles",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA4592389",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.39,
+      "confidence": 60,
+      "gameZoneLower": 27.57,
+      "gameZoneUpper": 21.37,
+      "lastPlayed": "2026-06-21",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2019457842",
+     "search_city": "Murrieta",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "usta_name": "Justin Tran",
+     "city": "Murrieta",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA9372997",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2026-11-19T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.05,
+      "confidence": 50,
+      "gameZoneLower": 35.07,
+      "gameZoneUpper": 29.05,
+      "lastPlayed": "2026-02-23",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 24.6,
+      "confidence": 80,
+      "gameZoneLower": 27.74,
+      "gameZoneUpper": 21.62,
+      "lastPlayed": "2026-04-28",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2010619624",
+     "search_city": "Oakland",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "error": ""
+    },
+    {
+     "uaid": "2006320050",
+     "search_city": "Redwood City",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "error": ""
+    },
+    {
+     "uaid": "2010500961",
+     "search_city": "Riverside",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "error": ""
+    },
+    {
+     "uaid": "2010579217",
+     "search_city": "San Francisco",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "error": ""
+    },
+    {
+     "uaid": "2010403219",
+     "search_city": "West Covina",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "error": ""
+    },
+    {
+     "uaid": "2019550396",
+     "search_city": "Westminster",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 400,
+     "error": ""
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Justin Tran",
+   "picked_by": "city",
+   "seconds": 199.84,
    "id": "RB/A1bSwtuy5JrXjXg1a5w==",
-   "snapshot_at": "2026-12-19T02:50:26"
+   "snapshot_at": "2026-12-19T15:34:11"
   },
   {
    "name": "Hunter Wynne",
@@ -454522,11 +454967,185 @@
   },
   {
    "name": "Jonathan Tran",
-   "status": "error",
-   "error": "Page.evaluate: TypeError: Failed to fetch\n    at En.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:46741)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
-   "candidates": [],
+   "city_hint": "Sacramento",
+   "candidates": [
+    {
+     "uaid": "2019784655",
+     "search_city": "Sacramento",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jonathan Tran",
+     "city": "Sacramento",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA6260692",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 27.55,
+      "confidence": 40,
+      "gameZoneLower": 30.55,
+      "gameZoneUpper": 24.64,
+      "lastPlayed": "2026-06-05",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.28,
+      "confidence": 30,
+      "gameZoneLower": 29.63,
+      "gameZoneUpper": 23.07,
+      "lastPlayed": "2026-05-28",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2010511797",
+     "search_city": "Carlsbad",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jonathan Tran",
+     "city": "Carlsbad",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA9564737",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 35.6,
+      "confidence": 10,
+      "gameZoneLower": 38.71,
+      "gameZoneUpper": 32.45,
+      "lastPlayed": "2018-11-04",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 31.21,
+      "confidence": 10,
+      "gameZoneLower": 34.74,
+      "gameZoneUpper": 27.73,
+      "lastPlayed": "2018-11-11",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "SEED",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2002967551",
+     "search_city": "Fountain Valley",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jonathan Tran",
+     "city": "Fountain Valley",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA5568713",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "S",
+      "ratingDate": "2025-12-08T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2017082169",
+     "search_city": "Fountain Valley",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jonathan Tran",
+     "city": "Fountain Valley",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA6468083",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2019772913",
+     "search_city": "Fountain Valley",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jonathan Tran",
+     "city": "Fountain Valley",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA6271667",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 30.72,
+      "confidence": 10,
+      "gameZoneLower": 33.87,
+      "gameZoneUpper": 27.63,
+      "lastPlayed": "2025-02-08",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 30.09,
+      "confidence": 10,
+      "gameZoneLower": 33.61,
+      "gameZoneUpper": 26.64,
+      "lastPlayed": "2025-02-08",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2010771394",
+     "search_city": "Los Angeles",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jonathan Tran",
+     "city": "Los Angeles",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2019283408",
+     "search_city": null,
+     "search_state": null,
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jonathan Tran",
+     "city": null,
+     "gender": "MALE",
+     "itf_tennis_id": "TRA7627025",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2023-08-08T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Jonathan Tran",
+   "picked_by": "city",
+   "seconds": 34.07,
    "id": "SrXH4SwsQDzyH4cRq+ugoQ==",
-   "snapshot_at": "2026-12-19T02:50:10"
+   "snapshot_at": "2026-12-19T15:26:39"
   },
   {
    "name": "Diego Ayala",
@@ -564424,11 +565043,67 @@
   },
   {
    "name": "Johnson Tran",
-   "status": "error",
-   "error": "Page.evaluate: TypeError: Failed to fetch\n    at En.optional (https://pg.feroot.com/v1/bundle/4191fead-56c2-4b5b-9799-4f9e72006d42:5:46741)\n    at eval (eval at evaluate (:302:30), <anonymous>:3:20)\n    at async <anonymous>:328:30",
-   "candidates": [],
+   "city_hint": "San Jose",
+   "candidates": [
+    {
+     "uaid": "2018171864",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Johnson Tran",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": "TRA9780068",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.0,
+      "confidence": 70,
+      "gameZoneLower": 28.87,
+      "gameZoneUpper": 23.25,
+      "lastPlayed": "2026-06-10",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.18,
+      "confidence": 100,
+      "gameZoneLower": 25.15,
+      "gameZoneUpper": 19.39,
+      "lastPlayed": "2026-10-29",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
+     "uaid": "2018310451",
+     "search_city": null,
+     "search_state": null,
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Johnson Tran",
+     "city": null,
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    }
+   ],
+   "status": "ok",
+   "searched_as": "Johnson Tran",
+   "picked_by": "city",
+   "seconds": 26.14,
    "id": "aOmEM+TbkxY9q09dCCf7Sw==",
-   "snapshot_at": "2026-12-19T07:28:22"
+   "snapshot_at": "2026-12-19T15:26:03"
   },
   {
    "name": "Angelo Aloisio",
