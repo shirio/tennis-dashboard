@@ -1329,7 +1329,14 @@ FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: su
                         # ratings by ~0.007 game share vs -0.002 for first-time pairs)
 # familiar pairs: 0.01 per recency-weighted line together, up to 0.10 (Shirin, 2026-12-16: Kami/Christina, 12
 # lines on fall 3.5 DTC1, were split over a 0.03 chemistry difference); replaces the flat FAMILIAR_BONUS in Sharks
-FAMILIAR_PER, FAMILIAR_MAX = 0.01, 0.10
+FAMILIAR_PER, FAMILIAR_MAX = 0.01, 0.10  # (old Sharks familiar bonus; replaced by FAMILIAR_FLAT)
+# Sharks pair fit (Shirin, 2026-12-18: Sharks = "your best lineup against presumed strong opponents"): on the clean
+# forward test a pair's record versus expectation (pair_chem) predicts nothing, in general or against stronger
+# opponents (best weight 0), so it no longer picks players. Pairs who've played together in the past year win
+# ~1.3 points more often than expected, flat with more lines: worth ~0.025 on the pair sum.
+FAMILIAR_FLAT = 0.025
+FAMILIAR_FULL = 10  # recency-weighted lines together for the full bonus; it builds up line by line so two pairs
+                    # who've each played once never outscore a long-standing pair (Kyle/Val, 10 lines, 8.5 mixed)
 MIXED_ORDER = 0.2     # mixed: pair sum + this per NTRP level the man is above the woman (Shirin, 2026-12-04:
                       # "you want the man to be the higher rated player"); refit with mxQ on 2025-26 mixed lines
                       # (engine/mxq.py MAN_ABOVE, was 0.085)
@@ -1740,11 +1747,10 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
 
     def fit(a, b):
         n_tog = pair_count(a, b, when)
-        # a pair gets more the more they've played together (Shirin, 2026-12-16: Kami/Christina, 12 lines on
-        # fall 3.5 DTC1, were split over a 0.03 chemistry difference), from the first line: otherwise two
-        # pairings of the same four players tie and the search order picks (Summerlin 7.5: Val/Caleb +
-        # Scott/Seda, 1.8 + 1.4 lines, lost a dead tie to Scott/Val + Caleb/Seda, 0.9 + 1.0)
-        v = 2 * pair_chem(a, b, when) + min(FAMILIAR_MAX, FAMILIAR_PER * n_tog)
+        # small bonus for lines played together, up to FAMILIAR_FLAT at FAMILIAR_FULL lines; it also settles
+        # ties between two pairings of the same four players, which the search order would otherwise pick
+        # (Summerlin 7.5, 2026-12-16: Val/Caleb + Scott/Seda lost a dead tie to Scott/Val + Caleb/Seda)
+        v = FAMILIAR_FLAT * min(n_tog, FAMILIAR_FULL) / FAMILIAR_FULL
         if plain:  # tie-break: partners of similar strength (Shirin, 2026-12-06: Val, the best, was paired
             v -= 0.1 * abs(sq[a] - sq[b])  # with Melissa, one of the weakest, for no reason)
         if mixed and lvl.get(a) is not None and lvl.get(b) is not None:
