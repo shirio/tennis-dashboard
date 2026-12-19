@@ -623,7 +623,7 @@ class SeasonBuilder:
             o["rt"] = 1  # the losing side retired: partial score (Shirin, 2026-12-14)
         if q:
             o["q"] = q
-            hp = line_win_pct(sides[0], sides[1], q, ref)
+            hp = line_win_pct(sides[0], sides[1], q, ref, playoff=str(m.get("_id") or "").startswith("C"))
             if hp is not None:
                 o["p"] = hp
         if ref in _mxq.PCT:  # mixed: home side's chance from mxQ (Shirin, 2026-12-10)
@@ -1158,10 +1158,14 @@ LINE_U: dict = {}  # (match id, crawl pid) -> USTA rating in effect on the match
 # 84% now): singles 3.9 with a 3.5% upset floor, doubles 4.15 with 1%
 XP_SLOPE_S, XP_SLOPE_D = 4.04, 4.21  # refit on the clean forward test (2026-12-16), half of 2026 / other half
 XP_FLOOR_S, XP_FLOOR_D = 0.035, 0.01
+# playoff lines are closer than the ratings say (clean forward test 2025-26: favourites at 80-90% won 80.5%, at
+# 60-70% won 62.0%), so playoff odds use flatter curves, fit on the first half of 2025-26 playoff lines and checked
+# on the second (doubles .2146 -> .2137, singles .2062 -> .2050). Ratings and Sharks don't use these.
+XP_PO_SLOPE_S, XP_PO_SLOPE_D = 3.3, 3.6
 LEVEL_PLAYED: dict = {}  # crawl pid -> highest NTRP level played (the display scale's evidence ceiling)
 
 
-def line_win_pct(home: list, away: list, q: dict, ref: str | None = None) -> int | None:
+def line_win_pct(home: list, away: list, q: dict, ref: str | None = None, playoff: bool = False) -> int | None:
     """Home side's chance (whole %) to win a line, from everyone's pre-match shIQ: the display numbers go back to
     the engine scale first, a pair is the mean of its two. Same curve as the old dashboard's explorer "fav %"
     (Shirin, 2026-12-07: bring fav % back). None when anyone lacks a pre-match rating (mixed, unknowns)."""
@@ -1183,7 +1187,8 @@ def line_win_pct(home: list, away: list, q: dict, ref: str | None = None) -> int
     # slope fit on NV 2024-26 lines (40,860; Brier): singles 3.5 (.1888 vs .1907 at the engine's settled 4.5),
     # doubles 4.0 (.1853 vs .1858); the display->engine mapping flattens the gaps a little
     s = len(home) == 1
-    return round(100 * win_probability(side[0] - side[1], XP_SLOPE_S if s else XP_SLOPE_D,
+    slope = (XP_PO_SLOPE_S if s else XP_PO_SLOPE_D) if playoff else (XP_SLOPE_S if s else XP_SLOPE_D)
+    return round(100 * win_probability(side[0] - side[1], slope,
                                        floor=XP_FLOOR_S if s else XP_FLOOR_D))
 
 
