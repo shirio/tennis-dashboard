@@ -69,11 +69,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: -8px; }
 .chips[hidden] { display: none; }
 .card { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
-.hero .head { margin-bottom: 4px; }
+.hero .head { margin: 0 0 10px; }
 .hero .hh { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; }
 .hero .hm { justify-self: center; }
 .hero .hr { justify-self: end; }
-.stats { display: flex; align-items: flex-start; gap: 36px; flex-wrap: wrap; margin: 4px 0 10px; }
+.stats { display: flex; align-items: flex-start; gap: 36px; flex-wrap: wrap; margin: 4px 0 16px; }
 .stat .num { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
 .stat .sl { color: var(--muted); margin-top: 2px; min-height: 22px; display: flex; align-items: center; }
 .stat .seg .pill { padding: 1px 9px; font-size: 12px; }
@@ -241,15 +241,18 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     function stat(num, lab, a, b, on, ms) { return '<div class="stat' + (on ? ' on' : '') + (ms ? '" data-ms="' + ms : '') + '"><div class="nr"><span class="num">' + num + '</span><span class="chg">' + (hasPrev ? chg(a, b) : '') + '</span></div><div class="sl">' + lab + '</div></div>'; }
     main.innerHTML = chips +
       // measure on the left, its period in the middle, the device split on the right (Shirin, 2026-12-03)
-      '<section class="card hero"><div class="head hh"><span class="hl">' + seg('data-ms', S.measure, [['users', 'Users'], ['pv', 'Page views'], ['vs', 'Visits']]) + '</span>' +
-        '<span class="hm">' + (S.measure === 'users' ? seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) : '') + '</span>' +
-        '<span class="hr">' + seg('data-s', S.split, [['all', 'All'], ['device', 'By device']]) + '</span></div>' +
+      '<section class="card hero">' +
         '<div class="stats">' +
           stat(fmt(um[0]), { d: 'daily users', w: 'weekly users', m: 'monthly users' }[S.metric], um[0], um[1], S.measure === 'users', 'users') +
           stat(newPct + '%', nvr(), newPct, newPrev) +
           stat(fmt(t.visits), 'visits', t.visits, p.visits, S.measure === 'vs', 'vs') +
           stat(fmt(t.views), 'page views', t.views, p.views, S.measure === 'pv', 'pv') +
-        '</div><div class="chart" id="chart"></div><div class="key" id="key"></div></section>' +
+        '</div>' +
+        // the pills only drive the chart, so they sit under the numbers, above it (Shirin, 2026-12-18)
+        '<div class="head hh"><span class="hl">' + seg('data-ms', S.measure, [['users', 'Users'], ['pv', 'Page views'], ['vs', 'Visits']]) + '</span>' +
+        '<span class="hm">' + (S.measure === 'users' ? seg('data-m', S.metric, [['d', 'Daily'], ['w', 'Weekly'], ['m', 'Monthly']]) : '') + '</span>' +
+        '<span class="hr">' + seg('data-s', S.split, [['all', 'All'], ['device', 'By device']]) + '</span></div>' +
+        '<div class="chart" id="chart"></div><div class="key" id="key"></div></section>' +
       // related lists share a card; pills switch between them (Shirin, 2026-12-03)
       '<section class="grid">' +
         tabs('dev', [['device', 'Device', function () { return list('device'); }], ['os', 'System', function () { return list('os'); }], ['browser', 'Browser', function () { return list('browser'); }]]) +
@@ -345,6 +348,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 48px; display: flex; f
     // direct labels at the line ends, nudged apart
     ends.sort(function (a, b) { return a.y - b.y; });
     for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+    // keep the stack above the date labels: pull it back up from the x axis
+    var floor = H - B - 4;
+    for (i = ends.length - 1; i >= 0; i--) { var lim = i === ends.length - 1 ? floor : ends[i + 1].y - 15; if (ends[i].y > lim) ends[i].y = lim; }
     if (series.length > 1) ends.forEach(function (e) { g += '<text x="' + (W - R + 8) + '" y="' + (e.y + 4) + '" style="fill:var(--ink2)">' + e.s[1] + '</text>'; });
     g += '<line id="xh" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--label)" stroke-width="1" opacity="0"/>';
     series.forEach(function (s, k) { g += '<circle id="dot' + k + '" r="4.5" fill="' + col(s) + '" stroke="var(--tip)" stroke-width="2" opacity="0"/>'; });
