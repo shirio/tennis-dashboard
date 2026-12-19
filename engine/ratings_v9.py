@@ -148,6 +148,9 @@ def side_win_probability(side: list[float], opp: list[float],
     return win_probability(sum(side) / len(side) - sum(opp) / len(opp), slope, matches=matches)
 
 
+WL_BLEND = 0.05  # weight of the win/loss residual in each update, beside the games (see run_v9)
+
+
 def expected_game_share(gap: float, k: float = K) -> float:
     return 0.5 + 0.5 * math.tanh(k * gap)
 
@@ -229,6 +232,10 @@ def run_v9(events: list[R.CourtEvent], baselines: dict[str, float],
                 res.line_timeline.setdefault(k, {})[ref] = [res.rating[k], res.rating[k]]
 
         delta = w / (w + l) - expected_game_share(gap, params.k if singles else params.k_doubles)
+        # the win itself counts too, not only the games (Shirin, 2026-12-19: Darian McCauley, 15-1 in doubles over
+        # 2025-26 with ordinary game margins). Clean forward test, 2026: games only .19198, + 0.05 x (won - chance)
+        # .19174 (0.03 .19181, 0.1 .19190, 0.2 .19283); match tiebreak as 2+ games or sets blended in did worse
+        delta += WL_BLEND * (1.0 - win_probability(gap))
         for k, sign in [(k, 1.0) for k in e.winner_keys] + [(k, -1.0) for k in e.loser_keys]:
             n = res.matches.get(k, 0)
             boost = (params.provisional_boost
