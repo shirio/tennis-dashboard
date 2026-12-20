@@ -151,9 +151,19 @@
     if (pct == null) return '';
     var up = !plain && pct < 50;
     return '<span class="wf' + (up ? ' up' : '') + '">' +
-      (left ? (up ? WC_BOLT : '') + WC_L + pct + '%' : pct + '%' + WC_R + (up ? WC_BOLT : '')) + '</span>';
+      (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + '</span>';
   }
   TM.winTag = winTag;
+  // profile rows are drawn by pview.js before this file loads: they leave the chance in data-wc for us to draw
+  function fillWin(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('.wfr[data-wc]'), function (el) {
+      el.innerHTML = winTag(+el.getAttribute('data-wc'), el.getAttribute('data-wl') === '1');
+      el.removeAttribute('data-wc');
+    });
+  }
+  TM.fillWin = fillWin;
+  fillWin(document);
+  document.addEventListener('DOMContentLoaded', function () { fillWin(document); });
   // chance to win the match from its lines' chances: Poisson-binomial, a 2–2 split counts as half
   function matchChance(ps) {
     var dist = [1];

@@ -449,7 +449,11 @@
       else if (wko && !r.p && ls.charAt(0) === 'D') partner = me + '<span class="pn"><em class="dfm">default</em></span>';
       var mhref = r.u ? ROOT + 'match.html?st=' + r.u[0] + '&y=' + r.u[1] + '&s=' + r.u[2] + '&m=' + esc(r.m) : null;
       // this side's chance going in, arrow toward the winner (Shirin's W1, 2026-12-19)
-      if (r.c != null && !wko && !r.dq && !r.nw && window.TM && TM.winTag) sc += '<span class="wfr">' + TM.winTag(r.w ? r.c : 100 - r.c, !!r.w) + '</span>';
+      // (on profiles this runs before site.js: site.js draws it from data-wc)
+      if (r.c != null && !wko && !r.dq && !r.nw) {
+        var wc = r.w ? r.c : 100 - r.c;
+        sc += window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, !!r.w) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (r.w ? 1 : 0) + '"></span>';
+      }
       if (mhref) sc = '<a class="scl" href="' + mhref + '">' + sc + '</a>';
       var cls = [post && 'post', r.dq && 'dq', wko && 'wko'].filter(Boolean).join(' ');
       var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g);
