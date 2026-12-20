@@ -167,6 +167,13 @@
     return { w: w, ex: ex };
   }
   TM.matchChance = matchChance;
+  // a line's chance from engine shIQ (people.js [7]): a pair is the mean of its two. Same curves as the season
+  // pages' line "p" (engine/build_site.py XP_SLOPE_* / XP_FLOOR_*; keep in step)
+  TM.lineChance = function (a, b) {
+    var s = a.length === 1, mean = function (v) { return v.reduce(function (x, y) { return x + y; }, 0) / v.length; };
+    var slope = s ? 4.04 : 4.21, floor = s ? 0.035 : 0.01;
+    return floor + (1 - 2 * floor) / (1 + Math.exp(-slope * (mean(a) - mean(b))));
+  };
 
   // ---------- follow stars (saved in this browser)
   var FKEY = 'tmFollow1';

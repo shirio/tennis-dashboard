@@ -1598,9 +1598,12 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 /* phones have no spare width: the partner text is ragged on the right, so move the score column's left padding to its right */
 @media (max-width: 760px) { .mu table.mu-pm .c-sc { padding-left: 0; padding-right: 18px; } }
 @media (max-width: 600px) {
-  .mu-pick { flex-direction: column; align-items: stretch; gap: 6px; }
-  .mu-pick .mu-vs { text-align: center; }
-  .mu-sb { flex: none; }
+  /* phones keep both searches on one line (Shirin, 2026-12-19) */
+  .mu-pick { gap: 6px; }
+  .mu-sb { flex: 1 1 0; padding: 9px 10px; gap: 6px; }
+  .mu-sb > svg { display: none; }
+  .mu-pick .mu-col { flex: 1 1 0; gap: 6px; }
+  .mu-vs { font-size: 14px; }
   .mu-h { font-size: 24px; }
   .mu-sum .big { font-size: 22px; }
 }
@@ -1635,3 +1638,14 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mt-lines .mch { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--muted); margin: -4px 0 0; }
 .mt-lines .mch b { color: var(--ink); font-weight: 500; }
 table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
+
+/* Matchups doubles (Shirin's round 4, 2026-12-19): each side's two searches stack, one "vs" between the sides */
+.mu-pick.mu-dbl { align-items: center; }
+.mu-pick .mu-col { flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mu-pick .mu-col .mu-sb { flex: none; }
+.mu-addp { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 4px; margin-top: 6px; font: inherit; font-size: 14px; font-weight: 500; color: var(--accent); cursor: pointer; }
+.mu-addp .mu-plus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #F4E3D6; font-size: 14px; line-height: 1; }
+.mu-nms.dbl { align-items: start; }
+.mu-nms .mu-ss { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mu-ch { margin: 8px 0 -2px; }
+.mu-ch .wf { font-size: 13px; color: #6F685C; }
