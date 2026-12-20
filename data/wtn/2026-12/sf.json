@@ -14140,6 +14140,44 @@
    "city_hint": "San Jose",
    "candidates": [
     {
+     "uaid": "919322759",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Andrew Ngo",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": "NGO9973356",
+     "ntrp": {
+      "ntrpRating": 5.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.31,
+      "confidence": 10,
+      "gameZoneLower": 33.45,
+      "gameZoneUpper": 27.22,
+      "lastPlayed": "2020-08-21",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 18.39,
+      "confidence": 80,
+      "gameZoneLower": 21.13,
+      "gameZoneUpper": 15.88,
+      "lastPlayed": "2026-07-16",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2010844750",
      "search_city": "BREA",
      "search_state": "CA",
@@ -14234,44 +14272,6 @@
      "wtn_doubles": null
     },
     {
-     "uaid": "919322759",
-     "search_city": "San Jose",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Andrew Ngo",
-     "city": "San Jose",
-     "gender": "MALE",
-     "itf_tennis_id": "NGO9973356",
-     "ntrp": {
-      "ntrpRating": 5.0,
-      "ratingType": "C",
-      "ratingDate": "2026-12-31T00:00:00"
-     },
-     "wtn_singles": {
-      "tennisNumber": 30.31,
-      "confidence": 10,
-      "gameZoneLower": 33.45,
-      "gameZoneUpper": 27.22,
-      "lastPlayed": "2020-08-21",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "SEED",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 18.39,
-      "confidence": 80,
-      "gameZoneLower": 21.13,
-      "gameZoneUpper": 15.88,
-      "lastPlayed": "2026-07-16",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "2018259413",
      "search_city": "Walnut",
      "search_state": "CA",
@@ -14286,11 +14286,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Andrew Ngo",
    "seconds": 124.04,
    "id": "+vxWG02JNXV0xRt6476Oag==",
-   "snapshot_at": "2026-12-18T13:57:30"
+   "snapshot_at": "2026-12-18T13:57:30",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Mark Dinh",
@@ -47129,11 +47130,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Joyce Lee",
    "seconds": 3.84,
    "id": "175T/em44BFJeiSHPpUeFg==",
-   "snapshot_at": "2026-12-18T07:23:05"
+   "snapshot_at": "2026-12-18T07:23:05",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Alan Gellman",
@@ -50285,11 +50287,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Simon White",
    "seconds": 26.32,
    "id": "1IHk7+POoVgY7q5pvNjLGg==",
-   "snapshot_at": "2026-12-17T21:26:43"
+   "snapshot_at": "2026-12-17T21:26:43",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Gerardo Paez",
@@ -51466,20 +51469,6 @@
    "city_hint": "Pleasanton",
    "candidates": [
     {
-     "uaid": "2018487956",
-     "search_city": "Pleasanton",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Steven Bull",
-     "city": "Pleasanton",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2020523933",
      "search_city": "Pleasanton",
      "search_state": "CA",
@@ -51502,13 +51491,28 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2018487956",
+     "search_city": "Pleasanton",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Steven Bull",
+     "city": "Pleasanton",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Steven Bull",
    "seconds": 25.96,
    "id": "1PJkgTQYLS4+oaCpISIg/A==",
-   "snapshot_at": "2026-12-17T16:05:36"
+   "snapshot_at": "2026-12-17T16:05:36",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Susan Hua",
@@ -81124,11 +81128,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Peter Felsch",
    "seconds": 3.69,
    "id": "384oJrS1ULukoufdXFUyvA==",
-   "snapshot_at": "2026-12-17T22:38:47"
+   "snapshot_at": "2026-12-17T22:38:47",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Ibrahim Gunay",
@@ -93877,6 +93882,40 @@
    "city_hint": "Santa Rosa",
    "candidates": [
     {
+     "uaid": "2018638713",
+     "search_city": "San Rafael",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Ryan Brown",
+     "city": "San Rafael",
+     "gender": "MALE",
+     "itf_tennis_id": "BRO6470238",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 27.41,
+      "confidence": 20,
+      "gameZoneLower": 30.48,
+      "gameZoneUpper": 24.44,
+      "lastPlayed": "2024-08-10",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.14,
+      "confidence": 80,
+      "gameZoneLower": 28.3,
+      "gameZoneUpper": 22.13,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2010122276",
      "search_city": "Atherton",
      "search_state": "CA",
@@ -93925,40 +93964,6 @@
      }
     },
     {
-     "uaid": "2018638713",
-     "search_city": "San Rafael",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Ryan Brown",
-     "city": "San Rafael",
-     "gender": "MALE",
-     "itf_tennis_id": "BRO6470238",
-     "ntrp": null,
-     "wtn_singles": {
-      "tennisNumber": 27.41,
-      "confidence": 20,
-      "gameZoneLower": 30.48,
-      "gameZoneUpper": 24.44,
-      "lastPlayed": "2024-08-10",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "MATCHUPS",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 25.14,
-      "confidence": 80,
-      "gameZoneLower": 28.3,
-      "gameZoneUpper": 22.13,
-      "lastPlayed": "2026-09-27",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "2018105208",
      "search_city": "Trabuco Canyon",
      "search_state": "CA",
@@ -93993,11 +93998,12 @@
      }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Ryan Brown",
    "seconds": 6.18,
    "id": "46RRi3pZZCjlMwGl3Pcojw==",
-   "snapshot_at": "2026-12-17T15:58:09"
+   "snapshot_at": "2026-12-17T15:58:09",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Alan Pilgrim",
@@ -116261,11 +116267,12 @@
      }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Julia Davis",
    "seconds": 5.2,
    "id": "5o+Xw3PQBjJxzReuK/0Ilg==",
-   "snapshot_at": "2026-12-17T21:20:00"
+   "snapshot_at": "2026-12-17T21:20:00",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Lisa Tornello",
@@ -128370,11 +128377,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Ian Dutta",
    "seconds": 26.13,
    "id": "6ZHGdoFMGqw227lA4s3IGg==",
-   "snapshot_at": "2026-12-17T22:06:08"
+   "snapshot_at": "2026-12-17T22:06:08",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Abby Scott",
@@ -138563,6 +138571,34 @@
    "city_hint": "San Jose",
    "candidates": [
     {
+     "uaid": "2019447309",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sheng Chen",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": "CHE9292319",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 24.67,
+      "confidence": 60,
+      "gameZoneLower": 27.85,
+      "gameZoneUpper": 21.64,
+      "lastPlayed": "2026-06-13",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2020036993",
      "search_city": "Rancho Cucamonga",
      "search_state": "CA",
@@ -138607,41 +138643,14 @@
      },
      "wtn_singles": null,
      "wtn_doubles": null
-    },
-    {
-     "uaid": "2019447309",
-     "search_city": "San Jose",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Sheng Chen",
-     "city": "San Jose",
-     "gender": "MALE",
-     "itf_tennis_id": "CHE9292319",
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "C",
-      "ratingDate": "2026-12-31T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": {
-      "tennisNumber": 24.67,
-      "confidence": 60,
-      "gameZoneLower": 27.85,
-      "gameZoneUpper": 21.64,
-      "lastPlayed": "2026-06-13",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Sheng Chen",
    "seconds": 6.2,
    "id": "7CT1dFKRGAZ0PqYmyKPsuQ==",
-   "snapshot_at": "2026-12-17T18:12:42"
+   "snapshot_at": "2026-12-17T18:12:42",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Mia May",
@@ -143667,24 +143676,6 @@
    "city_hint": "Hillsborough",
    "candidates": [
     {
-     "uaid": "2009011404",
-     "search_city": "Hillsborough",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Paul Longhenry",
-     "city": "Hillsborough",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "S",
-      "ratingDate": "2010-07-06T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2017330375",
      "search_city": "Hillsborough",
      "search_state": "CA",
@@ -143711,13 +143702,32 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2009011404",
+     "search_city": "Hillsborough",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Paul Longhenry",
+     "city": "Hillsborough",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2010-07-06T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Paul Longhenry",
    "seconds": 26.48,
    "id": "7aOjKG8OViMsfFP0ok6Hmw==",
-   "snapshot_at": "2026-12-18T09:34:01"
+   "snapshot_at": "2026-12-18T09:34:01",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Kelly Wilms",
@@ -155062,11 +155072,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Richard Armstrong",
    "seconds": 48.78,
    "id": "8FudgmpZTOGndebfv4dXLA==",
-   "snapshot_at": "2026-12-17T14:21:42"
+   "snapshot_at": "2026-12-17T14:21:42",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Joseph Cifelli",
@@ -155121,11 +155132,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Joseph Cifelli",
    "seconds": 25.82,
    "id": "8G8cVcbVFDUMakOOlrB3zw==",
-   "snapshot_at": "2026-12-17T18:45:08"
+   "snapshot_at": "2026-12-17T18:45:08",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Qi Zhou",
@@ -155500,6 +155512,44 @@
    "city_hint": "SANTA CLARA",
    "candidates": [
     {
+     "uaid": "2019786210",
+     "search_city": "Sunnyvale",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Raymond Yang",
+     "city": "Sunnyvale",
+     "gender": "MALE",
+     "itf_tennis_id": "YAN4476442",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 26.64,
+      "confidence": 40,
+      "gameZoneLower": 29.6,
+      "gameZoneUpper": 23.79,
+      "lastPlayed": "2026-09-12",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.13,
+      "confidence": 100,
+      "gameZoneLower": 25.09,
+      "gameZoneUpper": 19.34,
+      "lastPlayed": "2026-10-30",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2018870345",
      "search_city": "Foster City",
      "search_state": "CA",
@@ -155540,51 +155590,14 @@
      },
      "wtn_singles": null,
      "wtn_doubles": null
-    },
-    {
-     "uaid": "2019786210",
-     "search_city": "Sunnyvale",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Raymond Yang",
-     "city": "Sunnyvale",
-     "gender": "MALE",
-     "itf_tennis_id": "YAN4476442",
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "C",
-      "ratingDate": "2026-12-31T00:00:00"
-     },
-     "wtn_singles": {
-      "tennisNumber": 26.64,
-      "confidence": 40,
-      "gameZoneLower": 29.6,
-      "gameZoneUpper": 23.79,
-      "lastPlayed": "2026-09-12",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "MATCHUPS",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 22.13,
-      "confidence": 100,
-      "gameZoneLower": 25.09,
-      "gameZoneUpper": 19.34,
-      "lastPlayed": "2026-10-30",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Raymond Yang",
    "seconds": 27.86,
    "id": "8HoX/OkCRVK1RG8NzhkXRQ==",
-   "snapshot_at": "2026-12-19T06:24:27"
+   "snapshot_at": "2026-12-19T06:24:27",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Virginia Cao Janos",
@@ -160657,11 +160670,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Lei Duan",
    "seconds": 3.82,
    "id": "8ja7STjq8zmTqwdH7ttDlg==",
-   "snapshot_at": "2026-12-17T21:58:58"
+   "snapshot_at": "2026-12-17T21:58:58",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Shane Steele",
@@ -191991,20 +192005,6 @@
    "city_hint": "COLORADO SPRINGS",
    "candidates": [
     {
-     "uaid": "920847977",
-     "search_city": "Fresno",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Chris Johnson",
-     "city": "Fresno",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2004508555",
      "search_city": "Oakland",
      "search_state": "CA",
@@ -192039,6 +192039,20 @@
      }
     },
     {
+     "uaid": "920847977",
+     "search_city": "Fresno",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Chris Johnson",
+     "city": "Fresno",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
      "uaid": "919885635",
      "search_city": "Sausalito",
      "search_state": "CA",
@@ -192067,11 +192081,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Chris Johnson",
    "seconds": 52.37,
    "id": "AlPBK/8rYdN2y53vVm2iYw==",
-   "snapshot_at": "2026-12-18T02:43:21"
+   "snapshot_at": "2026-12-18T02:43:21",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Tom Andrews",
@@ -193207,6 +193222,44 @@
    "city_hint": "San Carlos",
    "candidates": [
     {
+     "uaid": "2018216423",
+     "search_city": "Oakland",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "John Kim",
+     "city": "Oakland",
+     "gender": "MALE",
+     "itf_tennis_id": "KIM9664147",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 27.06,
+      "confidence": 30,
+      "gameZoneLower": 30.1,
+      "gameZoneUpper": 24.14,
+      "lastPlayed": "2025-06-06",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 26.0,
+      "confidence": 30,
+      "gameZoneLower": 29.34,
+      "gameZoneUpper": 22.81,
+      "lastPlayed": "2025-10-19",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2018147197",
      "search_city": "Alhambra",
      "search_state": "CA",
@@ -193393,44 +193446,6 @@
      "wtn_doubles": null
     },
     {
-     "uaid": "2018216423",
-     "search_city": "Oakland",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "John Kim",
-     "city": "Oakland",
-     "gender": "MALE",
-     "itf_tennis_id": "KIM9664147",
-     "ntrp": {
-      "ntrpRating": 4.0,
-      "ratingType": "C",
-      "ratingDate": "2025-12-31T00:00:00"
-     },
-     "wtn_singles": {
-      "tennisNumber": 27.06,
-      "confidence": 30,
-      "gameZoneLower": 30.1,
-      "gameZoneUpper": 24.14,
-      "lastPlayed": "2025-06-06",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "MATCHUPS",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 26.0,
-      "confidence": 30,
-      "gameZoneLower": 29.34,
-      "gameZoneUpper": 22.81,
-      "lastPlayed": "2025-10-19",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "919354963",
      "search_city": "Redondo Beach",
      "search_state": "CA",
@@ -193573,11 +193588,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "John Kim",
    "seconds": 116.72,
    "id": "Ar8ATEYJFbDiN1zIl9SxIg==",
-   "snapshot_at": "2026-12-18T04:43:13"
+   "snapshot_at": "2026-12-18T04:43:13",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Tegan Kopilenko",
@@ -208628,6 +208644,44 @@
    "city_hint": "San Jose",
    "candidates": [
     {
+     "uaid": "922111090",
+     "search_city": "WEST SACRAMENTO",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "John Nguyen",
+     "city": "WEST SACRAMENTO",
+     "gender": "MALE",
+     "itf_tennis_id": "NGU5982710",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2025-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 27.39,
+      "confidence": 20,
+      "gameZoneLower": 30.47,
+      "gameZoneUpper": 24.42,
+      "lastPlayed": "2025-03-11",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 25.97,
+      "confidence": 30,
+      "gameZoneLower": 29.31,
+      "gameZoneUpper": 22.78,
+      "lastPlayed": "2025-05-30",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2010218288",
      "search_city": "Alameda",
      "search_state": "CA",
@@ -208946,44 +209000,6 @@
      "wtn_doubles": null
     },
     {
-     "uaid": "922111090",
-     "search_city": "WEST SACRAMENTO",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "John Nguyen",
-     "city": "WEST SACRAMENTO",
-     "gender": "MALE",
-     "itf_tennis_id": "NGU5982710",
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "C",
-      "ratingDate": "2025-12-31T00:00:00"
-     },
-     "wtn_singles": {
-      "tennisNumber": 27.39,
-      "confidence": 20,
-      "gameZoneLower": 30.47,
-      "gameZoneUpper": 24.42,
-      "lastPlayed": "2025-03-11",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "MATCHUPS",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 25.97,
-      "confidence": 30,
-      "gameZoneLower": 29.31,
-      "gameZoneUpper": 22.78,
-      "lastPlayed": "2025-05-30",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "2019987738",
      "search_city": null,
      "search_state": null,
@@ -209026,11 +209042,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "John Nguyen",
    "seconds": 257.74,
    "id": "BlYeN6fl3NB08tlE/1DTAg==",
-   "snapshot_at": "2026-12-18T14:39:11"
+   "snapshot_at": "2026-12-18T14:39:11",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Tara Verner",
@@ -228128,11 +228145,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Puja Mukherjee",
    "seconds": 3.93,
    "id": "CwFeGN6qkmXXpnssTwsQyA==",
-   "snapshot_at": "2026-12-18T13:09:07"
+   "snapshot_at": "2026-12-18T13:09:07",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Xiaoping Qin",
@@ -229760,6 +229778,40 @@
    "city_hint": "Santa Clara",
    "candidates": [
     {
+     "uaid": "2019408825",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kyle Kim",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": "KIM4055840",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 39.28,
+      "confidence": 20,
+      "gameZoneLower": 40.0,
+      "gameZoneUpper": 36.19,
+      "lastPlayed": "2025-08-30",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 37.15,
+      "confidence": 10,
+      "gameZoneLower": 40.0,
+      "gameZoneUpper": 33.63,
+      "lastPlayed": "2025-08-30",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2010515308",
      "search_city": "Fullerton",
      "search_state": "CA",
@@ -229851,40 +229903,6 @@
       "gameZoneLower": 27.68,
       "gameZoneUpper": 21.56,
       "lastPlayed": "2026-11-22",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
-    },
-    {
-     "uaid": "2019408825",
-     "search_city": "San Jose",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Kyle Kim",
-     "city": "San Jose",
-     "gender": "MALE",
-     "itf_tennis_id": "KIM4055840",
-     "ntrp": null,
-     "wtn_singles": {
-      "tennisNumber": 39.28,
-      "confidence": 20,
-      "gameZoneLower": 40.0,
-      "gameZoneUpper": 36.19,
-      "lastPlayed": "2025-08-30",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "MATCHUPS",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 37.15,
-      "confidence": 10,
-      "gameZoneLower": 40.0,
-      "gameZoneUpper": 33.63,
-      "lastPlayed": "2025-08-30",
       "ratingDate": "2026-12-16",
       "updatedAt": "2026-12-16T06:49:50",
       "source": "MATCHUPS",
@@ -229988,11 +230006,12 @@
      }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Kyle Kim",
    "seconds": 82.97,
    "id": "D3vGTvnem94xq1TLywcZYg==",
-   "snapshot_at": "2026-12-18T04:50:39"
+   "snapshot_at": "2026-12-18T04:50:39",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Sue Lin Holt",
@@ -232508,24 +232527,6 @@
    "city_hint": "Livermore",
    "candidates": [
     {
-     "uaid": "2010494250",
-     "search_city": "Livermore",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Caesar Ladion",
-     "city": "Livermore",
-     "gender": "MALE",
-     "itf_tennis_id": "LAD8919218",
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "C",
-      "ratingDate": "2015-12-31T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "919648329",
      "search_city": "Livermore",
      "search_state": "CA",
@@ -232558,13 +232559,32 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2010494250",
+     "search_city": "Livermore",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Caesar Ladion",
+     "city": "Livermore",
+     "gender": "MALE",
+     "itf_tennis_id": "LAD8919218",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2015-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Caesar Ladion",
    "seconds": 3.6,
    "id": "DFTqQHbEEBNEv89GHOlHrw==",
-   "snapshot_at": "2026-12-18T05:48:16"
+   "snapshot_at": "2026-12-18T05:48:16",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Keith Derry",
@@ -237491,6 +237511,34 @@
    "city_hint": "Oakland",
    "candidates": [
     {
+     "uaid": "2018573802",
+     "search_city": "LOS ANGELES",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Joshua Smith",
+     "city": "LOS ANGELES",
+     "gender": "MALE",
+     "itf_tennis_id": "SMI9529739",
+     "ntrp": {
+      "ntrpRating": 2.5,
+      "ratingType": "S",
+      "ratingDate": "2021-04-12T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 32.53,
+      "confidence": 10,
+      "gameZoneLower": 35.68,
+      "gameZoneUpper": 29.39,
+      "lastPlayed": "2021-05-08",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": null
+    },
+    {
      "uaid": "2010827788",
      "search_city": "Huntington Beach",
      "search_state": "CA",
@@ -237539,34 +237587,6 @@
      }
     },
     {
-     "uaid": "2018573802",
-     "search_city": "LOS ANGELES",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Joshua Smith",
-     "city": "LOS ANGELES",
-     "gender": "MALE",
-     "itf_tennis_id": "SMI9529739",
-     "ntrp": {
-      "ntrpRating": 2.5,
-      "ratingType": "S",
-      "ratingDate": "2021-04-12T00:00:00"
-     },
-     "wtn_singles": {
-      "tennisNumber": 32.53,
-      "confidence": 10,
-      "gameZoneLower": 35.68,
-      "gameZoneUpper": 29.39,
-      "lastPlayed": "2021-05-08",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "SEED",
-      "proZone": false
-     },
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2007164635",
      "search_city": "Walnut",
      "search_state": "CA",
@@ -237585,11 +237605,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Joshua Smith",
    "seconds": 51.91,
    "id": "DXAYVRmlC+ucF38KOWjkXA==",
-   "snapshot_at": "2026-12-18T23:52:48"
+   "snapshot_at": "2026-12-18T23:52:48",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Marc Levin",
@@ -250643,6 +250664,44 @@
    "city_hint": "San Francisco",
    "candidates": [
     {
+     "uaid": "2019049292",
+     "search_city": "San Francisco",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jonathan Wong",
+     "city": "San Francisco",
+     "gender": "MALE",
+     "itf_tennis_id": "WON2466149",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "C",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 30.0,
+      "confidence": 10,
+      "gameZoneLower": 33.14,
+      "gameZoneUpper": 26.92,
+      "lastPlayed": "2023-06-18",
+      "ratingDate": "2026-12-09",
+      "updatedAt": "2026-12-09T06:39:46",
+      "source": "SEED",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 21.03,
+      "confidence": 100,
+      "gameZoneLower": 23.93,
+      "gameZoneUpper": 18.32,
+      "lastPlayed": "2026-10-24",
+      "ratingDate": "2026-12-09",
+      "updatedAt": "2026-12-09T06:48:44",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2017368816",
      "search_city": "Alamo",
      "search_state": "CA",
@@ -250821,44 +250880,6 @@
      }
     },
     {
-     "uaid": "2019049292",
-     "search_city": "San Francisco",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Jonathan Wong",
-     "city": "San Francisco",
-     "gender": "MALE",
-     "itf_tennis_id": "WON2466149",
-     "ntrp": {
-      "ntrpRating": 4.0,
-      "ratingType": "C",
-      "ratingDate": "2026-12-31T00:00:00"
-     },
-     "wtn_singles": {
-      "tennisNumber": 30.0,
-      "confidence": 10,
-      "gameZoneLower": 33.14,
-      "gameZoneUpper": 26.92,
-      "lastPlayed": "2023-06-18",
-      "ratingDate": "2026-12-09",
-      "updatedAt": "2026-12-09T06:39:46",
-      "source": "SEED",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 21.03,
-      "confidence": 100,
-      "gameZoneLower": 23.93,
-      "gameZoneUpper": 18.32,
-      "lastPlayed": "2026-10-24",
-      "ratingDate": "2026-12-09",
-      "updatedAt": "2026-12-09T06:48:44",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "921544763",
      "search_city": "Torrance",
      "search_state": "CA",
@@ -250919,11 +250940,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Jonathan Wong",
    "seconds": 88.95,
    "id": "EL4u12nhlYqe3wf8RCmPOw==",
-   "snapshot_at": "2026-12-10T12:02:15"
+   "snapshot_at": "2026-12-10T12:02:15",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Raquel Atkin",
@@ -251013,6 +251035,44 @@
    "name": "David Johnson",
    "city_hint": "Sacramento",
    "candidates": [
+    {
+     "uaid": "920376717",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "David Johnson",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": "JOH5618700",
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "T",
+      "ratingDate": "2026-12-31T00:00:00"
+     },
+     "wtn_singles": {
+      "tennisNumber": 28.66,
+      "confidence": 80,
+      "gameZoneLower": 31.56,
+      "gameZoneUpper": 25.83,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 34.7,
+      "confidence": 10,
+      "gameZoneLower": 38.2,
+      "gameZoneUpper": 31.17,
+      "lastPlayed": "2022-06-08",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "SEED",
+      "proZone": false
+     }
+    },
     {
      "uaid": "2010741171",
      "search_city": "LA Verne",
@@ -251132,44 +251192,6 @@
      }
     },
     {
-     "uaid": "920376717",
-     "search_city": "San Jose",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "David Johnson",
-     "city": "San Jose",
-     "gender": "MALE",
-     "itf_tennis_id": "JOH5618700",
-     "ntrp": {
-      "ntrpRating": 3.0,
-      "ratingType": "T",
-      "ratingDate": "2026-12-31T00:00:00"
-     },
-     "wtn_singles": {
-      "tennisNumber": 28.66,
-      "confidence": 80,
-      "gameZoneLower": 31.56,
-      "gameZoneUpper": 25.83,
-      "lastPlayed": "2026-09-27",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "MATCHUPS",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 34.7,
-      "confidence": 10,
-      "gameZoneLower": 38.2,
-      "gameZoneUpper": 31.17,
-      "lastPlayed": "2022-06-08",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "SEED",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "919424397",
      "search_city": "Woodside",
      "search_state": "CA",
@@ -251194,11 +251216,12 @@
      }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "David Johnson",
    "seconds": 79.83,
    "id": "ELTWAaNc0bX2yUhuqb9+Mg==",
-   "snapshot_at": "2026-12-18T02:50:45"
+   "snapshot_at": "2026-12-18T02:50:45",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Ryan Reeves",
@@ -268762,11 +268785,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Susan Gook",
    "seconds": 3.36,
    "id": "FSZVJVYt12Y8nyO9maKL8g==",
-   "snapshot_at": "2026-12-18T00:04:01"
+   "snapshot_at": "2026-12-18T00:04:01",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Walt Willig",
@@ -294371,11 +294395,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Dong Ho",
    "seconds": 26.16,
    "id": "HOG7wuS8aeEqjXNds6sTiw==",
-   "snapshot_at": "2026-12-18T01:26:47"
+   "snapshot_at": "2026-12-18T01:26:47",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Eddie Luo",
@@ -311738,6 +311763,30 @@
    "city_hint": "SAN JOSE",
    "candidates": [
     {
+     "uaid": "2010893210",
+     "search_city": "Sunnyvale",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Sang Kim",
+     "city": "Sunnyvale",
+     "gender": "MALE",
+     "itf_tennis_id": "KIM8928504",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 33.52,
+      "confidence": 10,
+      "gameZoneLower": 37.04,
+      "gameZoneUpper": 30.0,
+      "lastPlayed": "2017-04-19",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "SEED",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2020383662",
      "search_city": "Ontario",
      "search_state": "CA",
@@ -311770,37 +311819,14 @@
       "source": "MATCHUPS",
       "proZone": false
      }
-    },
-    {
-     "uaid": "2010893210",
-     "search_city": "Sunnyvale",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Sang Kim",
-     "city": "Sunnyvale",
-     "gender": "MALE",
-     "itf_tennis_id": "KIM8928504",
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": {
-      "tennisNumber": 33.52,
-      "confidence": 10,
-      "gameZoneLower": 37.04,
-      "gameZoneUpper": 30.0,
-      "lastPlayed": "2017-04-19",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "SEED",
-      "proZone": false
-     }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Sang Kim",
    "seconds": 3.57,
    "id": "Ijs7neu5iZ8aK59Bw3txfQ==",
-   "snapshot_at": "2026-12-18T05:00:23"
+   "snapshot_at": "2026-12-18T05:00:23",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Sabrina Kim",
@@ -333574,6 +333600,30 @@
    "city_hint": "San Jose",
    "candidates": [
     {
+     "uaid": "2003709566",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Benjamin Chen",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": "CHE5347255",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 23.74,
+      "confidence": 90,
+      "gameZoneLower": 26.81,
+      "gameZoneUpper": 20.82,
+      "lastPlayed": "2026-11-01",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2010755597",
      "search_city": "Cerritos",
      "search_state": "CA",
@@ -333722,30 +333772,6 @@
      "wtn_doubles": null
     },
     {
-     "uaid": "2003709566",
-     "search_city": "San Jose",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Benjamin Chen",
-     "city": "San Jose",
-     "gender": "MALE",
-     "itf_tennis_id": "CHE5347255",
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": {
-      "tennisNumber": 23.74,
-      "confidence": 90,
-      "gameZoneLower": 26.81,
-      "gameZoneUpper": 20.82,
-      "lastPlayed": "2026-11-01",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "2019536935",
      "search_city": "San Jose",
      "search_state": "CA",
@@ -333784,11 +333810,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Benjamin Chen",
    "seconds": 59.26,
    "id": "K7EYSvzPzrHF5uwW79/5+Q==",
-   "snapshot_at": "2026-12-17T17:39:01"
+   "snapshot_at": "2026-12-17T17:39:01",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Mohan Iyer",
@@ -401044,34 +401071,6 @@
    "city_hint": "SAN JOSE",
    "candidates": [
     {
-     "uaid": "2009053268",
-     "search_city": "Palo Alto",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Michael Cao",
-     "city": "Palo Alto",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
-     "uaid": "2004270263",
-     "search_city": "San Diego",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Michael Cao",
-     "city": "San Diego",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2010124084",
      "search_city": "San Francisco",
      "search_state": "CA",
@@ -401104,13 +401103,42 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2009053268",
+     "search_city": "Palo Alto",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Michael Cao",
+     "city": "Palo Alto",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2004270263",
+     "search_city": "San Diego",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Michael Cao",
+     "city": "San Diego",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Michael Cao",
    "seconds": 50.1,
    "id": "OyYqFkfPm3T9tPiguiLtgg==",
-   "snapshot_at": "2026-12-17T16:26:50"
+   "snapshot_at": "2026-12-17T16:26:50",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Adam Bain",
@@ -402813,20 +402841,6 @@
    "city_hint": "Lafayette",
    "candidates": [
     {
-     "uaid": "2010044818",
-     "search_city": "Lafayette",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Michael Brewer",
-     "city": "Lafayette",
-     "gender": "MALE",
-     "itf_tennis_id": "BRE2120362",
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2003546067",
      "search_city": "Lafayette",
      "search_state": "CA",
@@ -402861,6 +402875,20 @@
      }
     },
     {
+     "uaid": "2010044818",
+     "search_city": "Lafayette",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Michael Brewer",
+     "city": "Lafayette",
+     "gender": "MALE",
+     "itf_tennis_id": "BRE2120362",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
      "uaid": "922738844",
      "search_city": "Long Beach",
      "search_state": "CA",
@@ -402889,11 +402917,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Michael Brewer",
    "seconds": 29.51,
    "id": "P3vLvSDEn14CmL6cdHTT7Q==",
-   "snapshot_at": "2026-12-17T15:45:23"
+   "snapshot_at": "2026-12-17T15:45:23",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Michael Merrick",
@@ -420879,20 +420908,6 @@
    "city_hint": "SAN FRAN",
    "candidates": [
     {
-     "uaid": "2018417270",
-     "search_city": "Costa Mesa",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Daniel Dang",
-     "city": "Costa Mesa",
-     "gender": "MALE",
-     "itf_tennis_id": "DAN4097191",
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2017103670",
      "search_city": "San Francisco",
      "search_state": "CA",
@@ -420925,13 +420940,28 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2018417270",
+     "search_city": "Costa Mesa",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Daniel Dang",
+     "city": "Costa Mesa",
+     "gender": "MALE",
+     "itf_tennis_id": "DAN4097191",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Daniel Dang",
    "seconds": 3.47,
    "id": "QP9SsHvs5xKi2FT8FY6FQA==",
-   "snapshot_at": "2026-12-17T21:12:11"
+   "snapshot_at": "2026-12-17T21:12:11",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Meg Stone",
@@ -423291,20 +423321,6 @@
    "city_hint": "Santa Clara",
    "candidates": [
     {
-     "uaid": "2010180802",
-     "search_city": "Santa Clara",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Manasa Gadde",
-     "city": "Santa Clara",
-     "gender": "FEMALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2010181980",
      "search_city": "Santa Clara",
      "search_state": "CA",
@@ -423337,13 +423353,28 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2010180802",
+     "search_city": "Santa Clara",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Manasa Gadde",
+     "city": "Santa Clara",
+     "gender": "FEMALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Manasa Gadde",
    "seconds": 26.02,
    "id": "QcHjIhQRtZfXOHfwGTbnXQ==",
-   "snapshot_at": "2026-12-17T23:13:56"
+   "snapshot_at": "2026-12-17T23:13:56",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Anjali Gosal",
@@ -426267,11 +426298,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Maria Rodriguez",
    "seconds": 170.88,
    "id": "QqRhtlfYuoW5kyBmXMzn/g==",
-   "snapshot_at": "2026-12-18T21:24:36"
+   "snapshot_at": "2026-12-18T21:24:36",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Daniel Mummery",
@@ -441717,6 +441749,30 @@
    "city_hint": "San Jose",
    "candidates": [
     {
+     "uaid": "2020357848",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Andrew Le",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": "LEX6808191",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 27.86,
+      "confidence": 20,
+      "gameZoneLower": 30.95,
+      "gameZoneUpper": 24.88,
+      "lastPlayed": "2026-06-06",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": null
+    },
+    {
      "uaid": "2018368887",
      "search_city": "Huntington Beach",
      "search_state": "CA",
@@ -441791,37 +441847,14 @@
      "ntrp": null,
      "wtn_singles": null,
      "wtn_doubles": null
-    },
-    {
-     "uaid": "2020357848",
-     "search_city": "San Jose",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Andrew Le",
-     "city": "San Jose",
-     "gender": "MALE",
-     "itf_tennis_id": "LEX6808191",
-     "ntrp": null,
-     "wtn_singles": {
-      "tennisNumber": 27.86,
-      "confidence": 20,
-      "gameZoneLower": 30.95,
-      "gameZoneUpper": 24.88,
-      "lastPlayed": "2026-06-06",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "MATCHUPS",
-      "proZone": false
-     },
-     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Andrew Le",
    "seconds": 76.37,
    "id": "RuQgEQVb+n3wiCDtW96OnQ==",
-   "snapshot_at": "2026-12-18T06:14:16"
+   "snapshot_at": "2026-12-18T06:14:16",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Geoffrey Gerding",
@@ -458623,11 +458656,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Jackson Cook",
    "seconds": 3.98,
    "id": "T3+gMoDncFWq63ZV6zzc6g==",
-   "snapshot_at": "2026-12-17T20:52:05"
+   "snapshot_at": "2026-12-17T20:52:05",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Molly Espiritu",
@@ -489456,20 +489490,6 @@
    "city_hint": "Menlo Park",
    "candidates": [
     {
-     "uaid": "2010423668",
-     "search_city": "MENLO PARK",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Aaron Barnes",
-     "city": "MENLO PARK",
-     "gender": "MALE",
-     "itf_tennis_id": "BAR8833317",
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2019447538",
      "search_city": "Menlo Park",
      "search_state": "CA",
@@ -489504,6 +489524,20 @@
      }
     },
     {
+     "uaid": "2010423668",
+     "search_city": "MENLO PARK",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Aaron Barnes",
+     "city": "MENLO PARK",
+     "gender": "MALE",
+     "itf_tennis_id": "BAR8833317",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
      "uaid": "11625529",
      "search_city": "San Francisco",
      "search_state": "CA",
@@ -489518,11 +489552,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Aaron Barnes",
    "seconds": 27.85,
    "id": "VFD3gbspuIV74ZNRU+wWag==",
-   "snapshot_at": "2026-12-17T14:47:18"
+   "snapshot_at": "2026-12-17T14:47:18",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Marc Hollis",
@@ -491247,11 +491282,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Elinor Axup",
    "seconds": 26.36,
    "id": "VMyDxAaAr9VEIo1Gi2p2FA==",
-   "snapshot_at": "2026-12-17T14:29:50"
+   "snapshot_at": "2026-12-17T14:29:50",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Katina Gomez",
@@ -509899,20 +509935,6 @@
    "city_hint": "Visalia",
    "candidates": [
     {
-     "uaid": "2018679005",
-     "search_city": "Visalia",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Summer Herrera",
-     "city": "Visalia",
-     "gender": "FEMALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2019503316",
      "search_city": "Visalia",
      "search_state": "CA",
@@ -509945,13 +509967,28 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2018679005",
+     "search_city": "Visalia",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Summer Herrera",
+     "city": "Visalia",
+     "gender": "FEMALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Summer Herrera",
    "seconds": 25.89,
    "id": "WfpwEA5Xp8vqcO7INaP31g==",
-   "snapshot_at": "2026-12-18T01:14:51"
+   "snapshot_at": "2026-12-18T01:14:51",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Ramana Madhavpeddi",
@@ -515031,11 +515068,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "David Erb",
    "seconds": 26.55,
    "id": "Ww1rqzoFybY8+QfyxYuJXw==",
-   "snapshot_at": "2026-12-17T22:19:24"
+   "snapshot_at": "2026-12-17T22:19:24",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Tom Berger",
@@ -541080,11 +541118,12 @@
      }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Mary Williams",
    "seconds": 3.93,
    "id": "Yn1ov3mmdP9MrKOnPnvubQ==",
-   "snapshot_at": "2026-12-19T05:08:50"
+   "snapshot_at": "2026-12-19T05:08:50",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Diana Wheeler",
@@ -546737,24 +546776,6 @@
    "city_hint": "Milpitas",
    "candidates": [
     {
-     "uaid": "2018121747",
-     "search_city": "Milpitas",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Viet Nguyen",
-     "city": "Milpitas",
-     "gender": "MALE",
-     "itf_tennis_id": "NGU6335348",
-     "ntrp": {
-      "ntrpRating": 4.0,
-      "ratingType": "S",
-      "ratingDate": "2022-11-16T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2009126429",
      "search_city": "Milpitas",
      "search_state": "CA",
@@ -546791,6 +546812,24 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2018121747",
+     "search_city": "Milpitas",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Viet Nguyen",
+     "city": "Milpitas",
+     "gender": "MALE",
+     "itf_tennis_id": "NGU6335348",
+     "ntrp": {
+      "ntrpRating": 4.0,
+      "ratingType": "S",
+      "ratingDate": "2022-11-16T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
     },
     {
      "uaid": "922415170",
@@ -546849,11 +546888,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Viet Nguyen",
    "seconds": 30.54,
    "id": "ZBk6jxBvdzjzqaYPJHCIWw==",
-   "snapshot_at": "2026-12-18T16:47:17"
+   "snapshot_at": "2026-12-18T16:47:17",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Vidya Sundaresan",
@@ -549409,6 +549449,34 @@
    "city_hint": "Albany",
    "candidates": [
     {
+     "uaid": "2002283840",
+     "search_city": "San francisco",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christopher Martin",
+     "city": "San francisco",
+     "gender": "MALE",
+     "itf_tennis_id": "MAR3317082",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2024-07-16T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 35.03,
+      "confidence": 30,
+      "gameZoneLower": 38.47,
+      "gameZoneUpper": 31.56,
+      "lastPlayed": "2026-08-15",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "11121730",
      "search_city": "IRVINE",
      "search_state": "CA",
@@ -549497,41 +549565,14 @@
       "proZone": false
      },
      "wtn_doubles": null
-    },
-    {
-     "uaid": "2002283840",
-     "search_city": "San francisco",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Christopher Martin",
-     "city": "San francisco",
-     "gender": "MALE",
-     "itf_tennis_id": "MAR3317082",
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "S",
-      "ratingDate": "2024-07-16T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": {
-      "tennisNumber": 35.03,
-      "confidence": 30,
-      "gameZoneLower": 38.47,
-      "gameZoneUpper": 31.56,
-      "lastPlayed": "2026-08-15",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Christopher Martin",
    "seconds": 30.34,
    "id": "ZNJMFu0LCK7BE7RWBnJJpQ==",
-   "snapshot_at": "2026-12-18T10:25:56"
+   "snapshot_at": "2026-12-18T10:25:56",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Jules Wada",
@@ -574490,11 +574531,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Timothy Barlow",
    "seconds": 3.76,
    "id": "b/c+3GgSWI2zntS1th39Tw==",
-   "snapshot_at": "2026-12-17T14:45:57"
+   "snapshot_at": "2026-12-17T14:45:57",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Tracy McCulloch",
@@ -575087,34 +575129,6 @@
    "city_hint": "Fresno",
    "candidates": [
     {
-     "uaid": "2010913241",
-     "search_city": "Fresno",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Kienan Clewis",
-     "city": "Fresno",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
-     "uaid": "2010910095",
-     "search_city": "Fresno",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Kienan Clewis",
-     "city": "Fresno",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2010559058",
      "search_city": "Fresno",
      "search_state": "CA",
@@ -575147,13 +575161,42 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2010913241",
+     "search_city": "Fresno",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kienan Clewis",
+     "city": "Fresno",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2010910095",
+     "search_city": "Fresno",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Kienan Clewis",
+     "city": "Fresno",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Kienan Clewis",
    "seconds": 49.93,
    "id": "b2Salax45yk+oonD4g55ZA==",
-   "snapshot_at": "2026-12-17T18:52:21"
+   "snapshot_at": "2026-12-17T18:52:21",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Elizabeth Griffiths",
@@ -597405,38 +597448,6 @@
    "city_hint": "Santa Clara",
    "candidates": [
     {
-     "uaid": "2020332903",
-     "search_city": "Foster City",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Cindy Kim",
-     "city": "Foster City",
-     "gender": "FEMALE",
-     "itf_tennis_id": "KIM9169369",
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "S",
-      "ratingDate": "2026-02-25T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
-     "uaid": "11217116",
-     "search_city": "Los Angeles",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Cindy Kim",
-     "city": "Los Angeles",
-     "gender": "FEMALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2018659026",
      "search_city": "Piedmont",
      "search_state": "CA",
@@ -597469,13 +597480,46 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2020332903",
+     "search_city": "Foster City",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Cindy Kim",
+     "city": "Foster City",
+     "gender": "FEMALE",
+     "itf_tennis_id": "KIM9169369",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2026-02-25T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "11217116",
+     "search_city": "Los Angeles",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Cindy Kim",
+     "city": "Los Angeles",
+     "gender": "FEMALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Cindy Kim",
    "seconds": 27.04,
    "id": "cbkQY2cUVLmEBc3dxhTvrg==",
-   "snapshot_at": "2026-12-18T04:10:10"
+   "snapshot_at": "2026-12-18T04:10:10",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Boris Volosskiy",
@@ -640968,34 +641012,6 @@
    "city_hint": "SAN MATEO",
    "candidates": [
     {
-     "uaid": "2018360578",
-     "search_city": "Foster City",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Coreen Aldapa",
-     "city": "Foster City",
-     "gender": null,
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
-     "uaid": "2017294115",
-     "search_city": "SAN MATEO",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Coreen Aldapa",
-     "city": "SAN MATEO",
-     "gender": "FEMALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2006609028",
      "search_city": "SAN MATEO",
      "search_state": "CA",
@@ -641028,13 +641044,42 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2018360578",
+     "search_city": "Foster City",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Coreen Aldapa",
+     "city": "Foster City",
+     "gender": null,
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2017294115",
+     "search_city": "SAN MATEO",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Coreen Aldapa",
+     "city": "SAN MATEO",
+     "gender": "FEMALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Coreen Aldapa",
    "seconds": 50.46,
    "id": "g2IHWMDYYRhnBPcXQGanPw==",
-   "snapshot_at": "2026-12-17T11:07:13"
+   "snapshot_at": "2026-12-17T11:07:13",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Matthew Colvin",
@@ -655190,6 +655235,20 @@
    "city_hint": "Carmel Valley",
    "candidates": [
     {
+     "uaid": "2010473006",
+     "search_city": "Sacramento",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christopher Johnson",
+     "city": "Sacramento",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
      "uaid": "11094042",
      "search_city": "Compton",
      "search_state": "CA",
@@ -655218,20 +655277,6 @@
      "wtn_doubles": null
     },
     {
-     "uaid": "2010473006",
-     "search_city": "Sacramento",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Christopher Johnson",
-     "city": "Sacramento",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "11606318",
      "search_city": "San Pedro",
      "search_state": "CA",
@@ -655246,11 +655291,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Christopher Johnson",
    "seconds": 97.17,
    "id": "h/TOyckmKcfx72vN7Rn4ag==",
-   "snapshot_at": "2026-12-18T02:47:06"
+   "snapshot_at": "2026-12-18T02:47:06",
+   "picked_by": "norcal_city"
   },
   {
    "name": "David Gangarapu",
@@ -658419,20 +658465,6 @@
    "city_hint": "San Jose",
    "candidates": [
     {
-     "uaid": "2000947545",
-     "search_city": "San Jose",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Frances Chen",
-     "city": "San Jose",
-     "gender": "FEMALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2019420880",
      "search_city": "San Jose",
      "search_state": "CA",
@@ -658455,13 +658487,28 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2000947545",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Frances Chen",
+     "city": "San Jose",
+     "gender": "FEMALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Frances Chen",
    "seconds": 25.94,
    "id": "hCz6xf9gAZs0YhM8hutDcg==",
-   "snapshot_at": "2026-12-17T17:43:14"
+   "snapshot_at": "2026-12-17T17:43:14",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Minu Azimi",
@@ -682576,6 +682623,30 @@
    "city_hint": "San Jose",
    "candidates": [
     {
+     "uaid": "2010477022",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Johnny Cheng",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": "CHE4201521",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 21.76,
+      "confidence": 70,
+      "gameZoneLower": 24.77,
+      "gameZoneUpper": 18.95,
+      "lastPlayed": "2026-04-25",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2010703704",
      "search_city": "Fountain Valley",
      "search_state": "CA",
@@ -682612,37 +682683,14 @@
      "ntrp": null,
      "wtn_singles": null,
      "wtn_doubles": null
-    },
-    {
-     "uaid": "2010477022",
-     "search_city": "San Jose",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Johnny Cheng",
-     "city": "San Jose",
-     "gender": "MALE",
-     "itf_tennis_id": "CHE4201521",
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": {
-      "tennisNumber": 21.76,
-      "confidence": 70,
-      "gameZoneLower": 24.77,
-      "gameZoneUpper": 18.95,
-      "lastPlayed": "2026-04-25",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Johnny Cheng",
    "seconds": 27.6,
    "id": "iqLzF0mxGHiEd5kMyDK0YQ==",
-   "snapshot_at": "2026-12-17T18:19:33"
+   "snapshot_at": "2026-12-17T18:19:33",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Jason Chapin",
@@ -687762,20 +687810,6 @@
    "city_hint": "Gold River",
    "candidates": [
     {
-     "uaid": "2010166417",
-     "search_city": "Gold River",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Dorothy Landry",
-     "city": "Gold River",
-     "gender": "FEMALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "922038805",
      "search_city": "Gold River",
      "search_state": "CA",
@@ -687798,13 +687832,28 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2010166417",
+     "search_city": "Gold River",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Dorothy Landry",
+     "city": "Gold River",
+     "gender": "FEMALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Dorothy Landry",
    "seconds": 26.04,
    "id": "jA9378UxyoKyWwAUvHP13w==",
-   "snapshot_at": "2026-12-18T06:02:39"
+   "snapshot_at": "2026-12-18T06:02:39",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Siddharth Rajupet",
@@ -694806,11 +694855,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Seokyoung Choi",
    "seconds": 3.47,
    "id": "jgXBtO2gmgVNySqGNWA7lA==",
-   "snapshot_at": "2026-12-17T18:32:58"
+   "snapshot_at": "2026-12-17T18:32:58",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Anna Jung",
@@ -707434,6 +707484,40 @@
    "city_hint": "Berkeley",
    "candidates": [
     {
+     "uaid": "920376717",
+     "search_city": "San Jose",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "David Johnson",
+     "city": "San Jose",
+     "gender": "MALE",
+     "itf_tennis_id": "JOH5618700",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 28.66,
+      "confidence": 80,
+      "gameZoneLower": 31.56,
+      "gameZoneUpper": 25.83,
+      "lastPlayed": "2026-09-27",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 34.7,
+      "confidence": 10,
+      "gameZoneLower": 38.2,
+      "gameZoneUpper": 31.17,
+      "lastPlayed": "2022-06-08",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "SEED",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2010741171",
      "search_city": "LA Verne",
      "search_state": "CA",
@@ -707556,40 +707640,6 @@
      }
     },
     {
-     "uaid": "920376717",
-     "search_city": "San Jose",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "David Johnson",
-     "city": "San Jose",
-     "gender": "MALE",
-     "itf_tennis_id": "JOH5618700",
-     "ntrp": null,
-     "wtn_singles": {
-      "tennisNumber": 28.66,
-      "confidence": 80,
-      "gameZoneLower": 31.56,
-      "gameZoneUpper": 25.83,
-      "lastPlayed": "2026-09-27",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "MATCHUPS",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 34.7,
-      "confidence": 10,
-      "gameZoneLower": 38.2,
-      "gameZoneUpper": 31.17,
-      "lastPlayed": "2022-06-08",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "SEED",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "919424397",
      "search_city": "Woodside",
      "search_state": "CA",
@@ -707614,11 +707664,12 @@
      }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "David Johnson",
    "seconds": 81.28,
    "id": "kb5dss60F60uwyBu2xYm5g==",
-   "snapshot_at": "2026-12-18T02:49:23"
+   "snapshot_at": "2026-12-18T02:49:23",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Basil Shah",
@@ -711286,20 +711337,6 @@
    "city_hint": "Sacramento",
    "candidates": [
     {
-     "uaid": "2020052415",
-     "search_city": "Rosemead",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Duc Ngo",
-     "city": "Rosemead",
-     "gender": "MALE",
-     "itf_tennis_id": "NGO6881294",
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2002345296",
      "search_city": "San Jose",
      "search_state": "CA",
@@ -711316,13 +711353,28 @@
      },
      "wtn_singles": null,
      "wtn_doubles": null
+    },
+    {
+     "uaid": "2020052415",
+     "search_city": "Rosemead",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Duc Ngo",
+     "city": "Rosemead",
+     "gender": "MALE",
+     "itf_tennis_id": "NGO6881294",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Duc Ngo",
    "seconds": 25.85,
    "id": "ku7H7ANaKQE5IW2JtCE4tA==",
-   "snapshot_at": "2026-12-18T10:02:02"
+   "snapshot_at": "2026-12-18T10:02:02",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Dylan Delozier",
@@ -719199,24 +719251,6 @@
    "city_hint": "Saratoga",
    "candidates": [
     {
-     "uaid": "2018528095",
-     "search_city": "Saratoga",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Salar Zeinali",
-     "city": "Saratoga",
-     "gender": "MALE",
-     "itf_tennis_id": "ZEI3858311",
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "S",
-      "ratingDate": "2021-01-09T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2020295211",
      "search_city": "Saratoga",
      "search_state": "CA",
@@ -719243,13 +719277,32 @@
       "proZone": false
      },
      "wtn_doubles": null
+    },
+    {
+     "uaid": "2018528095",
+     "search_city": "Saratoga",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Salar Zeinali",
+     "city": "Saratoga",
+     "gender": "MALE",
+     "itf_tennis_id": "ZEI3858311",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2021-01-09T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "salar Zeinali",
    "seconds": 3.74,
    "id": "lRuU0sjzWAYy/aqdewJjxg==",
-   "snapshot_at": "2026-12-19T06:53:21"
+   "snapshot_at": "2026-12-19T06:53:21",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Ed Daraki",
@@ -727444,20 +727497,6 @@
    "city_hint": "Mill Valley",
    "candidates": [
     {
-     "uaid": "2006607666",
-     "search_city": "Huntington Beach",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Christopher Chiu",
-     "city": "Huntington Beach",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2010339501",
      "search_city": "Pacific Grove",
      "search_state": "CA",
@@ -727470,13 +727509,28 @@
      "ntrp": null,
      "wtn_singles": null,
      "wtn_doubles": null
+    },
+    {
+     "uaid": "2006607666",
+     "search_city": "Huntington Beach",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Christopher Chiu",
+     "city": "Huntington Beach",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Christopher Chiu",
    "seconds": 48.55,
    "id": "m3TMplyJt+3kWzc3maniow==",
-   "snapshot_at": "2026-12-18T21:48:41"
+   "snapshot_at": "2026-12-18T21:48:41",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Wayne Zhang",
@@ -736608,11 +736662,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Keith Gallion",
    "seconds": 26.3,
    "id": "mfarU0ZPUDYIonDPSYIfMQ==",
-   "snapshot_at": "2026-12-17T23:17:30"
+   "snapshot_at": "2026-12-17T23:17:30",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Wendy More",
@@ -739905,11 +739960,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Greg Friedman",
    "seconds": 25.98,
    "id": "mu52YQdJAo/WexrT2qi9XA==",
-   "snapshot_at": "2026-12-17T23:07:34"
+   "snapshot_at": "2026-12-17T23:07:34",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Peter Zhong",
@@ -783589,6 +783645,34 @@
    "city_hint": "Moraga",
    "candidates": [
     {
+     "uaid": "2019374287",
+     "search_city": "Moraga",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "NEJAT YOLASAN",
+     "city": "Moraga",
+     "gender": "MALE",
+     "itf_tennis_id": "YOL5064248",
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "S",
+      "ratingDate": "2026-03-20T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 30.53,
+      "confidence": 10,
+      "gameZoneLower": 34.05,
+      "gameZoneUpper": 27.06,
+      "lastPlayed": "2026-03-23",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2007631559",
      "search_city": "Moraga",
      "search_state": "CA",
@@ -783625,41 +783709,14 @@
       "source": "SEED",
       "proZone": false
      }
-    },
-    {
-     "uaid": "2019374287",
-     "search_city": "Moraga",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "NEJAT YOLASAN",
-     "city": "Moraga",
-     "gender": "MALE",
-     "itf_tennis_id": "YOL5064248",
-     "ntrp": {
-      "ntrpRating": 4.5,
-      "ratingType": "S",
-      "ratingDate": "2026-03-20T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": {
-      "tennisNumber": 30.53,
-      "confidence": 10,
-      "gameZoneLower": 34.05,
-      "gameZoneUpper": 27.06,
-      "lastPlayed": "2026-03-23",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Nejat Yolasan",
    "seconds": 3.62,
    "id": "pg6WeXjccOBFHTCtp4aDKQ==",
-   "snapshot_at": "2026-12-19T06:32:13"
+   "snapshot_at": "2026-12-19T06:32:13",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Alvaro Andres Heredia",
@@ -787205,34 +787262,6 @@
    "city_hint": "Oakland",
    "candidates": [
     {
-     "uaid": "2017288918",
-     "search_city": "Oakland",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Gregory Leon",
-     "city": "Oakland",
-     "gender": "MALE",
-     "itf_tennis_id": "LEO7965604",
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "S",
-      "ratingDate": "2018-06-05T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": {
-      "tennisNumber": 30.71,
-      "confidence": 10,
-      "gameZoneLower": 34.23,
-      "gameZoneUpper": 27.24,
-      "lastPlayed": "2018-07-28",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "SEED",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "2019393754",
      "search_city": "Oakland",
      "search_state": "CA",
@@ -787259,13 +787288,42 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2017288918",
+     "search_city": "Oakland",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Gregory Leon",
+     "city": "Oakland",
+     "gender": "MALE",
+     "itf_tennis_id": "LEO7965604",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "S",
+      "ratingDate": "2018-06-05T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 30.71,
+      "confidence": 10,
+      "gameZoneLower": 34.23,
+      "gameZoneUpper": 27.24,
+      "lastPlayed": "2018-07-28",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "SEED",
+      "proZone": false
+     }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Gregory Leon",
    "seconds": 4.07,
    "id": "pzAKKp/0hEzsHFry6PM05w==",
-   "snapshot_at": "2026-12-18T08:11:06"
+   "snapshot_at": "2026-12-18T08:11:06",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "James Lin",
@@ -805175,11 +805233,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Michael Chan",
    "seconds": 151.21,
    "id": "r85njQtc++tDWUMIaX6k6A==",
-   "snapshot_at": "2026-12-17T16:55:34"
+   "snapshot_at": "2026-12-17T16:55:34",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Linda Hong",
@@ -810833,24 +810892,6 @@
    "city_hint": "Fresno",
    "candidates": [
     {
-     "uaid": "919683912",
-     "search_city": "Fresno",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Brice Kim",
-     "city": "Fresno",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": {
-      "ntrpRating": 4.5,
-      "ratingType": "M",
-      "ratingDate": "2014-12-31T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2010696864",
      "search_city": "Fresno",
      "search_state": "CA",
@@ -810875,6 +810916,24 @@
      }
     },
     {
+     "uaid": "919683912",
+     "search_city": "Fresno",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Brice Kim",
+     "city": "Fresno",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": {
+      "ntrpRating": 4.5,
+      "ratingType": "M",
+      "ratingDate": "2014-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
      "uaid": "10873276",
      "search_city": "Fresno",
      "search_state": "CA",
@@ -810889,11 +810948,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Brice Kim",
    "seconds": 27.61,
    "id": "rbxVbnecJ0n3ap2IvGCu/Q==",
-   "snapshot_at": "2026-12-18T04:05:18"
+   "snapshot_at": "2026-12-18T04:05:18",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Jonathan Tang",
@@ -835117,11 +835177,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Linda Davidson",
    "seconds": 26.09,
    "id": "tCmJthuB65VEGV3jSF1Hiw==",
-   "snapshot_at": "2026-12-17T21:16:05"
+   "snapshot_at": "2026-12-17T21:16:05",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Daniel Tat",
@@ -839567,6 +839628,40 @@
    "city_hint": "PICO RIVERA",
    "candidates": [
     {
+     "uaid": "2019740555",
+     "search_city": "PICO RIVERA",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jorge Garcia",
+     "city": "PICO RIVERA",
+     "gender": "MALE",
+     "itf_tennis_id": "GAR5667525",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 26.77,
+      "confidence": 50,
+      "gameZoneLower": 29.71,
+      "gameZoneUpper": 23.93,
+      "lastPlayed": "2026-06-10",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "MATCHUPS",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 22.37,
+      "confidence": 70,
+      "gameZoneLower": 25.42,
+      "gameZoneUpper": 19.52,
+      "lastPlayed": "2026-11-14",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "MATCHUPS",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "922756645",
      "search_city": "Foster City",
      "search_state": "CA",
@@ -839607,40 +839702,6 @@
      "ntrp": null,
      "wtn_singles": null,
      "wtn_doubles": null
-    },
-    {
-     "uaid": "2019740555",
-     "search_city": "PICO RIVERA",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Jorge Garcia",
-     "city": "PICO RIVERA",
-     "gender": "MALE",
-     "itf_tennis_id": "GAR5667525",
-     "ntrp": null,
-     "wtn_singles": {
-      "tennisNumber": 26.77,
-      "confidence": 50,
-      "gameZoneLower": 29.71,
-      "gameZoneUpper": 23.93,
-      "lastPlayed": "2026-06-10",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "MATCHUPS",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 22.37,
-      "confidence": 70,
-      "gameZoneLower": 25.42,
-      "gameZoneUpper": 19.52,
-      "lastPlayed": "2026-11-14",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "MATCHUPS",
-      "proZone": false
-     }
     },
     {
      "uaid": "2018210612",
@@ -839705,11 +839766,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Jorge Garcia",
    "seconds": 32.57,
    "id": "tTbEKSu4AY5PW7quDknw2Q==",
-   "snapshot_at": "2026-12-17T23:29:22"
+   "snapshot_at": "2026-12-17T23:29:22",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Jeri Chu",
@@ -857850,11 +857912,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Barbara Eastman",
    "seconds": 25.88,
    "id": "uh7SZ7wHDPgD/sB3JDNTsA==",
-   "snapshot_at": "2026-12-17T22:08:04"
+   "snapshot_at": "2026-12-17T22:08:04",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Vesna Mardesic",
@@ -859244,34 +859307,6 @@
    "city_hint": "WINNETKA",
    "candidates": [
     {
-     "uaid": "2008835138",
-     "search_city": "Winnetka",
-     "search_state": "IL",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Amy McCarter",
-     "city": "Winnetka",
-     "gender": "FEMALE",
-     "itf_tennis_id": "MCC4017863",
-     "ntrp": {
-      "ntrpRating": 3.5,
-      "ratingType": "C",
-      "ratingDate": "2017-12-31T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": {
-      "tennisNumber": 33.66,
-      "confidence": 10,
-      "gameZoneLower": 37.18,
-      "gameZoneUpper": 30.14,
-      "lastPlayed": "2017-07-10",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "SEED",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "2010739545",
      "search_city": "Winnetka",
      "search_state": "IL",
@@ -859308,13 +859343,42 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2008835138",
+     "search_city": "Winnetka",
+     "search_state": "IL",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Amy McCarter",
+     "city": "Winnetka",
+     "gender": "FEMALE",
+     "itf_tennis_id": "MCC4017863",
+     "ntrp": {
+      "ntrpRating": 3.5,
+      "ratingType": "C",
+      "ratingDate": "2017-12-31T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": {
+      "tennisNumber": 33.66,
+      "confidence": 10,
+      "gameZoneLower": 37.18,
+      "gameZoneUpper": 30.14,
+      "lastPlayed": "2017-07-10",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "SEED",
+      "proZone": false
+     }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Amy McCarter",
    "seconds": 3.58,
    "id": "unsY+QqYBiwot0IcFjl9/Q==",
-   "snapshot_at": "2026-12-18T10:47:07"
+   "snapshot_at": "2026-12-18T10:47:07",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Robert Nguyen",
@@ -866778,6 +866842,24 @@
    "city_hint": "Patterson",
    "candidates": [
     {
+     "uaid": "2010386326",
+     "search_city": "San Francisco",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Jill Thompson",
+     "city": "San Francisco",
+     "gender": "FEMALE",
+     "itf_tennis_id": null,
+     "ntrp": {
+      "ntrpRating": 3.0,
+      "ratingType": "S",
+      "ratingDate": "2013-03-14T00:00:00"
+     },
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
      "uaid": "2005328304",
      "search_city": "Fallbrook",
      "search_state": "CA",
@@ -866804,31 +866886,14 @@
       "source": "MATCHUPS",
       "proZone": false
      }
-    },
-    {
-     "uaid": "2010386326",
-     "search_city": "San Francisco",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Jill Thompson",
-     "city": "San Francisco",
-     "gender": "FEMALE",
-     "itf_tennis_id": null,
-     "ntrp": {
-      "ntrpRating": 3.0,
-      "ratingType": "S",
-      "ratingDate": "2013-03-14T00:00:00"
-     },
-     "wtn_singles": null,
-     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Jill Thompson",
    "seconds": 26.24,
    "id": "vBehD0MWWxjn5aoij0mUAg==",
-   "snapshot_at": "2026-12-19T01:51:20"
+   "snapshot_at": "2026-12-19T01:51:20",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Lisa Henderson",
@@ -871789,16 +871854,31 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Randy Merrell",
    "seconds": 3.45,
    "id": "vZXru04oEcrzX1L9BKIQyA==",
-   "snapshot_at": "2026-12-18T11:09:39"
+   "snapshot_at": "2026-12-18T11:09:39",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Mei M Wong",
    "city_hint": "San Francisco",
    "candidates": [
+    {
+     "uaid": "922151430",
+     "search_city": "Sparks",
+     "search_state": "NV",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Mei Wong",
+     "city": "Sparks",
+     "gender": "FEMALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
     {
      "uaid": "2010880528",
      "search_city": "San Marino",
@@ -871836,27 +871916,14 @@
       "source": "MATCHUPS",
       "proZone": false
      }
-    },
-    {
-     "uaid": "922151430",
-     "search_city": "Sparks",
-     "search_state": "NV",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Mei Wong",
-     "city": "Sparks",
-     "gender": "FEMALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Mei Wong",
    "seconds": 27.38,
    "id": "vZcHb59C8ljMNtXPgxIdXA==",
-   "snapshot_at": "2026-12-10T12:03:00"
+   "snapshot_at": "2026-12-10T12:03:00",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Kshitij Ahuja",
@@ -875033,6 +875100,40 @@
    "city_hint": "Mountain View",
    "candidates": [
     {
+     "uaid": "2010667995",
+     "search_city": "San Francisco",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Alex Lee",
+     "city": "San Francisco",
+     "gender": "MALE",
+     "itf_tennis_id": "LEE1476940",
+     "ntrp": null,
+     "wtn_singles": {
+      "tennisNumber": 18.72,
+      "confidence": 20,
+      "gameZoneLower": 21.34,
+      "gameZoneUpper": 16.31,
+      "lastPlayed": "2025-02-23",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:39:21",
+      "source": "DECAY",
+      "proZone": false
+     },
+     "wtn_doubles": {
+      "tennisNumber": 16.36,
+      "confidence": 40,
+      "gameZoneLower": 19.05,
+      "gameZoneUpper": 13.93,
+      "lastPlayed": "2025-04-27",
+      "ratingDate": "2026-12-16",
+      "updatedAt": "2026-12-16T06:49:50",
+      "source": "DECAY",
+      "proZone": false
+     }
+    },
+    {
      "uaid": "2010563108",
      "search_city": "Davis",
      "search_state": "CA",
@@ -875131,40 +875232,6 @@
      "wtn_doubles": null
     },
     {
-     "uaid": "2010667995",
-     "search_city": "San Francisco",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Alex Lee",
-     "city": "San Francisco",
-     "gender": "MALE",
-     "itf_tennis_id": "LEE1476940",
-     "ntrp": null,
-     "wtn_singles": {
-      "tennisNumber": 18.72,
-      "confidence": 20,
-      "gameZoneLower": 21.34,
-      "gameZoneUpper": 16.31,
-      "lastPlayed": "2025-02-23",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:39:21",
-      "source": "DECAY",
-      "proZone": false
-     },
-     "wtn_doubles": {
-      "tennisNumber": 16.36,
-      "confidence": 40,
-      "gameZoneLower": 19.05,
-      "gameZoneUpper": 13.93,
-      "lastPlayed": "2025-04-27",
-      "ratingDate": "2026-12-16",
-      "updatedAt": "2026-12-16T06:49:50",
-      "source": "DECAY",
-      "proZone": false
-     }
-    },
-    {
      "uaid": "2010769912",
      "search_city": "San Jose",
      "search_state": "CA",
@@ -875207,11 +875274,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Alex Lee",
    "seconds": 151.78,
    "id": "vonhiU27xMHzp8iO9CrZTw==",
-   "snapshot_at": "2026-12-18T06:37:23"
+   "snapshot_at": "2026-12-18T06:37:23",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Iain Clayton",
@@ -877015,34 +877083,6 @@
    "city_hint": "Ross",
    "candidates": [
     {
-     "uaid": "2018422846",
-     "search_city": "Carlsbad",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Patrick Higgins",
-     "city": "Carlsbad",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
-     "uaid": "11861837",
-     "search_city": "Oakland",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Patrick Higgins",
-     "city": "Oakland",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "920845801",
      "search_city": "Ross",
      "search_state": "CA",
@@ -877077,6 +877117,34 @@
      }
     },
     {
+     "uaid": "2018422846",
+     "search_city": "Carlsbad",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Patrick Higgins",
+     "city": "Carlsbad",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "11861837",
+     "search_city": "Oakland",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Patrick Higgins",
+     "city": "Oakland",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
      "uaid": "2010333038",
      "search_city": "Ross",
      "search_state": "CA",
@@ -877091,11 +877159,12 @@
      "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Patrick Higgins",
    "seconds": 73.89,
    "id": "vuJEYlpc6vs/gYEn3SZ6Rw==",
-   "snapshot_at": "2026-12-18T01:18:40"
+   "snapshot_at": "2026-12-18T01:18:40",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Yun Kim",
@@ -880749,34 +880818,6 @@
    "city_hint": "Hillsborough",
    "candidates": [
     {
-     "uaid": "2010135702",
-     "search_city": "EL MONTE",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Elaine Chen",
-     "city": "EL MONTE",
-     "gender": "FEMALE",
-     "itf_tennis_id": "CHE6852916",
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
-     "uaid": "2020076832",
-     "search_city": "Hillsborough",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Elaine Chen",
-     "city": "Hillsborough",
-     "gender": "FEMALE",
-     "itf_tennis_id": "CHE3783697",
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2010531479",
      "search_city": "Hillsborough",
      "search_state": "CA",
@@ -880809,6 +880850,34 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2010135702",
+     "search_city": "EL MONTE",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Elaine Chen",
+     "city": "EL MONTE",
+     "gender": "FEMALE",
+     "itf_tennis_id": "CHE6852916",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
+    },
+    {
+     "uaid": "2020076832",
+     "search_city": "Hillsborough",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Elaine Chen",
+     "city": "Hillsborough",
+     "gender": "FEMALE",
+     "itf_tennis_id": "CHE3783697",
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     },
     {
      "uaid": "2018773926",
@@ -880845,11 +880914,12 @@
      }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Elaine Chen",
    "seconds": 6.19,
    "id": "w58IUIAk2jvijJ0lj3hYeQ==",
-   "snapshot_at": "2026-12-17T17:40:44"
+   "snapshot_at": "2026-12-17T17:40:44",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Zeynep Chasseray",
@@ -902017,11 +902087,12 @@
      }
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Valeria Perez",
    "seconds": 25.97,
    "id": "xc8krGB+VGiPCUevCtbpDw==",
-   "snapshot_at": "2026-12-18T09:34:49"
+   "snapshot_at": "2026-12-18T09:34:49",
+   "picked_by": "norcal_city"
   },
   {
    "name": "Lenka Quinanola",
@@ -916277,20 +916348,6 @@
    "city_hint": "Fremont",
    "candidates": [
     {
-     "uaid": "2010297023",
-     "search_city": "Fremont",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Samarth Bala",
-     "city": "Fremont",
-     "gender": "MALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2010297025",
      "search_city": "Fremont",
      "search_state": "CA",
@@ -916323,13 +916380,28 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2010297023",
+     "search_city": "Fremont",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Samarth Bala",
+     "city": "Fremont",
+     "gender": "MALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Samarth Bala",
    "seconds": 26.11,
    "id": "yd6PfBaUlF0xTQHnSmXl4w==",
-   "snapshot_at": "2026-12-17T14:39:26"
+   "snapshot_at": "2026-12-17T14:39:26",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Pella Miller",
@@ -920679,20 +920751,6 @@
    "city_hint": "Napa",
    "candidates": [
     {
-     "uaid": "2010070626",
-     "search_city": "Napa",
-     "search_state": "CA",
-     "source": "page",
-     "feed_status": 0,
-     "usta_name": "Samanda Dorger",
-     "city": "Napa",
-     "gender": "FEMALE",
-     "itf_tennis_id": null,
-     "ntrp": null,
-     "wtn_singles": null,
-     "wtn_doubles": null
-    },
-    {
      "uaid": "2008081165",
      "search_city": "Napa",
      "search_state": "CA",
@@ -920725,13 +920783,28 @@
       "source": "MATCHUPS",
       "proZone": false
      }
+    },
+    {
+     "uaid": "2010070626",
+     "search_city": "Napa",
+     "search_state": "CA",
+     "source": "page",
+     "feed_status": 0,
+     "usta_name": "Samanda Dorger",
+     "city": "Napa",
+     "gender": "FEMALE",
+     "itf_tennis_id": null,
+     "ntrp": null,
+     "wtn_singles": null,
+     "wtn_doubles": null
     }
    ],
-   "status": "ambiguous",
+   "status": "ok",
    "searched_as": "Samanda Dorger",
    "seconds": 26.17,
    "id": "ywoC4dR+OKlPB3fv5FTx7A==",
-   "snapshot_at": "2026-12-17T21:53:26"
+   "snapshot_at": "2026-12-17T21:53:26",
+   "picked_by": "norcal_city+active"
   },
   {
    "name": "Michael Fat",
