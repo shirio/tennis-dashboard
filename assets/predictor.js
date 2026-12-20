@@ -1,0 +1,285 @@
+// Predictor (Shirin, 2026-12-19): two teams' lineups, line by line, with each line's chance and the match's.
+// Teams come from the season files (sitedata/<st>/<year>-<season>.js); each line starts from the team's Sharks lineup
+// and every player is a dropdown of that team's roster. Chances use engine shIQ (people.js [7]) on the same curves as
+// the season pages' line "p" (TM.lineChance). The team dropdown lists every team in the league, both flights under
+// shaded headers; its last item searches any team in any state, year, season, or league.
+(function () {
+  'use strict';
+  var TM = window.TM = window.TM || {};
+  var esc = TM.esc;
+  var main = document.getElementById('main');
+  var CHEV = '<svg class="pr-cv" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#8C8577" stroke-width="1.5" fill="none"/></svg>';
+  var MAG = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#8E978B" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21" stroke="#8E978B" stroke-width="2"/></svg>';
+  var DIVN = { W: 'Women', M: 'Men', X: 'Mixed' };
+  function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+  function st() { try { return (localStorage.getItem('tmState') || 'nv').toLowerCase(); } catch (e) { return 'nv'; } }
+  function stateName(c) { var r = (window.TM_STATES || []).filter(function (s) { return s[0].toLowerCase() === c; })[0]; return r ? r[1] : c.toUpperCase(); }
+
+  // ---------- URL: #a=nv~2026~fall~<team>&b=...
+  function hashGet() {
+    var o = {};
+    location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if ((p[0] === 'a' || p[0] === 'b') && p[1]) o[p[0]] = decodeURIComponent(p[1]); });
+    return o;
+  }
+  function hashSet() {
+    var h = ['a', 'b'].filter(function (k) { return S[k]; }).map(function (k) { return k + '=' + encodeURIComponent(S[k]).replace(/%7E/gi, '~'); }).join('&');
+    history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
+  }
+  function key(stc, y, s, t) { return [stc, y, s, t].join('~'); }
+  function parse(k) { var p = String(k || '').split('~'); return p.length === 4 ? { st: p[0], y: +p[1], s: p[2], t: p[3] } : null; }
+
+  // ---------- data
+  var ENG = {};  // player page -> engine shIQ
+  function takePeople(d) { (d || []).forEach(function (p) { if (p[1] && p[7] != null) ENG[p[1]] = p[7]; }); }
+  var hook = TM.people;
+  TM.people = function (d) { takePeople(d); if (hook) hook(d); };
+  var peopleDone = {};
+  function loadPeople(stc) { return peopleDone[stc] || (peopleDone[stc] = TM.load(stc + '/people').then(function (d) { if (Array.isArray(d)) takePeople(d); return d; })); }
+  function loadTeam(k) {
+    var x = parse(k); if (!x) return Promise.resolve(null);
+    return Promise.all([TM.load(x.st + '/' + x.y + '-' + x.s), loadPeople(x.st)]).then(function (r) {
+      var D = r[0], T = D && D.teams[x.t];
+      if (!T) return null;
+      return { k: k, x: x, D: D, T: T, L: D.leagues[T.lid] };
+    });
+  }
+
+  // ---------- one team: its roster, records, and line labels
+  function person(D, i) { var p = D.P[i] || []; return { i: i, n: p[1] || '', page: p[2] || '', u: p[3] || '', q: p[4], g: p[7] || '' }; }
+  function rosterOf(tm) {
+    var D = tm.D, wl = {};
+    // this season's W–L per player, from the team's own matches
+    Object.keys(D.matches).forEach(function (mid) {
+      var m = D.matches[mid], side = m.h === tm.T.t ? 'h' : m.a === tm.T.t ? 'a' : '';
+      if (!side) return;
+      (m.lines || []).forEach(function (l) {
+        if (l.w !== 'h' && l.w !== 'a') return;
+        (l[side] || []).forEach(function (pi) { var r = wl[pi] = wl[pi] || [0, 0]; r[l.w === side ? 0 : 1]++; });
+      });
+    });
+    return (tm.T.ro || []).map(function (r) {
+      var p = person(D, r[0]);
+      p.lv = r[1]; p.dq = r[2] != null ? r[2] : p.q; p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
+      return p;
+    }).sort(function (a, b) { return (b.dq || 0) - (a.dq || 0) || (a.n < b.n ? -1 : 1); });
+  }
+  function linesOf(tm) {
+    if (tm.T.skl && tm.T.skl.length) return tm.T.skl.map(function (x) { return x[0]; });
+    var mids = [];
+    tm.L.flights.forEach(function (f) { f.mids.forEach(function (m) { mids.push(m); }); });
+    var m = mids.map(function (k) { return tm.D.matches[k]; }).filter(function (m) { return m && (m.h === tm.T.t || m.a === tm.T.t) && m.lines && m.lines.length; })[0];
+    return m ? m.lines.map(function (l) { return l.l; }) : ['S1', 'D1', 'D2', 'D3'];
+  }
+  function defaultLineup(tm, labels, ro) {
+    var lu = {}, used = {};
+    (tm.T.skl || []).forEach(function (x) { lu[x[0]] = x[1].slice(); x[1].forEach(function (p) { used[p] = 1; }); });
+    var free = ro.filter(function (p) { return !used[p.i]; }), j = 0;
+    labels.forEach(function (l) {
+      if (lu[l]) return;
+      var n = l.charAt(0) === 'S' ? 1 : 2, v = [];
+      for (var k = 0; k < n; k++) v.push(free[j] ? free[j++].i : null);
+      lu[l] = v;
+    });
+    return lu;
+  }
+
+  // ---------- state
+  var S = hashGet(), TA = null, TB = null, RA = [], RB = [], LA = {}, LB = {}, LABELS = [], OPEN = '';
+  function setup(side, tm) {
+    var ro = tm ? rosterOf(tm) : [];
+    if (side === 'a') { TA = tm; RA = ro; } else { TB = tm; RB = ro; }
+    var was = LABELS.join();
+    LABELS = TA ? linesOf(TA) : TB ? linesOf(TB) : [];
+    // a new team starts from its Sharks lineup; the other side keeps any changes unless the lines changed
+    var redo = was !== LABELS.join();
+    if (TA && (side === 'a' || redo)) LA = defaultLineup(TA, LABELS, RA);
+    if (TB && (side === 'b' || redo)) LB = defaultLineup(TB, LABELS, RB);
+  }
+  function draw() {
+    Promise.all([S.a ? loadTeam(S.a) : null, S.b ? loadTeam(S.b) : null]).then(function (r) {
+      TA = null; TB = null; LABELS = [];
+      setup('a', r[0]); setup('b', r[1]);
+      render();
+    });
+  }
+
+  // ---------- chances
+  var MIXED = function () { return (TA && TA.L.div === 'X') || (TB && TB.L.div === 'X'); };
+  function engOf(ro, i) { var p = ro.filter(function (x) { return x.i === i; })[0]; return p ? p.e : null; }
+  function lineP(l) {
+    if (!TA || !TB || MIXED()) return null;  // mixed lines have their own model (mxQ), not drawn here yet
+    var a = (LA[l] || []).map(function (i) { return engOf(RA, i); }), b = (LB[l] || []).map(function (i) { return engOf(RB, i); });
+    if (!a.length || a.length !== b.length || a.concat(b).some(function (v) { return v == null; })) return null;
+    return TM.lineChance(a, b);
+  }
+
+  // ---------- pieces
+  function recOf(tm) {
+    var r = null;
+    tm.L.flights.forEach(function (f) { (f.st || []).forEach(function (x) { if (x[0] === tm.T.t) r = [x[1], x[2]]; }); });
+    return r;
+  }
+  function teamSub(tm, other) {
+    var same = other && other.L.lid === tm.L.lid && other.x.st === tm.x.st && other.x.y === tm.x.y;
+    var bits = [tm.T.cap || ''];
+    if (same) { if (tm.T.f) bits.push(tm.T.f); }
+    else bits.push(cap(tm.x.s) + ' ' + tm.x.y + ' · ' + DIVN[tm.L.div] + ' ' + tm.L.tag + ' ' + tm.L.level + (tm.x.st !== st() ? ' · ' + stateName(tm.x.st) : ''));
+    return bits.filter(Boolean).join(' · ');
+  }
+  function teamBtn(side) {
+    var tm = side === 'a' ? TA : TB, other = side === 'a' ? TB : TA;
+    var inner = tm ? '<span class="pr-tx"><span class="pr-tn">' + esc(tm.T.n) + '</span><span class="pr-r">' + esc(teamSub(tm, other)) + '</span></span>'
+      : '<span class="pr-tx"><span class="pr-tn pr-ph">Pick a team</span></span>';
+    return '<div class="pr-tw" data-side="' + side + '"><button type="button" class="pr-sel pr-tsel" aria-haspopup="listbox" aria-expanded="' + (OPEN === side) + '">' + inner + CHEV + '</button>' +
+      (OPEN === side ? teamMenu(side) : '') + '</div>';
+  }
+  function teamMenu(side) {
+    var base = (side === 'a' ? TA || TB : TB || TA), h = '<div class="pr-dd" role="listbox">';
+    var cur = side === 'a' ? TA : TB, other = side === 'a' ? TB : TA;
+    if (base && !SEARCH[side]) {
+      base.L.flights.forEach(function (f) {
+        var ts = f.teams.slice();
+        var recs = {}; (f.st || []).forEach(function (x) { recs[x[0]] = [x[1], x[2]]; });
+        ts.sort(function (x, y) { var a = recs[x] || [0, 0], b = recs[y] || [0, 0]; return (b[0] - b[1]) - (a[0] - a[1]) || b[0] - a[0]; });
+        if (base.L.flights.length > 1 || f.name) h += '<div class="pr-gh">' + esc(f.name || 'Teams') + '</div>';
+        ts.forEach(function (t) {
+          var T = base.D.teams[t]; if (!T) return;
+          var k = key(base.x.st, base.x.y, base.x.s, t), rec = recs[t];
+          if (other && other.k === k) return;
+          h += '<button type="button" class="pr-it' + (cur && cur.k === k ? ' on' : '') + '" data-k="' + esc(k) + '"><span class="pr-in">' + esc(T.n) + (T.cap ? ' <span class="pr-c">' + esc(T.cap) + '</span>' : '') + '</span>' +
+            (rec ? '<span class="pr-c pr-rec">' + rec[0] + '–' + rec[1] + '</span>' : '') + '</button>';
+        });
+      });
+      h += '<button type="button" class="pr-more" data-more="' + side + '">Another league or state…</button>';
+    } else {
+      h += '<div class="pr-q">' + MAG + '<input type="search" data-q="' + side + '" placeholder="Team, captain, level, year" autocomplete="off" value="' + esc(SEARCH[side] && SEARCH[side].q || '') + '"></div><div class="pr-res">' + resultsHtml(side) + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  // ---------- any team: broad search over every state's team index (Shirin, 2026-12-19: "arbors witherspoon 7.0")
+  var SEARCH = {}, IDX = null;
+  function loadIndexes() {
+    if (IDX) return IDX;
+    var sts = (window.TM_STATES || [['NV']]).map(function (s) { return s[0].toLowerCase(); });
+    return (IDX = Promise.all(sts.map(function (c) { return TM.load(c + '/index'); })).then(function (r) {
+      var all = [];
+      r.forEach(function (ix, i) {
+        if (!ix) return;
+        (ix.teams || []).forEach(function (t) {
+          var row = { st: sts[i], n: t[0], y: t[1], s: t[2], t: t[3], div: t[4], lv: t[5], tag: t[6], cap: t[7] || '' };
+          row.f = (TM.fold || function (x) { return x.toLowerCase(); })([t[0], t[7] || '', t[5], t[1], t[2], t[6], DIVN[t[4]] || '', stateName(sts[i]), t[3].replace(/-/g, ' ')].join(' '));
+          all.push(row);
+        });
+      });
+      return all;
+    }));
+  }
+  function resultsHtml(side) {
+    var sr = SEARCH[side];
+    if (!sr || !sr.res) return '';
+    if (!sr.res.length) return '<span class="pr-c pr-none">No teams</span>';
+    return sr.res.slice(0, 40).map(function (r) {
+      return '<button type="button" class="pr-it" data-k="' + esc(key(r.st, r.y, r.s, r.t)) + '"><span class="pr-in">' + esc(r.n) + (r.cap ? ' <span class="pr-c">' + esc(r.cap) + '</span>' : '') +
+        '<span class="pr-d">' + esc(cap(r.s) + ' ' + r.y + ' · ' + (DIVN[r.div] || '') + ' ' + r.tag + ' ' + r.lv + (r.st !== st() ? ' · ' + stateName(r.st) : '')) + '</span></span></button>';
+    }).join('');
+  }
+  function runSearch(side, q) {
+    SEARCH[side] = { q: q, res: null };
+    var f = (TM.fold || function (x) { return x.toLowerCase(); })(q.trim());
+    if (f.length < 2) { paintResults(side); return; }
+    loadIndexes().then(function (all) {
+      if (!SEARCH[side] || SEARCH[side].q !== q) return;
+      var words = f.split(/\s+/);
+      var res = all.filter(function (r) { return words.every(function (w) { return r.f.indexOf(w) >= 0; }); });
+      res.sort(function (a, b) { return b.y - a.y || (a.st === st() ? 0 : 1) - (b.st === st() ? 0 : 1) || (a.n < b.n ? -1 : 1); });
+      SEARCH[side].res = res; paintResults(side);
+    });
+  }
+  function paintResults(side) { var el = main.querySelector('.pr-tw[data-side="' + side + '"] .pr-res'); if (el) el.innerHTML = resultsHtml(side); }
+
+  function playerSel(side, l, j) {
+    var ro = side === 'a' ? RA : RB, lu = side === 'a' ? LA : LB, pi = (lu[l] || [])[j], tm = side === 'a' ? TA : TB;
+    var p = ro.filter(function (x) { return x.i === pi; })[0];
+    var ink = p && TM.ratingInk ? TM.ratingInk(p.lv, tm.L.div === 'M' ? 'M' : 'W') : '';
+    var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r"><span style="color:' + (ink || 'inherit') + '">' + esc(p.u || p.lv) + '</span>' +
+      (p.dq != null ? ' · ' + p.dq.toFixed(2) : '') + (p.wl ? '<span class="pr-wl">' + p.wl[0] + '–' + p.wl[1] + '</span>' : '') + '</span></span>'
+      : '<span class="pr-tx"><span class="pr-pn pr-ph">Pick a player</span></span>';
+    var opts = '<option value=""' + (p ? '' : ' selected') + '>—</option>' + ro.map(function (x) {
+      return '<option value="' + x.i + '"' + (x.i === pi ? ' selected' : '') + '>' + esc(x.n) + (x.dq != null ? ' · ' + x.dq.toFixed(2) : '') + '</option>';
+    }).join('');
+    return '<label class="pr-sel pr-psel">' + face + CHEV + '<select data-side="' + side + '" data-l="' + esc(l) + '" data-j="' + j + '" aria-label="' + esc(l + ' player') + '">' + opts + '</select></label>';
+  }
+
+  function render() {
+    var title = '<h1 class="pr-h">Predictor</h1>';
+    var same = TA && TB && TA.L.lid === TB.L.lid && TA.x.y === TB.x.y && TA.x.st === TB.x.st;
+    var ctxTm = TA || TB;
+    var ctx = ctxTm && (same || !(TA && TB)) ? '<div class="pr-ctx">' + esc(cap(ctxTm.x.s) + ' ' + ctxTm.x.y + ' · ' + DIVN[ctxTm.L.div] + ' ' + ctxTm.L.tag + ' ' + ctxTm.L.level) + '</div>' : '';
+    var ps = LABELS.map(lineP), known = ps.filter(function (p) { return p != null; });
+    var full = TA && TB && known.length === LABELS.length && known.length > 0;
+    var mc = full ? TM.matchChance(known) : null, aw = mc ? Math.round(100 * mc.w) : null;
+    function half(side) {
+      var ex = mc ? (side === 'a' ? mc.ex : LABELS.length - mc.ex) : null, fav = aw != null && (side === 'a' ? aw > 50 : aw < 50);
+      return '<div class="pr-h2' + (fav ? ' fav' : '') + '">' + teamBtn(side) + (ex != null ? '<div class="pr-xn">' + ex.toFixed(1) + '</div><div class="pr-xl">lines expected</div>' : '') + '</div>';
+    }
+    var foot = aw != null ? '<div class="pr-ft">' + (aw === 50 ? '<span class="wf">50%</span>' : TM.winTag(aw > 50 ? aw : 100 - aw, aw > 50, true)) + '</div>' : '';
+    var band = '<div class="pr-sb' + (mc ? '' : ' bare') + '">' + half('a') + half('b') + '<div class="pr-med">vs</div>' + foot + '</div>';
+    var rows = '';
+    if (TA || TB) {
+      rows = '<div class="pr-rows">' + LABELS.map(function (l, ix) {
+        var n = l.charAt(0) === 'S' ? 1 : 2, p = ps[ix], mid = '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>';
+        if (p != null) { var hp = Math.round(100 * p); mid += hp === 50 ? '<span class="wf">50%</span>' : TM.winTag(hp > 50 ? hp : 100 - hp, hp > 50, true); }
+        function col(side) {
+          if (!(side === 'a' ? TA : TB)) return '<div class="pr-sd"></div>';
+          var h = ''; for (var j = 0; j < n; j++) h += playerSel(side, l, j); return '<div class="pr-sd">' + h + '</div>';
+        }
+        return '<div class="pr-row">' + col('a') + '<div class="pr-md">' + mid + '</div>' + col('b') + '</div>';
+      }).join('') + '</div>';
+    }
+    var empty = !(TA || TB) ? '<p class="mut pr-empty">Pick two teams to line them up.</p>' : '';
+    var y = window.scrollY;
+    main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + band + rows + '</div>' + empty + '</section>';
+    window.scrollTo(0, y);
+    var q = main.querySelector('.pr-dd input[data-q]');
+    if (q) { q.focus(); var v = q.value; try { q.setSelectionRange(v.length, v.length); } catch (e) {} }
+  }
+
+  // ---------- events
+  main.addEventListener('click', function (e) {
+    var tb = e.target.closest('.pr-tsel');
+    if (tb) {
+      var side = tb.parentNode.getAttribute('data-side');
+      OPEN = OPEN === side ? '' : side;
+      if (!(side === 'a' ? TA || TB : TB || TA)) SEARCH[side] = SEARCH[side] || { q: '', res: null };
+      render(); return;
+    }
+    var more = e.target.closest('[data-more]');
+    if (more) { SEARCH[more.getAttribute('data-more')] = { q: '', res: null }; render(); return; }
+    var it = e.target.closest('.pr-it[data-k]');
+    if (it) {
+      var sd = it.closest('.pr-tw').getAttribute('data-side');
+      S[sd] = it.getAttribute('data-k'); OPEN = ''; delete SEARCH[sd]; hashSet();
+      loadTeam(S[sd]).then(function (tm) { setup(sd, tm); render(); });
+      return;
+    }
+  });
+  // a dropdown closes on any outside click (Shirin's dropdown rule)
+  document.addEventListener('click', function (e) {
+    if (OPEN && !e.target.closest('.pr-tw')) { OPEN = ''; delete SEARCH.a; delete SEARCH.b; render(); }
+  });
+  main.addEventListener('input', function (e) {
+    var q = e.target.getAttribute && e.target.getAttribute('data-q');
+    if (q) runSearch(q, e.target.value);
+  });
+  main.addEventListener('change', function (e) {
+    var s = e.target;
+    if (s.tagName !== 'SELECT' || !s.getAttribute('data-side')) return;
+    var lu = s.getAttribute('data-side') === 'a' ? LA : LB, l = s.getAttribute('data-l'), j = +s.getAttribute('data-j');
+    lu[l] = (lu[l] || []).slice(); lu[l][j] = s.value === '' ? null : +s.value;
+    render();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && OPEN) { OPEN = ''; render(); } });
+  window.addEventListener('hashchange', function () { var h = hashGet(); if (h.a !== S.a || h.b !== S.b) { S = h; draw(); } });
+  draw();
+})();

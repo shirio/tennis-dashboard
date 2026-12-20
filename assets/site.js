@@ -2742,7 +2742,7 @@
       var sa = (window.TM_STATES || []).filter(function (s) { return s[0].toLowerCase() === ST; })[0];
       if (sa) { document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = stName(sa[0], sa[1]) + ' '; }); secPill(sa[0]); }
     }
-    if (!page || page === 'player' || page === 'static' || page === 'schedule' || page === 'matchups') return;  // schedule.html: assets/schedule.js; matchups.html: assets/matchups.js
+    if (!page || page === 'player' || page === 'static' || page === 'schedule' || page === 'matchups' || page === 'predictor') return;  // schedule.html: assets/schedule.js; matchups.html: assets/matchups.js
     if (page === 'explorer') {
       load(ST + '/index').then(function (IX) {
         if (!IX) return notFound('No data for this state yet.');
