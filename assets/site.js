@@ -142,6 +142,31 @@
   }
   function lnChip(l) { return '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>'; }
   TM.lnChip = lnChip;
+  // win chance (Shirin's W1, 2026-12-19): the arrow points at whoever won, with the chance they had going in;
+  // an expected win stays plain grey, a surprise (under 50%) gets a small gold bolt and dark text
+  var WC_L = '<svg class="wa" viewBox="0 0 7 9" aria-hidden="true"><path d="M5.5 1L1.5 4.5 5.5 8"/></svg>';
+  var WC_R = '<svg class="wa" viewBox="0 0 7 9" aria-hidden="true"><path d="M1.5 1L5.5 4.5 1.5 8"/></svg>';
+  var WC_BOLT = '<svg class="wb" viewBox="0 0 12 12" aria-hidden="true"><path d="M6.8 0.5L2 7h3.2L4.6 11.5 10 4.8H6.6z"/></svg>';
+  function winTag(pct, left, plain) {
+    if (pct == null) return '';
+    var up = !plain && pct < 50;
+    return '<span class="wf' + (up ? ' up' : '') + '">' +
+      (left ? (up ? WC_BOLT : '') + WC_L + pct + '%' : pct + '%' + WC_R + (up ? WC_BOLT : '')) + '</span>';
+  }
+  TM.winTag = winTag;
+  // chance to win the match from its lines' chances: Poisson-binomial, a 2–2 split counts as half
+  function matchChance(ps) {
+    var dist = [1];
+    ps.forEach(function (p) {
+      var n = []; for (var k = 0; k <= dist.length; k++) n.push(0);
+      dist.forEach(function (v, k) { n[k] += v * (1 - p); n[k + 1] += v * p; });
+      dist = n;
+    });
+    var N = ps.length, w = 0, ex = 0;
+    dist.forEach(function (v, k) { if (2 * k > N) w += v; else if (2 * k === N) w += v / 2; ex += k * v; });
+    return { w: w, ex: ex };
+  }
+  TM.matchChance = matchChance;
 
   // ---------- follow stars (saved in this browser)
   var FKEY = 'tmFollow1';
@@ -1729,17 +1754,25 @@
       var dflt = !(l.h && l.h.length) || !(l.a && l.a.length);  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
       return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
         '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + esc(s) + '</span>'; }).join('') +
+        (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dq ? winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls) : '') +
         // the losing side retired (Shirin, 2026-12-14): "<team> retired" under the partial score, naming the team, not a player
         (l.rt && l.w ? '<em class="dfm">' + esc(sideName(D, m, l.w === 'h' ? 'a' : 'h', true)) + ' retired</em>' : '') + '</div>' +
         '<div class="mt-side r' + (l.w === Rs ? ' won' : '') + dq + '">' + ps(Rs) + '<span></span></div>';
     }).join('');
+    // "Favored: <team> 85%" over the lines (Shirin, 2026-12-19): the match chance from every line that has one
+    var lp = m.lines.filter(function (l) { return l.p != null; });
+    var fav = '';
+    if (lp.length) {
+      var hw = Math.round(100 * matchChance(lp.map(function (l) { return l.p / 100; })).w);
+      if (hw !== 50) fav = '<div class="mch">Favored: <b>' + esc(sideName(D, m, hw > 50 ? 'h' : 'a')) + ' ' + (hw > 50 ? hw : 100 - hw) + '%</b></div>';
+    }
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
     main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + upLink + '</section>' : '') +
       '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
-      (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
+      (lines ? '<div class="card mt-lines">' + fav + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
     alignMatchHead();
   }
   function alignMatchHead() {

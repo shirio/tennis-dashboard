@@ -1154,6 +1154,7 @@ def _season_level(person: dict, year: int) -> str:
 
 SEASON_U: dict = {}  # (crawl pid, year) -> that season's USTA level ("3.5c")
 LINE_U: dict = {}  # (match id, crawl pid) -> USTA rating in effect on the match date
+LINE_P: dict = {}  # (match id, crawl pid) -> that player's side's pre-match chance (whole %), for profile rows
 # refit 2026-12-12 on NV + NorCal lines through June 2026, checked on July-December (said 85%, won 87% before;
 # 84% now): singles 3.9 with a 3.5% upset floor, doubles 4.15 with 1%
 XP_SLOPE_S, XP_SLOPE_D = 4.04, 4.21  # refit on the clean forward test (2026-12-16), half of 2026 / other half
@@ -2209,6 +2210,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     for ln_ in v_["lines"]:
                         for p_, u_ in (ln_.get("u") or {}).items():
                             LINE_U.setdefault((k_, p_), u_)
+                        if ln_.get("p") is not None:  # win chance on profile match rows (Shirin, 2026-12-19)
+                            for p_ in ln_["h"]:
+                                LINE_P.setdefault((k_, p_), ln_["p"])
+                            for p_ in ln_["a"]:
+                                LINE_P.setdefault((k_, p_), 100 - ln_["p"])
                 pids = set()
                 for m in ma.values():
                     for ln in m["lines"]:
