@@ -18,11 +18,11 @@
   // ---------- URL: #a=nv~2026~fall~<team>&b=...
   function hashGet() {
     var o = {};
-    location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if ((p[0] === 'a' || p[0] === 'b') && p[1]) o[p[0]] = decodeURIComponent(p[1]); });
+    location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if ((p[0] === 'a' || p[0] === 'b' || p[0] === 'l') && p[1]) o[p[0]] = decodeURIComponent(p[1]); });
     return o;
   }
   function hashSet() {
-    var h = ['a', 'b'].filter(function (k) { return S[k]; }).map(function (k) { return k + '=' + encodeURIComponent(S[k]).replace(/%7E/gi, '~'); }).join('&');
+    var h = ['a', 'b', 'l'].filter(function (k) { return S[k]; }).map(function (k) { return k + '=' + encodeURIComponent(S[k]).replace(/%7E/gi, '~'); }).join('&');
     history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
   }
   function key(stc, y, s, t) { return [stc, y, s, t].join('~'); }
@@ -41,6 +41,15 @@
       var D = r[0], T = D && D.teams[x.t];
       if (!T) return null;
       return { k: k, x: x, D: D, T: T, L: D.leagues[T.lid] };
+    });
+  }
+
+  // a league from its page's Compare (#l=st~year~season~league): both dropdowns list its teams
+  function loadLeague(k) {
+    var x = parse(k); if (!x) return Promise.resolve(null);
+    return TM.load(x.st + '/' + x.y + '-' + x.s).then(function (D) {
+      var L = D && D.leagues[x.t];
+      return L ? { k: null, x: { st: x.st, y: x.y, s: x.s }, D: D, L: L } : null;
     });
   }
 
@@ -84,7 +93,7 @@
   }
 
   // ---------- state
-  var S = hashGet(), TA = null, TB = null, RA = [], RB = [], LA = {}, LB = {}, LABELS = [], OPEN = '';
+  var S = hashGet(), LG = null, TA = null, TB = null, RA = [], RB = [], LA = {}, LB = {}, LABELS = [], OPEN = '';
   function setup(side, tm) {
     var ro = tm ? rosterOf(tm) : [];
     if (side === 'a') { TA = tm; RA = ro; } else { TB = tm; RB = ro; }
@@ -96,8 +105,8 @@
     if (TB && (side === 'b' || redo)) LB = defaultLineup(TB, LABELS, RB);
   }
   function draw() {
-    Promise.all([S.a ? loadTeam(S.a) : null, S.b ? loadTeam(S.b) : null]).then(function (r) {
-      TA = null; TB = null; LABELS = [];
+    Promise.all([S.a ? loadTeam(S.a) : null, S.b ? loadTeam(S.b) : null, S.l ? loadLeague(S.l) : null]).then(function (r) {
+      TA = null; TB = null; LABELS = []; LG = r[2];
       setup('a', r[0]); setup('b', r[1]);
       render();
     });
@@ -120,7 +129,8 @@
     return r;
   }
   function teamSub(tm, other) {
-    var same = other && other.L.lid === tm.L.lid && other.x.st === tm.x.st && other.x.y === tm.x.y;
+    // the context line names the league when there's one team, or two from the same league
+    var same = !other || (other.L.lid === tm.L.lid && other.x.st === tm.x.st && other.x.y === tm.x.y);
     var bits = [tm.T.cap || ''];
     if (same) { if (tm.T.f) bits.push(tm.T.f); }
     else bits.push(cap(tm.x.s) + ' ' + tm.x.y + ' · ' + DIVN[tm.L.div] + ' ' + tm.L.tag + ' ' + tm.L.level + (tm.x.st !== st() ? ' · ' + stateName(tm.x.st) : ''));
@@ -134,7 +144,7 @@
       (OPEN === side ? teamMenu(side) : '') + '</div>';
   }
   function teamMenu(side) {
-    var base = (side === 'a' ? TA || TB : TB || TA), h = '<div class="pr-dd" role="listbox">';
+    var base = (side === 'a' ? TA || TB : TB || TA) || LG, h = '<div class="pr-dd" role="listbox">';
     var cur = side === 'a' ? TA : TB, other = side === 'a' ? TB : TA;
     if (base && !SEARCH[side]) {
       base.L.flights.forEach(function (f) {
@@ -214,7 +224,7 @@
   function render() {
     var title = '<h1 class="pr-h">Predictor</h1>';
     var same = TA && TB && TA.L.lid === TB.L.lid && TA.x.y === TB.x.y && TA.x.st === TB.x.st;
-    var ctxTm = TA || TB;
+    var ctxTm = TA || TB || LG;
     var ctx = ctxTm && (same || !(TA && TB)) ? '<div class="pr-ctx">' + esc(cap(ctxTm.x.s) + ' ' + ctxTm.x.y + ' · ' + DIVN[ctxTm.L.div] + ' ' + ctxTm.L.tag + ' ' + ctxTm.L.level) + '</div>' : '';
     var ps = LABELS.map(lineP), known = ps.filter(function (p) { return p != null; });
     var full = TA && TB && known.length === LABELS.length && known.length > 0;
@@ -237,7 +247,7 @@
         return '<div class="pr-row">' + col('a') + '<div class="pr-md">' + mid + '</div>' + col('b') + '</div>';
       }).join('') + '</div>';
     }
-    var empty = !(TA || TB) ? '<p class="mut pr-empty">Pick two teams to line them up.</p>' : '';
+    var empty = !(TA || TB || LG) ? '<p class="mut pr-empty">Pick two teams to line them up.</p>' : '';
     var y = window.scrollY;
     main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + band + rows + '</div>' + empty + '</section>';
     window.scrollTo(0, y);
@@ -251,7 +261,7 @@
     if (tb) {
       var side = tb.parentNode.getAttribute('data-side');
       OPEN = OPEN === side ? '' : side;
-      if (!(side === 'a' ? TA || TB : TB || TA)) SEARCH[side] = SEARCH[side] || { q: '', res: null };
+      if (!(side === 'a' ? TA || TB : TB || TA) && !LG) SEARCH[side] = SEARCH[side] || { q: '', res: null };
       render(); return;
     }
     var more = e.target.closest('[data-more]');

@@ -167,6 +167,8 @@
     return { w: w, ex: ex };
   }
   TM.matchChance = matchChance;
+  var CMP_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function cmpLink(href) { return '<span class="cmp-div"></span><a class="cmp-go" href="' + esc(ROOT + href) + '">' + CMP_ICON + 'Compare</a>'; }
   // a line's chance from engine shIQ (people.js [7]): a pair is the mean of its two. Same curves as the season
   // pages' line "p" (engine/build_site.py XP_SLOPE_* / XP_FLOOR_*; keep in step)
   TM.lineChance = function (a, b) {
@@ -966,7 +968,7 @@
     if (!L) return notFound('That league isn’t in our data.');
     var nfl = L.flights.length;
     var head = '<section class="sec col">' + leagueChips(D, IX, L) +
-      '<div class="col" style="gap:4px"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' +
+      '<div class="col" style="gap:4px"><div class="cmp-row"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' + cmpLink('predictor.html#l=' + [ST, D.year, D.season, L.lid].join('~')) + '</div>' +
       // the pills already say year, season, league and state: only what they don't (Shirin, 2026-12-02)
       '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts || L.status === 'registration' ? '' : ' · No Districts') +
       ' · <span class="st-pill st-' + L.status + '">' + (L.status === 'complete' ? 'Complete' : L.status === 'registration' ? 'Registration' : 'In progress') + '</span></div></div></section>';
@@ -1510,6 +1512,8 @@
     // the sub-line links back to the league (Shirin, 2026-12-02); say the captain once
     // league link sits above the title, same as the playoff pages' back link (Shirin, 2026-12-02)
     var lgLink = '<a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>';
+    // Compare (the Predictor, this team on the left) right of the breadcrumb, after a thin divider (Shirin's O2, 2026-12-19)
+    lgLink = '<div class="cmp-row">' + lgLink + cmpLink('predictor.html#a=' + [ST, D.year, D.season, tid].join('~')) + '</div>';
     // under the title: the captain; a renamed playoff team ("NV · Edge", the title already names the captain) shows
     // its original team name instead, or its club when that's unknown (Shirin, 2026-12-04)
     var sub = t.n.indexOf('\u00b7') >= 0 ? esc(t.og || t.fac || '') : t.cap ? esc(t.cap) : '';

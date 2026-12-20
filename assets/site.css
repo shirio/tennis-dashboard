@@ -1713,3 +1713,9 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
   .pr-tsel .pr-tn { font-size: 15px; }
   .pr-dd { position: fixed; left: 8px !important; right: 8px !important; top: auto; width: auto; max-height: 75vh; }
 }
+/* team and league Compare (Shirin's O2, 2026-12-19): a thin divider, then a bolder link with the compare icon */
+.cmp-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cmp-row .cmp-div { width: 1px; height: 16px; background: #D9D1C3; flex: none; }
+.cmp-row .cmp-go { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 14px; font-weight: 600; }
+.cmp-row .cmp-go svg { flex: none; }
+.cmp-row .cmp-go:hover { text-decoration: underline; }
