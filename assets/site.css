@@ -1625,3 +1625,13 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
   .nc-maps .mp-svg { flex: 1 1 0; min-width: 0; }
   .nc-maps .mp-t.nc-t { font-size: 14px; }
 }
+
+/* win chance (Shirin's W1, 2026-12-19): arrow toward the winner + their chance going in; a surprise gets a gold bolt */
+.wf { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; color: #8C8577; }
+.wf .wa { width: 7px; height: 9px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.wf .wb { width: 11px; height: 11px; flex: none; fill: #C9962B; margin: 0 1px; }
+.wf.up { color: var(--ink); font-weight: 600; }
+.mt-mid .wf { margin-top: 3px; }
+.mt-lines .mch { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+.mt-lines .mch b { color: var(--ink); font-weight: 500; }
+table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }

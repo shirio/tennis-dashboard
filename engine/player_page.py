@@ -670,6 +670,13 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             mu = usta_at(info.get("cpid"))
             if mu:
                 x["mu"] = mu
+        if not r.get("wko") and not r.get("no_win"):
+            # this player's side's chance before the line, from the season page's line "p" (Shirin, 2026-12-19)
+            from engine import build_site as _bs
+            cp = info.get("cpid")
+            c = _bs.LINE_P.get((r.get("mid") or "", _bs.ALIAS.get(cp, cp))) if cp else None
+            if c is not None:
+                x["c"] = c
         x["mt"], x["mh"] = abbrev_team(r.get("my_team", "")), tix(r.get("my_tid"))
         x["ot"], x["oh"] = abbrev_team(r.get("opp_team", "")), tix(r.get("opp_tid"))
         mid = r.get("mid") or ""
