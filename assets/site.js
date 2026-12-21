@@ -181,6 +181,20 @@
   function cmpLink(href) { return '<span class="cmp-div"></span><a class="cmp-go" href="' + esc(ROOT + href) + '">' + CMP_ICON + 'Compare</a>'; }
   // a line's chance from engine shIQ (people.js [7]): a pair is the mean of its two. Same curves as the season
   // pages' line "p" (engine/build_site.py XP_SLOPE_* / XP_FLOOR_*; keep in step)
+  // a mixed line's chance (engine/mxq.py PCT; keep in step): each side's internal mxQ sum, half the gap, plus 0.2
+  // per NTRP level the man is above the woman; the curve sharpens with the fewest mixed lines anyone has played.
+  // a / b: [[mxQ, lines, level, gender], ...] per pair
+  TM.mixedChance = function (a, b) {
+    function sum(s) { return s[0][0] + s[1][0]; }
+    function manAbove(s) {
+      if (s[0][3] && s[1][3] && s[0][3] !== s[1][3] && s[0][2] && s[1][2]) { var m = s[0][3] === 'M' ? s[0] : s[1], w = m === s[0] ? s[1] : s[0]; return m[2] - w[2]; }
+      return 0;
+    }
+    var gap = (sum(a) - sum(b)) / 2 + 0.2 * (manAbove(a) - manAbove(b)) / 2;
+    var n = Math.min.apply(null, a.concat(b).map(function (x) { return x[1] || 0; }));
+    var slope = 1.47 * (2 + 2.5 * (1 - Math.exp(-n / 3))), floor = 0.073;
+    return floor + (1 - 2 * floor) / (1 + Math.exp(-slope * gap));
+  };
   TM.lineChance = function (a, b) {
     var s = a.length === 1, mean = function (v) { return v.reduce(function (x, y) { return x + y; }, 0) / v.length; };
     var slope = s ? 4.04 : 4.21, floor = s ? 0.035 : 0.01;
@@ -978,7 +992,7 @@
     if (!L) return notFound('That league isn’t in our data.');
     var nfl = L.flights.length;
     var head = '<section class="sec col">' + leagueChips(D, IX, L) +
-      '<div class="col" style="gap:4px"><div class="cmp-row"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' + cmpLink('predictor.html#l=' + [ST, D.year, D.season, L.lid].join('~')) + '</div>' +
+      '<div class="col" style="gap:4px"><div class="cmp-row"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' + cmpLink('team-matchups.html#l=' + [ST, D.year, D.season, L.lid].join('~')) + '</div>' +
       // the pills already say year, season, league and state: only what they don't (Shirin, 2026-12-02)
       '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts || L.status === 'registration' ? '' : ' · No Districts') +
       ' · <span class="st-pill st-' + L.status + '">' + (L.status === 'complete' ? 'Complete' : L.status === 'registration' ? 'Registration' : 'In progress') + '</span></div></div></section>';
@@ -1523,7 +1537,7 @@
     // league link sits above the title, same as the playoff pages' back link (Shirin, 2026-12-02)
     var lgLink = '<a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>';
     // Compare (the Predictor, this team on the left) right of the breadcrumb, after a thin divider (Shirin's O2, 2026-12-19)
-    lgLink = '<div class="cmp-row">' + lgLink + cmpLink('predictor.html#a=' + [ST, D.year, D.season, tid].join('~')) + '</div>';
+    lgLink = '<div class="cmp-row">' + lgLink + cmpLink('team-matchups.html#a=' + [ST, D.year, D.season, tid].join('~')) + '</div>';
     // under the title: the captain; a renamed playoff team ("NV · Edge", the title already names the captain) shows
     // its original team name instead, or its club when that's unknown (Shirin, 2026-12-04)
     var sub = t.n.indexOf('\u00b7') >= 0 ? esc(t.og || t.fac || '') : t.cap ? esc(t.cap) : '';

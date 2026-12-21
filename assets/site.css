@@ -1669,8 +1669,8 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-tsel .pr-tn { font-weight: 600; font-size: 16px; }
 .pr-sb { display: grid; grid-template-columns: 1fr 1fr; position: relative; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
 .pr-sb .pr-h2 { padding: 14px 14px 30px; text-align: center; background: linear-gradient(180deg, #FBF9F5, #F1ECE4); }
-.pr-sb .pr-h2:first-child { border-radius: 16px 0 0 16px; }
-.pr-sb .pr-h2:nth-child(2) { border-radius: 0 16px 16px 0; }
+.pr-sb .pr-h2:first-child { border-radius: 16px 0 0 16px; padding-right: 30px; }
+.pr-sb .pr-h2:nth-child(2) { border-radius: 0 16px 16px 0; padding-left: 30px; }
 .pr-sb.bare .pr-h2 { padding-bottom: 14px; }
 .pr-sb .pr-h2.fav { background: linear-gradient(180deg, #EEF6EF, #DDEEDF); }
 .pr-xn { margin-top: 6px; font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -1687,7 +1687,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-sd { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pr-md { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .pr-md .wf { font-size: 13px; color: #6F685C; }
-.pr-dd { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: max(100%, 300px); max-height: 70vh; overflow: auto; background: #FFFFFF; border-radius: 12px;
+.pr-dd { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: max-content; min-width: 100%; max-width: min(420px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; background: #FFFFFF; border-radius: 12px;
          box-shadow: 0 8px 28px rgba(40,30,10,.18); padding: 6px; font-size: 14px; text-align: left; }
 .pr-tw[data-side="b"] .pr-dd { left: auto; right: 0; }
 .pr-gh { margin: 4px -6px 2px; padding: 6px 16px; font-size: 12.5px; font-weight: 600; color: #5E574B; background: linear-gradient(180deg, #F3EEE5, #ECE5D8); }
@@ -1709,9 +1709,9 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
   .pr-row { grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); gap: 6px; padding: 8px; }
   .pr-sel { font-size: 14px; padding: 6px 8px 6px 10px; }
   .pr-sel .pr-wl { display: none; }
-  .pr-sb .pr-h2 { padding-left: 8px; padding-right: 8px; }
+  .pr-sb .pr-h2:first-child { padding-left: 8px; padding-right: 26px; }
+  .pr-sb .pr-h2:nth-child(2) { padding-left: 26px; padding-right: 8px; }
   .pr-tsel .pr-tn { font-size: 15px; }
-  .pr-dd { position: fixed; left: 8px !important; right: 8px !important; top: auto; width: auto; max-height: 75vh; }
 }
 /* team and league Compare (Shirin's O2, 2026-12-19): a thin divider, then a bolder link with the compare icon */
 .cmp-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -1719,3 +1719,9 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .cmp-row .cmp-go { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 14px; font-weight: 600; }
 .cmp-row .cmp-go svg { flex: none; }
 .cmp-row .cmp-go:hover { text-decoration: underline; }
+.pr-hhs { margin-top: 18px; }
+.pr-hhc { width: fit-content; }
+.pr-hh { color: inherit; }
+.pr-hh .nw { color: var(--muted); }
+.pr-hhc .tm-list { grid-template-columns: max-content max-content; column-gap: 24px; }
+.pr-hh:hover { background: #F3EFE4; }

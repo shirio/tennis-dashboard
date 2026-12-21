@@ -294,8 +294,13 @@
     var ch = '';
     var ppl = [[S.a].concat(dbl ? [S.a2] : []), [S.b].concat(dbl ? [S.b2] : [])].map(function (s) { return s.map(function (k) { return BYPAGE[k]; }); });
     var all = ppl[0].concat(ppl[1]);
-    if (TM.lineChance && all.every(function (p) { return p && p[7] != null && p[4] && p[4] === all[0][4]; })) {
-      var cp = Math.round(100 * TM.lineChance(ppl[0].map(function (p) { return p[7]; }), ppl[1].map(function (p) { return p[7]; })));
+    // two mixed pairs (a man and a woman on each side): mxQ's own model (Shirin, 2026-12-21)
+    function mxv(p) { var lv = parseFloat(p[2]), mx = p[8] != null ? p[8] : p[7] != null ? p[7] : isNaN(lv) ? null : lv - 0.25; return [mx, p[9] || 0, isNaN(lv) ? null : lv, p[4]]; }
+    var mixedPairs = dbl && all.every(function (p) { return p && (p[4] === 'M' || p[4] === 'F'); }) && ppl.every(function (s) { return s[0][4] !== s[1][4]; });
+    var cp = null;
+    if (mixedPairs && TM.mixedChance && all.every(function (p) { return mxv(p)[0] != null; })) cp = Math.round(100 * TM.mixedChance(ppl[0].map(mxv), ppl[1].map(mxv)));
+    else if (TM.lineChance && all.every(function (p) { return p && p[7] != null && p[4] && p[4] === all[0][4]; })) cp = Math.round(100 * TM.lineChance(ppl[0].map(function (p) { return p[7]; }), ppl[1].map(function (p) { return p[7]; })));
+    if (cp != null) {
       ch = '<div class="mu-ch">' + (cp === 50 ? '<span class="wf">50%</span>' : TM.winTag(cp > 50 ? cp : 100 - cp, cp > 50, true)) + '</div>';
     }
     // R1 scoreboard (Shirin's pick, 2026-12-17): names + ratings above; the records sit in one raised band with a vs

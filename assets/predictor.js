@@ -30,7 +30,16 @@
 
   // ---------- data
   var ENG = {};  // player page -> engine shIQ
-  function takePeople(d) { (d || []).forEach(function (p) { if (p[1] && p[7] != null) ENG[p[1]] = p[7]; }); }
+  var MX = {};  // player page -> [internal mxQ, mixed lines, NTRP level, gender] for mixed lines
+  function takePeople(d) {
+    (d || []).forEach(function (p) {
+      if (!p[1]) return;
+      if (p[7] != null) ENG[p[1]] = p[7];
+      // no mixed lines yet: mxQ starts from shIQ, or from the NTRP level - 0.25 with no shIQ (engine/mxq.py)
+      var lv = parseFloat(p[2]), mx = p[8] != null ? p[8] : p[7] != null ? p[7] : isNaN(lv) ? null : lv - 0.25;
+      MX[p[1]] = [mx, p[9] || 0, isNaN(lv) ? null : lv, p[4] === 'M' ? 'M' : p[4] === 'F' ? 'F' : ''];
+    });
+  }
   var hook = TM.people;
   TM.people = function (d) { takePeople(d); if (hook) hook(d); };
   var peopleDone = {};
@@ -69,6 +78,7 @@
     return (tm.T.ro || []).map(function (r) {
       var p = person(D, r[0]);
       p.lv = r[1]; p.dq = r[2] != null ? r[2] : p.q; p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
+      p.mx = p.page ? MX[p.page] || null : null;
       return p;
     }).sort(function (a, b) { return (b.dq || 0) - (a.dq || 0) || (a.n < b.n ? -1 : 1); });
   }
@@ -113,12 +123,20 @@
   }
 
   // ---------- chances
+  // mixed leagues use mxQ's own model (TM.mixedChance), everything else shIQ's curves (Shirin: the correct curves)
   var MIXED = function () { return (TA && TA.L.div === 'X') || (TB && TB.L.div === 'X'); };
-  function engOf(ro, i) { var p = ro.filter(function (x) { return x.i === i; })[0]; return p ? p.e : null; }
+  function find(ro, i) { return ro.filter(function (x) { return x.i === i; })[0]; }
   function lineP(l) {
-    if (!TA || !TB || MIXED()) return null;  // mixed lines have their own model (mxQ), not drawn here yet
-    var a = (LA[l] || []).map(function (i) { return engOf(RA, i); }), b = (LB[l] || []).map(function (i) { return engOf(RB, i); });
-    if (!a.length || a.length !== b.length || a.concat(b).some(function (v) { return v == null; })) return null;
+    if (!TA || !TB) return null;
+    var pa = (LA[l] || []).map(function (i) { return find(RA, i); }), pb = (LB[l] || []).map(function (i) { return find(RB, i); });
+    if (!pa.length || pa.length !== pb.length || pa.concat(pb).some(function (p) { return !p; })) return null;
+    if (MIXED() && pa.length === 2) {
+      var ma = pa.map(function (p) { return p.mx; }), mb = pb.map(function (p) { return p.mx; });
+      if (ma.concat(mb).some(function (v) { return !v || v[0] == null; })) return null;
+      return TM.mixedChance(ma, mb);
+    }
+    var a = pa.map(function (p) { return p.e; }), b = pb.map(function (p) { return p.e; });
+    if (a.concat(b).some(function (v) { return v == null; })) return null;
     return TM.lineChance(a, b);
   }
 
@@ -157,7 +175,7 @@
           var k = key(base.x.st, base.x.y, base.x.s, t), rec = recs[t];
           if (other && other.k === k) return;
           h += '<button type="button" class="pr-it' + (cur && cur.k === k ? ' on' : '') + '" data-k="' + esc(k) + '"><span class="pr-in">' + esc(T.n) + (T.cap ? ' <span class="pr-c">' + esc(T.cap) + '</span>' : '') + '</span>' +
-            (rec ? '<span class="pr-c pr-rec">' + rec[0] + '–' + rec[1] + '</span>' : '') + '</button>';
+            (rec && rec[0] + rec[1] ? '<span class="pr-c pr-rec">' + rec[0] + '–' + rec[1] + '</span>' : '') + '</button>';
         });
       });
       h += '<button type="button" class="pr-more" data-more="' + side + '">Another league or state…</button>';
@@ -222,7 +240,7 @@
   }
 
   function render() {
-    var title = '<h1 class="pr-h">Predictor</h1>';
+    var title = '<h1 class="pr-h">Team matchups</h1>';
     var same = TA && TB && TA.L.lid === TB.L.lid && TA.x.y === TB.x.y && TA.x.st === TB.x.st;
     var ctxTm = TA || TB || LG;
     var ctx = ctxTm && (same || !(TA && TB)) ? '<div class="pr-ctx">' + esc(cap(ctxTm.x.s) + ' ' + ctxTm.x.y + ' · ' + DIVN[ctxTm.L.div] + ' ' + ctxTm.L.tag + ' ' + ctxTm.L.level) + '</div>' : '';
@@ -247,13 +265,41 @@
         return '<div class="pr-row">' + col('a') + '<div class="pr-md">' + mid + '</div>' + col('b') + '</div>';
       }).join('') + '</div>';
     }
+    var h2h = headToHead();
     var empty = !(TA || TB || LG) ? '<p class="mut pr-empty">Pick two teams to line them up.</p>' : '';
     var y = window.scrollY;
-    main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + band + rows + '</div>' + empty + '</section>';
+    main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + band + rows + '</div>' + h2h + empty + '</section>';
     window.scrollTo(0, y);
     var q = main.querySelector('.pr-dd input[data-q]');
     if (q) { q.focus(); var v = q.value; try { q.setSelectionRange(v.length, v.length); } catch (e) {} }
   }
+
+  // ---------- the two teams' own matches against each other, league and playoffs (Shirin, 2026-12-21)
+  function headToHead() {
+    if (!TA || !TB || TA.x.st !== TB.x.st || TA.x.y !== TB.x.y || TA.x.s !== TB.x.s) return '';
+    var D = TA.D, a = TA.T.t, b = TB.T.t, rows = [], w = 0, l = 0;
+    function sideTeam(m, k) {
+      if (!m.x) return k === 'h' ? m.h : m.a;
+      var C = D.champs[m.x], row = C && C.teams[k === 'h' ? m.hk : m.ak];
+      return row ? row.t || row.r : null;
+    }
+    Object.keys(D.matches).forEach(function (mid) {
+      var m = D.matches[mid], h = sideTeam(m, 'h'), aw = sideTeam(m, 'a');
+      if (!m.r || !((h === a && aw === b) || (h === b && aw === a))) return;
+      var home = h === a, r = m.r, mine = home ? r[0] : r[1], theirs = home ? r[1] : r[0], won = r[2] === (home ? 'h' : 'a');
+      if (won) w++; else l++;
+      var stage = m.x && D.champs[m.x] ? D.champs[m.x].stage : '';
+      var href = 'match.html?st=' + TA.x.st + '&y=' + TA.x.y + '&s=' + TA.x.s + '&m=' + encodeURIComponent(mid);
+      rows.push([m.d, '<a class="hr pr-hh" href="' + esc(href) + '"><span class="mut dt">' + esc(TM.md ? TM.md(m.d) : m.d) + (stage ? ' · ' + esc(stage) : '') + '</span>' +
+        '<span class="' + (won ? 'wp' : 'lp') + '">' + (won ? 'W ' : 'L ') + mine + '–' + theirs + '</span></a>']);
+    });
+    if (!rows.length) return '';
+    rows.sort(function (x, y) { return dk(y[0]) - dk(x[0]); });
+    var rec = w > l ? TA.T.n + ' ' + w + '–' + l : l > w ? TB.T.n + ' ' + l + '–' + w : 'Even ' + w + '–' + l;
+    return '<div class="mtop pr-hhs"><div class="mtt"><h2>Head to head</h2><span class="mrec">' + esc(rec) + '</span></div></div>' +
+      '<div class="card pr-hhc"><div class="tm-list">' + rows.map(function (r) { return r[1]; }).join('') + '</div></div>';
+  }
+  function dk(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
 
   // ---------- events
   main.addEventListener('click', function (e) {
@@ -289,6 +335,8 @@
     lu[l] = (lu[l] || []).slice(); lu[l][j] = s.value === '' ? null : +s.value;
     render();
   });
+  // and when the page scrolls (Shirin's dropdown rule), unless its search box is open (phones scroll to the keyboard)
+  window.addEventListener('scroll', function () { if (OPEN && !main.querySelector('.pr-dd input[data-q]')) { OPEN = ''; render(); } }, { passive: true });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && OPEN) { OPEN = ''; render(); } });
   window.addEventListener('hashchange', function () { var h = hashGet(); if (h.a !== S.a || h.b !== S.b) { S = h; draw(); } });
   draw();

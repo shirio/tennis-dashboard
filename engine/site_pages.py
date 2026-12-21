@@ -108,7 +108,7 @@ def write_shells(states: list) -> None:
         "explorer.html": ("explorer", "Singles & Doubles · Tennis Menace", False),
         "schedule.html": ("schedule", "Schedule · Tennis Menace", False),
         "matchups.html": ("matchups", "Matchups · Tennis Menace", False),
-        "predictor.html": ("predictor", "Predictor · Tennis Menace", False),
+        "team-matchups.html": ("predictor", "Team matchups · Tennis Menace", False),
     }
     for fn, (page, title, home) in pages.items():
         html = shell(page, title, states, home=home)
