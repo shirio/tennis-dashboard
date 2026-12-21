@@ -56,3 +56,25 @@ def test_fold_into_a_season_the_real_player_missed():
              "identity_person": {}}
     A.fold(crawl, {"x:a": "R1"}, {"R1": {"name": "Nicole Reyes", "tl_pid": "R1", "area": "NEVADA"}})
     assert crawl["people"]["R1"]["name"] == "Nicole Reyes" and crawl["people"]["R1"]["matches"] == [["m1", "#1 Doubles", "home"]]
+
+
+def test_roster_only_short_first_name_folds():
+    m = _map({"x:a": {"name": "Danielle Ambrosio", "teams": [T2], "matches": []},
+              "R1": {"name": "Dani Ambrosio", "teams": [T2], "matches": [["m1", "#1 Doubles", "home"]]}})
+    assert m == {"x:a": "R1"}
+
+
+def test_nickname_needs_the_same_team():
+    assert _map({"x:a": {"name": "Danielle Ambrosio", "teams": [T2], "matches": []},
+                 "R1": {"name": "Dani Ambrosio", "teams": [T1], "matches": []}}) == {}
+
+
+def test_nickname_skips_someone_who_played():
+    assert _map({"x:a": {"name": "Danielle Ambrosio", "teams": [T2], "matches": [["m9", "#1 Singles", "home"]]},
+                 "R1": {"name": "Dani Ambrosio", "teams": [T2], "matches": []}}) == {}
+
+
+def test_known_nickname_folds_and_two_candidates_do_not():
+    assert _map({"x:a": {"name": "Elizabeth Moore", "teams": [T2]}, "R1": {"name": "Liz Moore", "teams": [T2]}}) == {"x:a": "R1"}
+    assert _map({"x:a": {"name": "Kim Moore", "teams": [T2]}, "R1": {"name": "Kimberly Moore", "teams": [T2]},
+                 "R2": {"name": "Kimber Moore", "teams": [T2]}}) == {}

@@ -1,0 +1,20 @@
+{
+  "_note": "USTA NorCal league areas (Shirin 2026-12-17: split NorCal into its areas). Codes appear in flight names ('Women's 4.0 - SF - 1'); only Diablo North's full name is in the data, the rest are read from their clubs. counties/splits draw the area map (scripts/gen_nc_areas_map.mjs): whole counties, and counties shared by areas cut by lon/lat boxes [west, south, east, north] (approximate, from where the clubs are).",
+  "names": {"DN": "Diablo North", "DS": "Diablo South", "EB": "East Bay", "SF": "San Francisco", "MA": "Marin",
+            "SM": "Sonoma", "NS": "Napa-Solano", "UP": "Upper Peninsula", "MP": "Mid-Peninsula", "LP": "Lower Peninsula",
+            "SB": "South Bay", "MB": "Monterey Bay", "SA": "Sacramento", "FA": "Fresno", "CV": "Central Valley", "RT": "Reno-Tahoe"},
+  "bay": ["SF", "MA", "EB", "DN", "DS", "UP", "MP", "SB", "LP"],
+  "counties": {"SF": ["San Francisco"], "MA": ["Marin"], "SM": ["Sonoma"], "NS": ["Napa", "Solano"],
+               "SA": ["Sacramento", "Placer", "Yolo"], "FA": ["Fresno"], "CV": ["Stanislaus", "San Joaquin"],
+               "MB": ["Santa Cruz", "Monterey", "San Benito"], "RT": ["NV:Washoe", "NV:Carson City", "NV:Douglas"]},
+  "clip": {"NV:Washoe": [-121, 38, -118, 39.85]},
+  "splits": {
+    "San Mateo": [["UP", [[-123, 37.47, -121, 38]]], ["MP", [[-123, 36, -121, 37.47]]]],
+    "Santa Clara": [["MP", [[-123, 37.33, -122.06, 38]]], ["SB", [[-122.06, 37.29, -121, 38], [-123, 37.29, -122.06, 37.33]]],
+                    ["LP", [[-123, 37.08, -121, 37.29]]], ["MB", [[-123, 36, -121, 37.08]]]],
+    "Alameda": [["EB", [[-123, 37.63, -122.03, 38]]], ["DS", [[-122.03, 36, -121, 38], [-123, 36, -122.03, 37.63]]]],
+    "Contra Costa": [["EB", [[-123, 37, -122.24, 39]]], ["DS", [[-122.02, 37, -121, 37.835]]],
+                     ["DN", [[-122.24, 37.835, -121, 39], [-122.24, 37, -122.02, 37.835]]]]
+  },
+  "bay_box": [-122.78, 37.05, -121.56, 38.12]
+}
