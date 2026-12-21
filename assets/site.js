@@ -766,6 +766,7 @@
   function schedule(D, mids, opts) {
     opts = opts || {};
     var out = '', lastDay = '', lastRd = '';
+    var tms = mids.some(function (x) { return D.matches[x] && D.matches[x].t; });
     mids.forEach(function (mid) {
       var m = D.matches[mid];
       if (!m) return;
@@ -779,7 +780,7 @@
       var hn = opts.champ ? champSide(D, opts.champ, m.hk, opts.local) : both('h');
       var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
-      var score = r ? (r[0] + '–' + r[1]) : m.t ? '<span class="mut tmx">' + esc(m.t) + '</span>' : '<span class="mut">–</span>';
+      var score = r ? (r[0] + '–' + r[1]) : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
       var tb = m.tb ? '<span class="tbw">games</span>' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
@@ -788,14 +789,15 @@
         return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plink(D, x, true); }).join('') + '</span>' +
           '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join('') + '</span>';
       }).join('');
-      out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' +
+      // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
+      out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(m.t || '') + '</span>' : '') +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
         '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + (tb ? '<span class="tb">' + tb + '</span>' : '') + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
     });
     // round 12 A (Shirin's pick, 2026-12-21): the home team is the left column, said once over the columns
-    var hah = out && !opts.champ ? '<div class="mx"><div class="mx-row hah"><span class="side r">Home</span><span class="sc"></span><span class="side l">Away</span><span class="rd"></span></div></div>' : '';
-    return '<div class="sch">' + hah + out + '</div>';
+    var hah = out && !opts.champ ? '<div class="mx"><div class="mx-row hah">' + (tms ? '<span></span>' : '') + '<span class="side r">Home</span><span class="sc"></span><span class="side l">Away</span><span class="rd"></span></div></div>' : '';
+    return '<div class="sch' + (tms ? ' tms' : '') + '">' + hah + out + '</div>';
   }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
@@ -1564,8 +1566,9 @@
       if (L.status === 'registration') orow = -1;
       // H1 (Shirin's pick, 2026-12-21): "vs" at home, "@" away, and the start time once the schedule posts it
       var ha = m.ho ? '<span class="ha">' + (home ? 'vs' : '@') + '</span>' : '';
-      var cap = m.t ? '<span class="tmx">' + esc(m.t) + '</span>' : orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '';
-      return '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + cap + '</span><span></span></div>';
+      // the start time sits with the date, on the left (Shirin, 2026-12-21)
+      var cap = orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '';
+      return '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (m.t ? ' <span class="tmx">' + esc(m.t) + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + cap + '</span><span></span></div>';
     }).join('');
     // postseason groups
     var post = '';
