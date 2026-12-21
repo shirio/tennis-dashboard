@@ -793,7 +793,9 @@
         '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + (tb ? '<span class="tb">' + tb + '</span>' : '') + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
     });
-    return '<div class="sch">' + out + '</div>';
+    // round 12 A (Shirin's pick, 2026-12-21): the home team is the left column, said once over the columns
+    var hah = out && !opts.champ ? '<div class="mx"><div class="mx-row hah"><span class="side r">Home</span><span class="sc"></span><span class="side l">Away</span><span class="rd"></span></div></div>' : '';
+    return '<div class="sch">' + hah + out + '</div>';
   }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
@@ -945,7 +947,7 @@
         return { place: L.status === 'registration' ? '' : j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(t && t.far), st: r.slice(1), href: t ? teamUrl(D.year, D.season, r[0]) : '' };
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
-      return '<div class="card col" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
+      return '<div class="card col" data-fl="' + i + '" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
         '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
     }).join('');
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
@@ -954,7 +956,13 @@
     var xpOn = (IX.xp || []).map(String).indexOf(String(D.year)) >= 0 && leagueMids(D, L).some(function (x) {
       var m = D.matches[x]; return m && (m.lines || []).some(function (ln) { return ln.w === 'h' || ln.w === 'a'; });
     });
-    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) +
+    // F1 (Shirin's pick, 2026-12-21): flights become tabs under Standings / Schedule. The schedule always uses them;
+    // standings stay stacked so every team shows at once, until the league has 20+ teams in all
+    var nTeams = L.flights.reduce(function (a, f) { return a + f.st.length; }, 0), stTabs = nTeams >= 20;
+    var ftabs = nfl > 1 ? '<section class="sec ftabs-row" data-psec="' + (stTabs ? 'st sc' : 'sc') + '"><span class="tabs ftabs">' + L.flights.map(function (f, i) {
+      return '<a class="xtb" href="#" data-ft="' + i + '">' + esc(f.name || 'Flight ' + (i + 1)) + '</a>';
+    }).join('') + '</span></section>' : '';
+    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) + ftabs +
       '<section class="sec row" data-psec="st sc">' + fl + '</section><div data-psec="st sc">' + playoffs(D, L) + '</div>' +
       (xpOn ? '<div data-psec="sg" hidden></div><div data-psec="db" hidden></div>' : '') + '<div style="height:40px"></div>';
     if (xpOn) {
@@ -973,6 +981,25 @@
       });
     }
     wireTabs('st');
+    if (nfl > 1) {
+      var FL = 0;
+      var paintFl = function () {
+        var on = main().querySelector('.ptabs button.on'), k = on ? on.dataset.ptab : 'st', tabbed = k === 'sc' || (k === 'st' && stTabs);
+        main().querySelectorAll('.ftabs .xtb').forEach(function (a) { a.classList.toggle('on', +a.dataset.ft === FL); });
+        main().querySelectorAll('.card[data-fl]').forEach(function (c) {
+          c.hidden = tabbed && +c.dataset.fl !== FL;
+          c.classList.toggle('fl-one', tabbed);
+        });
+      };
+      main().querySelector('.ftabs').addEventListener('click', function (e) {
+        var a = e.target.closest('[data-ft]'); if (!a) return;
+        e.preventDefault(); FL = +a.dataset.ft; paintFl();
+        if (window.TM && TM.fitPins) TM.fitPins();
+      });
+      main().querySelector('.ptabs').addEventListener('click', function () { setTimeout(paintFl, 0); });
+      window.addEventListener('hashchange', function () { setTimeout(paintFl, 0); });
+      paintFl();
+    }
   }
 
   function xpDate(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }

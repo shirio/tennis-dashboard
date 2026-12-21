@@ -1625,3 +1625,13 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
   .nc-maps .mp-svg { flex: 1 1 0; min-width: 0; }
   .nc-maps .mp-t.nc-t { font-size: 14px; }
 }
+
+/* league flight tabs, F1 (Shirin's pick, 2026-12-21): one row under Standings / Schedule; the flight's card drops its title */
+.ftabs-row { padding-top: 0; padding-bottom: 0; }
+.ftabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 0; }
+.ftabs .xtb { font-size: 13.5px !important; padding: 5px 12px !important; }
+.card[data-fl].fl-one { min-width: min(100%, 560px); }
+.card[data-fl].fl-one > .ct { display: none; }
+.card[data-fl][hidden], .ftabs-row[hidden] { display: none; }
+.sch .hah { font-size: 12px; color: var(--muted); cursor: default; padding-top: 4px; padding-bottom: 0; }
+.sch .hah:hover { background: none; }
