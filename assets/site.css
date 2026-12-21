@@ -1706,7 +1706,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-dd { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: max-content; min-width: 100%; max-width: min(420px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; background: #FFFFFF; border-radius: 12px;
          box-shadow: 0 8px 28px rgba(40,30,10,.18); padding: 6px; font-size: 14px; text-align: left; }
 .pr-tw[data-side="b"] .pr-dd { left: auto; right: 0; }
-.pr-gh { margin: 4px -6px 2px; padding: 6px 16px; font-size: 12.5px; font-weight: 600; color: #5E574B; background: linear-gradient(180deg, #F3EEE5, #ECE5D8); }
+.pr-gh { margin: 4px -6px 2px; padding: 6px 16px; font-size: 12.5px; font-weight: 600; color: #8A4A22; background: linear-gradient(180deg, #FBEDE3, #F5E0D1); }  /* clay tint, never the page color (Shirin 2026-12-21) */
 .pr-gh:first-child { margin-top: -6px; }
 .pr-it { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding: 6px 10px; border: 0; border-radius: 8px; background: none;
          font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
