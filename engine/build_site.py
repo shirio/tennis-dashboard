@@ -2032,7 +2032,9 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
                                   "level": f"{r.get('level') or ''} {r.get('rating_type') or ''}".strip(),
                                   "on_list": True, "teams": [], "matches": []})
     teams, ident, people = {}, {}, {}
-    seen_roster: set = set()
+    seen_roster: dict = {}
+    alias_tid: dict = {}
+    sched: list = []
     for f in files:
         code = f.stem.rsplit("_", 1)[-1].upper()
         area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
@@ -2068,9 +2070,14 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
                 # NV team showed twice (Shirin, 2026-12-16: LTF1 M. Fenn twice)
                 sig = (area, t["league"], t.get("flight", ""), norm_name(t.get("captain") or ""), names)
                 if sig in seen_roster:
+                    # the dropped copy's name still points at the kept team: a posted schedule can name either
+                    alias_tid[(area, t["league"], flight, norm_name(t["name"]))] = seen_roster[sig]
                     continue
-                seen_roster.add(sig)
+                seen_roster[sig] = "|".join((area, t["league"], flight, t["name"])).upper()
             tid = "|".join((area, t["league"], flight, t["name"])).upper()
+            alias_tid[(area, t["league"], flight, norm_name(t["name"]))] = tid
+            if (t.get("schedule") or {}).get("rows"):
+                sched.append((area, t["league"], flight, tid, t["schedule"]["rows"]))
             teams[tid] = {"name": t["name"], "league": t["league"], "flight": flight, "kind": "league",
                           "roster": t.get("roster") or [], "match_ids": [], "url": t.get("url"),
                           **{k: t[k] for k in ("captain", "co_captain", "facility", "league_dates") if t.get(k)}}
@@ -2089,8 +2096,34 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
                     ident[f"{nm}#{tid}"] = pid
                     if pid in lp:
                         people[pid] = lp[pid]
-    return {"year": year, "registration": True, "teams": teams, "matches": {}, "champ_flights": {},
+    matches = registration_schedule(sched, alias_tid, teams)
+    return {"year": year, "registration": True, "teams": teams, "matches": matches, "champ_flights": {},
             "people": people, "identity_person": ident}
+
+
+def registration_schedule(sched: list, alias_tid: dict, teams: dict) -> dict:
+    """Unplayed league matches from the team schedules TennisLink posts once a league's registration closes
+    (data/tl_rosters_<year>_<st>.json teams[...].schedule, from the Mac crawl; Shirin 2026-12-21: "some schedules
+    are out now"). Each match is on both teams' schedules: it is kept once, keyed "LS" + a stable digest of
+    league, flight, date and the two teams. The posted schedule has no home/away column, so the two teams are
+    listed in name order; the site shows no home/away for an unplayed match."""
+    import hashlib
+    out: dict = {}
+    for area, league, flight, tid, rows in sched:
+        for r in rows:
+            d, opp = (r.get("date") or "").strip(), (r.get("opponent") or "").strip()
+            if not d or not opp or (r.get("result") or "").strip().lower() not in ("", "not played"):
+                continue
+            otid = alias_tid.get((area, league, flight, norm_name(opp)))
+            if not otid or otid == tid or otid not in teams or tid not in teams:
+                continue
+            a, b = sorted((tid, otid), key=lambda x: (norm_name(teams[x]["name"]), x))
+            mid = "LS" + hashlib.sha1("|".join((league, flight, d, a, b)).encode()).hexdigest()[:12]
+            if mid in out:
+                continue
+            out[mid] = {"tl_id": mid[1:], "kind": "league", "date": d, "league": league, "flight": flight,
+                        "home": teams[a]["name"], "away": teams[b]["name"], "teams": [a, b], "lines": []}
+    return out
 
 
 def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:

@@ -1533,6 +1533,8 @@
     var todo = tm.mids.filter(function (x) { return !D.matches[x].r; }).map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h;
       var orow = f.st.findIndex(function (r) { return r[0] === opp; });
+      // a posted schedule before the season starts (registration): no 0–0 records or places yet (Shirin, 2026-12-10)
+      if (L.status === 'registration') orow = -1;
       return '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + (orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '') + '</span><span></span></div>';
     }).join('');
     // postseason groups
@@ -1558,7 +1560,7 @@
       pageTabs([['ro', 'Roster']].concat(f || PO ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
       '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro">' + rh + '</div></div></div></section>' +
       (f || PO ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + (f ? standings(srows, { rows: true }) : '') + teamPlayoffStandings(D, L, tid) + '</div></section>' : '') +
-      '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto">' + (mlist || !PO ? '<div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' : '') +
+      '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto">' + (mlist || (!PO && !todo) ? '<div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' : '') +
       (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></section>';
     wireTabs('ro');
     var ro = main().querySelector('.ro');
