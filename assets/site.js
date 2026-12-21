@@ -959,7 +959,7 @@
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" data-fl="' + i + '" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
-        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids, { flightTeams: f.st.map(function (r) { return r[0]; }) }) + '</div></div>';
+        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + (f.mids.length ? schedule(D, f.mids, { flightTeams: f.st.map(function (r) { return r[0]; }) }) : '<span class="mut">No schedule posted yet</span>') + '</div></div>';
     }).join('');
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
     // Singles / Doubles tabs appear only once the league has played lines (Shirin, 2026-12-16), and they are the
@@ -970,7 +970,10 @@
     // F1 (Shirin's pick, 2026-12-21): flights become tabs under Standings / Schedule. The schedule always uses them;
     // standings stay stacked so every team shows at once, until the league has 20+ teams in all
     var nTeams = L.flights.reduce(function (a, f) { return a + f.st.length; }, 0), stTabs = nTeams >= 20;
-    var ftabs = nfl > 1 ? '<section class="sec ftabs-row" data-psec="' + (stTabs ? 'st sc' : 'sc') + '"><span class="tabs ftabs">' + L.flights.map(function (f, i) {
+    // before any schedule is posted, the Schedule tab is one short note, not an empty card per flight (Shirin, 2026-12-21)
+    var noSched = L.flights.every(function (f) { return !f.mids.length; });
+    var ftPs = (stTabs ? ['st'] : []).concat(noSched ? [] : ['sc']).join(' ');
+    var ftabs = nfl > 1 && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs">' + L.flights.map(function (f, i) {
       return '<a class="xtb" href="#" data-ft="' + i + '">' + esc(f.name || 'Flight ' + (i + 1)) + '</a>';
     }).join('') + '</span></section>' : '';
     main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) + ftabs +
@@ -996,13 +999,15 @@
       var FL = 0;
       var paintFl = function () {
         var on = main().querySelector('.ptabs button.on'), k = on ? on.dataset.ptab : 'st', tabbed = k === 'sc' || (k === 'st' && stTabs);
+        var FLn = k === 'sc' && noSched ? 0 : FL;
         main().querySelectorAll('.ftabs .xtb').forEach(function (a) { a.classList.toggle('on', +a.dataset.ft === FL); });
         main().querySelectorAll('.card[data-fl]').forEach(function (c) {
-          c.hidden = tabbed && +c.dataset.fl !== FL;
+          c.hidden = tabbed && +c.dataset.fl !== FLn;
           c.classList.toggle('fl-one', tabbed);
         });
       };
-      main().querySelector('.ftabs').addEventListener('click', function (e) {
+      var ftEl = main().querySelector('.ftabs');
+      if (ftEl) ftEl.addEventListener('click', function (e) {
         var a = e.target.closest('[data-ft]'); if (!a) return;
         e.preventDefault(); FL = +a.dataset.ft; paintFl();
         if (window.TM && TM.fitPins) TM.fitPins();
