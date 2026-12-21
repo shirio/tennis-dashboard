@@ -154,6 +154,10 @@
       (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + '</span>';
   }
   TM.winTag = winTag;
+  // Matchups umbrella: Players | Teams tabs beside the title (Shirin picked M2, 2026-12-21)
+  TM.muHead = function (k) {
+    return '<div class="mu-top"><h1 class="mu-h">Matchups</h1><span class="tabs mu-tabs"><a class="xtb' + (k === 'p' ? ' on' : '') + '" href="matchups.html">Players</a><a class="xtb' + (k === 't' ? ' on' : '') + '" href="team-matchups.html">Teams</a></span></div>';
+  };
   // profile rows are drawn by pview.js before this file loads: they leave the chance in data-wc for us to draw
   function fillWin(root) {
     Array.prototype.forEach.call((root || document).querySelectorAll('.wfr[data-wc]'), function (el) {
@@ -2682,9 +2686,9 @@
     // Players is a menu: All players, Singles, Doubles (Shirin, 2026-12-07). Phones' ball menu lists the three.
     document.querySelectorAll('.tm-nav a[href$="_directory.html"]').forEach(function (a) {
       var base = a.getAttribute('href').replace(/[a-z]{2}_directory\.html$/, ''), pg = document.body.getAttribute('data-page');
-      var here = a.classList.contains('on') || pg === 'explorer' || pg === 'matchups', xv = pg === 'explorer' ? (xpHash().v === 'db' ? 'db' : 'sg') : '';
+      var here = a.classList.contains('on') || pg === 'explorer' || pg === 'matchups' || pg === 'predictor', xv = pg === 'explorer' ? (xpHash().v === 'db' ? 'db' : 'sg') : '';
       // Matchups compares two players (Shirin, 2026-12-14)
-      var it = [['All', base + dirFile(ST), a.classList.contains('on')], ['Singles', base + 'explorer.html?st=' + ST + '#v=sg', xv === 'sg'], ['Doubles', base + 'explorer.html?st=' + ST + '#v=db', xv === 'db'], ['Matchups', base + 'matchups.html', pg === 'matchups']];
+      var it = [['All', base + dirFile(ST), a.classList.contains('on')], ['Singles', base + 'explorer.html?st=' + ST + '#v=sg', xv === 'sg'], ['Doubles', base + 'explorer.html?st=' + ST + '#v=db', xv === 'db'], ['Matchups', base + 'matchups.html', pg === 'matchups' || pg === 'predictor']];
       var pm = document.createElement('span');
       pm.className = 'tm-pm' + (here ? ' on' : ''); pm.setAttribute('data-menu', '1'); pm.setAttribute('role', 'button'); pm.setAttribute('tabindex', '0'); pm.setAttribute('aria-haspopup', 'true');
       pm.innerHTML = 'Players ' + CHEV(here ? '#A84C1C' : '#3F5244') + '<span class="menu" hidden>' + it.map(function (x) { return '<a' + (x[2] ? ' class="on"' : '') + ' href="' + esc(x[1]) + '"><span>' + x[0] + '</span></a>'; }).join('') + '</span>';

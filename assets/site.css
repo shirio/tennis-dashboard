@@ -1537,6 +1537,10 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu { max-width: 1040px; margin-left: auto; margin-right: auto; }
 .phd .who .sub .cmp { margin-left: 12px; color: var(--accent); font-weight: 500; }
 .mu-h { font-size: 28px; font-weight: 700; margin: 6px 0 14px; }
+/* Matchups title with Players | Teams tabs beside it (M2) */
+.mu-top { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
+.mu-top .mu-h, .mu-top .mu-tabs { margin: 0; }
+.pr .mu-top { margin-bottom: 4px; }
 .mu-pick { display: flex; align-items: center; gap: 10px; }
 .mu-sb { position: relative; flex: 1 1 220px; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; min-width: 0; }
 .mu-sb input { border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--ink); min-width: 0; width: 100%; }
@@ -1652,7 +1656,6 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 
 /* Predictor (Shirin's round 4, 2026-12-19): team dropdowns in a scoreboard band with expected lines, each line a soft
    row card of white player dropdowns with the line chip and W1 chance between them */
-.pr-h { margin: 8px 0 2px; }
 .pr-ctx { color: var(--muted); font-size: 14px; margin-bottom: 6px; }
 .pr-card { max-width: 900px; padding: 18px 20px 20px; }
 .pr-sel { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; background: #FFFFFF; border: 1px solid #E3DBCD; border-radius: 10px;

@@ -240,7 +240,7 @@
   }
 
   function render() {
-    var title = '<h1 class="pr-h">Team matchups</h1>';
+    var title = TM.muHead('t');
     var same = TA && TB && TA.L.lid === TB.L.lid && TA.x.y === TB.x.y && TA.x.st === TB.x.st;
     var ctxTm = TA || TB || LG;
     var ctx = ctxTm && (same || !(TA && TB)) ? '<div class="pr-ctx">' + esc(cap(ctxTm.x.s) + ' ' + ctxTm.x.y + ' · ' + DIVN[ctxTm.L.div] + ' ' + ctxTm.L.tag + ' ' + ctxTm.L.level) + '</div>' : '';

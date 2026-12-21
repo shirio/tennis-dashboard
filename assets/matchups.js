@@ -184,7 +184,7 @@
     var pick = PART ? '<div class="mu-pick mu-dbl"><div class="mu-col">' + searchBox('a') + searchBox('a2') + '</div><span class="mu-vs">vs</span><div class="mu-col">' + searchBox('b') + searchBox('b2') + '</div></div>'
       : '<div class="mu-pick">' + searchBox('a') + '<span class="mu-vs">vs</span>' + searchBox('b') + '</div>';
     var tog = '<button type="button" class="mu-addp">' + (PART ? 'Remove partners' : '<span class="mu-plus">+</span>Add partners') + '</button>';
-    main.innerHTML = '<section class="sec col mu"><h1 class="mu-h">Matchups</h1>' + pick + tog + '</section>' + (body || '');
+    main.innerHTML = '<section class="sec col mu">' + TM.muHead('p') + pick + tog + '</section>' + (body || '');
     (PART ? KEYS : ['a', 'b']).forEach(wireBox);
   }
   function wireBox(k) {
