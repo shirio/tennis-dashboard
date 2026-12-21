@@ -2101,12 +2101,29 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
                     ident[f"{nm}#{tid}"] = pid
                     if pid in lp:
                         people[pid] = lp[pid]
-    matches = registration_schedule(sched, alias_tid, teams)
+    matches = registration_schedule(sched, alias_tid, teams, year)
     return {"year": year, "registration": True, "teams": teams, "matches": matches, "champ_flights": {},
             "people": people, "identity_person": ident}
 
 
-def registration_schedule(sched: list, alias_tid: dict, teams: dict) -> dict:
+def fmt_time(t: str) -> str:
+    """'2:00 PM' -> '2pm', '2:30 PM' -> '2:30pm' (Shirin, 2026-12-21)."""
+    m = re.match(r"^(\d{1,2})(?::(\d\d))?\s*([AaPp])\.?[Mm]\.?$", (t or "").strip())
+    if not m:
+        return (t or "").strip()
+    return m.group(1) + ("" if m.group(2) in (None, "00") else ":" + m.group(2)) + m.group(3).lower() + "m"
+
+
+def schedule_time_fixes(year: int) -> dict:
+    """{TennisLink match id: time} from data/schedule_times_<year>_<st>.json: start times Shirin knows (Nevada posts
+    the real ones in a PDF). Kept apart from the Mac crawl's file so the next registration poll can't undo them."""
+    out: dict = {}
+    for f in sorted(DATA_DIR.glob(f"schedule_times_{year}_*.json")):
+        out.update({str(k): str(v) for k, v in (json.loads(f.read_text()).get("times") or {}).items()})
+    return out
+
+
+def registration_schedule(sched: list, alias_tid: dict, teams: dict, year: int | None = None) -> dict:
     """Unplayed league matches from the team schedules TennisLink posts once a league's registration closes
     (data/tl_rosters_<year>_<st>.json teams[...].schedule, from the Mac crawl; Shirin 2026-12-21: "some schedules
     are out now"). Each match is on both teams' schedules: it is kept once, keyed "LS" + a stable digest of
@@ -2115,6 +2132,14 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict) -> dict:
     without the home flag falls back to name order with no time."""
     import hashlib
     out: dict = {}
+    fixes = schedule_time_fixes(year) if year else {}
+    # TennisLink fills a level's schedule with one placeholder time until the real ones are set: when every row of a
+    # league level says the same time, the time isn't known yet and shows as TBD (Shirin, 2026-12-21)
+    lvl_times: dict = {}
+    for area, league, flight, tid, rows in sched:
+        for r in rows:
+            if (r.get("time") or "").strip():
+                lvl_times.setdefault((area, league, flight), set()).add(re.sub(r"^R\s+", "", r["time"].strip()))
     for area, league, flight, tid, rows in sched:
         for r in rows:
             d, opp = (r.get("date") or "").strip(), (r.get("opponent") or "").strip()
@@ -2136,8 +2161,11 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict) -> dict:
                 out[mid]["home_known"] = True
                 # TennisLink prefixes a rescheduled match's time with "R " (28 NV rows, 2026-12-21): keep the time only
                 tm = re.sub(r"^R\s+", "", (r.get("time") or "").strip())
+                if len(lvl_times.get((area, league, flight), ())) == 1:
+                    tm = "TBD"
+                tm = fixes.get(str(r.get("match_id") or ""), tm)
                 if tm:
-                    out[mid]["time"] = tm
+                    out[mid]["time"] = tm if tm == "TBD" else fmt_time(tm)
     return out
 
 

@@ -767,10 +767,18 @@
     opts = opts || {};
     var out = '', lastDay = '', lastRd = '';
     var tms = mids.some(function (x) { return D.matches[x] && D.matches[x].t; });
+    // a flight's teams without a match on a play date have a bye that day (Shirin, 2026-12-21)
+    var byDay = {};
+    if (opts.flightTeams) mids.forEach(function (x) { var m = D.matches[x]; if (m) (byDay[m.d] = byDay[m.d] || {})[m.h] = (byDay[m.d][m.a] = 1); });
+    function byeRow(day) {
+      if (!day || !opts.flightTeams) return '';
+      var off = opts.flightTeams.filter(function (t) { return !byDay[day][t]; });
+      return off.length ? '<div class="mx bye"><div class="mx-row">' + (tms ? '<span></span>' : '') + '<span class="side r">' + off.map(function (t) { return tlink(D, t, ''); }).join(', ') + '</span><span class="sc"><span class="mut">Bye</span></span><span class="side l"></span><span class="rd"></span></div></div>' : '';
+    }
     mids.forEach(function (mid) {
       var m = D.matches[mid];
       if (!m) return;
-      if (m.d !== lastDay) { out += '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
+      if (m.d !== lastDay) { out += byeRow(lastDay) + '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
       if (m.rd && m.rd !== lastRd) { out += '<div class="dh rdh">' + esc(m.rd) + '</div>'; lastRd = m.rd; }
       // phones show each team's short name (S. Trail, SoHi 1) so a name stays on one line (Shirin, 2026-12-02)
       function both(side) {
@@ -795,6 +803,7 @@
         '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + (tb ? '<span class="tb">' + tb + '</span>' : '') + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
     });
+    out += byeRow(lastDay);
     // round 12 A (Shirin's pick, 2026-12-21): the home team is the left column, said once over the columns
     var hah = out && !opts.champ ? '<div class="mx"><div class="mx-row hah">' + (tms ? '<span></span>' : '') + '<span class="side r">Home</span><span class="sc"></span><span class="side l">Away</span><span class="rd"></span></div></div>' : '';
     return '<div class="sch' + (tms ? ' tms' : '') + '">' + hah + out + '</div>';
@@ -950,7 +959,7 @@
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" data-fl="' + i + '" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
-        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids) + '</div></div>';
+        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + schedule(D, f.mids, { flightTeams: f.st.map(function (r) { return r[0]; }) }) + '</div></div>';
     }).join('');
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
     // Singles / Doubles tabs appear only once the league has played lines (Shirin, 2026-12-16), and they are the
@@ -1559,7 +1568,7 @@
         ? '<span class="pw pwa"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tbs">' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + ' games</span></span>'
         : '<a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a>') + '<span></span></div>';
     }).join('');
-    var todo = tm.mids.filter(function (x) { return !D.matches[x].r; }).map(function (x) {
+    var todoRows = tm.mids.filter(function (x) { return !D.matches[x].r; }).map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h;
       var orow = f.st.findIndex(function (r) { return r[0] === opp; });
       // a posted schedule before the season starts (registration): no 0–0 records or places yet (Shirin, 2026-12-10)
@@ -1568,8 +1577,21 @@
       var ha = m.ho ? '<span class="ha">' + (home ? 'vs' : '@') + '</span>' : '';
       // the start time sits with the date, on the left (Shirin, 2026-12-21)
       var cap = orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '';
-      return '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (m.t ? ' <span class="tmx">' + esc(m.t) + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + cap + '</span><span></span></div>';
-    }).join('');
+      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (m.t ? ' <span class="tmx">' + esc(m.t) + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
+    });
+    // a flight play date with no match for this team is its bye (Shirin, 2026-12-21: "you should show the BYEs")
+    if (f && todoRows.length) {
+      var mine = {}, seenBye = {};
+      tm.mids.forEach(function (x) { mine[D.matches[x].d] = 1; });
+      var first = Math.min.apply(null, todoRows.map(function (r) { return r[0]; }));
+      (f.mids || []).forEach(function (x) {
+        var m = D.matches[x];
+        if (!m || m.r || mine[m.d] || seenBye[m.d] || xpDate(m.d) < first) return;
+        seenBye[m.d] = 1;
+        todoRows.push([xpDate(m.d), '<div class="hr nolink"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw bye">Bye</span><span class="cap"></span><span></span></div>']);
+      });
+    }
+    var todo = todoRows.sort(function (a, b) { return a[0] - b[0]; }).map(function (r) { return r[1]; }).join('');
     // postseason groups
     var post = '';
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
