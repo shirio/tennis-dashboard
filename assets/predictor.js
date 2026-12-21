@@ -279,7 +279,7 @@
     var h2h = headToHead();
     var empty = !(TA || TB || LG) ? '<p class="mut pr-empty">Pick two teams to line them up.</p>' : '';
     var y = window.scrollY;
-    main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + band + rows + '</div>' + h2h + empty + '</section>';
+    main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + band + rows + '</div>' + h2h + empty + '</section><div style="height:40px"></div>';
     window.scrollTo(0, y);
     var q = main.querySelector('.pr-dd input[data-q]');
     if (q) { q.focus(); var v = q.value; try { q.setSelectionRange(v.length, v.length); } catch (e) {} }
@@ -297,18 +297,16 @@
     Object.keys(D.matches).forEach(function (mid) {
       var m = D.matches[mid], h = sideTeam(m, 'h'), aw = sideTeam(m, 'a');
       if (!m.r || !((h === a && aw === b) || (h === b && aw === a))) return;
-      var home = h === a, r = m.r, mine = home ? r[0] : r[1], theirs = home ? r[1] : r[0], won = r[2] === (home ? 'h' : 'a');
+      var home = h === a, r = m.r, won = r[2] === (home ? 'h' : 'a');
       if (won) w++; else l++;
-      var stage = m.x && D.champs[m.x] ? D.champs[m.x].stage : '';
-      var href = 'match.html?st=' + TA.x.st + '&y=' + TA.x.y + '&s=' + TA.x.s + '&m=' + encodeURIComponent(mid);
-      rows.push([m.d, '<a class="hr pr-hh" href="' + esc(href) + '"><span class="mut dt">' + esc(TM.md ? TM.md(m.d) : m.d) + (stage ? ' · ' + esc(stage) : '') + '</span>' +
-        '<span class="' + (won ? 'wp' : 'lp') + '">' + (won ? 'W ' : 'L ') + mine + '–' + theirs + '</span></a>']);
+      rows.push([m.d, mid]);
     });
     if (!rows.length) return '';
     rows.sort(function (x, y) { return dk(y[0]) - dk(x[0]); });
     var rec = w > l ? TA.T.n + ' ' + w + '–' + l : l > w ? TB.T.n + ' ' + l + '–' + w : 'Even ' + w + '–' + l;
     return '<div class="mtop pr-hhs"><div class="mtt"><h2>Head to head</h2><span class="mrec">' + esc(rec) + '</span></div></div>' +
-      '<div class="card pr-hhc"><div class="tm-list">' + rows.map(function (r) { return r[1]; }).join('') + '</div></div>';
+      // the league schedule's rows: tap one to open its lines in place (Shirin, 2026-12-21)
+      '<div class="card pr-hhc">' + TM.matchList(D, rows.map(function (r) { return r[1]; })) + '</div>';
   }
   function dk(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
 

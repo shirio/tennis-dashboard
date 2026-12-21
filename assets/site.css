@@ -1741,8 +1741,4 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .cmp-row .cmp-go svg { flex: none; }
 .cmp-row .cmp-go:hover { text-decoration: underline; }
 .pr-hhs { margin-top: 18px; }
-.pr-hhc { width: fit-content; }
-.pr-hh { color: inherit; }
-.pr-hh .nw { color: var(--muted); }
-.pr-hhc .tm-list { grid-template-columns: max-content max-content; column-gap: 24px; }
-.pr-hh:hover { background: #F3EFE4; }
+.pr-hhc { width: min(100%, 640px); }

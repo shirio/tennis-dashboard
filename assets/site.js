@@ -836,6 +836,8 @@
   }
 
   // ---------- schedule (league flights + playoff pages)
+  // the league schedule's match rows, shared so Team matchups' head to head expands the same way (Shirin, 2026-12-21)
+  TM.matchList = function (D, mids, opts) { return schedule(D, mids, opts); };
   function schedule(D, mids, opts) {
     opts = opts || {};
     var out = '', lastDay = '', lastRd = '';
