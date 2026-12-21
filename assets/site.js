@@ -3,7 +3,6 @@
    (engine/build_site.py). Design: boards v209 (2026-11-30). */
 (function () {
   // Sharks is still a work in progress: a handwritten "beta" (Shirin picked C3, 2026-12-21)
-  var BETA = '<span class="beta">beta</span>';
   'use strict';
   var ROOT = document.documentElement.getAttribute('data-root') || '';
   var TM = window.TM = window.TM || {};
@@ -533,7 +532,7 @@
       var sv = SV[st.k], sv2 = st.k2 && st.k2 !== st.k ? SV[st.k2] : null;
       ts.sort(function (a, b) { return sortCmp(sv(a.t), sv(b.t), st.desc) || (sv2 ? sortCmp(sv2(a.t), sv2(b.t), st.d2) : 0) || a.i - b.i; });
     }
-    var h = [['n', ''], ['p', 'Players'], ['a', 'Team avg'], ['s', 'Sharks' + BETA]].map(function (x) {
+    var h = [['n', ''], ['p', 'Players'], ['a', 'Team avg'], ['s', 'Sharks']].map(function (x) {
       return '<span class="h rs' + (x[0] === st.k ? ' sorted' + (st.desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + (x[1] || 'Team') + '</span></span>';
     }).join('');
     ts.forEach(function (x) {
@@ -2159,7 +2158,7 @@
     var REGT = L.status === 'registration', nro = (t.ro || []).length;
     if (REGT) rows = '<div class="freg">' + (nro ? '<span><span class="tnum">' + nro + '</span> <span class="lab">' + (nro === 1 ? 'player' : 'players') + '</span></span>' +
       (t.ta != null ? '<span><span class="lab">Team avg</span> <span class="tnum">' + f2(t.ta) + '</span></span>' : '') +
-      (t.sk != null ? '<span><span class="lab">Sharks' + BETA + '</span> <span class="tnum">' + f2(t.sk) + '</span></span>' : '') : '<span class="lab">No players yet</span>') + '</div>';
+      (t.sk != null ? '<span><span class="lab">Sharks</span> <span class="tnum">' + f2(t.sk) + '</span></span>' : '') : '<span class="lab">No players yet</span>') + '</div>';
     return '<div class="card fc"' + cardLink(url) + '>' + TM.starButton(f, 20) +
       // a team still forming says so, with its roster stats instead of a record and place (Shirin, 2026-12-11)
       '<div class="fh"><a class="nm" href="' + esc(url) + '">' + esc(t.n) + '</a>' + (REGT ? ' <span class="st-pill st-registration">Registration</span>' : rec ? '<span class="lab tnum"> ' + wl(rec[1], rec[2]) + ' · ' + (far || ord(place)) + '</span>' : '') + '</div>' +
