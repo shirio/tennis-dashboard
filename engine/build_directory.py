@@ -3593,7 +3593,9 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
     areas = _nc_areas() if code.upper() == "SF" else {}
     rows = []
     for cpid, pg in sorted(pid_page.items(), key=lambda x: x[1]):
-        if ("/" in pg) == nv or (not nv and not pg.startswith(code.lower() + "/")):
+        # NorCal's pages live in players/norcal/, not players/sf/ (Shirin, 2026-12-21: NorCal parity)
+        folder = (LIST_AREAS.get(code.lower()) or (None, code.lower()))[1]
+        if ("/" in pg) == nv or (not nv and not pg.startswith(folder + "/")):
             continue
         y0, person = _PAST_PEOPLE.get(cpid) or (YEAR_FROM, (_CRAWL.get("people") or {}).get(cpid)
                                                 or _LIST_PEOPLE.get(cpid) or {})
