@@ -660,6 +660,11 @@ class SeasonBuilder:
             o["an"] = an
         if ctx:
             o["x"] = ctx
+        if not played(m):  # a posted schedule's start time and home side (Shirin's H1, 2026-12-21)
+            if m.get("time"):
+                o["t"] = m["time"]
+            if m.get("home_known"):
+                o["ho"] = 1
         if played(m):
             h, a, w = match_result(m)
             o["r"] = [h, a, w]
@@ -2105,8 +2110,9 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict) -> dict:
     """Unplayed league matches from the team schedules TennisLink posts once a league's registration closes
     (data/tl_rosters_<year>_<st>.json teams[...].schedule, from the Mac crawl; Shirin 2026-12-21: "some schedules
     are out now"). Each match is on both teams' schedules: it is kept once, keyed "LS" + a stable digest of
-    league, flight, date and the two teams. The posted schedule has no home/away column, so the two teams are
-    listed in name order; the site shows no home/away for an unplayed match."""
+    league, flight, date and the two teams. Each row says whether the team is home and the start time (Mac
+    crawl, 2026-12-21), so the home team goes first and the time rides along (Shirin's H1, 2026-12-21). A row
+    without the home flag falls back to name order with no time."""
     import hashlib
     out: dict = {}
     for area, league, flight, tid, rows in sched:
@@ -2121,8 +2127,15 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict) -> dict:
             mid = "LS" + hashlib.sha1("|".join((league, flight, d, a, b)).encode()).hexdigest()[:12]
             if mid in out:
                 continue
+            hk = isinstance(r.get("home"), bool)
+            if hk:
+                a, b = (tid, otid) if r["home"] else (otid, tid)
             out[mid] = {"tl_id": mid[1:], "kind": "league", "date": d, "league": league, "flight": flight,
                         "home": teams[a]["name"], "away": teams[b]["name"], "teams": [a, b], "lines": []}
+            if hk:
+                out[mid]["home_known"] = True
+                if (r.get("time") or "").strip():
+                    out[mid]["time"] = r["time"].strip()
     return out
 
 

@@ -779,7 +779,7 @@
       var hn = opts.champ ? champSide(D, opts.champ, m.hk, opts.local) : both('h');
       var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
-      var score = r ? (r[0] + '–' + r[1]) : '<span class="mut">–</span>';
+      var score = r ? (r[0] + '–' + r[1]) : m.t ? '<span class="mut tmx">' + esc(m.t) + '</span>' : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
       var tb = m.tb ? '<span class="tbw">games</span>' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
@@ -1562,7 +1562,10 @@
       var orow = f.st.findIndex(function (r) { return r[0] === opp; });
       // a posted schedule before the season starts (registration): no 0–0 records or places yet (Shirin, 2026-12-10)
       if (L.status === 'registration') orow = -1;
-      return '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + (orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '') + '</span><span></span></div>';
+      // H1 (Shirin's pick, 2026-12-21): "vs" at home, "@" away, and the start time once the schedule posts it
+      var ha = m.ho ? '<span class="ha">' + (home ? 'vs' : '@') + '</span>' : '';
+      var cap = m.t ? '<span class="tmx">' + esc(m.t) + '</span>' : orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '';
+      return '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + cap + '</span><span></span></div>';
     }).join('');
     // postseason groups
     var post = '';
