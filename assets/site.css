@@ -1627,9 +1627,12 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 }
 
 /* league flight tabs, F1 (Shirin's pick, 2026-12-21): one row under Standings / Schedule; the flight's card drops its title */
-.ftabs-row { padding-top: 0; padding-bottom: 0; }
-.ftabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 0; }
-.ftabs .xtb { font-size: 13.5px !important; padding: 5px 12px !important; }
+/* S1 (Shirin's pick, 2026-12-21): lighter than the page tabs so the two rows don't crowd */
+.ftabs-row { padding-top: 10px; padding-bottom: 0; }
+.ftabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 0; }
+.tabs.ftabs a.xtb { font-size: 13px; padding: 4px 11px; background: transparent; color: var(--muted); box-shadow: none; }
+.tabs.ftabs a.xtb:hover { background: #EFEAE0; color: var(--ink2); }
+.tabs.ftabs a.xtb.on { background: linear-gradient(180deg, #F6E6D8, #EED6C2); color: #8A4A22; box-shadow: none; }
 .card[data-fl].fl-one { min-width: min(100%, 560px); }
 .card[data-fl].fl-one > .ct { display: none; }
 .card[data-fl][hidden], .ftabs-row[hidden] { display: none; }
