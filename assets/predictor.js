@@ -77,7 +77,8 @@
     });
     return (tm.T.ro || []).map(function (r) {
       var p = person(D, r[0]);
-      p.lv = r[1]; p.dq = r[2] != null ? r[2] : p.q; p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
+      p.lv = r[1]; p.dq = r[2] != null ? r[2] : p.q;
+      if (tm.L.div === 'X' && r.length > 3 && r[3] != null) p.dq = r[3];  // mixed teams show mxQ p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
       p.mx = p.page ? MX[p.page] || null : null;
       return p;
     }).sort(function (a, b) { return (b.dq || 0) - (a.dq || 0) || (a.n < b.n ? -1 : 1); });
@@ -226,17 +227,24 @@
   }
   function paintResults(side) { var el = main.querySelector('.pr-tw[data-side="' + side + '"] .pr-res'); if (el) el.innerHTML = resultsHtml(side); }
 
+  // player dropdown: our own menu, one tight line per player: name, NTRP in its color, shIQ (mxQ on mixed) (Shirin, 2026-12-21)
+  function pInk(p, tm) { return p && TM.ratingInk ? TM.ratingInk(p.lv, p.g === 'M' || p.g === 'F' ? (p.g === 'M' ? 'M' : 'W') : tm.L.div === 'M' ? 'M' : 'W') : ''; }
+  function pBits(p, tm) {
+    return '<span style="color:' + (pInk(p, tm) || 'inherit') + '">' + esc(p.u || p.lv || '') + '</span>' + (p.dq != null ? ' · ' + p.dq.toFixed(2) : '');
+  }
   function playerSel(side, l, j) {
     var ro = side === 'a' ? RA : RB, lu = side === 'a' ? LA : LB, pi = (lu[l] || [])[j], tm = side === 'a' ? TA : TB;
-    var p = ro.filter(function (x) { return x.i === pi; })[0];
-    var ink = p && TM.ratingInk ? TM.ratingInk(p.lv, tm.L.div === 'M' ? 'M' : 'W') : '';
-    var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r"><span style="color:' + (ink || 'inherit') + '">' + esc(p.u || p.lv) + '</span>' +
-      (p.dq != null ? ' · ' + p.dq.toFixed(2) : '') + (p.wl ? '<span class="pr-wl">' + p.wl[0] + '–' + p.wl[1] + '</span>' : '') + '</span></span>'
+    var p = ro.filter(function (x) { return x.i === pi; })[0], ok = 'p~' + side + '~' + l + '~' + j, open = OPEN === ok;
+    var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r">' + pBits(p, tm) +
+      (p.wl ? '<span class="pr-wl">' + p.wl[0] + '–' + p.wl[1] + '</span>' : '') + '</span></span>'
       : '<span class="pr-tx"><span class="pr-pn pr-ph">Pick a player</span></span>';
-    var opts = '<option value=""' + (p ? '' : ' selected') + '>—</option>' + ro.map(function (x) {
-      return '<option value="' + x.i + '"' + (x.i === pi ? ' selected' : '') + '>' + esc(x.n) + (x.dq != null ? ' · ' + x.dq.toFixed(2) : '') + '</option>';
-    }).join('');
-    return '<label class="pr-sel pr-psel">' + face + CHEV + '<select data-side="' + side + '" data-l="' + esc(l) + '" data-j="' + j + '" aria-label="' + esc(l + ' player') + '">' + opts + '</select></label>';
+    var menu = '';
+    if (open) {
+      menu = '<div class="pr-dd pr-pdd" role="listbox"><button type="button" class="pr-it pr-pi pr-none' + (p ? '' : ' on') + '" data-pi="">No player</button>' + ro.map(function (x) {
+        return '<button type="button" role="option" class="pr-it pr-pi' + (x.i === pi ? ' on' : '') + '" data-pi="' + x.i + '"><span class="pr-in">' + esc(x.n) + '</span><span class="pr-pr">' + pBits(x, tm) + '</span></button>';
+      }).join('') + '</div>';
+    }
+    return '<div class="pr-pw" data-ps="' + esc(ok) + '" data-side="' + side + '"><button type="button" class="pr-sel pr-psel" aria-haspopup="listbox" aria-expanded="' + open + '" aria-label="' + esc(l + ' player') + '">' + face + CHEV + '</button>' + menu + '</div>';
   }
 
   function render() {
@@ -303,6 +311,13 @@
 
   // ---------- events
   main.addEventListener('click', function (e) {
+    var pb = e.target.closest('.pr-psel');
+    if (pb) { var ok = pb.parentNode.getAttribute('data-ps'); OPEN = OPEN === ok ? '' : ok; render(); return; }
+    var pit = e.target.closest('.pr-pi');
+    if (pit) {
+      var ps = pit.closest('.pr-pw').getAttribute('data-ps').split('~'), lu = ps[1] === 'a' ? LA : LB, l = ps[2], j = +ps[3], v = pit.getAttribute('data-pi');
+      lu[l] = (lu[l] || []).slice(); lu[l][j] = v === '' ? null : +v; OPEN = ''; render(); return;
+    }
     var tb = e.target.closest('.pr-tsel');
     if (tb) {
       var side = tb.parentNode.getAttribute('data-side');
@@ -322,18 +337,11 @@
   });
   // a dropdown closes on any outside click (Shirin's dropdown rule)
   document.addEventListener('click', function (e) {
-    if (OPEN && !e.target.closest('.pr-tw')) { OPEN = ''; delete SEARCH.a; delete SEARCH.b; render(); }
+    if (OPEN && !e.target.closest('.pr-tw') && !e.target.closest('.pr-pw')) { OPEN = ''; delete SEARCH.a; delete SEARCH.b; render(); }
   });
   main.addEventListener('input', function (e) {
     var q = e.target.getAttribute && e.target.getAttribute('data-q');
     if (q) runSearch(q, e.target.value);
-  });
-  main.addEventListener('change', function (e) {
-    var s = e.target;
-    if (s.tagName !== 'SELECT' || !s.getAttribute('data-side')) return;
-    var lu = s.getAttribute('data-side') === 'a' ? LA : LB, l = s.getAttribute('data-l'), j = +s.getAttribute('data-j');
-    lu[l] = (lu[l] || []).slice(); lu[l][j] = s.value === '' ? null : +s.value;
-    render();
   });
   // and when the page scrolls (Shirin's dropdown rule), unless its search box is open (phones scroll to the keyboard)
   window.addEventListener('scroll', function () { if (OPEN && !main.querySelector('.pr-dd input[data-q]')) { OPEN = ''; render(); } }, { passive: true });
