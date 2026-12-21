@@ -1873,6 +1873,11 @@
     if (mode === 'shiq' && !(H.rising || []).length && !(H.winning || []).length) mode = 'bump';
     return mode;
   }
+  // a row's NTRP in its level color, women's or men's, like ratings everywhere else (Shirin, 2026-12-21)
+  function hpLevel(u, g) {
+    var ink = g ? ratingInk(u, g === 'M' ? 'M' : 'W') : '';
+    return '<span class="rt" style="font-size:14px' + (ink ? ';color:' + ink : '') + '">' + esc(u) + '</span>';
+  }
   function hpSeg(name, items, on) {
     return '<div class="hseg" role="tablist">' + items.map(function (t) {
       return '<button type="button" role="tab" data-' + name + '="' + t[0] + '" aria-selected="' + (t[0] === on) + '"' + (t[0] === on ? ' class="on"' : '') + '>' + t[1] + '</button>';
@@ -1898,7 +1903,7 @@
       // no player page: plain text, no link, no row highlight
       // blank space opens the Players directory sorted by the change (the "All N" view); the name opens the
       // player (Shirin, 2026-12-14)
-      return '<div class="hr" data-href="' + esc(all) + '"><span class="rt" style="font-size:14px">' + esc(b[0]) + '</span><span class="nw" style="color:' + col + '">' + caret(up, Math.min(k, 2)) + ' ' + esc(b[1]) + '</span>' +
+      return '<div class="hr" data-href="' + esc(all) + '">' + hpLevel(b[0], b[5]) + '<span class="nw" style="color:' + col + '">' + caret(up, Math.min(k, 2)) + ' ' + esc(b[1]) + '</span>' +
         (b[4] ? '<a href="' + esc(ROOT + b[4]) + '" class="nw">' + esc(b[3]) + '</a>' : '<span class="nw">' + esc(b[3]) + '</span>') + '</div>';
     }).join('');
     return '<div class="hsum">' + sum + '</div>' + hpSeg('hg', [['', 'All'], ['F', 'Women'], ['M', 'Men']], g) +
@@ -1909,11 +1914,11 @@
     // NorCal: an area's Home lists its own players (each row ends with the player's areas)
     var ar = hasAreas(IX.state) ? areaNow() : '';
     var rows = (tab === 'w' ? H.winning : H.rising).filter(function (r) {
-      return !ar || (' ' + (r[5] || '') + ' ').indexOf(' ' + ar + ' ') >= 0;
+      return !ar || (' ' + (r[6] || '') + ' ').indexOf(' ' + ar + ' ') >= 0;
     }).slice(0, 5).map(function (r) {
       var right = tab === 'w' ? '<span class="r">' + r[3] + '–' + r[4] + '</span>'
         : '<span class="r">' + r[3].toFixed(2) + ' <span class="hdl">' + tri + String(r[4].toFixed(2)).replace(/^0/, '') + '</span></span>';
-      return '<div class="hr" data-href="' + esc(ROOT + r[2]) + '"><span class="rt" style="font-size:14px">' + esc(r[0]) + '</span><a href="' + esc(ROOT + r[2]) + '" class="nw">' + esc(r[1]) + '</a>' + right + '</div>';
+      return '<div class="hr" data-href="' + esc(ROOT + r[2]) + '">' + hpLevel(r[0], r[5]) + '<a href="' + esc(ROOT + r[2]) + '" class="nw">' + esc(r[1]) + '</a>' + right + '</div>';
     }).join('');
     var all = ROOT + dirFile(IX.state) + (tab === 'w' ? '' : '?sort=q');
     return hpSeg('ht', [['r', 'Rising'], ['w', 'Winning']], tab) + '<div class="g g3">' + rows + '</div><a class="hmore" href="' + esc(all) + '">See all</a>';
@@ -1927,8 +1932,8 @@
       return '<div class="card watch hpanel" data-mode="shiq"><div class="ct">sh<span class="iq">I</span>Q watch</div><div class="hsub" data-r="' + esc(H.season) + ' · last 30 days" data-w="' + esc(H.season) + '">' + esc(H.season) + ' · last 30 days</div>' +
         '<div class="hbody">' + hpShiqBody(IX, 'r') + '</div></div>';
     var war = hasAreas(IX.state) ? areaNow() : '';
-    var watch = (IX.bumpWatch || []).filter(function (w) { return !war || (' ' + (w[5] || '') + ' ').indexOf(' ' + war + ' ') >= 0; }).slice(0, 10).map(function (w) {
-      return '<div class="hr" data-href="' + esc(ROOT + w[3]) + '"><span class="rt" style="font-size:14px">' + esc(w[0]) + '</span><span class="bump bump-up nw">' + caret(true, w[1]) + ' ' + (parseFloat(w[0]) + 0.5 * w[1]).toFixed(1) + '</span><a href="' + esc(ROOT + w[3]) + '" class="nw">' + esc(w[2]) + '</a></div>';
+    var watch = (IX.bumpWatch || []).filter(function (w) { return !war || (' ' + (w[6] || '') + ' ').indexOf(' ' + war + ' ') >= 0; }).slice(0, 10).map(function (w) {
+      return '<div class="hr" data-href="' + esc(ROOT + w[3]) + '">' + hpLevel(w[0], w[5]) + '<span class="bump bump-up nw">' + caret(true, w[1]) + ' ' + (parseFloat(w[0]) + 0.5 * w[1]).toFixed(1) + '</span><a href="' + esc(ROOT + w[3]) + '" class="nw">' + esc(w[2]) + '</a></div>';
     }).join('');
     return watch ? '<div class="card watch hpanel" data-mode="bump"><div class="ct">EoY Bump watch</div><div class="hsub">Likely year-end moves, updated weekly</div><div class="g">' + watch + '</div>' +
       '<a class="hmore" href="' + esc(ROOT + dirFile(IX.state) + '?sort=b') + '">See all</a></div>' : '';

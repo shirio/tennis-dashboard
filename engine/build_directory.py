@@ -2999,7 +2999,8 @@ def _home_movers(people, areas: dict | None = None, top: int = 5):
                 l += 0 if r.get("won") else 1
             if d > start30 and r.get("sq"):
                 gain += r["sq"][1] - r["sq"][0]
-        tail = [areas.get(cpid, "")] if areas is not None else []
+        # [.., gender] (+ areas): gender colors the level like everywhere else (Shirin, 2026-12-21)
+        tail = ["M" if (g or rec.get("g")) == "M" else "F"] + ([areas.get(cpid, "")] if areas is not None else [])
         if gain > 0 and rec.get("shiq") is not None:
             rising.append([rec["usta"], _nc(rec["name"]), rec["page"], round(rec["shiq"], 2), round(gain, 2)] + tail)
         if w:
@@ -3243,8 +3244,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "") \
                 or next((c for c, d in AREA_DISTRICT.items() if d == area.upper().replace("USTA/", "")), "")
             w = [usta, b.get("levels") or 1, _nc(v["p"]["name"]), rec["page"], b.get("margin") or 0, code]
-            if code == "SF":  # NorCal: the player's areas, so an area's Home lists its own (Shirin, 2026-12-17)
-                w.append(_nc_areas_cached().get(cpid, ""))
+            # NorCal: the player's areas, so an area's Home lists its own (Shirin, 2026-12-17)
+            w.append(_nc_areas_cached().get(cpid, "") if code == "SF" else "")
+            w.append("M" if i.get("gender") == "M" else "F")  # colors the level (Shirin, 2026-12-21)
             watch.append(w)
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
     home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
@@ -3395,14 +3397,15 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             hp["season"], hp["rising"], hp["winning"] = movers.get(c) or ("", [], [])
             if hp["bumped"] or hp["rising"] or hp["winning"]:
                 home[c] = hp
-    watch_by = {c: [w[:5] for w in watch if w[5] == c][:10] for c in codes}
+    # rows: [level, steps, name, page, margin, gender] (+ areas for NorCal)
+    watch_by = {c: [w[:5] + [w[7]] for w in watch if w[5] == c][:10] for c in codes}
     if "SF" in watch_by:  # NorCal: each area's top 10 too, tagged with the player's areas
         seen: dict = {}
         keep = []
         for i, w in enumerate(w for w in watch if w[5] == "SF"):
             ars = (w[6] if len(w) > 6 else "").split()
             if i < 10 or any(seen.get(a, 0) < 10 for a in ars):
-                keep.append(w[:5] + [" ".join(ars)])
+                keep.append(w[:5] + [w[7], " ".join(ars)])
             for a in ars:
                 seen[a] = seen.get(a, 0) + 1
         watch_by["SF"] = keep
