@@ -78,7 +78,8 @@
     return (tm.T.ro || []).map(function (r) {
       var p = person(D, r[0]);
       p.lv = r[1]; p.dq = r[2] != null ? r[2] : p.q;
-      if (tm.L.div === 'X' && r.length > 3 && r[3] != null) p.dq = r[3];  // mixed teams show mxQ p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
+      if (tm.L.div === 'X' && r.length > 3 && r[3] != null) p.dq = r[3];  // mixed teams show mxQ
+      p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
       p.mx = p.page ? MX[p.page] || null : null;
       return p;
     }).sort(function (a, b) { return (b.dq || 0) - (a.dq || 0) || (a.n < b.n ? -1 : 1); });
@@ -235,6 +236,8 @@
   function playerSel(side, l, j) {
     var ro = side === 'a' ? RA : RB, lu = side === 'a' ? LA : LB, pi = (lu[l] || [])[j], tm = side === 'a' ? TA : TB;
     var p = ro.filter(function (x) { return x.i === pi; })[0], ok = 'p~' + side + '~' + l + '~' + j, open = OPEN === ok;
+    // the same player picked twice in this lineup: both pickers get the warning (Shirin picked X1, 2026-12-21)
+    var twice = pi != null && Object.keys(lu).reduce(function (n, k) { return n + (lu[k] || []).filter(function (x) { return x === pi; }).length; }, 0) > 1;
     var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r">' + pBits(p, tm) +
       (p.wl ? '<span class="pr-wl">' + p.wl[0] + '–' + p.wl[1] + '</span>' : '') + '</span></span>'
       : '<span class="pr-tx"><span class="pr-pn pr-ph">Pick a player</span></span>';
@@ -244,7 +247,7 @@
         return '<button type="button" role="option" class="pr-it pr-pi' + (x.i === pi ? ' on' : '') + '" data-pi="' + x.i + '"><span class="pr-in">' + esc(x.n) + '</span><span class="pr-pr">' + pBits(x, tm) + '</span></button>';
       }).join('') + '</div>';
     }
-    return '<div class="pr-pw" data-ps="' + esc(ok) + '" data-side="' + side + '"><button type="button" class="pr-sel pr-psel" aria-haspopup="listbox" aria-expanded="' + open + '" aria-label="' + esc(l + ' player') + '">' + face + CHEV + '</button>' + menu + '</div>';
+    return '<div class="pr-pw" data-ps="' + esc(ok) + '" data-side="' + side + '"><button type="button" class="pr-sel pr-psel' + (twice ? ' pr-dup' : '') + '" aria-haspopup="listbox" aria-expanded="' + open + '" aria-label="' + esc(l + ' player') + '">' + face + CHEV + '</button>' + menu + '</div>';
   }
 
   function render() {

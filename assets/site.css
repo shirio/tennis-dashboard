@@ -1674,6 +1674,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-sel .pr-ph { color: #A9A296; }
 .pr-sel .pr-tn.pr-ph, .pr-sel .pr-pn.pr-ph { font-weight: 400; font-size: 15px; }  /* placeholders are never bold (Shirin 2026-12-21) */
 .pr-pw { position: relative; }
+.pr-sel.pr-dup, .pr-sel.pr-dup:hover { border-color: #D9822B; box-shadow: 0 0 0 0.5px #D9822B, 0 1px 2px rgba(60,40,10,.06); background: linear-gradient(180deg, #FFF8F1, #FFF1E4); }  /* same player twice (X1) */
 .pr-pw[data-side="b"] .pr-dd { left: auto; right: 0; }
 .pr-pdd { padding: 4px; min-width: 0; }
 .pr-pi { white-space: nowrap; padding: 5px 10px; gap: 14px; }
