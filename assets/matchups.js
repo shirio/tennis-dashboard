@@ -190,7 +190,10 @@
   function wireBox(k) {
     var box = main.querySelector('.mu-sb[data-k="' + k + '"]'), inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), x = box.querySelector('.mu-x'), sel = -1;
     if (x) x.addEventListener('click', function () { delete S[k]; hashSet(S); draw(); });
-    inp.addEventListener('focus', function () { loadPeople(); if (S[k]) inp.select(); });
+    // a picked name that doesn't fit shows as initial + last name; the full name comes back while editing (Shirin's names rule)
+    var full = inp.value;
+    if (S[k] && full && inp.scrollWidth > inp.clientWidth) { var w = full.split(' '); if (w.length > 1) inp.value = w[0].charAt(0) + '. ' + w.slice(1).join(' '); }
+    inp.addEventListener('focus', function () { loadPeople(); if (S[k]) { inp.value = full; inp.select(); } });
     inp.addEventListener('input', function () {
       var q = TM.fold ? TM.fold(inp.value.trim()) : inp.value.trim().toLowerCase();
       if (q.length < 2) { sug.hidden = true; return; }

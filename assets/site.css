@@ -1608,7 +1608,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 @media (max-width: 600px) {
   /* phones keep both searches on one line (Shirin, 2026-12-19) */
   .mu-pick { gap: 6px; }
-  .mu-sb { flex: 1 1 0; padding: 9px 10px; gap: 6px; }
+  .mu-sb { flex: 1 1 0; padding: 9px 7px 9px 12px; gap: 4px; }
+  .mu-sb input { padding: 0; }
+  .mu-sb .mu-x { width: 18px; height: 18px; line-height: 18px; font-size: 13px; }  /* tighter so long names fit at 16px (iOS zooms under 16px) */
   .mu-sb > svg { display: none; }
   .mu-pick .mu-col { flex: 1 1 0; gap: 6px; }
   .mu-vs { font-size: 14px; }
