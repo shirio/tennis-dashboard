@@ -278,6 +278,16 @@
   // a scroll that starts ON an open dropdown (finger or wheel over it) keeps it open, e.g. scrolling down to
   // the Bay Area close-up of the NorCal map on a phone (Shirin, 2026-12-17)
   var gestIn = false, POPS = '.mp-pop, .menu:not([hidden]), .tm-sugg:not([hidden])';
+  // an open dropdown too long for the screen stays open while the page scrolls, so you can scroll to the rest of it;
+  // it still closes on an outside tap or a second tap of its trigger (Shirin, 2026-12-21)
+  TM.popTooLong = function () {
+    var long = false;
+    document.querySelectorAll(POPS + ', .pr-dd').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.height && (el._tooLong || r.bottom > window.innerHeight + 1 || r.top < 0)) { el._tooLong = true; long = true; }
+    });
+    return long;
+  };
   function gest(e) { gestIn = !!(e.target && e.target.closest && e.target.closest(POPS)); }
   document.addEventListener('touchstart', gest, { passive: true, capture: true });
   document.addEventListener('wheel', gest, { passive: true, capture: true });
@@ -287,6 +297,7 @@
     if (t && t.nodeType === 1 && t !== document.scrollingElement) return;  // a list or box scrolling inside the page
     if (gestIn) { openY = window.scrollY; return; }
     if (Math.abs(window.scrollY - openY) < 24) return;
+    if (TM.popTooLong()) return;
     closeAll();
   }, { passive: true, capture: true });
 

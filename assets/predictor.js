@@ -344,7 +344,7 @@
     if (q) runSearch(q, e.target.value);
   });
   // and when the page scrolls (Shirin's dropdown rule), unless its search box is open (phones scroll to the keyboard)
-  window.addEventListener('scroll', function () { if (OPEN && !main.querySelector('.pr-dd input[data-q]')) { OPEN = ''; render(); } }, { passive: true });
+  window.addEventListener('scroll', function () { if (OPEN && !main.querySelector('.pr-dd input[data-q]') && !(TM.popTooLong && TM.popTooLong())) { OPEN = ''; render(); } }, { passive: true });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && OPEN) { OPEN = ''; render(); } });
   window.addEventListener('hashchange', function () { var h = hashGet(); if (h.a !== S.a || h.b !== S.b) { S = h; draw(); } });
   draw();
