@@ -1546,8 +1546,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-sb input { border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--ink); min-width: 0; width: 100%; }
 .mu-sb input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 /* the right side's suggestions open toward the page, never past the screen edge (Shirin 2026-12-21) */
-.mu-sb[data-k^="b"] .tm-sugg { left: auto; right: 0; width: max(280px, 100%); }
-.mu-sb .tm-sugg { max-width: calc(100vw - 16px); }
+/* suggestions fit the names, up to the page width (Shirin 2026-12-21) */
+.mu-sb .tm-sugg { right: auto; width: max-content; min-width: max(280px, 100%); max-width: calc(100vw - 32px); }
+.mu-sb[data-k^="b"] .tm-sugg { left: auto; right: 0; }
 .mu-sb .mu-x { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 14px; line-height: 20px; padding: 0; cursor: pointer; flex: none; }
 .mu-vs { font-weight: 600; color: var(--muted); }
 .mu-empty { margin: 8px 2px; }
