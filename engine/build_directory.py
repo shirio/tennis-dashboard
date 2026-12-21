@@ -2982,7 +2982,10 @@ def _home_movers(people, areas: dict | None = None, top: int = 5):
     rising, winning, season = [], [], ""
     if not end:
         return season, rising, winning
-    start30 = end - timedelta(days=30)
+    # rising: the 30 days ending at the newest rated match (a crawl can land before the engine reruns, and
+    # its fresh rows carry no shIQ yet: Colorado's Rising came out empty on 2026-12-21)
+    end_sq = max((d for _, _, h, _c in people for r in h if r.get("sq") and (d := _d(r.get("date")))), default=end)
+    start30 = end_sq - timedelta(days=30)
     s0 = date(end.year, 1 if end.month <= 6 else 7, 1)
     season = f'{"Spring" if end.month <= 6 else "Fall"} {end.year}'
     for rec, g, h, cpid in people:
