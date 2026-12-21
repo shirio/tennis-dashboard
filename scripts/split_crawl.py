@@ -136,6 +136,12 @@ def main():
         for r in json.loads((ROOT / "data" / f"ntrp_{c}_{a.year}.json").read_text()):
             if r.get("history_url"):
                 url_state.setdefault(r["history_url"], c)
+    # NorCal's full ratings list (ntrp_nc_<year>) also marks sf players: its
+    # history_urls fill player_teams_by_url for same-name NorCal players
+    if "sf" in states and (ROOT / "data" / f"ntrp_nc_{a.year}.json").exists():
+        for r in json.loads((ROOT / "data" / f"ntrp_nc_{a.year}.json").read_text()):
+            if r.get("history_url"):
+                url_state.setdefault(r["history_url"], "sf")
     code_of = {s: c for c, s in states.items()}
 
     # league team -> owning states
