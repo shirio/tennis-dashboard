@@ -1649,3 +1649,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
   .mu-sum .mid { max-width: 62px; line-height: 1.25; }
 }
 @media (max-width: 760px) { .mu-fil .qwrap { flex: 1 1 100%; order: 9; } }
+
+/* Sharks beta tag (C3): a cursive "beta" under the number on the team card, after the label in small spots.
+   Dancing Script 700, subset to b/e/t/a (assets/fonts/beta-script.woff2, SIL OFL) */
+@font-face { font-family: 'TM Beta'; font-weight: 700; font-display: swap; src: url(fonts/beta-script.woff2) format('woff2'); }
+.beta { font-family: 'TM Beta', cursive; font-weight: 700; color: #A84C1C; font-size: 15px; line-height: 1; margin-left: 3px; white-space: nowrap; }
+.tsum .tc .beta { margin: 1px 0 0; font-size: 17px; line-height: 16px; }
