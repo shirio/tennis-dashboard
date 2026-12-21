@@ -1906,7 +1906,11 @@
   }
   function hpShiqBody(IX, tab) {
     var H = IX.home, tri = '<svg width="7" height="6" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="#1E7B3A"/></svg>';
-    var rows = (tab === 'w' ? H.winning : H.rising).map(function (r) {
+    // NorCal: an area's Home lists its own players (each row ends with the player's areas)
+    var ar = hasAreas(IX.state) ? areaNow() : '';
+    var rows = (tab === 'w' ? H.winning : H.rising).filter(function (r) {
+      return !ar || (' ' + (r[5] || '') + ' ').indexOf(' ' + ar + ' ') >= 0;
+    }).slice(0, 5).map(function (r) {
       var right = tab === 'w' ? '<span class="r">' + r[3] + '–' + r[4] + '</span>'
         : '<span class="r">' + r[3].toFixed(2) + ' <span class="hdl">' + tri + String(r[4].toFixed(2)).replace(/^0/, '') + '</span></span>';
       return '<div class="hr" data-href="' + esc(ROOT + r[2]) + '"><span class="rt" style="font-size:14px">' + esc(r[0]) + '</span><a href="' + esc(ROOT + r[2]) + '" class="nw">' + esc(r[1]) + '</a>' + right + '</div>';
