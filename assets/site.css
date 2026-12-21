@@ -1657,8 +1657,12 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .mu-addp .mu-plus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #F4E3D6; font-size: 14px; line-height: 1; }
 .mu-nms.dbl { align-items: start; }
 .mu-nms .mu-ss { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.mu-ch { margin: 8px 0 -2px; }
-.mu-ch .wf { font-size: 13px; color: #6F685C; }
+/* Matchups chance strip, C5 (Shirin's pick, 2026-12-21) */
+.mu-ch { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 8px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E7E1D4; background: linear-gradient(180deg, #FFFFFF, #F6F2EA); }
+.mu-ch .h { padding: 6px 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
+.mu-ch .h b { font-size: 16px; font-weight: 650; color: var(--ink); margin-right: 3px; }
+.mu-ch .h.win { background: linear-gradient(180deg, #EEF6EE, #E2EFE2); }
+.mu-ch .h.win b, .mu-ch .h.win span { color: #2E7D3A; }
 
 /* Predictor (Shirin's round 4, 2026-12-19): team dropdowns in a scoreboard band with expected lines, each line a soft
    row card of white player dropdowns with the line chip and W1 chance between them */

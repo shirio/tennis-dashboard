@@ -304,7 +304,9 @@
     if (mixedPairs && TM.mixedChance && all.every(function (p) { return mxv(p)[0] != null; })) cp = Math.round(100 * TM.mixedChance(ppl[0].map(mxv), ppl[1].map(mxv)));
     else if (TM.lineChance && all.every(function (p) { return p && p[7] != null && p[4] && p[4] === all[0][4]; })) cp = Math.round(100 * TM.lineChance(ppl[0].map(function (p) { return p[7]; }), ppl[1].map(function (p) { return p[7]; })));
     if (cp != null) {
-      ch = '<div class="mu-ch">' + (cp === 50 ? '<span class="wf">50%</span>' : TM.winTag(cp > 50 ? cp : 100 - cp, cp > 50, true)) + '</div>';
+      // C5 (Shirin's pick, 2026-12-21): a slim strip above the records, each side's % with Favorite / Underdog
+      var chl = function (pc, fav) { return '<div class="h' + (fav ? ' win' : '') + '"><b>' + pc + '%</b> <span>' + (pc === 50 ? 'Even' : fav ? 'Favorite' : 'Underdog') + '</span></div>'; };
+      ch = '<div class="mu-ch">' + chl(cp, cp > 50) + chl(100 - cp, cp < 50) + '</div>';
     }
     // R1 scoreboard (Shirin's pick, 2026-12-17): names + ratings above; the records sit in one raised band with a vs
     // medallion, and the same-opponents count runs along the band's bottom, since it only describes the records.
