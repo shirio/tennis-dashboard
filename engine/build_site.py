@@ -2134,8 +2134,10 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict) -> dict:
                         "home": teams[a]["name"], "away": teams[b]["name"], "teams": [a, b], "lines": []}
             if hk:
                 out[mid]["home_known"] = True
-                if (r.get("time") or "").strip():
-                    out[mid]["time"] = r["time"].strip()
+                # TennisLink prefixes a rescheduled match's time with "R " (28 NV rows, 2026-12-21): keep the time only
+                tm = re.sub(r"^R\s+", "", (r.get("time") or "").strip())
+                if tm:
+                    out[mid]["time"] = tm
     return out
 
 
