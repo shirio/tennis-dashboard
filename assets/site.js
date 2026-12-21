@@ -1814,7 +1814,7 @@
     var fav = '';
     if (lp.length) {
       var hw = Math.round(100 * matchChance(lp.map(function (l) { return l.p / 100; })).w);
-      if (hw !== 50) fav = '<div class="mch">Favored: <b>' + esc(sideName(D, m, hw > 50 ? 'h' : 'a')) + ' ' + (hw > 50 ? hw : 100 - hw) + '%</b></div>';
+      if (hw !== 50) fav = '<div class="mch">Favorite: <b>' + esc(sideName(D, m, hw > 50 ? 'h' : 'a')) + ' ' + (hw > 50 ? hw : 100 - hw) + '%</b></div>';
     }
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
