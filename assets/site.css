@@ -1850,3 +1850,6 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .tm-list .hr.byr .dt { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; font-style: italic; }
 .tm-list .hr.byr .tmx { text-align: left; }
 .tm-list .hr.byr > .nw, .tm-list .hr.byr > .cap, .tm-list .hr.byr > span:last-child:not(.dt) { display: none; }
+
+/* odds link to Team matchups for the two teams (Shirin, 2026-12-21) */
+a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
