@@ -1615,14 +1615,16 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-sum { text-align: center; }
 .mu-nms { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: end; }
 .mu-nms .nb { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
-.mu-sum .nm { font-weight: 400; font-size: 16px; }
-.mu-sum .nm .nt { font-weight: 400; font-size: 14px; }
-.mu-sum .nm .nq { font-weight: 400; font-size: 14px; white-space: nowrap; }
+.mu-sum .nm { font-weight: 400; font-size: 14px; }  /* the size names have everywhere else (Shirin, 2026-12-22) */
+.mu-sum .nm .nt { font-weight: 400; font-size: 13px; }
+.mu-sum .nm .nq { font-weight: 400; font-size: 13px; white-space: nowrap; }
 .mu-sum .nm .nq .nt { font-size: inherit; }
+/* phones: every rating under its name, so none wrap on their own and the two sides line up (2026-12-22) */
+@media (max-width: 760px) { .mu-sum .nm .nq { display: block; margin-top: 1px; } .mu-sum .mu-nms { column-gap: 8px; } }
 .mu-sum .nm .nq .mq-v { font-variant-numeric: tabular-nums; }
 .mu-sum .nm a { color: var(--ink); }
 .mu-sum .sub { color: var(--muted); font-size: 13px; white-space: nowrap; display: flex; justify-content: center; gap: 12px; margin-top: 2px; }
-.mu-sum .sub .mq-v { font-size: 15px; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.mu-sum .sub .mq-v { font-size: 13px; font-variant-numeric: tabular-nums; margin-left: 4px; }
 .mu-sb2 { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; position: relative; border-radius: 14px; overflow: hidden;
   box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05); }
 .mu-sb2 .h { padding: 12px 10px 30px; background: linear-gradient(170deg, #FFFFFF, #F2EDE2); }

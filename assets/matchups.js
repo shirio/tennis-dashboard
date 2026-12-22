@@ -376,7 +376,18 @@
     window.scrollTo(0, y);
     if (foc) { var q = document.getElementById('mq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} }
     if (TM.fitPins) TM.fitPins();
-    fitScore();
+    fitScore(); fitNames();
+  }
+  // a summary name that would wrap shows as initial + last name, so both sides stay level (Shirin's names rule)
+  function fitNames() {
+    main.querySelectorAll('.mu-nms .nm').forEach(function (nm) {
+      var a = nm.querySelector('a'), t = a && a.firstChild; if (!t || t.nodeType !== 3) return;
+      var full = a.getAttribute('data-n') || t.nodeValue, w = full.split(' ');
+      a.setAttribute('data-n', full); t.nodeValue = full;
+      var q = nm.querySelector('.nq'), under = q && getComputedStyle(q).display === 'block';
+      var wraps = (under ? a : nm).getBoundingClientRect().height > parseFloat(getComputedStyle(nm).fontSize) * 1.9;
+      if (wraps && w.length > 1) t.nodeValue = w[0].charAt(0) + '. ' + w[w.length - 1];
+    });
   }
   // phones: the Score column is as wide as its widest result (a set, a chip, a chance tag), so nothing spills into
   // Opponents, as on player pages (Shirin, 2026-12-22)
@@ -392,7 +403,8 @@
       if (need > th.getBoundingClientRect().width) th.style.width = need + 'px';
     });
   }
-  window.addEventListener('resize', function () { clearTimeout(fitScore.t); fitScore.t = setTimeout(fitScore, 120); });
+  window.addEventListener('resize', function () { clearTimeout(fitScore.t); fitScore.t = setTimeout(function () { fitScore(); fitNames(); }, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
   function dkey(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
 
   main.addEventListener('click', function (e) {
