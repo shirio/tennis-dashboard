@@ -1831,7 +1831,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-hhs .mtt, .pr-hhs .mtt h2 { align-items: baseline; }
 .pr-hhs .mtt h2, .pr-hhs .mrec { font-size: 24px; }  /* the record is the title's size, regular weight, on its baseline */
 .pr-hhs .mrec { color: var(--ink); font-weight: 400; }
-@media (max-width: 760px) { .pr-hhs .mtt { align-items: baseline; } }
+@media (max-width: 760px) { .pr-hhs .mtt { align-items: baseline; flex-wrap: wrap; row-gap: 2px; } }  /* a long team name drops the record to its own line */
 .sch .mx-row .scp { font-size: 14px; padding: 2px 10px; justify-self: center; }
 .sch .mx-row .scp.np { background: linear-gradient(180deg, #F4F0E8, #EAE4D8); color: var(--ink2); border-radius: 999px; font-weight: 600; }
 .sch .mx-row:hover .scp { filter: brightness(.97); }
