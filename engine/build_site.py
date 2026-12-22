@@ -525,6 +525,14 @@ def sectional_order(matches: list[dict], st: dict, side_key) -> list:
 # Builder
 # ---------------------------------------------------------------------------
 
+# Flight letters TennisLink's team pages leave out, read off its standings page: one team per flight is enough,
+# since split_pools finds the rest. {(league, flight): {team: letter}}
+KNOWN_FLIGHTS = {
+    ("2025 NTA SUMMER LEAGUE", "3.0 WOMEN"): {"DTC #1": "A", "WHITNEY MESA PARK": "B"},  # Shirin's screenshots, 2026-12-22
+    ("2026 NTA SUMMER LEAGUE", "3.0 WOMEN"): {"SPANISH OAKS #2": "A", "DTC #1": "B"},
+}
+
+
 class SeasonBuilder:
     def __init__(self, crawl: dict, year: int, state: str, people_info: dict, line_tl: dict):
         self.c = crawl
@@ -619,6 +627,39 @@ class SeasonBuilder:
                 where[tid] = best
             if not fl[k]:
                 del fl[k]
+
+    def split_pools(self, g) -> dict:
+        """TennisLink's team pages sometimes leave out a league's flight letters (summer women's 3.0 in 2025 and
+        2026), so two flights look like one (Shirin, 2026-12-22). When a flight's teams fall into groups that each
+        played a full round robin and never played each other, every group becomes a flight of its own.
+        Returns {new flight key: (original key, letter or None)}: the letter comes from KNOWN_FLIGHTS, else the
+        flights are numbered."""
+        fl, out = g["flights"], {}
+        for key in list(fl):
+            tids = set(fl[key])
+            met = {t: {o for mid in self.team_mids(t) for o in self.matches[mid].get("teams") or []
+                       if o in tids and o != t} for t in tids}
+            pools, left = [], set(tids)
+            while left:
+                pool, todo = set(), [min(left)]
+                while todo:
+                    t = todo.pop()
+                    if t not in pool:
+                        pool.add(t)
+                        todo.extend(met[t] - pool)
+                left -= pool
+                pools.append(pool)
+            # early in a season teams that just haven't met yet also look separate: wait for full round robins
+            if len(pools) < 2 or any(len(p) < 4 or any(met[t] != p - {t} for t in p) for p in pools):
+                continue
+            teams = fl.pop(key)
+            known = KNOWN_FLIGHTS.get(key, {})
+            for n, pool in enumerate(pools, 1):  # pools start from the lowest team id, so the order is stable
+                letter = next((known[x] for x in (t.split("|")[-1] for t in pool) if x in known), None)
+                new = (key[0], f"{key[1]} #{letter or n}")
+                fl[new] = [t for t in teams if t in pool]
+                out[new] = (key, letter)
+        return out
 
     def flight_label(self, keys, key):
         if len(keys) == 1:
@@ -759,12 +800,22 @@ class SeasonBuilder:
         tid_short = self.tid_short = {}
         for lid, g in sorted(groups.items()):
             self.fold_strays(g)
+            pools = self.split_pools(g)
             fkeys = sorted(g["flights"], key=lambda k: (k[1], k[0]))
+            numbered = defaultdict(int)
+            bases = list(dict.fromkeys(pools.get(k, (k, None))[0] for k in fkeys))
             flights = []
             all_mids = set()
             for fk in fkeys:
                 ftids = g["flights"][fk]
-                lab = self.flight_label(fkeys, fk)
+                base, letter = pools.get(fk, (fk, None))
+                lab = self.flight_label(bases, base)
+                if letter:
+                    lab = f"{lab or 'Flight'} {letter}"
+                elif fk in pools:  # numbered on across leagues that share a label (Colorado Flex, one per season)
+                    lab = lab or "Flight"
+                    numbered[lab] += 1
+                    lab = f"{lab} {numbered[lab]}"
                 ft = []
                 for tid in ftids:
                     e = self.team_entry(tid, lid, lab)
