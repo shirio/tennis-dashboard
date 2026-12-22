@@ -45,4 +45,5 @@ def test_retired_line_is_completed_for_the_winner():
     assert completed("2-3") == [(6, 3), (6, 0)]
     assert completed("4-5") == [(7, 5), (6, 0)]
     assert completed("7-6 6-7") == [(7, 6), (6, 7), (1, 0)]
+    assert completed("6-2") == [(6, 2), (6, 0)]  # stopped after one set
     assert completed("6-4 7-5") == [(6, 4), (7, 5)]
