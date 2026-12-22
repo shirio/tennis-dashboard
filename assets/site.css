@@ -1711,6 +1711,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .card[data-fl][hidden], .ftabs-row[hidden] { display: none; }
 .sch .hah { font-size: 12px; color: var(--muted); cursor: default; padding-top: 4px; padding-bottom: 0; }
 .sch .hah:hover { background: none; }
+.sch .hah .sc { color: inherit; }
 /* H1 (Shirin's pick, 2026-12-21): home/away marker and start times on posted schedules */
 .hr .ha { display: inline-block; min-width: 20px; color: var(--muted); font-size: 13px; margin-right: 2px; }
 .tmx { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
