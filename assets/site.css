@@ -1616,6 +1616,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-nms .nb { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
 .mu-sum .nm { font-weight: 600; font-size: 16px; }
 .mu-sum .nm .nt { font-weight: 400; font-size: 14px; }
+.mu-sum .nm .nq { font-weight: 400; font-size: 14px; white-space: nowrap; }
+.mu-sum .nm .nq .nt { font-size: inherit; }
+.mu-sum .nm .nq .mq-v { font-variant-numeric: tabular-nums; }
 .mu-sum .nm a { color: var(--ink); }
 .mu-sum .sub { color: var(--muted); font-size: 13px; white-space: nowrap; display: flex; justify-content: center; gap: 12px; margin-top: 2px; }
 .mu-sum .sub .mq-v { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 4px; }
@@ -1661,6 +1664,8 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu table.mu-pm td.c-pt, .mu table.mu-pm td.c-op { width: 50%; }
 /* phones have no spare width: the partner text is ragged on the right, so move the score column's left padding to its right */
 @media (max-width: 760px) { .mu table.mu-pm .c-sc { padding-left: 0; padding-right: 18px; } }
+/* a long opponent name wraps (at its hyphen) rather than running under the card's edge, as player-page names do (2026-12-22) */
+@media (max-width: 760px) { .mu table.mu-pm td.c-op .pn, .mu table.mu-pm td.c-op .pn a, .mu table.mu-pm td.c-op .pn .sn { white-space: normal; } }
 @media (max-width: 600px) {
   /* phones keep both searches on one line (Shirin, 2026-12-19) */
   .mu-pick { gap: 6px; }
@@ -1879,3 +1884,7 @@ a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
 .mt-hx .hc .tl-sub, .mt-hx .hc .mt-sets { display: inline; margin: 0; font-size: inherit; color: inherit; }
 .mt-hx .mt-ch .wf { font-size: inherit; }
 @media (max-width: 760px) { .mt-hx { font-size: 20px; column-gap: 18px; margin-bottom: 14px; } .mt-hx .hc { font-size: 12px; } }
+/* schedule dates and column headers: round 22 C (Shirin, 2026-12-22) */
+.sch .dh:not(.rdh) { padding: 14px 0 4px; color: var(--ink); font-size: 15px; font-weight: 500; }
+.sch .hah { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8A7F6C; font-weight: 500; }
+.sch .mx-row.hah > span { color: inherit; font-weight: inherit; }
