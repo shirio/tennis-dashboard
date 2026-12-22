@@ -1573,6 +1573,9 @@
         ? '<span class="pw pwa"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tbs">' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + ' games</span></span>'
         : '<a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a>') + '<span></span></div>';
     }).join('');
+    // with start times, the date and time share one cell as two columns: dates left, times right so the pm's line
+    // up, and a bye reads "Bye" in the time column (Shirin, 2026-12-21)
+    var anyT = tm.mids.some(function (x) { return !D.matches[x].r && D.matches[x].t; });
     var todoRows = tm.mids.filter(function (x) { return !D.matches[x].r; }).map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h;
       var orow = f.st.findIndex(function (r) { return r[0] === opp; });
@@ -1582,7 +1585,7 @@
       var ha = m.ho ? '<span class="ha">' + (home ? 'vs' : '@') + '</span>' : '';
       // the start time sits with the date, on the left (Shirin, 2026-12-21)
       var cap = orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '';
-      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (m.t ? ' <span class="tmx">' + esc(m.t) + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
+      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (anyT ? '<span class="tmx">' + esc(m.t || '') + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
     });
     // a flight play date with no match for this team is its bye (Shirin, 2026-12-21: "you should show the BYEs")
     if (f && todoRows.length) {
@@ -1593,7 +1596,7 @@
         var m = D.matches[x];
         if (!m || m.r || mine[m.d] || seenBye[m.d] || xpDate(m.d) < first) return;
         seenBye[m.d] = 1;
-        todoRows.push([xpDate(m.d), '<div class="hr nolink"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw bye">Bye</span><span class="cap"></span><span></span></div>']);
+        todoRows.push([xpDate(m.d), '<div class="hr nolink"><span class="mut dt">' + esc(md(m.d)) + (anyT ? '<span class="tmx">Bye</span></span><span class="nw"></span>' : '</span><span class="nw bye">Bye</span>') + '<span class="cap"></span><span></span></div>']);
       });
     }
     var todo = todoRows.sort(function (a, b) { return a[0] - b[0]; }).map(function (r) { return r[1]; }).join('');
