@@ -620,6 +620,36 @@ class SeasonBuilder:
             if not fl[k]:
                 del fl[k]
 
+    def split_pools(self, g) -> dict:
+        """TennisLink's team pages sometimes leave out a league's flight letters (summer women's 3.0 in 2025 and
+        2026), so two flights look like one (Shirin, 2026-12-22). When a flight's teams fall into groups that each
+        played a full round robin and never played each other, every group becomes a flight of its own.
+        Returns {new flight key: (original key, flight number)}; the real letters aren't known, so they're numbered."""
+        fl, out = g["flights"], {}
+        for key in list(fl):
+            tids = set(fl[key])
+            met = {t: {o for mid in self.team_mids(t) for o in self.matches[mid].get("teams") or []
+                       if o in tids and o != t} for t in tids}
+            pools, left = [], set(tids)
+            while left:
+                pool, todo = set(), [min(left)]
+                while todo:
+                    t = todo.pop()
+                    if t not in pool:
+                        pool.add(t)
+                        todo.extend(met[t] - pool)
+                left -= pool
+                pools.append(pool)
+            # early in a season teams that just haven't met yet also look separate: wait for full round robins
+            if len(pools) < 2 or any(len(p) < 4 or any(met[t] != p - {t} for t in p) for p in pools):
+                continue
+            teams = fl.pop(key)
+            for n, pool in enumerate(pools, 1):  # pools start from the lowest team id, so the order is stable
+                new = (key[0], f"{key[1]} #{n}")
+                fl[new] = [t for t in teams if t in pool]
+                out[new] = (key, n)
+        return out
+
     def flight_label(self, keys, key):
         if len(keys) == 1:
             return ""
@@ -759,12 +789,20 @@ class SeasonBuilder:
         tid_short = self.tid_short = {}
         for lid, g in sorted(groups.items()):
             self.fold_strays(g)
+            pools = self.split_pools(g)
             fkeys = sorted(g["flights"], key=lambda k: (k[1], k[0]))
+            numbered = defaultdict(int)
+            bases = list(dict.fromkeys(pools.get(k, (k, 0))[0] for k in fkeys))
             flights = []
             all_mids = set()
             for fk in fkeys:
                 ftids = g["flights"][fk]
-                lab = self.flight_label(fkeys, fk)
+                base, pool_no = pools.get(fk, (fk, 0))
+                lab = self.flight_label(bases, base)
+                if pool_no:  # numbered on across leagues that share a label (Colorado Flex, one per season)
+                    lab = lab or "Flight"
+                    numbered[lab] += 1
+                    lab = f"{lab} {numbered[lab]}"
                 ft = []
                 for tid in ftids:
                     e = self.team_entry(tid, lid, lab)
