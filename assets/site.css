@@ -1826,10 +1826,12 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-hhs { margin-top: 18px; }
 .pr-hhc { width: min(100%, 640px); }
 
-/* Team matchups head to head (Shirin, 2026-12-21): the series record reads as the headline's partner, not a grey
-   aside; each match is one row with its date; the score is a W / L pill for the left team, inviting a tap */
-.pr-hhs .mrec { font-size: 18px; color: var(--ink); }
-.pr-hhs .mrec b { font-weight: 600; color: var(--ink); }
+/* Team matchups head to head (Shirin, 2026-12-21): the series record at the title's size and baseline, regular
+   weight (no new styles, nothing extra bold); each match is one row with its date; the score is a W / L pill for the left team, inviting a tap */
+.pr-hhs .mtt, .pr-hhs .mtt h2 { align-items: baseline; }
+.pr-hhs .mtt h2, .pr-hhs .mrec { font-size: 24px; }  /* the record is the title's size, regular weight, on its baseline */
+.pr-hhs .mrec { color: var(--ink); font-weight: 400; }
+@media (max-width: 760px) { .pr-hhs .mtt { align-items: baseline; } }
 .sch .mx-row .scp { font-size: 14px; padding: 2px 10px; justify-self: center; }
 .sch .mx-row .scp.np { background: linear-gradient(180deg, #F4F0E8, #EAE4D8); color: var(--ink2); border-radius: 999px; font-weight: 600; }
 .sch .mx-row:hover .scp { filter: brightness(.97); }

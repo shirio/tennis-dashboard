@@ -303,7 +303,7 @@
     });
     if (!rows.length) return '';
     rows.sort(function (x, y) { return dk(y[0]) - dk(x[0]); });
-    var rec = w > l ? '<b>' + esc(TA.T.n) + '</b> ' + w + '–' + l : l > w ? '<b>' + esc(TB.T.n) + '</b> ' + l + '–' + w : 'Even ' + w + '–' + l;
+    var rec = w > l ? esc(TA.T.n) + ' ' + w + '–' + l : l > w ? esc(TB.T.n) + ' ' + l + '–' + w : 'Even ' + w + '–' + l;
     return '<div class="mtop pr-hhs"><div class="mtt"><h2>Head to head</h2><span class="mrec">' + rec + '</span></div></div>' +
       // the league schedule's rows: tap one to open its lines in place (Shirin, 2026-12-21)
       // sides follow the page: the left team picked up top is always on the left here (Shirin, 2026-12-21)
