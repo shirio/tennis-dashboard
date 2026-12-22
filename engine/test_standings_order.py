@@ -1,5 +1,5 @@
 """Standings order: team wins, then USTA Reg. 2.03H(2): lines, head-to-head, sets lost, games lost, game %
-(Shirin 2026-12-21). TennisLink prints the same order in all 23 fall 2026 Nevada flights."""
+(Shirin 2026-12-21). TennisLink prints the same order in all 21 fall 2026 Nevada flights it was pulled for."""
 import json
 from pathlib import Path
 
@@ -65,4 +65,4 @@ def test_matches_tennislink_fall_2026():
               and m["flight"] == flight and played(m)]
         assert order(tally(ms, name), sorted(tl), ms, name) == tl, k
         seen += 1
-    assert seen == 23
+    assert seen == 23  # 21 flights; two were saved under two names

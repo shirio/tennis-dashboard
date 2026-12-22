@@ -396,7 +396,7 @@ def order(st: dict, keys=None, matches=(), side_key=None) -> list:
     have played each other and one beat all the others.
 
     Nevada's rulebook sets an order only for a 2-2 team match (7.04B), so its standings fall back to the national
-    order; TennisLink's printed standings follow it in all 23 fall 2026 Nevada flights."""
+    order; TennisLink's printed standings follow it in all 21 fall 2026 Nevada flights it was pulled for."""
     keys = list(keys if keys is not None else st)
     z = [0] * 6
     games = defaultdict(lambda: [0, 0])
