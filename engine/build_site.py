@@ -389,17 +389,73 @@ def tally(matches: list[dict], side_key) -> dict:
     return st
 
 
-def order(st: dict, keys=None) -> list:
+def order(st: dict, keys=None, matches=(), side_key=None) -> list:
+    """Standings order: most team wins, then USTA Reg. 2.03H(2): most individual matches (lines) won,
+    head-to-head, fewest sets lost, fewest games lost, best game winning %. The first step that separates level
+    teams does so, and any still level start again from the top. Head-to-head counts only when all the level teams
+    have played each other and one beat all the others.
+
+    Nevada's rulebook sets an order only for a 2-2 team match (7.04B), so its standings fall back to the national
+    order; TennisLink's printed standings follow it in all 23 fall 2026 Nevada flights."""
     keys = list(keys if keys is not None else st)
     z = [0] * 6
-    return sorted(keys, key=lambda n: (-(st.get(n) or z)[0], (st.get(n) or z)[1], -(st.get(n) or z)[2],
-                                       -((st.get(n) or z)[4] - (st.get(n) or z)[5])))
+    games = defaultdict(lambda: [0, 0])
+    met = defaultdict(list)  # (team, opponent) -> [did team win?]
+    for m in matches:
+        if not played(m):
+            continue
+        h, a = side_key(m, 0), side_key(m, 1)
+        _, _, hg, ag = tie_totals(m)
+        for t, won, lost in ((h, hg, ag), (a, ag, hg)):
+            games[t][0] += won
+            games[t][1] += lost
+        w = match_result(m)[2]
+        if w:
+            met[h, a].append(w == "h")
+            met[a, h].append(w == "a")
+
+    def beat(t, o):
+        r = met.get((t, o)) or []
+        return 2 * sum(r) > len(r)
+
+    def beat_all(group):
+        if not all(met.get((t, o)) for t in group for o in group if t != o):
+            return None
+        return next((t for t in group if all(beat(t, o) for o in group if o != t)), None)
+
+    row = lambda t: st.get(t) or z  # noqa: E731
+    pct = lambda t: games[t][0] / (sum(games[t]) or 1)  # noqa: E731
+    before = [lambda t: -row(t)[0], lambda t: -row(t)[2]]
+    after = [lambda t: row(t)[5], lambda t: games[t][1], lambda t: -pct(t), lambda t: row(t)[1]]
+
+    def split(group, step):
+        by = defaultdict(list)
+        for t in group:
+            by[step(t)].append(t)
+        return [by[v] for v in sorted(by)]
+
+    def rank(group):
+        if len(group) < 2:
+            return group
+        for step in before:
+            parts = split(group, step)
+            if len(parts) > 1:
+                return [t for p in parts for t in rank(p)]
+        top = beat_all(group)
+        if top is not None:
+            return [top] + rank([t for t in group if t != top])
+        for step in after:
+            parts = split(group, step)
+            if len(parts) > 1:
+                return [t for p in parts for t in rank(p)]
+        return group
+    return rank(keys)
 
 
 def knockout_order(matches: list[dict], st: dict, side_key) -> list:
     """Nationals-style: pool play, then semifinals, a 3rd-place match and a final
     on the last day. Places 1-4 from those; the rest by record."""
-    base = order(st)
+    base = order(st, None, matches, side_key)
     pm = [m for m in matches if played(m)]
     if not pm:
         return base
@@ -442,7 +498,7 @@ def sectional_order(matches: list[dict], st: dict, side_key) -> list:
     pooled record ranks it lower. When its last match was a final on the last day (the opponent won a
     semifinal earlier that day), the opponent is 2nd. Everyone else keeps the pooled order (Shirin,
     2026-12-11: NorCal/Wang beat Walnut Creek in the final but was listed 2nd)."""
-    base = order(st)
+    base = order(st, None, matches, side_key)
     champ = [n for n in base if _SECTION_CHAMP.match(n or "")]
     if len(champ) != 1:
         return base
@@ -733,7 +789,7 @@ class SeasonBuilder:
                 key = lambda m, i: tid_short.get((m.get("teams") or [None, None])[i])  # noqa: E731
                 st = tally(fms, key)
                 st.pop(None, None)
-                ordered = order(st, fl["teams"])
+                ordered = order(st, fl["teams"], fms, key)
                 fl["st"] = [[t] + st.get(t, [0] * 6) for t in ordered]
                 fl["mids"] = sorted(fl["mids"], key=lambda x: (_dk(self.matches[x]["date"]), x))
             # unplayed matches dated well before the crawl's latest result were never played
@@ -1000,7 +1056,8 @@ class SeasonBuilder:
                 key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
                 st = tally(ms, key)
                 ordered = (knockout_order(ms, st, key) if stage == "Nationals"
-                           else sectional_order(ms, st, key) if stage == "Sectionals" else order(st))
+                           else sectional_order(ms, st, key) if stage == "Sectionals"
+                           else order(st, None, ms, key))
                 tlist = []
                 nmap = {}
                 for j, nm in enumerate(ordered):
