@@ -1085,6 +1085,15 @@
       return '<div class="card col" data-fl="' + i + '" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
         '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + (f.mids.length ? schedule(D, f.mids) /* byes show on team pages only (Shirin, 2026-12-21) */ : '<span class="mut">No schedule posted yet</span>') + '</div></div>';
     }).join('');
+    // Schedule's "All" tab: every flight's matches in one list by date (Shirin, 2026-12-21: stacked cards read as
+    // Flight A only)
+    if (L.flights.length > 1) {
+      var dkey = function (d) { var t = Date.parse(d); return isNaN(t) ? 0 : t; };
+      var allM = [].concat.apply([], L.flights.map(function (f) { return f.mids; }))
+        .filter(function (x) { return D.matches[x]; })
+        .sort(function (a, b) { return dkey(D.matches[a].d) - dkey(D.matches[b].d); });
+      if (allM.length) fl += '<div class="card col" data-fl="all" hidden style="flex:0 1 auto;gap:14px"><div data-panel="sc" style="width:0;min-width:100%">' + schedule(D, allM) + '</div></div>';
+    }
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
     // Singles / Doubles tabs appear only once the league has played lines (Shirin, 2026-12-16), and they are the
     // state explorer itself, limited to this league (Shirin, 2026-12-16: "we should never have to do double duty")
@@ -1126,8 +1135,10 @@
         var on = main().querySelector('.ptabs button.on'), k = on ? on.dataset.ptab : 'st';
         var FLn = k === 'sc' && noSched ? 0 : FL, tabbed = (k === 'sc' || (k === 'st' && stTabs)) && FLn >= 0;
         main().querySelectorAll('.ftabs .xtb').forEach(function (a) { a.classList.toggle('on', +a.dataset.ft === FL); });
+        var oneList = k === 'sc' && FLn < 0;  // Schedule + All: the merged list only
         main().querySelectorAll('.card[data-fl]').forEach(function (c) {
-          c.hidden = tabbed && +c.dataset.fl !== FLn;
+          if (c.dataset.fl === 'all') { c.hidden = !oneList; c.classList.toggle('fl-one', oneList); return; }
+          c.hidden = oneList || (tabbed && +c.dataset.fl !== FLn);
           c.classList.toggle('fl-one', tabbed);
         });
       };
