@@ -294,18 +294,33 @@
     var set = {}; keys.forEach(function (k) { set[k] = 1; });
     var sa = sumOf(fla, set), sb = sumOf(flb, set);
     var anyRt = sa.rt || sb.rt || C.some(function (c) { return c.a.rt || c.b.rt; });
-    function tbl(ls) {
+    // head to head is everyone's own page, not the left player's: each person picked goes by first name, or initial +
+    // last name when two share one (Shirin, 2026-12-22). Bold only sets them apart from others on the line, so a
+    // pair against a pair needs none.
+    var picked = [[S.a, A], [S.b, B]].concat(dbl ? [[S.a2, A2], [S.b2, B2]] : []).map(function (x) { return { k: x[0], f: first(x[1].nm) }; });
+    function short(p) { return picked.filter(function (q) { return q.f === p.f && q.k !== p.k; }).length ? '' : p.f; }
+    function ownNames(t) {
+      t.querySelectorAll('.pn a[href]').forEach(function (a) {
+        var p = picked.filter(function (q) { return a.href.slice(-q.k.length) === q.k; })[0]; if (!p) return;
+        if (!dbl) a.classList.add('mu-me');
+        if (short(p)) a.querySelectorAll('.fn, .sn').forEach(function (n) { n.textContent = short(p); });
+      });
+      var me = t.querySelector('.pn.me .mel');
+      if (me && !short(picked[0])) me.textContent = A.nm.charAt(0) + '. ' + A.nm.split(' ').slice(-1)[0];
+      if (me && dbl) me.classList.add('mu-pl');
+    }
+    function tbl(ls, own) {
       var rows = ls.slice().sort(function (x, y) { return dkey(y.r.d) - dkey(x.r.d); });
       var phone = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
       // round the first and last row of each playoff run, as the profile does
       var html = rows.map(function (x, i) {
         var t = x.tr.cloneNode(true), po = t.classList.contains('post');
-        if (x.both) t.querySelectorAll('a[href]').forEach(function (a) { if (a.href.slice(-S.b.length) === S.b) a.classList.add('mu-me'); });
+        if (own || x.both) ownNames(t);
         t.classList.toggle('pf', po && !(rows[i - 1] && rows[i - 1].tr.classList.contains('post')));
         t.classList.toggle('po-l', po && !(rows[i + 1] && rows[i + 1].tr.classList.contains('post')));
         return t.outerHTML;
       }).join('');
-      return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + html + '</tbody></table></div>';
+      return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + (own === 'hh' ? THEAD.replace('>Partner<', '><').replace('>Opponents<', '><') : THEAD) + '<tbody>' + html + '</tbody></table></div>';
     }
     var bare = (dbl ? [[S.a, 1], [S.a2, 1], [S.b, 1], [S.b2, 1]] : [[S.a], [S.b]]).every(function (x) { return qKinds(x[0], x[1]) < 2; });
     function side(page, P, noMx) {
@@ -354,8 +369,8 @@
     var tabBar = tabbed ? '<div class="mu-tabs"><span class="tabs ptabs" role="tablist">' + tabs.map(function (t) {
       return '<button role="tab" data-mtab="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '"' + (t[0] === TAB ? ' class="on"' : '') + '>' + t[1] + ' <span class="mu-tc">' + esc(t[2]) + '</span></button>';
     }).join('') + '</span></div>' : '';
-    var h2hCard = h2h.length ? (tabbed ? '' : secHead('Head to head', hrec)) + '<div class="card mu-card">' + tbl(h2h) + '</div>' : '';
-    var mateCard = mates.length ? (tabbed ? '' : secHead('As partners', mrec)) + '<div class="card mu-card">' + tbl(mates) + '</div>' : '';
+    var h2hCard = h2h.length ? (tabbed ? '' : secHead('Head to head', hrec)) + '<div class="card mu-card">' + tbl(h2h, 'hh') + '</div>' : '';
+    var mateCard = mates.length ? (tabbed ? '' : secHead('As partners', mrec)) + '<div class="card mu-card">' + tbl(mates, 'ap') + '</div>' : '';
     var rows = '<div class="hd nmh">' + esc(fa) + '</div><div class="hd">Opponent</div><div class="hd nmh">' + esc(fb) + '</div>';
     CQ.forEach(function (c) {
       function cell(t, side) { return '<div class="s' + (c.e === side ? ' bt' : '') + '">' + wl(t) + '<small>' + (t.n ? t.gp + '% games' : '–') + '</small></div>'; }
