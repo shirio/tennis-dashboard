@@ -1969,6 +1969,13 @@
       return side.replace(/^<span class="tl">/, '<a class="tl" href="' + esc(href) + '">').replace(/<\/span>$/, '</a>');
     }
     hl = wholeLink(hl, sideHref(m.hk, m.h)); al = wholeLink(al, sideHref(m.ak, m.a));
+    // a line's % opens Matchups for those players, the left side first, partners for doubles (Shirin, 2026-12-22)
+    function muLink(a, b, tag) {
+      var pg = function (x) { return person(D, x).page; };
+      if (!a || !b || !a.length || a.length !== b.length || a.concat(b).some(function (x) { return !pg(x); })) return tag;
+      var q = [['a', a[0]], ['b', b[0]]].concat(a.length > 1 ? [['a2', a[1]], ['b2', b[1]]] : []);
+      return '<a class="oddl" href="' + esc(ROOT + 'matchups.html#' + q.map(function (k) { return k[0] + '=' + pg(k[1]); }).join('&')) + '">' + tag + '</a>';
+    }
     var lines = m.lines.map(function (l) {
       var sets = String(l.s || '').split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); if (p.length !== 2) return x; var hp = l.w === 'a' ? [p[1], p[0]] : p; return homeLeft ? hp[0] + '-' + hp[1] : hp[1] + '-' + hp[0]; });
       var q = l.q || {};
@@ -1992,7 +1999,7 @@
       var dflt = !(l.h && l.h.length) || !(l.a && l.a.length);  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
       return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
         '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + esc(s) + '</span>'; }).join('') +
-        (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dq ? winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls) : '') +
+        (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dq ? muLink(l[Ls], l[Rs], winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls)) : '') +
         // the losing side retired (Shirin, 2026-12-14): "<team> retired" under the partial score, naming the team, not a player
         (l.rt && l.w ? '<em class="dfm">' + esc(sideName(D, m, l.w === 'h' ? 'a' : 'h', true)) + ' retired</em>' : '') + '</div>' +
         '<div class="mt-side r' + (l.w === Rs ? ' won' : '') + dq + '">' + ps(Rs) + '<span></span></div>';
@@ -2019,7 +2026,7 @@
     main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + upLink + '</section>' : '') +
       '<section class="sec last"><div class="mt-wrap"><div class="mt-hx">' +
         '<div class="hn l' + hxw(Ls) + '">' + LH[0] + '</div><div class="hs">' + (m.r ? lw + '–' + lr : 'vs') + '</div><div class="hn r' + hxw(Rs) + '">' + RH[0] + '</div>' +
-        '<div class="hc l">' + LH[1] + '</div><div class="hc m">' + tb + (mtag ? '<span class="mt-ch">' + mtag + '</span>' : '') + '</div><div class="hc r">' + RH[1] + '</div></div>' +
+        '<div class="hc l">' + LH[1] + '</div><div class="hc m">' + tb + (mtag ? '<span class="mt-ch">' + (m.h && m.a && D.teams[m.h] && D.teams[m.a] ? '<a class="oddl" href="' + esc(oddsUrl(D, homeLeft ? m.h : m.a, homeLeft ? m.a : m.h)) + '">' + mtag + '</a>' : mtag) + '</span>' : '') + '</div><div class="hc r">' + RH[1] + '</div></div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
       (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
     fitMatchHead();
