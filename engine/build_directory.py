@@ -2968,6 +2968,80 @@ def _nc(name):
     return name_case(name)
 
 
+def _home_movers(people, areas: dict | None = None, top: int = 5):
+    """Home's shIQ watch for one region: (season label, rising, winning). people = (info rec, gender, page
+    history rows, crawl id). rising = biggest shIQ gain over the 30 days ending at the region's newest match;
+    winning = best record (wins minus losses) since the current season began. With areas (NorCal), every
+    row ends with the player's areas and each area keeps its own top rows, so an area's Home lists its own."""
+    from datetime import date, timedelta
+
+    def _d(s):
+        m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", s or "")
+        return date(int(m.group(3)), int(m.group(1)), int(m.group(2))) if m else None
+    end = max((d for _, _, h, _c in people for r in h if not r.get("wko") and (d := _d(r.get("date")))), default=None)
+    rising, winning, season = [], [], ""
+    if not end:
+        return season, rising, winning
+    # rising: the 30 days ending at the newest rated match (a crawl can land before the engine reruns, and
+    # its fresh rows carry no shIQ yet: Colorado's Rising came out empty on 2026-12-21)
+    end_sq = max((d for _, _, h, _c in people for r in h if r.get("sq") and (d := _d(r.get("date")))), default=end)
+    start30 = end_sq - timedelta(days=30)
+    s0 = date(end.year, 1 if end.month <= 6 else 7, 1)
+    season = f'{"Spring" if end.month <= 6 else "Fall"} {end.year}'
+    for rec, g, h, cpid in people:
+        gain, w, l = 0.0, 0, 0
+        for r in h:
+            d = _d(r.get("date"))
+            if not d or r.get("wko"):
+                continue
+            if d >= s0:
+                w += 1 if r.get("won") else 0
+                l += 0 if r.get("won") else 1
+            if d > start30 and r.get("sq"):
+                gain += r["sq"][1] - r["sq"][0]
+        # [.., gender] (+ areas): gender colors the level like everywhere else (Shirin, 2026-12-21)
+        tail = ["M" if (g or rec.get("g")) == "M" else "F"] + ([areas.get(cpid, "")] if areas is not None else [])
+        if gain > 0 and rec.get("shiq") is not None:
+            rising.append([rec["usta"], _nc(rec["name"]), rec["page"], round(rec["shiq"], 2), round(gain, 2)] + tail)
+        if w:
+            winning.append([rec["usta"], _nc(rec["name"]), rec["page"], w, l] + tail)
+    rising.sort(key=lambda x: (-x[4], x[1]))
+    winning.sort(key=lambda x: (-(x[3] - x[4]), -x[3], x[1]))
+
+    def keep(rows):
+        if areas is None:
+            return rows[:top]
+        seen, out = {}, []
+        for i, r in enumerate(rows):
+            ars = (r[-1] or "").split()
+            if i < top or any(seen.get(a, 0) < top for a in ars):
+                out.append(r)
+                for a in ars:
+                    seen[a] = seen.get(a, 0) + 1
+        return out
+    return season, keep(rising), keep(winning)
+
+
+def _region_movers(pages: dict, page_cpid: dict, info: dict) -> dict:
+    """{region code: (season, rising, winning)} for every region but Nevada, from the pages in its folder
+    (Shirin, 2026-12-21: Rising and Winning for all regions)."""
+    from engine.build_site import STATE_NAMES
+    by: dict = {}
+    for pg, v in pages.items():
+        if "/" not in pg:
+            continue
+        folder = pg.split("/", 1)[0]
+        code = next((c for c, (_n, f) in LIST_AREAS.items() if f == folder), folder).upper()
+        if code not in STATE_NAMES:
+            continue
+        cpid = page_cpid.get(pg)
+        rec = info.get(cpid) or {}
+        if not cpid or not rec.get("usta"):
+            continue
+        by.setdefault(code, []).append((rec, None, v.get("hist") or [], cpid))
+    return {c: _home_movers(pp, _nc_areas_cached() if c == "SF" else None) for c, pp in by.items()}
+
+
 def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
     """Data for Home's seasonal ratings panel (Shirin, 2026-12-01):
     bumped  = every NV player whose newest year-end level differs from the year before
@@ -2997,7 +3071,8 @@ def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
                 k = round((b - a) * 2)
                 if k:
                     bumped.append([f"{a:.1f}{at}", f"{b:.1f}", k, _nc(rec["name"]), rec["page"], g, y1])
-        people.append((rec, g, v.get("hist") or []))
+        if "/" not in pg:  # Nevada's pages only: other regions get their own panel (Shirin, 2026-12-21)
+            people.append((rec, g, v.get("hist") or [], cpid))
     if rows is not None:
         # Every NV list player whose level changed, same as the directory's change
         # column; players without a page have no link (Shirin, 2026-12-01)
@@ -3020,29 +3095,7 @@ def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
             bumped.append([f"{a:.1f}{(r[5][n_y - 1] or '').lower()}", f"{b:.1f}", round((b - a) * 2), _nc(r[0]), r[3] or "", g, ny])
     bumped = [b for b in bumped if b[6] == ny]
     bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
-    end = max((d for _, _, h in people for r in h if not r.get("wko") and (d := _d(r.get("date")))), default=None)
-    rising, winning, season = [], [], ""
-    if end:
-        start30 = end - timedelta(days=30)
-        s0 = date(end.year, 1 if end.month <= 6 else 7, 1)
-        season = f'{"Spring" if end.month <= 6 else "Fall"} {end.year}'
-        for rec, g, h in people:
-            gain, w, l = 0.0, 0, 0
-            for r in h:
-                d = _d(r.get("date"))
-                if not d or r.get("wko"):
-                    continue
-                if d >= s0:
-                    w += 1 if r.get("won") else 0
-                    l += 0 if r.get("won") else 1
-                if d > start30 and r.get("sq"):
-                    gain += r["sq"][1] - r["sq"][0]
-            if gain > 0 and rec.get("shiq") is not None:
-                rising.append([rec["usta"], _nc(rec["name"]), rec["page"], round(rec["shiq"], 2), round(gain, 2)])
-            if w:
-                winning.append([rec["usta"], _nc(rec["name"]), rec["page"], w, l])
-        rising.sort(key=lambda x: (-x[4], x[1]))
-        winning.sort(key=lambda x: (-(x[3] - x[4]), -x[3], x[1]))
+    season, rising, winning = _home_movers(people)
     return {"y": ny, "bumped": [b[:6] for b in bumped], "season": season,
             "rising": rising[:5], "winning": winning[:5]}
 
@@ -3082,8 +3135,9 @@ def _state_bumped(code: str, pid_page: dict) -> dict | None:
     areas = _nc_areas() if code.upper() == "SF" else {}  # NorCal: each row's areas for the picker
     for k, r in new.items():
         o = old.get(k)
-        if not o or o.get("source"):
-            continue  # last year's level must be an official list row (NorCal's 2026 list fills gaps from rosters)
+        if not o:
+            continue  # NorCal's 2026 list fills levels from that season's rosters: we can never pull a past year-end
+            # list from TennisLink, so past rosters are how previous levels are known (Shirin, 2026-12-21)
         a, b = float(o["level"]), float(r["level"])
         n = round((b - a) * 2)
         if not n:
@@ -3190,8 +3244,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "") \
                 or next((c for c, d in AREA_DISTRICT.items() if d == area.upper().replace("USTA/", "")), "")
             w = [usta, b.get("levels") or 1, _nc(v["p"]["name"]), rec["page"], b.get("margin") or 0, code]
-            if code == "SF":  # NorCal: the player's areas, so an area's Home lists its own (Shirin, 2026-12-17)
-                w.append(_nc_areas_cached().get(cpid, ""))
+            # NorCal: the player's areas, so an area's Home lists its own (Shirin, 2026-12-17)
+            w.append(_nc_areas_cached().get(cpid, "") if code == "SF" else "")
+            w.append("M" if i.get("gender") == "M" else "F")  # colors the level (Shirin, 2026-12-21)
             watch.append(w)
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
     home = {STATE: _home_panel(pages, page_cpid, info_by_id, info, rows)}
@@ -3335,19 +3390,22 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     _bs.ALIAS = _crawl_aliases(years, pages, page_cpid, _bs.GENDER)
     codes = sorted(f.stem.upper() for f in crawl_dir(YEAR_FROM).glob("*.json")) if ALL_STATES else [STATE]
     codes = [c for c in codes if c in STATE_NAMES]
+    movers = _region_movers(pages, page_cpid, info) if ALL_STATES else {}
     for c in codes:
         if c not in home:
-            hp = _state_bumped(c, pid_page)
-            if hp:
+            hp = _state_bumped(c, pid_page) or {"y": None, "bumped": []}
+            hp["season"], hp["rising"], hp["winning"] = movers.get(c) or ("", [], [])
+            if hp["bumped"] or hp["rising"] or hp["winning"]:
                 home[c] = hp
-    watch_by = {c: [w[:5] for w in watch if w[5] == c][:10] for c in codes}
+    # rows: [level, steps, name, page, margin, gender] (+ areas for NorCal)
+    watch_by = {c: [w[:5] + [w[7]] for w in watch if w[5] == c][:10] for c in codes}
     if "SF" in watch_by:  # NorCal: each area's top 10 too, tagged with the player's areas
         seen: dict = {}
         keep = []
         for i, w in enumerate(w for w in watch if w[5] == "SF"):
             ars = (w[6] if len(w) > 6 else "").split()
             if i < 10 or any(seen.get(a, 0) < 10 for a in ars):
-                keep.append(w[:5] + [" ".join(ars)])
+                keep.append(w[:5] + [w[7], " ".join(ars)])
             for a in ars:
                 seen[a] = seen.get(a, 0) + 1
         watch_by["SF"] = keep
@@ -3593,7 +3651,9 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
     areas = _nc_areas() if code.upper() == "SF" else {}
     rows = []
     for cpid, pg in sorted(pid_page.items(), key=lambda x: x[1]):
-        if ("/" in pg) == nv or (not nv and not pg.startswith(code.lower() + "/")):
+        # NorCal's pages live in players/norcal/, not players/sf/ (Shirin, 2026-12-21: NorCal parity)
+        folder = (LIST_AREAS.get(code.lower()) or (None, code.lower()))[1]
+        if ("/" in pg) == nv or (not nv and not pg.startswith(folder + "/")):
             continue
         y0, person = _PAST_PEOPLE.get(cpid) or (YEAR_FROM, (_CRAWL.get("people") or {}).get(cpid)
                                                 or _LIST_PEOPLE.get(cpid) or {})

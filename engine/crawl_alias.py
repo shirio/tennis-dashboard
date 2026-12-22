@@ -51,10 +51,13 @@ def alias_map(years: dict | None = None) -> dict:
     gender = _genders(years)
     sigs: dict = defaultdict(set)
     names: dict = {}
+    played: set = set()
     for c in years.values():
         for pid, person in (c.get("people") or {}).items():
             sigs[pid].update(team_sig(t) for t in person.get("teams") or [])
             names.setdefault(pid, _nkey(person.get("name") or ""))
+            if person.get("matches"):
+                played.add(pid)
     by_name: dict = defaultdict(list)
     for pid, nk in names.items():
         if not str(pid).startswith("x:") and nk:
@@ -68,6 +71,7 @@ def alias_map(years: dict | None = None) -> dict:
                 if not (ga and gender.get(real) and gender.get(real) != ga) and sigs[pid] & sigs[real]]
         if len(hits) == 1:
             out[pid] = hits[0]
+    out.update(_nickname_aliases(names, sigs, played, gender, out))
     if cache:
         _MAP = out
         reals = set(out.values())
@@ -75,6 +79,60 @@ def alias_map(years: dict | None = None) -> dict:
             for pid, person in (years[y].get("people") or {}).items():
                 if pid in reals:
                     _REAL[pid] = person
+    return out
+
+
+# common short forms that aren't a prefix of the full first name (a prefix like Dani/Danielle needs no entry)
+NICKNAMES = {
+    "elizabeth": {"liz", "beth", "betsy", "betty", "lisa", "eliza"}, "margaret": {"peggy", "maggie", "meg", "marge"},
+    "katherine": {"kathy", "kate", "katie", "kat"}, "catherine": {"cathy", "kate", "katie", "cat"},
+    "kathleen": {"kathy", "kate", "katie"}, "william": {"bill", "billy", "will", "liam"}, "robert": {"bob", "bobby", "rob"},
+    "richard": {"rick", "rich", "dick"}, "james": {"jim", "jimmy", "jamie"}, "michael": {"mike"},
+    "rebecca": {"becky", "becca"}, "patricia": {"patty", "trish", "tricia", "pat"}, "jennifer": {"jen", "jenny"},
+    "susan": {"sue", "suzy"}, "deborah": {"debbie", "deb", "debi"}, "debra": {"debbie", "deb", "debi"},
+    "theodore": {"ted", "teddy"}, "edward": {"ed", "eddie", "ted"}, "joseph": {"joe", "joey"}, "anthony": {"tony"},
+    "charles": {"chuck", "charlie"}, "victoria": {"vicky", "tori"}, "alexandra": {"alex", "sasha"},
+}
+
+
+def _first_names_match(a: str, b: str) -> bool:
+    """One first name is the other's short form: a prefix of 3+ letters (Dani / Danielle) or a known nickname."""
+    a, b = (a, b) if len(a) <= len(b) else (b, a)
+    if a == b:
+        return False  # same full name is the exact-name rule's job
+    if len(a) >= 3 and b.startswith(a):
+        return True
+    return a in NICKNAMES.get(b, ())
+
+
+def _nickname_aliases(names: dict, sigs: dict, played: set, gender: dict, taken: dict) -> dict:
+    """A roster-only ``x:`` person (on a TennisLink roster, never in a match, in no season) joins the one teammate
+    with a TennisLink id, the same last name and a short or long form of the same first name (Shirin, 2026-12-21:
+    DTC2's fall roster lists "Danielle Ambrosio", her scorecards and the NTRP list "Dani Ambrosio"). Same team
+    evidence as the exact-name rule; none or several candidates stays as it is."""
+    by_sig: dict = defaultdict(set)
+    for pid in names:
+        if not str(pid).startswith("x:"):
+            for s in sigs[pid]:
+                by_sig[s].add(pid)
+    out = {}
+    for pid, nk in names.items():
+        if not str(pid).startswith("x:") or pid in taken or pid in played:
+            continue
+        parts = nk.split()
+        if len(parts) < 2:
+            continue
+        ga = gender.get(pid)
+        cands = set().union(*(by_sig.get(s, set()) for s in sigs[pid])) if sigs[pid] else set()
+        hits = []
+        for real in cands:
+            rp = names.get(real, "").split()
+            if len(rp) < 2 or rp[-1] != parts[-1] or (ga and gender.get(real) and gender.get(real) != ga):
+                continue
+            if _first_names_match(parts[0], rp[0]):
+                hits.append(real)
+        if len(hits) == 1:
+            out[pid] = hits[0]
     return out
 
 
