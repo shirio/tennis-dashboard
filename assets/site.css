@@ -1639,6 +1639,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 /* the two players' names over their columns: bold and dark, like the opponent names (Shirin, 2026-12-15) */
 .mi .hd.nmh { color: var(--ink); font-weight: 600; font-size: 15px; }
 .mu table.pm a.mu-me { font-weight: 600; color: var(--ink); }
+.mu table.pm .pn.me .mel.mu-pl { font-weight: 400; }
 .mu-tabs { margin: 22px 0 4px; }
 .mu-tabs .mu-tc { opacity: .6; font-weight: 400; font-variant-numeric: tabular-nums; }
 .mu-tabs + .mtop, .mu-tabs + .card { margin-top: 12px; }
