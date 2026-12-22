@@ -1699,6 +1699,29 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
   .nc-maps .mp-t.nc-t { font-size: 14px; }
 }
 
+/* league flight tabs, F1 (Shirin's pick, 2026-12-21): one row under Standings / Schedule; the flight's card drops its title */
+/* S1 (Shirin's pick, 2026-12-21): lighter than the page tabs so the two rows don't crowd */
+.ftabs-row { padding-top: 10px; padding-bottom: 0; }
+.ftabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 0; }
+.tabs.ftabs a.xtb { font-size: 13px; padding: 4px 11px; background: transparent; color: var(--muted); box-shadow: none; }
+.tabs.ftabs a.xtb:hover { background: #EFEAE0; color: var(--ink2); }
+.tabs.ftabs a.xtb.on { background: linear-gradient(180deg, #F6E6D8, #EED6C2); color: #8A4A22; box-shadow: none; }
+.card[data-fl].fl-one { min-width: min(100%, 560px); }
+.card[data-fl].fl-one > .ct { display: none; }
+.card[data-fl][hidden], .ftabs-row[hidden] { display: none; }
+.sch .hah { font-size: 12px; color: var(--muted); cursor: default; padding-top: 4px; padding-bottom: 0; }
+.sch .hah:hover { background: none; }
+/* H1 (Shirin's pick, 2026-12-21): home/away marker and start times on posted schedules */
+.hr .ha { display: inline-block; min-width: 20px; color: var(--muted); font-size: 13px; margin-right: 2px; }
+.tmx { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
+.sch.tms { grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); }
+.sch.tms .mx .rd { grid-column: 3; }
+.sch .tm0 { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tm-list .dt:has(> .tmx) { display: inline-grid; grid-template-columns: 3em 4.2em; }
+.tm-list .dt .tmx { font-size: inherit; text-align: right; }
+.tm-list .nw.bye, .sch .mx.bye .side, .sch .mx.bye .side a { color: var(--muted); }
+.sch .mx.bye { cursor: default; }
+.sch .mx.bye:hover { background: none; }
 /* win chance (Shirin's W1, 2026-12-19): arrow toward the winner + their chance going in; a surprise gets a gold bolt */
 .wf { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; color: #8C8577; }
 .wf .wa { width: 7px; height: 9px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; }
