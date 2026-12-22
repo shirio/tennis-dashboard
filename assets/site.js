@@ -902,7 +902,7 @@
       // before it's played: the arrow points at the favorite with its chance, from both Sharks lineups (Shirin's round 21)
       var score = r && opts.pill ? '<span class="scp ' + (r[2] === 'h' ? 'wp' : r[2] === 'a' ? 'lp' : 'np') + '">' + r[0] + '–' + r[1] + '</span>' : r ? (r[0] + '–' + r[1]) : m.fp != null && m.h && m.a ? '<a class="oddl" href="' + esc(oddsUrl(D, m.h, m.a)) + '">' + winTag(m.fp >= 50 ? m.fp : 100 - m.fp, m.fp >= 50, true) + '</a>' : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
-      var by = m.tb && tieBy(m, true), tb = by ? (by[0] ? by[1] + '<span class="tbw">' + by[0] + '</span>' : tieTwo(by, hw)) : '';
+      var by = m.tb && tieBy(m, true), tb = by ? tieTwo(by, hw) : '';
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
@@ -912,7 +912,7 @@
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
       out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(opts.dateCol ? md(m.d) : m.t || '') + '</span>' : '') +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
-        '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + (tb ? '<span class="tb">' + tb + '</span>' : '') + '</span></div>' +
+        '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + tb + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
     });
     out += byeRow(lastDay);
@@ -933,7 +933,8 @@
   // what decided a 2–2, in the order the teams show: "5–4 sets", "39–31 games"; a #1 doubles decision is "‹ D1 win",
   // the arrow pointing at the team that won it (Shirin, 2026-12-22). One team on the line (team list): "D1 win" / "D1 loss"
   function tieText(by, won) { return by[0] ? by[1] + ' ' + by[0] : 'D1 ' + (won ? 'win' : 'loss'); }
-  function tieTwo(by, leftWon) { return by[0] ? by[1] + ' ' + by[0] : leftWon ? WC_L + ' D1 win' : 'D1 win ' + WC_R; }
+  // the number centers under the match score and the word hangs off to its right (Shirin, 2026-12-22)
+  function tieTwo(by, leftWon) { return by[0] ? '<span class="tb"><span class="tbg" aria-hidden="true">' + by[0] + ' </span>' + by[1] + ' ' + by[0] + '</span>' : leftWon ? WC_L + ' D1 win' : 'D1 win ' + WC_R; }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
     // anywhere on the match's top row toggles its lines, gaps included (Shirin, 2026-12-02)
