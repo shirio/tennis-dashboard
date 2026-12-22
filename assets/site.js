@@ -577,6 +577,27 @@
     var p = person(D, ref), n = short ? initials(p.n) : p.n;
     return p.page ? '<a href="' + esc(ROOT + p.page) + '" class="nw">' + esc(n) + '</a>' : '<span class="nw">' + esc(n) + '</span>';
   }
+  // the full name, carrying its initial + last for fitLines (Shirin, 2026-12-21: full names when they fit)
+  function plinkFit(D, ref) {
+    var p = person(D, ref), sh = initials(p.n), d = sh !== p.n ? ' data-sh="' + esc(sh) + '"' : '';
+    return p.page ? '<a href="' + esc(ROOT + p.page) + '" class="nw"' + d + '>' + esc(p.n) + '</a>' : '<span class="nw"' + d + '>' + esc(p.n) + '</span>';
+  }
+  // an open match's lines: start from full names; while the lines are wider than their box, the widest full name
+  // shortens to initial + last
+  function fitLines(ln) {
+    if (!ln || ln.hidden) return;
+    var g = ln.querySelector('.lg-lines') || ln, ns = [].slice.call(g.querySelectorAll('.nw[data-sh]'));
+    ns.forEach(function (a) { if (a.dataset.full) a.textContent = a.dataset.full; });
+    var room = ln.clientWidth;
+    for (var i = 0; i < ns.length && g.scrollWidth > room + 1; i++) {
+      var w = ns.filter(function (a) { return !a.dataset.full || a.textContent === a.dataset.full; })
+        .sort(function (a, b) { return b.getBoundingClientRect().width - a.getBoundingClientRect().width; })[0];
+      if (!w) break;
+      w.dataset.full = w.textContent; w.textContent = w.dataset.sh;
+    }
+  }
+  TM.fitLines = fitLines;
+  window.addEventListener('resize', function () { document.querySelectorAll('.mx.open .mx-lines').forEach(fitLines); });
   function teamName(D, tid, fallback, short) {
     var t = D.teams[tid];
     return t ? (short ? t.sh || t.n : t.n) : (fallback || '');
@@ -849,7 +870,9 @@
   function schedule(D, mids, opts) {
     opts = opts || {};
     var out = '', lastDay = '', lastRd = '';
-    var tms = mids.some(function (x) { return D.matches[x] && D.matches[x].t; });
+    // opts.dateCol: each match's date in the left column, no date headers (Team matchups head to head: one match a
+    // date); opts.pill: the score as a W / L pill for the left side, so the row reads as tappable (Shirin, 2026-12-21)
+    var tms = opts.dateCol || mids.some(function (x) { return D.matches[x] && D.matches[x].t; });
     // a flight's teams without a match on a play date have a bye that day (Shirin, 2026-12-21)
     var byDay = {};
     if (opts.flightTeams) mids.forEach(function (x) { var m = D.matches[x]; if (m) (byDay[m.d] = byDay[m.d] || {})[m.h] = (byDay[m.d][m.a] = 1); });
@@ -861,8 +884,8 @@
     mids.forEach(function (mid) {
       var m = D.matches[mid];
       if (!m) return;
-      if (m.d !== lastDay) { out += byeRow(lastDay) + '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
-      if (m.rd && m.rd !== lastRd) { out += '<div class="dh rdh">' + esc(m.rd) + '</div>'; lastRd = m.rd; }
+      if (m.d !== lastDay && !opts.dateCol) { out += byeRow(lastDay) + '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
+      if (m.rd && m.rd !== lastRd && !opts.dateCol) { out += '<div class="dh rdh">' + esc(m.rd) + '</div>'; lastRd = m.rd; }
       // phones show each team's short name (S. Trail, SoHi 1) so a name stays on one line (Shirin, 2026-12-02)
       function both(side) {
         var f = sideName(D, m, side), sh = sideName(D, m, side, true);
@@ -872,17 +895,17 @@
       var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
       // before it's played: the arrow points at the favorite with its chance, from both Sharks lineups (Shirin's round 21)
-      var score = r ? (r[0] + '–' + r[1]) : m.fp != null ? winTag(m.fp >= 50 ? m.fp : 100 - m.fp, m.fp >= 50, true) : '<span class="mut">–</span>';
+      var score = r && opts.pill ? '<span class="scp ' + (r[2] === 'h' ? 'wp' : r[2] === 'a' ? 'lp' : 'np') + '">' + r[0] + '–' + r[1] + '</span>' : r ? (r[0] + '–' + r[1]) : m.fp != null ? winTag(m.fp >= 50 ? m.fp : 100 - m.fp, m.fp >= 50, true) : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
-      var tb = m.tb ? '<span class="tbw">games</span>' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
+      var by = m.tb && tieBy(m, hw), tb = by ? (by[0] ? '<span class="tbw">' + by[0] + '</span>' : '') + by[1] : '';
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
-        return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plink(D, x, true); }).join('') + '</span>' +
-          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join('') + '</span>';
+        return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plinkFit(D, x); }).join('') + '</span>' +
+          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plinkFit(D, x); }).join('') + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
-      out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(m.t || '') + '</span>' : '') +
+      out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(opts.dateCol ? md(m.d) : m.t || '') + '</span>' : '') +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
         '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + (tb ? '<span class="tb">' + tb + '</span>' : '') + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
@@ -895,6 +918,14 @@
     var hah = out && !opts.champ && !opts.noHA ? '<div class="mx"><div class="mx-row hah">' + (tms ? '<span></span>' : '') + '<span class="side r">Home</span><span class="sc">' + odds + '</span><span class="side l">Away</span><span class="rd"></span></div></div>' : '';
     return '<div class="sch' + (tms ? ' tms' : '') + '">' + hah + out + '</div>';
   }
+  // what settled a tied match, winner or `home` side first: ['sets', '5–4'], ['games', '43–38'] or ['', '#1 doubles']
+  // (Shirin's pick, 2026-12-21). tb = [home sets, away sets, home games, away games]
+  function tieBy(m, home) {
+    var t = m.tb, k = t[0] !== t[1] ? 0 : 2;
+    if (k && t[2] === t[3] && m.r && m.r[2]) return ['', '#1 doubles'];
+    return [k ? 'games' : 'sets', home ? t[k] + '–' + t[k + 1] : t[k + 1] + '–' + t[k]];
+  }
+  function tieText(by, won) { return by[0] ? by[1] + ' ' + by[0] : (won ? 'won ' : 'lost ') + by[1]; }  // "5–4 sets", "lost #1 doubles"
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
     // anywhere on the match's top row toggles its lines, gaps included (Shirin, 2026-12-02)
@@ -903,6 +934,7 @@
     var ln = mx.querySelector('.mx-lines');
     if (!ln) return;
     ln.hidden = !ln.hidden; mx.classList.toggle('open', !ln.hidden);
+    fitLines(ln);
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.tabs button');
@@ -1060,7 +1092,7 @@
     // before any schedule is posted, the Schedule tab is one short note, not an empty card per flight (Shirin, 2026-12-21)
     var noSched = L.flights.every(function (f) { return !f.mids.length; });
     var ftPs = (stTabs ? ['st'] : []).concat(noSched ? [] : ['sc']).join(' ');
-    var ftabs = nfl > 1 && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs">' + L.flights.map(function (f, i) {
+    var ftabs = nfl > 1 && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs"><a class="xtb" href="#" data-ft="-1">All</a>' + L.flights.map(function (f, i) {
       return '<a class="xtb" href="#" data-ft="' + i + '">' + esc(f.name || 'Flight ' + (i + 1)) + '</a>';
     }).join('') + '</span></section>' : '';
     main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) + ftabs +
@@ -1083,10 +1115,11 @@
     }
     wireTabs('st');
     if (nfl > 1) {
-      var FL = 0;
+      // "All" first and on by default: every flight stacked with its title (Shirin, 2026-12-21)
+      var FL = -1;
       var paintFl = function () {
-        var on = main().querySelector('.ptabs button.on'), k = on ? on.dataset.ptab : 'st', tabbed = k === 'sc' || (k === 'st' && stTabs);
-        var FLn = k === 'sc' && noSched ? 0 : FL;
+        var on = main().querySelector('.ptabs button.on'), k = on ? on.dataset.ptab : 'st';
+        var FLn = k === 'sc' && noSched ? 0 : FL, tabbed = (k === 'sc' || (k === 'st' && stTabs)) && FLn >= 0;
         main().querySelectorAll('.ftabs .xtb').forEach(function (a) { a.classList.toggle('on', +a.dataset.ft === FL); });
         main().querySelectorAll('.card[data-fl]').forEach(function (c) {
           c.hidden = tabbed && +c.dataset.fl !== FLn;
@@ -1683,8 +1716,8 @@
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h, r = m.r;
       var mine = home ? r[0] : r[1], theirs = home ? r[1] : r[0], won = r[2] === (home ? 'h' : 'a');
       return '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span>' + (m.tb
-        // tied matches: the games sit beside the pill on the same line, "38–43 games" (Shirin's pick A, 2026-12-10)
-        ? '<span class="pw pwa"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tbs">' + (home ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + ' games</span></span>'
+        // tied matches: what decided it sits beside the pill on the same line, "38–43 games" (Shirin's pick A, 2026-12-10; sets and #1 doubles 2026-12-21)
+        ? '<span class="pw pwa"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tbs' + (tieBy(m, home)[0] ? '' : ' tbd') + '">' + tieText(tieBy(m, home), won) + '</span></span>'
         : '<a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a>') + '<span></span></div>';
     }).join('');
     // with start times, the date and time share one cell as two columns: dates left, times right so the pm's line
@@ -1941,13 +1974,13 @@
       if (hw !== 50) fav = '<div class="mch">Favorite: <b>' + esc(sideName(D, m, hw > 50 ? 'h' : 'a')) + ' ' + (hw > 50 ? hw : 100 - hw) + '%</b></div>';
     }
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
-    var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
+    var tb = m.tb ? '<span class="sm mut" style="font-size:14px">' + tieBy(m, homeLeft).join(' ').trim() + '</span>' : '';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
     main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + upLink + '</section>' : '') +
-      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div>' +
+      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c" data-sh="' + esc(JSON.stringify(C ? [] : [sideName(D, m, Ls, true), sideName(D, m, Rs, true)])) + '"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
       (lines ? '<div class="card mt-lines">' + fav + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
-    alignMatchHead();
+    fitMatchHead();
   }
   function alignMatchHead() {
     var t = document.querySelector('.mt-title.mt-c'); if (!t) return;
@@ -1966,7 +1999,48 @@
     var a = Math.round(mr.left + mr.width / 2 - tr.left - sw / 2 - gap);
     if (a > 40) t.style.gridTemplateColumns = a + 'px max-content minmax(0, 1fr)';
   }
-  window.addEventListener('resize', function () { alignMatchHead(); });
+  // a team name that would wrap shrinks the headline (both names, same size) to fit on one line, down to 75%; when
+  // even that wraps, a side with a short name (SoHi, S. Trail) uses it instead, and past that it wraps
+  // (Shirin, 2026-12-21: full name when it fits)
+  function fitMatchHead() {
+    var t = document.querySelector('.mt-title.mt-c'); if (!t) return;
+    var sh = []; try { sh = JSON.parse(t.dataset.sh || '[]'); } catch (e) {}
+    var sides = [t.children[0], t.children[2]].map(function (sp, i) {
+      var a = sp && sp.querySelector('.tl'), tx = a && a.firstChild;
+      if (!tx || tx.nodeType !== 3) return null;
+      if (tx.__full == null) tx.__full = tx.nodeValue;
+      tx.nodeValue = tx.__full;
+      return { sp: sp, a: a, tx: tx, sh: sh[i] && sh[i] !== tx.__full ? sh[i] : null };
+    });
+    t.style.fontSize = '';
+    function ratio() {
+      alignMatchHead();
+      var r = 1;
+      sides.forEach(function (o) {
+        if (!o) return;
+        o.a.style.whiteSpace = 'nowrap';
+        var rg = document.createRange(); rg.selectNodeContents(o.tx);
+        // room = the whole grid column (the left name hugs its text, so measure from the title's edge)
+        var tr = t.getBoundingClientRect(), sr = o.sp.getBoundingClientRect();
+        var need = rg.getBoundingClientRect().width, have = o.sp === t.children[0] ? sr.right - tr.left : tr.right - sr.left;
+        o.a.style.whiteSpace = '';
+        o.r = need > have - 2 ? (have - 2) / need : 1; r = Math.min(r, o.r);
+      });
+      return r;
+    }
+    var base = parseFloat(getComputedStyle(t).fontSize);
+    function shrink(min) {  // step down until both names fit; true when they do at or above min
+      for (var fs = base; ; fs -= .5) {
+        t.style.fontSize = fs < base ? fs + 'px' : '';
+        if (ratio() >= 1) return true;
+        if (fs - .5 < min) return false;
+      }
+    }
+    if (shrink(base * .75)) return;
+    sides.forEach(function (o) { if (o && o.sh && o.r < 1) o.tx.nodeValue = o.sh; });
+    if (!shrink(base * .75)) { t.style.fontSize = ''; alignMatchHead(); }
+  }
+  window.addEventListener('resize', function () { fitMatchHead(); });
   // =====================================================================
   // Seasons block (home + Leagues page)
   // =====================================================================
@@ -2400,7 +2474,7 @@
         '<span class="fstg">' + esc(C.stage) + '</span></div>';
     }
     function row(mid, upcoming) {
-      // a 2–2 shows green or red by who won the match (r[2]: USTA tiebreak, sets then games, done in the build); neutral only when even on games too
+      // a 2–2 shows green or red by who won the match (r[2]: USTA tiebreak: sets, games, then #1 doubles, done in the build); neutral only when still undecided
       var m = D.matches[mid], home = m.h === f.t, opp = home ? m.a : m.h, res;
       if (upcoming) res = '<span class="mut">Next</span>';
       else { var won = m.r[2] === (home ? 'h' : 'a'), tie = !m.r[2]; res = '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span>'; }

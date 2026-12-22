@@ -8,6 +8,7 @@ where an unfinished set with the winner ahead is just the clock.
 import re
 from collections import Counter
 
+ONE_SET: set = set()  # leagues where a line is routinely a single set (pro sets, one-set formats)
 TIMED: set = set()  # league names (TennisLink's full name, year dropped) where unfinished sets are routine
 
 
@@ -27,7 +28,7 @@ def _key(league):
 
 def learn(crawls):
     """Mark leagues as timed when over 10% of their scored lines stop mid-set with the winner ahead."""
-    n, cut = Counter(), Counter()
+    n, cut, one = Counter(), Counter(), Counter()
     for c in crawls:
         for m in ((c or {}).get("matches") or {}).values():
             k = _key(m.get("league"))
@@ -36,12 +37,15 @@ def learn(crawls):
                 if not s:
                     continue
                 n[k] += 1
+                one[k] += len(s) == 1
                 a = sum(x > y for x, y in s)
                 b = sum(y > x for x, y in s)
                 if not _done(*s[-1]) and a > b:
                     cut[k] += 1
     TIMED.clear()
     TIMED.update(k for k in n if n[k] >= 20 and cut[k] / n[k] > 0.10)
+    ONE_SET.clear()
+    ONE_SET.update(k for k in n if one[k] / n[k] > 0.10)
 
 
 def is_retired(score, league=""):
@@ -55,3 +59,22 @@ def is_retired(score, league=""):
     if not _done(*s[-1]):
         return _key(league) not in TIMED
     return False
+
+
+def completed(score, league=""):
+    """The sets as they count for standings and tied matches, winner first (USTA Reg. 2.03N): when the loser
+    retired, the winner is credited with every game still to play, and a split goes to a match tiebreak.
+    "6-3 3-0" -> 6-3 6-0; "2-6 1-3" -> 2-6 6-3 1-0. Stopping between sets counts too: a lone "6-2" -> 6-2 6-0, except in one-set
+    leagues (TennisLink scores it so: Spanish Oaks at Spanish Trail, Weekday 4.5, fall 2026). A finished score comes back as it is."""
+    s = _sets(score)
+    if not s or _key(league) in TIMED:  # the clock ended it, not a retirement
+        return s
+    if not is_retired(score, league) and not (len(s) == 1 and max(s[0]) in (6, 7) and _key(league) not in ONE_SET):
+        return s
+    a, b = s[-1]
+    if not _done(a, b):
+        s[-1] = (6, b) if b <= 4 else (7, b)
+    while len(s) < 3 and sum(x > y for x, y in s) < 2:
+        split = len(s) == 2
+        s.append((1, 0) if split else (6, 0))
+    return s

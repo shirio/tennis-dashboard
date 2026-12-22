@@ -152,6 +152,7 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 /* team page: tied-match games beside the pill on one line (Shirin's pick A, 2026-12-10) */
 .pw.pwa { display: inline-flex; align-items: center; gap: 6px; }
 .pw.pwa .tbs { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .pw.pwa .tbd { white-space: normal; width: min-content; min-width: 46px; line-height: 1.2; } }  /* "won #1 / doubles": no wider than "38–43 games", so names keep their room */
 .star { display: inline-flex; border: 0; background: none; padding: 2px; cursor: pointer; vertical-align: middle; }
 .star:hover svg { transform: scale(1.08); }
 .bump-up { color: #1E7B3A; } .bump-upm { color: #6E9B4A; } .bump-dn { color: #A33A2E; } .bump-dnm { color: #C07B73; }
@@ -1022,6 +1023,7 @@ table.pm th.c-date { color: var(--muted); }
    right, captains under each, games under the score (Shirin, 2026-12-02). JS sets the left column width. */
 .mt-title.mt-c { grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); justify-content: stretch; margin-bottom: 16px; }
 .mt-title.mt-c > span:first-child, .mt-title.mt-c > span.ms-l { text-align: right; justify-self: end; }
+.mt-title.mt-c > span:nth-child(2):not(.ms-l):not(.sm) { text-align: center; }  /* the score centers over "games 36–36" when that line is wider (Shirin, 2026-12-21) */
 .mt-title.mt-c > span.ms-l { text-align: left; max-width: 100%; }
 .mt-title.mt-c > span.sm { grid-row: 3; grid-column: 2; justify-self: center; white-space: nowrap; font-size: 13px !important; }
 @media (max-width: 760px) {
@@ -1748,7 +1750,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .wf, .wf.up { color: #4A6684; font-weight: 500; }
 .tm-list .nw .fvx { margin-left: 6px; font-size: 12.5px; }
 /* Matchups chance strip, C5 (Shirin's pick, 2026-12-21) */
-.mu-ch { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 8px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E7E1D4; background: linear-gradient(180deg, #FFFFFF, #F6F2EA); }
+.mu-ch { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 8px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05);  /* same edge as the records band (Shirin, 2026-12-21) */ background: linear-gradient(180deg, #FFFFFF, #F6F2EA); }
 .mu-ch .h { padding: 6px 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
 .mu-ch .h b { font-size: 16px; font-weight: 650; color: var(--ink); margin-right: 3px; }
 .mu-ch .h.win { background: linear-gradient(180deg, #EEF6EE, #E2EFE2); }
@@ -1833,6 +1835,15 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-hhs { margin-top: 18px; }
 .pr-hhc { width: min(100%, 640px); }
 
+/* Team matchups head to head (Shirin, 2026-12-21): the series record at the title's size and baseline, regular
+   weight (no new styles, nothing extra bold); each match is one row with its date; the score is a W / L pill for the left team, inviting a tap */
+.pr-hhs .mtt, .pr-hhs .mtt h2 { align-items: baseline; }
+.pr-hhs .mtt h2, .pr-hhs .mrec { font-size: 24px; }  /* the record is the title's size, regular weight, on its baseline */
+.pr-hhs .mrec { color: var(--ink); font-weight: 400; }
+@media (max-width: 760px) { .pr-hhs .mtt { align-items: baseline; flex-wrap: wrap; row-gap: 2px; } }  /* a long team name drops the record to its own line */
+.sch .mx-row .scp { font-size: 14px; padding: 2px 10px; justify-self: center; }
+.sch .mx-row .scp.np { background: linear-gradient(180deg, #F4F0E8, #EAE4D8); color: var(--ink2); border-radius: 999px; font-weight: 600; }
+.sch .mx-row:hover .scp { filter: brightness(.97); }
 /* team list bye row, Y3 (Shirin's pick, 2026-12-21): "Bye" right after the date, the row short, faded and in italics,
    out of the time / team / odds columns so the match rows stay aligned */
 .tm-list .hr.byr { opacity: .75; font-size: 13px; padding-top: 0; padding-bottom: 0; }
