@@ -303,11 +303,11 @@
     });
     if (!rows.length) return '';
     rows.sort(function (x, y) { return dk(y[0]) - dk(x[0]); });
-    var rec = w > l ? TA.T.n + ' ' + w + '–' + l : l > w ? TB.T.n + ' ' + l + '–' + w : 'Even ' + w + '–' + l;
-    return '<div class="mtop pr-hhs"><div class="mtt"><h2>Head to head</h2><span class="mrec">' + esc(rec) + '</span></div></div>' +
+    var rec = w > l ? '<b>' + esc(TA.T.n) + '</b> ' + w + '–' + l : l > w ? '<b>' + esc(TB.T.n) + '</b> ' + l + '–' + w : 'Even ' + w + '–' + l;
+    return '<div class="mtop pr-hhs"><div class="mtt"><h2>Head to head</h2><span class="mrec">' + rec + '</span></div></div>' +
       // the league schedule's rows: tap one to open its lines in place (Shirin, 2026-12-21)
       // sides follow the page: the left team picked up top is always on the left here (Shirin, 2026-12-21)
-      '<div class="card pr-hhc">' + TM.matchList(leftFirst(D, rows), rows.map(function (r) { return r[1]; }), { noHA: 1 }) + '</div>';
+      '<div class="card pr-hhc">' + TM.matchList(leftFirst(D, rows), rows.map(function (r) { return r[1]; }), { noHA: 1, dateCol: 1, pill: 1 }) + '</div>';
   }
   // a copy of D where each listed match the left team played away is turned around (home <-> away), so the list's
   // left column is always the left team. Set scores are winner-first, so they stay; who won flips.

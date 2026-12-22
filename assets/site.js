@@ -842,7 +842,9 @@
   function schedule(D, mids, opts) {
     opts = opts || {};
     var out = '', lastDay = '', lastRd = '';
-    var tms = mids.some(function (x) { return D.matches[x] && D.matches[x].t; });
+    // opts.dateCol: each match's date in the left column, no date headers (Team matchups head to head: one match a
+    // date); opts.pill: the score as a W / L pill for the left side, so the row reads as tappable (Shirin, 2026-12-21)
+    var tms = opts.dateCol || mids.some(function (x) { return D.matches[x] && D.matches[x].t; });
     // a flight's teams without a match on a play date have a bye that day (Shirin, 2026-12-21)
     var byDay = {};
     if (opts.flightTeams) mids.forEach(function (x) { var m = D.matches[x]; if (m) (byDay[m.d] = byDay[m.d] || {})[m.h] = (byDay[m.d][m.a] = 1); });
@@ -854,8 +856,8 @@
     mids.forEach(function (mid) {
       var m = D.matches[mid];
       if (!m) return;
-      if (m.d !== lastDay) { out += byeRow(lastDay) + '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
-      if (m.rd && m.rd !== lastRd) { out += '<div class="dh rdh">' + esc(m.rd) + '</div>'; lastRd = m.rd; }
+      if (m.d !== lastDay && !opts.dateCol) { out += byeRow(lastDay) + '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
+      if (m.rd && m.rd !== lastRd && !opts.dateCol) { out += '<div class="dh rdh">' + esc(m.rd) + '</div>'; lastRd = m.rd; }
       // phones show each team's short name (S. Trail, SoHi 1) so a name stays on one line (Shirin, 2026-12-02)
       function both(side) {
         var f = sideName(D, m, side), sh = sideName(D, m, side, true);
@@ -864,7 +866,7 @@
       var hn = opts.champ ? champSide(D, opts.champ, m.hk, opts.local) : both('h');
       var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
-      var score = r ? (r[0] + '–' + r[1]) : '<span class="mut">–</span>';
+      var score = r && opts.pill ? '<span class="scp ' + (r[2] === 'h' ? 'wp' : r[2] === 'a' ? 'lp' : 'np') + '">' + r[0] + '–' + r[1] + '</span>' : r ? (r[0] + '–' + r[1]) : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
       var tb = m.tb ? '<span class="tbw">games</span>' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
@@ -874,7 +876,7 @@
           '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join('') + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
-      out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(m.t || '') + '</span>' : '') +
+      out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(opts.dateCol ? md(m.d) : m.t || '') + '</span>' : '') +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
         '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + (tb ? '<span class="tb">' + tb + '</span>' : '') + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
