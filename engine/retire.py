@@ -55,3 +55,19 @@ def is_retired(score, league=""):
     if not _done(*s[-1]):
         return _key(league) not in TIMED
     return False
+
+
+def completed(score, league=""):
+    """The sets as they count for standings and tied matches, winner first (USTA Reg. 2.03N): when the loser
+    retired, the winner is credited with every game still to play, and a split goes to a match tiebreak.
+    "6-3 3-0" -> 6-3 6-0; "2-6 1-3" -> 2-6 6-3 1-0. A finished score comes back as it is."""
+    s = _sets(score)
+    if not s or _key(league) in TIMED or not is_retired(score, league):  # the clock ended it, not a retirement
+        return s
+    a, b = s[-1]
+    if not _done(a, b):
+        s[-1] = (6, b) if b <= 4 else (7, b)
+    while len(s) < 3 and sum(x > y for x, y in s) < 2:
+        split = len(s) == 2
+        s.append((1, 0) if split else (6, 0))
+    return s
