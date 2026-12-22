@@ -570,6 +570,27 @@
     var p = person(D, ref), n = short ? initials(p.n) : p.n;
     return p.page ? '<a href="' + esc(ROOT + p.page) + '" class="nw">' + esc(n) + '</a>' : '<span class="nw">' + esc(n) + '</span>';
   }
+  // the full name, carrying its initial + last for fitLines (Shirin, 2026-12-21: full names when they fit)
+  function plinkFit(D, ref) {
+    var p = person(D, ref), sh = initials(p.n), d = sh !== p.n ? ' data-sh="' + esc(sh) + '"' : '';
+    return p.page ? '<a href="' + esc(ROOT + p.page) + '" class="nw"' + d + '>' + esc(p.n) + '</a>' : '<span class="nw"' + d + '>' + esc(p.n) + '</span>';
+  }
+  // an open match's lines: start from full names; while the lines are wider than their box, the widest full name
+  // shortens to initial + last
+  function fitLines(ln) {
+    if (!ln || ln.hidden) return;
+    var g = ln.querySelector('.lg-lines') || ln, ns = [].slice.call(g.querySelectorAll('.nw[data-sh]'));
+    ns.forEach(function (a) { if (a.dataset.full) a.textContent = a.dataset.full; });
+    var room = ln.clientWidth;
+    for (var i = 0; i < ns.length && g.scrollWidth > room + 1; i++) {
+      var w = ns.filter(function (a) { return !a.dataset.full || a.textContent === a.dataset.full; })
+        .sort(function (a, b) { return b.getBoundingClientRect().width - a.getBoundingClientRect().width; })[0];
+      if (!w) break;
+      w.dataset.full = w.textContent; w.textContent = w.dataset.sh;
+    }
+  }
+  TM.fitLines = fitLines;
+  window.addEventListener('resize', function () { document.querySelectorAll('.mx.open .mx-lines').forEach(fitLines); });
   function teamName(D, tid, fallback, short) {
     var t = D.teams[tid];
     return t ? (short ? t.sh || t.n : t.n) : (fallback || '');
@@ -870,8 +891,8 @@
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
-        return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plink(D, x, true); }).join('') + '</span>' +
-          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plink(D, x, true); }).join('') + '</span>';
+        return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plinkFit(D, x); }).join('') + '</span>' +
+          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plinkFit(D, x); }).join('') + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
       out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(m.t || '') + '</span>' : '') +
@@ -892,6 +913,7 @@
     var ln = mx.querySelector('.mx-lines');
     if (!ln) return;
     ln.hidden = !ln.hidden; mx.classList.toggle('open', !ln.hidden);
+    fitLines(ln);
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.tabs button');
