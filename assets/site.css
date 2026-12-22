@@ -1735,6 +1735,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 /* a list with split starts ("11am (x2)" over "12:30pm (x2)") has room for the counts */
 .tm-list:has(.tmx br) .dt:has(> .tmx) { grid-template-columns: 2.8em 76px; }
 .tm-list .nw.bye, .sch .mx.bye .side, .sch .mx.bye .side a { color: var(--muted); }
+.sch .mx.up .mx-row { cursor: default; }
+.sch .mx.up:hover { background: none; }
+.sch .mx.up .side a { display: inline-block; padding: 6px 0; margin: -6px 0; }  /* a finger-sized target, same row height */
 .sch .mx.bye { cursor: default; }
 .sch .mx.bye:hover { background: none; }
 /* win chance (Shirin's W1, 2026-12-19): arrow toward the winner + their chance going in; a surprise gets a gold bolt */

@@ -759,7 +759,7 @@
   function bandRow(card, y) {
     var hit = null;
     card.querySelectorAll('.hr[data-href], .sgr [data-href]').forEach(function (el) {
-      if (hit) return;
+      if (hit || el.closest('[hidden]')) return;  // a hidden tab's rows (Standings behind Schedule) keep their height
       var r = el.getBoundingClientRect();
       if (r.height && y >= r.top && y < r.bottom) hit = el;
     });
@@ -907,10 +907,14 @@
       // phones show each team's short name (S. Trail, SoHi 1) so a name stays on one line (Shirin, 2026-12-02)
       function both(side) {
         var f = sideName(D, m, side), sh = sideName(D, m, side, true);
-        return sh && sh !== f ? '<span class="snf">' + esc(f) + '</span><span class="sns">' + esc(sh) + '</span>' : esc(f);
+        var nm = sh && sh !== f ? '<span class="snf">' + esc(f) + '</span><span class="sns">' + esc(sh) + '</span>' : esc(f);
+        return up && D.teams[m[side]] ? '<a href="' + esc(teamUrl(D.year, D.season, m[side])) + '">' + nm + '</a>' : nm;
       }
-      var hn = opts.champ ? champSide(D, opts.champ, m.hk, opts.local) : both('h');
-      var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
+      // a match with no lines yet has nothing to open, so its team names go to the team pages (Shirin, 2026-12-22);
+      // tapping a played one opens its lines
+      var up = !(m.lines || []).length;
+      var hn = opts.champ ? champSide(D, opts.champ, m.hk, opts.local, up) : both('h');
+      var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local, up) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
       // before it's played: the arrow points at the favorite with its chance, from both Sharks lineups (Shirin's round 21)
       var score = r && opts.pill ? '<span class="scp ' + (r[2] === 'h' ? 'wp' : r[2] === 'a' ? 'lp' : 'np') + '">' + r[0] + '–' + r[1] + '</span>' : r ? (r[0] + '–' + r[1]) : m.fp != null && m.h && m.a ? '<a class="oddl" href="' + esc(oddsUrl(D, m.h, m.a)) + '">' + winTag(m.fp >= 50 ? m.fp : 100 - m.fp, m.fp >= 50, true) + '</a>' : '<span class="mut">–</span>';
@@ -923,7 +927,7 @@
           '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plinkFit(D, x); }).join('') + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
-      out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + (opts.dateCol ? esc(md(m.d)) : mTimeH(m)) + '</span>' : '') +
+      out += '<div class="mx' + (up ? ' up' : '') + '" data-m="' + esc(mid) + '"><div class="mx-row"' + (up ? '' : ' role="button" tabindex="0"') + '>' + (tms ? '<span class="tm0">' + (opts.dateCol ? esc(md(m.d)) : mTimeH(m)) + '</span>' : '') +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
         '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + tb + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
