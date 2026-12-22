@@ -1990,18 +1990,26 @@
     }).join('');
     // "Favored: <team> 85%" over the lines (Shirin, 2026-12-19): the match chance from every line that has one
     var lp = m.lines.filter(function (l) { return l.p != null; });
-    var fav = '';
-    if (lp.length) {
-      var hw = Math.round(100 * matchChance(lp.map(function (l) { return l.p / 100; })).w);
-      if (hw !== 50) fav = '<div class="mch">Favorite: <b>' + esc(sideName(D, m, hw > 50 ? 'h' : 'a')) + ' ' + (hw > 50 ? hw : 100 - hw) + '%</b></div>';
-    }
+    // round 28 (Shirin, 2026-12-22): the match chance sits under the headline score in the line tag's style (arrow at the
+    // winner with its chance going in; before play, at the favorite), replacing the "Favorite:" line in the card
+    var hw = lp.length ? Math.round(100 * matchChance(lp.map(function (l) { return l.p / 100; })).w) : null;
+    var wS = m.r && (m.r[2] === 'h' || m.r[2] === 'a') ? m.r[2] : null, mtag = '';
+    if (hw != null && wS) mtag = winTag(wS === 'h' ? hw : 100 - hw, wS === Ls);
+    else if (hw != null && !m.r && hw !== 50) mtag = winTag(hw > 50 ? hw : 100 - hw, (hw > 50 ? 'h' : 'a') === Ls, true);
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="mt-sets">' + tieTwo(tieBy(m, homeLeft), m.r && m.r[2] === (homeLeft ? 'h' : 'a')) + '</span>' : '';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
+    // headline (round 28, Shirin 2026-12-22): names one weight, the winner in the line cards' green wash; names wrap in
+    // their own half; captains and the tie line share one row under them; score, tie line and chance centered
+    function cut(side) { var mm = /<span class="tl-sub">[\s\S]*?<\/span>(?=<\/(a|span)>$)/.exec(side); return mm ? [side.replace(mm[0], ''), mm[0]] : [side, '']; }
+    var LH = cut(homeLeft ? hl : al), RH = cut(homeLeft ? al : hl);
+    var hxw = function (sd) { return wS && wS === sd ? ' w' : ''; };
     main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + upLink + '</section>' : '') +
-      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c" data-sh="' + esc(JSON.stringify(C ? [] : [sideName(D, m, Ls, true), sideName(D, m, Rs, true)])) + '"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + tb + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span></div>' +
+      '<section class="sec last"><div class="mt-wrap"><div class="mt-hx">' +
+        '<div class="hn l' + hxw(Ls) + '">' + LH[0] + '</div><div class="hs">' + (m.r ? lw + '–' + lr : 'vs') + '</div><div class="hn r' + hxw(Rs) + '">' + RH[0] + '</div>' +
+        '<div class="hc l">' + LH[1] + '</div><div class="hc m">' + tb + (mtag ? '<span class="mt-ch">' + mtag + '</span>' : '') + '</div><div class="hc r">' + RH[1] + '</div></div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
-      (lines ? '<div class="card mt-lines">' + fav + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
+      (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
     fitMatchHead();
   }
   function alignMatchHead() {
