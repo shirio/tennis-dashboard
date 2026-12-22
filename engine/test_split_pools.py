@@ -3,6 +3,7 @@ summer women's 3.0 had two flights shown as one)."""
 from collections import defaultdict
 from itertools import combinations
 
+from engine import build_site
 from engine.build_site import SeasonBuilder
 
 KEY = ("2026 SUMMER", "3.0 WOMEN")
@@ -19,7 +20,14 @@ def _split(teams, games):
 def test_two_full_round_robins_become_two_flights():
     fl, pools = _split("ahbgcfde", [*combinations("abcd", 2), *combinations("efgh", 2)])
     assert sorted(map(sorted, fl.values())) == [list("abcd"), list("efgh")]
-    assert [(k, n) for k, n in pools.values()] == [(KEY, 1), (KEY, 2)]
+    assert [(k, n) for k, n in pools.values()] == [(KEY, None), (KEY, None)]
+
+
+def test_known_letters_are_used(monkeypatch):
+    monkeypatch.setitem(build_site.KNOWN_FLIGHTS, KEY, {"e": "A", "a": "B"})
+    fl, pools = _split("abcdefgh", [*combinations("abcd", 2), *combinations("efgh", 2)])
+    assert {k[1]: sorted(v) for k, v in fl.items()} == {"3.0 WOMEN #A": list("efgh"), "3.0 WOMEN #B": list("abcd")}
+    assert sorted(n for _, n in pools.values()) == ["A", "B"]
 
 
 def test_teams_that_have_not_all_met_yet_stay_together():

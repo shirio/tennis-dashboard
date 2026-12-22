@@ -525,6 +525,13 @@ def sectional_order(matches: list[dict], st: dict, side_key) -> list:
 # Builder
 # ---------------------------------------------------------------------------
 
+# Flight letters TennisLink's team pages leave out, read off its standings page: one team per flight is enough,
+# since split_pools finds the rest. {(league, flight): {team: letter}}
+KNOWN_FLIGHTS = {
+    ("2026 NTA SUMMER LEAGUE", "3.0 WOMEN"): {"SPANISH OAKS #2": "A", "DTC #1": "B"},  # Shirin's screenshot, 2026-12-22
+}
+
+
 class SeasonBuilder:
     def __init__(self, crawl: dict, year: int, state: str, people_info: dict, line_tl: dict):
         self.c = crawl
@@ -624,7 +631,8 @@ class SeasonBuilder:
         """TennisLink's team pages sometimes leave out a league's flight letters (summer women's 3.0 in 2025 and
         2026), so two flights look like one (Shirin, 2026-12-22). When a flight's teams fall into groups that each
         played a full round robin and never played each other, every group becomes a flight of its own.
-        Returns {new flight key: (original key, flight number)}; the real letters aren't known, so they're numbered."""
+        Returns {new flight key: (original key, letter or None)}: the letter comes from KNOWN_FLIGHTS, else the
+        flights are numbered."""
         fl, out = g["flights"], {}
         for key in list(fl):
             tids = set(fl[key])
@@ -644,10 +652,12 @@ class SeasonBuilder:
             if len(pools) < 2 or any(len(p) < 4 or any(met[t] != p - {t} for t in p) for p in pools):
                 continue
             teams = fl.pop(key)
+            known = KNOWN_FLIGHTS.get(key, {})
             for n, pool in enumerate(pools, 1):  # pools start from the lowest team id, so the order is stable
-                new = (key[0], f"{key[1]} #{n}")
+                letter = next((known[x] for x in (t.split("|")[-1] for t in pool) if x in known), None)
+                new = (key[0], f"{key[1]} #{letter or n}")
                 fl[new] = [t for t in teams if t in pool]
-                out[new] = (key, n)
+                out[new] = (key, letter)
         return out
 
     def flight_label(self, keys, key):
@@ -792,14 +802,16 @@ class SeasonBuilder:
             pools = self.split_pools(g)
             fkeys = sorted(g["flights"], key=lambda k: (k[1], k[0]))
             numbered = defaultdict(int)
-            bases = list(dict.fromkeys(pools.get(k, (k, 0))[0] for k in fkeys))
+            bases = list(dict.fromkeys(pools.get(k, (k, None))[0] for k in fkeys))
             flights = []
             all_mids = set()
             for fk in fkeys:
                 ftids = g["flights"][fk]
-                base, pool_no = pools.get(fk, (fk, 0))
+                base, letter = pools.get(fk, (fk, None))
                 lab = self.flight_label(bases, base)
-                if pool_no:  # numbered on across leagues that share a label (Colorado Flex, one per season)
+                if letter:
+                    lab = f"{lab or 'Flight'} {letter}"
+                elif fk in pools:  # numbered on across leagues that share a label (Colorado Flex, one per season)
                     lab = lab or "Flight"
                     numbered[lab] += 1
                     lab = f"{lab} {numbered[lab]}"
