@@ -205,7 +205,8 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .sch .mx .rd { grid-column: 2; justify-self: center; margin-top: -3px; }
 .sch .mx .rd:empty { display: none; }
 .sch .tb { position: relative; }
-.sch .tbw { position: absolute; right: 100%; margin-right: 4px; }
+.sch .tbw { position: absolute; left: 100%; margin-left: 4px; }  /* "5–4 sets": the number centers under the score, the word hangs right */
+.sch .tb .wa, .mt-sets .wa { width: 6px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.6; vertical-align: 0; }
 .mx-lines { grid-column: 1 / -1; padding: 6px 0 4px; border-top: 1px solid var(--rule); font-size: 13px; }
 .mx-lines[hidden] { display: none; }
 .mx-lines > a.go { display: block; width: max-content; margin-left: auto; }  /* Match page › on the right, easier to spot (Shirin, 2026-12-03) */
