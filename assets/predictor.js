@@ -299,14 +299,41 @@
       if (!m.r || !((h === a && aw === b) || (h === b && aw === a))) return;
       var home = h === a, r = m.r, won = r[2] === (home ? 'h' : 'a');
       if (won) w++; else l++;
-      rows.push([m.d, mid]);
+      rows.push([m.d, mid, !home]);
     });
     if (!rows.length) return '';
     rows.sort(function (x, y) { return dk(y[0]) - dk(x[0]); });
     var rec = w > l ? TA.T.n + ' ' + w + '–' + l : l > w ? TB.T.n + ' ' + l + '–' + w : 'Even ' + w + '–' + l;
     return '<div class="mtop pr-hhs"><div class="mtt"><h2>Head to head</h2><span class="mrec">' + esc(rec) + '</span></div></div>' +
       // the league schedule's rows: tap one to open its lines in place (Shirin, 2026-12-21)
-      '<div class="card pr-hhc">' + TM.matchList(D, rows.map(function (r) { return r[1]; })) + '</div>';
+      // sides follow the page: the left team picked up top is always on the left here (Shirin, 2026-12-21)
+      '<div class="card pr-hhc">' + TM.matchList(leftFirst(D, rows), rows.map(function (r) { return r[1]; }), { noHA: 1 }) + '</div>';
+  }
+  // a copy of D where each listed match the left team played away is turned around (home <-> away), so the list's
+  // left column is always the left team. Set scores are winner-first, so they stay; who won flips.
+  function leftFirst(D, rows) {
+    var fw = function (w) { return w === 'h' ? 'a' : w === 'a' ? 'h' : w; }, ms = {};
+    rows.forEach(function (r) {
+      var m = D.matches[r[1]];
+      if (!r[2]) { ms[r[1]] = m; return; }
+      var o = {};
+      for (var k in m) o[k] = m[k];
+      o.h = m.a; o.a = m.h; o.hn = m.an; o.an = m.hn; o.hk = m.ak; o.ak = m.hk;
+      if (m.r) o.r = [m.r[1], m.r[0], fw(m.r[2])];
+      if (m.tb) o.tb = [m.tb[1], m.tb[0], m.tb[3], m.tb[2]];
+      o.lines = (m.lines || []).map(function (l) {
+        var c = {};
+        for (var k in l) c[k] = l[k];
+        c.h = l.a; c.a = l.h; c.w = fw(l.w);
+        if (l.p != null) c.p = 100 - l.p;
+        return c;
+      });
+      ms[r[1]] = o;
+    });
+    var D2 = Object.create(D);
+    D2.matches = Object.create(D.matches);
+    for (var id in ms) D2.matches[id] = ms[id];
+    return D2;
   }
   function dk(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
 
