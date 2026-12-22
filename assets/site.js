@@ -959,7 +959,7 @@
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" data-fl="' + i + '" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
-        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + (f.mids.length ? schedule(D, f.mids, { flightTeams: f.st.map(function (r) { return r[0]; }) }) : '<span class="mut">No schedule posted yet</span>') + '</div></div>';
+        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + (f.mids.length ? schedule(D, f.mids) /* byes show on team pages only (Shirin, 2026-12-21) */ : '<span class="mut">No schedule posted yet</span>') + '</div></div>';
     }).join('');
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
     // Singles / Doubles tabs appear only once the league has played lines (Shirin, 2026-12-16), and they are the
