@@ -1866,7 +1866,7 @@ a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
 .mt-hx { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 28px; row-gap: 0; align-items: end; margin: 4px 0 18px; font-size: 26px; }
 .mt-wrap > .mt-hx { width: 0; min-width: 100%; box-sizing: border-box; }
 @media (min-width: 761px) { .mt-wrap > .mt-hx { min-width: max(100%, 640px); } }
-.mt-hx .hn { min-width: 0; color: var(--muted); }
+.mt-hx .hn { min-width: 0; color: var(--ink); }
 .mt-hx .hn.l { text-align: right; justify-self: end; }
 .mt-hx .hn.r { justify-self: start; }
 .mt-hx .hn .tl { color: inherit; line-height: 1.15; font-weight: 400; }
