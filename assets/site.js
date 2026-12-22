@@ -1878,7 +1878,9 @@
         if (!o) return;
         o.a.style.whiteSpace = 'nowrap';
         var rg = document.createRange(); rg.selectNodeContents(o.tx);
-        var need = rg.getBoundingClientRect().width, have = o.sp.getBoundingClientRect().width;
+        // room = the whole grid column (the left name hugs its text, so measure from the title's edge)
+        var tr = t.getBoundingClientRect(), sr = o.sp.getBoundingClientRect();
+        var need = rg.getBoundingClientRect().width, have = o.sp === t.children[0] ? sr.right - tr.left : tr.right - sr.left;
         o.a.style.whiteSpace = '';
         o.r = need > have - 2 ? (have - 2) / need : 1; r = Math.min(r, o.r);
       });
