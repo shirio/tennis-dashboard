@@ -1107,6 +1107,60 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .scroll-x.sx .pin-e { box-shadow: 6px 0 6px -4px rgba(50,45,30,.16); }
 .ro > .h.pin { align-self: stretch; display: flex; align-items: center; }  /* covers the two-line USTA title */
 
+/* team page summary card, L4 (Shirin, 2026-12-04): like the player summary card; gold Lineup Avg and peach Sharks
+   buttons open their pane inside the card, no arrows */
+.tsumw { flex: 0 1 640px; min-width: 0; }
+.tsum { padding: 12px; max-width: 640px; box-sizing: border-box; }
+.tsum .tcols { display: grid; gap: 10px; align-items: stretch; grid-template-columns: repeat(var(--nc, 3), minmax(0, 1fr)); }
+@media (min-width: 761px) {  /* desktop: the card is as wide as its numbers, not a fixed 640px (Shirin, 2026-12-16) */
+  .tsumw { flex: 0 0 auto; }
+  .tsum .tcols { grid-template-columns: repeat(var(--nc, 3), minmax(120px, auto)); column-gap: 28px; }
+}
+.tsum .tc { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; text-align: center; min-width: 0;
+  padding: 8px 4px; border-radius: 10px; font: inherit; color: inherit; border: 1px solid transparent; background: none; }
+.tsum .tc .l { font-size: 13px; color: var(--muted); }
+.tsum .tc .v { font-size: 28px; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+.tsum .tc .s { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.tsum .tb { position: relative; padding-right: 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
+.tsum .tb.gold { background: linear-gradient(160deg,#FBF6DF,#EFE0A6); border-color: rgba(156,127,34,.28);
+  box-shadow: 0 2px 6px rgba(90,60,20,.14), inset 0 1px 0 rgba(255,255,255,.8); }
+.tsum .tb.gold .l, .tsum .tb.gold .s { color: #6B5A2A; }
+.tsum .tb.gold[aria-expanded="true"] { background: linear-gradient(160deg,#E6D18C,#F2E6B8); box-shadow: inset 0 2px 6px rgba(90,60,20,.22); transform: translateY(1px); }
+.tsum .tb.peach { background: linear-gradient(160deg,#FCEFE6,#F2D3BF); border-color: rgba(160,120,60,.25);
+  box-shadow: 0 2px 6px rgba(90,60,20,.14), inset 0 1px 0 rgba(255,255,255,.8); }
+.tsum .tb.peach[aria-expanded="true"] { background: linear-gradient(160deg,#E9C3AA,#F4DCCB); box-shadow: inset 0 2px 6px rgba(90,60,20,.22); transform: translateY(1px); }
+.tsum .tar { position: absolute; right: 7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; display: flex; }
+.tsum .tar svg { transition: transform .12s; }
+.tsum .tb[aria-expanded="true"] .tar svg { transform: rotate(90deg); }
+.tsum .tb.gold .tar { color: #9C7F22; }
+.tsum .tb.peach .tar { color: #B5683F; }
+.tsum .tb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tsum .tdraw { border-top: 1px solid #ECE7DB; margin-top: 12px; padding-top: 12px; }
+.tsum .tdraw[hidden] { display: none; }
+.tsum .tstrip { display: grid; gap: 6px; }
+.tsum .tstrip .tl { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.tsum .tstrip .v { font-size: 17px; font-weight: 500; line-height: 1.2; }
+.tsum .tstrip .s { font-size: 13px; color: var(--muted); }
+.tsum .tlu { display: flex; flex-direction: column; gap: 8px; }
+.tsum .tlr { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tsum .tlr .ln { flex: 0 0 auto; width: 26px; padding: 0; text-align: center; }
+.tsum .tln { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 15px; }
+.tsum .tln a { color: inherit; text-decoration: none; }
+.tsum .tln .mut { color: var(--muted); }
+.tsum .ni[hidden], .tsum .nf[hidden] { display: none; }
+@media (max-width: 760px) {
+  .tsumw { flex: 1 1 auto; width: 100%; }
+  .tsum { padding: 10px; max-width: none; }
+  .tsum .tcols { gap: 8px; }
+  .tsum .tc { padding: 7px 2px; }
+  .tsum .tb { padding-right: 18px; }
+  .tsum .tc .l, .tsum .tc .s { font-size: 12px; }
+  .tsum .tc .v { font-size: 21px; }
+  .tsum .tstrip .v { font-size: 15px; }
+  .tsum .tstrip .s { font-size: 12px; }
+  .tsum .tln { font-size: 14px; }
+  .tsum .tlr { gap: 10px; }
+}
 /* Singles & Doubles explorer (league page tabs) */
 .xp-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 .qwrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }
@@ -1598,13 +1652,22 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 /* phones have no spare width: the partner text is ragged on the right, so move the score column's left padding to its right */
 @media (max-width: 760px) { .mu table.mu-pm .c-sc { padding-left: 0; padding-right: 18px; } }
 @media (max-width: 600px) {
-  .mu-pick { flex-direction: column; align-items: stretch; gap: 6px; }
-  .mu-pick .mu-vs { text-align: center; }
-  .mu-sb { flex: none; }
+  /* phones keep both searches on one line (Shirin, 2026-12-19) */
+  .mu-pick { gap: 6px; }
+  .mu-sb { flex: 1 1 0; padding: 9px 10px; gap: 6px; }
+  .mu-sb > svg { display: none; }
+  .mu-pick .mu-col { flex: 1 1 0; gap: 6px; }
+  .mu-vs { font-size: 14px; }
   .mu-h { font-size: 24px; }
   .mu-sum .big { font-size: 22px; }
 }
 @media (max-width: 760px) { .mu-fil .qwrap { flex: 1 1 100%; order: 9; } }
+
+/* Sharks beta tag (C3): a cursive "beta" under the number on the team card, after the label in small spots.
+   Dancing Script 700, subset to b/e/t/a (assets/fonts/beta-script.woff2, SIL OFL) */
+@font-face { font-family: 'TM Beta'; font-weight: 700; font-display: swap; src: url(fonts/beta-script.woff2) format('woff2'); }
+.beta { font-family: 'TM Beta', cursive; font-weight: 700; color: #A84C1C; font-size: 15px; line-height: 1; margin-left: 3px; white-space: nowrap; }
+.tsum .tc .beta { margin: 1px 0 0; font-size: 17px; line-height: 16px; }
 /* NorCal area picker (Shirin's board pick A2, 2026-12-17): the areas on a real map cropped to them, beside a blown-up
    Bay Area on desktop and under it on phones, so every area is one tap; "All areas" in the header */
 .mp-nc .mp-hd { flex-wrap: wrap; }
@@ -1648,3 +1711,23 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .tm-list .nw.bye, .sch .mx.bye .side, .sch .mx.bye .side a { color: var(--muted); }
 .sch .mx.bye { cursor: default; }
 .sch .mx.bye:hover { background: none; }
+/* win chance (Shirin's W1, 2026-12-19): arrow toward the winner + their chance going in; a surprise gets a gold bolt */
+.wf { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; color: #8C8577; }
+.wf .wa { width: 7px; height: 9px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.wf .wb { width: 11px; height: 11px; flex: none; fill: #C9962B; margin: 0 1px; }
+.wf.up { color: var(--ink); font-weight: 600; }
+.mt-mid .wf { margin-top: 3px; }
+.mt-lines .mch { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+.mt-lines .mch b { color: var(--ink); font-weight: 500; }
+table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
+
+/* Matchups doubles (Shirin's round 4, 2026-12-19): each side's two searches stack, one "vs" between the sides */
+.mu-pick.mu-dbl { align-items: center; }
+.mu-pick .mu-col { flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mu-pick .mu-col .mu-sb { flex: none; }
+.mu-addp { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 4px; margin-top: 6px; font: inherit; font-size: 14px; font-weight: 500; color: var(--accent); cursor: pointer; }
+.mu-addp .mu-plus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #F4E3D6; font-size: 14px; line-height: 1; }
+.mu-nms.dbl { align-items: start; }
+.mu-nms .mu-ss { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mu-ch { margin: 8px 0 -2px; }
+.mu-ch .wf { font-size: 13px; color: #6F685C; }

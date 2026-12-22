@@ -1159,6 +1159,7 @@ def _season_level(person: dict, year: int) -> str:
 
 SEASON_U: dict = {}  # (crawl pid, year) -> that season's USTA level ("3.5c")
 LINE_U: dict = {}  # (match id, crawl pid) -> USTA rating in effect on the match date
+LINE_P: dict = {}  # (match id, crawl pid) -> that player's side's pre-match chance (whole %), for profile rows
 # refit 2026-12-12 on NV + NorCal lines through June 2026, checked on July-December (said 85%, won 87% before;
 # 84% now): singles 3.9 with a 3.5% upset floor, doubles 4.15 with 1%
 XP_SLOPE_S, XP_SLOPE_D = 4.04, 4.21  # refit on the clean forward test (2026-12-16), half of 2026 / other half
@@ -2285,6 +2286,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     for ln_ in v_["lines"]:
                         for p_, u_ in (ln_.get("u") or {}).items():
                             LINE_U.setdefault((k_, p_), u_)
+                        if ln_.get("p") is not None:  # win chance on profile match rows (Shirin, 2026-12-19)
+                            for p_ in ln_["h"]:
+                                LINE_P.setdefault((k_, p_), ln_["p"])
+                            for p_ in ln_["a"]:
+                                LINE_P.setdefault((k_, p_), 100 - ln_["p"])
                 pids = set()
                 for m in ma.values():
                     for ln in m["lines"]:
@@ -2397,7 +2403,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             index["home"] = hp
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
-        # [name, page, NTRP, registered city + state, gender, shIQ]: search rows show the NTRP in the person's
+        # [name, page, NTRP, registered city + state, gender, shIQ, mxQ, engine shIQ]: search rows show the NTRP in the person's
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
         # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
@@ -2412,9 +2418,12 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             if sq is None or (ly >= play_y and sum(1 for k, _ in pts if k[0] == ly) >= 10):
                 return round(pts[-1][1], 2)
             return None
+        from engine.shiq_display import from_display
         plist = sorted({(name_case(v.get("name")), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "",
                          round(v["shiq"], 2) if isinstance(v.get("shiq"), (int, float)) else None,
-                         _mx(cpid, v.get("shiq") if isinstance(v.get("shiq"), (int, float)) else None))
+                         _mx(cpid, v.get("shiq") if isinstance(v.get("shiq"), (int, float)) else None),
+                         # engine shIQ, for Matchups' and the Predictor's win chances (Shirin, 2026-12-19)
+                         round(from_display(v["shiq"], LEVEL_PLAYED.get(cpid)), 3) if isinstance(v.get("shiq"), (int, float)) else None)
                         for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")

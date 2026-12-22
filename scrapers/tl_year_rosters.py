@@ -17,7 +17,11 @@ Writes data/tl_rosters_<year>_nv.json:
   {"year", "leagues": {league: url},
    "teams": {"LEAGUE|FLIGHT[/SUB]|TEAM": {league, flight, subflight, name, url,
              captain..., roster: [{name, ntrp}]}},
-   "_players_done": [history_url, ...]}
+   "_players_done": [history_url, ...],
+   "flight_schedules": {"LEAGUE|FLIGHT": {fetched_at, matches: [{match_id, date, time,
+             home, home_captain, visitor, visitor_captain, facility}]}}}
+Once a league's schedule is posted, each team's schedule rows also get time,
+home (True/False), facility and match_id from the flight's Match Schedule report.
 """
 import argparse
 import json
@@ -105,6 +109,66 @@ _SCHEDULE = r"""() => {
   const body = rows.filter(r => r.length > 2 && r !== head && r.some(Boolean));
   return body.length ? {header: head, rows: body} : null;
 }"""
+
+
+_MATCH_IDS = r"""() => [...document.querySelectorAll('#ctl00_mainContent_tblTeamsummaryForMatches ~ * [onclick*="ViewScore("], [onclick*="ViewScore("]')]
+  .map(a => (a.getAttribute('onclick').match(/ViewScore\((\d+)/) || [])[1]).filter(Boolean)"""
+
+_FLIGHT_SCHED = r"""() => {
+  const out = [];
+  for (const tb of document.querySelectorAll('table')) {
+    const rows = [...tb.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.innerText.trim()));
+    const h = rows.findIndex(r => r.includes('Schedule Time') && r.includes('Home Team'));
+    if (h < 0 || rows[h].length > 12) continue;
+    out.push({header: rows[h], rows: rows.slice(h + 1).filter(r => r.length === rows[h].length && /^\d+$/.test(r[0]))});
+  }
+  return out;
+}"""
+
+
+def flight_schedule(page, match_id, year):
+    """The flight's Match Schedule report (one page lists every match of the flight:
+    date, time, home and visiting team with captains, facility), opened from any of
+    its matches; with subflights, the table of the match's own subflight.
+    [] if TennisLink doesn't show it."""
+    stt.goto(page, f"{stt.SS_URL}?t=7&par1={match_id}&par2={year}&par3=0")
+    stt._check_blocked(page)
+    page.get_by_text("Match Schedule", exact=True).first.click()
+    page.wait_for_selector("text=Schedule Time", timeout=45_000)
+    tables = page.evaluate(_FLIGHT_SCHED) or []
+    # one table per subflight: keep the one with the match we came from
+    got = next((t for t in tables if any(r[0] == str(match_id) for r in t["rows"])), None)
+    if not got:
+        return []
+    keys = {"Match ID": "match_id", "Schedule Date": "date", "Schedule Time": "time", "Home Team": "home",
+            "Visiting Team": "visitor", "Facility/Match Site": "facility"}
+    out = []
+    for r in got["rows"]:
+        m, cap = {}, 0
+        for h, v in zip(got["header"], r):
+            v = " ".join(v.split())   # long team names wrap in the report ("LIFE TIME\nFITNESS/GV")
+            if h.startswith("Captain"):
+                m["home_captain" if cap == 0 else "visitor_captain"] = v
+                cap += 1
+            elif h in keys:
+                m[keys[h]] = v
+        out.append(m)
+    return out
+
+
+def add_times(team, matches):
+    """Put time, home/away, facility and match id on a team's schedule rows."""
+    me = " ".join(team["name"].split()).upper()
+    by = {}
+    for m in matches:
+        for side, other in (("home", "visitor"), ("visitor", "home")):
+            if (m.get(side) or "").upper() == me:
+                by[(m.get("date"), (m.get(other) or "").upper())] = (m, side == "home")
+    for r in (team.get("schedule") or {}).get("rows", []):
+        hit = by.get((r.get("date"), " ".join((r.get("opponent") or "").split()).upper()))
+        if hit:
+            m, home = hit
+            r.update({"time": m.get("time"), "home": home, "facility": m.get("facility"), "match_id": m.get("match_id")})
 
 
 def team_schedule(page):
@@ -208,6 +272,12 @@ def walk_league(page, out, league, url, names, save, refresh=False):
         sched = team_schedule(page)
         if sched:
             rec["schedule"] = sched
+            try:
+                ids = page.evaluate(_MATCH_IDS)
+            except Exception:
+                ids = []
+            if ids:
+                rec["match_ids"] = list(dict.fromkeys(ids))
             posted = out.setdefault("schedule_posted", {})
             if league not in posted:
                 posted[league] = time.strftime("%Y-%m-%dT%H:%M")
@@ -225,6 +295,35 @@ def walk_league(page, out, league, url, names, save, refresh=False):
         for r in rec["roster"]:
             names.add(stt.norm(r["name"]))
         print(f"    {tid}: {len(rec['roster'])} players", flush=True)
+        save()
+    fetch_flight_schedules(page, out, league, save)
+
+
+def fetch_flight_schedules(page, out, league, save):
+    """Once per poll, each scheduled flight's Match Schedule report: times, home/away, sites."""
+    fs = out.setdefault("flight_schedules", {})
+    flights = {}
+    for t in out["teams"].values():
+        if t["league"] == league and t.get("schedule") and t.get("match_ids"):
+            flights.setdefault((t["flight"], t.get("subflight") or ""), t["match_ids"][0])
+    year = out.get("year")
+    for (fl, sub), mid in flights.items():
+        key = f"{league}|{fl}" + (f"/{sub}" if sub else "")
+        try:
+            matches = flight_schedule(page, mid, year)
+        except RuntimeError:
+            save()
+            raise
+        except Exception as e:
+            print(f"    [warn] {key}: match schedule: {e}", flush=True)
+            continue
+        if not matches:
+            continue
+        fs[key] = {"fetched_at": time.strftime("%Y-%m-%dT%H:%M"), "matches": matches}
+        for t in out["teams"].values():
+            if t["league"] == league and t["flight"] == fl and (t.get("subflight") or "") == sub:
+                add_times(t, matches)
+        print(f"    match schedule {key}: {len(matches)} matches", flush=True)
         save()
 
 
