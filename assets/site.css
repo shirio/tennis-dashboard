@@ -1713,6 +1713,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .card[data-fl][hidden], .ftabs-row[hidden] { display: none; }
 .sch .hah { font-size: 12px; color: var(--muted); cursor: default; padding-top: 4px; padding-bottom: 0; }
 .sch .hah:hover { background: none; }
+.sch .hah .sc { color: inherit; }
 /* H1 (Shirin's pick, 2026-12-21): home/away marker and start times on posted schedules */
 .hr .ha { display: inline-block; min-width: 20px; color: var(--muted); font-size: 13px; margin-right: 2px; }
 .tmx { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
@@ -1742,6 +1743,12 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .mu-addp .mu-plus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #F4E3D6; font-size: 14px; line-height: 1; }
 .mu-nms.dbl { align-items: start; }
 .mu-nms .mu-ss { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mu-ch { margin: 8px 0 -2px; }
+.mu-ch .wf { font-size: 13px; color: #6F685C; }
+
+/* chance tags in K3 slate blue, one weight for expected wins and surprises; the bolt alone marks a surprise (Shirin, 2026-12-21) */
+.wf, .wf.up { color: #4A6684; font-weight: 500; }
+.tm-list .nw .fvx { margin-left: 6px; font-size: 12.5px; }
 /* Matchups chance strip, C5 (Shirin's pick, 2026-12-21) */
 .mu-ch { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 8px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05);  /* same edge as the records band (Shirin, 2026-12-21) */ background: linear-gradient(180deg, #FFFFFF, #F6F2EA); }
 .mu-ch .h { padding: 6px 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
@@ -1837,3 +1844,9 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .sch .mx-row .scp { font-size: 14px; padding: 2px 10px; justify-self: center; }
 .sch .mx-row .scp.np { background: linear-gradient(180deg, #F4F0E8, #EAE4D8); color: var(--ink2); border-radius: 999px; font-weight: 600; }
 .sch .mx-row:hover .scp { filter: brightness(.97); }
+/* team list bye row, Y3 (Shirin's pick, 2026-12-21): "Bye" right after the date, the row short, faded and in italics,
+   out of the time / team / odds columns so the match rows stay aligned */
+.tm-list .hr.byr { opacity: .75; font-size: 13px; padding-top: 0; padding-bottom: 0; }
+.tm-list .hr.byr .dt { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; font-style: italic; }
+.tm-list .hr.byr .tmx { text-align: left; }
+.tm-list .hr.byr > .nw, .tm-list .hr.byr > .cap, .tm-list .hr.byr > span:last-child:not(.dt) { display: none; }

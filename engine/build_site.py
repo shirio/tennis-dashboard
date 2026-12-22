@@ -1473,6 +1473,11 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         _ENGINE, _OPP_CUR = False, None
     # engine doubles lines (mean per pair, in line order), for this team's flight-mates' opponent profile
     out["_eskl"] = [sum(v) / len(v) for ln, _, v in eng.get("skl") or [] if ln.startswith("D") and v and None not in v]
+    # the Sharks lineup's players at today's engine shIQ, for an upcoming match's chance (match_chances)
+    ei = _engine_info(info)
+    out["_ep"] = [[ln, [(ei.get(p) or {}).get("shiq") for p in ps]] for ln, ps, _ in eng.get("skl") or []]
+    if eng.get("_mxv") and len(eng["_mxv"]) == len(eng.get("skl") or []):  # mixed: mxQ pairs, one number a line
+        out["_ep"] = [[x[0], [v], "X"] for x, v in zip(eng["skl"], eng["_mxv"])]
     if not eng.get("skl"):
         out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
         return out
@@ -1865,8 +1870,55 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
     order = list(range(n_d)) if tri else sorted(range(n_d), key=lambda i: -(sq[best[1][i][0]] + sq[best[1][i][1]]))
     lines = [best[1][i] for i in order]
     # the number is the plain mean shIQ of the chosen players; chemistry and mixed form only pick them
-    return {"sk": round(sum(sq[x] for pr in lines for x in pr) / (2 * n_d), 3),
-            "skl": [[f"D{k + 1}", list(pr), [round(sq[x], 2) for x in pr]] for k, pr in enumerate(lines)]}
+    out = {"sk": round(sum(sq[x] for pr in lines for x in pr) / (2 * n_d), 3),
+           "skl": [[f"D{k + 1}", list(pr), [round(sq[x], 2) for x in pr]] for k, pr in enumerate(lines)]}
+    if mixed:  # each pair's strength for an upcoming match's chance: mean mxQ + half the man-above bonus (mxq PCT)
+        def ma_(a, b):
+            if lvl.get(a) is None or lvl.get(b) is None or gen.get(a) == gen.get(b):
+                return 0.0
+            man, wom = (a, b) if gen[a] == "M" else (b, a)
+            return lvl[man] - lvl[wom]
+        out["_mxv"] = [(sq[a] + sq[b]) / 2 + MIXED_ORDER * ma_(a, b) / 2 for a, b in lines]
+    return out
+
+
+def match_chances(ma: dict, strength: dict, tm: dict, lg: dict) -> None:
+    """An upcoming match gets "fp": the home team's chance (whole %) to win it, from both teams' Sharks lineups
+    line by line (S1 vs S1, D1 vs D1 ...), each line on the season pages' curves at today's engine shIQ, then the
+    chance of winning most lines (a tie counts half; same as TM.matchChance). Lineups that don't
+    line up get none (Shirin's round 21, 2026-12-21). Mixed lines use each pair's mxQ (plus the man-above bonus)
+    on mixed's own curve."""
+    from engine.ratings_v9 import win_probability
+    for m in ma.values():
+        if m.get("r") or m.get("lines") or not m.get("h") or not m.get("a"):
+            continue
+        th, ta = tm.get(m["h"]), tm.get(m["a"])
+        if not th or not ta:
+            continue
+        mixed = (lg.get(th["lid"]) or {}).get("div") == "X"
+        eh = dict((x[0], x[1]) for x in (strength.get(m["h"]) or {}).get("_ep") or [] if (len(x) > 2) == mixed)
+        ea = dict((x[0], x[1]) for x in (strength.get(m["a"]) or {}).get("_ep") or [] if (len(x) > 2) == mixed)
+        if not eh or set(eh) != set(ea):
+            continue
+        ps = []
+        for ln, vh in eh.items():
+            va = ea[ln]
+            if not vh or len(vh) != len(va) or None in vh or None in va:
+                ps = []
+                break
+            if mixed:  # mixed's own settled curve, as Sharks uses (engine.mxq PCT)
+                ps.append(win_probability(vh[0] - va[0], _mxq.MX_SLOPE * 4.5, floor=_mxq.MX_FLOOR))
+                continue
+            s1 = len(vh) == 1
+            ps.append(win_probability(sum(vh) / len(vh) - sum(va) / len(va), XP_SLOPE_S if s1 else XP_SLOPE_D,
+                                      floor=XP_FLOOR_S if s1 else XP_FLOOR_D))
+        if not ps:
+            continue
+        dist = [1.0]
+        for p in ps:
+            dist = [(dist[k] if k < len(dist) else 0) * (1 - p) + (dist[k - 1] * p if k else 0) for k in range(len(dist) + 1)]
+        n = len(ps)
+        m["fp"] = round(100 * sum(v if 2 * k > n else v / 2 if 2 * k == n else 0 for k, v in enumerate(dist)))
 
 
 def line_view(tid: str, matches: dict) -> dict:
@@ -2340,8 +2392,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]], people) if k in SHARKS_OPP
                             else strength[k] for k, v in tm.items()}
                 SHARKS_OPP.clear()
+                match_chances(ma, strength, tm, lg)
                 for st_ in strength.values():
                     st_.pop("_eskl", None)
+                    st_.pop("_ep", None)
+                    st_.pop("_mxv", None)
                 for k, st_ in strength.items():
                     if st_.get("skl"):
                         st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
@@ -2530,7 +2585,8 @@ def _roster_only_strength(data: dict, C: dict, k: int, tid: str, ro: list, lg: d
     team = {"ro": [[raw(p), n] for p, n, _ in ro]}
     people = {r[0]: r[1:] for r in P}
     st_ = team_strength(tid, team, ms, people_info, lg, people)
-    st_.pop("_eskl", None)
+    for k_ in ("_eskl", "_ep", "_mxv"):
+        st_.pop(k_, None)
     ix = {r[0]: i for i, r in enumerate(P)}
     if st_.get("skl"):
         st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
