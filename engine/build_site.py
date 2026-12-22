@@ -12,6 +12,7 @@ file per state and season, written here as JavaScript:
                                            leagues (home + Leagues page, filter
                                            menus, search) and the EoY Bump watch
     sitedata/<state>/people.js            TM.people([...])   player search
+    sitedata/<state>/rosters.js           TM.rosters({...})  each team's roster names (Team matchups' search)
 
 One file per season instead of a page per team and match keeps the site small
 (GitHub Pages has a 1 GB cap) and keeps the staging artifact under its file
@@ -1586,6 +1587,7 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     out["_ep"] = [[ln, [(ei.get(p) or {}).get("shiq") for p in ps]] for ln, ps, _ in eng.get("skl") or []]
     if eng.get("_mxv") and len(eng["_mxv"]) == len(eng.get("skl") or []):  # mixed: mxQ pairs, one number a line
         out["_ep"] = [[x[0], [v], "X"] for x, v in zip(eng["skl"], eng["_mxv"])]
+    out["_et"] = eng.get("_et")
     if not eng.get("skl"):
         out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
         return out
@@ -1680,6 +1682,11 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     from bisect import bisect_right
     out["_then"] = {p: (round(v, 2) if last_ and bisect_right(ASOF.get(p) or [], (last_, float("inf"))) else None)
                     for p, v in sq.items()}
+    if _ENGINE and last_:
+        # the numbers Matchups' Teams tab plays a finished team with (Shirin, 2026-12-22: "evaluate them based on
+        # that team at that point in time"): engine shIQ then; mixed teams, mxQ then and mixed lines rated by then
+        out["_et"] = {p: [round(v, 3), bisect_right(_mxq.OFF.get(p) or [], (last_, float("inf")))] if mixed_t else round(v, 3)
+                      for p, v in sq.items()}
     if mixed_t and not _ENGINE:
         out["_then"] = {p: (round(x, 2) if (x := _mxq.disp_asof(p, last_)) is not None else None) for p in sq}
     if not n_d and not n_s:
@@ -2511,6 +2518,9 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     st_["lv"] = line_view(k, ma_raw)
                 for k, st_ in strength.items():
                     then = st_.pop("_then", None) or {}
+                    et = st_.pop("_et", None) or {}
+                    if et and lg[tm[k]["lid"]].get("status") == "complete":  # engine shIQ then, in roster order
+                        st_["et"] = [et.get(p) for p, _ in tm[k]["ro"]]
                     mx_ = lg[tm[k]["lid"]].get("div") == "X"  # mixed rosters: mxQ now as a 4th field (Shirin, 2026-12-10)
                     tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)]
                                             + ([_mxq.disp_asof(ALIAS.get(p, p), (9999, 12, 31))] if mx_ else [])
@@ -2623,11 +2633,33 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                         TEAM_STATES.setdefault(c, {}).update(TEAM_STATES.get(ct) or {})
         path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
                         encoding="utf-8")
+    by_state = defaultdict(list)
+    for path, data in pending:
+        by_state[path.parent].append(data)
+    for d, datas in by_state.items():
+        write_rosters(d, datas)
     from engine.site_pages import write_shells
     write_shells([(st.upper(), STATE_NAMES.get(st.upper(), st)) for st in states])
     from engine.schedule import write_all as write_schedules
     write_schedules()  # sitedata/<st>/schedule.js from data/schedule/ (league calendar)
     return stats
+
+
+def write_rosters(d: Path, seasons: list[dict]) -> None:
+    """sitedata/<st>/rosters.js: every team's roster names, so Team matchups' search finds a team by anyone on it
+    (Shirin, 2026-12-22). {"N": [names], "R": {"<year>~<team id>": [name indices]}}, from the season files' data."""
+    ix: dict[str, int] = {}
+    rosters = {}
+    for data in seasons:
+        P = data.get("P") or []
+        for tid, t in data["teams"].items():
+            names = [P[r[0]][1] if isinstance(r[0], int) else str(r[0])[1:] if str(r[0]).startswith("~") else ""
+                     for r in t.get("ro") or []]
+            rosters[f"{data['year']}~{tid}"] = [ix.setdefault(n, len(ix)) for n in names if n]
+    out = {"state": seasons[0]["state"], "N": list(ix), "R": rosters}
+    (d / "rosters.js").write_text("TM.rosters(" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ");\n",
+                                  encoding="utf-8")
+
 
 def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str, people_info: dict | None = None) -> None:
     """Another state's playoff team with no team page of its own (we never crawled that state's season): a
@@ -2693,6 +2725,9 @@ def _roster_only_strength(data: dict, C: dict, k: int, tid: str, ro: list, lg: d
     team = {"ro": [[raw(p), n] for p, n, _ in ro]}
     people = {r[0]: r[1:] for r in P}
     st_ = team_strength(tid, team, ms, people_info, lg, people)
+    et = st_.pop("_et", None) or {}
+    if et and lg.get("status") == "complete":
+        st_["et"] = [et.get(raw(r[0])) for r in ro]
     for k_ in ("_eskl", "_ep", "_mxv"):
         st_.pop(k_, None)
     ix = {r[0]: i for i, r in enumerate(P)}

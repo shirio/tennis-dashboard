@@ -1,6 +1,7 @@
 // Predictor (Shirin, 2026-12-19): two teams' lineups, line by line, with each line's chance and the match's.
 // Teams come from the season files (sitedata/<st>/<year>-<season>.js); each line starts from the team's Sharks lineup
-// and every player is a dropdown of that team's roster. Chances use engine shIQ (people.js [7]) on the same curves as
+// and every player is a dropdown of that team's roster. A finished team plays as it was then: each player's engine
+// number after the team's last match (team.et); a team still playing uses today's (people.js [7]). Same curves as
 // the season pages' line "p" (TM.lineChance). The team dropdown lists every team in the league, both flights under
 // shaded headers; its last item searches any team in any state, year, season, or league.
 (function () {
@@ -75,12 +76,18 @@
         (l[side] || []).forEach(function (pi) { var r = wl[pi] = wl[pi] || [0, 0]; r[l.w === side ? 0 : 1]++; });
       });
     });
-    return (tm.T.ro || []).map(function (r) {
+    // a finished team shows and plays every rating as it was then; one still playing or signing up, today's
+    // (Shirin, 2026-12-22: "evaluate them based on that team at that point in time")
+    var then = tm.T.et || null;
+    return (tm.T.ro || []).map(function (r, k) {
       var p = person(D, r[0]);
-      p.lv = r[1]; p.dq = r[2] != null ? r[2] : p.q;
-      if (tm.L.div === 'X' && r.length > 3 && r[3] != null) p.dq = r[3];  // mixed teams show mxQ
+      p.lv = r[1]; p.dq = then && r[2] != null ? r[2] : p.q;
+      if (tm.L.div === 'X' && r.length > 3 && r[3] != null && !(then && r[2] != null)) p.dq = r[3];  // mixed teams show mxQ
       p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
       p.mx = p.page ? MX[p.page] || null : null;
+      var t = then && then[k], lv = parseFloat(r[1]);
+      if (t != null && tm.L.div === 'X') p.mx = [t[0], t[1], isNaN(lv) ? (p.mx || [])[2] : lv, p.g || (p.mx || [])[3] || ''];
+      else if (t != null) p.e = t;
       return p;
     }).sort(function (a, b) { return (b.dq || 0) - (a.dq || 0) || (a.n < b.n ? -1 : 1); });
   }
@@ -148,17 +155,20 @@
     tm.L.flights.forEach(function (f) { (f.st || []).forEach(function (x) { if (x[0] === tm.T.t) r = [x[1], x[2]]; }); });
     return r;
   }
+  // a renamed playoff team carries its captain in its name ("Nevada · V. Witherspoon"): split it, so every team reads
+  // name, then captain, in the same styles (Shirin, 2026-12-22)
+  function nameCap(n, c) { var p = String(n || '').split('\u2009·\u2009'); return p.length > 1 ? [p[0], p.slice(1).join(' ')] : [n, c || '']; }
   function teamSub(tm, other) {
     // the context line names the league when there's one team, or two from the same league
     var same = !other || (other.L.lid === tm.L.lid && other.x.st === tm.x.st && other.x.y === tm.x.y);
-    var bits = [tm.T.cap || ''];
+    var bits = [nameCap(tm.T.n, tm.T.cap)[1]];
     if (same) { if (tm.T.f) bits.push(tm.T.f); }
     else bits.push(cap(tm.x.s) + ' ' + tm.x.y + ' · ' + DIVN[tm.L.div] + ' ' + tm.L.tag + ' ' + tm.L.level + (tm.x.st !== st() ? ' · ' + stateName(tm.x.st) : ''));
     return bits.filter(Boolean).join(' · ');
   }
   function teamBtn(side) {
     var tm = side === 'a' ? TA : TB, other = side === 'a' ? TB : TA;
-    var inner = tm ? '<span class="pr-tx"><span class="pr-tn">' + esc(tm.T.n) + '</span><span class="pr-r">' + esc(teamSub(tm, other)) + '</span></span>'
+    var inner = tm ? '<span class="pr-tx"><span class="pr-tn">' + esc(nameCap(tm.T.n)[0]) + '</span><span class="pr-r">' + esc(teamSub(tm, other)) + '</span></span>'
       : '<span class="pr-tx"><span class="pr-tn pr-ph">Pick a team</span></span>';
     return '<div class="pr-tw" data-side="' + side + '"><button type="button" class="pr-sel pr-tsel" aria-haspopup="listbox" aria-expanded="' + (OPEN === side) + '">' + inner + CHEV + '</button>' +
       (OPEN === side ? teamMenu(side) : '') + '</div>';
@@ -176,19 +186,20 @@
           var T = base.D.teams[t]; if (!T) return;
           var k = key(base.x.st, base.x.y, base.x.s, t), rec = recs[t];
           if (other && other.k === k) return;
-          h += '<button type="button" class="pr-it' + (cur && cur.k === k ? ' on' : '') + '" data-k="' + esc(k) + '"><span class="pr-in">' + esc(T.n) + (T.cap ? ' <span class="pr-c">' + esc(T.cap) + '</span>' : '') + '</span>' +
+          var nc = nameCap(T.n, T.cap);
+          h += '<button type="button" class="pr-it' + (cur && cur.k === k ? ' on' : '') + '" data-k="' + esc(k) + '"><span class="pr-in">' + esc(nc[0]) + (nc[1] ? ' <span class="pr-c">' + esc(nc[1]) + '</span>' : '') + '</span>' +
             (rec && rec[0] + rec[1] ? '<span class="pr-c pr-rec">' + rec[0] + '–' + rec[1] + '</span>' : '') + '</button>';
         });
       });
       h += '<button type="button" class="pr-more" data-more="' + side + '">Another league or state…</button>';
     } else {
-      h += '<div class="pr-q">' + MAG + '<input type="search" data-q="' + side + '" placeholder="Team, captain, level, year" autocomplete="off" value="' + esc(SEARCH[side] && SEARCH[side].q || '') + '"></div><div class="pr-res">' + resultsHtml(side) + '</div>';
+      h += '<div class="pr-q">' + MAG + '<input type="search" data-q="' + side + '" placeholder="Team, player, level, year" autocomplete="off" value="' + esc(SEARCH[side] && SEARCH[side].q || '') + '"></div><div class="pr-res">' + resultsHtml(side) + '</div>';
     }
     return h + '</div>';
   }
 
   // ---------- any team: broad search over every state's team index (Shirin, 2026-12-19: "arbors witherspoon 7.0")
-  var SEARCH = {}, IDX = null;
+  var SEARCH = {}, IDX = null, FO = TM.fold || function (x) { return x.toLowerCase(); };
   function loadIndexes() {
     if (IDX) return IDX;
     var sts = (window.TM_STATES || [['NV']]).map(function (s) { return s[0].toLowerCase(); });
@@ -197,12 +208,33 @@
       r.forEach(function (ix, i) {
         if (!ix) return;
         (ix.teams || []).forEach(function (t) {
-          var row = { st: sts[i], n: t[0], y: t[1], s: t[2], t: t[3], div: t[4], lv: t[5], tag: t[6], cap: t[7] || '' };
-          row.f = (TM.fold || function (x) { return x.toLowerCase(); })([t[0], t[7] || '', t[5], t[1], t[2], t[6], DIVN[t[4]] || '', stateName(sts[i]), t[3].replace(/-/g, ' ')].join(' '));
+          var row = { st: sts[i], n: t[0], y: t[1], s: t[2], t: t[3], div: t[4], lv: t[5], tag: t[6], cap: t[7] || '', ro: [] };
+          row.f = FO([t[0], t[7] || '', t[5], t[1], t[2], t[6], DIVN[t[4]] || '', stateName(sts[i]), t[3].replace(/-/g, ' ')].join(' '));
           all.push(row);
         });
       });
       return all;
+    }));
+  }
+  // each team's roster names, so anyone on the team finds it (Shirin, 2026-12-22); bigger files than the indexes, so
+  // the first results show without waiting for them
+  var ROS = null;
+  function loadRosters() {
+    return ROS || (ROS = loadIndexes().then(function (all) {
+      var by = {};
+      all.forEach(function (r) { (by[r.st] = by[r.st] || []).push(r); });
+      return Promise.all(Object.keys(by).map(function (c) {
+        return TM.load(c + '/rosters').then(function (x) {
+          if (!x || !x.N) return;
+          var N = x.N.map(function (n) { return FO(n).split(/[\s\-]+/); });
+          by[c].forEach(function (r) {
+            r.ro = (x.R[r.y + '~' + r.t] || []).map(function (k) { return N[k]; });
+            // the captain as the roster spells her ("V. Witherspoon" is Valerie Witherspoon) counts as the captain's name
+            var cp = FO(nameCap(r.n, r.cap)[1]).replace(/\./g, '').split(/[\s\-]+/).filter(Boolean), last = cp[cp.length - 1];
+            if (last) r.ro.forEach(function (w) { if (w[w.length - 1] === last && (cp.length < 2 || w[0].indexOf(cp[0]) === 0)) r.f += ' ' + w.join(' '); });
+          });
+        });
+      }));
     }));
   }
   function resultsHtml(side) {
@@ -210,20 +242,35 @@
     if (!sr || !sr.res) return '';
     if (!sr.res.length) return '<span class="pr-c pr-none">No teams</span>';
     return sr.res.slice(0, 40).map(function (r) {
-      return '<button type="button" class="pr-it" data-k="' + esc(key(r.st, r.y, r.s, r.t)) + '"><span class="pr-in">' + esc(r.n) + (r.cap ? ' <span class="pr-c">' + esc(r.cap) + '</span>' : '') +
+      var nc = nameCap(r.n, r.cap);
+      return '<button type="button" class="pr-it" data-k="' + esc(key(r.st, r.y, r.s, r.t)) + '"><span class="pr-in">' + esc(nc[0]) + (nc[1] ? ' <span class="pr-c">' + esc(nc[1]) + '</span>' : '') +
         '<span class="pr-d">' + esc(cap(r.s) + ' ' + r.y + ' · ' + (DIVN[r.div] || '') + ' ' + r.tag + ' ' + r.lv + (r.st !== st() ? ' · ' + stateName(r.st) : '')) + '</span></span></button>';
     }).join('');
   }
   function runSearch(side, q) {
     SEARCH[side] = { q: q, res: null };
-    var f = (TM.fold || function (x) { return x.toLowerCase(); })(q.trim());
+    var f = FO(q.trim());
     if (f.length < 2) { paintResults(side); return; }
-    loadIndexes().then(function (all) {
+    var words = f.split(/\s+/);
+    function has(p, w) { return p.some(function (x) { return x.indexOf(w) === 0; }); }
+    // 0: the team's own details and captain; 1: one player on it; 2: several teammates ("shi valerie")
+    function rank(r) {
+      var left = words.filter(function (w) { return r.f.indexOf(w) < 0; });
+      if (!left.length) return 0;
+      if (r.ro.some(function (p) { return left.every(function (w) { return has(p, w); }); })) return 1;
+      return left.every(function (w) { return r.ro.some(function (p) { return has(p, w); }); }) ? 2 : 9;
+    }
+    function show(all, done) {
       if (!SEARCH[side] || SEARCH[side].q !== q) return;
-      var words = f.split(/\s+/);
-      var res = all.filter(function (r) { return words.every(function (w) { return r.f.indexOf(w) >= 0; }); });
-      res.sort(function (a, b) { return b.y - a.y || (a.st === st() ? 0 : 1) - (b.st === st() ? 0 : 1) || (a.n < b.n ? -1 : 1); });
-      SEARCH[side].res = res; paintResults(side);
+      var res = [];
+      all.forEach(function (r) { var k = rank(r); if (k < 9) res.push([k, r]); });
+      if (!res.length && !done) return;  // rosters still loading: not "No teams" yet
+      res.sort(function (x, y) { var a = x[1], b = y[1]; return x[0] - y[0] || b.y - a.y || (a.st === st() ? 0 : 1) - (b.st === st() ? 0 : 1) || (a.n < b.n ? -1 : 1); });
+      SEARCH[side].res = res.map(function (x) { return x[1]; }); paintResults(side);
+    }
+    loadIndexes().then(function (all) {
+      show(all, false);
+      loadRosters().then(function () { show(all, true); });
     });
   }
   function paintResults(side) { var el = main.querySelector('.pr-tw[data-side="' + side + '"] .pr-res'); if (el) el.innerHTML = resultsHtml(side); }

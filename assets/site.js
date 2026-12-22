@@ -15,6 +15,7 @@
   TM.season = function (d) { var k = d.state.toLowerCase() + '/' + d.year + '-' + d.season; cache[k] = d; };
   TM.index = function (d) { cache[d.state.toLowerCase() + '/index'] = d; };
   TM.people = function (d) { cache._people = d; };
+  TM.rosters = function (d) { cache[d.state.toLowerCase() + '/rosters'] = d; };
   TM.xp = function (d) {
     // NorCal: keep the picked area's lines; section-wide flights and playoffs (no area) stay in every area (Shirin, 2026-12-17)
     var a = hasAreas(d.state) ? areaNow() : '';
@@ -1226,6 +1227,12 @@
     function pname(r) { var p = pref(r); return p ? p[1] : String(r).replace(/^~/, ''); }
     var LEFT = {}; (IX.lefty || []).forEach(function (pg) { LEFT[pg] = 1; });
     function lefty(p) { return p && p[2] && LEFT[p[2]] ? '<img class="lefty" src="' + esc(ROOT) + 'assets/lefty.png" alt="Lefty" width="10" height="14">' : ''; }  // Shirin's L hand (2026-12-09)
+    // with a partner picked, she's just her first name in the rows below: the pill above has her full name (Shirin, 2026-12-22)
+    function plk1(r) {
+      var p = pref(r); if (withIx == null || r !== withIx || !p) return plk(r);
+      var fn = esc(String(p[1]).split(' ')[0]) + lefty(p);
+      return p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="nw">' + fn + '</a>' : '<span class="nw">' + fn + '</span>';
+    }
     function plk(r, cls) { var p = pref(r), c = cls == null ? 'nw' : cls; return p && p[2] ? '<a href="' + esc(ROOT + p[2]) + '" class="' + c + '">' + esc(p[1]) + lefty(p) + '</a>' : '<span class="' + c + '">' + esc(pname(r)) + '</span>'; }
     var pidIx = {}; P.forEach(function (p, i) { pidIx[p[0]] = i; });
     // a pair lists the higher NTRP first, then the higher shIQ, then by name (Shirin, 2026-12-08)
@@ -1410,7 +1417,7 @@
         var nt = function (x) { var p = pref(x); if (!p || !p[3]) return ''; var ik = ratingInk(p[3], p[5] === 'M' ? 'M' : 'W'); return '<span class="xp-u"' + (ik ? ' style="color:' + ik + '"' : '') + '>' + ntrpSlot(p[3]) + '</span>'; };
         // number and letter each line up: the letter sits in a fixed slot, empty when there's none (as on Players; Shirin, 2026-12-08)
         function ntrpSlot(v) { var m = String(v || '').match(/^(\d\.\d)(.*)$/); return m ? esc(m[1]) + '<span class="xlt">' + esc(m[2]) + '</span>' : esc(v); }
-        var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(function (x) { return '<span class="xp-pp">' + plk(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>' : plk(r.refs[0]);
+        var names = r.refs.length > 1 ? '<span class="xp-pr">' + r.refs.map(function (x) { return '<span class="xp-pp">' + plk1(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>' : plk(r.refs[0]);
         var chips = kind === 'db' ? '<span class="chipsrow">' + Object.keys(r.lines).sort(function (a, b) { return r.lines[b] - r.lines[a] || a.localeCompare(b); }).map(function (l) { return '<span class="ln ln-' + l + '">' + l + (r.lines[l] > 1 ? '×' + r.lines[l] : '') + '</span>'; }).join('') + '</span>' : '';
         var gs = r.games.length > DOTS ? r.games.slice(-DOTS) : r.games;
         var dots = '<span class="xp-dots">' + (r.games.length > DOTS ? '<span class="lab xs">+' + (r.games.length - DOTS) + '</span>' : '') + gs.map(function (g) {
