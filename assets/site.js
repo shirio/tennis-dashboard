@@ -1057,7 +1057,7 @@
     // before any schedule is posted, the Schedule tab is one short note, not an empty card per flight (Shirin, 2026-12-21)
     var noSched = L.flights.every(function (f) { return !f.mids.length; });
     var ftPs = (stTabs ? ['st'] : []).concat(noSched ? [] : ['sc']).join(' ');
-    var ftabs = nfl > 1 && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs">' + L.flights.map(function (f, i) {
+    var ftabs = nfl > 1 && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs"><a class="xtb" href="#" data-ft="-1">All</a>' + L.flights.map(function (f, i) {
       return '<a class="xtb" href="#" data-ft="' + i + '">' + esc(f.name || 'Flight ' + (i + 1)) + '</a>';
     }).join('') + '</span></section>' : '';
     main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) + ftabs +
@@ -1080,10 +1080,11 @@
     }
     wireTabs('st');
     if (nfl > 1) {
-      var FL = 0;
+      // "All" first and on by default: every flight stacked with its title (Shirin, 2026-12-21)
+      var FL = -1;
       var paintFl = function () {
-        var on = main().querySelector('.ptabs button.on'), k = on ? on.dataset.ptab : 'st', tabbed = k === 'sc' || (k === 'st' && stTabs);
-        var FLn = k === 'sc' && noSched ? 0 : FL;
+        var on = main().querySelector('.ptabs button.on'), k = on ? on.dataset.ptab : 'st';
+        var FLn = k === 'sc' && noSched ? 0 : FL, tabbed = (k === 'sc' || (k === 'st' && stTabs)) && FLn >= 0;
         main().querySelectorAll('.ftabs .xtb').forEach(function (a) { a.classList.toggle('on', +a.dataset.ft === FL); });
         main().querySelectorAll('.card[data-fl]').forEach(function (c) {
           c.hidden = tabbed && +c.dataset.fl !== FLn;
