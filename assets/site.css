@@ -1727,6 +1727,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .sch .tm0 { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tm-list .dt:has(> .tmx) { display: inline-grid; grid-template-columns: 3em 4.6em; align-items: center; }
 .tm-list .dt .tmx { font-size: inherit; text-align: right; }
+/* a list with split starts ("11am (x2)" over "12:30pm (x2)"): room for the counts, times start on one left edge */
+.tm-list:has(.tmx br) .dt:has(> .tmx) { grid-template-columns: 2.8em 84px; }
+.tm-list:has(.tmx br) .dt .tmx { font-size: 13px; text-align: left; }
 .tm-list .nw.bye, .sch .mx.bye .side, .sch .mx.bye .side a { color: var(--muted); }
 .sch .mx.bye { cursor: default; }
 .sch .mx.bye:hover { background: none; }
