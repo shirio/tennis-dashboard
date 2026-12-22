@@ -1725,7 +1725,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .sch.tms { grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); }
 .sch.tms .mx .rd { grid-column: 3; }
 .sch .tm0 { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tm-list .dt:has(> .tmx) { display: inline-grid; grid-template-columns: 3em 4.2em; }
+.tm-list .dt:has(> .tmx) { display: inline-grid; grid-template-columns: 3em 4.6em; align-items: center; }
 .tm-list .dt .tmx { font-size: inherit; text-align: right; }
 .tm-list .nw.bye, .sch .mx.bye .side, .sch .mx.bye .side a { color: var(--muted); }
 .sch .mx.bye { cursor: default; }
