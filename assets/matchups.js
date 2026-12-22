@@ -158,6 +158,16 @@
     var ink = TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
     return ' <span class="nt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2]) + '</span>';
   }
+  // the one rating shown beside the level, unlabeled, as elsewhere ("4.0c · 3.66"): used when every player on the
+  // page shows only shIQ or only mxQ, so a label would say nothing (Shirin, 2026-12-22)
+  function bareQ(page, noMx) {
+    var p = BYPAGE[page]; if (!p) return '';
+    var mx = p[5] == null && p[6] != null && !noMx, x = mx ? p[6] : p[5];
+    if (x == null) return '';
+    var ink = mx ? (TM.mixedInk ? TM.mixedInk(x) : '') : (TM.ratingInk ? TM.ratingInk(x, p[4] === 'M' ? 'M' : 'W') : '');
+    return (p[2] ? ' · ' : ' ') + '<span class="mq-v"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + x.toFixed(2) + '</span>';
+  }
+  function qKinds(page, noMx) { var p = BYPAGE[page]; return p ? (p[5] != null ? 1 : 0) + (p[6] != null && !noMx ? 1 : 0) : 0; }
   function ratingLine(page, noMx) {
     var p = BYPAGE[page]; if (!p) return '';
     var q = [];
@@ -229,8 +239,9 @@
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) sug.hidden = true; });
   }
 
-  var OPEN = {}, TAB = 'so', PART = !!(S.a2 || S.b2), A2 = null, B2 = null;  // TAB: which section tab is showing when the pair has more than one section
+  var OPEN = {}, TAB = '', PART = !!(S.a2 || S.b2), A2 = null, B2 = null;  // TAB: which section tab is showing when the pair has more than one section
   function draw() {
+    TAB = '';  // new players: the default tab is picked again
     loadPeople().then(function () {
       if (!S.a || !S.b || (PART && (!S.a2 || !S.b2))) { shell('<section class="sec last"><p class="mut mu-empty">' + (PART ? 'Pick two pairs to compare the matches each pair played together against the same opponents.' : 'Pick two players to compare their matches against the same opponents.') + '</p></section>'); return; }
       shell('<section class="sec last"><div class="loading">Loading…</div></section>');
@@ -287,10 +298,12 @@
       }).join('');
       return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + html + '</tbody></table></div>';
     }
+    var bare = (dbl ? [[S.a, 1], [S.a2, 1], [S.b, 1], [S.b2, 1]] : [[S.a], [S.b]]).every(function (x) { return qKinds(x[0], x[1]) < 2; });
     function side(page, P, noMx) {
+      var lv = ntrpTag(page);
       return '<div class="nb"><div class="nm"><a href="' + esc(ROOT + page) + '">' + esc(P.nm) +
-        (P._lefty ? '<img class="lefty" src="' + esc(ROOT) + 'assets/lefty.png" alt="Lefty" width="10" height="14">' : '') + '</a>' + ntrpTag(page) + '</div>' +
-        '<div class="sub">' + ratingLine(page, noMx) + '</div></div>';
+        (P._lefty ? '<img class="lefty" src="' + esc(ROOT) + 'assets/lefty.png" alt="Lefty" width="10" height="14">' : '') + '</a>' +
+        (bare ? ' <span class="nq">' + lv.replace(/^ /, '') + bareQ(page, noMx) + '</span></div>' : lv + '</div><div class="sub">' + ratingLine(page, noMx) + '</div>') + '</div>';
     }
     // the chance to win, the small arrow toward the favorite and its % (Shirin, 2026-12-19): shIQ's singles curve for
     // two players, doubles for two pairs; only when everyone has a shIQ and the same gender (mixed has its own model)
@@ -318,13 +331,16 @@
       '<div class="mu-sb2">' + half(sa, ra > rb) + half(sb, rb > ra) + '<div class="med">vs</div>' +
       '<div class="cn">' + keys.length + ' same opponent' + (keys.length === 1 ? '' : 's') + '</div></div></div></div>';
     function secHead(t, rec) { return '<div class="mtop mu-sec"><div class="mtt"><h2>' + t + '</h2><span class="mrec">' + esc(rec) + '</span></div></div>'; }
-    var hw = tally(h2h), hrec = hw.w > hw.l ? fa + ' ' + hw.w + '–' + hw.l : hw.l > hw.w ? fb + ' ' + hw.l + '–' + hw.w : 'Even ' + hw.w + '–' + hw.l;
+    // the record in the order the sides are shown above, left side first, so it needs no names (Shirin, 2026-12-22)
+    var hw = tally(h2h), hrec = hw.w + '–' + hw.l;
     var mw = tally(mates), mrec = mw.w + '–' + mw.l;
     // more than one section -> tabs under the summary, like league and team pages (Shirin's pick A, 2026-12-15)
     var tabs = [['so', 'Same opponents', String(C.length)]];
     if (h2h.length) tabs.push(['hh', 'Head to head', hrec]);
     if (mates.length) tabs.push(['ap', 'As partners', mrec]);
     var tabbed = tabs.length > 1;
+    // until a tab is tapped, open on Same opponents, or on Head to head when there are no same opponents (Shirin, 2026-12-22)
+    if (!TAB) TAB = !C.length && h2h.length ? 'hh' : 'so';
     if (!tabbed || !tabs.some(function (t) { return t[0] === TAB; })) TAB = 'so';
     var tabBar = tabbed ? '<div class="mu-tabs"><span class="tabs ptabs" role="tablist">' + tabs.map(function (t) {
       return '<button role="tab" data-mtab="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '"' + (t[0] === TAB ? ' class="on"' : '') + '>' + t[1] + ' <span class="mu-tc">' + esc(t[2]) + '</span></button>';
@@ -351,7 +367,23 @@
     window.scrollTo(0, y);
     if (foc) { var q = document.getElementById('mq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} }
     if (TM.fitPins) TM.fitPins();
+    fitScore();
   }
+  // phones: the Score column is as wide as its widest result (a set, a chip, a chance tag), so nothing spills into
+  // Opponents, as on player pages (Shirin, 2026-12-22)
+  function fitScore() {
+    var phone = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+    main.querySelectorAll('table.mu-pm').forEach(function (t) {
+      var th = t.querySelector('th.c-sc'); if (!th) return;
+      th.style.width = '';
+      if (!phone || !th.offsetParent) return;
+      var w = 0, rg = document.createRange();
+      t.querySelectorAll('td.c-sc .set, td.c-sc .sc-ln, td.c-sc .wf, td.c-sc .dfm').forEach(function (el) { rg.selectNodeContents(el); w = Math.max(w, rg.getBoundingClientRect().width); });
+      var cs = getComputedStyle(th), need = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2);
+      if (need > th.getBoundingClientRect().width) th.style.width = need + 'px';
+    });
+  }
+  window.addEventListener('resize', function () { clearTimeout(fitScore.t); fitScore.t = setTimeout(fitScore, 120); });
   function dkey(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
 
   main.addEventListener('click', function (e) {
