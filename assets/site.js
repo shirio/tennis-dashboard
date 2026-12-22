@@ -151,8 +151,10 @@
   function winTag(pct, left, plain) {
     if (pct == null) return '';
     var up = !plain && pct < 50;
-    return '<span class="wf' + (up ? ' up' : '') + '">' +
-      (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + '</span>';
+    // a hidden copy of the bolt on the far side keeps a surprise centered like the rest (Shirin, 2026-12-22: arrow + number
+    // centered as before; only the bolt pushed it off center)
+    var g = up ? '<span class="wg" aria-hidden="true">' + WC_BOLT + '</span>' : '';
+    return '<span class="wf' + (up ? ' up' : '') + '">' + (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + g + '</span>';
   }
   TM.winTag = winTag;
   // team list (Shirin's round 21, 2026-12-21): the opponent's chance beside its name, no arrow:
@@ -904,7 +906,7 @@
       // before it's played: the arrow points at the favorite with its chance, from both Sharks lineups (Shirin's round 21)
       var score = r && opts.pill ? '<span class="scp ' + (r[2] === 'h' ? 'wp' : r[2] === 'a' ? 'lp' : 'np') + '">' + r[0] + '–' + r[1] + '</span>' : r ? (r[0] + '–' + r[1]) : m.fp != null && m.h && m.a ? '<a class="oddl" href="' + esc(oddsUrl(D, m.h, m.a)) + '">' + winTag(m.fp >= 50 ? m.fp : 100 - m.fp, m.fp >= 50, true) + '</a>' : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
-      var by = m.tb && tieBy(m, hw), tb = by ? (by[0] ? '<span class="tbw">' + by[0] + '</span>' : '') + by[1] : '';
+      var by = m.tb && tieBy(m, true), tb = by ? tieTwo(by, hw) : '';
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
@@ -914,7 +916,7 @@
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
       out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(opts.dateCol ? md(m.d) : mTime(m)) + '</span>' : '') +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
-        '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + (tb ? '<span class="tb">' + tb + '</span>' : '') + '</span></div>' +
+        '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + tb + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
     });
     out += byeRow(lastDay);
@@ -936,10 +938,14 @@
   // (Shirin's pick, 2026-12-21). tb = [home sets, away sets, home games, away games]
   function tieBy(m, home) {
     var t = m.tb, k = t[0] !== t[1] ? 0 : 2;
-    if (k && t[2] === t[3] && m.r && m.r[2]) return ['', '#1 doubles'];
+    if (k && t[2] === t[3] && m.r && m.r[2]) return ['', 'D1'];
     return [k ? 'games' : 'sets', home ? t[k] + '–' + t[k + 1] : t[k + 1] + '–' + t[k]];
   }
-  function tieText(by, won) { return by[0] ? by[1] + ' ' + by[0] : (won ? 'won ' : 'lost ') + by[1]; }  // "5–4 sets", "lost #1 doubles"
+  // what decided a 2–2, in the order the teams show: "5–4 sets", "39–31 games"; a #1 doubles decision is "‹ D1 win",
+  // the arrow pointing at the team that won it (Shirin, 2026-12-22). One team on the line (team list): "D1 win" / "D1 loss"
+  function tieText(by, won) { return by[0] ? by[1] + ' ' + by[0] : 'D1 ' + (won ? 'win' : 'loss'); }
+  // the number centers under the match score and the word hangs off to its right (Shirin, 2026-12-22)
+  function tieTwo(by, leftWon) { return by[0] ? '<span class="tb"><span class="tbg" aria-hidden="true">' + by[0] + ' </span>' + by[1] + ' ' + by[0] + '</span>' : leftWon ? WC_L + ' D1 win' : 'D1 win ' + WC_R; }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
     // anywhere on the match's top row toggles its lines, gaps included (Shirin, 2026-12-02)
@@ -1993,18 +1999,29 @@
     }).join('');
     // "Favored: <team> 85%" over the lines (Shirin, 2026-12-19): the match chance from every line that has one
     var lp = m.lines.filter(function (l) { return l.p != null; });
-    var fav = '';
-    if (lp.length) {
-      var hw = Math.round(100 * matchChance(lp.map(function (l) { return l.p / 100; })).w);
-      if (hw !== 50) fav = '<div class="mch">Favorite: <b>' + esc(sideName(D, m, hw > 50 ? 'h' : 'a')) + ' ' + (hw > 50 ? hw : 100 - hw) + '%</b></div>';
-    }
+    // round 28 (Shirin, 2026-12-22): the match chance sits under the headline score in the line tag's style (arrow at the
+    // winner with its chance going in; before play, at the favorite), replacing the "Favorite:" line in the card
+    var hw = lp.length ? Math.round(100 * matchChance(lp.map(function (l) { return l.p / 100; })).w) : null;
+    var wS = m.r && (m.r[2] === 'h' || m.r[2] === 'a') ? m.r[2] : null, mtag = '';
+    if (hw != null && wS) mtag = winTag(wS === 'h' ? hw : 100 - hw, wS === Ls);
+    else if (hw != null && !m.r && hw !== 50) mtag = winTag(hw > 50 ? hw : 100 - hw, (hw > 50 ? 'h' : 'a') === Ls, true);
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
-    var tb = m.tb ? '<span class="mt-sets">' + tieBy(m, homeLeft).join(' ').trim() + '</span>' : '';
+    var tb = m.tb ? '<span class="mt-sets">' + tieTwo(tieBy(m, homeLeft), m.r && m.r[2] === (homeLeft ? 'h' : 'a')) + '</span>' : '';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
+    // headline (round 28, Shirin 2026-12-22): names one weight, the winner in the line cards' green wash; names wrap in
+    // their own half; captains and the tie line share one row under them; score, tie line and chance centered
+    function cut(side) { var mm = /<span class="tl-sub">[\s\S]*?<\/span>(?=<\/(a|span)>$)/.exec(side); return mm ? [side.replace(mm[0], ''), mm[0]] : [side, '']; }
+    var LH = cut(homeLeft ? hl : al), RH = cut(homeLeft ? al : hl);
+    // names stay plain ink; only a 2–2 marks its winner with the green wash, since the score alone can't say who won
+    // (Shirin, 2026-12-22)
+    var tied = m.r && m.r[0] === m.r[1];
+    var hxw = function (sd) { return tied && wS && wS === sd ? ' w' : ''; };
     main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + upLink + '</section>' : '') +
-      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c" data-sh="' + esc(JSON.stringify(C ? [] : [sideName(D, m, Ls, true), sideName(D, m, Rs, true)])) + '"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + tb + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span></div>' +
+      '<section class="sec last"><div class="mt-wrap"><div class="mt-hx">' +
+        '<div class="hn l' + hxw(Ls) + '">' + LH[0] + '</div><div class="hs">' + (m.r ? lw + '–' + lr : 'vs') + '</div><div class="hn r' + hxw(Rs) + '">' + RH[0] + '</div>' +
+        '<div class="hc l">' + LH[1] + '</div><div class="hc m">' + tb + (mtag ? '<span class="mt-ch">' + mtag + '</span>' : '') + '</div><div class="hc r">' + RH[1] + '</div></div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
-      (lines ? '<div class="card mt-lines">' + fav + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
+      (lines ? '<div class="card mt-lines">' + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
     fitMatchHead();
   }
   function alignMatchHead() {
