@@ -307,18 +307,41 @@ def _stage(cf: dict) -> str:
 # Standings
 # ---------------------------------------------------------------------------
 
-def _sets(line: dict):
-    s = [x for x in (line.get("score") or "").split() if re.fullmatch(r"\d+-\d+", x)]
-    w = sum(int(a) > int(b) for a, b in (x.split("-") for x in s))
+def _sets(line: dict, league=""):
+    s = _retire.completed(line.get("score"), league)
+    w = sum(a > b for a, b in s)
     return w, len(s) - w
 
 
-def _games(line: dict):
-    s = [x for x in (line.get("score") or "").split() if re.fullmatch(r"\d+-\d+", x)]
-    s = [x for x in s if not (len(s) == 3 and x == s[-1] and max(map(int, x.split("-"))) <= 1)]
-    w = sum(int(x.split("-")[0]) for x in s)
-    l_ = sum(int(x.split("-")[1]) for x in s)
-    return w, l_
+def _games(line: dict, league=""):
+    """A match tiebreak ("1-0" third set) counts as one game (USTA Reg. 2.01C(4))."""
+    s = _retire.completed(line.get("score"), league)
+    return sum(a for a, _ in s), sum(b for _, b in s)
+
+
+def _no1_doubles_breaks(m: dict) -> bool:
+    """Does the winner of No. 1 doubles take a match still level on sets and games? Nevada's league rules say so
+    for every league, and USTA Intermountain's for 40 & Over in every state (local, Districts, Sectionals).
+    Elsewhere it isn't known, so the match stays undecided."""
+    if m.get("kind") == "champ":
+        return (m.get("level") or "").upper().startswith("USTA/INTERMOUNTAIN")
+    if (m.get("district") or "").upper() == "NEVADA":
+        return True
+    return ((m.get("section") or "").upper() == "USTA/INTERMOUNTAIN"
+            and bool(re.search(r"\b40\s*(&|AND)\s*OVER", (m.get("league") or "").upper())))
+
+
+def tie_totals(m: dict) -> list:
+    """[home sets, away sets, home games, away games] won, over every line."""
+    t = [0, 0, 0, 0]
+    for ln in m["lines"]:
+        if ln.get("winner") not in ("home", "away"):
+            continue
+        i = 0 if ln["winner"] == "home" else 1
+        for k, (w, l_) in ((0, _sets(ln, m.get("league"))), (2, _games(ln, m.get("league")))):
+            t[k + i] += w
+            t[k + 1 - i] += l_
+    return t
 
 
 def played(m: dict) -> bool:
@@ -326,23 +349,21 @@ def played(m: dict) -> bool:
 
 
 def match_result(m: dict):
-    """(home lines, away lines, winner 'h'/'a'/None). Ties go to sets, then games."""
+    """(home lines, away lines, winner 'h'/'a'/None). A tied match goes to the team that lost fewer sets, then
+    fewer games, then the winner of No. 1 doubles where the league uses it. (The rules put game winning % before
+    No. 1 doubles, but in one match it is always level when games are.)"""
     h = sum(ln.get("winner") == "home" for ln in m["lines"])
     a = sum(ln.get("winner") == "away" for ln in m["lines"])
     if h != a:
         return h, a, ("h" if h > a else "a")
-    hs = as_ = hg = ag = 0
-    for ln in m["lines"]:
-        w, l_ = _sets(ln)
-        gw, gl = _games(ln)
-        if ln.get("winner") == "home":
-            hs += w; as_ += l_; hg += gw; ag += gl
-        elif ln.get("winner") == "away":
-            as_ += w; hs += l_; ag += gw; hg += gl
+    hs, as_, hg, ag = tie_totals(m)
     if hs != as_:
         return h, a, ("h" if hs > as_ else "a")
     if hg != ag:
         return h, a, ("h" if hg > ag else "a")
+    if _no1_doubles_breaks(m):
+        d1 = next((ln.get("winner") for ln in m["lines"] if (ln.get("line") or "").startswith("#1 Doubles")), "")
+        return h, a, {"home": "h", "away": "a"}.get(d1)
     return h, a, None
 
 
@@ -360,7 +381,7 @@ def tally(matches: list[dict], side_key) -> dict:
         elif w == "a":
             A[0] += 1; H[1] += 1
         for ln in m["lines"]:
-            sw, sl = _sets(ln)
+            sw, sl = _sets(ln, m.get("league"))
             if ln.get("winner") == "home":
                 H[4] += sw; H[5] += sl; A[4] += sl; A[5] += sw
             elif ln.get("winner") == "away":
@@ -669,15 +690,7 @@ class SeasonBuilder:
             h, a, w = match_result(m)
             o["r"] = [h, a, w]
             if h == a:
-                hs = as_ = hg = ag = 0
-                for ln in m["lines"]:
-                    sw, sl = _sets(ln)
-                    gw, gl = _games(ln)
-                    if ln.get("winner") == "home":
-                        hs, as_, hg, ag = hs + sw, as_ + sl, hg + gw, ag + gl
-                    else:
-                        hs, as_, hg, ag = hs + sl, as_ + sw, hg + gl, ag + gw
-                o["tb"] = [hs, as_, hg, ag]
+                o["tb"] = tie_totals(m)
         return o
 
     def build(self) -> dict:
