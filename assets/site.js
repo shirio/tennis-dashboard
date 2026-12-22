@@ -151,8 +151,10 @@
   function winTag(pct, left, plain) {
     if (pct == null) return '';
     var up = !plain && pct < 50;
-    return '<span class="wf' + (up ? ' up' : '') + '">' +
-      (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + '</span>';
+    // the number centers under the score: a hidden copy of each side's marks sits on the other side (Shirin, 2026-12-22)
+    var pre = (up ? WC_BOLT : '') + (left ? WC_L : ''), post = left ? '' : WC_R;
+    return '<span class="wf' + (up ? ' up' : '') + '">' + (post ? '<span class="wg" aria-hidden="true">' + post + '</span>' : '') +
+      pre + pct + '%' + post + (pre ? '<span class="wg" aria-hidden="true">' + pre + '</span>' : '') + '</span>';
   }
   TM.winTag = winTag;
   // team list (Shirin's round 21, 2026-12-21): the opponent's chance beside its name, no arrow:
