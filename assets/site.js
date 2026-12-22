@@ -2003,7 +2003,10 @@
     // their own half; captains and the tie line share one row under them; score, tie line and chance centered
     function cut(side) { var mm = /<span class="tl-sub">[\s\S]*?<\/span>(?=<\/(a|span)>$)/.exec(side); return mm ? [side.replace(mm[0], ''), mm[0]] : [side, '']; }
     var LH = cut(homeLeft ? hl : al), RH = cut(homeLeft ? al : hl);
-    var hxw = function (sd) { return wS && wS === sd ? ' w' : ''; };
+    // names stay plain ink; only a 2–2 marks its winner with the green wash, since the score alone can't say who won
+    // (Shirin, 2026-12-22)
+    var tied = m.r && m.r[0] === m.r[1];
+    var hxw = function (sd) { return tied && wS && wS === sd ? ' w' : ''; };
     main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + upLink + '</section>' : '') +
       '<section class="sec last"><div class="mt-wrap"><div class="mt-hx">' +
         '<div class="hn l' + hxw(Ls) + '">' + LH[0] + '</div><div class="hs">' + (m.r ? lw + '–' + lr : 'vs') + '</div><div class="hn r' + hxw(Rs) + '">' + RH[0] + '</div>' +
