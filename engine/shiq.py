@@ -472,12 +472,30 @@ def _level_num(text) -> Optional[float]:
 def _levels_played(res) -> dict[str, float]:
     """Highest single NTRP level each player has played a line at (combo,
     mixed and unknown divisions ignored)."""
+    # only lines in the FORM_DAYS before the player's last line: a level that aged out of the form window left a
+    # bare ceiling with no results behind it (Anahi Sanchez: one lost 4.5 line in Apr 2024 anchored her at a flat
+    # 4.5 from Apr 2026, while her 4.0 play was what counted)
+    def day(d):
+        try:
+            m, dd, y = (int(x) for x in d.split("/"))
+            return y * 372 + m * 31 + dd
+        except (ValueError, AttributeError):
+            return None
+    st = getattr(res, "past_state", None)
+    last: dict[str, int] = {}
+    for e, _ in list(getattr(st, "pre_match", None) or []) + list(res.pre_match):
+        t = day(e.date)
+        if t is not None:
+            for k in e.winner_keys + e.loser_keys:
+                last[k] = max(last.get(k, t), t)
     top: dict[str, float] = {}
     for e, _ in res.pre_match:
-        lv = _level_num(e.division)
+        lv, t = _level_num(e.division), day(e.date)
         if lv is None:
             continue
         for k in e.winner_keys + e.loser_keys:
+            if t is not None and last.get(k, t) - t > FORM_DAYS:
+                continue
             if lv > top.get(k, 0.0):
                 top[k] = lv
     return top
@@ -562,7 +580,7 @@ def _level_played_asof(res) -> dict[str, tuple[dict, dict]]:
     events = [e for e, _ in list(getattr(st, "pre_match", None) or []) + list(res.pre_match)]
     events = [(day(e.date), e) for e in events]
     events = sorted((t, i, e) for i, (t, e) in enumerate(events) if t is not None)
-    top: dict[str, float] = {}
+    lvs: dict[str, list] = {}    # player -> [(day, level)]
     seen: dict[str, list] = {}   # player -> [(day, level, games won, games played)]
     out: dict[str, tuple[dict, dict]] = {}
     # a date's anchor counts every line played that day (they're on court at that level)
@@ -575,13 +593,14 @@ def _level_played_asof(res) -> dict[str, tuple[dict, dict]]:
             lv = _level_num(e.division)
             w, l = games_won(e.score or "")
             for k, g in [(k, w) for k in e.winner_keys] + [(k, l) for k in e.loser_keys]:
-                if lv is not None and lv > top.get(k, 0.0):
-                    top[k] = lv
+                if lv is not None:
+                    lvs.setdefault(k, []).append((t, lv))
                 if lv is not None and w + l:
                     seen.setdefault(k, []).append((t, lv, g, w + l))
         for e in es:
             for k in e.winner_keys + e.loser_keys:
-                lv = top.get(k)
+                # top level within the form window (same rule as _levels_played)
+                lv = max((x for d, x in lvs.get(k, []) if t - d <= FORM_DAYS), default=None)
                 if lv is None:
                     continue
                 at = [(g, n) for d, x, g, n in seen.get(k, []) if x == lv and t - d <= FORM_DAYS]
