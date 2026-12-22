@@ -891,7 +891,7 @@
     mids.forEach(function (mid) {
       var m = D.matches[mid];
       if (!m) return;
-      if (m.d !== lastDay && !opts.dateCol) { out += byeRow(lastDay) + '<div class="dh">' + esc(mdy(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
+      if (m.d !== lastDay && !opts.dateCol) { out += byeRow(lastDay) + '<div class="dh">' + esc(wdDate(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
       if (m.rd && m.rd !== lastRd && !opts.dateCol) { out += '<div class="dh rdh">' + esc(m.rd) + '</div>'; lastRd = m.rd; }
       // phones show each team's short name (S. Trail, SoHi 1) so a name stays on one line (Shirin, 2026-12-02)
       function both(side) {
@@ -924,6 +924,13 @@
       !mids.some(function (x) { var m = D.matches[x]; return m && m.r; }) ? 'Odds' : '';
     var hah = out && !opts.champ && !opts.noHA ? '<div class="mx"><div class="mx-row hah">' + (tms ? '<span></span>' : '') + '<span class="side r">Home</span><span class="sc">' + odds + '</span><span class="side l">Away</span><span class="rd"></span></div></div>' : '';
     return '<div class="sch' + (tms ? ' tms' : '') + '">' + hah + out + '</div>';
+  }
+  // schedule date headers read "Sat, Jan 2" (Shirin picked round 22 C, 2026-12-22)
+  function wdDate(d) {
+    var x = /^(\d+)\/(\d+)\/(\d+)$/.exec(d || ''); if (!x) return mdy(d);
+    var t = new Date(+x[3] < 100 ? 2000 + +x[3] : +x[3], x[1] - 1, +x[2]);
+    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][t.getDay()] + ', ' +
+      ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][t.getMonth()] + ' ' + t.getDate();
   }
   // what settled a tied match, winner or `home` side first: ['sets', '5–4'], ['games', '43–38'] or ['', '#1 doubles']
   // (Shirin's pick, 2026-12-21). tb = [home sets, away sets, home games, away games]
