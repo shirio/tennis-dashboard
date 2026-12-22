@@ -2015,7 +2015,7 @@
     var a = Math.round(mr.left + mr.width / 2 - tr.left - sw / 2 - gap);
     if (a > 40) t.style.gridTemplateColumns = a + 'px max-content minmax(0, 1fr)';
   }
-  // a team name that would wrap shrinks the headline (both names, same size) to fit on one line, down to 75%; when
+  // a team name that would wrap shrinks the headline (both names, same size) to fit on one line, down to 92%; when
   // even that wraps, a side with a short name (SoHi, S. Trail) uses it instead, and past that it wraps
   // (Shirin, 2026-12-21: full name when it fits)
   function fitMatchHead() {
@@ -2052,9 +2052,10 @@
         if (fs - .5 < min) return false;
       }
     }
-    if (shrink(base * .75)) return;
+    // only a slight shrink: 75% read as tiny (Shirin, 2026-12-22)
+    if (shrink(base * .92)) return;
     sides.forEach(function (o) { if (o && o.sh && o.r < 1) o.tx.nodeValue = o.sh; });
-    if (!shrink(base * .75)) { t.style.fontSize = ''; alignMatchHead(); }
+    t.style.fontSize = ''; alignMatchHead();
   }
   window.addEventListener('resize', function () { fitMatchHead(); });
   // =====================================================================
