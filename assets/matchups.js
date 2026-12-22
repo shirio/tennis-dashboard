@@ -239,8 +239,9 @@
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) sug.hidden = true; });
   }
 
-  var OPEN = {}, TAB = 'so', PART = !!(S.a2 || S.b2), A2 = null, B2 = null;  // TAB: which section tab is showing when the pair has more than one section
+  var OPEN = {}, TAB = '', PART = !!(S.a2 || S.b2), A2 = null, B2 = null;  // TAB: which section tab is showing when the pair has more than one section
   function draw() {
+    TAB = '';  // new players: the default tab is picked again
     loadPeople().then(function () {
       if (!S.a || !S.b || (PART && (!S.a2 || !S.b2))) { shell('<section class="sec last"><p class="mut mu-empty">' + (PART ? 'Pick two pairs to compare the matches each pair played together against the same opponents.' : 'Pick two players to compare their matches against the same opponents.') + '</p></section>'); return; }
       shell('<section class="sec last"><div class="loading">Loading…</div></section>');
@@ -338,6 +339,8 @@
     if (h2h.length) tabs.push(['hh', 'Head to head', hrec]);
     if (mates.length) tabs.push(['ap', 'As partners', mrec]);
     var tabbed = tabs.length > 1;
+    // until a tab is tapped, open on Same opponents, or on Head to head when there are no same opponents (Shirin, 2026-12-22)
+    if (!TAB) TAB = !C.length && h2h.length ? 'hh' : 'so';
     if (!tabbed || !tabs.some(function (t) { return t[0] === TAB; })) TAB = 'so';
     var tabBar = tabbed ? '<div class="mu-tabs"><span class="tabs ptabs" role="tablist">' + tabs.map(function (t) {
       return '<button role="tab" data-mtab="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '"' + (t[0] === TAB ? ' class="on"' : '') + '>' + t[1] + ' <span class="mu-tc">' + esc(t[2]) + '</span></button>';
