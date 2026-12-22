@@ -1853,3 +1853,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 
 /* odds link to Team matchups for the two teams (Shirin, 2026-12-21) */
 a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
+
+/* the sets/games line hugs the score, even when a long team name wraps (Shirin, 2026-12-22) */
+.mt-title .mt-sets { display: block; font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; line-height: 1.3; margin-top: 2px; }
+@media (max-width: 760px) { .mt-title .mt-sets { font-size: 12px; } }
