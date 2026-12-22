@@ -1835,10 +1835,10 @@
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
     main().innerHTML = (L ? '<section class="sec col">' + leagueChips(D, IX, L, '') + upLink + '</section>' : '') +
-      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div>' +
+      '<section class="sec last"><div class="mt-wrap"><div class="mt-title mt-c" data-sh="' + esc(JSON.stringify(C ? [] : [sideName(D, m, Ls, true), sideName(D, m, Rs, true)])) + '"><span style="font-weight:600">' + (homeLeft ? hl : al) + '</span><span>' + (m.r ? lw + '–' + lr : 'vs') + '</span><span class="mut">' + (homeLeft ? al : hl) + '</span>' + tb + '</div>' +
       // the stage and date sit under the card at the right, a quiet reference (Shirin, 2026-12-02)
       (lines ? '<div class="card mt-lines">' + fav + lines + '</div>' : '<p class="mut">Not played yet.</p>') + '<div class="mt-when">' + dateH + '</div></div></section>';
-    alignMatchHead();
+    fitMatchHead();
   }
   function alignMatchHead() {
     var t = document.querySelector('.mt-title.mt-c'); if (!t) return;
@@ -1857,7 +1857,46 @@
     var a = Math.round(mr.left + mr.width / 2 - tr.left - sw / 2 - gap);
     if (a > 40) t.style.gridTemplateColumns = a + 'px max-content minmax(0, 1fr)';
   }
-  window.addEventListener('resize', function () { alignMatchHead(); });
+  // a team name that would wrap shrinks the headline (both names, same size) to fit on one line, down to 75%; when
+  // even that wraps, a side with a short name (SoHi, S. Trail) uses it instead, and past that it wraps
+  // (Shirin, 2026-12-21: full name when it fits)
+  function fitMatchHead() {
+    var t = document.querySelector('.mt-title.mt-c'); if (!t) return;
+    var sh = []; try { sh = JSON.parse(t.dataset.sh || '[]'); } catch (e) {}
+    var sides = [t.children[0], t.children[2]].map(function (sp, i) {
+      var a = sp && sp.querySelector('.tl'), tx = a && a.firstChild;
+      if (!tx || tx.nodeType !== 3) return null;
+      if (tx.__full == null) tx.__full = tx.nodeValue;
+      tx.nodeValue = tx.__full;
+      return { sp: sp, a: a, tx: tx, sh: sh[i] && sh[i] !== tx.__full ? sh[i] : null };
+    });
+    t.style.fontSize = '';
+    function ratio() {
+      alignMatchHead();
+      var r = 1;
+      sides.forEach(function (o) {
+        if (!o) return;
+        o.a.style.whiteSpace = 'nowrap';
+        var rg = document.createRange(); rg.selectNodeContents(o.tx);
+        var need = rg.getBoundingClientRect().width, have = o.sp.getBoundingClientRect().width;
+        o.a.style.whiteSpace = '';
+        o.r = need > have - 2 ? (have - 2) / need : 1; r = Math.min(r, o.r);
+      });
+      return r;
+    }
+    var base = parseFloat(getComputedStyle(t).fontSize);
+    function shrink(min) {  // step down until both names fit; true when they do at or above min
+      for (var fs = base; ; fs -= .5) {
+        t.style.fontSize = fs < base ? fs + 'px' : '';
+        if (ratio() >= 1) return true;
+        if (fs - .5 < min) return false;
+      }
+    }
+    if (shrink(base * .75)) return;
+    sides.forEach(function (o) { if (o && o.sh && o.r < 1) o.tx.nodeValue = o.sh; });
+    if (!shrink(base * .75)) { t.style.fontSize = ''; alignMatchHead(); }
+  }
+  window.addEventListener('resize', function () { fitMatchHead(); });
   // =====================================================================
   // Seasons block (home + Leagues page)
   // =====================================================================
