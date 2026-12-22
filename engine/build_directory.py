@@ -553,8 +553,8 @@ th.rec .rsw svg {{ flex: none; }}
 .qwrap {{ position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }}
 .qwrap input {{ border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }}
 .qwrap input::-webkit-search-cancel-button {{ -webkit-appearance: none; display: none; }}
-.qx {{ width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }}
-.qx:hover {{ background: #E0DACB; color: var(--ink); }}
+.qx {{ width: 18px; height: 18px; border: 0; border-radius: 50%; background-color: #ECE8DC; color: #66706A; font-size: 0; line-height: 18px; padding: 0; cursor: pointer; flex: none; }}
+.qx:hover {{ background-color: #E0DACB; color: var(--ink); }}
 .qx[hidden] {{ display: none; }}
 .colwrap {{ position: relative; display: inline-flex; margin-left: 4px; }}
 /* Columns only changes what's shown about the same players: a text link right of the search box,

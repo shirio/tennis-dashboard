@@ -197,6 +197,16 @@
     main.innerHTML = '<section class="sec col mu">' + TM.muHead('p') + pick + tog + '</section>' + (body || '');
     (PART ? KEYS : ['a', 'b']).forEach(wireBox);
   }
+  // who can't be picked in a box: for pairs, only her own partner, and whoever would make both sides the same pair, so
+  // one player can be on both sides (how I play with you vs with her; Shirin, 2026-12-22); for two players, the other one
+  function takenFor(k) {
+    var t = {}, mate = { a: 'a2', a2: 'a', b: 'b2', b2: 'b' }[k], them = k.charAt(0) === 'a' ? ['b', 'b2'] : ['a', 'a2'];
+    if (!PART) { t[S[k === 'a' ? 'b' : 'a']] = 1; return t; }
+    if (S[mate]) t[S[mate]] = 1;
+    if (S[mate] && S[mate] === S[them[0]]) t[S[them[1]]] = 1;
+    if (S[mate] && S[mate] === S[them[1]]) t[S[them[0]]] = 1;
+    return t;
+  }
   function wireBox(k) {
     var box = main.querySelector('.mu-sb[data-k="' + k + '"]'), inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), x = box.querySelector('.mu-x'), sel = -1;
     if (x) x.addEventListener('click', function () { delete S[k]; hashSet(S); draw(); });
@@ -208,10 +218,9 @@
       var q = TM.fold ? TM.fold(inp.value.trim()) : inp.value.trim().toLowerCase();
       if (q.length < 2) { sug.hidden = true; return; }
       loadPeople().then(function (P) {
-        var words = q.split(/\s+/), taken = {}, ranked = [];
-        KEYS.forEach(function (o) { if (o !== k && S[o]) taken[S[o]] = 1; });
+        var words = q.split(/\s+/), taken = takenFor(k), ranked = [];
         P.forEach(function (p) {
-          if (!p[1] || taken[p[1]]) return;  // a player already picked can't be picked twice
+          if (!p[1] || taken[p[1]]) return;
           var n = TM.fold ? TM.fold(p[0]) : String(p[0]).toLowerCase();
           if (!words.every(function (w) { return n.indexOf(w) >= 0; })) return;
           var parts = n.split(/[\s\-]+/), lv = parseFloat(p[2]);
@@ -285,18 +294,33 @@
     var set = {}; keys.forEach(function (k) { set[k] = 1; });
     var sa = sumOf(fla, set), sb = sumOf(flb, set);
     var anyRt = sa.rt || sb.rt || C.some(function (c) { return c.a.rt || c.b.rt; });
-    function tbl(ls) {
+    // head to head is everyone's own page, not the left player's: each person picked goes by first name, or initial +
+    // last name when two share one (Shirin, 2026-12-22). Bold only sets them apart from others on the line, so a
+    // pair against a pair needs none.
+    var picked = [[S.a, A], [S.b, B]].concat(dbl ? [[S.a2, A2], [S.b2, B2]] : []).map(function (x) { return { k: x[0], f: first(x[1].nm) }; });
+    function short(p) { return picked.filter(function (q) { return q.f === p.f && q.k !== p.k; }).length ? '' : p.f; }
+    function ownNames(t) {
+      t.querySelectorAll('.pn a[href]').forEach(function (a) {
+        var p = picked.filter(function (q) { return a.href.slice(-q.k.length) === q.k; })[0]; if (!p) return;
+        if (!dbl) a.classList.add('mu-me');
+        if (short(p)) a.querySelectorAll('.fn, .sn').forEach(function (n) { n.textContent = short(p); });
+      });
+      var me = t.querySelector('.pn.me .mel');
+      if (me && !short(picked[0])) me.textContent = A.nm.charAt(0) + '. ' + A.nm.split(' ').slice(-1)[0];
+      if (me && dbl) me.classList.add('mu-pl');
+    }
+    function tbl(ls, own) {
       var rows = ls.slice().sort(function (x, y) { return dkey(y.r.d) - dkey(x.r.d); });
       var phone = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
       // round the first and last row of each playoff run, as the profile does
       var html = rows.map(function (x, i) {
         var t = x.tr.cloneNode(true), po = t.classList.contains('post');
-        if (x.both) t.querySelectorAll('a[href]').forEach(function (a) { if (a.href.slice(-S.b.length) === S.b) a.classList.add('mu-me'); });
+        if (own || x.both) ownNames(t);
         t.classList.toggle('pf', po && !(rows[i - 1] && rows[i - 1].tr.classList.contains('post')));
         t.classList.toggle('po-l', po && !(rows[i + 1] && rows[i + 1].tr.classList.contains('post')));
         return t.outerHTML;
       }).join('');
-      return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + THEAD + '<tbody>' + html + '</tbody></table></div>';
+      return '<div class="scroll-x"><table class="pm mu-pm' + (phone ? ' no-c-lg' : '') + '">' + (own === 'hh' ? THEAD.replace('>Partner<', '><').replace('>Opponents<', '><') : THEAD) + '<tbody>' + html + '</tbody></table></div>';
     }
     var bare = (dbl ? [[S.a, 1], [S.a2, 1], [S.b, 1], [S.b2, 1]] : [[S.a], [S.b]]).every(function (x) { return qKinds(x[0], x[1]) < 2; });
     function side(page, P, noMx) {
@@ -345,8 +369,8 @@
     var tabBar = tabbed ? '<div class="mu-tabs"><span class="tabs ptabs" role="tablist">' + tabs.map(function (t) {
       return '<button role="tab" data-mtab="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '"' + (t[0] === TAB ? ' class="on"' : '') + '>' + t[1] + ' <span class="mu-tc">' + esc(t[2]) + '</span></button>';
     }).join('') + '</span></div>' : '';
-    var h2hCard = h2h.length ? (tabbed ? '' : secHead('Head to head', hrec)) + '<div class="card mu-card">' + tbl(h2h) + '</div>' : '';
-    var mateCard = mates.length ? (tabbed ? '' : secHead('As partners', mrec)) + '<div class="card mu-card">' + tbl(mates) + '</div>' : '';
+    var h2hCard = h2h.length ? (tabbed ? '' : secHead('Head to head', hrec)) + '<div class="card mu-card">' + tbl(h2h, 'hh') + '</div>' : '';
+    var mateCard = mates.length ? (tabbed ? '' : secHead('As partners', mrec)) + '<div class="card mu-card">' + tbl(mates, 'ap') + '</div>' : '';
     var rows = '<div class="hd nmh">' + esc(fa) + '</div><div class="hd">Opponent</div><div class="hd nmh">' + esc(fb) + '</div>';
     CQ.forEach(function (c) {
       function cell(t, side) { return '<div class="s' + (c.e === side ? ' bt' : '') + '">' + wl(t) + '<small>' + (t.n ? t.gp + '% games' : '–') + '</small></div>'; }
@@ -354,8 +378,8 @@
       // a line the two played together is in both lists: show it once, from the left player's side, with the right
       // player's name bold beside hers so it reads as a shared match (Shirin, 2026-12-15)
       if (OPEN[c.k]) rows += '<div class="full"><div class="ex">' + tbl(c.la.map(function (x) {
-        return x.part.indexOf(S.b) >= 0 ? { r: x.r, tr: x.tr, both: true } : x;
-      }).concat(c.lb.filter(function (x) { return x.part.indexOf(S.a) < 0; }))) + '</div></div>';
+        return !dbl && x.part.indexOf(S.b) >= 0 ? { r: x.r, tr: x.tr, both: true } : x;
+      }).concat(c.lb.filter(function (x) { return dbl || x.part.indexOf(S.a) < 0; }))) + '</div></div>';
     });
     var list = C.length ? '<div class="card mu-card"><div class="mi">' + rows + '</div>' + (CQ.length ? '' : '<p class="mut">No opponent matches the filter.</p>') + (anyRt ? '<div class="foot">* Not counting lines where a side retired.</div>' : '') + '</div>'
       : '<div class="card mu-card"><p class="mut">' + esc(fa) + ' and ' + esc(fb) + ' have no opponents in common' + (F.y || F.lv || F.lg || F.ln ? ' with these filters' : '') + '.</p></div>';
@@ -367,7 +391,18 @@
     window.scrollTo(0, y);
     if (foc) { var q = document.getElementById('mq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} }
     if (TM.fitPins) TM.fitPins();
-    fitScore();
+    fitScore(); fitNames();
+  }
+  // a summary name that would wrap shows as initial + last name, so both sides stay level (Shirin's names rule)
+  function fitNames() {
+    main.querySelectorAll('.mu-nms .nm').forEach(function (nm) {
+      var a = nm.querySelector('a'), t = a && a.firstChild; if (!t || t.nodeType !== 3) return;
+      var full = a.getAttribute('data-n') || t.nodeValue, w = full.split(' ');
+      a.setAttribute('data-n', full); t.nodeValue = full;
+      var q = nm.querySelector('.nq'), under = q && getComputedStyle(q).display === 'block';
+      var wraps = (under ? a : nm).getBoundingClientRect().height > parseFloat(getComputedStyle(nm).fontSize) * 1.9;
+      if (wraps && w.length > 1) t.nodeValue = w[0].charAt(0) + '. ' + w[w.length - 1];
+    });
   }
   // phones: the Score column is as wide as its widest result (a set, a chip, a chance tag), so nothing spills into
   // Opponents, as on player pages (Shirin, 2026-12-22)
@@ -383,13 +418,14 @@
       if (need > th.getBoundingClientRect().width) th.style.width = need + 'px';
     });
   }
-  window.addEventListener('resize', function () { clearTimeout(fitScore.t); fitScore.t = setTimeout(fitScore, 120); });
+  window.addEventListener('resize', function () { clearTimeout(fitScore.t); fitScore.t = setTimeout(function () { fitScore(); fitNames(); }, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
   function dkey(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
 
   main.addEventListener('click', function (e) {
     if (e.target.closest('.mu-addp')) {
       PART = !PART;
-      if (!PART) { delete S.a2; delete S.b2; hashSet(S); }
+      if (!PART) { delete S.a2; delete S.b2; if (S.b === S.a) delete S.b; hashSet(S); }  // one player on both sides can't face herself
       OPEN = {}; draw(); return;
     }
     var b = e.target.closest('#pf button[data-k]');

@@ -641,7 +641,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 .mfil .qwrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 260px; min-width: 0; }
 .mfil .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
 .mfil .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
-.mfil .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
+.mfil .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background-color: #ECE8DC; color: #66706A; font-size: 0; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
 .mfil .qx[hidden] { display: none; }
 @media (max-width: 760px) { .mfil .qwrap { flex: 1 1 220px; order: 9; } }
 
@@ -779,7 +779,8 @@ table.pm td.c-sc .set { white-space: nowrap; }
    font (Shirin, 2026-12-02). */
 td.c-date, .crumb, .mt-trail, .tm-list .mut, .sub, .count, .hsub, .hsl, .hmore,
 .ln, .lv, .lvt, .tg, .cnt, .pl, .pill, .ct .n, .tcard .s, .hd,
-.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy, .dt, .sch .dh {
+.tm, .tl, h1.t, .mt-title a, nav.chips a, td.c-lg, a.nw, .dlv, .yy, .dt, .sch .dh,
+.pr-sel .pr-tn, .pr-sel.pr-tsel .pr-r, .pr-in, .pr-gh, .pr-ctx {
   font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: normal;
 }
 /* Phones: match and playoff lines fit the screen. Each side is only as wide as its names, the lines sit
@@ -906,7 +907,7 @@ table.pm td.c-date .dlv, table.pm td.c-lg .dlv { display: none; }
   .mtop .mtt .qwrap { flex: 1 1 auto; min-width: 0; margin-left: 4px; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; }
   .mtop .mtt .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--ink); min-width: 0; width: 100%; }
   .mtop .mtt .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
-  .mtop .mtt .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
+  .mtop .mtt .qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background-color: #ECE8DC; color: #66706A; font-size: 0; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
   .mtop .mtt .qx[hidden] { display: none; }
   .mtop .mtt h2 { flex: none; }
   .mtop .mtt .mrec { flex: 0 1 auto; min-width: 0; white-space: nowrap; line-height: 1.25; }
@@ -1168,8 +1169,8 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .qwrap { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; flex: 0 1 240px; min-width: 0; }
 .qwrap input { border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
 .qwrap input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
-.qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 13px; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
-.qx:hover { background: #E0DACB; color: var(--ink); }
+.qx { width: 18px; height: 18px; border: 0; border-radius: 50%; background-color: #ECE8DC; color: #66706A; font-size: 0; line-height: 18px; padding: 0; cursor: pointer; flex: none; }
+.qx:hover { background-color: #E0DACB; color: var(--ink); }
 .qx[hidden] { display: none; }
 .ro.xp { grid-template-columns: repeat(7, max-content); }
 .ro.xp.xpf, .ro.xp.xpd { grid-template-columns: repeat(8, max-content); }
@@ -1605,7 +1606,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 /* suggestions fit the names, up to the page width (Shirin 2026-12-21) */
 .mu-sb .tm-sugg { right: auto; width: max-content; min-width: max(280px, 100%); max-width: calc(100vw - 32px); }
 .mu-sb[data-k^="b"] .tm-sugg { left: auto; right: 0; }
-.mu-sb .mu-x { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 14px; line-height: 20px; padding: 0; cursor: pointer; flex: none; }
+.mu-sb .mu-x { width: 20px; height: 20px; border: 0; border-radius: 50%; background-color: #ECE8DC; color: #66706A; font-size: 0; line-height: 20px; padding: 0; cursor: pointer; flex: none; }
 .mu-vs { font-weight: 600; color: var(--muted); }
 .mu-empty { margin: 8px 2px; }
 .mu-card { margin-bottom: 16px; }
@@ -1614,28 +1615,31 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-sum { text-align: center; }
 .mu-nms { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: end; }
 .mu-nms .nb { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
-.mu-sum .nm { font-weight: 600; font-size: 16px; }
-.mu-sum .nm .nt { font-weight: 400; font-size: 14px; }
-.mu-sum .nm .nq { font-weight: 400; font-size: 14px; white-space: nowrap; }
+.mu-sum .nm { font-weight: 400; font-size: 14px; }  /* the size names have everywhere else (Shirin, 2026-12-22) */
+.mu-sum .nm .nt { font-weight: 400; font-size: 13px; }
+.mu-sum .nm .nq { font-weight: 400; font-size: 13px; white-space: nowrap; }
 .mu-sum .nm .nq .nt { font-size: inherit; }
+/* phones: every rating under its name, so none wrap on their own and the two sides line up (2026-12-22) */
+@media (max-width: 760px) { .mu-sum .nm .nq { display: block; margin-top: 1px; } .mu-sum .mu-nms { column-gap: 8px; } }
 .mu-sum .nm .nq .mq-v { font-variant-numeric: tabular-nums; }
 .mu-sum .nm a { color: var(--ink); }
 .mu-sum .sub { color: var(--muted); font-size: 13px; white-space: nowrap; display: flex; justify-content: center; gap: 12px; margin-top: 2px; }
-.mu-sum .sub .mq-v { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.mu-sum .sub .mq-v { font-size: 13px; font-variant-numeric: tabular-nums; margin-left: 4px; }
 .mu-sb2 { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; position: relative; border-radius: 14px; overflow: hidden;
   box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05); }
 .mu-sb2 .h { padding: 12px 10px 30px; background: linear-gradient(170deg, #FFFFFF, #F2EDE2); }
 .mu-sb2 .h.win { background: linear-gradient(170deg, #F1F9F3, #D9EEE0); }
 .mu-sb2 .med { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: 30px; height: 30px; border-radius: 50%;
   background: linear-gradient(180deg, #FFFFFF, #EEE8DC); box-shadow: 0 1px 3px rgba(60,40,20,.18);
-  display: flex; align-items: center; justify-content: center; font-weight: 600; color: #6E6A5E; font-size: 13px; }
+  display: flex; align-items: center; justify-content: center; color: #6E6A5E; font-size: 13px; }
 .mu-sb2 .cn { position: absolute; left: 0; right: 0; bottom: 9px; color: var(--muted); font-size: 13px; white-space: nowrap; }
-.mu-sum .big { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; color: var(--ink); line-height: 1.15; }
+.mu-sum .big { font-size: 24px; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; color: var(--ink); line-height: 1.15; }
 .mu-sum .mwp { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .mu-sb2 .win .big, .mu-sb2 .win .mwp { color: #1E7B3A; }
 /* the two players' names over their columns: bold and dark, like the opponent names (Shirin, 2026-12-15) */
 .mi .hd.nmh { color: var(--ink); font-weight: 600; font-size: 15px; }
 .mu table.pm a.mu-me { font-weight: 600; color: var(--ink); }
+.mu table.pm .pn.me .mel.mu-pl { font-weight: 400; }
 .mu-tabs { margin: 22px 0 4px; }
 .mu-tabs .mu-tc { opacity: .6; font-weight: 400; font-variant-numeric: tabular-nums; }
 .mu-tabs + .mtop, .mu-tabs + .card { margin-top: 12px; }
@@ -1671,7 +1675,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
   .mu-pick { gap: 6px; }
   .mu-sb { flex: 1 1 0; padding: 9px 7px 9px 12px; gap: 4px; }
   .mu-sb input { padding: 0; }
-  .mu-sb .mu-x { width: 18px; height: 18px; line-height: 18px; font-size: 13px; }  /* tighter so long names fit at 16px (iOS zooms under 16px) */
+  .mu-sb .mu-x { width: 18px; height: 18px; line-height: 18px; }  /* tighter so long names fit at 16px (iOS zooms under 16px) */
   .mu-sb > svg { display: none; }
   .mu-pick .mu-col { flex: 1 1 0; gap: 6px; }
   .mu-vs { font-size: 14px; }
@@ -1745,7 +1749,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .mu-pick .mu-col { flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .mu-pick .mu-col .mu-sb { flex: none; }
 .mu-addp { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 4px; margin-top: 6px; font: inherit; font-size: 14px; font-weight: 500; color: var(--accent); cursor: pointer; }
-.mu-addp .mu-plus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #F4E3D6; font-size: 14px; line-height: 1; }
+.mu-addp .mu-plus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #F4E3D6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 .8v6.4M.8 4h6.4' stroke='%23A8532A' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 8px no-repeat; font-size: 0; }
 .mu-nms.dbl { align-items: start; }
 .mu-nms .mu-ss { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .mu-ch { margin: 8px 0 -2px; }
@@ -1757,7 +1761,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 /* Matchups chance strip, C5 (Shirin's pick, 2026-12-21) */
 .mu-ch { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 8px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05);  /* same edge as the records band (Shirin, 2026-12-21) */ background: linear-gradient(180deg, #FFFFFF, #F6F2EA); }
 .mu-ch .h { padding: 6px 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
-.mu-ch .h b { font-size: 16px; font-weight: 650; color: var(--ink); margin-right: 3px; }
+.mu-ch .h b { font-size: 16px; font-weight: 600; color: var(--ink); margin-right: 3px; }
 .mu-ch .h.win { background: linear-gradient(180deg, #EEF6EE, #E2EFE2); }
 .mu-ch .h.win b, .mu-ch .h.win span { color: #2E7D3A; }
 
@@ -1888,3 +1892,6 @@ a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
 .sch .dh:not(.rdh) { padding: 14px 0 4px; color: var(--ink); font-size: 15px; font-weight: 500; }
 .sch .hah { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8A7F6C; font-weight: 500; }
 .sch .mx-row.hah > span { color: inherit; font-weight: inherit; }
+
+/* the x in clear buttons is drawn, not typed, so it sits dead center in its circle (Shirin, 2026-12-22) */
+.mu-sb .mu-x, .qx { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.2 1.2l5.6 5.6M6.8 1.2L1.2 6.8' stroke='%2366706A' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E"); background-position: center; background-size: 8px; background-repeat: no-repeat; }
