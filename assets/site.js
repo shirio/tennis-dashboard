@@ -805,7 +805,7 @@
     });
     out += byeRow(lastDay);
     // round 12 A (Shirin's pick, 2026-12-21): the home team is the left column, said once over the columns
-    var hah = out && !opts.champ ? '<div class="mx"><div class="mx-row hah">' + (tms ? '<span></span>' : '') + '<span class="side r">Home</span><span class="sc"></span><span class="side l">Away</span><span class="rd"></span></div></div>' : '';
+    var hah = out && !opts.champ && !opts.noHA ? '<div class="mx"><div class="mx-row hah">' + (tms ? '<span></span>' : '') + '<span class="side r">Home</span><span class="sc"></span><span class="side l">Away</span><span class="rd"></span></div></div>' : '';
     return '<div class="sch' + (tms ? ' tms' : '') + '">' + hah + out + '</div>';
   }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
