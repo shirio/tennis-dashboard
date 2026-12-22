@@ -157,10 +157,15 @@
   TM.winTag = winTag;
   // team list (Shirin's round 21, 2026-12-21): the opponent's chance beside its name, no arrow:
   // "vs DTC2 62% fav" = DTC2 is the favorite, "41% dog" = the underdog
-  function favTag(m, home) {
+  // the odds open Team matchups for the two teams, the first one on the left (Shirin, 2026-12-21)
+  function oddsUrl(D, a, b) {
+    var k = function (t) { return [ST, D.year, D.season, t].join('~'); };
+    return ROOT + 'team-matchups.html#a=' + k(a) + '&b=' + k(b);
+  }
+  function favTag(D, m, home) {
     if (m.fp == null) return '';
     var c = home ? 100 - m.fp : m.fp;
-    return ' <span class="wf fvx">' + c + '%' + (c === 50 ? ' even' : c > 50 ? ' fav' : ' dog') + '</span>';
+    return ' <a class="wf fvx" href="' + esc(oddsUrl(D, home ? m.h : m.a, home ? m.a : m.h)) + '">' + c + '%' + (c === 50 ? ' even' : c > 50 ? ' fav' : ' dog') + '</a>';
   }
   // Matchups umbrella: Players | Teams tabs beside the title (Shirin picked M2, 2026-12-21)
   TM.muHead = function (k) {
@@ -895,7 +900,7 @@
       var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
       // before it's played: the arrow points at the favorite with its chance, from both Sharks lineups (Shirin's round 21)
-      var score = r && opts.pill ? '<span class="scp ' + (r[2] === 'h' ? 'wp' : r[2] === 'a' ? 'lp' : 'np') + '">' + r[0] + '–' + r[1] + '</span>' : r ? (r[0] + '–' + r[1]) : m.fp != null ? winTag(m.fp >= 50 ? m.fp : 100 - m.fp, m.fp >= 50, true) : '<span class="mut">–</span>';
+      var score = r && opts.pill ? '<span class="scp ' + (r[2] === 'h' ? 'wp' : r[2] === 'a' ? 'lp' : 'np') + '">' + r[0] + '–' + r[1] + '</span>' : r ? (r[0] + '–' + r[1]) : m.fp != null && m.h && m.a ? '<a class="oddl" href="' + esc(oddsUrl(D, m.h, m.a)) + '">' + winTag(m.fp >= 50 ? m.fp : 100 - m.fp, m.fp >= 50, true) + '</a>' : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
       var by = m.tb && tieBy(m, hw), tb = by ? (by[0] ? '<span class="tbw">' + by[0] + '</span>' : '') + by[1] : '';
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
@@ -1743,7 +1748,7 @@
       var ha = m.ho ? '<span class="ha">' + (home ? 'vs' : '@') + '</span>' : '';
       // the start time sits with the date, on the left (Shirin, 2026-12-21)
       var cap = orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '';
-      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (anyT ? '<span class="tmx">' + esc(m.t || '') + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + favTag(m, home) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
+      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (anyT ? '<span class="tmx">' + esc(m.t || '') + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + favTag(D, m, home) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
     });
     // a flight play date with no match for this team is its bye (Shirin, 2026-12-21: "you should show the BYEs")
     if (f && todoRows.length) {
