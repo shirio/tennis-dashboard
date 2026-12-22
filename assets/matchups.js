@@ -197,6 +197,16 @@
     main.innerHTML = '<section class="sec col mu">' + TM.muHead('p') + pick + tog + '</section>' + (body || '');
     (PART ? KEYS : ['a', 'b']).forEach(wireBox);
   }
+  // who can't be picked in a box: for pairs, only her own partner, and whoever would make both sides the same pair, so
+  // one player can be on both sides (how I play with you vs with her; Shirin, 2026-12-22); for two players, the other one
+  function takenFor(k) {
+    var t = {}, mate = { a: 'a2', a2: 'a', b: 'b2', b2: 'b' }[k], them = k.charAt(0) === 'a' ? ['b', 'b2'] : ['a', 'a2'];
+    if (!PART) { t[S[k === 'a' ? 'b' : 'a']] = 1; return t; }
+    if (S[mate]) t[S[mate]] = 1;
+    if (S[mate] && S[mate] === S[them[0]]) t[S[them[1]]] = 1;
+    if (S[mate] && S[mate] === S[them[1]]) t[S[them[0]]] = 1;
+    return t;
+  }
   function wireBox(k) {
     var box = main.querySelector('.mu-sb[data-k="' + k + '"]'), inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), x = box.querySelector('.mu-x'), sel = -1;
     if (x) x.addEventListener('click', function () { delete S[k]; hashSet(S); draw(); });
@@ -208,10 +218,9 @@
       var q = TM.fold ? TM.fold(inp.value.trim()) : inp.value.trim().toLowerCase();
       if (q.length < 2) { sug.hidden = true; return; }
       loadPeople().then(function (P) {
-        var words = q.split(/\s+/), taken = {}, ranked = [];
-        KEYS.forEach(function (o) { if (o !== k && S[o]) taken[S[o]] = 1; });
+        var words = q.split(/\s+/), taken = takenFor(k), ranked = [];
         P.forEach(function (p) {
-          if (!p[1] || taken[p[1]]) return;  // a player already picked can't be picked twice
+          if (!p[1] || taken[p[1]]) return;
           var n = TM.fold ? TM.fold(p[0]) : String(p[0]).toLowerCase();
           if (!words.every(function (w) { return n.indexOf(w) >= 0; })) return;
           var parts = n.split(/[\s\-]+/), lv = parseFloat(p[2]);
@@ -354,8 +363,8 @@
       // a line the two played together is in both lists: show it once, from the left player's side, with the right
       // player's name bold beside hers so it reads as a shared match (Shirin, 2026-12-15)
       if (OPEN[c.k]) rows += '<div class="full"><div class="ex">' + tbl(c.la.map(function (x) {
-        return x.part.indexOf(S.b) >= 0 ? { r: x.r, tr: x.tr, both: true } : x;
-      }).concat(c.lb.filter(function (x) { return x.part.indexOf(S.a) < 0; }))) + '</div></div>';
+        return !dbl && x.part.indexOf(S.b) >= 0 ? { r: x.r, tr: x.tr, both: true } : x;
+      }).concat(c.lb.filter(function (x) { return dbl || x.part.indexOf(S.a) < 0; }))) + '</div></div>';
     });
     var list = C.length ? '<div class="card mu-card"><div class="mi">' + rows + '</div>' + (CQ.length ? '' : '<p class="mut">No opponent matches the filter.</p>') + (anyRt ? '<div class="foot">* Not counting lines where a side retired.</div>' : '') + '</div>'
       : '<div class="card mu-card"><p class="mut">' + esc(fa) + ' and ' + esc(fb) + ' have no opponents in common' + (F.y || F.lv || F.lg || F.ln ? ' with these filters' : '') + '.</p></div>';
@@ -389,7 +398,7 @@
   main.addEventListener('click', function (e) {
     if (e.target.closest('.mu-addp')) {
       PART = !PART;
-      if (!PART) { delete S.a2; delete S.b2; hashSet(S); }
+      if (!PART) { delete S.a2; delete S.b2; if (S.b === S.a) delete S.b; hashSet(S); }  // one player on both sides can't face herself
       OPEN = {}; draw(); return;
     }
     var b = e.target.closest('#pf button[data-k]');

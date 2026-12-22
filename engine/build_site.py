@@ -12,6 +12,7 @@ file per state and season, written here as JavaScript:
                                            leagues (home + Leagues page, filter
                                            menus, search) and the EoY Bump watch
     sitedata/<state>/people.js            TM.people([...])   player search
+    sitedata/<state>/rosters.js           TM.rosters({...})  each team's roster names (Team matchups' search)
 
 One file per season instead of a page per team and match keeps the site small
 (GitHub Pages has a 1 GB cap) and keeps the staging artifact under its file
@@ -2623,11 +2624,33 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                         TEAM_STATES.setdefault(c, {}).update(TEAM_STATES.get(ct) or {})
         path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
                         encoding="utf-8")
+    by_state = defaultdict(list)
+    for path, data in pending:
+        by_state[path.parent].append(data)
+    for d, datas in by_state.items():
+        write_rosters(d, datas)
     from engine.site_pages import write_shells
     write_shells([(st.upper(), STATE_NAMES.get(st.upper(), st)) for st in states])
     from engine.schedule import write_all as write_schedules
     write_schedules()  # sitedata/<st>/schedule.js from data/schedule/ (league calendar)
     return stats
+
+
+def write_rosters(d: Path, seasons: list[dict]) -> None:
+    """sitedata/<st>/rosters.js: every team's roster names, so Team matchups' search finds a team by anyone on it
+    (Shirin, 2026-12-22). {"N": [names], "R": {"<year>~<team id>": [name indices]}}, from the season files' data."""
+    ix: dict[str, int] = {}
+    rosters = {}
+    for data in seasons:
+        P = data.get("P") or []
+        for tid, t in data["teams"].items():
+            names = [P[r[0]][1] if isinstance(r[0], int) else str(r[0])[1:] if str(r[0]).startswith("~") else ""
+                     for r in t.get("ro") or []]
+            rosters[f"{data['year']}~{tid}"] = [ix.setdefault(n, len(ix)) for n in names if n]
+    out = {"state": seasons[0]["state"], "N": list(ix), "R": rosters}
+    (d / "rosters.js").write_text("TM.rosters(" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ");\n",
+                                  encoding="utf-8")
+
 
 def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str, people_info: dict | None = None) -> None:
     """Another state's playoff team with no team page of its own (we never crawled that state's season): a
