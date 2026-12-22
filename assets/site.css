@@ -1591,10 +1591,18 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu { max-width: 1040px; margin-left: auto; margin-right: auto; }
 .phd .who .sub .cmp { margin-left: 12px; color: var(--accent); font-weight: 500; }
 .mu-h { font-size: 28px; font-weight: 700; margin: 6px 0 14px; }
+/* Matchups title with Players | Teams tabs beside it (M2) */
+.mu-top { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
+.mu-top .mu-h, .mu-top .mu-tabs { margin: 0; }
+.pr .mu-top { margin-bottom: 4px; }
 .mu-pick { display: flex; align-items: center; gap: 10px; }
 .mu-sb { position: relative; flex: 1 1 220px; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E4DFD2; min-width: 0; }
 .mu-sb input { border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--ink); min-width: 0; width: 100%; }
 .mu-sb input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+/* the right side's suggestions open toward the page, never past the screen edge (Shirin 2026-12-21) */
+/* suggestions fit the names, up to the page width (Shirin 2026-12-21) */
+.mu-sb .tm-sugg { right: auto; width: max-content; min-width: max(280px, 100%); max-width: calc(100vw - 32px); }
+.mu-sb[data-k^="b"] .tm-sugg { left: auto; right: 0; }
 .mu-sb .mu-x { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #ECE8DC; color: #66706A; font-size: 14px; line-height: 20px; padding: 0; cursor: pointer; flex: none; }
 .mu-vs { font-weight: 600; color: var(--muted); }
 .mu-empty { margin: 8px 2px; }
@@ -1654,7 +1662,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 @media (max-width: 600px) {
   /* phones keep both searches on one line (Shirin, 2026-12-19) */
   .mu-pick { gap: 6px; }
-  .mu-sb { flex: 1 1 0; padding: 9px 10px; gap: 6px; }
+  .mu-sb { flex: 1 1 0; padding: 9px 7px 9px 12px; gap: 4px; }
+  .mu-sb input { padding: 0; }
+  .mu-sb .mu-x { width: 18px; height: 18px; line-height: 18px; font-size: 13px; }  /* tighter so long names fit at 16px (iOS zooms under 16px) */
   .mu-sb > svg { display: none; }
   .mu-pick .mu-col { flex: 1 1 0; gap: 6px; }
   .mu-vs { font-size: 14px; }
@@ -1689,6 +1699,29 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
   .nc-maps .mp-t.nc-t { font-size: 14px; }
 }
 
+/* league flight tabs, F1 (Shirin's pick, 2026-12-21): one row under Standings / Schedule; the flight's card drops its title */
+/* S1 (Shirin's pick, 2026-12-21): lighter than the page tabs so the two rows don't crowd */
+.ftabs-row { padding-top: 10px; padding-bottom: 0; }
+.ftabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 0; }
+.tabs.ftabs a.xtb { font-size: 13px; padding: 4px 11px; background: transparent; color: var(--muted); box-shadow: none; }
+.tabs.ftabs a.xtb:hover { background: #EFEAE0; color: var(--ink2); }
+.tabs.ftabs a.xtb.on { background: linear-gradient(180deg, #F6E6D8, #EED6C2); color: #8A4A22; box-shadow: none; }
+.card[data-fl].fl-one { min-width: min(100%, 560px); }
+.card[data-fl].fl-one > .ct { display: none; }
+.card[data-fl][hidden], .ftabs-row[hidden] { display: none; }
+.sch .hah { font-size: 12px; color: var(--muted); cursor: default; padding-top: 4px; padding-bottom: 0; }
+.sch .hah:hover { background: none; }
+/* H1 (Shirin's pick, 2026-12-21): home/away marker and start times on posted schedules */
+.hr .ha { display: inline-block; min-width: 20px; color: var(--muted); font-size: 13px; margin-right: 2px; }
+.tmx { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13px; }
+.sch.tms { grid-template-columns: max-content minmax(0,1fr) max-content minmax(0,1fr); }
+.sch.tms .mx .rd { grid-column: 3; }
+.sch .tm0 { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tm-list .dt:has(> .tmx) { display: inline-grid; grid-template-columns: 3em 4.2em; }
+.tm-list .dt .tmx { font-size: inherit; text-align: right; }
+.tm-list .nw.bye, .sch .mx.bye .side, .sch .mx.bye .side a { color: var(--muted); }
+.sch .mx.bye { cursor: default; }
+.sch .mx.bye:hover { background: none; }
 /* win chance (Shirin's W1, 2026-12-19): arrow toward the winner + their chance going in; a surprise gets a gold bolt */
 .wf { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; color: #8C8577; }
 .wf .wa { width: 7px; height: 9px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -1707,5 +1740,88 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .mu-addp .mu-plus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #F4E3D6; font-size: 14px; line-height: 1; }
 .mu-nms.dbl { align-items: start; }
 .mu-nms .mu-ss { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.mu-ch { margin: 8px 0 -2px; }
-.mu-ch .wf { font-size: 13px; color: #6F685C; }
+/* Matchups chance strip, C5 (Shirin's pick, 2026-12-21) */
+.mu-ch { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 8px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E7E1D4; background: linear-gradient(180deg, #FFFFFF, #F6F2EA); }
+.mu-ch .h { padding: 6px 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
+.mu-ch .h b { font-size: 16px; font-weight: 650; color: var(--ink); margin-right: 3px; }
+.mu-ch .h.win { background: linear-gradient(180deg, #EEF6EE, #E2EFE2); }
+.mu-ch .h.win b, .mu-ch .h.win span { color: #2E7D3A; }
+
+/* Predictor (Shirin's round 4, 2026-12-19): team dropdowns in a scoreboard band with expected lines, each line a soft
+   row card of white player dropdowns with the line chip and W1 chance between them */
+.pr-ctx { color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+.pr-card { max-width: 900px; padding: 18px 20px 20px; }
+.pr-sel { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; background: #FFFFFF; border: 1px solid #E3DBCD; border-radius: 10px;
+          padding: 7px 10px 7px 12px; font: inherit; font-size: 15px; color: var(--ink); text-align: left; box-shadow: 0 1px 2px rgba(60,40,10,.06); cursor: pointer; }
+.pr-sel:hover { border-color: #D6CCBA; }
+.pr-sel .pr-tx { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pr-sel .pr-r { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.pr-sel .pr-wl { color: var(--label, #8C8577); font-size: 12px; margin-left: 6px; }
+.pr-sel .pr-cv { flex: none; margin-left: auto; }
+.pr-sel .pr-ph { color: #A9A296; }
+.pr-sel .pr-tn.pr-ph, .pr-sel .pr-pn.pr-ph { font-weight: 400; font-size: 15px; }  /* placeholders are never bold (Shirin 2026-12-21) */
+.pr-pw { position: relative; }
+.pr-sel.pr-dup, .pr-sel.pr-dup:hover { border-color: #D9822B; box-shadow: 0 0 0 0.5px #D9822B, 0 1px 2px rgba(60,40,10,.06); background: linear-gradient(180deg, #FFF8F1, #FFF1E4); }  /* same player twice (X1) */
+.pr-pw[data-side="b"] .pr-dd { left: auto; right: 0; }
+.pr-pdd { padding: 4px; min-width: 0; }
+.pr-pi { white-space: nowrap; padding: 5px 10px; gap: 14px; }
+.pr-pi .pr-in { overflow: hidden; text-overflow: ellipsis; }
+.pr-pr { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pr-none { color: var(--muted); }
+.pr-tw { position: relative; max-width: 300px; margin: 0 auto; }
+.pr-tsel { border-radius: 12px; padding: 9px 12px 9px 14px; }
+.pr-tsel .pr-tn { font-weight: 600; font-size: 16px; }
+.pr-sb { display: grid; grid-template-columns: 1fr 1fr; position: relative; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.pr-sb .pr-h2 { padding: 14px 14px 30px; text-align: center; background: linear-gradient(180deg, #FBF9F5, #F1ECE4); }
+.pr-sb .pr-h2:first-child { border-radius: 16px 0 0 16px; padding-right: 30px; }
+.pr-sb .pr-h2:nth-child(2) { border-radius: 0 16px 16px 0; padding-left: 30px; }
+.pr-sb.bare .pr-h2 { padding-bottom: 14px; }
+.pr-sb .pr-h2.fav { background: linear-gradient(180deg, #EEF6EF, #DDEEDF); }
+.pr-xn { margin-top: 6px; font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink); }
+.pr-h2.fav .pr-xn { color: #2E6B35; }
+.pr-xl { font-size: 12.5px; color: var(--muted); }
+.pr-med { position: absolute; left: 50%; top: 74px; transform: translate(-50%, 0); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+          background: radial-gradient(circle at 35% 30%, #FFFFFF, #ECE6DB); box-shadow: 0 2px 6px rgba(0,0,0,.12); font-weight: 600; color: #6F685C; z-index: 1; }
+.pr-sb.bare .pr-med { top: 50%; transform: translate(-50%, -50%); }
+.pr-ft { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; }
+.pr-ft .wf { font-size: 14px; color: var(--ink); font-weight: 600; }
+.pr-rows { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.pr-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px;
+          background: linear-gradient(180deg, #FCFAF6, #F5F0E7); box-shadow: 0 1px 2px rgba(60,40,10,.05); }
+.pr-sd { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pr-md { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pr-md .wf { font-size: 13px; color: #6F685C; }
+.pr-dd { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: max-content; min-width: 100%; max-width: min(420px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; background: #FFFFFF; border-radius: 12px;
+         box-shadow: 0 8px 28px rgba(40,30,10,.18); padding: 6px; font-size: 14px; text-align: left; }
+.pr-tw[data-side="b"] .pr-dd { left: auto; right: 0; }
+.pr-gh { margin: 4px -6px 2px; padding: 6px 16px; font-size: 12.5px; font-weight: 600; color: #8A4A22; background: linear-gradient(180deg, #FBEDE3, #F5E0D1); }  /* clay tint, never the page color (Shirin 2026-12-21) */
+.pr-gh:first-child { margin-top: -6px; }
+.pr-it { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding: 6px 10px; border: 0; border-radius: 8px; background: none;
+         font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.pr-it:hover, .pr-it.on { background: #F3EEE5; }
+.pr-in { min-width: 0; }
+.pr-c { color: var(--muted); }
+.pr-rec { font-variant-numeric: tabular-nums; flex: none; }
+.pr-d { display: block; color: var(--muted); font-size: 12.5px; }
+.pr-more { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 0; background: none; font: inherit; color: var(--accent); font-weight: 500; text-align: left; cursor: pointer; }
+.pr-q { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px #E4DFD2; margin: 2px 2px 6px; }
+.pr-q input { border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; width: 100%; min-width: 0; }
+.pr-none { display: block; padding: 6px 10px; }
+.pr-empty { margin-top: 12px; }
+@media (max-width: 760px) {
+  .pr-card { padding: 12px; }
+  .pr-row { grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); gap: 6px; padding: 8px; }
+  .pr-sel { font-size: 14px; padding: 6px 8px 6px 10px; }
+  .pr-sel .pr-wl { display: none; }
+  .pr-sb .pr-h2:first-child { padding-left: 8px; padding-right: 26px; }
+  .pr-sb .pr-h2:nth-child(2) { padding-left: 26px; padding-right: 8px; }
+  .pr-tsel .pr-tn { font-size: 15px; }
+}
+/* team and league Compare (Shirin's O2, 2026-12-19): a thin divider, then a bolder link with the compare icon */
+.cmp-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cmp-row .cmp-div { width: 1px; height: 16px; background: #D9D1C3; flex: none; }
+.cmp-row .cmp-go { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 14px; font-weight: 400; }  /* regular weight, like the up-link beside it (Shirin, 2026-12-21) */
+.cmp-row .cmp-go svg { flex: none; }
+.cmp-row .cmp-go:hover { text-decoration: underline; }
+.pr-hhs { margin-top: 18px; }
+.pr-hhc { width: min(100%, 640px); }

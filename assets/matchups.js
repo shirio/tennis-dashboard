@@ -184,13 +184,16 @@
     var pick = PART ? '<div class="mu-pick mu-dbl"><div class="mu-col">' + searchBox('a') + searchBox('a2') + '</div><span class="mu-vs">vs</span><div class="mu-col">' + searchBox('b') + searchBox('b2') + '</div></div>'
       : '<div class="mu-pick">' + searchBox('a') + '<span class="mu-vs">vs</span>' + searchBox('b') + '</div>';
     var tog = '<button type="button" class="mu-addp">' + (PART ? 'Remove partners' : '<span class="mu-plus">+</span>Add partners') + '</button>';
-    main.innerHTML = '<section class="sec col mu"><h1 class="mu-h">Matchups</h1>' + pick + tog + '</section>' + (body || '');
+    main.innerHTML = '<section class="sec col mu">' + TM.muHead('p') + pick + tog + '</section>' + (body || '');
     (PART ? KEYS : ['a', 'b']).forEach(wireBox);
   }
   function wireBox(k) {
     var box = main.querySelector('.mu-sb[data-k="' + k + '"]'), inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), x = box.querySelector('.mu-x'), sel = -1;
     if (x) x.addEventListener('click', function () { delete S[k]; hashSet(S); draw(); });
-    inp.addEventListener('focus', function () { loadPeople(); if (S[k]) inp.select(); });
+    // a picked name that doesn't fit shows as initial + last name; the full name comes back while editing (Shirin's names rule)
+    var full = inp.value;
+    if (S[k] && full && inp.scrollWidth > inp.clientWidth) { var w = full.split(' '); if (w.length > 1) inp.value = w[0].charAt(0) + '. ' + w.slice(1).join(' '); }
+    inp.addEventListener('focus', function () { loadPeople(); if (S[k]) { inp.value = full; inp.select(); } });
     inp.addEventListener('input', function () {
       var q = TM.fold ? TM.fold(inp.value.trim()) : inp.value.trim().toLowerCase();
       if (q.length < 2) { sug.hidden = true; return; }
@@ -294,9 +297,16 @@
     var ch = '';
     var ppl = [[S.a].concat(dbl ? [S.a2] : []), [S.b].concat(dbl ? [S.b2] : [])].map(function (s) { return s.map(function (k) { return BYPAGE[k]; }); });
     var all = ppl[0].concat(ppl[1]);
-    if (TM.lineChance && all.every(function (p) { return p && p[7] != null && p[4] && p[4] === all[0][4]; })) {
-      var cp = Math.round(100 * TM.lineChance(ppl[0].map(function (p) { return p[7]; }), ppl[1].map(function (p) { return p[7]; })));
-      ch = '<div class="mu-ch">' + (cp === 50 ? '<span class="wf">50%</span>' : TM.winTag(cp > 50 ? cp : 100 - cp, cp > 50, true)) + '</div>';
+    // two mixed pairs (a man and a woman on each side): mxQ's own model (Shirin, 2026-12-21)
+    function mxv(p) { var lv = parseFloat(p[2]), mx = p[8] != null ? p[8] : p[7] != null ? p[7] : isNaN(lv) ? null : lv - 0.25; return [mx, p[9] || 0, isNaN(lv) ? null : lv, p[4]]; }
+    var mixedPairs = dbl && all.every(function (p) { return p && (p[4] === 'M' || p[4] === 'F'); }) && ppl.every(function (s) { return s[0][4] !== s[1][4]; });
+    var cp = null;
+    if (mixedPairs && TM.mixedChance && all.every(function (p) { return mxv(p)[0] != null; })) cp = Math.round(100 * TM.mixedChance(ppl[0].map(mxv), ppl[1].map(mxv)));
+    else if (TM.lineChance && all.every(function (p) { return p && p[7] != null && p[4] && p[4] === all[0][4]; })) cp = Math.round(100 * TM.lineChance(ppl[0].map(function (p) { return p[7]; }), ppl[1].map(function (p) { return p[7]; })));
+    if (cp != null) {
+      // C5 (Shirin's pick, 2026-12-21): a slim strip above the records, each side's % with Favorite / Underdog
+      var chl = function (pc, fav) { return '<div class="h' + (fav ? ' win' : '') + '"><b>' + pc + '%</b> <span>' + (pc === 50 ? 'Even' : fav ? 'Favorite' : 'Underdog') + '</span></div>'; };
+      ch = '<div class="mu-ch">' + chl(cp, cp > 50) + chl(100 - cp, cp < 50) + '</div>';
     }
     // R1 scoreboard (Shirin's pick, 2026-12-17): names + ratings above; the records sit in one raised band with a vs
     // medallion, and the same-opponents count runs along the band's bottom, since it only describes the records.

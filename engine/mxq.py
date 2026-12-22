@@ -30,6 +30,7 @@ N: dict = {}        # crawl pid -> mixed lines rated
 PCT: dict = {}      # "match id|line" -> home side's win chance (whole %), from mxQ before the match
 LINE_D: dict = {}   # crawl pid -> {"match id|line": [mxQ going in, after]} on the display scale
 DISP: dict = {}     # crawl pid -> [(date key, display mxQ after that line)], date order
+NOW: dict = {}      # crawl pid -> internal mxQ today (engine scale), for the Predictor's and Matchups' mixed chances
 
 
 def display(eng_mx, anchor=None):
@@ -149,7 +150,7 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
     engine-scale shIQ going into that date (None for a player with none). Fills OFF, BASE, N, PCT, LINE_D and
     DISP; returns the number of lines rated."""
     from engine.crawl_events import is_mixed
-    OFF.clear(); BASE.clear(); SEEDED.clear(); N.clear(); PCT.clear(); LINE_D.clear(); DISP.clear()
+    OFF.clear(); BASE.clear(); SEEDED.clear(); N.clear(); PCT.clear(); LINE_D.clear(); DISP.clear(); NOW.clear()
     alias = alias or {}
     lines, seen = [], set()
     any_lvl: dict = {}  # a level from any season, for a season whose crawl left it blank
@@ -234,11 +235,12 @@ def compute(year_crawls: dict, shiq_asof, gender: dict, alias: dict | None = Non
     t = date.today()
     tk, tday = (t.year, t.month, t.day), t.year * 372 + t.month * 31 + t.day
     for p, pts in DISP.items():
-        if pts[-1][0] >= tk:
-            continue
         s_now = shiq_asof(p, tk)
         base = s_now if s_now is not None else BASE.get(p)
         if base is None:
+            continue
+        NOW[p] = round(base + cur.get(p, 0.0), 3)
+        if pts[-1][0] >= tk:
             continue
         v = display(base + cur.get(p, 0.0), mixed_anchor(own.get(p), faced.get(p, []), tday))
         if abs(v - pts[-1][1]) > 1e-4:
