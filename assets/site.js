@@ -155,6 +155,13 @@
       (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + '</span>';
   }
   TM.winTag = winTag;
+  // team list (Shirin's round 21, 2026-12-21): the opponent's chance, its ‹ pointing back at the team on that line:
+  // "vs DTC2 ‹ 62% fav" = DTC2 is the favorite, "‹ 41% dog" = the underdog
+  function favTag(m, home) {
+    if (m.fp == null) return '';
+    var c = home ? 100 - m.fp : m.fp;
+    return ' <span class="wf fvx">' + WC_L + c + '%' + (c === 50 ? ' even' : c > 50 ? ' fav' : ' dog') + '</span>';
+  }
   // profile rows are drawn by pview.js before this file loads: they leave the chance in data-wc for us to draw
   function fillWin(root) {
     Array.prototype.forEach.call((root || document).querySelectorAll('.wfr[data-wc]'), function (el) {
@@ -831,7 +838,8 @@
       var hn = opts.champ ? champSide(D, opts.champ, m.hk, opts.local) : both('h');
       var an = opts.champ ? champSide(D, opts.champ, m.ak, opts.local) : both('a');
       var r = m.r, hw = r && r[2] === 'h', aw = r && r[2] === 'a';
-      var score = r ? (r[0] + '–' + r[1]) : '<span class="mut">–</span>';
+      // before it's played: the arrow points at the favorite with its chance, from both Sharks lineups (Shirin's round 21)
+      var score = r ? (r[0] + '–' + r[1]) : m.fp != null ? winTag(m.fp >= 50 ? m.fp : 100 - m.fp, m.fp >= 50, true) : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
       var tb = m.tb ? '<span class="tbw">games</span>' + (hw ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) : '';
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
@@ -1002,7 +1010,7 @@
       });
       // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
       return '<div class="card col" data-fl="' + i + '" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
-        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + (f.mids.length ? schedule(D, f.mids, { flightTeams: f.st.map(function (r) { return r[0]; }) }) : '<span class="mut">No schedule posted yet</span>') + '</div></div>';
+        '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + (f.mids.length ? schedule(D, f.mids) /* byes show on team pages only (Shirin, 2026-12-21) */ : '<span class="mut">No schedule posted yet</span>') + '</div></div>';
     }).join('');
     // Singles / Doubles: the old dashboard's explorer, one tab each (Shirin, 2026-12-07)
     // Singles / Doubles tabs appear only once the league has played lines (Shirin, 2026-12-16), and they are the
@@ -1650,7 +1658,7 @@
       var ha = m.ho ? '<span class="ha">' + (home ? 'vs' : '@') + '</span>' : '';
       // the start time sits with the date, on the left (Shirin, 2026-12-21)
       var cap = orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '';
-      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (m.t ? ' <span class="tmx">' + esc(m.t) + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
+      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (m.t ? ' <span class="tmx">' + esc(m.t) + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + favTag(m, home) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
     });
     // a flight play date with no match for this team is its bye (Shirin, 2026-12-21: "you should show the BYEs")
     if (f && todoRows.length) {

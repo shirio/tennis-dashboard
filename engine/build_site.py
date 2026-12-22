@@ -1460,6 +1460,9 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         _ENGINE, _OPP_CUR = False, None
     # engine doubles lines (mean per pair, in line order), for this team's flight-mates' opponent profile
     out["_eskl"] = [sum(v) / len(v) for ln, _, v in eng.get("skl") or [] if ln.startswith("D") and v and None not in v]
+    # the Sharks lineup's players at today's engine shIQ, for an upcoming match's chance (match_chances)
+    ei = _engine_info(info)
+    out["_ep"] = [[ln, [(ei.get(p) or {}).get("shiq") for p in ps]] for ln, ps, _ in eng.get("skl") or []]
     if not eng.get("skl"):
         out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
         return out
@@ -1854,6 +1857,40 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
     # the number is the plain mean shIQ of the chosen players; chemistry and mixed form only pick them
     return {"sk": round(sum(sq[x] for pr in lines for x in pr) / (2 * n_d), 3),
             "skl": [[f"D{k + 1}", list(pr), [round(sq[x], 2) for x in pr]] for k, pr in enumerate(lines)]}
+
+
+def match_chances(ma: dict, strength: dict, tm: dict, lg: dict) -> None:
+    """An upcoming match gets "fp": the home team's chance (whole %) to win it, from both teams' Sharks lineups
+    line by line (S1 vs S1, D1 vs D1 ...), each line on the season pages' curves at today's engine shIQ, then the
+    chance of winning most lines (a tie counts half; same as TM.matchChance). Mixed leagues and lineups that don't
+    line up get none (Shirin's round 21, 2026-12-21)."""
+    from engine.ratings_v9 import win_probability
+    for m in ma.values():
+        if m.get("r") or m.get("lines") or not m.get("h") or not m.get("a"):
+            continue
+        th, ta = tm.get(m["h"]), tm.get(m["a"])
+        if not th or not ta or (lg.get(th["lid"]) or {}).get("div") == "X":
+            continue
+        eh = dict((ln, v) for ln, v in (strength.get(m["h"]) or {}).get("_ep") or [])
+        ea = dict((ln, v) for ln, v in (strength.get(m["a"]) or {}).get("_ep") or [])
+        if not eh or set(eh) != set(ea):
+            continue
+        ps = []
+        for ln, vh in eh.items():
+            va = ea[ln]
+            if not vh or len(vh) != len(va) or None in vh or None in va:
+                ps = []
+                break
+            s1 = len(vh) == 1
+            ps.append(win_probability(sum(vh) / len(vh) - sum(va) / len(va), XP_SLOPE_S if s1 else XP_SLOPE_D,
+                                      floor=XP_FLOOR_S if s1 else XP_FLOOR_D))
+        if not ps:
+            continue
+        dist = [1.0]
+        for p in ps:
+            dist = [(dist[k] if k < len(dist) else 0) * (1 - p) + (dist[k - 1] * p if k else 0) for k in range(len(dist) + 1)]
+        n = len(ps)
+        m["fp"] = round(100 * sum(v if 2 * k > n else v / 2 if 2 * k == n else 0 for k, v in enumerate(dist)))
 
 
 def line_view(tid: str, matches: dict) -> dict:
@@ -2327,8 +2364,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 strength = {k: team_strength(k, v, ma_raw, people_info, lg[v["lid"]], people) if k in SHARKS_OPP
                             else strength[k] for k, v in tm.items()}
                 SHARKS_OPP.clear()
+                match_chances(ma, strength, tm, lg)
                 for st_ in strength.values():
                     st_.pop("_eskl", None)
+                    st_.pop("_ep", None)
                 for k, st_ in strength.items():
                     if st_.get("skl"):
                         st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
