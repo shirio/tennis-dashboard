@@ -1,6 +1,7 @@
 // Predictor (Shirin, 2026-12-19): two teams' lineups, line by line, with each line's chance and the match's.
 // Teams come from the season files (sitedata/<st>/<year>-<season>.js); each line starts from the team's Sharks lineup
-// and every player is a dropdown of that team's roster. Chances use engine shIQ (people.js [7]) on the same curves as
+// and every player is a dropdown of that team's roster. A finished team plays as it was then: each player's engine
+// number after the team's last match (team.et); a team still playing uses today's (people.js [7]). Same curves as
 // the season pages' line "p" (TM.lineChance). The team dropdown lists every team in the league, both flights under
 // shaded headers; its last item searches any team in any state, year, season, or league.
 (function () {
@@ -75,12 +76,18 @@
         (l[side] || []).forEach(function (pi) { var r = wl[pi] = wl[pi] || [0, 0]; r[l.w === side ? 0 : 1]++; });
       });
     });
-    return (tm.T.ro || []).map(function (r) {
+    // a finished team shows and plays every rating as it was then; one still playing or signing up, today's
+    // (Shirin, 2026-12-22: "evaluate them based on that team at that point in time")
+    var then = tm.T.et || null;
+    return (tm.T.ro || []).map(function (r, k) {
       var p = person(D, r[0]);
-      p.lv = r[1]; p.dq = r[2] != null ? r[2] : p.q;
-      if (tm.L.div === 'X' && r.length > 3 && r[3] != null) p.dq = r[3];  // mixed teams show mxQ
+      p.lv = r[1]; p.dq = then && r[2] != null ? r[2] : p.q;
+      if (tm.L.div === 'X' && r.length > 3 && r[3] != null && !(then && r[2] != null)) p.dq = r[3];  // mixed teams show mxQ
       p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
       p.mx = p.page ? MX[p.page] || null : null;
+      var t = then && then[k], lv = parseFloat(r[1]);
+      if (t != null && tm.L.div === 'X') p.mx = [t[0], t[1], isNaN(lv) ? (p.mx || [])[2] : lv, p.g || (p.mx || [])[3] || ''];
+      else if (t != null) p.e = t;
       return p;
     }).sort(function (a, b) { return (b.dq || 0) - (a.dq || 0) || (a.n < b.n ? -1 : 1); });
   }
