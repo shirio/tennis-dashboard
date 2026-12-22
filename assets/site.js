@@ -155,12 +155,12 @@
       (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + '</span>';
   }
   TM.winTag = winTag;
-  // team list (Shirin's round 21, 2026-12-21): the opponent's chance, its ‹ pointing back at the team on that line:
-  // "vs DTC2 ‹ 62% fav" = DTC2 is the favorite, "‹ 41% dog" = the underdog
+  // team list (Shirin's round 21, 2026-12-21): the opponent's chance beside its name, no arrow:
+  // "vs DTC2 62% fav" = DTC2 is the favorite, "41% dog" = the underdog
   function favTag(m, home) {
     if (m.fp == null) return '';
     var c = home ? 100 - m.fp : m.fp;
-    return ' <span class="wf fvx">' + WC_L + c + '%' + (c === 50 ? ' even' : c > 50 ? ' fav' : ' dog') + '</span>';
+    return ' <span class="wf fvx">' + c + '%' + (c === 50 ? ' even' : c > 50 ? ' fav' : ' dog') + '</span>';
   }
   // Matchups umbrella: Players | Teams tabs beside the title (Shirin picked M2, 2026-12-21)
   TM.muHead = function (k) {
@@ -1710,7 +1710,7 @@
         var m = D.matches[x];
         if (!m || m.r || mine[m.d] || seenBye[m.d] || xpDate(m.d) < first) return;
         seenBye[m.d] = 1;
-        todoRows.push([xpDate(m.d), '<div class="hr nolink"><span class="mut dt">' + esc(md(m.d)) + (anyT ? '<span class="tmx">Bye</span></span><span class="nw"></span>' : '</span><span class="nw bye">Bye</span>') + '<span class="cap"></span><span></span></div>']);
+        todoRows.push([xpDate(m.d), '<div class="hr nolink byr"><span class="mut dt">' + esc(md(m.d)) + '<span class="tmx">Bye</span></span><span class="nw"></span><span class="cap"></span><span></span></div>']);
       });
     }
     var todo = todoRows.sort(function (a, b) { return a[0] - b[0]; }).map(function (r) { return r[1]; }).join('');

@@ -1832,3 +1832,10 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .cmp-row .cmp-go:hover { text-decoration: underline; }
 .pr-hhs { margin-top: 18px; }
 .pr-hhc { width: min(100%, 640px); }
+
+/* team list bye row, Y3 (Shirin's pick, 2026-12-21): "Bye" right after the date, the row short, faded and in italics,
+   out of the time / team / odds columns so the match rows stay aligned */
+.tm-list .hr.byr { opacity: .75; font-size: 13px; padding-top: 0; padding-bottom: 0; }
+.tm-list .hr.byr .dt { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; font-style: italic; }
+.tm-list .hr.byr .tmx { text-align: left; }
+.tm-list .hr.byr > .nw, .tm-list .hr.byr > .cap, .tm-list .hr.byr > span:last-child:not(.dt) { display: none; }
