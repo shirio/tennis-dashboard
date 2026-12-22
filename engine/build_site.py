@@ -528,7 +528,8 @@ def sectional_order(matches: list[dict], st: dict, side_key) -> list:
 # Flight letters TennisLink's team pages leave out, read off its standings page: one team per flight is enough,
 # since split_pools finds the rest. {(league, flight): {team: letter}}
 KNOWN_FLIGHTS = {
-    ("2026 NTA SUMMER LEAGUE", "3.0 WOMEN"): {"SPANISH OAKS #2": "A", "DTC #1": "B"},  # Shirin's screenshot, 2026-12-22
+    ("2025 NTA SUMMER LEAGUE", "3.0 WOMEN"): {"DTC #1": "A", "WHITNEY MESA PARK": "B"},  # Shirin's screenshots, 2026-12-22
+    ("2026 NTA SUMMER LEAGUE", "3.0 WOMEN"): {"SPANISH OAKS #2": "A", "DTC #1": "B"},
 }
 
 
