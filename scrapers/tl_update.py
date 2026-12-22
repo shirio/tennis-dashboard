@@ -12,6 +12,11 @@ is used. Match ids we don't have yet, and ones saved before a score was
 entered, are fetched. Championship flights dated on or after --since are
 re-collected too. Then every active team's Players list is re-read
 (--no-rosters skips it), since players can join until late in the season.
+On the same team page, TennisLink's own printed results are kept as they
+appear, to check our computed winners against: the team's Team Matches rows
+(teams[tid]["printed_results"]: date, opponent, result text such as
+"Won 4-0 Confirmed", match_id) and its flight's standings rows
+(teams[tid]["printed_standings"]).
 Progress is saved as it goes.
 
     ~/.venvs/tennis-dashboard/bin/python scrapers/tl_update.py --year 2026 --state NEVADA [--since 2026-11-01]
@@ -44,6 +49,52 @@ def pending(m, since, today):
         return False
     return (not any(ln.get("score") for ln in m.get("lines", []))
             or (m.get("status") or "").startswith("Reported by"))
+
+
+_PRINTED_MATCHES = r"""() => {
+  const tb = document.getElementById('TeamSummaryTeamStandings'); if (!tb) return null;
+  const rows = [...tb.querySelectorAll('tr')];
+  if (!rows.length) return null;
+  const head = [...rows[0].children].map(c => c.innerText.trim());
+  const half = head.length / 2;
+  const w = head.length % 2 === 0 && head.slice(0, half).join() === head.slice(half).join() ? half : head.length;
+  const out = [];
+  for (const tr of rows.slice(1)) {
+    const cells = [...tr.children];
+    for (let i = 0; i + w <= cells.length; i += w) {
+      const c = cells.slice(i, i + w);
+      const a = c[0].querySelector('.hastooltip a') || c[0].querySelector('a');
+      const date = a ? a.innerText.trim() : c[0].innerText.trim();
+      if (!date) continue;
+      const vs = c[0].querySelector('[onclick*="ViewScore("]');
+      const res = c[w - 1].querySelector('span[style*="block"]') || c[w - 1];
+      out.push({date, c1: c[1].innerText.trim(), opponent: c[2].innerText.trim(),
+                result: res.innerText.trim().replace(/\s+/g, ' '),
+                match_id: vs ? (vs.getAttribute('onclick').match(/ViewScore\((\d+)/) || [])[1] || null : null});
+    }
+  }
+  return out;
+}"""
+
+_PRINTED_STANDINGS = r"""() => {
+  const a = document.querySelector("a[id*='rptTeamStandings']"); if (!a) return null;
+  return [...a.closest('table').querySelectorAll('tr')]
+    .map(tr => [...tr.children].map(c => c.innerText.trim().replace(/\s+/g, ' '))).filter(r => r.some(Boolean));
+}"""
+
+
+def keep_printed(page, d, tid, t):
+    """TennisLink's printed results on the open team page, as they appear."""
+    try:
+        rows = page.evaluate(_PRINTED_MATCHES)
+        stand = page.evaluate(_PRINTED_STANDINGS)
+    except Exception:
+        return
+    now = time.strftime("%Y-%m-%dT%H:%M")
+    if rows:
+        t["printed_results"] = {"read_at": now, "rows": rows}
+    if stand:   # on the team (the per-state files keep teams whole)
+        t["printed_standings"] = {"read_at": now, "rows": stand}
 
 
 def _date(s):
@@ -201,6 +252,7 @@ def main():
                     stt.goto(page, t["url"])
                     stt._check_blocked(page)
                     roster = stt._extract_roster(page)
+                    keep_printed(page, d, tid, t)
                 except RuntimeError:
                     raise
                 except Exception as e:
