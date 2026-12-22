@@ -162,6 +162,8 @@
     var k = function (t) { return [ST, D.year, D.season, t].join('~'); };
     return ROOT + 'team-matchups.html#a=' + k(a) + '&b=' + k(b);
   }
+  // a start time not posted yet shows nothing, not "TBD" (Shirin, 2026-12-22)
+  function mTime(m) { return m.t && m.t !== 'TBD' ? m.t : ''; }
   function favTag(D, m, home) {
     if (m.fp == null) return '';
     var c = home ? 100 - m.fp : m.fp;
@@ -877,7 +879,7 @@
     var out = '', lastDay = '', lastRd = '';
     // opts.dateCol: each match's date in the left column, no date headers (Team matchups head to head: one match a
     // date); opts.pill: the score as a W / L pill for the left side, so the row reads as tappable (Shirin, 2026-12-21)
-    var tms = opts.dateCol || mids.some(function (x) { return D.matches[x] && D.matches[x].t; });
+    var tms = opts.dateCol || mids.some(function (x) { return D.matches[x] && mTime(D.matches[x]); });
     // a flight's teams without a match on a play date have a bye that day (Shirin, 2026-12-21)
     var byDay = {};
     if (opts.flightTeams) mids.forEach(function (x) { var m = D.matches[x]; if (m) (byDay[m.d] = byDay[m.d] || {})[m.h] = (byDay[m.d][m.a] = 1); });
@@ -910,7 +912,7 @@
           '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plinkFit(D, x); }).join('') + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
-      out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(opts.dateCol ? md(m.d) : m.t || '') + '</span>' : '') +
+      out += '<div class="mx" data-m="' + esc(mid) + '"><div class="mx-row" role="button" tabindex="0">' + (tms ? '<span class="tm0">' + esc(opts.dateCol ? md(m.d) : mTime(m)) + '</span>' : '') +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
         '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + (tb ? '<span class="tb">' + tb + '</span>' : '') + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
@@ -1745,7 +1747,7 @@
     }).join('');
     // with start times, the date and time share one cell as two columns: dates left, times right so the pm's line
     // up, and a bye reads "Bye" in the time column (Shirin, 2026-12-21)
-    var anyT = tm.mids.some(function (x) { return !D.matches[x].r && D.matches[x].t; });
+    var anyT = tm.mids.some(function (x) { return !D.matches[x].r && mTime(D.matches[x]); });
     var todoRows = tm.mids.filter(function (x) { return !D.matches[x].r; }).map(function (x) {
       var m = D.matches[x], home = m.h === tid, opp = home ? m.a : m.h;
       var orow = f.st.findIndex(function (r) { return r[0] === opp; });
@@ -1755,7 +1757,7 @@
       var ha = m.ho ? '<span class="ha">' + (home ? 'vs' : '@') + '</span>' : '';
       // the start time sits with the date, on the left (Shirin, 2026-12-21)
       var cap = orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '';
-      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (anyT ? '<span class="tmx">' + esc(m.t || '') + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + favTag(D, m, home) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
+      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (anyT ? '<span class="tmx">' + esc(mTime(m)) + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + favTag(D, m, home) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
     });
     // a flight play date with no match for this team is its bye (Shirin, 2026-12-21: "you should show the BYEs")
     if (f && todoRows.length) {
