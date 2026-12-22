@@ -660,6 +660,11 @@ class SeasonBuilder:
             o["an"] = an
         if ctx:
             o["x"] = ctx
+        if not played(m):  # a posted schedule's start time and home side (Shirin's H1, 2026-12-21)
+            if m.get("time"):
+                o["t"] = m["time"]
+            if m.get("home_known"):
+                o["ho"] = 1
         if played(m):
             h, a, w = match_result(m)
             o["r"] = [h, a, w]
@@ -2097,19 +2102,45 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
                     ident[f"{nm}#{tid}"] = pid
                     if pid in lp:
                         people[pid] = lp[pid]
-    matches = registration_schedule(sched, alias_tid, teams)
+    matches = registration_schedule(sched, alias_tid, teams, year)
     return {"year": year, "registration": True, "teams": teams, "matches": matches, "champ_flights": {},
             "people": people, "identity_person": ident}
 
 
-def registration_schedule(sched: list, alias_tid: dict, teams: dict) -> dict:
+def fmt_time(t: str) -> str:
+    """'2:00 PM' -> '2pm', '2:30 PM' -> '2:30pm' (Shirin, 2026-12-21)."""
+    m = re.match(r"^(\d{1,2})(?::(\d\d))?\s*([AaPp])\.?[Mm]\.?$", (t or "").strip())
+    if not m:
+        return (t or "").strip()
+    return m.group(1) + ("" if m.group(2) in (None, "00") else ":" + m.group(2)) + m.group(3).lower() + "m"
+
+
+def schedule_time_fixes(year: int) -> dict:
+    """{TennisLink match id: time} from data/schedule_times_<year>_<st>.json: start times Shirin knows (Nevada posts
+    the real ones in a PDF). Kept apart from the Mac crawl's file so the next registration poll can't undo them."""
+    out: dict = {}
+    for f in sorted(DATA_DIR.glob(f"schedule_times_{year}_*.json")):
+        out.update({str(k): str(v) for k, v in (json.loads(f.read_text()).get("times") or {}).items()})
+    return out
+
+
+def registration_schedule(sched: list, alias_tid: dict, teams: dict, year: int | None = None) -> dict:
     """Unplayed league matches from the team schedules TennisLink posts once a league's registration closes
     (data/tl_rosters_<year>_<st>.json teams[...].schedule, from the Mac crawl; Shirin 2026-12-21: "some schedules
     are out now"). Each match is on both teams' schedules: it is kept once, keyed "LS" + a stable digest of
-    league, flight, date and the two teams. The posted schedule has no home/away column, so the two teams are
-    listed in name order; the site shows no home/away for an unplayed match."""
+    league, flight, date and the two teams. Each row says whether the team is home and the start time (Mac
+    crawl, 2026-12-21), so the home team goes first and the time rides along (Shirin's H1, 2026-12-21). A row
+    without the home flag falls back to name order with no time."""
     import hashlib
     out: dict = {}
+    fixes = schedule_time_fixes(year) if year else {}
+    # TennisLink fills a level's schedule with one placeholder time until the real ones are set: when every row of a
+    # league level says the same time, the time isn't known yet and shows as TBD (Shirin, 2026-12-21)
+    lvl_times: dict = {}
+    for area, league, flight, tid, rows in sched:
+        for r in rows:
+            if (r.get("time") or "").strip():
+                lvl_times.setdefault((area, league, flight), set()).add(re.sub(r"^R\s+", "", r["time"].strip()))
     for area, league, flight, tid, rows in sched:
         for r in rows:
             d, opp = (r.get("date") or "").strip(), (r.get("opponent") or "").strip()
@@ -2122,8 +2153,20 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict) -> dict:
             mid = "LS" + hashlib.sha1("|".join((league, flight, d, a, b)).encode()).hexdigest()[:12]
             if mid in out:
                 continue
+            hk = isinstance(r.get("home"), bool)
+            if hk:
+                a, b = (tid, otid) if r["home"] else (otid, tid)
             out[mid] = {"tl_id": mid[1:], "kind": "league", "date": d, "league": league, "flight": flight,
                         "home": teams[a]["name"], "away": teams[b]["name"], "teams": [a, b], "lines": []}
+            if hk:
+                out[mid]["home_known"] = True
+                # TennisLink prefixes a rescheduled match's time with "R " (28 NV rows, 2026-12-21): keep the time only
+                tm = re.sub(r"^R\s+", "", (r.get("time") or "").strip())
+                if len(lvl_times.get((area, league, flight), ())) == 1:
+                    tm = "TBD"
+                tm = fixes.get(str(r.get("match_id") or ""), tm)
+                if tm:
+                    out[mid]["time"] = tm if tm == "TBD" else fmt_time(tm)
     return out
 
 
@@ -2360,7 +2403,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             index["home"] = hp
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
-        # [name, page, NTRP, registered city + state, gender, shIQ, mxQ, engine shIQ]: search rows show the NTRP in the person's
+        # [name, page, NTRP, registered city + state, gender, shIQ, mxQ, engine shIQ, engine mxQ, mixed lines]: search rows show the NTRP in the person's
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
         # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
@@ -2380,7 +2423,9 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                          round(v["shiq"], 2) if isinstance(v.get("shiq"), (int, float)) else None,
                          _mx(cpid, v.get("shiq") if isinstance(v.get("shiq"), (int, float)) else None),
                          # engine shIQ, for Matchups' and the Predictor's win chances (Shirin, 2026-12-19)
-                         round(from_display(v["shiq"], LEVEL_PLAYED.get(cpid)), 3) if isinstance(v.get("shiq"), (int, float)) else None)
+                         round(from_display(v["shiq"], LEVEL_PLAYED.get(cpid)), 3) if isinstance(v.get("shiq"), (int, float)) else None,
+                         # internal mxQ today and mixed lines rated, for mixed chances (Shirin, 2026-12-21)
+                         _mxq.NOW.get(cpid), _mxq.N.get(cpid, 0))
                         for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
