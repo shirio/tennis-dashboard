@@ -108,6 +108,7 @@ def write_shells(states: list) -> None:
         "explorer.html": ("explorer", "Singles & Doubles · Tennis Menace", False),
         "schedule.html": ("schedule", "Schedule · Tennis Menace", False),
         "matchups.html": ("matchups", "Matchups · Tennis Menace", False),
+        "team-matchups.html": ("predictor", "Team matchups · Tennis Menace", False),
     }
     for fn, (page, title, home) in pages.items():
         html = shell(page, title, states, home=home)
@@ -116,6 +117,8 @@ def write_shells(states: list) -> None:
         if page == "matchups":  # two players' matches, drawn with the profile's rows (pview.js) (Shirin, 2026-12-14)
             html = html.replace("</script>\n</body>", f'</script>\n<script src="assets/pview.js{asset_v("pview.js")}"></script>\n'
                                 f'<script src="assets/matchups.js{asset_v("matchups.js")}"></script>\n</body>')
+        if page == "predictor":  # two teams' lineups line by line (Shirin, 2026-12-19)
+            html = html.replace("</script>\n</body>", f'</script>\n<script src="assets/predictor.js{asset_v("predictor.js")}"></script>\n</body>')
         (ROOT / fn).write_text(html, encoding="utf-8")
     faq = (Path(__file__).parent / "faq_body.html").read_text(encoding="utf-8")
     (ROOT / "faq.html").write_text(shell("static", "Tennis Menace", states, body_extra=faq)

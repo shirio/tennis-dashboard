@@ -155,6 +155,10 @@
       (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + '</span>';
   }
   TM.winTag = winTag;
+  // Matchups umbrella: Players | Teams tabs beside the title (Shirin picked M2, 2026-12-21)
+  TM.muHead = function (k) {
+    return '<div class="mu-top"><h1 class="mu-h">Matchups</h1><span class="tabs mu-tabs"><a class="xtb' + (k === 'p' ? ' on' : '') + '" href="matchups.html">Players</a><a class="xtb' + (k === 't' ? ' on' : '') + '" href="team-matchups.html">Teams</a></span></div>';
+  };
   // profile rows are drawn by pview.js before this file loads: they leave the chance in data-wc for us to draw
   function fillWin(root) {
     Array.prototype.forEach.call((root || document).querySelectorAll('.wfr[data-wc]'), function (el) {
@@ -178,8 +182,24 @@
     return { w: w, ex: ex };
   }
   TM.matchChance = matchChance;
+  var CMP_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h10M9 2l3 3-3 3M14 11H4M7 8l-3 3 3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function cmpLink(href) { return '<span class="cmp-div"></span><a class="cmp-go" href="' + esc(ROOT + href) + '">' + CMP_ICON + 'Compare</a>'; }
   // a line's chance from engine shIQ (people.js [7]): a pair is the mean of its two. Same curves as the season
   // pages' line "p" (engine/build_site.py XP_SLOPE_* / XP_FLOOR_*; keep in step)
+  // a mixed line's chance (engine/mxq.py PCT; keep in step): each side's internal mxQ sum, half the gap, plus 0.2
+  // per NTRP level the man is above the woman; the curve sharpens with the fewest mixed lines anyone has played.
+  // a / b: [[mxQ, lines, level, gender], ...] per pair
+  TM.mixedChance = function (a, b) {
+    function sum(s) { return s[0][0] + s[1][0]; }
+    function manAbove(s) {
+      if (s[0][3] && s[1][3] && s[0][3] !== s[1][3] && s[0][2] && s[1][2]) { var m = s[0][3] === 'M' ? s[0] : s[1], w = m === s[0] ? s[1] : s[0]; return m[2] - w[2]; }
+      return 0;
+    }
+    var gap = (sum(a) - sum(b)) / 2 + 0.2 * (manAbove(a) - manAbove(b)) / 2;
+    var n = Math.min.apply(null, a.concat(b).map(function (x) { return x[1] || 0; }));
+    var slope = 1.47 * (2 + 2.5 * (1 - Math.exp(-n / 3))), floor = 0.073;
+    return floor + (1 - 2 * floor) / (1 + Math.exp(-slope * gap));
+  };
   TM.lineChance = function (a, b) {
     var s = a.length === 1, mean = function (v) { return v.reduce(function (x, y) { return x + y; }, 0) / v.length; };
     var slope = s ? 4.04 : 4.21, floor = s ? 0.035 : 0.01;
@@ -259,6 +279,16 @@
   // a scroll that starts ON an open dropdown (finger or wheel over it) keeps it open, e.g. scrolling down to
   // the Bay Area close-up of the NorCal map on a phone (Shirin, 2026-12-17)
   var gestIn = false, POPS = '.mp-pop, .menu:not([hidden]), .tm-sugg:not([hidden])';
+  // an open dropdown too long for the screen stays open while the page scrolls, so you can scroll to the rest of it;
+  // it still closes on an outside tap or a second tap of its trigger (Shirin, 2026-12-21)
+  TM.popTooLong = function () {
+    var long = false;
+    document.querySelectorAll(POPS + ', .pr-dd').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.height && (el._tooLong || r.bottom > window.innerHeight + 1 || r.top < 0)) { el._tooLong = true; long = true; }
+    });
+    return long;
+  };
   function gest(e) { gestIn = !!(e.target && e.target.closest && e.target.closest(POPS)); }
   document.addEventListener('touchstart', gest, { passive: true, capture: true });
   document.addEventListener('wheel', gest, { passive: true, capture: true });
@@ -268,6 +298,7 @@
     if (t && t.nodeType === 1 && t !== document.scrollingElement) return;  // a list or box scrolling inside the page
     if (gestIn) { openY = window.scrollY; return; }
     if (Math.abs(window.scrollY - openY) < 24) return;
+    if (TM.popTooLong()) return;
     closeAll();
   }, { passive: true, capture: true });
 
@@ -806,6 +837,8 @@
   }
 
   // ---------- schedule (league flights + playoff pages)
+  // the league schedule's match rows, shared so Team matchups' head to head expands the same way (Shirin, 2026-12-21)
+  TM.matchList = function (D, mids, opts) { return schedule(D, mids, opts); };
   function schedule(D, mids, opts) {
     opts = opts || {};
     var out = '', lastDay = '', lastRd = '';
@@ -977,7 +1010,7 @@
     if (!L) return notFound('That league isn’t in our data.');
     var nfl = L.flights.length;
     var head = '<section class="sec col">' + leagueChips(D, IX, L) +
-      '<div class="col" style="gap:4px"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' +
+      '<div class="col" style="gap:4px"><div class="cmp-row"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' + cmpLink('team-matchups.html#l=' + [ST, D.year, D.season, L.lid].join('~')) + '</div>' +
       // the pills already say year, season, league and state: only what they don't (Shirin, 2026-12-02)
       '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts || L.status === 'registration' ? '' : ' · No Districts') +
       ' · <span class="st-pill st-' + L.status + '">' + (L.status === 'complete' ? 'Complete' : L.status === 'registration' ? 'Registration' : 'In progress') + '</span></div></div></section>';
@@ -1546,6 +1579,8 @@
     // the sub-line links back to the league (Shirin, 2026-12-02); say the captain once
     // league link sits above the title, same as the playoff pages' back link (Shirin, 2026-12-02)
     var lgLink = '<a class="go" style="margin:0" href="' + esc(leagueUrl(D.year, D.season, L.lid)) + '">‹ ' + esc(cap(D.season) + ' ' + leagueTitle(L)) + '</a>';
+    // Compare (the Predictor, this team on the left) right of the breadcrumb, after a thin divider (Shirin's O2, 2026-12-19)
+    lgLink = '<div class="cmp-row">' + lgLink + cmpLink('team-matchups.html#a=' + [ST, D.year, D.season, tid].join('~')) + '</div>';
     // under the title: the captain; a renamed playoff team ("NV · Edge", the title already names the captain) shows
     // its original team name instead, or its club when that's unknown (Shirin, 2026-12-04)
     var sub = t.n.indexOf('\u00b7') >= 0 ? esc(t.og || t.fac || '') : t.cap ? esc(t.cap) : '';
@@ -1829,7 +1864,7 @@
     var fav = '';
     if (lp.length) {
       var hw = Math.round(100 * matchChance(lp.map(function (l) { return l.p / 100; })).w);
-      if (hw !== 50) fav = '<div class="mch">Favored: <b>' + esc(sideName(D, m, hw > 50 ? 'h' : 'a')) + ' ' + (hw > 50 ? hw : 100 - hw) + '%</b></div>';
+      if (hw !== 50) fav = '<div class="mch">Favorite: <b>' + esc(sideName(D, m, hw > 50 ? 'h' : 'a')) + ' ' + (hw > 50 ? hw : 100 - hw) + '%</b></div>';
     }
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="sm mut" style="font-size:14px">games ' + (homeLeft ? m.tb[2] + '–' + m.tb[3] : m.tb[3] + '–' + m.tb[2]) + '</span>' : '';
@@ -2721,9 +2756,9 @@
     // Players is a menu: All players, Singles, Doubles (Shirin, 2026-12-07). Phones' ball menu lists the three.
     document.querySelectorAll('.tm-nav a[href$="_directory.html"]').forEach(function (a) {
       var base = a.getAttribute('href').replace(/[a-z]{2}_directory\.html$/, ''), pg = document.body.getAttribute('data-page');
-      var here = a.classList.contains('on') || pg === 'explorer' || pg === 'matchups', xv = pg === 'explorer' ? (xpHash().v === 'db' ? 'db' : 'sg') : '';
+      var here = a.classList.contains('on') || pg === 'explorer' || pg === 'matchups' || pg === 'predictor', xv = pg === 'explorer' ? (xpHash().v === 'db' ? 'db' : 'sg') : '';
       // Matchups compares two players (Shirin, 2026-12-14)
-      var it = [['All', base + dirFile(ST), a.classList.contains('on')], ['Singles', base + 'explorer.html?st=' + ST + '#v=sg', xv === 'sg'], ['Doubles', base + 'explorer.html?st=' + ST + '#v=db', xv === 'db'], ['Matchups', base + 'matchups.html', pg === 'matchups']];
+      var it = [['All', base + dirFile(ST), a.classList.contains('on')], ['Singles', base + 'explorer.html?st=' + ST + '#v=sg', xv === 'sg'], ['Doubles', base + 'explorer.html?st=' + ST + '#v=db', xv === 'db'], ['Matchups', base + 'matchups.html', pg === 'matchups' || pg === 'predictor']];
       var pm = document.createElement('span');
       pm.className = 'tm-pm' + (here ? ' on' : ''); pm.setAttribute('data-menu', '1'); pm.setAttribute('role', 'button'); pm.setAttribute('tabindex', '0'); pm.setAttribute('aria-haspopup', 'true');
       pm.innerHTML = 'Players ' + CHEV(here ? '#A84C1C' : '#3F5244') + '<span class="menu" hidden>' + it.map(function (x) { return '<a' + (x[2] ? ' class="on"' : '') + ' href="' + esc(x[1]) + '"><span>' + x[0] + '</span></a>'; }).join('') + '</span>';
@@ -2809,7 +2844,7 @@
       var sa = (window.TM_STATES || []).filter(function (s) { return s[0].toLowerCase() === ST; })[0];
       if (sa) { document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = stName(sa[0], sa[1]) + ' '; }); secPill(sa[0]); }
     }
-    if (!page || page === 'player' || page === 'static' || page === 'schedule' || page === 'matchups') return;  // schedule.html: assets/schedule.js; matchups.html: assets/matchups.js
+    if (!page || page === 'player' || page === 'static' || page === 'schedule' || page === 'matchups' || page === 'predictor') return;  // schedule.html: assets/schedule.js; matchups.html: assets/matchups.js
     if (page === 'explorer') {
       load(ST + '/index').then(function (IX) {
         if (!IX) return notFound('No data for this state yet.');
