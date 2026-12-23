@@ -1637,10 +1637,13 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     # engine doubles lines (mean per pair, in line order), for this team's flight-mates' opponent profile
     out["_eskl"] = [sum(v) / len(v) for ln, _, v in eng.get("skl") or [] if ln.startswith("D") and v and None not in v]
     # the Sharks lineup's players at today's engine shIQ, for an upcoming match's chance (match_chances)
-    out["_ep"] = [[ln, [odds_inputs(ALIAS.get(p, p), info.get(p) or {})[0] for p in ps]] for ln, ps, _ in eng.get("skl") or []]
+    # singles lines use singles strength (people.js [10]), as Matchups does (Shirin, 2026-12-23: "they should match")
+    out["_ep"] = [[ln, [(singles_inputs if ln.startswith("S") else odds_inputs)(ALIAS.get(p, p), info.get(p) or {})[0]
+                        for p in ps]] for ln, ps, _ in eng.get("skl") or []]
     if league.get("div") == "X":  # mixed: mxQ pairs, one (strength, fewest mixed lines) a line
         out["_ep"] = [[ln, [_mixed_pair(ps, info)], "X"] for ln, ps, _ in eng.get("skl") or [] if len(ps) == 2]
     out["_et"] = eng.get("_et")
+    out["_es"] = eng.get("_es")
     if not eng.get("skl"):
         out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
         return out
@@ -1831,9 +1834,18 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     # Tharika Irvin, 47-9 in singles, off S1 on winter 40+ 4.0 DTC3; Shirin, 2026-12-16)
     # minus the no-singles penalty: doubles players with under 3 singles lines (Shirin, 2026-12-23, picked for
     # Matchups and Sharks)
+    def _sn(p):  # singles lines on or before the team's last match (all of them for a team yet to play)
+        # (rated lines today, less the singles days after it: "sx" holds one entry a day and level)
+        n = int((info.get(p) or {}).get("sn") or 0)
+        if last:
+            n -= sum(1 for y, mo, d, fl in (info.get(p) or {}).get("sx") or [] if (y, mo, d) > tuple(last[:3]))
+        return max(n, 0)
     ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0)
-          - no_singles_penalty(int((info.get(p) or {}).get("sn") or 0), int((info.get(p) or {}).get("dn") or 0))
+          - no_singles_penalty(_sn(p), int((info.get(p) or {}).get("dn") or 0))
           for p in sq}
+    if _ENGINE:
+        # singles strength as Sharks saw it, for Matchups' Teams tab on finished teams (team "es", beside "et")
+        out["_es"] = {p: round(v, 3) for p, v in ss.items()}
     # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
     # singles on any other team (any level) within about a season (186 days) of this team's last match
     # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
@@ -2049,7 +2061,8 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
 
 def match_chances(ma: dict, strength: dict, tm: dict, lg: dict) -> None:
     """An upcoming match gets "fp": the home team's chance (whole %) to win it, from both teams' Sharks lineups
-    line by line (S1 vs S1, D1 vs D1 ...), each line on the season pages' curves at today's engine shIQ, then the
+    line by line (S1 vs S1, D1 vs D1 ...), each line on the season pages' curves at today's engine shIQ (singles
+    strength on singles lines), then the
     chance of winning most lines (a tie counts half; same as TM.matchChance). Lineups that don't
     line up get none (Shirin's round 21, 2026-12-21). Mixed lines use each pair's mxQ (plus the man-above bonus)
     on mixed's own curve. Inputs and curves are Matchups' own (odds_inputs), so both show the same number."""
@@ -2607,8 +2620,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 for k, st_ in strength.items():
                     then = st_.pop("_then", None) or {}
                     et = st_.pop("_et", None) or {}
+                    es = st_.pop("_es", None) or {}
                     if et and lg[tm[k]["lid"]].get("status") == "complete":  # engine shIQ then, in roster order
                         st_["et"] = [et.get(p) for p, _ in tm[k]["ro"]]
+                        if es:  # singles strength then, same order (Matchups' singles lines)
+                            st_["es"] = [es.get(p) for p, _ in tm[k]["ro"]]
                     mx_ = lg[tm[k]["lid"]].get("div") == "X"  # mixed rosters: mxQ now as a 4th field (Shirin, 2026-12-10)
                     tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)]
                                             + ([_mxq.disp_asof(ALIAS.get(p, p), (9999, 12, 31))] if mx_ else [])
@@ -2817,8 +2833,11 @@ def _roster_only_strength(data: dict, C: dict, k: int, tid: str, ro: list, lg: d
     people = {r[0]: r[1:] for r in P}
     st_ = team_strength(tid, team, ms, people_info, lg, people)
     et = st_.pop("_et", None) or {}
+    es = st_.pop("_es", None) or {}
     if et and lg.get("status") == "complete":
         st_["et"] = [et.get(raw(r[0])) for r in ro]
+        if es:
+            st_["es"] = [es.get(raw(r[0])) for r in ro]
     for k_ in ("_eskl", "_ep"):
         st_.pop(k_, None)
     ix = {r[0]: i for i, r in enumerate(P)}
