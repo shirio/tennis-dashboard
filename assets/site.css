@@ -1924,3 +1924,7 @@ a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
    room on phones mid-season, when the start times take a column too */
 .sch .mx .rd:not(:empty), .sch .mx .gi { width: 0; display: flex; justify-content: center; }
 .sch:not(.tms):has(.gi) { column-gap: 26px; }
+/* under a score, the number sits in one spot whichever way the arrow points: its digits under the score's dash. Centering
+   number + arrow put it there only for a left arrow (Shirin, 2026-12-22); 10px = the arrow and its gap */
+.gi .wf.wr, .mt-ch .wf.wr { position: relative; left: 10px; }
+@media (min-width: 761px) { .mt-mid .wf.wr { position: relative; left: 10px; } }  /* phones' line cards have no room for the arrow */

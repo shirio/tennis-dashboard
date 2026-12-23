@@ -155,7 +155,7 @@
     // a hidden copy of the bolt on the far side keeps a surprise centered like the rest (Shirin, 2026-12-22: arrow + number
     // centered as before; only the bolt pushed it off center)
     var g = up ? '<span class="wg" aria-hidden="true">' + WC_BOLT + '</span>' : '';
-    return '<span class="wf' + (up ? ' up' : '') + '">' + (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + g + '</span>';
+    return '<span class="wf' + (up ? ' up' : '') + (left ? '' : ' wr') + '">' + (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + g + '</span>';
   }
   TM.winTag = winTag;
   // team list (Shirin's round 21, 2026-12-21): the opponent's chance beside its name, no arrow:
