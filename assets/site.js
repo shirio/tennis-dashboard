@@ -172,7 +172,9 @@
   function favTag(D, m, home) {
     if (m.fp == null) return '';
     var c = home ? 100 - m.fp : m.fp;
-    return '<a class="wf fvx" href="' + esc(oddsUrl(D, home ? m.h : m.a, home ? m.a : m.h)) + '">' + c + '%</a>';
+    // C3 (Shirin's pick, round 30, 2026-12-22): grey at 50%, turning red as the odds drop and green as they rise
+    var mix = Math.round(100 * Math.pow(Math.min(1, Math.abs(c - 50) / 42), 0.65));
+    return '<a class="wf fvx" style="color:color-mix(in oklab, ' + (c < 50 ? '#C4161C' : '#0B7A33') + ' ' + mix + '%, #7D776C)" href="' + esc(oddsUrl(D, home ? m.h : m.a, home ? m.a : m.h)) + '">' + c + '%</a>';
   }
   // Matchups umbrella: Players | Teams tabs beside the title (Shirin picked M2, 2026-12-21)
   TM.muHead = function (k) {
