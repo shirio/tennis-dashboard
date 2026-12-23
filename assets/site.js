@@ -180,11 +180,13 @@
     var lp = (m.lines || []).filter(function (l) { return l.p != null; });
     return m.r && lp.length ? Math.round(100 * matchChance(lp.map(function (l) { return l.p / 100; })).w) : null;
   }
-  // the same on a team's own list (Shirin, 2026-12-22): that team's chance, in the odds column's colors
+  // the same on a team's own list, for that team: the match page's blue, so grey, red and green only ever mean odds still
+  // to come; the bolt marks an upset either way, a win under 50% or a loss over it (T1a, Shirin's pick, round 34, 2026-12-22)
   function wentIn(m, home) {
     var c = goingIn(m); if (c == null) return '';
     if (!home) c = 100 - c;
-    return '<span class="wf fvx" style="' + oddsInk(c) + '">' + c + '%</span>';
+    var won = m.r[2] === (home ? 'h' : 'a'), lost = m.r[2] === (home ? 'a' : 'h');
+    return '<span class="wf fvx">' + ((won && c < 50) || (lost && c > 50) ? WC_BOLT : '') + c + '%</span>';
   }
   function favTag(D, m, home) {
     if (m.fp == null) return '';
