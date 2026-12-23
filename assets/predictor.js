@@ -162,7 +162,7 @@
     // the context line names the league when there's one team, or two from the same league
     var same = !other || (other.L.lid === tm.L.lid && other.x.st === tm.x.st && other.x.y === tm.x.y);
     var bits = [nameCap(tm.T.n, tm.T.cap)[1]];
-    if (same) { if (tm.T.f) bits.push(tm.T.f); }
+    if (same) { if (tm.T.f) bits.push(String(tm.T.f).replace(/ /g, '\u00a0')); }  // "Flight A" never splits across lines
     else bits.push(cap(tm.x.s) + ' ' + tm.x.y + ' · ' + DIVN[tm.L.div] + ' ' + tm.L.tag + ' ' + tm.L.level + (tm.x.st !== st() ? ' · ' + stateName(tm.x.st) : ''));
     return bits.filter(Boolean).join(' · ');
   }

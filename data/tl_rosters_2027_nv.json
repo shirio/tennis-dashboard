@@ -13,7 +13,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DA253590A7113721464A09382F0E1D0CD362A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "James Campbell",
@@ -178,7 +178,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005BC28CD0F686C5F46B4A59481FAE9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Benjamin Lengson",
@@ -343,7 +343,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E9698ED03D86C5F46B4A59481FBE1D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Monte Bridges",
@@ -375,6 +375,10 @@
     },
     {
      "name": "Brent Silva",
+     "ntrp": "3"
+    },
+    {
+     "name": "Yu Hsiang Tseng",
      "ntrp": "3"
     },
     {
@@ -496,7 +500,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DE8497D09B86C5F46B4A59480F0E3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Keith Kirby",
@@ -653,7 +657,7 @@
    "flight": "3.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A73A76D0A886C5F46B4A59480F0E6D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Darrell Luzzo",
@@ -810,7 +814,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00090C37E0E0D9B5D40B7A79483F0E8D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Corey Brill",
@@ -989,7 +993,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C2A715E000C0B5D40B7A79483F0E8D8C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Ken Kesick",
@@ -1172,7 +1176,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "CLUB RIDGES",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D3A884E01561B5D40B7A79483F1E5D8C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Sean Ono",
@@ -1363,7 +1367,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B88962E0B8E6B5D40B7A79483F1E5D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Roger Martinez",
@@ -1542,7 +1546,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0024BDCC90A28CBE8EEA4A09382F0E1D0CC3B2D1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "COLE BOREN",
@@ -1737,7 +1741,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C7C113D0CB86C5F46B4A59480F7E3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Steven McCrary",
@@ -1941,7 +1945,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "WHITNEY MESA PARK",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0026CDA2D0C286C5F46B4A59480F7E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Carlos Hinojosa",
@@ -2119,7 +2123,7 @@
    "flight": "3.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0076CDB7900EB4F827454A09382F0E1D0CC3B281&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Onidio Mirabal",
@@ -2302,7 +2306,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DE3215D02C86C5F46B4A59480F5E5D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Philip Luna",
@@ -2481,7 +2485,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008F48FFD02F86C5F46B4A59480F5E6D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Mike Little",
@@ -2669,7 +2673,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00603759D0B986C5F46B4A59480F5E9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marcello Cardenas",
@@ -2861,7 +2865,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "SPANISH TRAIL",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0049C1FD909AFC06CE904A09382F0E1D0CC39241&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Robert Martin",
@@ -3053,7 +3057,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E3EDAED06E86C5F46B4A59480FAE0D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Larry Tombari",
@@ -3232,7 +3236,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "WHITNEY MESA PARK",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E545EC9043BA83E2494A09382F0E1D0CC362F1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Michael Springer",
@@ -3413,7 +3417,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00224C3E9024BA7FEFF24A09382F0E1D0CB3E2F1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brad Golomb",
@@ -3592,7 +3596,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "SUMMERLIN ARBORS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0024B825E07DB2B5D40B7A79483F6E1D3C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Clinten Butts",
@@ -3763,7 +3767,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00566EFC90F49FF226B84A09382F0E1D0CB3E291&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Mark Norman",
@@ -3934,7 +3938,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "RED ROCK CC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F23C73D0CD86C5F46B4A59487F2E4D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Michael Crandall",
@@ -4121,7 +4125,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00ED1A5BD06586C5F46B4A59487F3E1D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Philip Luna",
@@ -4300,7 +4304,7 @@
    "flight": "4.5 WOMEN- 40 & OVER",
    "subflight": "",
    "name": "ALL IN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007C794D90CC9D354A2E4A09382F0E1D0CB3F2E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brigitte Fallon",
@@ -4458,7 +4462,7 @@
    "flight": "4.5 WOMEN- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0018B70CD0E086C5F46B4A59487F3E4D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jennifer Cox",
@@ -4623,7 +4627,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB004FA72AE03ED4B5D40B7A79481F4E0D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "DC Collins",
@@ -4676,7 +4680,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002D10B1E02656B5D40B7A79481F4E0D8C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "James Campbell",
@@ -4693,7 +4697,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "SUN CITY SUMMERLIN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0027040EE0040BB5D40B7A79481F4E3D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Sun City Summerlin",
    "facility_address": "9107 DEL WEBB BLVD LAS VEGAS NV 89134",
@@ -4704,7 +4708,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0004665590E3A412810E4A09382F0E1D2C93D2D1&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -4713,7 +4717,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "5",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F23D869017EBC7B4954A09382F0E1D2C93D2C1&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -4722,7 +4726,7 @@
    "flight": "6.0 MEN",
    "subflight": "",
    "name": "6",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00057F0BE0A2B2B5D40B7A79481F4E2D2C&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -4731,7 +4735,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F4B095E02533B5D40B7A79481F4E0D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Vikki Doak",
@@ -4776,7 +4780,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009F7113904E23EA3C7E4A09382F0E1D2C93C2D1&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
@@ -4787,7 +4791,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DE21DCD0B886C5F46B4A59685F1E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marie Ramsey",
@@ -4841,22 +4845,10 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B4737390D496D6D1824A09382F0E1D2C93D291&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Patricia Braganza",
-     "ntrp": "3"
-    },
-    {
-     "name": "Orelle Gibson",
-     "ntrp": "3"
-    },
-    {
-     "name": "Tori Rosenthal",
-     "ntrp": "3"
-    },
-    {
-     "name": "Kay Higer",
      "ntrp": "3"
     },
     {
@@ -4864,11 +4856,11 @@
      "ntrp": "3"
     },
     {
-     "name": "Marcela Urcia",
+     "name": "Annette Bradley",
      "ntrp": "3"
     },
     {
-     "name": "Consuelo Kinahan",
+     "name": "Kay Higer",
      "ntrp": "3"
     },
     {
@@ -4876,11 +4868,11 @@
      "ntrp": "3"
     },
     {
-     "name": "Annette Bradley",
+     "name": "Sharyn Gagne",
      "ntrp": "3"
     },
     {
-     "name": "Shelly Figueredo",
+     "name": "Consuelo Kinahan",
      "ntrp": "3"
     },
     {
@@ -4888,7 +4880,23 @@
      "ntrp": "2.5"
     },
     {
-     "name": "Sharyn Gagne",
+     "name": "Trish Bradley-Garvin",
+     "ntrp": "3"
+    },
+    {
+     "name": "Shelly Figueredo",
+     "ntrp": "3"
+    },
+    {
+     "name": "Tori Rosenthal",
+     "ntrp": "3"
+    },
+    {
+     "name": "Orelle Gibson",
+     "ntrp": "3"
+    },
+    {
+     "name": "Marcela Urcia",
      "ntrp": "3"
     }
    ],
@@ -4902,7 +4910,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "SUN CITY ANTHEM",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0057AD19E0B223B5D40B7A79481F4E2D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Mary Anne van Liere",
@@ -4959,7 +4967,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0091856A90ADC0051A7A4A09382F0E1D2C93D2B1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Deborah Davis",
@@ -5014,7 +5022,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "7",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00AE309FE0D8B5B5D40B7A79481F4E2D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -5023,7 +5031,7 @@
    "flight": "6.0 WOMEN",
    "subflight": "",
    "name": "8",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008DAEE290D12E52AB744A09382F0E1D2C93D251&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -5032,7 +5040,7 @@
    "flight": "7.0 MEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00797B67E0CB7BB5D40B7A79481F4E3D1C&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
@@ -5043,7 +5051,7 @@
    "flight": "7.0 MEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00988E77D06186C5F46B4A59685F0E3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Robert Campbell",
@@ -5088,7 +5096,7 @@
    "flight": "7.0 MEN",
    "subflight": "",
    "name": "4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008FD6D7E0EB38B5D40B7A79481F4E5D0C&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -5097,7 +5105,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0094B68790E3C75C4EFB4A09382F0E1D2C93C2E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Nancy Holland",
@@ -5150,7 +5158,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B4C950D0BB86C5F46B4A59685F0E5D&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
@@ -5161,7 +5169,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00144162D00A86C5F46B4A59685F7E1D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Annette Whiteside",
@@ -5202,7 +5210,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0088E4A5D0E286C5F46B4A59685F6E3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Joann Komanowski",
@@ -5264,7 +5272,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0053083AD06D86C5F46B4A59685F6E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marie Ramsey",
@@ -5330,7 +5338,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EC8726E0E834B5D40B7A79481F4E5D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Deborah Davis",
@@ -5391,7 +5399,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "SUN CITY ANTHEM",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00762BDDE06A8EB5D40B7A79481F4E5D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Ginger Nakamura",
@@ -5453,7 +5461,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "SIENA SUMMERLIN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0039D276E03024B5D40B7A79481F4E5D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Cynthia Whyte",
@@ -5515,7 +5523,7 @@
    "flight": "7.0 WOMEN",
    "subflight": "",
    "name": "11",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0091B4B59060A3D8AE8B4A09382F0E1D2C93B2C1&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -5524,7 +5532,7 @@
    "flight": "8.0 MEN",
    "subflight": "",
    "name": "2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E5527E9042688FEE774A09382F0E1D2C93C2B1&par2=2027&par3=0",
+   "url": "",
    "roster": [],
    "league_dates": "01/06/2027 - 05/31/2027"
   },
@@ -5533,7 +5541,7 @@
    "flight": "8.0 WOMEN",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002A8CFCD07A86C5F46B4A59685F0E6D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marcy Saxe",
@@ -5587,7 +5595,7 @@
    "flight": "8.0 WOMEN",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB004D07ED90B3B97EADB14A09382F0E1D2C93C251&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Joann Komanowski",
@@ -5632,7 +5640,7 @@
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "ALL IN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E7256090224842313D4A09382F0E1D2CA3F2A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Natasha Kattau",
@@ -5670,14 +5678,136 @@
    "captain": "Tina Nathalia",
    "facility": "All In Tennis Academy",
    "facility_address": "5765 S Mann St Las Vegas NV 89118",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436364"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436379"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436368"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436383"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436372"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436387"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436375"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436390"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436377"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436392"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436364",
+    "1012436379",
+    "1012436368",
+    "1012436383",
+    "1012436372",
+    "1012436387",
+    "1012436375",
+    "1012436390",
+    "1012436377",
+    "1012436392"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|TPC": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C2A81890F5F98BD8C64A09382F0E1D2CA3C291&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Aaron Jones",
@@ -5723,14 +5853,136 @@
    "captain": "Kristen Radlosky",
    "facility": "TPC @ Summerlin",
    "facility_address": "1700 VILLAGE CENTER CIR LAS VEGAS NV 89134",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436365"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436380"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436367"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436382"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436371"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436386"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436375"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436390"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436378"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436393"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436365",
+    "1012436380",
+    "1012436367",
+    "1012436382",
+    "1012436371",
+    "1012436386",
+    "1012436375",
+    "1012436390",
+    "1012436378",
+    "1012436393"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|LIFE TIME FITNESS/GV": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F5DD6FD07486C5F46B4A59686F0E4D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Darrell Luzzo",
@@ -5796,14 +6048,136 @@
    "captain": "Darrell Luzzo",
    "facility": "Life Time Fitness - Henderson",
    "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436366"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436381"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436368"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436383"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436370"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436385"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436374"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436389"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436378"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436393"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436366",
+    "1012436381",
+    "1012436368",
+    "1012436383",
+    "1012436370",
+    "1012436385",
+    "1012436374",
+    "1012436389",
+    "1012436378",
+    "1012436393"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|SPANISH TRAIL #1": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "SPANISH TRAIL #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0017DC9C907ACEB2C0654A09382F0E1D2CA3C2B1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Mich LeRoy",
@@ -5858,14 +6232,136 @@
    "co_captain": "Roslyn Katz",
    "facility": "Spanish Trail Country Club",
    "facility_address": "7450 MISSION HILLS DR LAS VEGAS NV 89113",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436366"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436381"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436369"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436384"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436371"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436386"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436373"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436388"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436377"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436392"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436366",
+    "1012436381",
+    "1012436369",
+    "1012436384",
+    "1012436371",
+    "1012436386",
+    "1012436373",
+    "1012436388",
+    "1012436377",
+    "1012436392"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|SPANISH TRAIL #2": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "SPANISH TRAIL #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005D9078D09B86C5F46B4A59686F0E6D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Kenda Nayef",
@@ -5919,14 +6415,136 @@
    "captain": "Paola Docter",
    "facility": "Spanish Trail Country Club",
    "facility_address": "7450 MISSION HILLS DR LAS VEGAS NV 89113",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436365"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436380"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436369"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436384"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436372"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436387"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436374"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436389"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436376"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436391"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436365",
+    "1012436380",
+    "1012436369",
+    "1012436384",
+    "1012436372",
+    "1012436387",
+    "1012436374",
+    "1012436389",
+    "1012436376",
+    "1012436391"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|DTC #1": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007FB80AD0E386C5F46B4A59686F3E0D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Lisa Ross",
@@ -5960,14 +6578,136 @@
    "captain": "Lisa Ross",
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439538"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012439558"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012439543"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "R",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012442679"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439548"
+     },
+     {
+      "date": "2/25/2027",
+      "c1": "R",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012442684"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439552"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "R",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012442687"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439555"
+     },
+     {
+      "date": "3/4/2027",
+      "c1": "R",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012443488"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012439538",
+    "1012439558",
+    "1012439543",
+    "1012442679",
+    "1012439548",
+    "1012442684",
+    "1012439552",
+    "1012442687",
+    "1012439555",
+    "1012443488"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|DTC #2": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A5FC1F9021AD00F42A4A09382F0E1D2CA3F2F1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jason Schieck",
@@ -6002,6 +6742,10 @@
      "ntrp": "4"
     },
     {
+     "name": "Kendall Stowe",
+     "ntrp": "3.5"
+    },
+    {
      "name": "Brett Wachter",
      "ntrp": "4"
     },
@@ -6014,14 +6758,136 @@
    "co_captain": "Yarisbel Schieck",
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012439534"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439559"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439542"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012442680"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012439547"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "R",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012442688"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439552"
+     },
+     {
+      "date": "3/4/2027",
+      "c1": "R",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012443488"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439556"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "R",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012442693"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012439534",
+    "1012439559",
+    "1012439542",
+    "1012442680",
+    "1012439547",
+    "1012442688",
+    "1012439552",
+    "1012443488",
+    "1012439556",
+    "1012442693"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|LIFE TIME FITNESS/GV #1": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB003A7930E0DF75B5D40B7A79481F7E5D8C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Aaron Schnitz",
@@ -6079,14 +6945,136 @@
    "captain": "Aaron Schnitz",
    "facility": "Life Time Fitness - Henderson",
    "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439535"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439560"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439538"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "R",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012442681"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439546"
+     },
+     {
+      "date": "2/25/2027",
+      "c1": "R",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012442685"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012439551"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "R",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012442687"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439556"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "R",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012443486"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012439535",
+    "1012439560",
+    "1012439538",
+    "1012442681",
+    "1012439546",
+    "1012442685",
+    "1012439551",
+    "1012442687",
+    "1012439556",
+    "1012443486"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|LIFE TIME FITNESS/GV #2": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00BDE513E0CE2EB5D40B7A79481F7E5D9C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brad Golomb",
@@ -6136,14 +7124,136 @@
    "captain": "Brad Golomb",
    "facility": "Life Time Fitness - Henderson",
    "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012439536"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439560"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439539"
+     },
+     {
+      "date": "2/25/2027",
+      "c1": "R",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012442683"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439542"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "R",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012442688"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439550"
+     },
+     {
+      "date": "3/4/2027",
+      "c1": "R",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012443490"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439555"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "R",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012443486"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012439536",
+    "1012439560",
+    "1012439539",
+    "1012442683",
+    "1012439542",
+    "1012442688",
+    "1012439550",
+    "1012443490",
+    "1012439555",
+    "1012443486"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|TPC": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E537C690CA86C3CF554A09382F0E1D2CA3B2F1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Audrey Chin",
@@ -6190,14 +7300,136 @@
    "co_captain": "Hayley Hollander",
    "facility": "TPC @ Summerlin",
    "facility_address": "1700 VILLAGE CENTER CIR LAS VEGAS NV 89134",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012439536"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439559"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012439540"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "R",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012442679"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012439543"
+     },
+     {
+      "date": "2/25/2027",
+      "c1": "R",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012442683"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439546"
+     },
+     {
+      "date": "3/4/2027",
+      "c1": "R",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "R 2:00 PM",
+      "home": false,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012443489"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012439554"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "R",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012442693"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012439536",
+    "1012439559",
+    "1012439540",
+    "1012442679",
+    "1012439543",
+    "1012442683",
+    "1012439546",
+    "1012443489",
+    "1012439554",
+    "1012442693"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|SPANISH OAKS": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0045F29CD07786C5F46B4A59686F7E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Albert Ferguson",
@@ -6256,14 +7488,136 @@
    "co_captain": "Alexandra Wysong",
    "facility": "Spanish Oaks Tennis Club",
    "facility_address": "2201 SPANISH OAKS DR LAS VEGAS NV 89102",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439535"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012439558"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012439540"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "R",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012442681"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012439544"
+     },
+     {
+      "date": "2/25/2027",
+      "c1": "R",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012442684"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012439547"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "R",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012442689"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439550"
+     },
+     {
+      "date": "3/4/2027",
+      "c1": "R",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012443490"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012439535",
+    "1012439558",
+    "1012439540",
+    "1012442681",
+    "1012439544",
+    "1012442684",
+    "1012439547",
+    "1012442689",
+    "1012439550",
+    "1012443490"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER|SUMMERLIN ARBORS": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 8.0- 40 & OVER",
    "subflight": "",
    "name": "SUMMERLIN ARBORS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00387110E09E8DB5D40B7A79481F7E4D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Alex Farley Messer",
@@ -6305,14 +7659,136 @@
    "captain": "Shannon Ashcraft",
    "facility": "Summerlin Tennis Club",
    "facility_address": "610 Sageberry Dr Las Vegas NV 89144",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012439534"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012439554"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012439539"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012442680"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012439544"
+     },
+     {
+      "date": "2/25/2027",
+      "c1": "R",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012442685"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012439548"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "R",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "R 3:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012442689"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012439551"
+     },
+     {
+      "date": "3/4/2027",
+      "c1": "R",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "R 2:00 PM",
+      "home": true,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012443489"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012439534",
+    "1012439554",
+    "1012439539",
+    "1012442680",
+    "1012439544",
+    "1012442685",
+    "1012439548",
+    "1012442689",
+    "1012439551",
+    "1012443489"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|LIFE TIME FITNESS/GV": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 9.0- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009F59149002B2756ABB4A09382F0E1D2CA3B241&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brad Golomb",
@@ -6345,19 +7821,134 @@
     {
      "name": "Scott Baker",
      "ntrp": "4.5"
+    },
+    {
+     "name": "Milo Berger",
+     "ntrp": "4.5"
     }
    ],
    "captain": "Brad Golomb",
    "facility": "Life Time Fitness - Henderson",
    "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436484"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436495"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436487"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436496"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436489"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436499"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436490"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436501"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012436493"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436484",
+    "1012436495",
+    "1012436487",
+    "1012436496",
+    "1012436489",
+    "1012436499",
+    "1012436490",
+    "1012436501",
+    "1012436493"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|SPANISH OAKS": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 9.0- 40 & OVER",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C9E29E906EED02E9994A09382F0E1D2CA382E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Bill Oakley",
@@ -6402,20 +7993,135 @@
     {
      "name": "Marne Darrall",
      "ntrp": "4.5"
+    },
+    {
+     "name": "Katherine Olivier",
+     "ntrp": "5"
     }
    ],
    "captain": "Bill Oakley",
    "co_captain": "Amanda Parson Siegel",
    "facility": "Spanish Oaks Tennis Club",
    "facility_address": "2201 SPANISH OAKS DR LAS VEGAS NV 89102",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012436485"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436495"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436486"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012436497"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436489"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436498"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436491"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436501"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436492"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436485",
+    "1012436495",
+    "1012436486",
+    "1012436497",
+    "1012436489",
+    "1012436498",
+    "1012436491",
+    "1012436501",
+    "1012436492"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|SUMMERLIN ARBORS": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 9.0- 40 & OVER",
    "subflight": "",
    "name": "SUMMERLIN ARBORS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB003B0379906ED193EB964A09382F0E1D2CA38291&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Morgan Daley",
@@ -6457,14 +8163,125 @@
    "captain": "Kyle Knecht",
    "facility": "Summerlin Tennis Club",
    "facility_address": "610 Sageberry Dr Las Vegas NV 89144",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012436485"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012436494"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436487"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012436497"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436488"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436499"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436491"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "DTC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436500"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012436493"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436485",
+    "1012436494",
+    "1012436487",
+    "1012436497",
+    "1012436488",
+    "1012436499",
+    "1012436491",
+    "1012436500",
+    "1012436493"
+   ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER- W2.5|2.5 WOMEN|DTC #1": {
    "league": "2027 USTA ADULT LEAGUE 40 & OVER- W2.5",
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009A658FE0C7AFB5D40B7A79483F0E9D2C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Kenda Nayef",
@@ -6609,7 +8426,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D21329D02C86C5F46B4A59481FAE2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Cheryl Cooley",
@@ -6755,7 +8572,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "SPANISH TRAIL",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DD5351E02C61B5D40B7A79483F1E0D8C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Sharon Edwards",
@@ -6909,7 +8726,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "STIRLING CLUB",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00290673D07F86C5F46B4A59480F3E8D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jill Dale",
@@ -7046,7 +8863,7 @@
    "flight": "WOMEN",
    "subflight": "",
    "name": "USTA ADULT 40 & OVER",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D6E7DCD06586C5F46B4A49C87FAE3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Allison Festa",
@@ -7064,7 +8881,7 @@
    "flight": "WOMEN",
    "subflight": "",
    "name": "NTA 65 & OVER",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00FEAE34E0B8B8B5D40B7A79682F4E1D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Sally Morley",
@@ -7078,7 +8895,7 @@
    "flight": "7.0 MEN",
    "subflight": "",
    "name": "SPANISH OAKS",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00233828E01243B5D40B7A79481F4E2D9C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Steven McCrary",
@@ -7111,6 +8928,10 @@
     {
      "name": "Keith Qualls",
      "ntrp": "3"
+    },
+    {
+     "name": "Carlos Hinojosa",
+     "ntrp": "3.5"
     }
    ],
    "captain": "Steven McCrary",
@@ -7121,7 +8942,7 @@
    "flight": "8.0 MEN",
    "subflight": "",
    "name": "SANDY'S TEAM",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B4B149E02CC6B5D40B7A79481F4E3D5C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Sandy Milmeister",
@@ -7160,7 +8981,7 @@
    "flight": "2.5 WOMEN",
    "subflight": "",
    "name": "ALL IN",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007511D190F80B0A81F74A09382F0E1D0CC3C291&par2=2027&par3=0",
    "roster": [
     {
      "name": "Jennifer Hurt",
@@ -7297,7 +9118,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00BB2DFFE0D8EEB5D40B7A79483F1E1D6C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Bill Oakley",
@@ -7472,7 +9293,7 @@
    "flight": "4.5 MEN- 40 & OVER",
    "subflight": "",
    "name": "DTC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00BC5FCEE0ED3BB5D40B7A79483F1E0D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "James Strasser",
@@ -7651,7 +9472,7 @@
    "flight": "4.0 MEN- 40 & OVER",
    "subflight": "",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005A0534D0F286C5F46B4A59480F5E7D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Aaron Schnitz",
@@ -7842,7 +9663,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00FEC259D03C86C5F46B4A59481FBE2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Stacey Welling",
@@ -8017,7 +9838,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DTC #4",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002861C9E01AE2B5D40B7A79483F0E8D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Maryna Post",
@@ -8201,7 +10022,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009F5D75E0767DB5D40B7A79483F1E2D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Geraldine Wright",
@@ -8372,7 +10193,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB001E20ACD05586C5F46B4A59480F6E1D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Shawanna Johnson",
@@ -8556,7 +10377,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "SPANISH TRAIL #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DDB9B2D03F86C5F46B4A59480F6E0D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Rosemarie Caspary",
@@ -8752,7 +10573,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "WHITNEY MESA PARK",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0010BC9490C0A2AEF8D24A09382F0E1D0CC3A2F1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Francie Angelov",
@@ -8937,7 +10758,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F42B0690E4F90B410B4A09382F0E1D0CC3A2E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Priscilla Gaughan",
@@ -9129,7 +10950,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D39CCCD01B86C5F46B4A59480F2E3D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Maria Lowry",
@@ -9321,7 +11142,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DESERT PALM",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0068E42A9003A89ED3F54A09382F0E1D0CC3B241&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Tracey Willson",
@@ -9509,7 +11330,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0051B466D04286C5F46B4A59480F4E1D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Anne Gumm",
@@ -9717,7 +11538,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "LIFE TIME FITNESS/GV #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007724A490E8E387CE1D4A09382F0E1D0CC382C1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marilyn Fenn",
@@ -9921,7 +11742,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "RED ROCK CC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008EDD08D0D486C5F46B4A59480F4E2D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Courtney Long",
@@ -10105,7 +11926,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "SPANISH TRAIL",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005D3088E0FF2DB5D40B7A79483F1E7D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jenny Mulopulos",
@@ -10288,7 +12109,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "ALL IN #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009448809084430184294A09382F0E1D0CC38251&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Tina Nathalia",
@@ -10467,7 +12288,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D021D0D0F086C5F46B4A59480F3E1D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Charlene Rath",
@@ -10658,7 +12479,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "ALL IN #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB007433429045867877E74A09382F0E1D0CC36251&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Julieanna Edge",
@@ -10849,7 +12670,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00CA1478D02586C5F46B4A59480FBE0D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Esther Tan",
@@ -10906,6 +12727,10 @@
     {
      "name": "Tracey Cutler",
      "ntrp": "3.5"
+    },
+    {
+     "name": "Diane Welch",
+     "ntrp": "4"
     }
    ],
    "captain": "Esther Tan",
@@ -11040,7 +12865,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "RED ROCK CC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DE6FC3E065E2B5D40B7A79483F1E8D2C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Hayley Hollander",
@@ -11220,7 +13045,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "RED ROCK CC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00197166E03E0FB5D40B7A79483F1E8D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Francie Doak",
@@ -11416,7 +13241,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "A",
    "name": "CANYON GATE",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0064F88FD08286C5F46B4A59480FBE8D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marcy Saxe",
@@ -11603,7 +13428,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F368EF9076DC3B098F4A09382F0E1D0CC3F2C1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Alex Farley Messer",
@@ -11764,7 +13589,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "ALL IN #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005E6C96D0C686C5F46B4A59480FAE8D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Tricia Miller",
@@ -11930,7 +13755,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "ANTHEM CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000358F8E07D5FB5D40B7A79483F1E8D0C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Christine McNaught",
@@ -12107,7 +13932,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "RED ROCK CC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C6425690DE372CC4294A09382F0E1D0CC372E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Patti Oakes",
@@ -12276,7 +14101,7 @@
    "flight": "4.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DRAGONRIDGE CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A995D8E08659B5D40B7A79483F6E1D0C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Gabriela Resh",
@@ -12442,7 +14267,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DTC #1",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB001D4F65E00223B5D40B7A79483F0E8D2C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Wendy Cashin",
@@ -12622,7 +14447,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DTC #3",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0060B44690C6ECD1666F4A09382F0E1D0CD37291&par2=2027&par3=0",
    "roster": [
     {
      "name": "Lisa Schnitz",
@@ -12814,7 +14639,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DESERT PALM",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D00337901E8E801B894A09382F0E1D0CC3D2F1&par2=2027&par3=0",
    "roster": [
     {
      "name": "Eva Gryczon",
@@ -12986,7 +14811,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "RED ROCK CC",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00FC7F3790A532102EEA4A09382F0E1D0CC3A291&par2=2027&par3=0",
    "roster": [
     {
      "name": "Golssa Moridi",
@@ -13169,7 +14994,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0027C6CB90BFFEAB29554A09382F0E1D0CC3A281&par2=2027&par3=0",
    "roster": [
     {
      "name": "Lisa Williams",
@@ -13368,7 +15193,7 @@
    "flight": "3.0 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "SPANISH TRAIL #1",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00662DFCE037ABB5D40B7A79483F1E5D7C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Stacy Sheeley Reyes",
@@ -13556,7 +15381,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00FEEA4890C43966A4654A09382F0E1D0CC3E2C1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Christina Drees",
@@ -13747,7 +15572,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "RED ROCK CC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00843995E0396DB5D40B7A79483F1E7D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Travis Azous",
@@ -13950,7 +15775,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "SUMMERLIN ARBORS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00921F8290F6360A0AC24A09382F0E1D0CC382B1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Rowena Messner",
@@ -14141,7 +15966,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "TPC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0098EA7DE09A5CB5D40B7A79483F1E7D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Arika Carrier",
@@ -14316,7 +16141,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "LIFE TIME FITNESS/GV #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB001625E490B2646ACCFE4A09382F0E0D0C83C2E1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Sally Zimmerman",
@@ -14500,7 +16325,7 @@
    "flight": "3.5 WOMEN- 40 & OVER",
    "subflight": "B",
    "name": "ALL IN #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B1EA89D01786C5F46B4A49484F0E5D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jeralyn Marchesi",
@@ -14691,7 +16516,7 @@
    "flight": "MIXED 6.0- 40 & OVER",
    "subflight": "",
    "name": "DTC",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0079B631E011ADB5D40B7A79481F7E1D1C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Jonathan Fish",
@@ -14746,63 +16571,300 @@
    "co_captain": "Lisa Schnitz",
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436364"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436379"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "TPC @ Summerlin",
+      "match_id": "1012436367"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436382"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436370"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436385"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436373"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #1",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436388"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436376"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Not Played",
+      "time": "3:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436391"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436364",
+    "1012436379",
+    "1012436367",
+    "1012436382",
+    "1012436370",
+    "1012436385",
+    "1012436373",
+    "1012436388",
+    "1012436376",
+    "1012436391"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER|DTC": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 9.0- 40 & OVER",
    "subflight": "",
    "name": "DTC",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000D17E0E00253B5D40B7A79481F7E0D5C&par2=2027&par3=0",
    "roster": [
     {
      "name": "Audrey Chin",
      "ntrp": "4"
     },
     {
-     "name": "Philip Tompkins",
-     "ntrp": "4.5"
+     "name": "Brian Allen",
+     "ntrp": "5"
     },
     {
-     "name": "Nickolas Zinsmeister",
-     "ntrp": "5"
+     "name": "Marisa Kendrick",
+     "ntrp": "4"
     },
     {
      "name": "Kelly Elwart",
      "ntrp": "4.5"
     },
     {
-     "name": "Brian Allen",
-     "ntrp": "5"
+     "name": "Jenny Grob",
+     "ntrp": "4"
     },
     {
-     "name": "Robert Sjoholm",
-     "ntrp": "5"
+     "name": "Marrian Fujinami",
+     "ntrp": "4.5"
     },
     {
      "name": "Lauren Bucquet",
      "ntrp": "4"
     },
     {
-     "name": "Jenny Grob",
-     "ntrp": "4"
+     "name": "Nickolas Zinsmeister",
+     "ntrp": "5"
     },
     {
-     "name": "Marisa Kendrick",
-     "ntrp": "4"
+     "name": "Philip Tompkins",
+     "ntrp": "4.5"
+    },
+    {
+     "name": "Robert Sjoholm",
+     "ntrp": "5"
     }
    ],
    "captain": "Audrey Chin",
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436484"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Summerlin Tennis Club",
+      "match_id": "1012436494"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436486"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436496"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436488"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436498"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436490"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436500"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436492"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436484",
+    "1012436494",
+    "1012436486",
+    "1012436496",
+    "1012436488",
+    "1012436498",
+    "1012436490",
+    "1012436500",
+    "1012436492"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/A|DTC #1": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "A",
    "name": "DTC #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0097188A900681BA41AC4A09382F0E1D2CA3E2A1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Daigo Ishikawa",
@@ -14844,14 +16906,136 @@
    "captain": "Shannon Ashcraft",
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436394"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436409"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436397"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436412"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436400"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436415"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436403"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436418"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436406"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436421"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436394",
+    "1012436409",
+    "1012436397",
+    "1012436412",
+    "1012436400",
+    "1012436415",
+    "1012436403",
+    "1012436418",
+    "1012436406",
+    "1012436421"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/A|DTC #3": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "A",
    "name": "DTC #3",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB009EE9F2D0DC86C5F46B4A59686F2E8D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jeralyn Marchesi",
@@ -14905,14 +17089,136 @@
    "captain": "Leticia Schoff",
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436394"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436409"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436398"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436413"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436402"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436417"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436405"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436420"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436407"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436422"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436394",
+    "1012436409",
+    "1012436398",
+    "1012436413",
+    "1012436402",
+    "1012436417",
+    "1012436405",
+    "1012436420",
+    "1012436407",
+    "1012436422"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/A|ALL IN": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "A",
    "name": "ALL IN",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000319F190AEFADC8CFA4A09382F0E1D2CA3F251&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Brett Wachter",
@@ -14955,14 +17261,136 @@
    "co_captain": "Kendall Stowe",
    "facility": "All In Tennis Academy",
    "facility_address": "5765 S Mann St Las Vegas NV 89118",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436395"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436410"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436397"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436412"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436401"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436416"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436405"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436420"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436408"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436423"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436395",
+    "1012436410",
+    "1012436397",
+    "1012436412",
+    "1012436401",
+    "1012436416",
+    "1012436405",
+    "1012436420",
+    "1012436408",
+    "1012436423"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/A|LIFE TIME FITNESS/GV": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "A",
    "name": "LIFE TIME FITNESS/GV",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002678DD9074DA959C0D4A09382F0E1D2CA3D2D1&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Marilyn Fenn",
@@ -15020,14 +17448,136 @@
    "captain": "Marilyn Fenn",
    "facility": "Life Time Fitness - Henderson",
    "facility_address": "121 CARNEGIE ST HENDERSON NV 89074",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436396"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436411"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436398"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436413"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436400"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436415"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436404"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436419"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436408"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436423"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436396",
+    "1012436411",
+    "1012436398",
+    "1012436413",
+    "1012436400",
+    "1012436415",
+    "1012436404",
+    "1012436419",
+    "1012436408",
+    "1012436423"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/A|DESERT PALM #1": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "A",
    "name": "DESERT PALM #1",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C1007AE05160B5D40B7A79481F7E5D3C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "James Izeluk",
@@ -15077,14 +17627,136 @@
    "captain": "James Izeluk",
    "facility": "Desert Palm Tennis Club",
    "facility_address": "3090 S JONES BLVD LAS VEGAS NV 89146",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436396"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436411"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436399"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436414"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436401"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436416"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436403"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436418"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436407"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436422"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436396",
+    "1012436411",
+    "1012436399",
+    "1012436414",
+    "1012436401",
+    "1012436416",
+    "1012436403",
+    "1012436418",
+    "1012436407",
+    "1012436422"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/A|SPANISH TRAIL": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "A",
    "name": "SPANISH TRAIL",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00DE3B84E068C2B5D40B7A79481F7E5D4C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Catherine Fadrowsky",
@@ -15143,14 +17815,136 @@
    "co_captain": "Robert Martin",
    "facility": "Spanish Trail Country Club",
    "facility_address": "7450 MISSION HILLS DR LAS VEGAS NV 89113",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436395"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "ALL IN",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "All In Tennis Academy",
+      "match_id": "1012436410"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Desert Palm Tennis Club",
+      "match_id": "1012436399"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436414"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436402"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436417"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Life Time Fitness - Henderson",
+      "match_id": "1012436404"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436419"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436406"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Trail Country Club",
+      "match_id": "1012436421"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436395",
+    "1012436410",
+    "1012436399",
+    "1012436414",
+    "1012436402",
+    "1012436417",
+    "1012436404",
+    "1012436419",
+    "1012436406",
+    "1012436421"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/B|DTC #2": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "B",
    "name": "DTC #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00AB3962D0B786C5F46B4A59686F2E9D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Thomas Paszek",
@@ -15192,14 +17986,136 @@
    "captain": "Thomas Paszek",
    "facility": "Darling Memorial Tennis Center",
    "facility_address": "7901 W WASHINGTON AVE LAS VEGAS NV 89128",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436424"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436439"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Red Rock Country Club",
+      "match_id": "1012436427"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436442"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436430"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436445"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436433"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436448"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436436"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436451"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436424",
+    "1012436439",
+    "1012436427",
+    "1012436442",
+    "1012436430",
+    "1012436445",
+    "1012436433",
+    "1012436448",
+    "1012436436",
+    "1012436451"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/B|SPANISH OAKS": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "B",
    "name": "SPANISH OAKS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB005B6286E00CD4B5D40B7A79481F7E2D5C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Jeremy Christensen",
@@ -15254,14 +18170,136 @@
    "co_captain": "Lisa Schnitz",
    "facility": "Spanish Oaks Tennis Club",
    "facility_address": "2201 SPANISH OAKS DR LAS VEGAS NV 89102",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436424"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436439"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436428"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436443"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436432"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436447"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436435"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Red Rock Country Club",
+      "match_id": "1012436450"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436437"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436452"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436424",
+    "1012436439",
+    "1012436428",
+    "1012436443",
+    "1012436432",
+    "1012436447",
+    "1012436435",
+    "1012436450",
+    "1012436437",
+    "1012436452"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/B|RED ROCK CC": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "B",
    "name": "RED ROCK CC",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002BC430E0631CB5D40B7A79481F7E2D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Karen Watts",
@@ -15296,6 +18334,10 @@
      "ntrp": "3.5"
     },
     {
+     "name": "Kent Watts",
+     "ntrp": "3.5"
+    },
+    {
      "name": "Lisa Winston",
      "ntrp": "3"
     },
@@ -15308,14 +18350,136 @@
    "co_captain": "Dan Hale",
    "facility": "Red Rock Country Club",
    "facility_address": "2250B RED SPRINGS DR LAS VEGAS NV 89135",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436425"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Red Rock Country Club",
+      "match_id": "1012436440"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Red Rock Country Club",
+      "match_id": "1012436427"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436442"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Red Rock Country Club",
+      "match_id": "1012436431"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436446"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436435"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "Red Rock Country Club",
+      "match_id": "1012436450"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436438"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436453"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436425",
+    "1012436440",
+    "1012436427",
+    "1012436442",
+    "1012436431",
+    "1012436446",
+    "1012436435",
+    "1012436450",
+    "1012436438",
+    "1012436453"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/B|WHITNEY MESA PARK": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "B",
    "name": "WHITNEY MESA PARK",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0042E08E901A5B737FCB4A09382F0E1D2CA3D241&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Tomas Reyes Castellanos",
@@ -15371,14 +18535,136 @@
     }
    ],
    "captain": "Lana Penrose",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436426"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436441"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436428"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436443"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436430"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436445"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436434"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436449"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436438"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436453"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436426",
+    "1012436441",
+    "1012436428",
+    "1012436443",
+    "1012436430",
+    "1012436445",
+    "1012436434",
+    "1012436449",
+    "1012436438",
+    "1012436453"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/B|DESERT PALM #2": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "B",
    "name": "DESERT PALM #2",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00C8EA1BD02686C5F46B4A59686F6E4D&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Scot Martin",
@@ -15445,14 +18731,136 @@
    "co_captain": "Karen Hom",
    "facility": "Desert Palm Tennis Club",
    "facility_address": "3090 S JONES BLVD LAS VEGAS NV 89146",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436426"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436441"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436429"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436444"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Red Rock Country Club",
+      "match_id": "1012436431"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436446"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436433"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436448"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436437"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436452"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436426",
+    "1012436441",
+    "1012436429",
+    "1012436444",
+    "1012436431",
+    "1012436446",
+    "1012436433",
+    "1012436448",
+    "1012436437",
+    "1012436452"
+   ]
   },
   "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/B|SOUTHERN HIGHLANDS": {
    "league": "2027 USTA MIXED LEAGUE 40 & OVER",
    "flight": "MIXED 7.0- 40 & OVER",
    "subflight": "B",
    "name": "SOUTHERN HIGHLANDS",
-   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00EB7259E0024FB5D40B7A79686F4E7D7C&par2=2027&par3=0",
+   "url": "",
    "roster": [
     {
      "name": "Margaret Bruno",
@@ -15482,14 +18890,136 @@
    "captain": "Margaret Bruno",
    "facility": "Spa Southern Highlands Racquets",
    "facility_address": "1 Robert Trent Jones St Las Vegas NV 89141",
-   "league_dates": "01/03/2027 - 03/08/2027"
+   "league_dates": "01/03/2027 - 03/08/2027",
+   "schedule": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "1/3/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436425"
+     },
+     {
+      "date": "2/7/2027",
+      "c1": "",
+      "opponent": "RED ROCK CC",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Red Rock Country Club",
+      "match_id": "1012436440"
+     },
+     {
+      "date": "1/10/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436429"
+     },
+     {
+      "date": "2/14/2027",
+      "c1": "",
+      "opponent": "DESERT PALM #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436444"
+     },
+     {
+      "date": "1/17/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436432"
+     },
+     {
+      "date": "2/21/2027",
+      "c1": "",
+      "opponent": "SPANISH OAKS",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Spanish Oaks Tennis Club",
+      "match_id": "1012436447"
+     },
+     {
+      "date": "1/24/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "TBA",
+      "match_id": "1012436434"
+     },
+     {
+      "date": "2/28/2027",
+      "c1": "",
+      "opponent": "WHITNEY MESA PARK",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436449"
+     },
+     {
+      "date": "1/31/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": false,
+      "facility": "Darling Memorial Tennis Center",
+      "match_id": "1012436436"
+     },
+     {
+      "date": "3/7/2027",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Not Played",
+      "time": "12:00 PM",
+      "home": true,
+      "facility": "TBA",
+      "match_id": "1012436451"
+     }
+    ]
+   },
+   "match_ids": [
+    "1012436425",
+    "1012436440",
+    "1012436429",
+    "1012436444",
+    "1012436432",
+    "1012436447",
+    "1012436434",
+    "1012436449",
+    "1012436436",
+    "1012436451"
+   ]
   },
   "2027 HOLDING LEAGUE|MEN|USTA MIXED 40 & OVER": {
    "league": "2027 HOLDING LEAGUE",
    "flight": "MEN",
    "subflight": "",
    "name": "USTA MIXED 40 & OVER",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0047C1F0900C7C012F374A09382F0E3D6CD372D1&par2=2027&par3=0",
    "roster": [
     {
      "name": "Gary Herzfeld",
@@ -15503,7 +19033,7 @@
    "flight": "WOMEN",
    "subflight": "",
    "name": "USTA MIXED 40 & OVER",
-   "url": "",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB003874A3D02F86C5F46B4A79281FAE9D&par2=2027&par3=0",
    "roster": [
     {
      "name": "Sherill Herzfeld",
@@ -17382,14 +20912,15 @@
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=aFl1iqEGRa1VYBHUWZu8FQ%3d%3d&e=1",
   "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Su%2bw6bepmzy6D9eGXuaJDw%3d%3d&e=1"
  ],
- "refreshed_at": "2026-12-22T12:20",
+ "refreshed_at": "2026-12-22T19:13",
  "schedule_posted": {
   "2027 USTA ADULT LEAGUE 40 & OVER": "2026-12-21T12:00",
-  "2027 USTA ADULT LEAGUE 40 & OVER- W2.5": "2026-12-21T12:17"
+  "2027 USTA ADULT LEAGUE 40 & OVER- W2.5": "2026-12-21T12:17",
+  "2027 USTA MIXED LEAGUE 40 & OVER": "2026-12-22T19:10"
  },
  "flight_schedules": {
   "2027 USTA ADULT LEAGUE 40 & OVER|3.0 MEN- 40 & OVER": {
-   "fetched_at": "2026-12-22T12:11",
+   "fetched_at": "2026-12-22T19:06",
    "matches": [
     {
      "match_id": "1012416593",
@@ -17694,7 +21225,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|3.5 MEN- 40 & OVER": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:06",
    "matches": [
     {
      "match_id": "1012419488",
@@ -18099,7 +21630,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|4.0 MEN- 40 & OVER": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:06",
    "matches": [
     {
      "match_id": "1012419109",
@@ -18504,7 +22035,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|4.5 MEN- 40 & OVER": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:06",
    "matches": [
     {
      "match_id": "1012419180",
@@ -18809,7 +22340,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|4.5 WOMEN- 40 & OVER": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:07",
    "matches": [
     {
      "match_id": "1012419768",
@@ -18894,7 +22425,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|3.0 WOMEN- 40 & OVER/A": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:07",
    "matches": [
     {
      "match_id": "1012423595",
@@ -19389,7 +22920,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|3.5 WOMEN- 40 & OVER/A": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:07",
    "matches": [
     {
      "match_id": "1012424424",
@@ -19884,7 +23415,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|4.0 WOMEN- 40 & OVER/A": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:07",
    "matches": [
     {
      "match_id": "1012422623",
@@ -20189,7 +23720,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|4.0 WOMEN- 40 & OVER/B": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:07",
    "matches": [
     {
      "match_id": "1012422653",
@@ -20494,7 +24025,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|3.0 WOMEN- 40 & OVER/B": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:07",
    "matches": [
     {
      "match_id": "1012424364",
@@ -20799,7 +24330,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER|3.5 WOMEN- 40 & OVER/B": {
-   "fetched_at": "2026-12-22T12:12",
+   "fetched_at": "2026-12-22T19:07",
    "matches": [
     {
      "match_id": "1012424394",
@@ -21104,7 +24635,7 @@
    ]
   },
   "2027 USTA ADULT LEAGUE 40 & OVER- W2.5|2.5 WOMEN": {
-   "fetched_at": "2026-12-22T12:20",
+   "fetched_at": "2026-12-22T19:13",
    "matches": [
     {
      "match_id": "1012435551",
@@ -21405,6 +24936,1601 @@
      "visitor": "DTC #2",
      "visitor_captain": "Wendy Waite",
      "facility": "Spanish Trail Country Club"
+    }
+   ]
+  },
+  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER": {
+   "fetched_at": "2026-12-22T19:12",
+   "matches": [
+    {
+     "match_id": "1012436364",
+     "date": "1/3/2027",
+     "time": "3:00 PM",
+     "home": "DTC",
+     "home_captain": "Brian Brancato",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436365",
+     "date": "1/3/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #2",
+     "home_captain": "Paola Docter",
+     "visitor": "TPC",
+     "visitor_captain": "Kristen Radlosky",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436366",
+     "date": "1/3/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Darrell Luzzo",
+     "visitor": "SPANISH TRAIL #1",
+     "visitor_captain": "Stacy Sheeley Reyes",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436367",
+     "date": "1/10/2027",
+     "time": "3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kristen Radlosky",
+     "visitor": "DTC",
+     "visitor_captain": "Brian Brancato",
+     "facility": "TPC @ Summerlin"
+    },
+    {
+     "match_id": "1012436368",
+     "date": "1/10/2027",
+     "time": "3:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Darrell Luzzo",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436369",
+     "date": "1/10/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #1",
+     "home_captain": "Stacy Sheeley Reyes",
+     "visitor": "SPANISH TRAIL #2",
+     "visitor_captain": "Paola Docter",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436370",
+     "date": "1/17/2027",
+     "time": "3:00 PM",
+     "home": "DTC",
+     "home_captain": "Brian Brancato",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Darrell Luzzo",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436371",
+     "date": "1/17/2027",
+     "time": "3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kristen Radlosky",
+     "visitor": "SPANISH TRAIL #1",
+     "visitor_captain": "Stacy Sheeley Reyes",
+     "facility": "TPC @ Summerlin"
+    },
+    {
+     "match_id": "1012436372",
+     "date": "1/17/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #2",
+     "home_captain": "Paola Docter",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436373",
+     "date": "1/24/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #1",
+     "home_captain": "Stacy Sheeley Reyes",
+     "visitor": "DTC",
+     "visitor_captain": "Brian Brancato",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436374",
+     "date": "1/24/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Darrell Luzzo",
+     "visitor": "SPANISH TRAIL #2",
+     "visitor_captain": "Paola Docter",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436375",
+     "date": "1/24/2027",
+     "time": "3:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "TPC",
+     "visitor_captain": "Kristen Radlosky",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436376",
+     "date": "1/31/2027",
+     "time": "3:00 PM",
+     "home": "DTC",
+     "home_captain": "Brian Brancato",
+     "visitor": "SPANISH TRAIL #2",
+     "visitor_captain": "Paola Docter",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436377",
+     "date": "1/31/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #1",
+     "home_captain": "Stacy Sheeley Reyes",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436378",
+     "date": "1/31/2027",
+     "time": "3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kristen Radlosky",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Darrell Luzzo",
+     "facility": "TPC @ Summerlin"
+    },
+    {
+     "match_id": "1012436379",
+     "date": "2/7/2027",
+     "time": "3:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "DTC",
+     "visitor_captain": "Brian Brancato",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436380",
+     "date": "2/7/2027",
+     "time": "3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kristen Radlosky",
+     "visitor": "SPANISH TRAIL #2",
+     "visitor_captain": "Paola Docter",
+     "facility": "TPC @ Summerlin"
+    },
+    {
+     "match_id": "1012436381",
+     "date": "2/7/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #1",
+     "home_captain": "Stacy Sheeley Reyes",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Darrell Luzzo",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436382",
+     "date": "2/14/2027",
+     "time": "3:00 PM",
+     "home": "DTC",
+     "home_captain": "Brian Brancato",
+     "visitor": "TPC",
+     "visitor_captain": "Kristen Radlosky",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436383",
+     "date": "2/14/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Darrell Luzzo",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436384",
+     "date": "2/14/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #2",
+     "home_captain": "Paola Docter",
+     "visitor": "SPANISH TRAIL #1",
+     "visitor_captain": "Stacy Sheeley Reyes",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436385",
+     "date": "2/21/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Darrell Luzzo",
+     "visitor": "DTC",
+     "visitor_captain": "Brian Brancato",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436386",
+     "date": "2/21/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #1",
+     "home_captain": "Stacy Sheeley Reyes",
+     "visitor": "TPC",
+     "visitor_captain": "Kristen Radlosky",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436387",
+     "date": "2/21/2027",
+     "time": "3:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "SPANISH TRAIL #2",
+     "visitor_captain": "Paola Docter",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436388",
+     "date": "2/28/2027",
+     "time": "3:00 PM",
+     "home": "DTC",
+     "home_captain": "Brian Brancato",
+     "visitor": "SPANISH TRAIL #1",
+     "visitor_captain": "Stacy Sheeley Reyes",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436389",
+     "date": "2/28/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #2",
+     "home_captain": "Paola Docter",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Darrell Luzzo",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436390",
+     "date": "2/28/2027",
+     "time": "3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kristen Radlosky",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "TPC @ Summerlin"
+    },
+    {
+     "match_id": "1012436391",
+     "date": "3/7/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH TRAIL #2",
+     "home_captain": "Paola Docter",
+     "visitor": "DTC",
+     "visitor_captain": "Brian Brancato",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436392",
+     "date": "3/7/2027",
+     "time": "3:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "SPANISH TRAIL #1",
+     "visitor_captain": "Stacy Sheeley Reyes",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436393",
+     "date": "3/7/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Darrell Luzzo",
+     "visitor": "TPC",
+     "visitor_captain": "Kristen Radlosky",
+     "facility": "Life Time Fitness - Henderson"
+    }
+   ]
+  },
+  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 8.0- 40 & OVER": {
+   "fetched_at": "2026-12-22T19:12",
+   "matches": [
+    {
+     "match_id": "1012439533",
+     "date": "1/3/2027",
+     "time": "3:00 PM",
+     "home": "Bye",
+     "home_captain": "",
+     "visitor": "DTC #1",
+     "visitor_captain": "Lisa Ross",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012439534",
+     "date": "1/3/2027",
+     "time": "3:00 PM",
+     "home": "SUMMERLIN ARBORS",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "DTC #2",
+     "visitor_captain": "Jason Schieck",
+     "facility": "Summerlin Tennis Club"
+    },
+    {
+     "match_id": "1012439535",
+     "date": "1/3/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #1",
+     "home_captain": "Aaron Schnitz",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Albert Ferguson",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012439536",
+     "date": "1/3/2027",
+     "time": "3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kelly Elwart",
+     "visitor": "LIFE TIME FITNESS/GV #2",
+     "visitor_captain": "Brad Golomb",
+     "facility": "TPC @ Summerlin"
+    },
+    {
+     "match_id": "1012439537",
+     "date": "1/10/2027",
+     "time": "3:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Jason Schieck",
+     "visitor": "Bye",
+     "visitor_captain": "",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012439538",
+     "date": "1/10/2027",
+     "time": "3:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Lisa Ross",
+     "visitor": "LIFE TIME FITNESS/GV #1",
+     "visitor_captain": "Aaron Schnitz",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012439539",
+     "date": "1/10/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #2",
+     "home_captain": "Brad Golomb",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012439540",
+     "date": "1/10/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Albert Ferguson",
+     "visitor": "TPC",
+     "visitor_captain": "Kelly Elwart",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012439541",
+     "date": "1/17/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #1",
+     "home_captain": "Aaron Schnitz",
+     "visitor": "Bye",
+     "visitor_captain": "",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012439542",
+     "date": "1/17/2027",
+     "time": "3:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Jason Schieck",
+     "visitor": "LIFE TIME FITNESS/GV #2",
+     "visitor_captain": "Brad Golomb",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012439543",
+     "date": "1/17/2027",
+     "time": "3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kelly Elwart",
+     "visitor": "DTC #1",
+     "visitor_captain": "Lisa Ross",
+     "facility": "TPC @ Summerlin"
+    },
+    {
+     "match_id": "1012439544",
+     "date": "1/17/2027",
+     "time": "3:00 PM",
+     "home": "SUMMERLIN ARBORS",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Albert Ferguson",
+     "facility": "Summerlin Tennis Club"
+    },
+    {
+     "match_id": "1012439545",
+     "date": "1/24/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #2",
+     "home_captain": "Brad Golomb",
+     "visitor": "Bye",
+     "visitor_captain": "",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012439546",
+     "date": "1/24/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #1",
+     "home_captain": "Aaron Schnitz",
+     "visitor": "TPC",
+     "visitor_captain": "Kelly Elwart",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012439547",
+     "date": "1/24/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Albert Ferguson",
+     "visitor": "DTC #2",
+     "visitor_captain": "Jason Schieck",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012439548",
+     "date": "1/24/2027",
+     "time": "3:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Lisa Ross",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012439549",
+     "date": "1/31/2027",
+     "time": "3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kelly Elwart",
+     "visitor": "Bye",
+     "visitor_captain": "",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012439550",
+     "date": "1/31/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #2",
+     "home_captain": "Brad Golomb",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Albert Ferguson",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012439551",
+     "date": "1/31/2027",
+     "time": "3:00 PM",
+     "home": "SUMMERLIN ARBORS",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "LIFE TIME FITNESS/GV #1",
+     "visitor_captain": "Aaron Schnitz",
+     "facility": "Summerlin Tennis Club"
+    },
+    {
+     "match_id": "1012439552",
+     "date": "1/31/2027",
+     "time": "3:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Jason Schieck",
+     "visitor": "DTC #1",
+     "visitor_captain": "Lisa Ross",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012439553",
+     "date": "2/7/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Albert Ferguson",
+     "visitor": "Bye",
+     "visitor_captain": "",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012439554",
+     "date": "2/7/2027",
+     "time": "3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kelly Elwart",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "TPC @ Summerlin"
+    },
+    {
+     "match_id": "1012439555",
+     "date": "2/7/2027",
+     "time": "3:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Lisa Ross",
+     "visitor": "LIFE TIME FITNESS/GV #2",
+     "visitor_captain": "Brad Golomb",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012439556",
+     "date": "2/7/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #1",
+     "home_captain": "Aaron Schnitz",
+     "visitor": "DTC #2",
+     "visitor_captain": "Jason Schieck",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012439557",
+     "date": "2/14/2027",
+     "time": "3:00 PM",
+     "home": "SUMMERLIN ARBORS",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "Bye",
+     "visitor_captain": "",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012439558",
+     "date": "2/14/2027",
+     "time": "3:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Albert Ferguson",
+     "visitor": "DTC #1",
+     "visitor_captain": "Lisa Ross",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012439559",
+     "date": "2/14/2027",
+     "time": "3:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Jason Schieck",
+     "visitor": "TPC",
+     "visitor_captain": "Kelly Elwart",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012439560",
+     "date": "2/14/2027",
+     "time": "3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #2",
+     "home_captain": "Brad Golomb",
+     "visitor": "LIFE TIME FITNESS/GV #1",
+     "visitor_captain": "Aaron Schnitz",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012442678",
+     "date": "2/21/2027",
+     "time": "R 3:00 PM",
+     "home": "Bye",
+     "home_captain": "",
+     "visitor": "LIFE TIME FITNESS/GV #2",
+     "visitor_captain": "Brad Golomb",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012442679",
+     "date": "2/21/2027",
+     "time": "R 3:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Lisa Ross",
+     "visitor": "TPC",
+     "visitor_captain": "Kelly Elwart",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012442680",
+     "date": "2/21/2027",
+     "time": "3:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Jason Schieck",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012442681",
+     "date": "2/21/2027",
+     "time": "R 3:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Albert Ferguson",
+     "visitor": "LIFE TIME FITNESS/GV #1",
+     "visitor_captain": "Aaron Schnitz",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012442682",
+     "date": "2/25/2027",
+     "time": "R 2:00 PM",
+     "home": "Bye",
+     "home_captain": "",
+     "visitor": "DTC #2",
+     "visitor_captain": "Jason Schieck",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012442683",
+     "date": "2/25/2027",
+     "time": "R 3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #2",
+     "home_captain": "Brad Golomb",
+     "visitor": "TPC",
+     "visitor_captain": "Kelly Elwart",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012442684",
+     "date": "2/25/2027",
+     "time": "R 3:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Lisa Ross",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Albert Ferguson",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012442685",
+     "date": "2/25/2027",
+     "time": "R 3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #1",
+     "home_captain": "Aaron Schnitz",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012442686",
+     "date": "2/28/2027",
+     "time": "R 3:00 PM",
+     "home": "Bye",
+     "home_captain": "",
+     "visitor": "TPC",
+     "visitor_captain": "Kelly Elwart",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012442687",
+     "date": "2/28/2027",
+     "time": "R 3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #1",
+     "home_captain": "Aaron Schnitz",
+     "visitor": "DTC #1",
+     "visitor_captain": "Lisa Ross",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012442688",
+     "date": "2/28/2027",
+     "time": "R 3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #2",
+     "home_captain": "Brad Golomb",
+     "visitor": "DTC #2",
+     "visitor_captain": "Jason Schieck",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012442689",
+     "date": "2/28/2027",
+     "time": "R 3:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Albert Ferguson",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012443487",
+     "date": "3/4/2027",
+     "time": "R 2:00 PM",
+     "home": "Bye",
+     "home_captain": "",
+     "visitor": "LIFE TIME FITNESS/GV #1",
+     "visitor_captain": "Aaron Schnitz",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012443489",
+     "date": "3/4/2027",
+     "time": "R 2:00 PM",
+     "home": "SUMMERLIN ARBORS",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "TPC",
+     "visitor_captain": "Kelly Elwart",
+     "facility": "Summerlin Tennis Club"
+    },
+    {
+     "match_id": "1012443488",
+     "date": "3/4/2027",
+     "time": "R 3:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Lisa Ross",
+     "visitor": "DTC #2",
+     "visitor_captain": "Jason Schieck",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012443490",
+     "date": "3/4/2027",
+     "time": "R 3:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Albert Ferguson",
+     "visitor": "LIFE TIME FITNESS/GV #2",
+     "visitor_captain": "Brad Golomb",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012442690",
+     "date": "3/7/2027",
+     "time": "R 3:00 PM",
+     "home": "Bye",
+     "home_captain": "",
+     "visitor": "DTC #1",
+     "visitor_captain": "Lisa Ross",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012442691",
+     "date": "3/7/2027",
+     "time": "R 3:00 PM",
+     "home": "Bye",
+     "home_captain": "",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Albert Ferguson",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012442692",
+     "date": "3/7/2027",
+     "time": "3:00 PM",
+     "home": "Bye",
+     "home_captain": "",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "N/A"
+    },
+    {
+     "match_id": "1012442693",
+     "date": "3/7/2027",
+     "time": "R 3:00 PM",
+     "home": "TPC",
+     "home_captain": "Kelly Elwart",
+     "visitor": "DTC #2",
+     "visitor_captain": "Jason Schieck",
+     "facility": "TPC @ Summerlin"
+    },
+    {
+     "match_id": "1012443486",
+     "date": "3/7/2027",
+     "time": "R 3:00 PM",
+     "home": "LIFE TIME FITNESS/GV #1",
+     "home_captain": "Aaron Schnitz",
+     "visitor": "LIFE TIME FITNESS/GV #2",
+     "visitor_captain": "Brad Golomb",
+     "facility": "Life Time Fitness - Henderson"
+    }
+   ]
+  },
+  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 9.0- 40 & OVER": {
+   "fetched_at": "2026-12-22T19:12",
+   "matches": [
+    {
+     "match_id": "1012436484",
+     "date": "1/3/2027",
+     "time": "12:00 PM",
+     "home": "DTC",
+     "home_captain": "Audrey Chin",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Brad Golomb",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436485",
+     "date": "1/3/2027",
+     "time": "12:00 PM",
+     "home": "SUMMERLIN ARBORS",
+     "home_captain": "Kyle Knecht",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Bill Oakley",
+     "facility": "Summerlin Tennis Club"
+    },
+    {
+     "match_id": "1012436486",
+     "date": "1/10/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Bill Oakley",
+     "visitor": "DTC",
+     "visitor_captain": "Audrey Chin",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012436487",
+     "date": "1/10/2027",
+     "time": "12:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Brad Golomb",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Kyle Knecht",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436488",
+     "date": "1/17/2027",
+     "time": "12:00 PM",
+     "home": "DTC",
+     "home_captain": "Audrey Chin",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Kyle Knecht",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436489",
+     "date": "1/17/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Bill Oakley",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Brad Golomb",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012436490",
+     "date": "1/24/2027",
+     "time": "12:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Brad Golomb",
+     "visitor": "DTC",
+     "visitor_captain": "Audrey Chin",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436491",
+     "date": "1/24/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Bill Oakley",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Kyle Knecht",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012436492",
+     "date": "1/31/2027",
+     "time": "12:00 PM",
+     "home": "DTC",
+     "home_captain": "Audrey Chin",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Bill Oakley",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436493",
+     "date": "1/31/2027",
+     "time": "12:00 PM",
+     "home": "SUMMERLIN ARBORS",
+     "home_captain": "Kyle Knecht",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Brad Golomb",
+     "facility": "Summerlin Tennis Club"
+    },
+    {
+     "match_id": "1012436494",
+     "date": "2/7/2027",
+     "time": "12:00 PM",
+     "home": "SUMMERLIN ARBORS",
+     "home_captain": "Kyle Knecht",
+     "visitor": "DTC",
+     "visitor_captain": "Audrey Chin",
+     "facility": "Summerlin Tennis Club"
+    },
+    {
+     "match_id": "1012436495",
+     "date": "2/7/2027",
+     "time": "12:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Brad Golomb",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Bill Oakley",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436496",
+     "date": "2/14/2027",
+     "time": "12:00 PM",
+     "home": "DTC",
+     "home_captain": "Audrey Chin",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Brad Golomb",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436497",
+     "date": "2/14/2027",
+     "time": "12:00 PM",
+     "home": "SUMMERLIN ARBORS",
+     "home_captain": "Kyle Knecht",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Bill Oakley",
+     "facility": "Summerlin Tennis Club"
+    },
+    {
+     "match_id": "1012436498",
+     "date": "2/21/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Bill Oakley",
+     "visitor": "DTC",
+     "visitor_captain": "Audrey Chin",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012436499",
+     "date": "2/21/2027",
+     "time": "12:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Brad Golomb",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Kyle Knecht",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436500",
+     "date": "2/28/2027",
+     "time": "12:00 PM",
+     "home": "DTC",
+     "home_captain": "Audrey Chin",
+     "visitor": "SUMMERLIN ARBORS",
+     "visitor_captain": "Kyle Knecht",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436501",
+     "date": "2/28/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Bill Oakley",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Brad Golomb",
+     "facility": "Spanish Oaks Tennis Club"
+    }
+   ]
+  },
+  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/A": {
+   "fetched_at": "2026-12-22T19:12",
+   "matches": [
+    {
+     "match_id": "1012436394",
+     "date": "1/3/2027",
+     "time": "12:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "DTC #3",
+     "visitor_captain": "Leticia Schoff",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436395",
+     "date": "1/3/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH TRAIL",
+     "home_captain": "Catherine Fadrowsky",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436396",
+     "date": "1/3/2027",
+     "time": "12:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Marilyn Fenn",
+     "visitor": "DESERT PALM #1",
+     "visitor_captain": "James Izeluk",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436397",
+     "date": "1/10/2027",
+     "time": "12:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "DTC #1",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436398",
+     "date": "1/10/2027",
+     "time": "12:00 PM",
+     "home": "DTC #3",
+     "home_captain": "Leticia Schoff",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Marilyn Fenn",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436399",
+     "date": "1/10/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #1",
+     "home_captain": "James Izeluk",
+     "visitor": "SPANISH TRAIL",
+     "visitor_captain": "Catherine Fadrowsky",
+     "facility": "Desert Palm Tennis Club"
+    },
+    {
+     "match_id": "1012436400",
+     "date": "1/17/2027",
+     "time": "12:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Marilyn Fenn",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436401",
+     "date": "1/17/2027",
+     "time": "12:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "DESERT PALM #1",
+     "visitor_captain": "James Izeluk",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436402",
+     "date": "1/17/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH TRAIL",
+     "home_captain": "Catherine Fadrowsky",
+     "visitor": "DTC #3",
+     "visitor_captain": "Leticia Schoff",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436403",
+     "date": "1/24/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #1",
+     "home_captain": "James Izeluk",
+     "visitor": "DTC #1",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "Desert Palm Tennis Club"
+    },
+    {
+     "match_id": "1012436404",
+     "date": "1/24/2027",
+     "time": "12:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Marilyn Fenn",
+     "visitor": "SPANISH TRAIL",
+     "visitor_captain": "Catherine Fadrowsky",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436405",
+     "date": "1/24/2027",
+     "time": "12:00 PM",
+     "home": "DTC #3",
+     "home_captain": "Leticia Schoff",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436406",
+     "date": "1/31/2027",
+     "time": "12:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "SPANISH TRAIL",
+     "visitor_captain": "Catherine Fadrowsky",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436407",
+     "date": "1/31/2027",
+     "time": "12:00 PM",
+     "home": "DTC #3",
+     "home_captain": "Leticia Schoff",
+     "visitor": "DESERT PALM #1",
+     "visitor_captain": "James Izeluk",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436408",
+     "date": "1/31/2027",
+     "time": "12:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Marilyn Fenn",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436409",
+     "date": "2/7/2027",
+     "time": "12:00 PM",
+     "home": "DTC #3",
+     "home_captain": "Leticia Schoff",
+     "visitor": "DTC #1",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436410",
+     "date": "2/7/2027",
+     "time": "12:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "SPANISH TRAIL",
+     "visitor_captain": "Catherine Fadrowsky",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436411",
+     "date": "2/7/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #1",
+     "home_captain": "James Izeluk",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Marilyn Fenn",
+     "facility": "Desert Palm Tennis Club"
+    },
+    {
+     "match_id": "1012436412",
+     "date": "2/14/2027",
+     "time": "12:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436413",
+     "date": "2/14/2027",
+     "time": "12:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Marilyn Fenn",
+     "visitor": "DTC #3",
+     "visitor_captain": "Leticia Schoff",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436414",
+     "date": "2/14/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH TRAIL",
+     "home_captain": "Catherine Fadrowsky",
+     "visitor": "DESERT PALM #1",
+     "visitor_captain": "James Izeluk",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436415",
+     "date": "2/21/2027",
+     "time": "12:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Marilyn Fenn",
+     "visitor": "DTC #1",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "Life Time Fitness - Henderson"
+    },
+    {
+     "match_id": "1012436416",
+     "date": "2/21/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #1",
+     "home_captain": "James Izeluk",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "Desert Palm Tennis Club"
+    },
+    {
+     "match_id": "1012436417",
+     "date": "2/21/2027",
+     "time": "12:00 PM",
+     "home": "DTC #3",
+     "home_captain": "Leticia Schoff",
+     "visitor": "SPANISH TRAIL",
+     "visitor_captain": "Catherine Fadrowsky",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436418",
+     "date": "2/28/2027",
+     "time": "12:00 PM",
+     "home": "DTC #1",
+     "home_captain": "Shannon Ashcraft",
+     "visitor": "DESERT PALM #1",
+     "visitor_captain": "James Izeluk",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436419",
+     "date": "2/28/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH TRAIL",
+     "home_captain": "Catherine Fadrowsky",
+     "visitor": "LIFE TIME FITNESS/GV",
+     "visitor_captain": "Marilyn Fenn",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436420",
+     "date": "2/28/2027",
+     "time": "12:00 PM",
+     "home": "ALL IN",
+     "home_captain": "Tina Nathalia",
+     "visitor": "DTC #3",
+     "visitor_captain": "Leticia Schoff",
+     "facility": "All In Tennis Academy"
+    },
+    {
+     "match_id": "1012436421",
+     "date": "3/7/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH TRAIL",
+     "home_captain": "Catherine Fadrowsky",
+     "visitor": "DTC #1",
+     "visitor_captain": "Shannon Ashcraft",
+     "facility": "Spanish Trail Country Club"
+    },
+    {
+     "match_id": "1012436422",
+     "date": "3/7/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #1",
+     "home_captain": "James Izeluk",
+     "visitor": "DTC #3",
+     "visitor_captain": "Leticia Schoff",
+     "facility": "Desert Palm Tennis Club"
+    },
+    {
+     "match_id": "1012436423",
+     "date": "3/7/2027",
+     "time": "12:00 PM",
+     "home": "LIFE TIME FITNESS/GV",
+     "home_captain": "Marilyn Fenn",
+     "visitor": "ALL IN",
+     "visitor_captain": "Tina Nathalia",
+     "facility": "Life Time Fitness - Henderson"
+    }
+   ]
+  },
+  "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/B": {
+   "fetched_at": "2026-12-22T19:12",
+   "matches": [
+    {
+     "match_id": "1012436424",
+     "date": "1/3/2027",
+     "time": "12:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Thomas Paszek",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Jeremy Christensen",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436425",
+     "date": "1/3/2027",
+     "time": "12:00 PM",
+     "home": "SOUTHERN HIGHLANDS",
+     "home_captain": "Margaret Bruno",
+     "visitor": "RED ROCK CC",
+     "visitor_captain": "Karen Watts",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436426",
+     "date": "1/3/2027",
+     "time": "12:00 PM",
+     "home": "WHITNEY MESA PARK",
+     "home_captain": "Lana Penrose",
+     "visitor": "DESERT PALM #2",
+     "visitor_captain": "Mari Valvo",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436427",
+     "date": "1/10/2027",
+     "time": "12:00 PM",
+     "home": "RED ROCK CC",
+     "home_captain": "Karen Watts",
+     "visitor": "DTC #2",
+     "visitor_captain": "Thomas Paszek",
+     "facility": "Red Rock Country Club"
+    },
+    {
+     "match_id": "1012436428",
+     "date": "1/10/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Jeremy Christensen",
+     "visitor": "WHITNEY MESA PARK",
+     "visitor_captain": "Lana Penrose",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012436429",
+     "date": "1/10/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #2",
+     "home_captain": "Mari Valvo",
+     "visitor": "SOUTHERN HIGHLANDS",
+     "visitor_captain": "Margaret Bruno",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436430",
+     "date": "1/17/2027",
+     "time": "12:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Thomas Paszek",
+     "visitor": "WHITNEY MESA PARK",
+     "visitor_captain": "Lana Penrose",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436431",
+     "date": "1/17/2027",
+     "time": "12:00 PM",
+     "home": "RED ROCK CC",
+     "home_captain": "Karen Watts",
+     "visitor": "DESERT PALM #2",
+     "visitor_captain": "Mari Valvo",
+     "facility": "Red Rock Country Club"
+    },
+    {
+     "match_id": "1012436432",
+     "date": "1/17/2027",
+     "time": "12:00 PM",
+     "home": "SOUTHERN HIGHLANDS",
+     "home_captain": "Margaret Bruno",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Jeremy Christensen",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436433",
+     "date": "1/24/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #2",
+     "home_captain": "Mari Valvo",
+     "visitor": "DTC #2",
+     "visitor_captain": "Thomas Paszek",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436434",
+     "date": "1/24/2027",
+     "time": "12:00 PM",
+     "home": "WHITNEY MESA PARK",
+     "home_captain": "Lana Penrose",
+     "visitor": "SOUTHERN HIGHLANDS",
+     "visitor_captain": "Margaret Bruno",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436435",
+     "date": "1/24/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Jeremy Christensen",
+     "visitor": "RED ROCK CC",
+     "visitor_captain": "Karen Watts",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012436436",
+     "date": "1/31/2027",
+     "time": "12:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Thomas Paszek",
+     "visitor": "SOUTHERN HIGHLANDS",
+     "visitor_captain": "Margaret Bruno",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436437",
+     "date": "1/31/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #2",
+     "home_captain": "Mari Valvo",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Jeremy Christensen",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436438",
+     "date": "1/31/2027",
+     "time": "12:00 PM",
+     "home": "WHITNEY MESA PARK",
+     "home_captain": "Lana Penrose",
+     "visitor": "RED ROCK CC",
+     "visitor_captain": "Karen Watts",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436439",
+     "date": "2/7/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Jeremy Christensen",
+     "visitor": "DTC #2",
+     "visitor_captain": "Thomas Paszek",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012436440",
+     "date": "2/7/2027",
+     "time": "12:00 PM",
+     "home": "RED ROCK CC",
+     "home_captain": "Karen Watts",
+     "visitor": "SOUTHERN HIGHLANDS",
+     "visitor_captain": "Margaret Bruno",
+     "facility": "Red Rock Country Club"
+    },
+    {
+     "match_id": "1012436441",
+     "date": "2/7/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #2",
+     "home_captain": "Mari Valvo",
+     "visitor": "WHITNEY MESA PARK",
+     "visitor_captain": "Lana Penrose",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436442",
+     "date": "2/14/2027",
+     "time": "12:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Thomas Paszek",
+     "visitor": "RED ROCK CC",
+     "visitor_captain": "Karen Watts",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436443",
+     "date": "2/14/2027",
+     "time": "12:00 PM",
+     "home": "WHITNEY MESA PARK",
+     "home_captain": "Lana Penrose",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Jeremy Christensen",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436444",
+     "date": "2/14/2027",
+     "time": "12:00 PM",
+     "home": "SOUTHERN HIGHLANDS",
+     "home_captain": "Margaret Bruno",
+     "visitor": "DESERT PALM #2",
+     "visitor_captain": "Mari Valvo",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436445",
+     "date": "2/21/2027",
+     "time": "12:00 PM",
+     "home": "WHITNEY MESA PARK",
+     "home_captain": "Lana Penrose",
+     "visitor": "DTC #2",
+     "visitor_captain": "Thomas Paszek",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436446",
+     "date": "2/21/2027",
+     "time": "12:00 PM",
+     "home": "DESERT PALM #2",
+     "home_captain": "Mari Valvo",
+     "visitor": "RED ROCK CC",
+     "visitor_captain": "Karen Watts",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436447",
+     "date": "2/21/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Jeremy Christensen",
+     "visitor": "SOUTHERN HIGHLANDS",
+     "visitor_captain": "Margaret Bruno",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012436448",
+     "date": "2/28/2027",
+     "time": "12:00 PM",
+     "home": "DTC #2",
+     "home_captain": "Thomas Paszek",
+     "visitor": "DESERT PALM #2",
+     "visitor_captain": "Mari Valvo",
+     "facility": "Darling Memorial Tennis Center"
+    },
+    {
+     "match_id": "1012436449",
+     "date": "2/28/2027",
+     "time": "12:00 PM",
+     "home": "SOUTHERN HIGHLANDS",
+     "home_captain": "Margaret Bruno",
+     "visitor": "WHITNEY MESA PARK",
+     "visitor_captain": "Lana Penrose",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436450",
+     "date": "2/28/2027",
+     "time": "12:00 PM",
+     "home": "RED ROCK CC",
+     "home_captain": "Karen Watts",
+     "visitor": "SPANISH OAKS",
+     "visitor_captain": "Jeremy Christensen",
+     "facility": "Red Rock Country Club"
+    },
+    {
+     "match_id": "1012436451",
+     "date": "3/7/2027",
+     "time": "12:00 PM",
+     "home": "SOUTHERN HIGHLANDS",
+     "home_captain": "Margaret Bruno",
+     "visitor": "DTC #2",
+     "visitor_captain": "Thomas Paszek",
+     "facility": "TBA"
+    },
+    {
+     "match_id": "1012436452",
+     "date": "3/7/2027",
+     "time": "12:00 PM",
+     "home": "SPANISH OAKS",
+     "home_captain": "Jeremy Christensen",
+     "visitor": "DESERT PALM #2",
+     "visitor_captain": "Mari Valvo",
+     "facility": "Spanish Oaks Tennis Club"
+    },
+    {
+     "match_id": "1012436453",
+     "date": "3/7/2027",
+     "time": "12:00 PM",
+     "home": "RED ROCK CC",
+     "home_captain": "Karen Watts",
+     "visitor": "WHITNEY MESA PARK",
+     "visitor_captain": "Lana Penrose",
+     "facility": "TBA"
     }
    ]
   }
