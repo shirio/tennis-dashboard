@@ -1903,6 +1903,7 @@ a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
 @media (max-width: 760px) { .mt-hx { font-size: 20px; column-gap: 18px; margin-bottom: 14px; } .mt-hx .hc { font-size: 12px; } }
 /* schedule dates and column headers: round 22 C (Shirin, 2026-12-22) */
 .sch .dh:not(.rdh) { padding: 14px 0 4px; color: var(--ink); font-size: 15px; font-weight: 500; }
+.sch .dht { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--muted); }
 .sch .hah { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8A7F6C; font-weight: 500; }
 .sch .mx-row.hah > span { color: inherit; font-weight: inherit; }
 

@@ -886,7 +886,13 @@
     var out = '', lastDay = '', lastRd = '';
     // opts.dateCol: each match's date in the left column, no date headers (Team matchups head to head: one match a
     // date); opts.pill: the score as a W / L pill for the left side, so the row reads as tappable (Shirin, 2026-12-21)
-    var tms = opts.dateCol || mids.some(function (x) { return D.matches[x] && mTime(D.matches[x]); });
+    // a day whose matches all start at the same time says it once, beside the date (Shirin, 2026-12-22: Mixed plays
+    // whole levels at 12pm or 3pm). A day with a single match does too when no other day needs times on its rows
+    var dayT = {}, dayN = {};
+    mids.forEach(function (x) { var m = D.matches[x]; if (!m) return; var t = mTime(m); dayN[m.d] = (dayN[m.d] || 0) + 1; dayT[m.d] = dayT[m.d] == null || dayT[m.d] === t ? t : ''; });
+    var days = Object.keys(dayT), allOne = days.every(function (d) { return dayT[d] || !mids.some(function (x) { var m = D.matches[x]; return m && m.d === d && mTime(m); }); });
+    function shared(d) { return !opts.dateCol && dayT[d] && (dayN[d] > 1 || allOne) ? dayT[d] : ''; }
+    var tms = opts.dateCol || mids.some(function (x) { var m = D.matches[x]; return m && mTime(m) && !shared(m.d); });
     // a flight's teams without a match on a play date have a bye that day (Shirin, 2026-12-21)
     var byDay = {};
     if (opts.flightTeams) mids.forEach(function (x) { var m = D.matches[x]; if (m) (byDay[m.d] = byDay[m.d] || {})[m.h] = (byDay[m.d][m.a] = 1); });
@@ -904,7 +910,7 @@
     mids.forEach(function (mid) {
       var m = D.matches[mid];
       if (!m) return;
-      if (m.d !== lastDay && !opts.dateCol) { out += byeRow(lastDay) + '<div class="dh">' + esc(wdDate(m.d)) + '</div>'; lastDay = m.d; lastRd = ''; }
+      if (m.d !== lastDay && !opts.dateCol) { out += byeRow(lastDay) + '<div class="dh">' + esc(wdDate(m.d)) + (shared(m.d) ? ' <span class="dht">' + esc(shared(m.d)).replace(' / ', ', ') + '</span>' : '') + '</div>'; lastDay = m.d; lastRd = ''; }
       if (m.rd && m.rd !== lastRd && !opts.dateCol) { out += '<div class="dh rdh">' + esc(m.rd) + '</div>'; lastRd = m.rd; }
       // phones show each team's short name (S. Trail, SoHi 1) so a name stays on one line (Shirin, 2026-12-02)
       function both(side) {
@@ -929,7 +935,7 @@
           '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plinkFit(D, x); }).join('') + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
-      out += '<div class="mx' + (up ? ' up' : '') + '" data-m="' + esc(mid) + '"><div class="mx-row"' + (up ? '' : ' role="button" tabindex="0"') + '>' + (tms ? '<span class="tm0">' + (opts.dateCol ? esc(md(m.d)) : mTimeH(m)) + '</span>' : '') +
+      out += '<div class="mx' + (up ? ' up' : '') + '" data-m="' + esc(mid) + '"><div class="mx-row"' + (up ? '' : ' role="button" tabindex="0"') + '>' + (tms ? '<span class="tm0">' + (opts.dateCol ? esc(md(m.d)) : shared(m.d) ? '' : mTimeH(m)) + '</span>' : '') +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
         '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + tb + '</span></div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';

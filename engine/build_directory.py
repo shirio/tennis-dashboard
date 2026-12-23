@@ -3228,7 +3228,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
                 rec["so"] = _shrunk_so(float(v["p"]["shiq_singles"]) - float(v["p"]["global_rating"]),
                                        _num(v["p"].get("shiq_singles_matches")) or 0)
         rp = _RAW_PLAYERS.get(v["p"].get("id"))  # engine scale, for Sharks decisions
-        if rp and _num(rp.get("global_rating")) is not None:
+        # the crawl's own number (by TennisLink id) wins: this one is found by a name slug, and a namesake in another
+        # state answers to it (2026-12-22: Heather George, 4.0 in Nevada, carried a Utah player's 2.63)
+        if rp and _num(rp.get("global_rating")) is not None and _num((_RAW_SHIQ.get(cpid) or {}).get("shiq")) is None:
             rec["eq"] = _num(rp["global_rating"])
             if _num(rp.get("shiq_singles")) is not None:
                 rec["eso"] = _shrunk_so(_num(rp["shiq_singles"]) - rec["eq"], _num(rp.get("shiq_singles_matches")) or 0)
