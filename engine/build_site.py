@@ -1470,6 +1470,20 @@ def singles_won_over(p, when) -> float:
                and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= SING_DAYS)
 
 
+SING_FORM = 0.10  # times singles wins beyond expected over two years, shrunk by n + 5 (clean forward test on top of
+# the no-singles penalty: better in every resample, Jan-Jun -> Jul-Dec 2026 and 2025 -> 2026; Shirin, 2026-12-23)
+
+
+def singles_form(p, when=None) -> float:
+    """Singles wins beyond expected in the two years up to `when` (default today), shrunk toward 0 by n + 5 lines."""
+    if not when:
+        t = _date.today()
+        when = (t.year, t.month, t.day)
+    xs = [x for d, x in SING_WIN.get(p) or [] if d <= tuple(when[:3])
+          and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= SING_DAYS]
+    return sum(xs) / (len(xs) + 5)
+
+
 FAMILIAR_W = 2.0  # familiar pair: recency-weighted lines together (3 recent, or more spread out)
 FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
 FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
@@ -1602,7 +1616,8 @@ def singles_inputs(p, v: dict) -> tuple:
     n = int(v.get("sn") or 0)
     if e is None:
         return None, n
-    return round(e + float(v.get("eso") or 0.0) - no_singles_penalty(n, int(v.get("dn") or 0)), 3), n
+    return round(e + float(v.get("eso") or 0.0) - no_singles_penalty(n, int(v.get("dn") or 0))
+                 + SING_FORM * singles_form(p), 3), n
 
 
 def _mixed_pair(ps: list, info: dict):
@@ -1845,7 +1860,8 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
           for p in sq}
     if _ENGINE:
         # singles strength as Sharks saw it, for Matchups' Teams tab on finished teams (team "es", beside "et")
-        out["_es"] = {p: round(v, 3) for p, v in ss.items()}
+        # (plus singles form, as on Matchups; the Sharks pick itself doesn't use it yet)
+        out["_es"] = {p: round(v + SING_FORM * singles_form(p, last), 3) for p, v in ss.items()}
     # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
     # singles on any other team (any level) within about a season (186 days) of this team's last match
     # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
