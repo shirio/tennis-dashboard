@@ -1791,6 +1791,12 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-sel .pr-tn.pr-ph, .pr-sel .pr-pn.pr-ph { font-weight: 400; font-size: 15px; }  /* placeholders are never bold (Shirin 2026-12-21) */
 .pr-pw { position: relative; }
 .pr-sel.pr-dup, .pr-sel.pr-dup:hover { border-color: #D9822B; box-shadow: 0 0 0 0.5px #D9822B, 0 1px 2px rgba(60,40,10,.06); background: linear-gradient(180deg, #FFF8F1, #FFF1E4); }  /* same player twice (X1) */
+.pr-sel.pr-er, .pr-sel.pr-er:hover { border-color: #C8372D; box-shadow: 0 0 0 0.5px #C8372D, 0 1px 2px rgba(60,40,10,.06); background: linear-gradient(180deg, #FFF7F5, #FDE9E5); }  /* illegal ratings (K4, Shirin 2026-12-23) */
+.pr-sel.pr-gn, .pr-sel.pr-gn:hover { border-color: #7C5CBF; box-shadow: 0 0 0 0.5px #7C5CBF, 0 1px 2px rgba(60,40,10,.06); background: linear-gradient(180deg, #FBF9FF, #F0EAFB); }  /* two men or two women in mixed */
+.pr-nt { font-size: 12.5px; line-height: 1.25; padding: 1px 2px 0 13px; }
+.pr-nt-r { color: #B3261E; }
+.pr-nt-g { color: #65459F; }
+.pr-nt-d { color: #A85A12; }
 .pr-pw[data-side="b"] .pr-dd { left: auto; right: 0; }
 .pr-pdd { padding: 4px; min-width: 0; }
 .pr-pi { white-space: nowrap; padding: 5px 10px; gap: 14px; }

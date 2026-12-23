@@ -65,6 +65,8 @@
 
   // ---------- one team: its roster, records, and line labels
   function person(D, i) { var p = D.P[i] || []; return { i: i, n: p[1] || '', page: p[2] || '', u: p[3] || '', q: p[4], g: p[7] || '' }; }
+  var PLAYED = {};  // lineups a team really used: "team|pair" and "team|line|pair"
+  function pairKey(ids) { return ids.slice().sort(function (a, b) { return a - b; }).join(','); }
   function rosterOf(tm) {
     var D = tm.D, wl = {};
     // this season's W–L per player, from the team's own matches
@@ -73,6 +75,7 @@
       if (!side) return;
       (m.lines || []).forEach(function (l) {
         if (l.w !== 'h' && l.w !== 'a') return;
+        PLAYED[tm.k + '|' + pairKey(l[side] || [])] = PLAYED[tm.k + '|' + l.l + '|' + pairKey(l[side] || [])] = 1;
         (l[side] || []).forEach(function (pi) { var r = wl[pi] = wl[pi] || [0, 0]; r[l.w === side ? 0 : 1]++; });
       });
     });
@@ -131,6 +134,52 @@
     });
   }
 
+  // ---------- lineup warnings (Shirin's rules and pick K4, 2026-12-23)
+  // the level a line plays at: a tri-level league has one per line, highest on D1 (a few seasons ran them upwards)
+  function lineLevel(tm, l) {
+    var lv = String(tm.L.level).split('/').map(parseFloat);
+    if (lv.length === 1) return lv[0];
+    var k = +l.slice(1) - 1, first = (tm.T.skl || []).filter(function (x) { return x[0] === 'D1' || x[0] === 'D' + lv.length; });
+    function sum(x) { return x[1].reduce(function (n, i) { var r = (tm.T.ro || []).filter(function (y) { return y[0] === i; })[0]; return n + (r && parseFloat(r[1]) || 0); }, 0); }
+    if (first.length < 2 || sum(first[0]) >= sum(first[1])) lv.reverse();
+    return lv[k];
+  }
+  // what's wrong with one side's line: rating (over the level, partners more than 1.0 apart, more than 1.0 under),
+  // gender (two men or two women in mixed), and the same player twice. Combined leagues go by the pair's total.
+  function flags(side, l) {
+    var tm = side === 'a' ? TA : TB, ro = side === 'a' ? RA : RB, lu = side === 'a' ? LA : LB, ids = lu[l] || [];
+    var out = { box: ids.map(function () { return ''; }), notes: [] };
+    if (!tm) return out;
+    var ps = ids.map(function (i) { return i == null ? null : find(ro, i); }), pair = ids.length === 2 && ps[0] && ps[1] && ps[0] !== ps[1];
+    function mark(k, cls, text, slots) {
+      slots.forEach(function (j) { out.box[j] = out.box[j] || cls; });
+      if (!out.notes.some(function (n) { return n[1] === text; })) out.notes.push([k, text]);
+    }
+    var lv = lineLevel(tm, l), tri = String(tm.L.level).indexOf('/') > 0;
+    var rt = ps.map(function (p) { return p ? parseFloat(p.lv) : NaN; }), sum = rt[0] + rt[1], gap = Math.abs(rt[0] - rt[1]);
+    // a lineup the team really used was legal, even if someone's rating moved up since
+    var used = PLAYED[tm.k + '|' + (tri ? l + '|' : '') + pairKey(ids)];
+    if (lv && !used) {
+      if (tm.L.div === 'X' || lv > 5 || /^(55|65|70)\+$|Senior/.test(tm.L.tag)) {
+        if (pair && sum > lv) mark('r', 'pr-er', 'Over ' + lv.toFixed(1), [0, 1]);
+        else if (pair && sum < lv - 1) mark('r', 'pr-er', 'Min ' + (lv - 1).toFixed(1) + ' required', [0, 1]);
+      } else ps.forEach(function (p, j) {
+        if (!p || (!tri && p.wl)) return;
+        // 5.0s play in 4.5 leagues that are really 4.5+, so they're never flagged
+        if (rt[j] > lv && !(lv === 4.5 && rt[j] === 5)) mark('r', 'pr-er', 'Over ' + lv.toFixed(1), [j]);
+        else if (rt[j] < lv - 1) mark('r', 'pr-er', 'Min ' + (lv - 1).toFixed(1) + ' required', [j]);
+      });
+      if (pair && gap > 1) mark('r', 'pr-er', gap.toFixed(1) + ' apart, max 1.0', [0, 1]);
+    }
+    if (tm.L.div === 'X' && pair && sameGender(ps)) mark('g', 'pr-gn', sexOf(ps[0]) === 'M' ? 'Two men' : 'Two women', [0, 1]);
+    ps.forEach(function (p, j) {
+      if (p && Object.keys(lu).reduce(function (n, k) { return n + (lu[k] || []).filter(function (x) { return x === p.i; }).length; }, 0) > 1) mark('d', 'pr-dup', 'Picked twice', [j]);
+    });
+    return out;
+  }
+  function sexOf(p) { return p.g || (p.mx || [])[3] || ''; }
+  function sameGender(ps) { return ps.length === 2 && !!sexOf(ps[0]) && sexOf(ps[0]) === sexOf(ps[1]); }
+
   // ---------- chances
   // mixed leagues use mxQ's own model (TM.mixedChance), everything else shIQ's curves (Shirin: the correct curves)
   var MIXED = function () { return (TA && TA.L.div === 'X') || (TB && TB.L.div === 'X'); };
@@ -140,6 +189,7 @@
     var pa = (LA[l] || []).map(function (i) { return find(RA, i); }), pb = (LB[l] || []).map(function (i) { return find(RB, i); });
     if (!pa.length || pa.length !== pb.length || pa.concat(pb).some(function (p) { return !p; })) return null;
     if (MIXED() && pa.length === 2) {
+      if (sameGender(pa) || sameGender(pb)) return null;  // mxQ only knows one man and one woman (Shirin, 2026-12-23)
       var ma = pa.map(function (p) { return p.mx; }), mb = pb.map(function (p) { return p.mx; });
       if (ma.concat(mb).some(function (v) { return !v || v[0] == null; })) return null;
       return TM.mixedChance(ma, mb);
@@ -280,11 +330,9 @@
   function pBits(p, tm) {
     return '<span style="color:' + (pInk(p, tm) || 'inherit') + '">' + esc(p.u || p.lv || '') + '</span>' + (p.dq != null ? ' · ' + p.dq.toFixed(2) : '');
   }
-  function playerSel(side, l, j) {
+  function playerSel(side, l, j, flag) {
     var ro = side === 'a' ? RA : RB, lu = side === 'a' ? LA : LB, pi = (lu[l] || [])[j], tm = side === 'a' ? TA : TB;
     var p = ro.filter(function (x) { return x.i === pi; })[0], ok = 'p~' + side + '~' + l + '~' + j, open = OPEN === ok;
-    // the same player picked twice in this lineup: both pickers get the warning (Shirin picked X1, 2026-12-21)
-    var twice = pi != null && Object.keys(lu).reduce(function (n, k) { return n + (lu[k] || []).filter(function (x) { return x === pi; }).length; }, 0) > 1;
     var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r">' + pBits(p, tm) +
       (p.wl ? '<span class="pr-wl">' + p.wl[0] + '–' + p.wl[1] + '</span>' : '') + '</span></span>'
       : '<span class="pr-tx"><span class="pr-pn pr-ph">Pick a player</span></span>';
@@ -294,7 +342,7 @@
         return '<button type="button" role="option" class="pr-it pr-pi' + (x.i === pi ? ' on' : '') + '" data-pi="' + x.i + '"><span class="pr-in">' + esc(x.n) + '</span><span class="pr-pr">' + pBits(x, tm) + '</span></button>';
       }).join('') + '</div>';
     }
-    return '<div class="pr-pw" data-ps="' + esc(ok) + '" data-side="' + side + '"><button type="button" class="pr-sel pr-psel' + (twice ? ' pr-dup' : '') + '" aria-haspopup="listbox" aria-expanded="' + open + '" aria-label="' + esc(l + ' player') + '">' + face + CHEV + '</button>' + menu + '</div>';
+    return '<div class="pr-pw" data-ps="' + esc(ok) + '" data-side="' + side + '"><button type="button" class="pr-sel pr-psel' + (flag ? ' ' + flag : '') + '" aria-haspopup="listbox" aria-expanded="' + open + '" aria-label="' + esc(l + ' player') + '">' + face + CHEV + '</button>' + menu + '</div>';
   }
 
   function render() {
@@ -319,7 +367,8 @@
         if (p != null) { var hp = Math.round(100 * p); mid += hp === 50 ? '<span class="wf">50%</span>' : TM.winTag(hp > 50 ? hp : 100 - hp, hp > 50, true); }
         function col(side) {
           if (!(side === 'a' ? TA : TB)) return '<div class="pr-sd"></div>';
-          var h = ''; for (var j = 0; j < n; j++) h += playerSel(side, l, j); return '<div class="pr-sd">' + h + '</div>';
+          var h = '', fl = flags(side, l); for (var j = 0; j < n; j++) h += playerSel(side, l, j, fl.box[j]);
+          fl.notes.forEach(function (x) { h += '<div class="pr-nt pr-nt-' + x[0] + '">' + esc(x[1]) + '</div>'; }); return '<div class="pr-sd">' + h + '</div>';
         }
         return '<div class="pr-row">' + col('a') + '<div class="pr-md">' + mid + '</div>' + col('b') + '</div>';
       }).join('') + '</div>';
