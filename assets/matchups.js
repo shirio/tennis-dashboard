@@ -348,17 +348,17 @@
       // E1 (Shirin's pick, 2026-12-23): one slim strip per edge, its label in the middle and the favorite's side green.
       // Two players get singles and doubles apart, since a strong doubles player can be a weak singles one; pairs get
       // doubles only.
-      var strip = function (label, pc) {
-        var h = function (v) { return '<div class="h' + (v > 50 ? ' win' : '') + '">' + v + '%</div>'; };
-        return '<div class="ed">' + h(pc) + h(100 - pc) + '<span class="l">' + label + '</span></div>';
+      var strip = function (label, pc, notes) {
+        var h = function (v, i) { return '<div class="h' + (v > 50 ? ' win' : '') + '">' + v + '%' + (notes && notes[i] ? '<div class="nt">' + notes[i] + '</div>' : '') + '</div>'; };
+        return '<div class="ed">' + h(pc, 0) + h(100 - pc, 1) + '<span class="l">' + label + '</span></div>';
       };
       var sg = '';
       if (!dbl && all.every(function (p) { return p[11] != null; })) {
         // people.js [10] singles strength, already lowered for players who hardly play it; [11] singles matches played.
-        // The odds always show; a player with none on record gets a note under them (Shirin, 2026-12-23)
-        var none = all.filter(function (p) { return !p[11]; });
-        if (all.every(function (p) { return p[10] != null; })) sg = strip('Singles', Math.round(100 * TM.lineChance([ppl[0][0][10]], [ppl[1][0][10]])));
-        if (sg && none.length) sg += '<div class="nt">No singles record for ' + (none.length > 1 ? 'either' : esc(none[0][0].split(' ')[0])) + '</div>';
+        // The odds always show; a player with none on record gets a note under
+        // their own % (N2, Shirin's pick, 2026-12-23)
+        var notes = all.map(function (p) { return p[11] ? '' : 'No singles record'; });
+        if (all.every(function (p) { return p[10] != null; })) sg = strip('Singles', Math.round(100 * TM.lineChance([ppl[0][0][10]], [ppl[1][0][10]])), notes);
       }
       ch = '<div class="mu-ch">' + sg + strip('Doubles', cp) + '</div>';
     }
