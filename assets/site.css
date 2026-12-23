@@ -852,8 +852,6 @@ table.pm .sc-ln, table.pm th.c-sc .hl-m { display: none; }
   .row > .col > .card:has(> .tm-list) { flex: 1 1 auto; }
   .tm-list { grid-template-columns: max-content minmax(0, 1fr) max-content auto; column-gap: 10px; }
   .tm-list > .hr > .nw { white-space: normal; min-width: 0; }
-  .tm-list > .hr > .nw:has(> .ha) { display: flex; align-items: baseline; }  /* a long name wraps beside its @ / vs, not under it */
-  .tm-list > .hr > .nw > .ha { flex: none; }
   .tm-list > .hr:has(> .pw:not(.pwa)) > .nw { padding-right: 26px; }  /* room for the word games hanging left of the pill */
 }
 
