@@ -2976,12 +2976,13 @@
     }, true);
     secPill(ST);
     if (document.body.getAttribute('data-page') === 'player') {
-      // Compare: opens Matchups with this player on the left (Shirin, 2026-12-14)
+      // Compare: opens Matchups with this player on the left (Shirin, 2026-12-14), beside the city line above the name,
+      // laid out like team pages (her pick P3, 2026-12-23)
       (function () {
         var sub = document.querySelector('.phd .who .sub'), i = location.pathname.indexOf('/players/');
-        if (!sub || i < 0 || sub.querySelector('.cmp')) return;
+        if (!sub || i < 0 || sub.querySelector('.cmp-w')) return;
         var me = location.pathname.slice(i + 1);
-        sub.insertAdjacentHTML('beforeend', '<a class="cmp" href="' + esc(ROOT + 'matchups.html#a=' + me) + '">Compare</a>');
+        sub.insertAdjacentHTML('beforeend', '<span class="cmp-w">' + cmpLink('matchups.html#a=' + me) + '</span>');
       })();
       var nm = mapStates()[ST.toUpperCase()];
       if (nm) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = stName(ST, nm) + ' '; });
