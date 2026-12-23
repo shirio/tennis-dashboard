@@ -395,7 +395,8 @@ document.addEventListener('click', function (e) {
     if (getComputedStyle(box).display === 'none') return;
     var hd = box.parentNode, who = hd.querySelector('.who'), h1 = who && who.querySelector('h1');
     var need = 0;
-    if (who) [].forEach.call(who.children, function (c) { var r = document.createRange(); r.selectNodeContents(c); need = Math.max(need, Math.min(r.getBoundingClientRect().width, hd.clientWidth * 0.55)); });
+    // only the name sits beside the graph; the city line has its own row above (P3, 2026-12-23)
+    if (h1) { var r = document.createRange(); r.selectNodeContents(h1); need = Math.min(r.getBoundingClientRect().width, hd.clientWidth * 0.55); }
     var cs = getComputedStyle(hd), avail = hd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - need - 14;
     var pick = 0;
     vs.forEach(function (v, i) { var s = v.querySelector('svg'); if (s && +s.getAttribute('width') <= avail) pick = i; });

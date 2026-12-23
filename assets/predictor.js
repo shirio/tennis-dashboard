@@ -224,7 +224,7 @@
       (OPEN === side ? teamMenu(side) : '') + '</div>';
   }
   function teamMenu(side) {
-    var base = (side === 'a' ? TA || TB : TB || TA) || LG, h = '<div class="pr-dd" role="listbox">';
+    var base = (side === 'a' ? TA || TB : TB || TA) || LG, h = '<div class="pr-ddw"><div class="pr-dd" role="listbox">';
     var cur = side === 'a' ? TA : TB, other = side === 'a' ? TB : TA;
     if (base && !SEARCH[side]) {
       base.L.flights.forEach(function (f) {
@@ -245,7 +245,7 @@
     } else {
       h += '<div class="pr-q">' + MAG + '<input type="search" data-q="' + side + '" placeholder="Team, player, level, year" autocomplete="off" value="' + esc(SEARCH[side] && SEARCH[side].q || '') + '"></div><div class="pr-res">' + resultsHtml(side) + '</div>';
     }
-    return h + '</div>';
+    return h + '</div></div>';
   }
 
   // ---------- any team: broad search over every state's team index (Shirin, 2026-12-19: "arbors witherspoon 7.0")
@@ -338,9 +338,9 @@
       : '<span class="pr-tx"><span class="pr-pn pr-ph">Pick a player</span></span>';
     var menu = '';
     if (open) {
-      menu = '<div class="pr-dd pr-pdd" role="listbox"><button type="button" class="pr-it pr-pi pr-none' + (p ? '' : ' on') + '" data-pi="">No player</button>' + ro.map(function (x) {
+      menu = '<div class="pr-ddw"><div class="pr-dd pr-pdd" role="listbox"><button type="button" class="pr-it pr-pi pr-none' + (p ? '' : ' on') + '" data-pi="">No player</button>' + ro.map(function (x) {
         return '<button type="button" role="option" class="pr-it pr-pi' + (x.i === pi ? ' on' : '') + '" data-pi="' + x.i + '"><span class="pr-in">' + esc(x.n) + '</span><span class="pr-pr">' + pBits(x, tm) + '</span></button>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div>';
     }
     return '<div class="pr-pw" data-ps="' + esc(ok) + '" data-side="' + side + '"><button type="button" class="pr-sel pr-psel' + (flag ? ' ' + flag : '') + '" aria-haspopup="listbox" aria-expanded="' + open + '" aria-label="' + esc(l + ' player') + '">' + face + CHEV + '</button>' + menu + '</div>';
   }

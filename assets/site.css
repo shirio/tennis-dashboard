@@ -104,6 +104,8 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .menu { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; width: max-content; max-width: calc(100vw - 32px); background: #FFFDF8; border-radius: 12px;
         box-shadow: 0 10px 30px rgba(50,45,30,.18); padding: 6px; display: flex; flex-direction: column; color: var(--ink); }
 .menu[hidden] { display: none; }
+/* an open dropdown that runs past the end of the page leaves room to scroll clear of its last option (Shirin, 2026-12-23) */
+.menu::after, .tm-sugg::after, .mp-pop::after { content: ''; position: absolute; left: 0; top: 100%; width: 1px; height: 32px; pointer-events: none; }
 .menu a, .menu button { display: flex; justify-content: space-between; gap: 18px; padding: 6px 10px; border-radius: 8px; font-size: 14px;
          white-space: nowrap; text-align: left; border: 0; background: none; cursor: pointer; color: var(--ink); }
 .menu a:hover, .menu button:hover { background: #F1ECE0; color: var(--ink); }
@@ -429,6 +431,7 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .phd .who { display: flex; flex-direction: column; gap: 4px; }
 .phd h1.t { display: flex; align-items: center; gap: 8px; font-size: 30px; }
 .phd .sub { font-size: 14px; color: var(--muted); }
+.phd .who .sub { order: -1; line-height: 20px; }  /* city, gender, and Compare above the name, like team pages' up-link (Shirin's P3, 2026-12-23) */
 .pcards { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
 .pcards > .pc { display: flex; flex-direction: column; justify-content: center; }  /* equal-height cards, contents centered (v237) */
 /* desktop header = the phone summary card, sized up: USTA | record with S/D chips | shIQ with WTN chips
@@ -577,8 +580,11 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 .pmob, .mhist { display: none; }
 @media (max-width: 760px) {
   .pcards, .pdesk { display: none !important; }
-  .phd { flex-wrap: nowrap; align-items: center; gap: 10px; }
-  .phd .who { flex: 1 1 auto; min-width: 0; }
+  .phd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding-top: 16px; }
+  .phd .who { display: contents; }
+  .phd .who .sub { grid-area: 1 / 1 / 2 / 3; }
+  .phd .who h1.t { grid-area: 2 / 1; }
+  .phd .mhist { grid-area: 2 / 2; }
   .mhist { display: block; flex: 0 0 auto; }
   .mhist .hist-svg { margin: 0; }
   .mhv[hidden] { display: none; }
@@ -1592,7 +1598,11 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 }
 /* ---------- Matchups (matchups.html, assets/matchups.js; Shirin's pick A1, 2026-12-14) */
 .mu { max-width: 1040px; margin-left: auto; margin-right: auto; }
-.phd .who .sub .cmp { margin-left: 12px; color: var(--accent); font-weight: 500; }
+.phd .who .sub .cmp-w { margin-left: 12px; white-space: nowrap; }  /* same divider, icon and weight as team and league pages (Shirin, 2026-12-23) */
+.cmp-w .cmp-div { display: inline-block; width: 1px; height: 16px; margin-right: 12px; vertical-align: -3px; background: #D9D1C3; }
+.cmp-w .cmp-go { color: var(--accent); font-size: 14px; font-weight: 400; }
+.cmp-w .cmp-go svg { vertical-align: -2px; margin-right: 5px; }
+.cmp-w .cmp-go:hover { text-decoration: underline; }
 .mu-h { font-size: 28px; font-weight: 700; margin: 6px 0 14px; }
 /* Matchups title with Players | Teams tabs beside it (M2) */
 .mu-top { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
@@ -1798,7 +1808,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-nt-r { color: #B3261E; }
 .pr-nt-g { color: #65459F; }
 .pr-nt-d { color: #A85A12; }
-.pr-pw[data-side="b"] .pr-dd { left: auto; right: 0; }
+.pr-pw[data-side="b"] .pr-ddw { left: auto; right: 0; }
 .pr-pdd { padding: 4px; min-width: 0; }
 .pr-pi { white-space: nowrap; padding: 5px 10px; gap: 14px; }
 .pr-pi .pr-in { overflow: hidden; text-overflow: ellipsis; }
@@ -1830,9 +1840,10 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-sd { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pr-md { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .pr-md .wf { font-size: 13px; color: #6F685C; }
-.pr-dd { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: max-content; min-width: 100%; max-width: min(420px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; background: #FFFFFF; border-radius: 12px;
+.pr-ddw { position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: max-content; min-width: 100%; max-width: min(420px, calc(100vw - 16px)); padding-bottom: 32px; pointer-events: none; }  /* the padding is room to scroll past its last option */
+.pr-dd { pointer-events: auto; max-height: 70vh; overflow: auto; background: #FFFFFF; border-radius: 12px;
          box-shadow: 0 8px 28px rgba(40,30,10,.18); padding: 6px; font-size: 14px; text-align: left; }
-.pr-tw[data-side="b"] .pr-dd { left: auto; right: 0; }
+.pr-tw[data-side="b"] .pr-ddw { left: auto; right: 0; }
 .pr-gh { margin: 4px -6px 2px; padding: 6px 16px; font-size: 12.5px; font-weight: 600; color: #8A4A22; background: linear-gradient(180deg, #FBEDE3, #F5E0D1); }  /* clay tint, never the page color (Shirin 2026-12-21) */
 .pr-gh:first-child { margin-top: -6px; }
 .pr-it { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding: 6px 10px; border: 0; border-radius: 8px; background: none;
