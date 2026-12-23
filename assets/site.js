@@ -549,6 +549,24 @@
     return '<span class="pill' + (on ? ' on' : '') + '"' + (menu ? ' data-menu="1" role="button" tabindex="0"' : '') + '>' + esc(label) + ' ' + CHEV(on ? '#FFFFFF' : '#3F4A40') + menu + '</span>';
   }
   TM.pill = pill;
+  // the last level looked at for each gender, so switching gender goes back to it: Women 3.5, Mixed 7.0, Women again
+  // is 3.5 (Shirin, 2026-12-23). Newest first, so a level the next league doesn't have (65+ Women 7.0) gives way to
+  // the one before it. A Tri-Level set ("6.0/7.0/8.0") is not one level, so it isn't kept.
+  function lastLevels() { try { return JSON.parse(localStorage.getItem('tmLevels')) || {}; } catch (e) { return {}; } }
+  function seenLevels(o, div) { return Array.isArray(o[div]) ? o[div] : []; }
+  function lastLevel(div, has) { return seenLevels(lastLevels(), div).find(has) || ''; }
+  function keepLevel(div, level) {
+    if (!div || !level || String(level).indexOf('/') >= 0) return;
+    var o = lastLevels(), was = seenLevels(o, div);
+    if (was[0] === level) return;
+    o[div] = [level].concat(was.filter(function (l) { return l !== level; })).slice(0, 6);
+    try { localStorage.setItem('tmLevels', JSON.stringify(o)); } catch (e) {}
+  }
+  // the level a filter moves to with a gender: the last one looked at, else the same one, else all of them
+  function levelFor(div, level, has) {
+    return !level ? '' : lastLevel(div, has) || (has(level) ? level : '');
+  }
+  TM.keepLevel = keepLevel; TM.levelFor = levelFor;
 
   // ---------- URLs
   // a player page shows its own area (players/ut/... = Utah), like any other state's page; only a pick in the
@@ -1046,6 +1064,12 @@
 
   // ---------- filter chips for a league context
   function leagueChips(D, IX, L, extra) {
+    keepLevel(L.div, L.level);
+    // the league here for this gender and tag at the last level looked at
+    function lastHit(dv, t) {
+      var at = function (lv) { return Object.keys(here).find(function (k) { var x = here[k]; return x.div === dv && x.tag === t && x.level === lv; }); };
+      return at(lastLevel(dv, at));
+    }
     var ys = Object.keys(IX.years).sort().reverse();
     var yItems = ys.map(function (y) {
       var s = IX.years[y][L.season], ok = s && s[L.lid];
@@ -1063,6 +1087,7 @@
     tags.sort(tagCmp);
     var tItems = tags.map(function (t) {
       var hit = Object.keys(here).find(function (k) { var x = here[k]; return x.tag === t && x.div === L.div && x.level === L.level; }) ||
+                lastHit(L.div, t) ||
                 Object.keys(here).find(function (k) { var x = here[k]; return x.tag === t && x.div === L.div; });
       return hit ? { label: t, href: leagueUrl(D.year, D.season, hit), on: t === L.tag } : { label: t, dim: 1 };
     });
@@ -1070,12 +1095,14 @@
       .sort(function (a, b) { return parseFloat(here[a].level) - parseFloat(here[b].level); })
       .map(function (k) { return { label: here[k].level, href: leagueUrl(D.year, D.season, k), on: k === L.lid, right: here[k].n + ' teams' }; });
     var dItems = ['W', 'M', 'X'].map(function (dv) {
-      var hit = Object.keys(here).find(function (k) { var x = here[k]; return x.div === dv && x.level === L.level && x.tag === L.tag; }) ||
+      var hit = dv === L.div ? L.lid : lastHit(dv, L.tag) ||
+                Object.keys(here).find(function (k) { var x = here[k]; return x.div === dv && x.level === L.level && x.tag === L.tag; }) ||
                 Object.keys(here).find(function (k) { var x = here[k]; return x.div === dv && x.tag === L.tag; });
       return hit ? { label: DIVN[dv], href: leagueUrl(D.year, D.season, hit), on: dv === L.div } : null;
     }).filter(Boolean);
     return '<nav class="chips" aria-label="Filters">' + pill(String(D.year), true, yItems) +
-      pill(cap(D.season), true, sItems) + pill(DIVN[L.div], true, dItems) + (tags.length > 1 || L.tag !== '18+' ? pill(L.tag, true, tItems) : '') +
+      pill(cap(D.season), true, sItems) + (tags.length > 1 || L.tag !== '18+' ? pill(L.tag, true, tItems) : '') +
+      pill(DIVN[L.div], true, dItems) +  // gender beside level: the two switched most (Shirin, 2026-12-23)
       pill(L.level, true, lvls) + (extra || '') + '</nav>';
   }
   function stateItems(IX) {
@@ -1300,15 +1327,17 @@
     });
     divs = ['W', 'M', 'X'].filter(function (d) { return divs.indexOf(d) >= 0; });
     tags.sort(tagCmp); lvls.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
+    keepLevel(f.div, f.level);
+    function hasLv(d, lv) { return Lk.some(function (x) { var l = x[0]; return l[3] === d && (!f.season || l[0] === f.season) && (!f.tag || l[2] === f.tag) && lineLv[x[1]][lv]; }); }
     function items(key, vals, lab) {
       var o0 = {}; o0[key] = '';
-      return [{ label: 'All', href: xpHref(f, o0), on: !f[key] }].concat(vals.map(function (v) { var o = {}; o[key] = v; return { label: lab ? lab(v) : v, href: xpHref(f, o), on: f[key] === v }; }));
+      return [{ label: 'All', href: xpHref(f, o0), on: !f[key] }].concat(vals.map(function (v) { var o = {}; o[key] = v; if (key === 'div' && v !== f.div) o.level = levelFor(v, f.level, function (lv) { return hasLv(v, lv); }); return { label: lab ? lab(v) : v, href: xpHref(f, o), on: f[key] === v }; }));
     }
     var pills = '<nav class="chips">' +
       pill(f.y, true, years.map(function (y) { return { label: y, href: xpHref(f, { y: y, with: f.with, vs: f.vs }), on: y === f.y }; })) +
       pill(f.season ? cap(f.season) : 'Season', !!f.season, items('season', seasons, cap)) +
-      pill(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', divs, function (d) { return DIVN[d]; })) +
       pill(f.tag || 'League', !!f.tag, items('tag', tags)) +
+      pill(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', divs, function (d) { return DIVN[d]; })) +
       pill(f.level || 'Level', !!f.level, items('level', lvls)) + '</nav>';
     // ---- lines in scope
     var want = kind === 'db' ? 'D' : 'S';
@@ -2199,12 +2228,17 @@
     tags.sort(tagCmp);
     lvls.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
     function items(key, vals, lab) {
-      return [{ label: 'All', href: href(obj(key, '')), on: !f[key] }].concat(vals.map(function (v) { return { label: lab ? lab(v) : v, href: href(obj(key, v)), on: f[key] === v }; }));
+      return [{ label: 'All', href: href(obj(key, '')), on: !f[key] }].concat(vals.map(function (v) { var o = obj(key, v); if (key === 'div' && v !== f.div) o.level = levelFor(v, f.level, function (lv) { return hasLv(v, lv); }); return { label: lab ? lab(v) : v, href: href(o), on: f[key] === v }; }));
     }
     function obj(k, v) { var o = {}; o[k] = v; return o; }
+    keepLevel(f.div, f.level);
+    function hasLv(d, lv) {
+      return SEAS.some(function (s) { return (!f.season || s === f.season) && Object.keys(Y[s] || {}).some(function (k) { var x = Y[s][k]; return x.div === d && (!f.tag || x.tag === f.tag) && x.level.split('/').indexOf(lv) >= 0; }); });
+    }
     return '<nav class="chips">' + pill(y, true, ys) + pill(f.season ? cap(f.season) : 'Season', !!f.season, items('season', SEAS.filter(function (s) { return Y[s]; }), cap)) +
+      pill(f.tag || 'League', !!f.tag, items('tag', tags)) +
       pill(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', ['W', 'M', 'X'].filter(function (d) { return SEAS.some(function (s) { return Object.keys(Y[s] || {}).some(function (k) { return Y[s][k].div === d; }); }); }), function (d) { return DIVN[d]; })) +
-      pill(f.tag || 'League', !!f.tag, items('tag', tags)) + pill(f.level || 'Level', !!f.level, items('level', lvls)) + '</nav>';
+      pill(f.level || 'Level', !!f.level, items('level', lvls)) + '</nav>';
   }
   function filtersFromQuery() { var f = {}; ['season', 'tag', 'level', 'div'].forEach(function (k) { if (Q.get(k)) f[k] = Q.get(k); }); return f; }
 
