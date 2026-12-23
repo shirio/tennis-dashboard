@@ -109,6 +109,8 @@ class V9Result:
     timeline: dict[str, dict[tuple[str, str], list[float]]] = field(default_factory=dict)
     # player -> {"match id|line": [rating going in, rating after]}, one per line
     line_timeline: dict[str, dict[str, list[float]]] = field(default_factory=dict)
+    # singles lines only: {"match id|line": [rating, singles offset, singles lines so far] going in, then after}
+    line_singles: dict[str, dict[str, list[float]]] = field(default_factory=dict)
     # One entry per scored event, in processed order:
     # (event, pre-match strength diff winner-side minus loser-side)
     pre_match: list[tuple[R.CourtEvent, float]] = field(default_factory=list)
@@ -230,6 +232,9 @@ def run_v9(events: list[R.CourtEvent], baselines: dict[str, float],
                 res.timeline.setdefault(k, {}).setdefault(
                     (e.division, e.date), [res.rating[k], res.rating[k]])
                 res.line_timeline.setdefault(k, {})[ref] = [res.rating[k], res.rating[k]]
+                if singles:
+                    s0 = [res.rating[k], res.singles_offset.get(k, 0.0), res.singles_matches.get(k, 0)]
+                    res.line_singles.setdefault(k, {})[ref] = s0 + s0
 
         delta = w / (w + l) - expected_game_share(gap, params.k if singles else params.k_doubles)
         # the win itself counts too, not only the games (Shirin, 2026-12-19: Darian McCauley, 15-1 in doubles over
@@ -254,6 +259,9 @@ def run_v9(events: list[R.CourtEvent], baselines: dict[str, float],
             if timelines:
                 res.timeline[k][(e.division, e.date)][1] = res.rating[k]
                 res.line_timeline[k][ref][1] = res.rating[k]
+                if singles:
+                    res.line_singles[k][ref][3:] = [res.rating[k], res.singles_offset.get(k, 0.0),
+                                                    res.singles_matches.get(k, 0)]
     return res
 
 

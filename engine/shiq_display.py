@@ -177,8 +177,8 @@ def display_player(p: dict) -> dict:
     by_line = lp_unpack(p.get("shiq_lp_lines") or p.get("lp_lines"))
     for f, v in p.items():
         if (f.startswith("rating_timeline_") or f.startswith("rating_post_timeline_")
-                or f in ("shiq_timeline", "shiq_lines", "timeline", "lines")) and isinstance(v, dict):
-            asof = by_line if f in ("shiq_lines", "lines") else by_date
+                or f in ("shiq_timeline", "shiq_lines", "shiq_slines", "timeline", "lines")) and isinstance(v, dict):
+            asof = by_line if f in ("shiq_lines", "shiq_slines", "lines") else by_date
             q[f] = {d: _map_value(x, asof.get(d, level)) for d, x in v.items()}
     return q
 

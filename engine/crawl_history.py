@@ -271,22 +271,30 @@ def load_timelines(players: list[dict], crawl: dict, crawl_people_path: Path | N
 
 
 def load_line_timelines(players: list[dict], crawl: dict,
-                        crawl_people_path: Path | None = None, raw: bool = False) -> dict[str, dict]:
+                        crawl_people_path: Path | None = None, raw: bool = False,
+                        singles: bool = False) -> dict[str, dict]:
     """{crawl person id: {"match id|line": [before, after]}}: each line's own change. raw=True keeps crawl
-    people on the engine scale (pass raw players.json records too)."""
+    people on the engine scale (pass raw players.json records too). singles=True: singles lines only, with
+    the singles rating (shIQ + shrunk singles offset, no no-singles penalty) instead of shIQ."""
     from engine import ratings as R
     from engine.crawl_events import person_keys
     pbn = R._build_players_by_name(players)
     out = {}
     for pid, k in person_keys(crawl, pbn).items():
         p = pbn.get(k)
-        if p and p.get("shiq_lines"):
-            out[pid] = p["shiq_lines"]
+        f = "shiq_slines" if singles else "shiq_lines"
+        if p and p.get(f):
+            out[pid] = p[f]
     path = crawl_people_path or ROOT / "data" / "shiq_crawl_people.json"
+    sl = {}
+    if singles:
+        sp = path.parent / "shiq_crawl_slines.json"
+        sl = json.loads(sp.read_text()) if sp.exists() else {}
     if path.exists():
         for pid, v in json.loads(path.read_text()).items():
-            if pid not in out and v.get("lines"):
-                tl = _js(v["lines"])
+            src = sl.get(pid) if singles else v.get("lines")
+            if pid not in out and src:
+                tl = _js(src)
                 if raw:
                     out[pid] = tl
                     continue
@@ -318,7 +326,8 @@ def norm_name(s: str) -> str:
 
 
 def crawl_histories(crawl: dict, timelines: dict[str, dict],
-                    lines: dict[str, dict] | None = None) -> dict[str, list[dict]]:
+                    lines: dict[str, dict] | None = None,
+                    slines: dict[str, dict] | None = None) -> dict[str, list[dict]]:
     """{person id: [history rows, oldest first]}."""
     ident = crawl.get("identity_person", {})
     teams = crawl.get("teams", {})
@@ -329,6 +338,12 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
         return ident.get(f"{norm_name(name)}#{team_id}")
 
     lines = lines or {}
+    slines = slines or {}
+
+    def line_ss(pid, ref):
+        """singles rating [going in, after] on a singles line (display scale)"""
+        v = (slines.get(pid) or {}).get(ref)
+        return [round(float(v[0]), 4), round(float(v[1]), 4)] if v else None
 
     def line_sq(pid, ref):
         v = (lines.get(pid) or {}).get(ref)
@@ -463,6 +478,9 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
                 "opps": theirs, "opp_ids": o_ids, "opp_r": [pre(x, date, f"{mid}|{lbl}") for x in o_ids],
                 "opp_d": [chg(x, date, f"{mid}|{lbl}") for x in o_ids],
                 "sq": line_sq(pid, f"{mid}|{lbl}"),
+                # singles lines: everyone's singles rating going in and after (Shirin, 2026-12-23)
+                "ssq": line_ss(pid, f"{mid}|{lbl}"),
+                "opp_s": [line_ss(x, f"{mid}|{lbl}") for x in o_ids],
                 "year_end": (m.get("year_end") or {}).get("counts"),
             })
 
