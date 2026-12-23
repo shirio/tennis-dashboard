@@ -2697,7 +2697,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     c_hist, c_tl, core_of = {}, {}, {}
     if _CRAWL:
         c_tl = load_timelines(players, _CRAWL)
-        c_hist = crawl_histories(_CRAWL, c_tl, _with_mxq(load_line_timelines(players, _CRAWL)))
+        c_hist = crawl_histories(_CRAWL, c_tl, _with_mxq(load_line_timelines(players, _CRAWL)),
+                                 load_line_timelines(players, _CRAWL, singles=True))
         # Earlier seasons' crawls add those years' matches to the same people
         # (TennisLink person ids are stable across years), so a page shows
         # every crawled season and the Year filter appears (Shirin, 2026-11-30).
@@ -2706,7 +2707,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             if not old_c:
                 continue
             o_tl = load_timelines(players, old_c)
-            o_hist = crawl_histories(old_c, o_tl, _with_mxq(load_line_timelines(players, old_c)))
+            o_hist = crawl_histories(old_c, o_tl, _with_mxq(load_line_timelines(players, old_c)),
+                                     load_line_timelines(players, old_c, singles=True))
             planners[y] = _folder_planner(old_c)
             for cpid, rows in o_hist.items():
                 if cpid not in c_hist:

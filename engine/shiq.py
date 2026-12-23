@@ -387,6 +387,8 @@ def compute(players: list[dict], use_crawl: bool = True):
             res.timeline[k] = {**tl, **res.timeline.get(k, {})}
         for k, tl in state.line_timeline.items():
             res.line_timeline[k] = {**tl, **res.line_timeline.get(k, {})}
+        for k, tl in getattr(state, "line_singles", {}).items():
+            res.line_singles[k] = {**tl, **res.line_singles.get(k, {})}
     res.crawl_people = people
     # players who sat out this season keep their earlier seasons' shIQ (Shirin, 2026-12-03: Tamara Vargas,
     # 2024-25 only, had a page with no shIQ)
@@ -417,6 +419,18 @@ def _line_timeline(res, k: str) -> dict[str, list[float]]:
     """{"match id|line": [ShiQ going in, ShiQ after]}: each line's own change,
     so two matches on one day each show theirs."""
     return {ref: [round(a, 4), round(b, 4)] for ref, (a, b) in res.line_timeline.get(k, {}).items()}
+
+
+SINGLES_SHRINK = 10.0  # singles offset shrunk by n/(n+10) singles lines, as Sharks and Matchups use it
+
+
+def _line_singles(res, k: str) -> dict[str, list[float]]:
+    """{"match id|line": [singles strength going in, after]} for singles lines (engine scale, no no-singles
+    penalty): shIQ + singles offset shrunk by n/(n+10) singles lines, as of that line (Shirin, 2026-12-23:
+    a singles line shows the singles rating)."""
+    def ss(r, o, n):
+        return round(r + o * n / (n + SINGLES_SHRINK), 4)
+    return {ref: [ss(*v[:3]), ss(*v[3:6])] for ref, v in (getattr(res, "line_singles", {}) or {}).get(k, {}).items()}
 
 
 def _write_crawl_people(res) -> int:
@@ -458,6 +472,15 @@ def _write_crawl_people(res) -> int:
                     "past": True}
     (R.PLAYERS_JSON.parent / "shiq_crawl_people.json").write_text(
         json.dumps(out, indent=1, ensure_ascii=False))
+    # singles strength per singles line, beside it (that file is near GitHub's 100 MB file cap)
+    sl = {}
+    for k, person in getattr(res, "crawl_people", {}).items():
+        if k[4:] in out and (v := _line_singles(res, k)):
+            sl[k[4:]] = v
+    for k, (pid, person) in (getattr(st, "past_people", None) or {}).items():
+        if pid in out and pid not in sl and (v := _line_singles(res, k)):
+            sl[pid] = v
+    (R.PLAYERS_JSON.parent / "shiq_crawl_slines.json").write_text(json.dumps(sl, separators=(",", ":")))
     return len(out)
 
 
@@ -658,7 +681,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
         p["shiq_v8"] = p.get("global_rating")
         if k not in res.matches:
             for f in ("shiq_singles", "shiq_doubles", "shiq_matches",
-                      "shiq_singles_matches", "shiq_timeline", "shiq_lines",
+                      "shiq_singles_matches", "shiq_timeline", "shiq_lines", "shiq_slines",
                       "shiq_level_played", "shiq_lp_dates", "shiq_lp_lines"):
                 p.pop(f, None)
             bl = p.get("dynamic_rating_baseline")
@@ -688,6 +711,10 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
             p[f"rating_post_timeline_{div}"] = {}
         p["shiq_timeline"] = _all_levels_timeline(res, k)
         p["shiq_lines"] = _line_timeline(res, k)
+        if sl := _line_singles(res, k):
+            p["shiq_slines"] = sl
+        else:
+            p.pop("shiq_slines", None)
         for (division, date), (pre, post) in res.timeline.get(k, {}).items():
             dk = _div_key(division)
             if dk is None:
