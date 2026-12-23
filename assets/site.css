@@ -1801,6 +1801,9 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-tsel .pr-tn { font-weight: 600; font-size: 16px; }
 .pr-sb { display: grid; grid-template-columns: 1fr 1fr; position: relative; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
 .pr-sb .pr-h2 { padding: 14px 14px 30px; text-align: center; background: linear-gradient(180deg, #FBF9F5, #F1ECE4); }
+/* both team boxes are as tall as the taller one, so the expected lines under them always line up (Shirin, 2026-12-22) */
+.pr-sb .pr-h2 { display: flex; flex-direction: column; }
+.pr-sb .pr-tw { flex: 1 0 auto; display: flex; width: 100%; }
 .pr-sb .pr-h2:first-child { border-radius: 16px 0 0 16px; padding-right: 30px; }
 .pr-sb .pr-h2:nth-child(2) { border-radius: 0 16px 16px 0; padding-left: 30px; }
 .pr-sb.bare .pr-h2 { padding-bottom: 14px; }
