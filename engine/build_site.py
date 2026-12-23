@@ -1580,6 +1580,31 @@ def odds_inputs(p, v: dict) -> tuple:
     return (round(e, 3) if e is not None else None), _mxq.NOW.get(p), _mxq.N.get(p, 0)
 
 
+NO_SINGLES_PEN = 0.40  # singles strength lost by a doubles player with no singles (fit Jan-Jun 2026, graded Jul-Dec)
+NO_SINGLES_FULL = 5   # the penalty fades out by this many singles lines in the past two years
+
+
+def no_singles_penalty(sn: int, dn: int) -> float:
+    """Doubles players playing their first singles lose ~11 points more often than their shIQ says (2025-26, 200
+    lines with 30+ doubles: predicted 49.9%, won 39.0%). Full penalty at 0 singles and 30+ doubles, scaled down
+    with fewer doubles lines and gone at 5 singles lines. Clean forward test, fit on Jan-Jun 2026 and graded on
+    Jul-Dec singles: Brier .17728 -> .17444 (2025 fits smaller, 0.24 at under 3: its two-year window held only one
+    year of our data, so "no singles" there included people who played singles before 2024). Shirin, 2026-12-23:
+    Dan Michalski, never plays singles, was 71% over Nabil Nassri, a singles player; "don't shy away"."""
+    if sn >= NO_SINGLES_FULL:
+        return 0.0
+    return NO_SINGLES_PEN * min(dn, 30) / 30 * (NO_SINGLES_FULL - sn) / NO_SINGLES_FULL
+
+
+def singles_inputs(p, v: dict) -> tuple:
+    """(singles strength on the engine scale, rated singles lines): people.js [10], [11]."""
+    e = odds_inputs(p, v)[0]
+    n = int(v.get("sn") or 0)
+    if e is None:
+        return None, n
+    return round(e + float(v.get("eso") or 0.0) - no_singles_penalty(n, int(v.get("dn") or 0)), 3), n
+
+
 def _mixed_pair(ps: list, info: dict):
     """(strength, fewest mixed lines) of a mixed pair, exactly as assets/site.js TM.mixedChance reads people.js."""
     vals = []
@@ -1804,7 +1829,11 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     # singles matches, all on the display scale
     # (no singles-form penalty any more: it didn't predict singles results once the rating is known, and it kept
     # Tharika Irvin, 47-9 in singles, off S1 on winter 40+ 4.0 DTC3; Shirin, 2026-12-16)
-    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) for p in sq}
+    # minus the no-singles penalty: doubles players with under 3 singles lines (Shirin, 2026-12-23, picked for
+    # Matchups and Sharks)
+    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0)
+          - no_singles_penalty(int((info.get(p) or {}).get("sn") or 0), int((info.get(p) or {}).get("dn") or 0))
+          for p in sq}
     # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
     # singles on any other team (any level) within about a season (186 days) of this team's last match
     # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
@@ -2648,7 +2677,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             index["home"] = hp
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
-        # [name, page, NTRP, registered city + state, gender, shIQ, mxQ, engine shIQ, engine mxQ, mixed lines]: search rows show the NTRP in the person's
+        # [name, page, NTRP, registered city + state, gender, shIQ, mxQ, engine shIQ, engine mxQ, mixed lines,
+        #  singles strength, singles lines]: search rows show the NTRP in the person's
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
         # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
@@ -2668,7 +2698,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                          _mx(cpid, v.get("shiq") if isinstance(v.get("shiq"), (int, float)) else None),
                          # engine shIQ, for Matchups' and the Predictor's win chances (Shirin, 2026-12-19)
                          # then internal mxQ today and mixed lines rated, for mixed chances (Shirin, 2026-12-21)
-                         *odds_inputs(cpid, v))
+                         *odds_inputs(cpid, v),
+                         # singles strength (engine shIQ + shrunk singles offset) and rated singles lines, for
+                         # Matchups' separate singles edge (Shirin, 2026-12-23: Dan Michalski, no singles, was 71%
+                         # over Nabil Nassri, a singles player)
+                         *singles_inputs(cpid, v))
                         for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
