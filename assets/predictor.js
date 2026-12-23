@@ -1,7 +1,8 @@
 // Predictor (Shirin, 2026-12-19): two teams' lineups, line by line, with each line's chance and the match's.
 // Teams come from the season files (sitedata/<st>/<year>-<season>.js); each line starts from the team's Sharks lineup
 // and every player is a dropdown of that team's roster. A finished team plays as it was then: each player's engine
-// number after the team's last match (team.et); a team still playing uses today's (people.js [7]). Same curves as
+// number after the team's last match (team.et); a team still playing uses today's (people.js [7]). Singles lines use
+// singles strength instead (team.es then, people.js [10] today), like Matchups (Shirin, 2026-12-23). Same curves as
 // the season pages' line "p" (TM.lineChance). The team dropdown lists every team in the league, both flights under
 // shaded headers; its last item searches any team in any state, year, season, or league.
 (function () {
@@ -31,11 +32,13 @@
 
   // ---------- data
   var ENG = {};  // player page -> engine shIQ
+  var ENS = {};  // player page -> singles strength on the same scale
   var MX = {};  // player page -> [internal mxQ, mixed lines, NTRP level, gender] for mixed lines
   function takePeople(d) {
     (d || []).forEach(function (p) {
       if (!p[1]) return;
       if (p[7] != null) ENG[p[1]] = p[7];
+      if (p[10] != null) ENS[p[1]] = p[10];
       // no mixed lines yet: mxQ starts from shIQ, or from the NTRP level - 0.25 with no shIQ (engine/mxq.py)
       var lv = parseFloat(p[2]), mx = p[8] != null ? p[8] : p[7] != null ? p[7] : isNaN(lv) ? null : lv - 0.25;
       MX[p[1]] = [mx, p[9] || 0, isNaN(lv) ? null : lv, p[4] === 'M' ? 'M' : p[4] === 'F' ? 'F' : ''];
@@ -86,11 +89,11 @@
       var p = person(D, r[0]);
       p.lv = r[1]; p.dq = then && r[2] != null ? r[2] : p.q;
       if (tm.L.div === 'X' && r.length > 3 && r[3] != null && !(then && r[2] != null)) p.dq = r[3];  // mixed teams show mxQ
-      p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
+      p.e = p.page ? ENG[p.page] : null; p.es = p.page ? ENS[p.page] : null; p.wl = wl[r[0]] || null;
       p.mx = p.page ? MX[p.page] || null : null;
       var t = then && then[k], lv = parseFloat(r[1]);
       if (t != null && tm.L.div === 'X') p.mx = [t[0], t[1], isNaN(lv) ? (p.mx || [])[2] : lv, p.g || (p.mx || [])[3] || ''];
-      else if (t != null) p.e = t;
+      else if (t != null) { p.e = t; p.es = tm.T.es ? tm.T.es[k] : null; }
       return p;
     }).sort(function (a, b) { return (b.dq || 0) - (a.dq || 0) || (a.n < b.n ? -1 : 1); });
   }
@@ -194,7 +197,8 @@
       if (ma.concat(mb).some(function (v) { return !v || v[0] == null; })) return null;
       return TM.mixedChance(ma, mb);
     }
-    var a = pa.map(function (p) { return p.e; }), b = pb.map(function (p) { return p.e; });
+    var sg = pa.length === 1, val = function (p) { return sg && p.es != null ? p.es : p.e; };
+    var a = pa.map(val), b = pb.map(val);
     if (a.concat(b).some(function (v) { return v == null; })) return null;
     return TM.lineChance(a, b);
   }
