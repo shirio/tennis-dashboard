@@ -171,7 +171,7 @@
   function mTimeH(m) { return esc(mTime(m)).replace(' / ', '<br>'); }
   function favTag(D, m, home) {
     if (m.fp == null) return '';
-    var c = home ? 100 - m.fp : m.fp;
+    var c = home ? m.fp : 100 - m.fp;  // fp is the home team's chance; this column is this page's team's own (Shirin, 2026-12-22)
     // C3 (Shirin's pick, round 30, 2026-12-22): grey at 50%, turning red as the odds drop and green as they rise
     var mix = Math.round(100 * Math.pow(Math.min(1, Math.abs(c - 50) / 42), 0.65));
     return '<a class="wf fvx" style="color:color-mix(in oklab, ' + (c < 50 ? '#C4161C' : '#0B7A33') + ' ' + mix + '%, #7D776C)" href="' + esc(oddsUrl(D, home ? m.h : m.a, home ? m.a : m.h)) + '">' + c + '%</a>';
