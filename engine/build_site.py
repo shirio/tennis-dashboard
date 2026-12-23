@@ -1858,10 +1858,11 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0)
           - no_singles_penalty(_sn(p), int((info.get(p) or {}).get("dn") or 0))
           for p in sq}
+    # ...plus singles form: these replace the singles-duty gates (Shirin, 2026-12-23)
+    ss = {p: ss[p] + SING_FORM * singles_form(p, last) for p in ss}
     if _ENGINE:
         # singles strength as Sharks saw it, for Matchups' Teams tab on finished teams (team "es", beside "et")
-        # (plus singles form, as on Matchups; the Sharks pick itself doesn't use it yet)
-        out["_es"] = {p: round(v + SING_FORM * singles_form(p, last), 3) for p, v in ss.items()}
+        out["_es"] = {p: round(v, 3) for p, v in ss.items()}
     # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
     # singles on any other team (any level) within about a season (186 days) of this team's last match
     # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
@@ -1907,18 +1908,11 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     # ...unless someone on singles duty elsewhere is clearly the better singles player (Shirin, 2026-12-06:
     # Megan Bell over Michelle Meert on fall 3.5 DTC2; but Samantha, not Stacia, on summer 4.0 DTC)
     top_team = max((ss[p] for p in cand), default=None)
-    cand += [p for p in sq if p not in cand and singles_now(p) and top_team is not None and ss[p] >= top_team + 0.15]
+    # no singles-duty gate any more: the no-singles penalty and singles form are in ss (Shirin, 2026-12-23);
+    # someone from outside the team's singles still has to be clearly better
+    cand += [p for p in sq if p not in cand and top_team is not None and ss[p] >= top_team + 0.15]
     if len(cand) < n_s:
-        cand += [p for p in sq if p not in cand and singles_now(p)]
-    # a near miss (2+ points) who is clearly the better singles player than every qualifier can still play
-    # and has singles in the last six months (Shirin, 2026-12-14: Jessica Berger, 2-1 with two recent wins, over
-    # Hayley Hollander, 1-6 in seven lines)
-    top_c = max((ss[p] for p in cand), default=None)
-    if top_c is not None:
-        cand += [p for p in sq if p not in cand and singles_points(p) >= SINGLES_NEAR and singles_recent(p)
-                 and ss[p] >= top_c + 0.15]
-    if len(cand) < n_s:
-        cand += [p for p in sq if p not in cand and singles_ok(p)]
+        cand += [p for p in sq if p not in cand]
     if len(cand) < n_s:
         cand += sorted((p for p in sq if p not in cand), key=lambda p: -sq[p])[:n_s - len(cand)]
     from itertools import combinations
