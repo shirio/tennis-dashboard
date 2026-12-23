@@ -1920,3 +1920,7 @@ a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
 }
 /* odds sit on one right edge down the whole card, playoff groups included */
 @media (min-width: 761px) { .tm-list:has(.odc .fvx) { grid-template-columns: max-content minmax(max-content, 1fr) max-content max-content; } }
+/* what decided a 2-2 and the odds under a score hang over its neighbors' empty space instead of widening the score column, so names keep their
+   room on phones mid-season, when the start times take a column too */
+.sch .mx .rd:not(:empty), .sch .mx .gi { width: 0; display: flex; justify-content: center; }
+.sch:not(.tms):has(.gi) { column-gap: 26px; }

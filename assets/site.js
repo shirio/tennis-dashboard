@@ -166,7 +166,8 @@
     return ROOT + 'team-matchups.html#a=' + k(a) + '&b=' + k(b);
   }
   // a start time not posted yet shows nothing, not "TBD" (Shirin, 2026-12-22)
-  function mTime(m) { return m.t && m.t !== 'TBD' ? m.t : ''; }
+  // nor does a played match: its start time no longer matters
+  function mTime(m) { return m.t && m.t !== 'TBD' && !m.r ? m.t : ''; }
   // split starts ("11am / 12:30pm": two lines, then two more) stack, so the time column stays narrow (2026-12-22)
   function mTimeH(m) { return esc(mTime(m)).replace(' / ', '<br>'); }
   // C3 (Shirin's pick, round 30, 2026-12-22): grey at 50%, turning red as the odds drop and green as they rise
