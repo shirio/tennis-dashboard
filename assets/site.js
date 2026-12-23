@@ -155,7 +155,7 @@
     // a hidden copy of the bolt on the far side keeps a surprise centered like the rest (Shirin, 2026-12-22: arrow + number
     // centered as before; only the bolt pushed it off center)
     var g = up ? '<span class="wg" aria-hidden="true">' + WC_BOLT + '</span>' : '';
-    return '<span class="wf' + (up ? ' up' : '') + '">' + (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + g + '</span>';
+    return '<span class="wf' + (up ? ' up' : '') + (left ? '' : ' wr') + '">' + (up ? WC_BOLT : '') + (left ? WC_L + pct + '%' : pct + '%' + WC_R) + g + '</span>';
   }
   TM.winTag = winTag;
   // team list (Shirin's round 21, 2026-12-21): the opponent's chance beside its name, no arrow:
@@ -166,15 +166,32 @@
     return ROOT + 'team-matchups.html#a=' + k(a) + '&b=' + k(b);
   }
   // a start time not posted yet shows nothing, not "TBD" (Shirin, 2026-12-22)
-  function mTime(m) { return m.t && m.t !== 'TBD' ? m.t : ''; }
+  // nor does a played match: its start time no longer matters
+  function mTime(m) { return m.t && m.t !== 'TBD' && !m.r ? m.t : ''; }
   // split starts ("11am / 12:30pm": two lines, then two more) stack, so the time column stays narrow (2026-12-22)
   function mTimeH(m) { return esc(mTime(m)).replace(' / ', '<br>'); }
+  // C3 (Shirin's pick, round 30, 2026-12-22): grey at 50%, turning red as the odds drop and green as they rise
+  function oddsInk(c) {
+    var mix = Math.round(100 * Math.pow(Math.min(1, Math.abs(c - 50) / 42), 0.65));
+    return 'color:color-mix(in oklab, ' + (c < 50 ? '#C4161C' : '#0B7A33') + ' ' + mix + '%, #7D776C)';
+  }
+  // a played match's odds going in, for the home team: from the lines that have one, at everyone's rating before it
+  function goingIn(m) {
+    var lp = (m.lines || []).filter(function (l) { return l.p != null; });
+    return m.r && lp.length ? Math.round(100 * matchChance(lp.map(function (l) { return l.p / 100; })).w) : null;
+  }
+  // the same on a team's own list, for that team: the match page's blue, so grey, red and green only ever mean odds still
+  // to come; the bolt marks an upset either way, a win under 50% or a loss over it (T1a, Shirin's pick, round 34, 2026-12-22)
+  function wentIn(m, home) {
+    var c = goingIn(m); if (c == null) return '';
+    if (!home) c = 100 - c;
+    var won = m.r[2] === (home ? 'h' : 'a'), lost = m.r[2] === (home ? 'a' : 'h');
+    return '<span class="wf fvx">' + ((won && c < 50) || (lost && c > 50) ? WC_BOLT : '') + c + '%</span>';
+  }
   function favTag(D, m, home) {
     if (m.fp == null) return '';
     var c = home ? m.fp : 100 - m.fp;  // fp is the home team's chance; this column is this page's team's own (Shirin, 2026-12-22)
-    // C3 (Shirin's pick, round 30, 2026-12-22): grey at 50%, turning red as the odds drop and green as they rise
-    var mix = Math.round(100 * Math.pow(Math.min(1, Math.abs(c - 50) / 42), 0.65));
-    return '<a class="wf fvx" style="color:color-mix(in oklab, ' + (c < 50 ? '#C4161C' : '#0B7A33') + ' ' + mix + '%, #7D776C)" href="' + esc(oddsUrl(D, home ? m.h : m.a, home ? m.a : m.h)) + '">' + c + '%</a>';
+    return '<a class="wf fvx" style="' + oddsInk(c) + '" href="' + esc(oddsUrl(D, home ? m.h : m.a, home ? m.a : m.h)) + '">' + c + '%</a>';
   }
   // Matchups umbrella: Players | Teams tabs beside the title (Shirin picked M2, 2026-12-21)
   TM.muHead = function (k) {
@@ -928,16 +945,21 @@
       var score = r && opts.pill ? '<span class="scp ' + (r[2] === 'h' ? 'wp' : r[2] === 'a' ? 'lp' : 'np') + '">' + r[0] + '–' + r[1] + '</span>' : r ? (r[0] + '–' + r[1]) : m.fp != null && m.h && m.a ? '<a class="oddl" href="' + esc(oddsUrl(D, m.h, m.a)) + '">' + winTag(m.fp >= 50 ? m.fp : 100 - m.fp, m.fp >= 50, true) + '</a>' : '<span class="mut">–</span>';
       // the games number centers under the match score; the word hangs off to its left (Shirin, 2026-12-02)
       var by = m.tb && tieBy(m, true), tb = by ? tieTwo(by, hw) : '';
+      // round 31 B (Shirin's pick, 2026-12-22): the odds going in sit under a played score, arrow at the winner like the
+      // match page. Team matchups' head to head (opts.dateCol) keeps its one-line rows
+      var gi = !opts.dateCol && (hw || aw) ? goingIn(m) : null;
       // expanded lines stack like player pages: one player per line, one set per line (Shirin, 2026-12-03)
       var lines = (m.lines || []).map(function (l) {
         var sc = l.w === 'a' ? flip(l.s) : l.s;
-        return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + l.h.map(function (x) { return plinkFit(D, x); }).join('') + '</span>' +
-          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + l.a.map(function (x) { return plinkFit(D, x); }).join('') + '</span>';
+        // a defaulted line says "default" on the empty side, with its score in grey italics, like the match page (Shirin, 2026-12-22)
+        var none = '<em class="dfm">default</em>', dflt = !l.h.length || !l.a.length;
+        return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + (l.h.map(function (x) { return plinkFit(D, x); }).join('') || none) + '</span>' +
+          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st' + (dflt ? ' set dset' : '') + '">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + (l.a.map(function (x) { return plinkFit(D, x); }).join('') || none) + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
       out += '<div class="mx' + (up ? ' up' : '') + '" data-m="' + esc(mid) + '"><div class="mx-row"' + (up ? '' : ' role="button" tabindex="0"') + '>' + (tms ? '<span class="tm0">' + (opts.dateCol ? esc(md(m.d)) : shared(m.d) ? '' : mTimeH(m)) + '</span>' : '') +
         '<span class="side r' + (hw ? ' won' : '') + '">' + hn + '</span><span class="sc">' + score + '</span>' +
-        '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + tb + '</span></div>' +
+        '<span class="side l' + (aw ? ' won' : '') + '">' + an + '</span><span class="rd">' + tb + '</span>' + (gi != null ? '<span class="gi">' + winTag(hw ? gi : 100 - gi, hw) + '</span>' : '') + '</div>' +
         (lines ? '<div class="mx-lines" hidden><div class="lg-lines">' + lines + '</div><a class="go" href="' + esc(matchUrl(D.year, D.season, mid)) + '">Match page ›</a></div>' : '') + '</div>';
     });
     out += byeRow(lastDay);
@@ -1117,7 +1139,7 @@
         // teams still forming in registration have no places yet (Shirin, 2026-12-10)
         return { place: L.status === 'registration' ? '' : j + 1, label: tlink(D, r[0], '', { cap: true, both: true }) + dqTag(D, r[0]), tag: tagHtml(t && t.far), st: r.slice(1), href: t ? teamUrl(D.year, D.season, r[0]) : '' };
       });
-      // the page tabs say Standings / Schedule, so a card is titled only by its flight's name
+      // the page tabs say Standings / Matches, so a card is titled only by its flight's name
       return '<div class="card col" data-fl="' + i + '" style="flex:0 1 auto;gap:14px">' + (f.name ? '<span class="ct">' + esc(f.name) + '</span>' : '') +
         '<div data-panel="st">' + (L.status === 'registration' ? regTable(D, f, i) : standings(rows, { rows: true })) + '</div><div data-panel="sc" hidden style="width:0;min-width:100%">' + (f.mids.length ? schedule(D, f.mids) /* byes show on team pages only (Shirin, 2026-12-21) */ : '<span class="mut">No schedule posted yet</span>') + '</div></div>';
     }).join('');
@@ -1145,7 +1167,7 @@
     var ftabs = nfl > 1 && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs"><a class="xtb" href="#" data-ft="-1">All</a>' + L.flights.map(function (f, i) {
       return '<a class="xtb" href="#" data-ft="' + i + '">' + esc(f.name || 'Flight ' + (i + 1)) + '</a>';
     }).join('') + '</span></section>' : '';
-    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Schedule']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) + ftabs +
+    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Matches']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) + ftabs +
       '<section class="sec row" data-psec="st sc">' + fl + '</section><div data-psec="st sc">' + playoffs(D, L) + '</div>' +
       (xpOn ? '<div data-psec="sg" hidden></div><div data-psec="db" hidden></div>' : '') + '<div style="height:40px"></div>';
     if (xpOn) {
@@ -1776,7 +1798,7 @@
       return '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + tlink(D, opp, home ? m.an : m.hn, { cap: true }) + '</span>' + (m.tb
         // tied matches: what decided it sits beside the pill on the same line, "38–43 games" (Shirin's pick A, 2026-12-10; sets and #1 doubles 2026-12-21)
         ? '<span class="pw pwa"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a><span class="tbs' + (tieBy(m, home)[0] ? '' : ' tbd') + '">' + tieText(tieBy(m, home), won) + '</span></span>'
-        : '<a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a>') + '<span></span></div>';
+        : '<a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(mine, theirs) + '</a>') + '<span class="odc">' + wentIn(m, home) + '</span></div>';
     }).join('');
     // with start times, the date and time share one cell as two columns: dates left, times right so the pm's line
     // up, and a bye reads "Bye" in the time column (Shirin, 2026-12-21)
@@ -1807,7 +1829,11 @@
     var todo = todoRows.sort(function (a, b) { return a[0] - b[0]; }).map(function (r) { return r[1]; }).join('');
     // the odds are their own right-hand column, titled with this team's short name (Shirin's pick, round 29 A, 2026-12-22)
     var anyOdds = tm.mids.some(function (x) { return !D.matches[x].r && D.matches[x].fp != null; });
-    var todoHead = '<div class="grp' + (anyOdds ? ' odh' : '') + '"><span>Still to play</span>' + (anyOdds ? '<span class="odt">' + esc(t.sh || t.n) + '<br>Odds</span>' : '') + '</div>';
+    var odt = '<span class="odt">' + esc(t.sh || t.n) + '<br>Odds</span>';
+    // played matches carry the odds going in, in the same column; the title is said once, over the first list with odds
+    var anyWent = played.some(function (x) { return goingIn(D.matches[x]) != null; });
+    var playedHead = anyWent ? '<div class="grp odh odp"><span></span>' + odt + '</div>' : '';
+    var todoHead = '<div class="grp' + (anyOdds && !anyWent ? ' odh' : '') + '"><span>Still to play</span>' + (anyOdds && !anyWent ? odt : '') + '</div>';
     // postseason groups
     var post = '';
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
@@ -1819,7 +1845,7 @@
       C.mids.forEach(function (x) {
         var m = D.matches[x]; if (!m || (m.hk !== k && m.ak !== k) || !m.r) return;
         var home = m.hk === k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a');
-        rows += '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, s === 'Districts', true) + '</span><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a><span class="mut xs">' + esc(m.rd || '') + '</span></div>';
+        rows += '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, s === 'Districts', true) + '</span><span class="pw pwa"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a>' + (m.rd ? '<span class="tbs">' + esc(m.rd) + '</span>' : '') + '</span><span class="odc">' + wentIn(m, home) + '</span></div>';
       });
       post += '<div class="grp"><a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a> <span class="n">' + wl(r[0], r[1]) + ' · ' + ord(k + 1) + '</span></div><div class="tm-list">' + rows + '</div>';
     });
@@ -1831,7 +1857,7 @@
       pageTabs([['ro', 'Roster']].concat(f || PO ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
       '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro">' + rh + '</div></div></div></section>' +
       (f || PO ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + (f ? standings(srows, { rows: true }) : '') + teamPlayoffStandings(D, L, tid) + '</div></section>' : '') +
-      '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto">' + (mlist || (!PO && !todo) ? '<div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' : '') +
+      '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto">' + playedHead + (mlist || (!PO && !todo) ? '<div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' : '') +
       (todo ? todoHead + '<div class="tm-list">' + todo + '</div>' : '') + post + '</div></section>';
     wireTabs('ro');
     // summary card buttons: each opens its pane inside the card, one at a time
