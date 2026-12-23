@@ -95,16 +95,18 @@
     lvls.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
     var base = Object.assign({ y: y }, f);
     function items(k, vals, lab) {
-      return [{ label: 'All', href: link(Object.assign({}, base, obj(k, ''))), on: !f[k] }].concat(vals.map(function (v) { return { label: lab ? lab(v) : esc(v), href: link(Object.assign({}, base, obj(k, v))), on: f[k] === v }; }));
+      return [{ label: 'All', href: link(Object.assign({}, base, obj(k, ''))), on: !f[k] }].concat(vals.map(function (v) { var o = obj(k, v); if (k === 'div' && v !== f.div) o.level = TM.levelFor(v, f.level, function (lv) { return hasLv(v, lv); }); return { label: lab ? lab(v) : esc(v), href: link(Object.assign({}, base, o)), on: f[k] === v }; }));
     }
     function obj(k, v) { var o = {}; o[k] = v; return o; }
+    TM.keepLevel(f.div, f.level);
+    function hasLv(d, lv) { return Y.leagues.some(function (lg) { return (!f.season || lg.season === f.season) && (!f.tag || lg.tag === f.tag) && lg.flights.some(function (x) { return x.div === d && x.level.split('/').indexOf(lv) >= 0; }); }); }
     var P = TM.pill;
     var ar = areas(Y);
     return '<nav class="chips">' + (ys.length > 1 ? P(y, true, ys.map(function (yy) { return { label: yy, href: link(Object.assign({}, f, { y: yy })), on: yy === y }; })) : '') +
       (ar.length ? P(f.area, true, ar.map(function (a) { return { label: esc(a), href: link(Object.assign({}, base, { area: a })), on: f.area === a }; })) : '') +
       P(f.season ? cap(f.season) : 'Season', !!f.season, items('season', SEAS.filter(function (s) { return Y.leagues.some(function (lg) { return lg.season === s; }); }), cap)) +
-      P(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', ['W', 'M', 'X'].filter(function (d) { return dv[d]; }), function (d) { return DIVN[d]; })) +
       P(f.tag || 'League', !!f.tag, items('tag', tags)) +
+      P(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', ['W', 'M', 'X'].filter(function (d) { return dv[d]; }), function (d) { return DIVN[d]; })) +
       P(f.level || 'Level', !!f.level, items('level', lvls)) + '</nav>';
   }
 
