@@ -625,6 +625,12 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["q"] = list(r["sq"])
         if r.get("sq_pre") is not None:
             x["qp"] = r["sq_pre"]
+        # singles lines: singles rating [going in, after] for this player ("sg") and each opponent ("os"),
+        # display scale, no no-singles penalty (Shirin, 2026-12-23: a singles line shows the singles rating)
+        if r.get("ssq") and not r.get("wko"):
+            x["sg"] = list(r["ssq"])
+        if any(r.get("opp_s") or []) and not r.get("wko"):
+            x["os"] = [list(v) if v else None for v in r["opp_s"]]
         mixed = _row_mixed(r)
         if mixed:
             x["x"] = 1
