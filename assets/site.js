@@ -171,8 +171,10 @@
   function mTimeH(m) { return esc(mTime(m)).replace(' / ', '<br>'); }
   function favTag(D, m, home) {
     if (m.fp == null) return '';
-    var c = home ? 100 - m.fp : m.fp;
-    return ' <a class="wf fvx" href="' + esc(oddsUrl(D, home ? m.h : m.a, home ? m.a : m.h)) + '">' + c + '%' + (c === 50 ? ' even' : c > 50 ? ' fav' : ' dog') + '</a>';
+    var c = home ? m.fp : 100 - m.fp;  // fp is the home team's chance; this column is this page's team's own (Shirin, 2026-12-22)
+    // C3 (Shirin's pick, round 30, 2026-12-22): grey at 50%, turning red as the odds drop and green as they rise
+    var mix = Math.round(100 * Math.pow(Math.min(1, Math.abs(c - 50) / 42), 0.65));
+    return '<a class="wf fvx" style="color:color-mix(in oklab, ' + (c < 50 ? '#C4161C' : '#0B7A33') + ' ' + mix + '%, #7D776C)" href="' + esc(oddsUrl(D, home ? m.h : m.a, home ? m.a : m.h)) + '">' + c + '%</a>';
   }
   // Matchups umbrella: Players | Teams tabs beside the title (Shirin picked M2, 2026-12-21)
   TM.muHead = function (k) {
@@ -1782,7 +1784,7 @@
       var ha = m.ho ? '<span class="ha">' + (home ? 'vs' : '@') + '</span>' : '';
       // the start time sits with the date, on the left (Shirin, 2026-12-21)
       var cap = orow >= 0 ? wl(f.st[orow][1], f.st[orow][2]) + ' · ' + ord(orow + 1) : '';
-      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (anyT ? '<span class="tmx">' + mTimeH(m) + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + favTag(D, m, home) + '</span><span class="cap">' + cap + '</span><span></span></div>'];
+      return [xpDate(m.d), '<div class="hr' + (D.teams[opp] ? '" data-href="' + esc(teamUrl(D.year, D.season, opp)) : ' nolink') + '"><span class="mut dt">' + esc(md(m.d)) + (anyT ? '<span class="tmx">' + mTimeH(m) + '</span>' : '') + '</span><span class="nw">' + ha + tlink(D, opp, home ? m.an : m.hn) + '</span><span class="cap">' + cap + '</span><span class="odc">' + favTag(D, m, home) + '</span></div>'];
     });
     // a flight play date with no match for this team is its bye (Shirin, 2026-12-21: "you should show the BYEs")
     if (f && todoRows.length) {
@@ -1797,6 +1799,9 @@
       });
     }
     var todo = todoRows.sort(function (a, b) { return a[0] - b[0]; }).map(function (r) { return r[1]; }).join('');
+    // the odds are their own right-hand column, titled with this team's short name (Shirin's pick, round 29 A, 2026-12-22)
+    var anyOdds = tm.mids.some(function (x) { return !D.matches[x].r && D.matches[x].fp != null; });
+    var todoHead = '<div class="grp' + (anyOdds ? ' odh' : '') + '"><span>Still to play</span>' + (anyOdds ? '<span class="odt">' + esc(t.sh || t.n) + '<br>Odds</span>' : '') + '</div>';
     // postseason groups
     var post = '';
     ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
@@ -1821,7 +1826,7 @@
       '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro">' + rh + '</div></div></div></section>' +
       (f || PO ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + (f ? standings(srows, { rows: true }) : '') + teamPlayoffStandings(D, L, tid) + '</div></section>' : '') +
       '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto">' + (mlist || (!PO && !todo) ? '<div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' : '') +
-      (todo ? '<div class="grp">Still to play</div><div class="tm-list">' + todo + '</div>' : '') + post + '</div></section>';
+      (todo ? todoHead + '<div class="tm-list">' + todo + '</div>' : '') + post + '</div></section>';
     wireTabs('ro');
     // summary card buttons: each opens its pane inside the card, one at a time
     var tsum = main().querySelector('.tsum');
