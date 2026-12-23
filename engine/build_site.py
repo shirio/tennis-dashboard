@@ -1470,6 +1470,20 @@ def singles_won_over(p, when) -> float:
                and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= SING_DAYS)
 
 
+SING_FORM = 0.10  # times singles wins beyond expected over two years, shrunk by n + 5 (clean forward test on top of
+# the no-singles penalty: better in every resample, Jan-Jun -> Jul-Dec 2026 and 2025 -> 2026; Shirin, 2026-12-23)
+
+
+def singles_form(p, when=None) -> float:
+    """Singles wins beyond expected in the two years up to `when` (default today), shrunk toward 0 by n + 5 lines."""
+    if not when:
+        t = _date.today()
+        when = (t.year, t.month, t.day)
+    xs = [x for d, x in SING_WIN.get(p) or [] if d <= tuple(when[:3])
+          and (when[0] - d[0]) * 372 + (when[1] - d[1]) * 31 + (when[2] - d[2]) <= SING_DAYS]
+    return sum(xs) / (len(xs) + 5)
+
+
 FAMILIAR_W = 2.0  # familiar pair: recency-weighted lines together (3 recent, or more spread out)
 FAMILIAR_N = 3        # pairs with this many lines together in the past year ...
 FAMILIAR_BONUS = 0.035  # ... get this much on their pair sum (2024-26 lines: such pairs beat their
@@ -1580,6 +1594,32 @@ def odds_inputs(p, v: dict) -> tuple:
     return (round(e, 3) if e is not None else None), _mxq.NOW.get(p), _mxq.N.get(p, 0)
 
 
+NO_SINGLES_PEN = 0.40  # singles strength lost by a doubles player with no singles (fit Jan-Jun 2026, graded Jul-Dec)
+NO_SINGLES_FULL = 5   # the penalty fades out by this many singles lines in the past two years
+
+
+def no_singles_penalty(sn: int, dn: int) -> float:
+    """Doubles players playing their first singles lose ~11 points more often than their shIQ says (2025-26, 200
+    lines with 30+ doubles: predicted 49.9%, won 39.0%). Full penalty at 0 singles and 30+ doubles, scaled down
+    with fewer doubles lines and gone at 5 singles lines. Clean forward test, fit on Jan-Jun 2026 and graded on
+    Jul-Dec singles: Brier .17728 -> .17444 (2025 fits smaller, 0.24 at under 3: its two-year window held only one
+    year of our data, so "no singles" there included people who played singles before 2024). Shirin, 2026-12-23:
+    Dan Michalski, never plays singles, was 71% over Nabil Nassri, a singles player; "don't shy away"."""
+    if sn >= NO_SINGLES_FULL:
+        return 0.0
+    return NO_SINGLES_PEN * min(dn, 30) / 30 * (NO_SINGLES_FULL - sn) / NO_SINGLES_FULL
+
+
+def singles_inputs(p, v: dict) -> tuple:
+    """(singles strength on the engine scale, rated singles lines): people.js [10], [11]."""
+    e = odds_inputs(p, v)[0]
+    n = int(v.get("sn") or 0)
+    if e is None:
+        return None, n
+    return round(e + float(v.get("eso") or 0.0) - no_singles_penalty(n, int(v.get("dn") or 0))
+                 + SING_FORM * singles_form(p), 3), n
+
+
 def _mixed_pair(ps: list, info: dict):
     """(strength, fewest mixed lines) of a mixed pair, exactly as assets/site.js TM.mixedChance reads people.js."""
     vals = []
@@ -1612,10 +1652,13 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     # engine doubles lines (mean per pair, in line order), for this team's flight-mates' opponent profile
     out["_eskl"] = [sum(v) / len(v) for ln, _, v in eng.get("skl") or [] if ln.startswith("D") and v and None not in v]
     # the Sharks lineup's players at today's engine shIQ, for an upcoming match's chance (match_chances)
-    out["_ep"] = [[ln, [odds_inputs(ALIAS.get(p, p), info.get(p) or {})[0] for p in ps]] for ln, ps, _ in eng.get("skl") or []]
+    # singles lines use singles strength (people.js [10]), as Matchups does (Shirin, 2026-12-23: "they should match")
+    out["_ep"] = [[ln, [(singles_inputs if ln.startswith("S") else odds_inputs)(ALIAS.get(p, p), info.get(p) or {})[0]
+                        for p in ps]] for ln, ps, _ in eng.get("skl") or []]
     if league.get("div") == "X":  # mixed: mxQ pairs, one (strength, fewest mixed lines) a line
         out["_ep"] = [[ln, [_mixed_pair(ps, info)], "X"] for ln, ps, _ in eng.get("skl") or [] if len(ps) == 2]
     out["_et"] = eng.get("_et")
+    out["_es"] = eng.get("_es")
     if not eng.get("skl"):
         out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
         return out
@@ -1804,7 +1847,21 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     # singles matches, all on the display scale
     # (no singles-form penalty any more: it didn't predict singles results once the rating is known, and it kept
     # Tharika Irvin, 47-9 in singles, off S1 on winter 40+ 4.0 DTC3; Shirin, 2026-12-16)
-    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0) for p in sq}
+    # minus the no-singles penalty: doubles players with under 3 singles lines (Shirin, 2026-12-23, picked for
+    # Matchups and Sharks)
+    def _sn(p):  # singles lines on or before the team's last match (all of them for a team yet to play)
+        # (rated lines today, less the singles days after it: "sx" holds one entry a day and level)
+        n = int((info.get(p) or {}).get("sn") or 0)
+        if last:
+            n -= sum(1 for y, mo, d, fl in (info.get(p) or {}).get("sx") or [] if (y, mo, d) > tuple(last[:3]))
+        return max(n, 0)
+    ss = {p: sq[p] + float((info.get(p) or {}).get("so") or 0.0)
+          - no_singles_penalty(_sn(p), int((info.get(p) or {}).get("dn") or 0))
+          for p in sq}
+    if _ENGINE:
+        # singles strength as Sharks saw it, for Matchups' Teams tab on finished teams (team "es", beside "et")
+        # (plus singles form, as on Matchups; the Sharks pick itself doesn't use it yet)
+        out["_es"] = {p: round(v + SING_FORM * singles_form(p, last), 3) for p, v in ss.items()}
     # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
     # singles on any other team (any level) within about a season (186 days) of this team's last match
     # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
@@ -2020,7 +2077,8 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
 
 def match_chances(ma: dict, strength: dict, tm: dict, lg: dict) -> None:
     """An upcoming match gets "fp": the home team's chance (whole %) to win it, from both teams' Sharks lineups
-    line by line (S1 vs S1, D1 vs D1 ...), each line on the season pages' curves at today's engine shIQ, then the
+    line by line (S1 vs S1, D1 vs D1 ...), each line on the season pages' curves at today's engine shIQ (singles
+    strength on singles lines), then the
     chance of winning most lines (a tie counts half; same as TM.matchChance). Lineups that don't
     line up get none (Shirin's round 21, 2026-12-21). Mixed lines use each pair's mxQ (plus the man-above bonus)
     on mixed's own curve. Inputs and curves are Matchups' own (odds_inputs), so both show the same number."""
@@ -2578,8 +2636,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 for k, st_ in strength.items():
                     then = st_.pop("_then", None) or {}
                     et = st_.pop("_et", None) or {}
+                    es = st_.pop("_es", None) or {}
                     if et and lg[tm[k]["lid"]].get("status") == "complete":  # engine shIQ then, in roster order
                         st_["et"] = [et.get(p) for p, _ in tm[k]["ro"]]
+                        if es:  # singles strength then, same order (Matchups' singles lines)
+                            st_["es"] = [es.get(p) for p, _ in tm[k]["ro"]]
                     mx_ = lg[tm[k]["lid"]].get("div") == "X"  # mixed rosters: mxQ now as a 4th field (Shirin, 2026-12-10)
                     tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)]
                                             + ([_mxq.disp_asof(ALIAS.get(p, p), (9999, 12, 31))] if mx_ else [])
@@ -2648,7 +2709,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             index["home"] = hp
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
-        # [name, page, NTRP, registered city + state, gender, shIQ, mxQ, engine shIQ, engine mxQ, mixed lines]: search rows show the NTRP in the person's
+        # [name, page, NTRP, registered city + state, gender, shIQ, mxQ, engine shIQ, engine mxQ, mixed lines,
+        #  singles strength, singles lines]: search rows show the NTRP in the person's
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
         # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
@@ -2668,7 +2730,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                          _mx(cpid, v.get("shiq") if isinstance(v.get("shiq"), (int, float)) else None),
                          # engine shIQ, for Matchups' and the Predictor's win chances (Shirin, 2026-12-19)
                          # then internal mxQ today and mixed lines rated, for mixed chances (Shirin, 2026-12-21)
-                         *odds_inputs(cpid, v))
+                         *odds_inputs(cpid, v),
+                         # singles strength (engine shIQ + shrunk singles offset) and rated singles lines, for
+                         # Matchups' separate singles edge (Shirin, 2026-12-23: Dan Michalski, no singles, was 71%
+                         # over Nabil Nassri, a singles player)
+                         *singles_inputs(cpid, v))
                         for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
@@ -2783,8 +2849,11 @@ def _roster_only_strength(data: dict, C: dict, k: int, tid: str, ro: list, lg: d
     people = {r[0]: r[1:] for r in P}
     st_ = team_strength(tid, team, ms, people_info, lg, people)
     et = st_.pop("_et", None) or {}
+    es = st_.pop("_es", None) or {}
     if et and lg.get("status") == "complete":
         st_["et"] = [et.get(raw(r[0])) for r in ro]
+        if es:
+            st_["es"] = [es.get(raw(r[0])) for r in ro]
     for k_ in ("_eskl", "_ep"):
         st_.pop(k_, None)
     ix = {r[0]: i for i, r in enumerate(P)}
