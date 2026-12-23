@@ -2282,7 +2282,7 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
                     ident[f"{nm}#{tid}"] = pid
                     if pid in lp:
                         people[pid] = lp[pid]
-    matches = registration_schedule(sched, alias_tid, teams, year)
+    matches = registration_schedule(sched + pdf_schedule(year, sched, alias_tid), alias_tid, teams, year)
     return {"year": year, "registration": True, "teams": teams, "matches": matches, "champ_flights": {},
             "people": people, "identity_person": ident}
 
@@ -2300,7 +2300,42 @@ def schedule_time_fixes(year: int) -> dict:
     the real ones in a PDF). Kept apart from the Mac crawl's file so the next registration poll can't undo them."""
     out: dict = {}
     for f in sorted(DATA_DIR.glob(f"schedule_times_{year}_*.json")):
-        out.update({str(k): str(v) for k, v in (json.loads(f.read_text()).get("times") or {}).items()})
+        j = json.loads(f.read_text())
+        out.update({str(m["match_id"]): str(m["time"]) for m in j.get("matches") or [] if m.get("time")})
+        out.update({str(k): str(v) for k, v in (j.get("times") or {}).items()})
+    return out
+
+
+def level_times(year: int) -> dict:
+    """{(league, level): time} from data/schedule_times_<year>_<st>.json "level_times": a level that really does play
+    every match at one time (Shirin, 2026-12-22: Mixed 7.0 and 9.0 at 12pm, 6.0 and 8.0 at 3pm), so TennisLink's
+    single time for it isn't read as unknown."""
+    out: dict = {}
+    for f in sorted(DATA_DIR.glob(f"schedule_times_{year}_*.json")):
+        for lg, lv in (json.loads(f.read_text()).get("level_times") or {}).items():
+            out.update({(lg, k): v for k, v in lv.items()})
+    return out
+
+
+def pdf_schedule(year: int, crawled: list, alias_tid: dict) -> list:
+    """Matches from data/schedule_times_<year>_<st>.json "matches" (a flight's schedule PDF from Shirin, 2026-12-22:
+    Mixed 40+ 7.0 Flight A before TennisLink posted it), as registration_schedule rows on the home team. A match
+    whose TennisLink id is already on a crawled team schedule is left out, so the crawl's copy (and any new date)
+    wins and nothing shows twice."""
+    seen = {str(r["match_id"]) for *_, rows in crawled for r in rows if r.get("match_id")}
+    out = []
+    for f in sorted(DATA_DIR.glob(f"schedule_times_{year}_*.json")):
+        code = f.stem.rsplit("_", 1)[-1].upper()
+        area = AREA_DISTRICT.get(code, STATE_NAMES.get(code, code).upper())
+        for m in json.loads(f.read_text()).get("matches") or []:
+            if str(m["match_id"]) in seen:
+                continue
+            tid = alias_tid.get((area, m["league"], m["flight"], norm_name(m["home"])))
+            if not tid:
+                print(f"  [schedule pdf] no team {m['home']} in {m['league']} {m['flight']}")
+                continue
+            out.append((area, m["league"], m["flight"], tid, [{"date": m["date"], "opponent": m["away"], "home": True,
+                                                              "time": m.get("time") or "", "match_id": m["match_id"]}]))
     return out
 
 
@@ -2314,6 +2349,7 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict, year: int |
     import hashlib
     out: dict = {}
     fixes = schedule_time_fixes(year) if year else {}
+    lvl_known = level_times(year) if year else {}
     # TennisLink fills a level's schedule with one placeholder time until the real ones are set: when every row of a
     # league level says the same time, the time isn't known yet and shows as TBD (Shirin, 2026-12-21)
     lvl_times: dict = {}
@@ -2343,7 +2379,8 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict, year: int |
                 # TennisLink prefixes a rescheduled match's time with "R " (28 NV rows, 2026-12-21): keep the time only
                 tm = re.sub(r"^R\s+", "", (r.get("time") or "").strip())
                 if len(lvl_times.get((area, league, flight), ())) == 1:
-                    tm = "TBD"
+                    lv = re.search(r"\b\d\.\d\b", flight)
+                    tm = lvl_known.get((league, lv.group() if lv else ""), "TBD")
                 tm = fixes.get(str(r.get("match_id") or ""), tm)
                 if tm:
                     out[mid]["time"] = tm if tm == "TBD" else fmt_time(tm)
