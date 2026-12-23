@@ -32,6 +32,7 @@ from engine import mxq as _mxq
 from datetime import date as _date
 from engine import retire as _retire
 import json
+import math
 import os
 import re
 from collections import Counter, defaultdict
@@ -1568,6 +1569,34 @@ def line_format(lg: dict) -> tuple:
     return 2, 3
 
 
+def odds_inputs(p, v: dict) -> tuple:
+    """(engine shIQ, internal mxQ or None, mixed lines rated): the numbers Matchups' chances run on (people.js [7]-[9])
+    and upcoming matches' "fp" too, so the two always agree (Shirin, 2026-12-22: DTC3 vs Life Time said 93% on the
+    schedule and 89% on Matchups). "eq" is the engine's own number; undoing the rounded display one is the fallback."""
+    from engine.shiq_display import from_display
+    e = v.get("eq")
+    if not isinstance(e, (int, float)):
+        e = from_display(v["shiq"], LEVEL_PLAYED.get(p)) if isinstance(v.get("shiq"), (int, float)) else None
+    return (round(e, 3) if e is not None else None), _mxq.NOW.get(p), _mxq.N.get(p, 0)
+
+
+def _mixed_pair(ps: list, info: dict):
+    """(strength, fewest mixed lines) of a mixed pair, exactly as assets/site.js TM.mixedChance reads people.js."""
+    vals = []
+    for p in ps:
+        v = info.get(p) or {}
+        e, mx, n = odds_inputs(ALIAS.get(p, p), v)
+        m = re.match(r"\s*(\d+(?:\.\d+)?)", str(v.get("usta") or ""))
+        lv = float(m.group(1)) if m else None
+        mx = mx if mx is not None else e if e is not None else lv - 0.25 if lv is not None else None
+        if mx is None:
+            return None
+        vals.append((mx, n, lv, v.get("g") or ""))
+    (a, na, la, ga), (b, nb, lb, gb) = vals
+    up = (la - lb if ga == "M" else lb - la) if ga and gb and ga != gb and la and lb else 0.0
+    return (a + b) / 2 + _mxq.MAN_ABOVE * up / 2, min(na, nb)
+
+
 def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
                   people: dict | None = None) -> dict:
     """See _team_strength. Sharks picks the lineup on engine-scale shIQ (Shirin, 2026-12-08: "the display
@@ -1583,10 +1612,9 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
     # engine doubles lines (mean per pair, in line order), for this team's flight-mates' opponent profile
     out["_eskl"] = [sum(v) / len(v) for ln, _, v in eng.get("skl") or [] if ln.startswith("D") and v and None not in v]
     # the Sharks lineup's players at today's engine shIQ, for an upcoming match's chance (match_chances)
-    ei = _engine_info(info)
-    out["_ep"] = [[ln, [(ei.get(p) or {}).get("shiq") for p in ps]] for ln, ps, _ in eng.get("skl") or []]
-    if eng.get("_mxv") and len(eng["_mxv"]) == len(eng.get("skl") or []):  # mixed: mxQ pairs, one number a line
-        out["_ep"] = [[x[0], [v], "X"] for x, v in zip(eng["skl"], eng["_mxv"])]
+    out["_ep"] = [[ln, [odds_inputs(ALIAS.get(p, p), info.get(p) or {})[0] for p in ps]] for ln, ps, _ in eng.get("skl") or []]
+    if league.get("div") == "X":  # mixed: mxQ pairs, one (strength, fewest mixed lines) a line
+        out["_ep"] = [[ln, [_mixed_pair(ps, info)], "X"] for ln, ps, _ in eng.get("skl") or [] if len(ps) == 2]
     out["_et"] = eng.get("_et")
     if not eng.get("skl"):
         out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
@@ -1987,13 +2015,6 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
     # the number is the plain mean shIQ of the chosen players; chemistry and mixed form only pick them
     out = {"sk": round(sum(sq[x] for pr in lines for x in pr) / (2 * n_d), 3),
            "skl": [[f"D{k + 1}", list(pr), [round(sq[x], 2) for x in pr]] for k, pr in enumerate(lines)]}
-    if mixed:  # each pair's strength for an upcoming match's chance: mean mxQ + half the man-above bonus (mxq PCT)
-        def ma_(a, b):
-            if lvl.get(a) is None or lvl.get(b) is None or gen.get(a) == gen.get(b):
-                return 0.0
-            man, wom = (a, b) if gen[a] == "M" else (b, a)
-            return lvl[man] - lvl[wom]
-        out["_mxv"] = [(sq[a] + sq[b]) / 2 + MIXED_ORDER * ma_(a, b) / 2 for a, b in lines]
     return out
 
 
@@ -2002,7 +2023,7 @@ def match_chances(ma: dict, strength: dict, tm: dict, lg: dict) -> None:
     line by line (S1 vs S1, D1 vs D1 ...), each line on the season pages' curves at today's engine shIQ, then the
     chance of winning most lines (a tie counts half; same as TM.matchChance). Lineups that don't
     line up get none (Shirin's round 21, 2026-12-21). Mixed lines use each pair's mxQ (plus the man-above bonus)
-    on mixed's own curve."""
+    on mixed's own curve. Inputs and curves are Matchups' own (odds_inputs), so both show the same number."""
     from engine.ratings_v9 import win_probability
     for m in ma.values():
         if m.get("r") or m.get("lines") or not m.get("h") or not m.get("a"):
@@ -2021,8 +2042,10 @@ def match_chances(ma: dict, strength: dict, tm: dict, lg: dict) -> None:
             if not vh or len(vh) != len(va) or None in vh or None in va:
                 ps = []
                 break
-            if mixed:  # mixed's own settled curve, as Sharks uses (engine.mxq PCT)
-                ps.append(win_probability(vh[0] - va[0], _mxq.MX_SLOPE * 4.5, floor=_mxq.MX_FLOOR))
+            if mixed:  # mixed's own curve, flatter while anyone has few mixed lines (engine.mxq PCT, TM.mixedChance)
+                (sh, nh), (sa, na) = vh[0], va[0]
+                ps.append(win_probability(sh - sa, _mxq.MX_SLOPE * (2.0 + 2.5 * (1 - math.exp(-min(nh, na) / 3.0))),
+                                          floor=_mxq.MX_FLOOR))
                 continue
             s1 = len(vh) == 1
             ps.append(win_probability(sum(vh) / len(vh) - sum(va) / len(va), XP_SLOPE_S if s1 else XP_SLOPE_D,
@@ -2548,7 +2571,6 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 for st_ in strength.values():
                     st_.pop("_eskl", None)
                     st_.pop("_ep", None)
-                    st_.pop("_mxv", None)
                 for k, st_ in strength.items():
                     if st_.get("skl"):
                         st_["skl"] = [[sl, [ix.get(p, p) for p in ps], vals] for sl, ps, vals in st_["skl"]]
@@ -2641,14 +2663,12 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             if sq is None or (ly >= play_y and sum(1 for k, _ in pts if k[0] == ly) >= 10):
                 return round(pts[-1][1], 2)
             return None
-        from engine.shiq_display import from_display
         plist = sorted({(name_case(v.get("name")), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "",
                          round(v["shiq"], 2) if isinstance(v.get("shiq"), (int, float)) else None,
                          _mx(cpid, v.get("shiq") if isinstance(v.get("shiq"), (int, float)) else None),
                          # engine shIQ, for Matchups' and the Predictor's win chances (Shirin, 2026-12-19)
-                         round(from_display(v["shiq"], LEVEL_PLAYED.get(cpid)), 3) if isinstance(v.get("shiq"), (int, float)) else None,
-                         # internal mxQ today and mixed lines rated, for mixed chances (Shirin, 2026-12-21)
-                         _mxq.NOW.get(cpid), _mxq.N.get(cpid, 0))
+                         # then internal mxQ today and mixed lines rated, for mixed chances (Shirin, 2026-12-21)
+                         *odds_inputs(cpid, v))
                         for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
@@ -2765,7 +2785,7 @@ def _roster_only_strength(data: dict, C: dict, k: int, tid: str, ro: list, lg: d
     et = st_.pop("_et", None) or {}
     if et and lg.get("status") == "complete":
         st_["et"] = [et.get(raw(r[0])) for r in ro]
-    for k_ in ("_eskl", "_ep", "_mxv"):
+    for k_ in ("_eskl", "_ep"):
         st_.pop(k_, None)
     ix = {r[0]: i for i, r in enumerate(P)}
     if st_.get("skl"):
