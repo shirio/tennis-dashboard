@@ -339,11 +339,28 @@
     var mixedPairs = dbl && all.every(function (p) { return p && (p[4] === 'M' || p[4] === 'F'); }) && ppl.every(function (s) { return s[0][4] !== s[1][4]; });
     var cp = null;
     if (mixedPairs && TM.mixedChance && all.every(function (p) { return mxv(p)[0] != null; })) cp = Math.round(100 * TM.mixedChance(ppl[0].map(mxv), ppl[1].map(mxv)));
-    else if (TM.lineChance && all.every(function (p) { return p && p[7] != null && p[4] && p[4] === all[0][4]; })) cp = Math.round(100 * TM.lineChance(ppl[0].map(function (p) { return p[7]; }), ppl[1].map(function (p) { return p[7]; })));
+    else if (TM.lineChance && all.every(function (p) { return p && p[7] != null && p[4] && p[4] === all[0][4]; })) {
+      // no partners picked: doubles as if both had the same one, who fills the other half of each pair's average
+      var eng = function (s) { return s.map(function (p) { return p[7]; }).concat(dbl ? [] : [0]); };
+      cp = Math.round(100 * TM.lineChance(eng(ppl[0]), eng(ppl[1])));
+    }
     if (cp != null) {
-      // C5 (Shirin's pick, 2026-12-21): a slim strip above the records, each side's % with Favorite / Underdog
-      var chl = function (pc, fav) { return '<div class="h' + (fav ? ' win' : '') + '"><b>' + pc + '%</b> <span>' + (pc === 50 ? 'Even' : fav ? 'Favorite' : 'Underdog') + '</span></div>'; };
-      ch = '<div class="mu-ch">' + chl(cp, cp > 50) + chl(100 - cp, cp < 50) + '</div>';
+      // E1 (Shirin's pick, 2026-12-23): one slim strip per edge, its label in the middle and the favorite's side green.
+      // Two players get singles and doubles apart, since a strong doubles player can be a weak singles one; pairs get
+      // doubles only.
+      var strip = function (label, pc) {
+        var h = function (v) { return '<div class="h' + (v > 50 ? ' win' : '') + '">' + v + '%</div>'; };
+        return '<div class="ed">' + h(pc) + h(100 - pc) + '<span class="l">' + label + '</span></div>';
+      };
+      var sg = '';
+      if (!dbl && all.every(function (p) { return p[11] != null; })) {
+        // people.js [10] singles strength, [11] singles matches played; under 3 the number would only repeat shIQ
+        var few = all.filter(function (p) { return p[11] < 3 || p[10] == null; });
+        sg = !few.length ? strip('Singles', Math.round(100 * TM.lineChance([ppl[0][0][10]], [ppl[1][0][10]])))
+          : '<div class="ed no">' + (few.some(function (p) { return p[11]; }) ? 'Too few singles matches' : 'No singles record') + ' for ' +
+            (few.length > 1 ? 'either' : esc(few[0][0].split(' ')[0])) + '</div>';
+      }
+      ch = '<div class="mu-ch">' + sg + strip('Doubles', cp) + '</div>';
     }
     // R1 scoreboard (Shirin's pick, 2026-12-17): names + ratings above; the records sit in one raised band with a vs
     // medallion, and the same-opponents count runs along the band's bottom, since it only describes the records.
