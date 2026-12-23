@@ -184,11 +184,45 @@
     }
     return out;
   }
+  // phones: Partner is only as wide as its widest line (a long name drops its rating underneath), Opponents take what
+  // a name with its rating needs, and Score gets the rest, so it sits evenly between the two (Shirin, 2026-12-23)
+  var bcv = document.createElement('canvas').getContext('2d');
+  function balance(t, vis, sch) {
+    var pt = t.querySelector('th.c-pt'), op = t.querySelector('th.c-op');
+    if (!pt || !op || !sch) return;
+    if (window.matchMedia('(max-width: 760px)').matches && pt.offsetParent && op.offsetParent && sch.offsetParent) {
+      var fonts = {};
+      var wide = function (el) {
+        var k = el.className + '|' + el.parentNode.className; bcv.font = fonts[k] || (fonts[k] = getComputedStyle(el).font);
+        return bcv.measureText(el.textContent).width;
+      };
+      var most = function (cls, oneLine, wrapped) {
+        var w = 0;
+        vis.forEach(function (r) {
+          r.querySelectorAll('td.' + cls + ' .pn').forEach(function (p) {
+            var nm = p.querySelector('.sn') || p.querySelector('.mel') || p, rp = p.querySelector('.rp'), rw = rp ? rp.getBoundingClientRect().width : 0;
+            var one = !wrapped && (oneLine || p.classList.contains('me'));
+            w = Math.max(w, one ? wide(nm) + (rw ? rw + 6 : 0) : Math.max(wide(nm), rw));
+          });
+          r.querySelectorAll('td.' + cls + ' .tm').forEach(function (m) { w = Math.max(w, wide(m)); });
+        });
+        var cs = getComputedStyle(t.querySelector('td.' + cls));
+        return Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 2;
+      };
+      var pw = pt.getBoundingClientRect().width, all = pw + op.getBoundingClientRect().width;
+      var a = most('c-pt');
+      if (a > pw) a = Math.min(most('c-pt', false, true), pw);  // the player's own rating has to drop under too
+      var b = Math.min(most('c-op', true), all - a), sw = sch.getBoundingClientRect().width;
+      pt.style.width = a + 'px'; op.style.width = b + 'px'; sch.style.width = sw + all - a - b + 'px';
+    }
+    if (window.TM && TM.evenRows) TM.evenRows();
+  }
   function alignHeads() {
     var t = document.querySelector('table.pm');
     if (!t || !t.offsetParent) return;
     var vis = rows.filter(function (r) { return !r.hidden; }).slice(0, 150);
     function cells(cls) { return vis.map(function (r) { return r.querySelector('td.' + cls); }).filter(Boolean); }
+    ['c-pt', 'c-op', 'c-sc'].forEach(function (c) { var h = t.querySelector('th.' + c); if (h) h.style.width = ''; });
     // phones: League is only as wide as its widest word (Wkday, Districts...), not an even share (Shirin, 2026-12-02)
     var lgh = t.querySelector('th.c-lg');
     if (lgh) {
@@ -222,6 +256,7 @@
         if (need > sch.getBoundingClientRect().width) sch.style.width = need + 'px';
       }
     }
+    balance(t, vis, sch);
     [['c-date'], ['c-lv'], ['c-lg'], ['c-line'], ['c-sc']].forEach(function (g) {
       var th = t.querySelector('th.' + g[0] + ' .hl');
       if (g[0] === 'c-sq' && t.classList.contains('no-c-sq')) th = t.querySelector('th.c-dl .hl2');
@@ -435,7 +470,7 @@ document.addEventListener('click', function (e) {
       [p.querySelector('.rp'), p.querySelector('.dqt')].forEach(function (x) { if (x) need += sp + x.getBoundingClientRect().width; });
       // a short name that alone is still wider than its column (S. LaGrange-Miranda) may break after its hyphen,
       // so it never runs into the score (2026-12-10)
-      todo.push([p, need <= avail - 1, cv.measureText(sn.textContent).width > avail - 1]);
+      todo.push([p, need <= avail - 4, cv.measureText(sn.textContent).width > avail - 1]);
     });
     todo.forEach(function (t) {
       t[0].classList.toggle('full', t[1]);
@@ -457,6 +492,7 @@ document.addEventListener('click', function (e) {
     });
   }
   function later() { if (!busy) { busy = true; requestAnimationFrame(even); } }
+  if (window.TM) window.TM.evenRows = later;
   even();
   window.addEventListener('resize', later);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);

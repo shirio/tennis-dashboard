@@ -888,7 +888,7 @@ table.pm td.c-date .yy { display: block; font-size: 11px; color: var(--muted); }
 }
 /* Line & Score sits centered between the longest partner line and the opponents; dates use the regular font,
    not the fixed-width number font (Shirin, 2026-12-02) */
-@media (max-width: 760px) { table.pm th.c-sc, table.pm td.c-sc { padding-left: 6px; } }
+@media (max-width: 760px) { table.pm th.c-sc, table.pm td.c-sc { padding-left: 4px; padding-right: 4px; } }
 table.pm td.c-date { font-family: Inter, system-ui, -apple-system, sans-serif; font-variant-numeric: proportional-nums; }
 /* phones: Level shows as a small muted line under the date; the Columns menu's Level toggle controls it */
 table.pm td.c-date .dlv, table.pm td.c-lg .dlv { display: none; }
@@ -995,7 +995,7 @@ table.pm th.c-date { color: var(--muted); }
      36px, so the name columns keep their width (2026-12-04) */
   table.pm.rng.no-c-lg th.c-date, table.pm.rng.no-c-lg td.c-date { padding-left: 1px; padding-right: 1px; }
   table.pm td.c-date .lvx.lvt { font-size: 9px; padding: 1px; letter-spacing: -0.03em; }
-  table.pm th.c-sc { width: 42px; } /* widest real score (chip or a 7-6 set) is 33.5px + 8px padding */
+  table.pm th.c-sc { width: 50px; } /* a 7-6 set, or a % with its arrow, clear of both name columns */
   table.pm th.c-pt, table.pm td.c-pt, table.pm td.c-op { width: auto; white-space: normal; }
   table.pm td.c-pt .pn { white-space: normal; }
   table.pm .pn .rp { white-space: nowrap; }
@@ -1889,6 +1889,13 @@ a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
 
 /* hidden mirror of the arrow/bolt so the % centers under the score (Shirin, 2026-12-22) */
 .wf .wg { display: inline-flex; align-items: center; gap: 3px; visibility: hidden; }
+/* player match rows: only the number takes up room, so it sits under the score's dash and a bolt or arrow never
+   pushes the score sideways (Shirin, 2026-12-23) */
+table.pm .wfr .wf { position: relative; }
+table.pm .wfr .wf .wg { display: none; }
+table.pm .wfr .wf .wa, table.pm .wfr .wf .wb { position: absolute; top: 50%; transform: translateY(-50%); right: calc(100% + 3px); }
+table.pm .wfr .wf.wr .wa { right: auto; left: calc(100% + 3px); }
+table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
 
 /* match headline, round 28 (Shirin, 2026-12-22): equal halves around the score; names one weight, the winner in the
    line cards' green wash; captains and the tie line on one row; tie line close under the score, chance a bit lower */
