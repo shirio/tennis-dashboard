@@ -3188,6 +3188,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     from engine.crawl_history import load_line_timelines
     info: dict[str, dict] = {}
 
+    from engine.shiq_display import to_display
+
     def _shrunk_so(off, n):
         """singles offset (singles shIQ - shIQ), shrunk toward 0 by n/(n+10) singles matches: 6 singles
         matches shouldn't outweigh 50 (Shirin, 2026-12-04: Yari plays far more singles than Emmy)"""
@@ -3209,6 +3211,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         raw = _RAW_SHIQ.get(cpid) or {}
         if _num(raw.get("shiq")) is not None:
             info[cpid]["eq"] = _num(raw.get("shiq"))
+            info[cpid]["elv"] = _num(raw.get("level_played"))
             if n_s and _num(raw.get("shiq_singles")) is not None:
                 info[cpid]["eso"] = _shrunk_so(_num(raw.get("shiq_singles")) - _num(raw.get("shiq")), n_s)
         info[cpid]["sn"] = int(n_s or 0)  # rated singles lines (Matchups' singles edge needs 3+ on both sides)
@@ -3236,12 +3239,16 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         # state answers to it (2026-12-22: Heather George, 4.0 in Nevada, carried a Utah player's 2.63)
         if rp and _num(rp.get("global_rating")) is not None and _num((_RAW_SHIQ.get(cpid) or {}).get("shiq")) is None:
             rec["eq"] = _num(rp["global_rating"])
+            rec["elv"] = _num(rp.get("shiq_level_played"))
             if _num(rp.get("shiq_singles")) is not None:
                 rec["eso"] = _shrunk_so(_num(rp["shiq_singles"]) - rec["eq"], _num(rp.get("shiq_singles_matches")) or 0)
             else:
                 rec.pop("eso", None)
             rec["sn"] = int(_num(rp.get("shiq_singles_matches")) or 0)
             rec["dn"] = max(0, int(_num(rp.get("shiq_matches")) or 0) - rec["sn"])
+        if rec.get("eso") is not None and rec.get("sn"):
+            # today's singles rating as shown (display scale, no no-singles penalty), like a singles line's "sg"
+            rec["ssq"] = to_display(rec["eq"] + rec["eso"], rec.get("elv"))
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))

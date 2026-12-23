@@ -121,12 +121,13 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .ln-S1 { background: #52473B; color: #FFF; } .ln-S2, .ln-S3 { background: #6E6152; color: #FFF; }
 .ln-D1 { background: #8A7C6A; color: #FFF; } .ln-D2 { background: #B3A796; color: #2F271E; }
 .ln-D3, .ln-D4, .ln-D5 { background: #D3CABD; color: #3F362B; }
-/* S / D chips before a singles / doubles value: "[S] 4–5 [D] 17–3", "WTN [S] 3.10 [D] 3.15" (Shirin, 2026-12-03) */
-.sdp { white-space: nowrap; } .sdp + .sdp { margin-left: 6px; }
-.sdc { padding: 0 4px; margin-right: 3px; line-height: 14px; vertical-align: 1px; }
-.mc .s .sdc { font-size: 11px !important; }
-@media (max-width: 340px) { .mcols { gap: 2px; } .mc .s { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 0 3px; } .sdp + .sdp { margin-left: 0; } }
-.sdw { margin-right: 2px; color: var(--muted); }
+/* the card's main rating and the small asides under it (Shirin's M3, 2026-12-23) */
+.mc .rq { color: var(--q, inherit); }
+.mc .v .rs { padding: 0 5px; margin: 0 -5px; border-radius: 5px; }
+.mc .s .rq { font-weight: 500; }
+.mc .asd, .dsum .mc .asd { gap: 8px; }
+.mc .asd > span { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 340px) { .mcols { gap: 2px; } .mc .s { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 0 3px; } }
 .tag { justify-self: start; white-space: nowrap; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .tag i { font-style: normal; font-weight: 400; }
 .tag-Districts { background: #EEF1E8; color: #3F5244; }
@@ -766,10 +767,10 @@ table.pm .pn.me .mel { color: var(--ink); font-weight: 600; }  /* same ink as pa
 table.pm .pn .pd .dl.up, .mt-lines .p .pd .dl.up { color: #2E7D32; }
 table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
 /* match history ratings: mixed purple, women pink, men blue; singles add a soft wash (Shirin, 2026-12-23) */
-table.pm .q-w { --q: #A33B74; --qw: rgba(163,59,116,.13); } table.pm .q-m { --q: #2F639E; --qw: rgba(47,99,158,.13); }
-table.pm .q-x { --q: #7646BE; }
+.q-w { --q: #A33B74; --qw: rgba(163,59,116,.13); } .q-m { --q: #2F639E; --qw: rgba(47,99,158,.13); }
+.q-x { --q: #7646BE; }
 table.pm tr[class*="q-"] .rp > .rt { color: var(--q); }
-table.pm .rp > .rt.rs { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }
+table.pm .rp > .rt.rs, .mc .rs { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }
 table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
 
 /* disqualified lines, as on the original dashboard (Shirin, 2026-12-02): the whole line italic and dimmed,
@@ -1568,10 +1569,6 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 /* the lefty hand after a name anywhere else (explorers) */
 img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em; vertical-align: -.12em; }
 
-/* profile header: shIQ and mxQ side by side in one column for players who play a lot of mixed (Shirin, 2026-12-11) */
-.mc .mc2 { display: flex; gap: 14px; justify-content: center; }
-.mc .mc2 > div { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.dsum .mc .mc2 > div { gap: 2px; }
 /* Home team card for a team still in registration: roster stats instead of matches (Shirin, 2026-12-11) */
 .fc .freg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .fc .fh .st-pill { margin-left: 8px; vertical-align: 2px; }

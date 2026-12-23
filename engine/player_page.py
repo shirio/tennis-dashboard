@@ -25,6 +25,7 @@ from pathlib import Path
 import math
 import re
 from collections import defaultdict
+from datetime import date, timedelta
 
 from engine.site_pages import head_html, header_html
 
@@ -183,13 +184,6 @@ def _caret(up: bool, n: int = 1) -> str:
             + "".join(f'<polyline points="{q}"/>' for q in pts) + '</g></svg>')
 
 
-def _sd_pair(lab: str, val: str, href: str = "") -> str:
-    """[S] 4-5 / [D] 17-3: a small line-style chip (S1's dark chip, D2's light one) before the value (Shirin, 2026-12-03).
-    With href it links to the Singles / Doubles explorer for this player (Shirin, 2026-12-08)."""
-    inner = f'<span class="ln sdc ln-{"S1" if lab == "S" else "D2"}">{lab}</span>{val}'
-    return f'<a class="sdp sdl" href="{href}">{inner}</a>' if href else f'<span class="sdp">{inner}</span>'
-
-
 def _score(score: str, won: bool) -> str:
     """Sets from the player's side, one per line; sets she won on a win are green,
     sets she lost on a loss are red."""
@@ -234,6 +228,21 @@ def _sq_tip(root: str, extra: str = "", wtn: str = "") -> str:
             '<span>Our rating of how strong a player is right now, built to predict who wins a line. It moves after every line won or lost.</span>'
             f'{more}<span>It isn’t trying to guess USTA bumps. That’s EoY Bump{"" if bump_season() else ", which comes out in July"}.</span>'  # off-season wording (Shirin, 2026-12-03)
             f'{wtn}<a href="{root}faq.html#faq-2">More in the FAQ</a></span></span>')
+
+
+SINGLES_LEAD = 0.05  # singles this far above shIQ makes a player singles first, whatever they play more of
+SINGLES_MIN = 3   # singles (or doubles) lines in the past year that earn that rating a place on the card
+
+
+def _past_year_lines(rows: list[dict]) -> tuple[int, int]:
+    """(singles, doubles) lines played in the past year, mixed left out."""
+    since = (date.today() - timedelta(days=365)).timetuple()[:3]
+    n = [0, 0]
+    for r in rows:
+        k = _dk(r["date"])
+        if k and tuple(k) >= since and not _row_mixed(r):
+            n[0 if "singles" in r["line"].lower() else 1] += 1
+    return n[0], n[1]
 
 
 def _wl(p) -> str:
@@ -734,7 +743,22 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         _ws = [(lab, w[f]["ntrp"]) for f, lab in (("singles", "Singles"), ("doubles", "Doubles")) if w.get(f) and w[f].get("ntrp") is not None]
         if _ws:
             wtn_tip = "<b>World Tennis Number</b><span>" + " &nbsp; ".join(f"{lab} {float(v):.2f}" for lab, v in _ws) + "</span>"
-    sd = ("No singles" if has_d else "No doubles") if only_one else "".join(x for x in ((_sd_pair("S", _wl(s_tot), _xp("S")) if (s_tot[0] or s_tot[1]) else ""), (_sd_pair("D", _wl(d_tot), _xp("D")) if (d_tot[0] or d_tot[1]) else "")) if x)
+    # one main rating, the rest as small asides under it (Shirin's M3, 2026-12-23): doubles leads, unless the past
+    # year has at least 3 singles lines and either as many singles as doubles (mixed doesn't count) or a clearly higher singles
+    # rating (Nabil Nassri). A singles rating
+    # always sits on the soft wash, as in the match table.
+    ss = (SITE["people"].get(info.get("cpid") or "") or {}).get("ssq")
+    n_s, n_d = _past_year_lines(played)
+    s_first = ss is not None and n_s >= SINGLES_MIN and (n_s >= n_d or (sq is not None and ss - sq >= SINGLES_LEAD - 1e-9))
+    if only_one:
+        sd = "No singles" if has_d else "No doubles"
+    elif has_s and has_d:  # the record's aside is the same kind as the rating's
+        lab, word, rec_ = ("D", "Doubles", d_tot) if s_first else ("S", "Singles", s_tot)
+        sd = f'{word} {_wl(rec_)}'
+        if _xp(lab):
+            sd = f'<a class="sdl" href="{_xp(lab)}">{sd}</a>'
+    else:
+        sd = ""
     # the rating's date under it, M/YYYY ("12/2025"), like USTA lists it next to the name (Shirin, 2026-12-10)
     _rd = re.match(r"(\d{1,2})/\d{1,2}/(\d{4})$", str(info.get("cur_date") or info.get("rating_date") or "").strip())
     rdate = f"{int(_rd.group(1))}/{_rd.group(2)}" if _rd and lvl is not None else ""
@@ -744,18 +768,22 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         m_cols += f'<span class="msep"></span><div class="mc"><span class="l">{_e(ly)}</span><span class="v">{_wl(tot)}</span><span class="s">{sd or "&nbsp;"}</span></div>'
     mq = _mxq_now(info.get("cpid"))
     n_mx = sum(1 for r in cur if _row_mixed(r))
-    if sq is not None and mq is not None and n_mx >= MXQ_HEADER_LINES:
-        # plays a lot of mixed: shIQ and mxQ side by side in one column, WTN in the shIQ popup (Shirin, 2026-12-11: option D)
-        m_cols += (f'<span class="msep"></span><div class="mc"><div class="mc2"><div><span class="l">{_sq_tip(root, wtn=wtn_tip)}</span><span class="v">{sq:.2f}</span></div>'
-                   f'<div><span class="l">{_mxq_tip(root)}</span><span class="v">{mq:.2f}</span></div></div>'
-                   f'<span class="s">&nbsp;</span></div>')
-    elif sq is not None:
-        m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_sq_tip(root, wtn=wtn_tip)}</span><span class="v">{sq:.2f}</span>'
-                   f'<span class="s">&nbsp;</span></div>')
+    qk = {"F": "q-w", "M": "q-m"}.get(info.get("gender") or "", "")
+    if sq is not None:
+        aside = []
+        if s_first and n_d >= SINGLES_MIN:
+            aside.append(f'Doubles <span class="rq">{sq:.2f}</span>')
+        elif not s_first and ss is not None and n_s >= SINGLES_MIN:
+            aside.append(f'Singles <span class="rq rs">{ss:.2f}</span>')
+        if mq is not None and n_mx >= MXQ_HEADER_LINES:  # plays a lot of mixed
+            aside.append(f'{_mxq_tip(root)} <span class="rq q-x">{mq:.2f}</span>')
+        m_cols += (f'<span class="msep"></span><div class="mc {qk}"><span class="l">{_sq_tip(root, wtn=wtn_tip)}</span>'
+                   f'<span class="v"><span class="rq{" rs" if s_first else ""}">{ss if s_first else sq:.2f}</span></span>'
+                   f'<span class="s asd">{"".join(f"<span>{a}</span>" for a in aside) or "&nbsp;"}</span></div>')
     elif mq is not None:
         # a mixed-only player has no shIQ: their mxQ takes its place (Shirin, 2026-12-11: Tim Bavaro)
-        m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_mxq_tip(root, wtn_tip)}</span><span class="v">{mq:.2f}</span>'
-                   f'<span class="s">&nbsp;</span></div>')
+        m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_mxq_tip(root, wtn_tip)}</span>'
+                   f'<span class="v"><span class="rq q-x">{mq:.2f}</span></span><span class="s">&nbsp;</span></div>')
     m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div></div>'
     from engine.normalize import city_case
     city_state = ", ".join(x for x in [city_case(info.get("city") or ""), info.get("state")] if x) or p.get("state", "")

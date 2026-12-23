@@ -1659,6 +1659,7 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
         out["_ep"] = [[ln, [_mixed_pair(ps, info)], "X"] for ln, ps, _ in eng.get("skl") or [] if len(ps) == 2]
     out["_et"] = eng.get("_et")
     out["_es"] = eng.get("_es")
+    out["_sd"] = eng.get("_sd")
     if not eng.get("skl"):
         out["sk"], out["skl"] = eng.get("sk"), eng.get("skl")
         return out
@@ -1862,6 +1863,13 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         # singles strength as Sharks saw it, for Matchups' Teams tab on finished teams (team "es", beside "et")
         # (plus singles form, as on Matchups; the Sharks pick itself doesn't use it yet)
         out["_es"] = {p: round(v + SING_FORM * singles_form(p, last), 3) for p, v in ss.items()}
+        # and the singles rating people see (no penalty), with the singles lines behind it: singles lines in Team
+        # matchups show it (team "sd"; Shirin, 2026-12-23)
+        from engine.shiq_display import to_display
+        out["_sd"] = {p: [round(to_display(sq[p] + float((info.get(p) or {}).get("so") or 0.0),
+                                           (info.get(p) or {}).get("elv")), 2)
+                          if _sn(p) and (info.get(p) or {}).get("eq") is not None else None, _sn(p)]
+                      for p in sq}
     # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
     # singles on any other team (any level) within about a season (186 days) of this team's last match
     # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
@@ -2637,10 +2645,12 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     then = st_.pop("_then", None) or {}
                     et = st_.pop("_et", None) or {}
                     es = st_.pop("_es", None) or {}
+                    sd = st_.pop("_sd", None) or {}
                     if et and lg[tm[k]["lid"]].get("status") == "complete":  # engine shIQ then, in roster order
                         st_["et"] = [et.get(p) for p, _ in tm[k]["ro"]]
                         if es:  # singles strength then, same order (Matchups' singles lines)
                             st_["es"] = [es.get(p) for p, _ in tm[k]["ro"]]
+                            st_["sd"] = [sd.get(p) for p, _ in tm[k]["ro"]]
                     mx_ = lg[tm[k]["lid"]].get("div") == "X"  # mixed rosters: mxQ now as a 4th field (Shirin, 2026-12-10)
                     tm[k] = dict(tm[k], ro=[[ix[p] if p in ix else p, n, then.get(p)]
                                             + ([_mxq.disp_asof(ALIAS.get(p, p), (9999, 12, 31))] if mx_ else [])
@@ -2710,7 +2720,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
         # [name, page, NTRP, registered city + state, gender, shIQ, mxQ, engine shIQ, engine mxQ, mixed lines,
-        #  singles strength, singles lines]: search rows show the NTRP in the person's
+        #  singles strength, singles lines, shown singles rating]: search rows show the NTRP in the person's
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
         # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
@@ -2734,7 +2744,9 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                          # singles strength (engine shIQ + shrunk singles offset) and rated singles lines, for
                          # Matchups' separate singles edge (Shirin, 2026-12-23: Dan Michalski, no singles, was 71%
                          # over Nabil Nassri, a singles player)
-                         *singles_inputs(cpid, v))
+                         *singles_inputs(cpid, v),
+                         # the singles rating people see (player pages, Team matchups' singles lines); None with no singles
+                         round(v["ssq"], 2) if v.get("ssq") is not None else None)
                         for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
@@ -2850,10 +2862,12 @@ def _roster_only_strength(data: dict, C: dict, k: int, tid: str, ro: list, lg: d
     st_ = team_strength(tid, team, ms, people_info, lg, people)
     et = st_.pop("_et", None) or {}
     es = st_.pop("_es", None) or {}
+    sd = st_.pop("_sd", None) or {}
     if et and lg.get("status") == "complete":
         st_["et"] = [et.get(raw(r[0])) for r in ro]
         if es:
             st_["es"] = [es.get(raw(r[0])) for r in ro]
+            st_["sd"] = [sd.get(raw(r[0])) for r in ro]
     for k_ in ("_eskl", "_ep"):
         st_.pop(k_, None)
     ix = {r[0]: i for i, r in enumerate(P)}
