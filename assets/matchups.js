@@ -354,11 +354,11 @@
       };
       var sg = '';
       if (!dbl && all.every(function (p) { return p[11] != null; })) {
-        // people.js [10] singles strength, [11] singles matches played; under 3 the number would only repeat shIQ
-        var few = all.filter(function (p) { return p[11] < 3 || p[10] == null; });
-        sg = !few.length ? strip('Singles', Math.round(100 * TM.lineChance([ppl[0][0][10]], [ppl[1][0][10]])))
-          : '<div class="ed no">' + (few.some(function (p) { return p[11]; }) ? 'Too few singles matches' : 'No singles record') + ' for ' +
-            (few.length > 1 ? 'either' : esc(few[0][0].split(' ')[0])) + '</div>';
+        // people.js [10] singles strength, already lowered for players who hardly play it; [11] singles matches played.
+        // The odds always show; a player with none on record gets a note under them (Shirin, 2026-12-23)
+        var none = all.filter(function (p) { return !p[11]; });
+        if (all.every(function (p) { return p[10] != null; })) sg = strip('Singles', Math.round(100 * TM.lineChance([ppl[0][0][10]], [ppl[1][0][10]])));
+        if (sg && none.length) sg += '<div class="nt">No singles record for ' + (none.length > 1 ? 'either' : esc(none[0][0].split(' ')[0])) + '</div>';
       }
       ch = '<div class="mu-ch">' + sg + strip('Doubles', cp) + '</div>';
     }

@@ -1774,7 +1774,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .mu-ch .h:nth-child(2) { padding-left: 44px; }
 .mu-ch .h.win { background: linear-gradient(180deg, #EEF6EE, #E2EFE2); color: #2E7D3A; }
 .mu-ch .l { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 2px 10px; border-radius: 9px; background: #FFFDF9; box-shadow: 0 1px 2px rgba(60,40,20,.12); font-size: 13px; color: var(--muted); }
-.mu-ch .ed.no { display: block; padding: 6px 10px; font-size: 13px; line-height: 20px; color: var(--muted); text-align: center; }
+.mu-ch .nt { margin: -2px 0 2px; font-size: 12px; line-height: 15px; color: var(--muted); text-align: center; }
 
 /* Predictor (Shirin's round 4, 2026-12-19): team dropdowns in a scoreboard band with expected lines, each line a soft
    row card of white player dropdowns with the line chip and W1 chance between them */
