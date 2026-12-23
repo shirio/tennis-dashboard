@@ -765,6 +765,11 @@ table.pm th.c-pt, table.pm td.c-pt { width: 1%; white-space: nowrap; }
 table.pm .pn.me .mel { color: var(--ink); font-weight: 600; }  /* same ink as partner and opponent names; own name semibold (Shirin, 2026-12-02) */
 table.pm .pn .pd .dl.up, .mt-lines .p .pd .dl.up { color: #2E7D32; }
 table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
+/* match history ratings: mixed purple, women pink, men blue; singles add a soft wash (Shirin, 2026-12-23) */
+table.pm .q-w { --q: #A33B74; --qw: rgba(163,59,116,.13); } table.pm .q-m { --q: #2F639E; --qw: rgba(47,99,158,.13); }
+table.pm .q-x { --q: #7646BE; }
+table.pm tr[class*="q-"] .rp > .rt { color: var(--q); }
+table.pm .q-s .rp > .rt { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }
 table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
 
 /* disqualified lines, as on the original dashboard (Shirin, 2026-12-02): the whole line italic and dimmed,

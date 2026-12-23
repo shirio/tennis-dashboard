@@ -455,7 +455,9 @@
         sc += window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, !!r.w) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (r.w ? 1 : 0) + '"></span>';
       }
       if (mhref) sc = '<a class="scl" href="' + mhref + '">' + sc + '</a>';
-      var cls = [post && 'post', r.dq && 'dq', wko && 'wko'].filter(Boolean).join(' ');
+      // ratings in color: mixed purple, doubles pink or blue, singles the same with a soft wash (Shirin, 2026-12-23)
+      var qk = mixed ? 'q-x' : (ls.charAt(0) === 'S' ? 'q-s ' : 'q-d ') + (g === 'M' ? 'q-m' : 'q-w');
+      var cls = [post && 'post', r.dq && 'dq', wko && 'wko', qk].filter(Boolean).join(' ');
       var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g);
       if (lg === 'Tri-Level' && r.fn && r.fn.length > 1) {
         // a Tri-Level line shows the whole flight's range ("3.5–4.5", "6.0–8.0"), like the Leagues page
