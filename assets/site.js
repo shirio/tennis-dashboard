@@ -2979,9 +2979,20 @@
       // Compare: opens Matchups with this player on the left (Shirin, 2026-12-14)
       (function () {
         var sub = document.querySelector('.phd .who .sub'), i = location.pathname.indexOf('/players/');
-        if (!sub || i < 0 || sub.querySelector('.cmp')) return;
+        if (!sub || i < 0 || sub.querySelector('.cmp-w')) return;
         var me = location.pathname.slice(i + 1);
-        sub.insertAdjacentHTML('beforeend', '<a class="cmp" href="' + esc(ROOT + 'matchups.html#a=' + me) + '">Compare</a>');
+        sub.insertAdjacentHTML('beforeend', '<span class="cmp-w">' + cmpLink('matchups.html#a=' + me) + '</span>');
+        // beside a wide rating chart on phones it drops the divider to stay on the line, else takes its own line, flush left
+        var w = sub.lastElementChild, R = document.createRange();
+        function below() {
+          R.setStart(sub, 0); R.setEndBefore(w);
+          var t = R.getClientRects(), l = t[t.length - 1];
+          return l && w.getBoundingClientRect().top > l.top + l.height / 2;
+        }
+        function fit() { w.className = 'cmp-w'; if (below()) { w.className = 'cmp-w tight'; if (below()) w.className = 'cmp-w own'; } }
+        fit();
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(sub.parentNode);  // the chart beside it settles on its width later
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
       })();
       var nm = mapStates()[ST.toUpperCase()];
       if (nm) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = stName(ST, nm) + ' '; });

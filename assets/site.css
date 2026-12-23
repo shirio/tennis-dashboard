@@ -1592,7 +1592,14 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 }
 /* ---------- Matchups (matchups.html, assets/matchups.js; Shirin's pick A1, 2026-12-14) */
 .mu { max-width: 1040px; margin-left: auto; margin-right: auto; }
-.phd .who .sub .cmp { margin-left: 12px; color: var(--accent); font-weight: 500; }
+.phd .who .sub .cmp-w { margin-left: 12px; white-space: nowrap; }  /* same divider, icon and weight as team and league pages (Shirin, 2026-12-23) */
+.phd .who .sub .cmp-w.tight { margin-left: 10px; }
+.phd .who .sub .cmp-w.own { display: block; margin-left: 0; }
+.cmp-w .cmp-div { display: inline-block; width: 1px; height: 16px; margin-right: 12px; vertical-align: -3px; background: #D9D1C3; }
+.cmp-w .cmp-go { color: var(--accent); font-size: 14px; font-weight: 400; }
+.cmp-w .cmp-go svg { vertical-align: -2px; margin-right: 5px; }
+.cmp-w .cmp-go:hover { text-decoration: underline; }
+.cmp-w.tight .cmp-div, .cmp-w.own .cmp-div { display: none; }
 .mu-h { font-size: 28px; font-weight: 700; margin: 6px 0 14px; }
 /* Matchups title with Players | Teams tabs beside it (M2) */
 .mu-top { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
