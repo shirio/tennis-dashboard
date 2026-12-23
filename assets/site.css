@@ -431,6 +431,7 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .phd .who { display: flex; flex-direction: column; gap: 4px; }
 .phd h1.t { display: flex; align-items: center; gap: 8px; font-size: 30px; }
 .phd .sub { font-size: 14px; color: var(--muted); }
+.phd .who .sub { order: -1; line-height: 20px; }  /* city, gender, and Compare above the name, like team pages' up-link (Shirin's P3, 2026-12-23) */
 .pcards { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
 .pcards > .pc { display: flex; flex-direction: column; justify-content: center; }  /* equal-height cards, contents centered (v237) */
 /* desktop header = the phone summary card, sized up: USTA | record with S/D chips | shIQ with WTN chips
@@ -579,8 +580,11 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
 .pmob, .mhist { display: none; }
 @media (max-width: 760px) {
   .pcards, .pdesk { display: none !important; }
-  .phd { flex-wrap: nowrap; align-items: center; gap: 10px; }
-  .phd .who { flex: 1 1 auto; min-width: 0; }
+  .phd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding-top: 16px; }
+  .phd .who { display: contents; }
+  .phd .who .sub { grid-area: 1 / 1 / 2 / 3; }
+  .phd .who h1.t { grid-area: 2 / 1; }
+  .phd .mhist { grid-area: 2 / 2; }
   .mhist { display: block; flex: 0 0 auto; }
   .mhist .hist-svg { margin: 0; }
   .mhv[hidden] { display: none; }
@@ -1595,13 +1599,10 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 /* ---------- Matchups (matchups.html, assets/matchups.js; Shirin's pick A1, 2026-12-14) */
 .mu { max-width: 1040px; margin-left: auto; margin-right: auto; }
 .phd .who .sub .cmp-w { margin-left: 12px; white-space: nowrap; }  /* same divider, icon and weight as team and league pages (Shirin, 2026-12-23) */
-.phd .who .sub .cmp-w.tight { margin-left: 10px; }
-.phd .who .sub .cmp-w.own { display: block; margin-left: 0; }
 .cmp-w .cmp-div { display: inline-block; width: 1px; height: 16px; margin-right: 12px; vertical-align: -3px; background: #D9D1C3; }
 .cmp-w .cmp-go { color: var(--accent); font-size: 14px; font-weight: 400; }
 .cmp-w .cmp-go svg { vertical-align: -2px; margin-right: 5px; }
 .cmp-w .cmp-go:hover { text-decoration: underline; }
-.cmp-w.tight .cmp-div, .cmp-w.own .cmp-div { display: none; }
 .mu-h { font-size: 28px; font-weight: 700; margin: 6px 0 14px; }
 /* Matchups title with Players | Teams tabs beside it (M2) */
 .mu-top { display: flex; align-items: center; gap: 14px; margin: 6px 0 14px; }
