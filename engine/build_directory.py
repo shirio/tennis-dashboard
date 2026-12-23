@@ -3209,6 +3209,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             info[cpid]["eq"] = _num(raw.get("shiq"))
             if n_s and _num(raw.get("shiq_singles")) is not None:
                 info[cpid]["eso"] = _shrunk_so(_num(raw.get("shiq_singles")) - _num(raw.get("shiq")), n_s)
+        info[cpid]["sn"] = int(n_s or 0)  # rated singles lines (Matchups' singles edge needs 3+ on both sides)
+        info[cpid]["dn"] = max(0, int(_num(raw.get("matches") if raw else v.get("matches")) or 0) - int(n_s or 0))
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
     watch = []
     for pg, v in pages.items():
@@ -3236,6 +3238,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
                 rec["eso"] = _shrunk_so(_num(rp["shiq_singles"]) - rec["eq"], _num(rp.get("shiq_singles_matches")) or 0)
             else:
                 rec.pop("eso", None)
+            rec["sn"] = int(_num(rp.get("shiq_singles_matches")) or 0)
+            rec["dn"] = max(0, int(_num(rp.get("shiq_matches")) or 0) - rec["sn"])
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))
