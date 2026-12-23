@@ -384,7 +384,7 @@
     // ---- matches
     var nm0 = D.nm || '', meLab = nm0.split(/\s+/).filter(Boolean).length ? esc(nm0.split(/\s+/).filter(Boolean)[0]) : 'Me';
     out.tb = D.R.map(function (r) {
-      var wko = r.k && !r.nw, ls = lineShort(r.n), q = r.q, mixed = r.x, lg = r.l || '';
+      var wko = r.k && !r.nw, ls = lineShort(r.n), sg = !r.x && r.sg, q = sg || r.q, mixed = r.x, lg = r.l || '';
       var dlt = q && !wko ? delta(q[1] - q[0]) : '';
       var before = q && !wko ? fx(q[0], 2) : '';  // going in, like partners and opponents (Shirin, 2026-12-02)
       // mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their gender's ink, no change
@@ -408,13 +408,14 @@
         var lgt = sh ? '<span class="lgf">' + esc(lgd) + '</span><span class="lgs">' + esc(sh) + '</span>' : esc(lgd);
         lgh = lhref ? '<a href="' + lhref + '">' + lgt + '</a>' : lgt;
       }
-      function names(side, us) {
+      function names(side, us, sgl) {  // sgl: singles ratings on a singles line, [going in, after] per player
         return (side || []).map(function (s, i) {
-          var p = person(s[0]), rt = s[1], d = rt ? s[2] : null;
+          var p = person(s[0]), rt = s[1], d = rt ? s[2] : null, one = (sgl || [])[i];
+          if (one) { rt = fx(one[0], 2); d = one[1] - one[0]; }
           if (mixed && !wko && !rt) { var uh = uHtml((us || [])[i]); return '<span class="pn">' + nameLink(p) + (s[3] ? ' <span class="dqt">(DQ)</span>' : '') + (uh ? ' <span class="rp">' + uh + '</span>' : '') + '</span>'; }
           return '<span class="pn">' + nameLink(p) +
             (s[3] ? ' <span class="dqt">(DQ)</span>' : '') +
-            (rt ? ' <span class="rp"><span class="rt">' + esc(rt) + '</span>' + (wko || d == null ? '' : '<span class="pd">' + delta(d) + '</span>') + '</span>' : '') +
+            (rt ? ' <span class="rp"><span class="rt' + (one ? ' rs' : '') + '">' + esc(rt) + '</span>' + (wko || d == null ? '' : '<span class="pd">' + delta(d) + '</span>') + '</span>' : '') +
             '</span>';
         }).join('');
       }
@@ -427,9 +428,9 @@
       // it always shows, rating and change only when known: a match newer than the last ratings run has neither
       // (Shirin, 2026-12-08); on a default, only the side that showed up gets it (2026-12-03)
       var me = (wko && r.o && !before && !meDq) ? '' : '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq +
-        (before ? ' <span class="rp"><span class="rt">' + before + '</span>' + (dlt ? '<span class="pd">' + dlt + '</span>' : '') + '</span>' : '') + '</span>';
+        (before ? ' <span class="rp"><span class="rt' + (sg ? ' rs' : '') + '">' + before + '</span>' + (dlt ? '<span class="pd">' + dlt + '</span>' : '') + '</span>' : '') + '</span>';
       var partner = me + (names(r.p, r.pu) || (me ? '' : '<span class="mut">—</span>'));
-      var opps = names(r.o, r.ou);
+      var opps = names(r.o, r.ou, r.os);
       var mth = teamHref(r.mh), oth = teamHref(r.oh);
       var mytH = mth ? '<a class="tm" href="' + mth + '">' + esc(r.mt) + '</a>' : '<span class="tm">' + esc(r.mt) + '</span>';
       var optH = oth ? '<a class="tm" href="' + oth + '">' + esc(r.ot) + '</a>' : '<span class="tm">' + esc(r.ot) + '</span>';
@@ -455,7 +456,9 @@
         sc += window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, !!r.w) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (r.w ? 1 : 0) + '"></span>';
       }
       if (mhref) sc = '<a class="scl" href="' + mhref + '">' + sc + '</a>';
-      var cls = [post && 'post', r.dq && 'dq', wko && 'wko'].filter(Boolean).join(' ');
+      // ratings in color: mixed purple, doubles pink or blue, singles ratings (r.sg, r.os) the same with a soft wash (Shirin, 2026-12-23)
+      var qk = mixed ? 'q-x' : g === 'M' ? 'q-m' : 'q-w';
+      var cls = [post && 'post', r.dq && 'dq', wko && 'wko', qk].filter(Boolean).join(' ');
       var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g);
       if (lg === 'Tri-Level' && r.fn && r.fn.length > 1) {
         // a Tri-Level line shows the whole flight's range ("3.5–4.5", "6.0–8.0"), like the Leagues page
