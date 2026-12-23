@@ -1763,7 +1763,11 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 
 /* chance tags in K3 slate blue, one weight for expected wins and surprises; the bolt alone marks a surprise (Shirin, 2026-12-21) */
 .wf, .wf.up { color: #4A6684; font-weight: 500; }
-.tm-list .nw .fvx { margin-left: 6px; font-size: 12.5px; }
+.tm-list .odc { grid-column: 4; justify-self: end; text-align: right; }
+.tm-list .odc .fvx { font-size: 13px; }
+.grp.odh { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.grp.odh > :first-child { flex: none; }
+.grp .odt { font-size: 12px; line-height: 1.25; font-weight: 400; color: var(--muted); text-align: right; }
 /* Matchups chance strip, C5 (Shirin's pick, 2026-12-21) */
 .mu-ch { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 8px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05);  /* same edge as the records band (Shirin, 2026-12-21) */ background: linear-gradient(180deg, #FFFFFF, #F6F2EA); }
 .mu-ch .h { padding: 6px 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
