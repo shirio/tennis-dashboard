@@ -1,5 +1,5 @@
 {
-  "_note": "Start times by TennisLink match id: Shirin's (2026-12-21) and the NV PDFs she sends (Women 40+ 3.5 Flight A, 2026-12-22). Wins over the crawl's placeholder times. Split starts: \"11am (x2) / 12:30pm (x2)\", with the lines at each time. \"matches\": a whole flight from its PDF, for a schedule TennisLink has not posted yet (Mixed 40+ 7.0 Flight A, 2026-12-22); a crawled copy of the same match id wins. \"level_times\": levels that really play every match at one time (Shirin, 2026-12-22).",
+  "_note": "Start times by TennisLink match id: Shirin's (2026-12-21) and the NV PDFs she sends (Women 40+ 3.5 Flight A and Mixed 40+ 8.0, 2026-12-22). Wins over the crawl's placeholder times. Split starts: \"11am (x2) / 12:30pm (x2)\", with the lines at each time. \"matches\": a whole flight from its PDF, for a schedule TennisLink has not posted yet (Mixed 40+ 7.0 Flight A, 2026-12-22); a crawled copy of the same match id wins. \"level_times\": levels that really play every match at one time (Shirin, 2026-12-22).",
   "level_times": {
     "2027 USTA MIXED LEAGUE 40 & OVER": {"6.0": "3pm", "7.0": "12pm", "8.0": "3pm", "9.0": "12pm"}
   },
@@ -42,7 +42,17 @@
     "1012424469": "4:30pm",
     "1012424472": "12pm",
     "1012424473": "4:30pm",
-    "1012424474": "7:30am"
+    "1012424474": "7:30am",
+    "1012439535": "4:30pm",
+    "1012439560": "4:30pm",
+    "1012442683": "6pm",
+    "1012442684": "6:30pm",
+    "1012442685": "7:30pm",
+    "1012442688": "4:30pm",
+    "1012443486": "4:30pm",
+    "1012443488": "6:30pm",
+    "1012443489": "6:30pm",
+    "1012443490": "6:30pm"
   },
   "matches": [
     {"match_id": "1012436394", "league": "2027 USTA MIXED LEAGUE 40 & OVER", "flight": "MIXED 7.0- 40 & OVER / A", "date": "1/3/2027", "time": "12pm", "home": "DTC #1", "away": "DTC #3"},
