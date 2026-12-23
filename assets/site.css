@@ -1909,3 +1909,14 @@ a.fvx:hover, a.oddl:hover .wf { text-decoration: underline; }
 
 /* the x in clear buttons is drawn, not typed, so it sits dead center in its circle (Shirin, 2026-12-22) */
 .mu-sb .mu-x, .qx { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.2 1.2l5.6 5.6M6.8 1.2L1.2 6.8' stroke='%2366706A' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E"); background-position: center; background-size: 8px; background-repeat: no-repeat; }
+/* odds going in under a played score, a bit lower than what decided a 2-2 (round 31 B, Shirin, 2026-12-22) */
+.sch .mx .gi { grid-column: 2; justify-self: center; line-height: 1.2; padding-bottom: 4px; }
+.sch.tms .mx .gi { grid-column: 3; }
+.grp.odp { margin-top: 0; }
+/* phones: what decided a 2-2 (or the playoff round) goes under the W / L pill, so names and the odds column both fit */
+@media (max-width: 760px) {
+  .tm-list:has(.odc .fvx) .pwa { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+  .tm-list:has(.odc .fvx) .pwa .tbs { margin: 0; padding-left: 2px; position: static; font-size: 12px; }
+}
+/* odds sit on one right edge down the whole card, playoff groups included */
+@media (min-width: 761px) { .tm-list:has(.odc .fvx) { grid-template-columns: max-content minmax(max-content, 1fr) max-content max-content; } }
