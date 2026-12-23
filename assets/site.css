@@ -1778,6 +1778,7 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 /* Predictor (Shirin's round 4, 2026-12-19): team dropdowns in a scoreboard band with expected lines, each line a soft
    row card of white player dropdowns with the line chip and W1 chance between them */
 .pr-ctx { color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+.pr-ctx a { color: var(--accent); }  /* goes to the league page (Shirin, 2026-12-23) */
 .pr-card { max-width: 900px; padding: 18px 20px 20px; }
 .pr-sel { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; background: #FFFFFF; border: 1px solid #E3DBCD; border-radius: 10px;
           padding: 7px 10px 7px 12px; font: inherit; font-size: 15px; color: var(--ink); text-align: left; box-shadow: 0 1px 2px rgba(60,40,10,.06); cursor: pointer; }

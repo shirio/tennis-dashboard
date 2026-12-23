@@ -301,7 +301,8 @@
     var title = TM.muHead('t');
     var same = TA && TB && TA.L.lid === TB.L.lid && TA.x.y === TB.x.y && TA.x.st === TB.x.st;
     var ctxTm = TA || TB || LG;
-    var ctx = ctxTm && (same || !(TA && TB)) ? '<div class="pr-ctx">' + esc(cap(ctxTm.x.s) + ' ' + ctxTm.x.y + ' · ' + DIVN[ctxTm.L.div] + ' ' + ctxTm.L.tag + ' ' + ctxTm.L.level) + '</div>' : '';
+    var ctx = ctxTm && (same || !(TA && TB)) ? '<div class="pr-ctx"><a href="' + esc('league.html?' + new URLSearchParams({ st: ctxTm.x.st, y: ctxTm.x.y, s: ctxTm.x.s, l: ctxTm.L.lid })) + '">' +
+      esc(cap(ctxTm.x.s) + ' ' + ctxTm.x.y + ' · ' + DIVN[ctxTm.L.div] + ' ' + ctxTm.L.tag + ' ' + ctxTm.L.level) + '</a></div>' : '';
     var ps = LABELS.map(lineP), known = ps.filter(function (p) { return p != null; });
     var full = TA && TB && known.length === LABELS.length && known.length > 0;
     var mc = full ? TM.matchChance(known) : null, aw = mc ? Math.round(100 * mc.w) : null;
