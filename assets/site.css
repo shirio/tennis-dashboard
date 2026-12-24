@@ -1977,6 +1977,19 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
   body[data-page="player"] .mcard table.pm { width: 100%; }
 }
 
+/* the other list pages sit in a centered column too (Shirin, 2026-12-24). The column is a fixed width, so filtering or
+   opening a row never shifts the page; a card with more columns grows to the right as far as the window allows. */
+@media (min-width: 761px) {
+  body[data-page="explorer"] #main > .sec { max-width: 850px; margin-left: auto; margin-right: auto; }
+  body[data-page="explorer"] .xp-card { flex: none !important; width: fit-content; min-width: 100%; max-width: min(100vw - 48px, 50vw + 377px); }
+  body[data-page="explorer"] .ro.xp { justify-content: space-between; }
+  body[data-page="team"] #main > .sec { max-width: 800px; margin-left: auto; margin-right: auto; }
+  body[data-page="match"] #main { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+  .mt-wrap > .mt-lines { min-width: min(100%, 640px); box-sizing: border-box; grid-template-columns: minmax(max-content, 1fr) max-content minmax(max-content, 1fr); }  /* as wide as the headline, so its score sits right above the lines' scores */
+  main.dir { max-width: 974px; margin-left: auto; margin-right: auto; }
+  main.dir .dir-card { max-width: min(100vw - 48px, 50vw + 439px); }
+}
+
 /* Team matchups: drag a line by its grip to swap it with another (Shirin's G1, 2026-12-23) */
 .pr-row { position: relative; padding-left: 28px; padding-right: 28px; }
 .pr-gp { position: absolute; top: 50%; width: 28px; height: min(100%, 60px); transform: translateY(-50%); display: grid; grid-template-columns: 3px 3px; gap: 3px; align-content: center; justify-content: center; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
