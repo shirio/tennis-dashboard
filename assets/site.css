@@ -306,7 +306,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
   .fc .fch.rng { flex-direction: column; gap: 4px; }
 }
 .fc .fh .nm { padding-right: 0; }
-.fc .fhr { white-space: nowrap; }
+.fc .fhr { white-space: nowrap; font-weight: 600; }  /* as bold as the name beside it (Shirin, 2026-12-24) */
 .fc .fdt { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .fc .fd { font-size: 12px; white-space: nowrap; } .fc .fd.up { color: #1E7B3A; } .fc .fd.dn { color: #B3261E; } .fc .fd.z { color: #8A8A80; }
 .fc .fsets { font-weight: 600; line-height: 1.45; }
