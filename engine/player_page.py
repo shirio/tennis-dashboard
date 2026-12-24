@@ -469,6 +469,13 @@ def _pd_json(pd: dict) -> str:
     return json.dumps(pd, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
+def wtn_title(name: str) -> str:
+    """The popup's WTN heading, named for the player: "Nabil's World Tennis Number" (Shirin, 2026-12-23).
+    A bare initial ("A Merkin") isn't a first name, so it stays unnamed."""
+    first = (name or "").split(" ")[0]
+    return f"{_e(first)}’s World Tennis Number" if len(first.strip(".")) > 1 else "World Tennis Number"
+
+
 def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team, renamed_label=None) -> str:
     """A player page: the header and summary card as plain HTML (search engines, first paint), plus the player's data
     as inline JSON that assets/pview.js renders into the year-end chart, Teams / Partners cards and match table
@@ -742,7 +749,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         # WTN is only in the rating's popup, off the card (Shirin, 2026-12-23)
         _ws = [(lab, w[f]["ntrp"]) for f, lab in (("singles", "Singles"), ("doubles", "Doubles")) if w.get(f) and w[f].get("ntrp") is not None]
         if _ws:
-            wtn_tip = "<b>World Tennis Number</b><span>" + " &nbsp; ".join(f"{lab} {float(v):.2f}" for lab, v in _ws) + "</span>"
+            wtn_tip = f"<b>{wtn_title(name)}</b><span>" + " &nbsp; ".join(f"{lab} {float(v):.2f}" for lab, v in _ws) + "</span>"
     # one main rating, the rest as small asides under it (Shirin's M3, 2026-12-23): doubles leads, unless the past
     # year has at least 3 singles lines and either as many singles as doubles (mixed doesn't count) or a clearly higher singles
     # rating (Nabil Nassri). A singles rating

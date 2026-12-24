@@ -1944,3 +1944,12 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
    number + arrow put it there only for a left arrow (Shirin, 2026-12-22); 10px = the arrow and its gap */
 .gi .wf.wr, .mt-ch .wf.wr { position: relative; left: 10px; }
 @media (min-width: 761px) { .mt-mid .wf.wr { position: relative; left: 10px; } }  /* phones' line cards have no room for the arrow */
+/* desktop player pages sit in one centered column as wide as a full match table, instead of against the left edge
+   (Shirin, 2026-12-23). The Matches card fills it, so filtering never shifts the page; extra columns grow it to the
+   right as far as the window allows. The header's soft tint still runs edge to edge. */
+@media (min-width: 761px) {
+  body[data-page="player"] #main > .sec { max-width: 944px; margin-left: auto; margin-right: auto; }
+  body[data-page="player"] #main > .phd { border-image: linear-gradient(180deg, #FBF8F1 0%, var(--page) 100%) fill 0 / 0 / 0 100vw; }
+  body[data-page="player"] .mcard { min-width: 100%; max-width: min(100vw - 48px, 50vw + 424px); }
+  body[data-page="player"] .mcard table.pm { width: 100%; }
+}
