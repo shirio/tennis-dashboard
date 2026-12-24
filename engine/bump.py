@@ -71,7 +71,13 @@ BUMPED_UP_DOWN_ZONE = 0.10  # bumped up last year and this close above the down 
                             # Near the line they went down 12 of 25 times vs 20 of 143 for players
                             # at the same level two years running (2025 backtest: downs caught
                             # 34 -> 42 of 72, Shirin 2026-11-26).
-DOWN_LINE_SHIFT = {4.0: 0.03}  # 4.0 pools sit low; downs there were caught only 4 of 16.
+DOWN_LINE_SHIFT = {4.0: 0.03}
+# Up line moved by gender and level (2026-12-24, scored vs the 2027 lists, 10,069 C players in 6 states
+# plus 13,712 in Northern California). Men at 3.0 were called up too easily: the fitted line sat +0.09 in
+# Colorado, +0.10 in the other 5 states, and moving it +0.10 also helped NorCal (917 -> 935 right of 1,187).
+# Every other level x gender line fit near 0 or disagreed between pools (men at 4.5 fit -0.11 / -0.14 in
+# the 6 states but lost 6 in NorCal), so it stays put.
+UP_LINE_SHIFT = {("M", 3.0): 0.10}  # 4.0 pools sit low; downs there were caught only 4 of 16.
 PLAY_UP_ZONE = 0.05      # this close under the up line, and ...
 PLAY_UP_SHARE = 0.90     # ... this share of matches on higher-level flights = "Leaning up".
 # Up signals (cusp study, NV 2024+2025, Shirin 2026-11-30). Near the up line,
@@ -355,7 +361,7 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
                   letter: str = "", strikes: Optional[int] = None,
                   play_up: float = 0.0, bumped_up: bool = False,
                   signals: Optional[dict] = None,
-                  wtn_ntrp: Optional[float] = None) -> dict:
+                  wtn_ntrp: Optional[float] = None, gender: Optional[str] = None) -> dict:
     """Summarise one player's bump outlook.
 
     Returns {estimate, margin, call, label, matches, strikes}. ``call`` is one
@@ -378,13 +384,14 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
         return {"call": "few_matches", "label": f"Too few matches ({matches})",
                 "matches": matches}
     raw = estimate
-    top, floor = level, level - LEVEL_WIDTH + DOWN_LINE_SHIFT.get(level, 0.0)
+    top = level + UP_LINE_SHIFT.get((gender, level), 0.0)
+    floor = level - LEVEL_WIDTH + DOWN_LINE_SHIFT.get(level, 0.0)
     high = level >= HIGH_LEVEL
     n_sig = sum(bool(v) for v in (signals or {}).values())
     est = raw
     if signals is not None:
         adj = SCORE_OFFSET + (0.0 if high else SIGN_STEP * n_sig)
-        weight = min(1.0, max(0.0, (raw - (top - SCORE_FADE_FROM)) / SCORE_FADE_WIDTH))
+        weight = min(1.0, max(0.0, (raw - (level - SCORE_FADE_FROM)) / SCORE_FADE_WIDTH))
         est = raw + weight * adj
         if wtn_ntrp is not None:
             est += weight * WTN_BLEND * (wtn_ntrp - est)
@@ -453,7 +460,7 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
         if wtn_ntrp is not None:
             out["wtn_ntrp"] = round(wtn_ntrp, 2)
     # Past the top of the NEXT level too: a two-level move (e.g. 3.5 -> 4.5).
-    if call == "up" and est > top + LEVEL_WIDTH + CLEAR_MARGIN:
+    if call == "up" and est > level + LEVEL_WIDTH + CLEAR_MARGIN:
         out["levels"] = 2
         out["label"] = "Likely up two levels"
     elif call == "down" and est <= floor - LEVEL_WIDTH - CLEAR_MARGIN:
@@ -495,6 +502,7 @@ TR_STARTS: set[str] = set()   # filled by year_end_inputs
 
 PRIOR_LEVELS: dict[str, float] = {}   # last year's level, from last year's crawl rosters
 WTN_NTRP: dict[str, float] = {}   # player key -> doubles WTN on the NTRP scale, filled by year_end_inputs
+GENDER: dict[str, str] = {}   # crawl-only ("tl::") key -> "M"/"F" from the NTRP lists; players.json people are women
 TL_AREA: dict[str, str] = {}   # crawl-only ("tl::") key -> TennisLink area, filled by year_end_inputs
 
 
@@ -673,6 +681,23 @@ def little_known_playoffs(events: list, playoffs: set[str]) -> set[str]:
             and any(little_known(k) for k in e.winner_keys + e.loser_keys)}
 
 
+def load_genders() -> dict[str, str]:
+    """{"tl::<TennisLink par1>": "M"/"F"} from every year-end NTRP list in data/."""
+    import glob, json, os, re
+    from urllib.parse import unquote
+    out: dict[str, str] = {}
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "ntrp_*.json"))):
+        try:
+            rows = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        for r in rows if isinstance(rows, list) else []:
+            m = re.search(r"par1=([^&]+)", r.get("history_url") or "")
+            if m and r.get("gender") in ("M", "F"):
+                out.setdefault("tl::" + unquote(m.group(1)), r["gender"])
+    return out
+
+
 def compute_bumps(players: list[dict], events: Optional[list] = None,
                   playoffs: Optional[set[str]] = None,
                   include_crawl: bool = False) -> dict[str, dict]:
@@ -683,6 +708,8 @@ def compute_bumps(players: list[dict], events: Optional[list] = None,
     who aren't in players.json (keys ``tl::<crawl person id>``), so every
     player on the NV list, men included, gets a Bump."""
     pbn = R._build_players_by_name(players)
+    if not GENDER:
+        GENDER.update(load_genders())
     if events is None:
         events, starts, letters, auto_playoffs, levels, known = year_end_inputs(players, pbn)
         if playoffs is None:
@@ -724,6 +751,7 @@ def compute_bumps(players: list[dict], events: Optional[list] = None,
                                play_up=play_up.get(k, 0.0),
                                signals=signals.get(k, {}),
                                wtn_ntrp=WTN_NTRP.get(k),
+                               gender=GENDER.get(k) if k.startswith("tl::") else "F",
                                bumped_up=(levels[k][0] is not None and k in PRIOR_LEVELS
                                           and PRIOR_LEVELS[k] < levels[k][0]))
     return out
