@@ -1379,7 +1379,8 @@
       var oqs = [];
       r.games.forEach(function (g) { if (g.oq.length && g.oq.every(function (x) { return x != null; })) oqs.push(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length); });
       r.opp = oqs.length ? oqs.reduce(function (a, b) { return a + b; }, 0) / oqs.length : null;
-      var sq = r.refs.map(function (x) { var p = pref(x); return p ? (p[6] != null ? p[6] : p[4]) : null; });  // shIQ then: at that year's end (Shirin, 2026-12-08)
+      var sq = r.refs.map(function (x) { var p = pref(x); return !p ? null : kind === 'sg' ? (p[7] != null ? p[7] : null) : p[6] != null ? p[6] : p[4]; });  // singles: the singles rating (Shirin, 2026-12-24)
+       // shIQ then: at that year's end (Shirin, 2026-12-08)
       r.sq = sq.every(function (x) { return x != null; }) ? sq.reduce(function (a, b) { return a + b; }, 0) / sq.length : null;
       r.usta = r.refs.length === 1 && pref(r.refs[0]) ? pref(r.refs[0])[3] || '' : '';
       r.n = r.refs.map(pname).join(' / ');
@@ -1451,12 +1452,14 @@
         var lgl = lvChip(xpLineLevel(g.lg[4], g.l), g.lg[3]);  // the level's colored chip (Shirin, 2026-12-08)
         return '<div class="xg' + (g.stage ? ' post' + (pp ? '' : ' po-f') + (pn ? '' : ' po-l') : '') + '"><a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a>' + (opt ? '' : '<span class="nw xp-lv">' + lgl + '</span>') +
           '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
-          '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
+          '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + (kind === 'sg' ? rate(+oq, (pref(r.refs[0]) || [])[5] === 'M') : oq) + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
           '<a class="xp-sc" href="' + mu + '">' + esc(g.s) + '</a><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
           '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span><span class="xp-lc">' + lnChip(g.l) + '</span></div>';  // the line, always, as the last column (Shirin, 2026-12-08)
       }).join('') + '</div></div>';
     }
     var CAP = 150, DOTS = 20;
+    // singles ratings sit on the soft wash everywhere, in the player's color (Shirin, 2026-12-23)
+    function rate(v, man) { return v == null ? '' : kind === 'sg' ? '<span class="' + (man ? 'q-m' : 'q-w') + '"><span class="mq rs xp-sr">' + f2(v) + '</span></span>' : f2(v); }
     function draw() {
       var qw = st.q.toLowerCase().split(/\s+/).filter(Boolean);
       var list = rows.filter(function (r) {
@@ -1492,12 +1495,13 @@
           return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid })) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
         }).join('') + '</span>';
         var p0 = r.refs.length === 1 ? pref(r.refs[0]) : null, ink = p0 && r.usta ? ratingInk(r.usta, p0[5] === 'M' ? 'M' : 'W') : '';
+        var man = p0 && p0[5] === 'M';
         var cell = {
           t: '<span class="c-t">' + (r.tid != null ? tlk(r.tid) + (r.nt > 1 ? ' <span class="lab">+' + (r.nt - 1) + '</span>' : '') : '') + '</span>',
           v: '<span class="chipsrow c-v">' + r.lvls.map(function (x) { return lvChip(x[0], x[1]); }).join('') + '</span>',
           u: r.refs.length > 1 ? '<span class="c-n xp-pr xp-uc">' + r.refs.map(function (x) { return '<span class="xp-pp">' + nt(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>'
             : '<span class="c-n"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + ntrpSlot(r.usta) + '</span>',
-          q: '<span class="c-n">' + f2(r.sq) + '</span>', w: '<span class="c-n"><button type="button" class="xp-rec' + (open ? ' on' : '') + '" aria-expanded="' + open + '">' + wl(r.w, r.lo) + '</button></span>',
+          q: '<span class="c-n">' + rate(r.sq, man) + '</span>', w: '<span class="c-n"><button type="button" class="xp-rec' + (open ? ' on' : '') + '" aria-expanded="' + open + '">' + wl(r.w, r.lo) + '</button></span>',
           p: '<span class="c-n">' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span>', o: '<span class="c-n">' + f2(r.opp) + '</span>',
           l: chips, r: dots
         };
@@ -1966,11 +1970,12 @@
   // a player's ratings after their level, with no labels: the color says which is which (Shirin, 2026-12-24). Someone
   // who plays a lot of mixed: the better of singles and doubles, then mixed. Everyone else: singles, then doubles.
   // Singles sits on the soft wash and mixed is purple. A rating needs 3 matches behind it, as on the player's own page.
-  // p = a people.js row
-  TM.ratingVals = function (p) {
+  // p = a people.js row; near = drop a singles rating within this much of the doubles one (Home cards, Shirin, 2026-12-24)
+  TM.ratingVals = function (p, near) {
     var q = p[4] === 'M' ? 'q-m' : 'q-w', out = [];
     function v(x, c, wash) { return '<span class="' + c + '"><span class="mq-v mq' + (wash ? ' rs' : '') + '">' + f2(x) + '</span></span>'; }
     var s = p[12] != null && p[11] >= 3 ? p[12] : null, d = p[5] != null && (s == null || p[14] == null || p[14] >= 3) ? p[5] : null;
+    if (near && s != null && d != null && Math.abs(s - d) <= near + 1e-9) s = null;
     if (p[6] != null && s != null && d != null) { if (s > d) d = null; else s = null; }
     if (s != null) out.push(v(s, q, 1));
     if (d != null) out.push(v(d, q));
@@ -2667,7 +2672,7 @@
     var p = P || { n: f.n, usta: '', sq: null };
     var ppx = (people || cache._people || []).find(function (x) { return x[1] === f.page; });
     // the same ratings as Matchups (Shirin, 2026-12-24); someone not on the people list has just the one number
-    var rv = TM.ratingVals(ppx || [p.n, '', '', '', p.g, p.sq]), DOT = '<span class="lab"> · </span>';
+    var rv = TM.ratingVals(ppx || [p.n, '', '', '', p.g, p.sq], 0.02), DOT = '<span class="lab"> · </span>';
     // Follow card (Shirin, 2026-12-03, "side by side"): header = name, USTA now · shIQ; each row = date with the
     // player's shIQ change for that line, set scores, partner then vs then opponents (each with the USTA rating in
     // effect that season and the shIQ going into the match), and the level + line chips side by side

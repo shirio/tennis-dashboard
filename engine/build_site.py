@@ -729,6 +729,9 @@ class SeasonBuilder:
                     v = (self.line_tl.get(pid) or {}).get(ref) or (_mxq.LINE_D.get(pid) or {}).get(ref)  # mixed: mxQ
                     if v:
                         q[pid] = [round(float(v[0]), 3), round(float(v[1]), 3)]
+                    sv = (SLINE_TL.get(pid) or {}).get(ref) if short.startswith("S") else None
+                    if sv:
+                        LINE_SS[(m["_id"], short, ALIAS.get(pid, pid))] = [round(float(sv[0]), 3), round(float(sv[1]), 3)]
                     refs.append(pid)
                 else:
                     refs.append("~" + n)
@@ -1412,6 +1415,21 @@ SHARKS_KEEP = 0.25  # lineups within this pair-sum total of the strongest are re
 LINE_TL_E: dict = {}  # line_tl on the engine scale (build_directory fills it)
 ASOF_E: dict = {}  # ASOF on the engine scale, for Sharks picks
 ASOF: dict = {}  # pid -> [(date key, shIQ after that line), ...] sorted (build_site fills it)
+# Singles list and league Singles tab: the singles rating, never shIQ (Shirin, 2026-12-24)
+SLINE_TL: dict = {}  # pid -> {"match id|line": [singles rating going in, after]}, display scale (build_directory fills it)
+ASOF_S: dict = {}  # pid -> [(date key, singles rating after that line), ...] sorted (build_site fills it)
+LINE_SS: dict = {}  # (match id, short line, pid) -> [going in, after] on a singles line
+
+
+def _asof_s(pid, when, now):
+    """pid's singles rating after their last singles line on or before `when`: `now` (today's number) when no singles
+    line came later, None when they had no rated singles by then."""
+    from bisect import bisect_right
+    pts = ASOF_S.get(pid)
+    i = bisect_right(pts, (when, float("inf"))) if pts and when else 0
+    if not i:
+        return None
+    return now if i == len(pts) and now is not None else pts[i - 1][1]
 
 
 PAIR_RES: dict = {}  # (pid, pid) sorted -> [(date key, game share minus expected), ...] (build_directory fills it)
@@ -2158,10 +2176,12 @@ class XpYear:
     Compact: P people [pid, name, page, season USTA, shIQ, gender, shIQ at that year's end]; T teams [season, tid, short name, lid];
     L leagues [season, lid, tag, div, level]; M matches [date, league ix, home team ix or name, away ..., stage];
     R lines [match ix, line, home P ixs, away P ixs (or "~name"), score, winner h/a, home fav % or null,
-    [pre, post] shIQ per player in home+away order (null when unknown)]."""
+    [pre, post] shIQ per player in home+away order (null when unknown)]. Singles lines carry the singles rating in
+    place of shIQ, and P[7] is each singles player's singles rating at that year's end (Shirin, 2026-12-24)."""
 
-    def __init__(self, crawl=None, year=None):
+    def __init__(self, crawl=None, year=None, info=None):
         self.crawl = crawl or {}
+        self.info = info or {}
         self.year = year
         self.P, self.pix, self.T, self.tix, self.L, self.lix, self.M, self.R = [], {}, [], {}, [], {}, [], []
 
@@ -2221,6 +2241,9 @@ class XpYear:
                     continue
                 q = dict(ln.get("q") or {})
                 refs = ln["h"] + ln["a"]
+                if ln["l"].startswith("S"):
+                    self._singles(mid, m, ln, refs, people)
+                    continue
                 # mixed lines don't feed shIQ, so they carry none: use each player's shIQ just before the match
                 # (their last line before that day), never a year-end number (Shirin, 2026-12-08)
                 dk = _dkey(m.get("d"))
@@ -2230,6 +2253,22 @@ class XpYear:
                         q[x] = [pre, pre]
                 self.R.append([mi, ln["l"], [self._p(x, people) for x in ln["h"]], [self._p(x, people) for x in ln["a"]],
                                ln.get("s") or "", ln["w"], ln.get("p"), [q.get(x) for x in refs]])
+
+    def _singles(self, mid, m, ln, refs, people):
+        q, dk = {}, _dkey(m.get("d"))
+        for x in refs:
+            v = LINE_SS.get((mid, ln["l"], x))
+            if v is None and dk:  # an unrated line (default, retired): the rating they had that day
+                pre = _asof_s(x, (dk[0], dk[1], dk[2] - 1), (self.info.get(x) or {}).get("ssq"))
+                v = [round(pre, 3)] * 2 if pre is not None else None
+            q[x] = v
+        self.R.append([len(self.M) - 1, ln["l"], [self._p(x, people) for x in ln["h"]], [self._p(x, people) for x in ln["a"]],
+                       ln.get("s") or "", ln["w"], ln.get("p"), [q[x] for x in refs]])
+        for x in refs:
+            i = self.pix.get(x)
+            if i is not None and len(self.P[i]) == 7:
+                s = _asof_s(x, (int(self.year), 12, 31), (self.info.get(x) or {}).get("ssq"))
+                self.P[i].append(round(s, 2) if s is not None else None)
 
     def out(self, st, year):
         return {"state": st.upper(), "year": year, "P": self.P, "T": self.T, "L": self.L, "M": self.M, "R": self.R}
@@ -2522,11 +2561,11 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     stats = {}
     # each person's shIQ after every crawled line, by date: a past season's Sharks lineup uses the ratings
     # players had then, not today's (Shirin, 2026-12-04: Christine and Kim were rated lower in spring)
-    global ASOF, ASOF_E
+    global ASOF, ASOF_E, ASOF_S
     dates = {mid: _dkey(m.get("date")) for c in year_crawls.values() if c
              for mid, m in (c.get("matches") or {}).items()}
-    ASOF, ASOF_E = {}, {}
-    for dst, src in ((ASOF, line_tl), (ASOF_E, LINE_TL_E)):
+    ASOF, ASOF_E, ASOF_S = {}, {}, {}
+    for dst, src in ((ASOF, line_tl), (ASOF_E, LINE_TL_E), (ASOF_S, SLINE_TL)):
         for pid, tl in src.items():
             pts = sorted((dates[r.split("|")[0]], float(v[1])) for r, v in tl.items()
                          if v and v[1] is not None and dates.get(r.split("|")[0]))
@@ -2560,7 +2599,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         search_teams = []
         xp_years = []
         for year, crawl in sorted(year_crawls.items()):
-            xp = XpYear(crawl, year)
+            xp = XpYear(crawl, year, people_info)
             if not crawl:
                 continue
             sb = SeasonBuilder(crawl, year, st, people_info, line_tl)
