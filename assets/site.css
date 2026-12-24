@@ -491,12 +491,6 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .hr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; margin: 0 -12px; padding: 2px 12px; border-radius: 8px; transition: background-color 100ms; }
 .hr[data-href] { cursor: pointer; }
 .hr[data-href]:hover, .hr[data-href]:focus-within, .hr.rowhov { background: #F3EFE4; }
-table.pm tr[data-href] { cursor: pointer; }
-table.pm tr[data-href] td { transition: background-color 100ms; }
-table.pm tr[data-href]:hover td, table.pm tr[data-href]:focus-within td { background: #F3EFE4; }
-table.pm tr[data-href]:hover td.c-date, table.pm tr[data-href]:focus-within td.c-date { border-radius: 8px 0 0 8px; }
-table.pm:not(.no-c-op) tr[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr[data-href]:hover td.c-sc, table.pm.no-c-op tr[data-href]:focus-within td.c-sc { border-radius: 0 8px 8px 0; }
 .pn a { color: var(--ink); }
 .pn a:hover { color: var(--accent); text-decoration: underline; }
 .mcard { width: fit-content; max-width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
@@ -704,18 +698,6 @@ table.pinhead.stuck thead tr:last-child th::after { opacity: 1; }
 .mcard { --cardpad: 20px; }
 table.pm.pinhead th { padding-top: 6px; padding-bottom: 16px; vertical-align: bottom; }
 @media (max-width: 760px) { .dir-card { --cardpad: 4px; } .mcard { --cardpad: 8px; } }
-/* postseason runs: the hover keeps the run's block shape (only its outer corners round) and
-   deepens the lavender instead of the neutral wash (Shirin, 2026-12-01) */
-table.pm tr.post[data-href]:hover td, table.pm tr.post[data-href]:focus-within td { background: linear-gradient(180deg, #E9E2F2 0%, #E3DBEE 100%); }
-table.pm tr.post[data-href]:hover td.c-date, table.pm tr.post[data-href]:focus-within td.c-date,
-table.pm:not(.no-c-op) tr.post[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr.post[data-href]:hover td.c-sc, table.pm.no-c-op tr.post[data-href]:focus-within td.c-sc { border-radius: 0; }
-table.pm tr.post.pf[data-href]:hover td.c-date, table.pm tr.post.pf[data-href]:focus-within td.c-date { border-top-left-radius: 8px; }
-table.pm tr.post.po-l[data-href]:hover td.c-date, table.pm tr.post.po-l[data-href]:focus-within td.c-date { border-bottom-left-radius: 8px; }
-table.pm:not(.no-c-op) tr.post.pf[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pf[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr.post.pf[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pf[data-href]:focus-within td.c-sc { border-top-right-radius: 8px; }
-table.pm:not(.no-c-op) tr.post.po-l[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.po-l[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr.post.po-l[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.po-l[data-href]:focus-within td.c-sc { border-bottom-right-radius: 8px; }
 /* every pill menu, including the Players selects, uses the player page's menu rows */
 .menu button { width: 100%; font: inherit; font-size: 14px; align-items: center; }
 /* every menu row highlights on hover and keyboard focus, in the tables' row-highlight color (Shirin, 2026-12-01);
@@ -1762,6 +1744,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mt-lines .mch { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--muted); margin: -4px 0 0; }
 .mt-lines .mch b { color: var(--ink); font-weight: 500; }
 table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
+table.pm td.c-sc .oddl { display: block; width: fit-content; margin: 0 auto; padding: 1px 4px 5px; }
 
 /* Matchups doubles (Shirin's round 4, 2026-12-19): each side's two searches stack, one "vs" between the sides */
 .mu-pick.mu-dbl { align-items: center; }

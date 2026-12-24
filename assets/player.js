@@ -371,15 +371,10 @@
   fit();
 })();
 
-// Whole-row click on list cards (Teams, Partners) and the Matches table: the row goes to its own
-// page (team, partner, match); links inside a row keep their own targets.
+// Whole-row click on list cards (Teams, Partners): the row goes to its own page (team, partner); links inside a row
+// keep their own targets. Match rows have no row click: the score opens the match, the % opens Matchups (Shirin, 2026-12-23).
 document.addEventListener('click', function (e) {
-  var r = e.target.closest('.hr[data-href], table.pm tr[data-href]');
-  // the card's padding beside a match row counts as that row (Shirin, 2026-12-07)
-  var card = !r && e.target.closest && !e.target.closest('table, a, button, input, select, label') && e.target.closest('.card');
-  if (card && card.querySelector('table.pm')) {
-    r = [].find.call(card.querySelectorAll('table.pm tr[data-href]'), function (tr) { var b = tr.getBoundingClientRect(); return b.height && e.clientY >= b.top && e.clientY < b.bottom; }) || null;
-  }
+  var r = e.target.closest('.hr[data-href]');
   if (!r || e.target.closest('a, button')) return;
   if (window.getSelection && String(window.getSelection())) return;  // let people select text
   var h = r.getAttribute('data-href');

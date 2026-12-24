@@ -458,8 +458,6 @@
     var b = e.target.closest('#pf button[data-k]');
     if (b) { e.stopPropagation(); F[b.dataset.k] = b.dataset.v; if (TM.closePopups) TM.closePopups(); render(); return; }
     if (e.target.closest('#mqx')) { Q = ''; render(); return; }
-    var tr = e.target.closest('tr[data-href]');
-    if (tr && !e.target.closest('a')) { var h = tr.getAttribute('data-href'); if (e.metaKey || e.ctrlKey) window.open(h, '_blank'); else location.href = h; return; }
     var tb = e.target.closest('button[data-mtab]');
     if (tb) { TAB = tb.getAttribute('data-mtab'); render(); return; }
     var r = e.target.closest('.mu-row');
@@ -472,7 +470,7 @@
   });
   window.addEventListener('hashchange', function () {
     var h = hashGet();
-    if (KEYS.some(function (k) { return h[k] !== S[k]; })) { S = h; if (S.a2 || S.b2) PART = true; OPEN = {}; draw(); }
+    if (KEYS.some(function (k) { return h[k] !== S[k]; })) { S = h; PART = !!(S.a2 || S.b2); TAB = ''; OPEN = {}; draw(); window.scrollTo(0, 0); }
   });
   draw();
 })();
