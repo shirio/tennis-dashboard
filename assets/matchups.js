@@ -200,9 +200,9 @@
   // one search per side on one line; "Add partners" adds a partner search under each, so each side's two searches
   // stack together with one "vs" between the sides (Shirin's round 4, 2026-12-19)
   function shell(body) {
-    var pick = PART ? '<div class="mu-pick mu-dbl"><div class="mu-col">' + searchBox('a') + searchBox('a2') + '</div><span class="mu-vs">vs</span><div class="mu-col">' + searchBox('b') + searchBox('b2') + '</div></div>'
+    var pick = PART ? '<div class="mu-pick mu-dbl"><div class="mu-col">' + searchBox('a') + searchBox('a2') + '</div><span class="mu-vs">vs</span><div class="mu-col">' + searchBox('b') + searchBox('b2') + '</div><button type="button" class="mu-minus" aria-label="Remove partners"></button></div>'
       : '<div class="mu-pick">' + searchBox('a') + '<span class="mu-vs">vs</span>' + searchBox('b') + '</div>';
-    var tog = '<button type="button" class="mu-addp">' + (PART ? 'Remove partners' : '<span class="mu-plus">+</span>Add partners') + '</button>';
+    var tog = PART ? '' : '<button type="button" class="mu-addp"><span class="mu-plus">+</span>Add partners</button>';
     main.innerHTML = '<section class="sec col mu">' + TM.muHead('p') + pick + tog + '</section>' + (body || '');
     (PART ? KEYS : ['a', 'b']).forEach(wireBox);
   }
@@ -450,7 +450,7 @@
   function dkey(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
 
   main.addEventListener('click', function (e) {
-    if (e.target.closest('.mu-addp')) {
+    if (e.target.closest('.mu-addp, .mu-minus')) {
       PART = !PART;
       if (!PART) { delete S.a2; delete S.b2; if (S.b === S.a) delete S.b; hashSet(S); }  // one player on both sides can't face herself
       OPEN = {}; draw(); return;
