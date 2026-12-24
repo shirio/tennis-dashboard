@@ -1912,7 +1912,7 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     # someone from outside the team's singles still has to be clearly better
     # (2026-12-23: and has played singles lately; with no singles record, a strong doubles player like Jennifer
     # Covington took S1 from the team's own singles player)
-    cand += [p for p in sq if p not in cand and singles_ok(p) and top_team is not None and ss[p] >= top_team + 0.15]
+    cand += [p for p in sq if p not in cand and singles_now(p) and top_team is not None and ss[p] >= top_team + 0.15]
     # a team short of its own singles players fills from people who play singles, recent first (2026-12-23: with
     # anyone allowed, the line math parked a weak doubles player with no singles at S1, Shannon Demus on spring 3.0
     # Club Ridges, so it can keep stronger players in doubles)
