@@ -507,6 +507,12 @@
       sd[0].innerHTML = PT.col('a', l); sd[1].innerHTML = PT.col('b', l);
       r.querySelector('.pr-md').innerHTML = PT.mid(l);
     });
+    // whoever is in hand shows the rating they'll have where they'd land: singles over a singles spot, doubles over a
+    // doubles one (Shirin, 2026-12-23)
+    [].forEach.call(DR.el.children, function (c, i) {
+      var k = DR.from + '~' + i, to = slotEl(DR.side, DR.moved[k] || k).querySelector('.pr-r'), r = c.querySelector('.pr-r');
+      if (to && r) r.innerHTML = to.innerHTML;
+    });
     Object.keys(DR.moved).forEach(function (k) { slide(slotEl(DR.side, k), DR.box[DR.moved[k]].top - window.scrollY); });
   }
   function slotEl(side, k) { return main.querySelector('.pr-pw[data-ps="p~' + side + '~' + k + '"] .pr-sel'); }
