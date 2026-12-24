@@ -38,7 +38,7 @@
   function loadPeople() { return peopleReady || (peopleReady = TM.load(st() + '/people').then(function () { return PEOPLE || []; })); }
 
   // ---------- one player's data from their page
-  var DATA = {};
+  var DATA = {}, SMAIN = {};
   function loadPlayer(page) {
     if (DATA[page]) return DATA[page];
     return (DATA[page] = fetch(ROOT + page).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
@@ -48,6 +48,9 @@
       // the page's people links are relative to players/<area>/: make them work from here
       D.pp = D.pp.map(function (p) { return [p[0], p[1] ? pagePath(new URL(p[1], base)) : null]; });
       D._page = page;
+      // a singles-first player's main rating on their own page is the singles one, on the wash (Shirin's pick I4, 2026-12-23)
+      var sm = /<span class="v"><span class="rq rs">([\d.]+)</.exec(html);
+      SMAIN[page] = sm ? +sm[1] : null;
       D._lefty = /<img class="lefty"/.test(html);  // the profile header carries the lefty hand (Shirin's list)
       var tb = document.createElement('tbody');
       tb.innerHTML = window.TMPV(D, ROOT).tb;
@@ -162,21 +165,22 @@
   // page shows only shIQ or only mxQ, so a label would say nothing (Shirin, 2026-12-22)
   function bareQ(page, noMx) {
     var p = BYPAGE[page]; if (!p) return '';
-    var mx = p[5] == null && p[6] != null && !noMx, x = mx ? p[6] : p[5];
-    if (x == null) return '';
-    var ink = mx ? (TM.mixedInk ? TM.mixedInk(x) : '') : (TM.ratingInk ? TM.ratingInk(x, p[4] === 'M' ? 'M' : 'W') : '');
-    return (p[2] ? ' · ' : ' ') + '<span class="mq-v"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + x.toFixed(2) + '</span>';
+    var m = p[5] != null ? mainQ(page, noMx) : p[6] != null && !noMx ? mxVal(p) : '';
+    return m && (p[2] ? ' · ' : ' ') + m;
   }
   function qKinds(page, noMx) { var p = BYPAGE[page]; return p ? (p[5] != null ? 1 : 0) + (p[6] != null && !noMx ? 1 : 0) : 0; }
+  // the same main rating as the player's own page: singles on the soft wash for singles-first players, else shIQ;
+  // pairs always show the doubles one
+  function mainQ(page, dbl) {
+    var p = BYPAGE[page], sm = dbl ? null : SMAIN[page];
+    return '<span class="' + (p[4] === 'M' ? 'q-m' : 'q-w') + '"><span class="mq-v mq' + (sm != null ? ' rs' : '') + '">' + (sm != null ? sm : p[5]).toFixed(2) + '</span></span>';
+  }
+  function mxVal(p) { return '<span class="q-x"><span class="mq-v mq">' + p[6].toFixed(2) + '</span></span>'; }
   function ratingLine(page, noMx) {
     var p = BYPAGE[page]; if (!p) return '';
-    var q = [];
-    // label beside each value, the value in its rating's color: shIQ on the gender level ramp, mxQ on the mixed ramp
-    // (Shirin's pick Q1c, 2026-12-17)
-    function v(x, ink) { return '<span class="mq-v"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + x.toFixed(2) + '</span>'; }
-    if (p[5] != null) q.push('<span>sh<span class="iq">I</span>Q ' + v(p[5], TM.ratingInk ? TM.ratingInk(p[5], p[4] === 'M' ? 'M' : 'W') : '') + '</span>');
-    if (p[6] != null && !noMx) q.push('<span>mxQ ' + v(p[6], TM.mixedInk ? TM.mixedInk(p[6]) : '') + '</span>');
-    return q.join('');
+    // label beside each value (Shirin's pick Q1c, 2026-12-17), in the rating colors used everywhere (2026-12-23)
+    return (p[5] != null ? '<span>sh<span class="iq">I</span>Q ' + mainQ(page, noMx) + '</span>' : '') +
+      (p[6] != null && !noMx ? '<span>mxQ ' + mxVal(p) + '</span>' : '');
   }
   function oppLabel(key, name) {
     var p = BYPAGE[key], ink = p && TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
