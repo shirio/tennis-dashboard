@@ -553,7 +553,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
   table.pm .pn > a, table.pm .pn .rp { white-space: nowrap; }
   table.pm .pn.wr > a { white-space: normal; }  /* an over-long short name breaks after its hyphen */
-  table.pm .pn .rt { font-size: 11px; }
+  table.pm .pn .rt, table.pm .pn .nt { font-size: 11px; }
   table.pm td.c-pt { width: auto; }
   table.pm td.c-date { font-size: 12px; }
   .mcard { padding: 14px 8px; }
@@ -752,6 +752,9 @@ table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
 .q-w { --q: #A33B74; --qw: rgba(163,59,116,.13); } .q-m { --q: #2F639E; --qw: rgba(47,99,158,.13); }
 .q-x { --q: #7646BE; }
 table.pm tr[class*="q-"] .rp > .rt { color: var(--q); }
+/* each player's NTRP at the time, before the rating (Shirin, 2026-12-24) */
+table.pm .nt { font-size: 13px; font-variant-numeric: tabular-nums; }
+table.pm .nts { color: var(--label); }
 .mq { color: var(--q); }
 .xp-sr { font-variant-numeric: tabular-nums; }
 table.pm .rp > .rt.rs, .mc .rs, .mq.rs { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }

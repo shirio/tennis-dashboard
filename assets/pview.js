@@ -397,12 +397,18 @@
       var wko = r.k && !r.nw, ls = lineShort(r.n), sg = !r.x && r.sg, q = sg || r.q, mixed = r.x, lg = r.l || '';
       var dlt = q && !wko ? delta(q[1] - q[0]) : '';
       var before = q && !wko ? fx(q[0], 2) : '';  // going in, like partners and opponents (Shirin, 2026-12-02)
-      // mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their gender's ink, no change
-      // (Shirin, 2026-12-04)
-      function uHtml(u) { if (!u) return ''; var ink = ratingInk(u[0], u[1]); return '<span class="rt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u[0]) + '</span>'; }
-      // mixed lines with mxQ show it like any other line (Shirin, 2026-12-10); older ones keep the USTA rating
+      // everyone's NTRP at the time, in their gender's ink, then the line's rating and its change: "3.5c · 4.02"
+      // (Shirin, 2026-12-24); either one shows alone when the other isn't known
+      function rates(u, rt, sgl, d) {
+        var ink = u && ratingInk(u[0], u[1]);
+        var nt = u ? '<span class="nt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(u[0]) + '</span>' : '';
+        if (!nt && !rt) return '';
+        return ' <span class="rp">' + nt + (nt && rt ? '<span class="nts"> · </span>' : '') +
+          (rt ? '<span class="rt' + (sgl ? ' rs' : '') + '">' + esc(rt) + '</span>' + (d ? '<span class="pd">' + d + '</span>' : '') : '') + '</span>';
+      }
+      // mixed lines with mxQ show it like any other line (Shirin, 2026-12-10); older ones show the NTRP alone
       var mxq = mixed && q;
-      if (mixed && !wko && !mxq) { before = r.mu ? uHtml(r.mu) : ''; dlt = ''; }
+      if (mixed && !wko && !mxq) { before = ''; dlt = ''; }
       var post = POSTSEASON[lg], lgh;
       if (post) {
         lgh = esc(lg) + (r.ls ? '<span class="lg2">' + esc(r.ls) + '</span>' : '');
@@ -422,11 +428,9 @@
         return (side || []).map(function (s, i) {
           var p = person(s[0]), rt = s[1], d = rt ? s[2] : null, one = (sgl || [])[i];
           if (one) { rt = fx(one[0], 2); d = one[1] - one[0]; }
-          if (mixed && !wko && !rt) { var uh = uHtml((us || [])[i]); return '<span class="pn">' + nameLink(p) + (s[3] ? ' <span class="dqt">(DQ)</span>' : '') + (uh ? ' <span class="rp">' + uh + '</span>' : '') + '</span>'; }
           return '<span class="pn">' + nameLink(p) +
             (s[3] ? ' <span class="dqt">(DQ)</span>' : '') +
-            (rt ? ' <span class="rp"><span class="rt' + (one ? ' rs' : '') + '">' + esc(rt) + '</span>' + (wko || d == null ? '' : '<span class="pd">' + delta(d) + '</span>') + '</span>' : '') +
-            '</span>';
+            rates((us || [])[i], rt, one, wko || d == null ? '' : delta(d)) + '</span>';
         }).join('');
       }
       function nameLink(p) {
@@ -438,7 +442,7 @@
       // it always shows, rating and change only when known: a match newer than the last ratings run has neither
       // (Shirin, 2026-12-08); on a default, only the side that showed up gets it (2026-12-03)
       var me = (wko && r.o && !before && !meDq) ? '' : '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq +
-        (before ? ' <span class="rp"><span class="rt' + (sg ? ' rs' : '') + '">' + before + '</span>' + (dlt ? '<span class="pd">' + dlt + '</span>' : '') + '</span>' : '') + '</span>';
+        rates(r.mu, before, sg, dlt) + '</span>';
       var partner = me + (names(r.p, r.pu) || (me ? '' : '<span class="mut">—</span>'));
       var opps = names(r.o, r.ou, r.os);
       var mth = teamHref(r.mh), oth = teamHref(r.oh);
