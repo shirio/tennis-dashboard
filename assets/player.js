@@ -1,3 +1,7 @@
+// an element's font for canvas measuring: the computed "font" shorthand is empty when digits are fixed-width
+// (tabular-nums can't be written in it), and the canvas would quietly measure in 10px sans-serif (2026-12-24)
+function fontOf(el) { var c = getComputedStyle(el); return [c.fontStyle, c.fontWeight, c.fontSize, c.fontFamily].join(' '); }
+
 // Player page: filter pills (each option shows its record), Columns menu,
 // match count, playoff-run corners. Rows carry data-y / lv / lg / ln / pt / w.
 (function () {
@@ -193,7 +197,7 @@
     if (window.matchMedia('(max-width: 760px)').matches && pt.offsetParent && op.offsetParent && sch.offsetParent) {
       var fonts = {};
       var wide = function (el) {
-        var k = el.className + '|' + el.parentNode.className; bcv.font = fonts[k] || (fonts[k] = getComputedStyle(el).font);
+        var k = el.className + '|' + el.parentNode.className; bcv.font = fonts[k] || (fonts[k] = fontOf(el));
         return bcv.measureText(el.textContent).width;
       };
       var most = function (cls, oneLine, wrapped) {
@@ -460,13 +464,16 @@ document.addEventListener('click', function (e) {
       var td = p.closest('td'), avail = tdw.get(td);
       if (avail == null) { var cs = getComputedStyle(td); avail = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); tdw.set(td, avail); }
       var host = p.classList.contains('full') ? fn : sn, font = fonts.get(host.className + p.parentNode.className);
-      if (!font) { font = getComputedStyle(host).font; fonts.set(host.className + p.parentNode.className, font); }
+      if (!font) { font = fontOf(host); fonts.set(host.className + p.parentNode.className, font); }
       cv.font = font;
-      var need = cv.measureText(fn.textContent).width, sp = cv.measureText(' ').width;
-      [p.querySelector('.rp'), p.querySelector('.dqt')].forEach(function (x) { if (x) need += sp + x.getBoundingClientRect().width; });
+      var full = cv.measureText(fn.textContent).width, sp = cv.measureText(' ').width, ex = 0;
+      [p.querySelector('.rp'), p.querySelector('.dqt')].forEach(function (x) { if (x) ex += sp + x.getBoundingClientRect().width; });
+      // when even the short name can't share a line with the ratings they drop under it, which leaves the line free
+      // for the full name (Shirin, 2026-12-24)
+      var under = !p.querySelector('.dqt') && cv.measureText(sn.textContent).width + ex > avail - 4;
       // a short name that alone is still wider than its column (S. LaGrange-Miranda) may break after its hyphen,
       // so it never runs into the score (2026-12-10)
-      todo.push([p, need <= avail - 4, cv.measureText(sn.textContent).width > avail - 1]);
+      todo.push([p, full + (under ? 0 : ex) <= avail - 4, cv.measureText(sn.textContent).width > avail - 1]);
     });
     todo.forEach(function (t) {
       t[0].classList.toggle('full', t[1]);

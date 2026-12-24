@@ -2554,6 +2554,17 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
     return out
 
 
+def _fill_season_levels(year_crawls: dict) -> None:
+    """SEASON_U for everyone else in the crawls: opponents whose own state's season wasn't built, so every
+    player on a profile match row has an NTRP (Shirin, 2026-12-24). A person's own id wins over an alias's."""
+    for year, crawl in year_crawls.items():
+        people = (crawl or {}).get("people") or {}
+        for pid in sorted(people, key=lambda p: p in ALIAS):
+            lv = season_level(people[pid], year)
+            if lv:
+                SEASON_U.setdefault((ALIAS.get(pid, pid), year), lv)
+
+
 def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl: dict,
                bump_watch: list | None = None, home_panel: dict | None = None) -> dict:
     """year_crawls: {year: merged crawl}. Writes sitedata/<st>/... for each state."""
@@ -2829,6 +2840,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     write_shells([(st.upper(), STATE_NAMES.get(st.upper(), st)) for st in states])
     from engine.schedule import write_all as write_schedules
     write_schedules()  # sitedata/<st>/schedule.js from data/schedule/ (league calendar)
+    _fill_season_levels(year_crawls)
     return stats
 
 

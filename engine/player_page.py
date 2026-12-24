@@ -675,9 +675,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["p"] = side(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d"))
         if r.get("opps"):
             x["o"] = side(r.get("opps"), r.get("opp_ids"), r.get("opp_r"), r.get("opp_d"))
-        if mixed and not r.get("wko"):
-            # mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their own gender's ink
-            # (Shirin, 2026-12-04)
+        if not r.get("wko"):
+            # every line: each player's NTRP at the time, in their own gender's ink, before their rating
+            # (Shirin, 2026-12-24; mixed lines had it from 2026-12-04)
             from engine import build_site as _bs
             yr = int(_year(r["date"]) or 0)
 
