@@ -306,7 +306,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
   .fc .fch.rng { flex-direction: column; gap: 4px; }
 }
 .fc .fh .nm { padding-right: 0; }
-.fc .fhr { white-space: nowrap; }
+.fc .fhr { white-space: nowrap; font-weight: 500; }  /* a step under the name: 600 was too bold, 400 easy to miss (Shirin, 2026-12-24) */
 .fc .fdt { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 .fc .fd { font-size: 12px; white-space: nowrap; } .fc .fd.up { color: #1E7B3A; } .fc .fd.dn { color: #B3261E; } .fc .fd.z { color: #8A8A80; }
 .fc .fsets { font-weight: 600; line-height: 1.45; }
@@ -753,6 +753,7 @@ table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
 .q-x { --q: #7646BE; }
 table.pm tr[class*="q-"] .rp > .rt { color: var(--q); }
 .mq { color: var(--q); }
+.xp-sr { font-variant-numeric: tabular-nums; }
 table.pm .rp > .rt.rs, .mc .rs, .mq.rs { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }
 table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
 
@@ -1617,11 +1618,10 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-sum .nm .nq { font-weight: 400; font-size: 13px; white-space: nowrap; }
 .mu-sum .nm .nq .nt { font-size: inherit; }
 /* phones: every rating under its name, so none wrap on their own and the two sides line up (2026-12-22) */
+.mu-nms.und .nq { display: block; margin-top: 1px; }
 @media (max-width: 760px) { .mu-sum .nm .nq { display: block; margin-top: 1px; } .mu-sum .mu-nms { column-gap: 8px; } }
 .mu-sum .nm .nq .mq-v { font-variant-numeric: tabular-nums; }
 .mu-sum .nm a { color: var(--ink); }
-.mu-sum .sub { color: var(--muted); font-size: 13px; white-space: nowrap; display: flex; justify-content: center; gap: 12px; margin-top: 2px; }
-.mu-sum .sub .mq-v { font-size: 13px; font-variant-numeric: tabular-nums; margin-left: 4px; }
 .mu-sb2 { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; position: relative; border-radius: 14px; overflow: hidden;
   box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05); }
 .mu-sb2 .h { padding: 12px 10px 30px; background: linear-gradient(170deg, #FFFFFF, #F2EDE2); }
@@ -1787,13 +1787,15 @@ table.pm td.c-sc .oddl { display: block; width: fit-content; margin: 0 auto; pad
 .grp.odh > :first-child { flex: none; }
 .grp .odt { font-size: 12px; line-height: 1.25; font-weight: 400; color: var(--muted); text-align: right; }
 /* Matchups chance strips, one per edge: E1 (Shirin's pick, 2026-12-23) */
-.mu-ch { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 8px; }
-.mu-ch .ed { display: grid; grid-template-columns: 1fr 1fr; position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05);  /* same edge as the records band (Shirin, 2026-12-21) */ background: linear-gradient(180deg, #FFFFFF, #F6F2EA); }
-.mu-ch .h { display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-align: center; }
-.mu-ch .h:first-child { padding-right: 44px; }
-.mu-ch .h:nth-child(2) { padding-left: 44px; }
-.mu-ch .h.win { background: linear-gradient(180deg, #EEF6EE, #E2EFE2); color: #2E7D3A; }
-.mu-ch .l { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 2px 10px; border-radius: 9px; background: #FFFDF9; box-shadow: 0 1px 2px rgba(60,40,20,.12); font-size: 13px; color: var(--muted); }
+/* singles and doubles share one card, still green on each favorite's side (Shirin's pick A, 2026-12-24) */
+.mu-ch { display: flex; flex-direction: column; margin: 12px 0 0; border-radius: 14px; overflow: hidden; background: linear-gradient(170deg, #FFFFFF, #F6F1E8); box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05); }
+.mu-ch + .mu-sb2 { margin-top: 10px; }
+.mu-ch .ed { display: grid; grid-template-columns: 1fr 1fr; position: relative; min-height: 38px; }
+.mu-ch .h { display: flex; flex-direction: column; justify-content: center; padding: 4px 8px; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-align: center; }
+.mu-ch .h:first-child { padding-right: 40px; }
+.mu-ch .h:nth-child(2) { padding-left: 40px; }
+.mu-ch .h.win { background: linear-gradient(180deg, #EDF7EF, #E0F0E4); color: #1E7B3A; }
+.mu-ch .l { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 13px; color: var(--muted); }
 .mu-ch .nt { font-size: 12px; line-height: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 
 /* Predictor (Shirin's round 4, 2026-12-19): team dropdowns in a scoreboard band with expected lines, each line a soft
@@ -1974,6 +1976,19 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
   body[data-page="player"] #main > .phd { border-image: linear-gradient(180deg, #FBF8F1 0%, var(--page) 100%) fill 0 / 0 / 0 100vw; }
   body[data-page="player"] .mcard { min-width: 100%; max-width: min(100vw - 48px, 50vw + 424px); }
   body[data-page="player"] .mcard table.pm { width: 100%; }
+}
+
+/* the other list pages sit in a centered column too (Shirin, 2026-12-24). The column is a fixed width, so filtering or
+   opening a row never shifts the page; a card with more columns grows to the right as far as the window allows. */
+@media (min-width: 761px) {
+  body[data-page="explorer"] #main > .sec { max-width: 850px; margin-left: auto; margin-right: auto; }
+  body[data-page="explorer"] .xp-card { flex: none !important; width: fit-content; min-width: 100%; max-width: min(100vw - 48px, 50vw + 377px); }
+  body[data-page="explorer"] .ro.xp { justify-content: space-between; }
+  body[data-page="team"] #main > .sec { max-width: 800px; margin-left: auto; margin-right: auto; }
+  body[data-page="match"] #main { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+  .mt-wrap > .mt-lines { min-width: min(100%, 640px); box-sizing: border-box; grid-template-columns: minmax(max-content, 1fr) max-content minmax(max-content, 1fr); }  /* as wide as the headline, so its score sits right above the lines' scores */
+  main.dir { max-width: 974px; margin-left: auto; margin-right: auto; }
+  main.dir .dir-card { max-width: min(100vw - 48px, 50vw + 439px); }
 }
 
 /* Team matchups: drag a line by its grip to swap it with another (Shirin's G1, 2026-12-23) */
