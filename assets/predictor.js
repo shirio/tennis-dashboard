@@ -350,6 +350,7 @@
     return yes.length && no.length ? [{ gh: 'Plays singles' }].concat(yes, [{ gh: 'Rarely or never' }], no) : by;
   }
   function playerSel(side, l, j, flag) {
+    flag = dragCls(side, l, j) || flag;
     var ro = side === 'a' ? RA : RB, lu = side === 'a' ? LA : LB, pi = (lu[l] || [])[j], tm = side === 'a' ? TA : TB;
     var p = ro.filter(function (x) { return x.i === pi; })[0], ok = 'p~' + side + '~' + l + '~' + j, open = OPEN === ok;
     var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r">' + pBits(p, tm, l) +
@@ -371,6 +372,17 @@
     var ctxTm = TA || TB || LG;
     var ctx = ctxTm && (same || !(TA && TB)) ? '<div class="pr-ctx"><a href="' + esc('league.html?' + new URLSearchParams({ st: ctxTm.x.st, y: ctxTm.x.y, s: ctxTm.x.s, l: ctxTm.L.lid })) + '">' +
       esc(cap(ctxTm.x.s) + ' ' + ctxTm.x.y + ' · ' + DIVN[ctxTm.L.div] + ' ' + ctxTm.L.tag + ' ' + ctxTm.L.level) + '</a></div>' : '';
+    var PT = parts();
+    var h2h = headToHead();
+    var empty = !(TA || TB || LG) ? '<p class="mut pr-empty">Pick two teams to line them up.</p>' : '';
+    var y = window.scrollY;
+    main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + PT.band + PT.rows + '</div>' + h2h + empty + '</section><div style="height:40px"></div>';
+    window.scrollTo(0, y);
+    var q = main.querySelector('.pr-dd input[data-q]');
+    if (q) { q.focus(); var v = q.value; try { q.setSelectionRange(v.length, v.length); } catch (e) {} }
+  }
+  // the scoreboard and the lines, with odds for the lineups as they stand
+  function parts() {
     var ps = LABELS.map(lineP), known = ps.filter(function (p) { return p != null; });
     var full = TA && TB && known.length === LABELS.length && known.length > 0;
     var mc = full ? TM.matchChance(known) : null, aw = mc ? Math.round(100 * mc.w) : null;
@@ -380,26 +392,26 @@
     }
     var foot = aw != null ? '<div class="pr-ft">' + (aw === 50 ? '<span class="wf">50%</span>' : TM.winTag(aw > 50 ? aw : 100 - aw, aw > 50, true)) + '</div>' : '';
     var band = '<div class="pr-sb' + (mc ? '' : ' bare') + '">' + half('a') + half('b') + '<div class="pr-med">vs</div>' + foot + '</div>';
-    var rows = '';
-    if (TA || TB) {
-      rows = '<div class="pr-rows">' + LABELS.map(function (l, ix) {
-        var n = l.charAt(0) === 'S' ? 1 : 2, p = ps[ix], mid = '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>';
-        if (p != null) { var hp = Math.round(100 * p); mid += hp === 50 ? '<span class="wf">50%</span>' : TM.winTag(hp > 50 ? hp : 100 - hp, hp > 50, true); }
-        function col(side) {
-          if (!(side === 'a' ? TA : TB)) return '<div class="pr-sd"></div>';
-          var h = '', fl = flags(side, l); for (var j = 0; j < n; j++) h += playerSel(side, l, j, fl.box[j]);
-          fl.notes.forEach(function (x) { h += '<div class="pr-nt pr-nt-' + x[0] + '">' + esc(x[1]) + '</div>'; }); return '<div class="pr-sd">' + h + '</div>';
-        }
-        return '<div class="pr-row">' + col('a') + '<div class="pr-md">' + mid + '</div>' + col('b') + '</div>';
-      }).join('') + '</div>';
+    function mid(l) {
+      var p = ps[LABELS.indexOf(l)], h = '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>';
+      if (p != null) { var hp = Math.round(100 * p); h += hp === 50 ? '<span class="wf">50%</span>' : TM.winTag(hp > 50 ? hp : 100 - hp, hp > 50, true); }
+      return h;
     }
-    var h2h = headToHead();
-    var empty = !(TA || TB || LG) ? '<p class="mut pr-empty">Pick two teams to line them up.</p>' : '';
-    var y = window.scrollY;
-    main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + band + rows + '</div>' + h2h + empty + '</section><div style="height:40px"></div>';
-    window.scrollTo(0, y);
-    var q = main.querySelector('.pr-dd input[data-q]');
-    if (q) { q.focus(); var v = q.value; try { q.setSelectionRange(v.length, v.length); } catch (e) {} }
+    function col(side, l) {
+      if (!(side === 'a' ? TA : TB)) return '';
+      var h = '', fl = flags(side, l), n = slots(l);
+      for (var j = 0; j < n; j++) h += playerSel(side, l, j, fl.box[j]);
+      fl.notes.forEach(function (x) { h += '<div class="pr-nt pr-nt-' + x[0] + '">' + esc(x[1]) + '</div>'; });
+      return h;
+    }
+    // one grip per line on each team's outer edge (Shirin's pick G1, 2026-12-23)
+    function grip(side, l) {
+      return (side === 'a' ? TA : TB) && LABELS.length > 1 ? '<span class="pr-gp pr-gp-' + side + '" data-gp="' + side + '~' + esc(l) + '" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : '';
+    }
+    var rows = TA || TB ? '<div class="pr-rows">' + LABELS.map(function (l) {
+      return '<div class="pr-row" data-l="' + esc(l) + '"><div class="pr-sd">' + col('a', l) + '</div><div class="pr-md">' + mid(l) + '</div><div class="pr-sd">' + col('b', l) + '</div>' + grip('a', l) + grip('b', l) + '</div>';
+    }).join('') + '</div>' : '';
+    return { band: band, rows: rows, mid: mid, col: col };
   }
 
   // ---------- the two teams' own matches against each other, league and playoffs (Shirin, 2026-12-21)
@@ -453,6 +465,132 @@
     return D2;
   }
   function dk(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
+
+  // ---------- drag a line by its grip to swap it with another line of the same team (Shirin, 2026-12-23)
+  // The lineup is swapped live while dragging, so whoever you're over is already in your old spot and the odds are the
+  // new ones; dropping anywhere else puts it all back. A singles player trades with the one doubles player they're
+  // over, and a doubles line over a singles line trades only the player over it.
+  var DR = null;
+  function slots(l) { return l.charAt(0) === 'S' ? 1 : 2; }
+  function sideLU(side, v) { if (v) { if (side === 'a') LA = v; else LB = v; } return side === 'a' ? LA : LB; }
+  function dragCls(side, l, j) {
+    if (!DR || !DR.on || DR.side !== side) return '';
+    var k = l + '~' + j;
+    return DR.gap[k] ? 'pr-gap' : DR.moved[k] ? 'pr-mv' : '';
+  }
+  // [from slot, to slot] pairs for a drop on line `to`; j is the player involved when a singles line is
+  function pairsFor(from, to, j) {
+    if (slots(from) === slots(to)) return slots(from) === 1 ? [[from + '~0', to + '~0']] : [[from + '~0', to + '~0'], [from + '~1', to + '~1']];
+    return slots(from) === 1 ? [[from + '~0', to + '~' + j]] : [[from + '~' + j, to + '~0']];
+  }
+  function dragTo(pairs) {
+    var key = pairs.map(function (p) { return p.join('>'); }).join();
+    if (key === DR.key) return;
+    DR.key = key; DR.gap = {}; DR.moved = {};
+    var lu = {};
+    LABELS.forEach(function (l) { lu[l] = (DR.base[l] || []).slice(); });
+    function at(k) { var x = k.split('~'); return [x[0], +x[1]]; }
+    pairs.forEach(function (p) {
+      var f = at(p[0]), t = at(p[1]), v = lu[f[0]][f[1]];
+      lu[f[0]][f[1]] = lu[t[0]][t[1]]; lu[t[0]][t[1]] = v;
+      DR.gap[p[1]] = 1; DR.moved[p[0]] = p[1];
+    });
+    if (!pairs.length) for (var j = 0; j < slots(DR.from); j++) DR.gap[DR.from + '~' + j] = 1;
+    // only the player who is trading stays in hand; a partner goes back to their own spot
+    [].forEach.call(DR.el.children, function (c, i) { c.style.visibility = !pairs.length || DR.moved[DR.from + '~' + i] ? '' : 'hidden'; });
+    sideLU(DR.side, lu);
+    var PT = parts();
+    main.querySelector('.pr-sb').outerHTML = PT.band;
+    // the rows are repainted inside their cells: the grip being held has to stay in the page
+    [].forEach.call(main.querySelectorAll('.pr-row'), function (r) {
+      var l = r.getAttribute('data-l'), sd = r.querySelectorAll('.pr-sd');
+      sd[0].innerHTML = PT.col('a', l); sd[1].innerHTML = PT.col('b', l);
+      r.querySelector('.pr-md').innerHTML = PT.mid(l);
+    });
+    Object.keys(DR.moved).forEach(function (k) { slide(slotEl(DR.side, k), DR.box[DR.moved[k]].top - window.scrollY); });
+  }
+  function slotEl(side, k) { return main.querySelector('.pr-pw[data-ps="p~' + side + '~' + k + '"] .pr-sel'); }
+  function calm() { return !Element.prototype.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function slide(el, top) {
+    if (!el || calm()) return;
+    el.animate([{ transform: 'translateY(' + (top - el.getBoundingClientRect().top) + 'px)' }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
+  }
+  function dragStart() {
+    if (OPEN) { OPEN = ''; delete SEARCH.a; delete SEARCH.b; [].forEach.call(main.querySelectorAll('.pr-ddw'), function (x) { x.remove(); }); }
+    DR.on = true; DR.base = sideLU(DR.side); DR.key = null; DR.box = {}; DR.row = {};
+    LABELS.forEach(function (l) {
+      var top = Infinity, bot = -Infinity;
+      for (var j = 0; j < slots(l); j++) {
+        var r = slotEl(DR.side, l + '~' + j).getBoundingClientRect();
+        DR.box[l + '~' + j] = { top: r.top + window.scrollY, mid: (r.top + r.bottom) / 2 + window.scrollY, left: r.left, w: r.width, h: r.height };
+        top = Math.min(top, r.top + window.scrollY); bot = Math.max(bot, r.bottom + window.scrollY);
+      }
+      DR.row[l] = { top: top, bot: bot };
+    });
+    var b0 = DR.box[DR.from + '~0'], el = document.createElement('div');
+    el.className = 'pr-fl'; el.style.width = b0.w + 'px';
+    for (var j = 0; j < slots(DR.from); j++) el.appendChild(slotEl(DR.side, DR.from + '~' + j).cloneNode(true));
+    document.body.appendChild(el);
+    DR.el = el; DR.dx = DR.x0 - b0.left; DR.dy = DR.y0 - (b0.top - window.scrollY);
+    document.documentElement.classList.add('pr-dragging');
+    DR.raf = requestAnimationFrame(autoScroll);
+  }
+  function dragMove() {
+    var R = DR.row[DR.from], h = R.bot - R.top, left = DR.x - DR.dx, top = DR.y - DR.dy;
+    DR.el.style.transform = 'translate(' + left + 'px,' + top + 'px) rotate(-1deg)';
+    var b0 = DR.box[DR.from + '~0'], mid = top + window.scrollY + h / 2, to = null, best = 28;  // up to 28px outside a line still counts
+    if (Math.abs(left - b0.left) < b0.w) LABELS.forEach(function (l) {
+      var d = Math.max(DR.row[l].top - mid, mid - DR.row[l].bot, 0);
+      if (d < best) { best = d; to = l; }
+    });
+    if (!to || to === DR.from) { dragTo([]); return; }
+    var j = 0;
+    if (slots(DR.from) < slots(to)) j = Math.abs(DR.box[to + '~0'].mid - mid) <= Math.abs(DR.box[to + '~1'].mid - mid) ? 0 : 1;
+    else if (slots(DR.from) > slots(to)) j = mid >= DR.box[to + '~0'].mid ? 0 : 1;  // the one of the pair nearer the singles spot
+    dragTo(pairsFor(DR.from, to, j));
+  }
+  // near the top or bottom of the screen the page scrolls along
+  function autoScroll() {
+    if (!DR || !DR.on) return;
+    var hd = document.querySelector('.tm-hdr'), t = (hd ? hd.getBoundingClientRect().bottom : 0) + 30 - DR.y, b = DR.y - (window.innerHeight - 50), v = t > 0 ? -Math.min(12, t / 4) : b > 0 ? Math.min(12, b / 4) : 0;
+    if (v) { var y = window.scrollY; window.scrollBy(0, v); if (window.scrollY !== y) dragMove(); }
+    DR.raf = requestAnimationFrame(autoScroll);
+  }
+  function dragEnd(drop) {
+    var d = DR;
+    if (!d) return;
+    if (!d.on) { DR = null; return; }
+    if (!drop) dragTo([]);
+    cancelAnimationFrame(d.raf);
+    document.documentElement.classList.remove('pr-dragging');
+    var held = [], gold = Object.keys(d.moved);
+    Object.keys(d.gap).forEach(function (k, i) { var c = d.el.children[gold.length ? +gold[i].split('~')[1] : i]; held.push([k, c.getBoundingClientRect().top]); });
+    d.el.remove(); DR = null; render();
+    // what was in hand settles into its spot, and the gold of a swap fades
+    held.forEach(function (x) { slide(slotEl(d.side, x[0]), x[1]); });
+    if (gold.length && !calm()) gold.concat(Object.keys(d.gap)).forEach(function (k) {
+      var el = slotEl(d.side, k);
+      if (el && !/pr-(er|gn|dup)/.test(el.className)) el.animate([{ backgroundColor: '#FBEBC2', borderColor: '#E6CB87' }, { backgroundColor: '#FFFFFF', borderColor: '#E3DBCD' }], { duration: 900, easing: 'ease-in' });
+    });
+  }
+  main.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest('.pr-gp');
+    if (!g || DR || e.button) return;
+    e.preventDefault();
+    var k = g.getAttribute('data-gp').split('~');
+    DR = { side: k[0], from: k[1], id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, gap: {}, moved: {} };
+  });
+  // iPhones: no long-press selection or page swipe from a grip
+  main.addEventListener('touchstart', function (e) { if (e.target.closest('.pr-gp')) e.preventDefault(); }, { passive: false });
+  window.addEventListener('pointermove', function (e) {
+    if (!DR|| e.pointerId !== DR.id) return;
+    DR.x = e.clientX; DR.y = e.clientY;
+    if (!DR.on) { if (Math.abs(DR.x - DR.x0) + Math.abs(DR.y - DR.y0) < 5) return; dragStart(); }
+    dragMove();
+  });
+  window.addEventListener('pointerup', function (e) { if (DR && e.pointerId === DR.id) dragEnd(true); });
+  window.addEventListener('pointercancel', function (e) { if (DR && e.pointerId === DR.id) dragEnd(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') dragEnd(false); });
 
   // ---------- events
   main.addEventListener('click', function (e) {
