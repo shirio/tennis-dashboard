@@ -33,12 +33,14 @@
   // ---------- data
   var ENG = {};  // player page -> engine shIQ
   var ENS = {};  // player page -> singles strength on the same scale
+  var SD = {};  // player page -> [singles rating as shown, singles matches played]
   var MX = {};  // player page -> [internal mxQ, mixed lines, NTRP level, gender] for mixed lines
   function takePeople(d) {
     (d || []).forEach(function (p) {
       if (!p[1]) return;
       if (p[7] != null) ENG[p[1]] = p[7];
       if (p[10] != null) ENS[p[1]] = p[10];
+      SD[p[1]] = [p[12] == null ? null : p[12], p[11] || 0];
       // no mixed lines yet: mxQ starts from shIQ, or from the NTRP level - 0.25 with no shIQ (engine/mxq.py)
       var lv = parseFloat(p[2]), mx = p[8] != null ? p[8] : p[7] != null ? p[7] : isNaN(lv) ? null : lv - 0.25;
       MX[p[1]] = [mx, p[9] || 0, isNaN(lv) ? null : lv, p[4] === 'M' ? 'M' : p[4] === 'F' ? 'F' : ''];
@@ -89,11 +91,11 @@
       var p = person(D, r[0]);
       p.lv = r[1]; p.dq = then && r[2] != null ? r[2] : p.q;
       if (tm.L.div === 'X' && r.length > 3 && r[3] != null && !(then && r[2] != null)) p.dq = r[3];  // mixed teams show mxQ
-      p.e = p.page ? ENG[p.page] : null; p.es = p.page ? ENS[p.page] : null; p.wl = wl[r[0]] || null;
+      p.e = p.page ? ENG[p.page] : null; p.es = p.page ? ENS[p.page] : null; p.sd = p.page && SD[p.page] || [null, 0]; p.wl = wl[r[0]] || null;
       p.mx = p.page ? MX[p.page] || null : null;
       var t = then && then[k], lv = parseFloat(r[1]);
       if (t != null && tm.L.div === 'X') p.mx = [t[0], t[1], isNaN(lv) ? (p.mx || [])[2] : lv, p.g || (p.mx || [])[3] || ''];
-      else if (t != null) { p.e = t; p.es = tm.T.es ? tm.T.es[k] : null; }
+      else if (t != null) { p.e = t; p.es = tm.T.es ? tm.T.es[k] : null; if (tm.T.sd && tm.T.sd[k]) p.sd = tm.T.sd[k]; }
       return p;
     }).sort(function (a, b) { return (b.dq || 0) - (a.dq || 0) || (a.n < b.n ? -1 : 1); });
   }
@@ -331,19 +333,33 @@
 
   // player dropdown: our own menu, one tight line per player: name, NTRP in its color, shIQ (mxQ on mixed) (Shirin, 2026-12-21)
   function pInk(p, tm) { return p && TM.ratingInk ? TM.ratingInk(p.lv, p.g === 'M' || p.g === 'F' ? (p.g === 'M' ? 'M' : 'W') : tm.L.div === 'M' ? 'M' : 'W') : ''; }
-  function pBits(p, tm) {
-    return '<span style="color:' + (pInk(p, tm) || 'inherit') + '">' + esc(p.u || p.lv || '') + '</span>' + (p.dq != null ? ' · ' + p.dq.toFixed(2) : '');
+  // only the rating the line is played on: singles on the soft wash, doubles plain, mixed purple; a player with no
+  // singles shows just the level on a singles line (Shirin, 2026-12-23)
+  function pBits(p, tm, l, inMenu) {
+    var X = tm.L.div === 'X', sg = l.charAt(0) === 'S' && !X, v = sg ? p.sd[0] : p.dq, g = sexOf(p) || (tm.L.div === 'M' ? 'M' : 'F');
+    function val(t) { return ' · <span class="mq' + (sg ? ' rs' : '') + '">' + t + '</span>'; }
+    return '<span class="' + (X ? 'q-x' : g === 'M' ? 'q-m' : 'q-w') + '"><span style="color:' + (pInk(p, tm) || 'inherit') + '">' + esc(p.u || p.lv || '') + '</span>' +
+      (v != null ? val(v.toFixed(2)) : inMenu && sg ? '<span class="mq-0" aria-hidden="true">' + val('0.00') + '</span>' : '') + '</span>';
+  }
+  // the player list on a singles line: who plays singles (3+ matches) by singles rating, then everyone else (Shirin's
+  // pick B, 2026-12-23); other lines keep the roster's order
+  function menuOrder(ro, tm, l) {
+    if (l.charAt(0) !== 'S' || tm.L.div === 'X') return ro;
+    var by = ro.slice().sort(function (a, b) { return (b.sd[0] == null ? -1 : b.sd[0]) - (a.sd[0] == null ? -1 : a.sd[0]); });
+    var yes = by.filter(function (p) { return p.sd[1] >= 3; }), no = by.filter(function (p) { return p.sd[1] < 3; });
+    return yes.length && no.length ? [{ gh: 'Plays singles' }].concat(yes, [{ gh: 'Rarely or never' }], no) : by;
   }
   function playerSel(side, l, j, flag) {
     var ro = side === 'a' ? RA : RB, lu = side === 'a' ? LA : LB, pi = (lu[l] || [])[j], tm = side === 'a' ? TA : TB;
     var p = ro.filter(function (x) { return x.i === pi; })[0], ok = 'p~' + side + '~' + l + '~' + j, open = OPEN === ok;
-    var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r">' + pBits(p, tm) +
+    var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r">' + pBits(p, tm, l) +
       (p.wl ? '<span class="pr-wl">' + p.wl[0] + '–' + p.wl[1] + '</span>' : '') + '</span></span>'
       : '<span class="pr-tx"><span class="pr-pn pr-ph">Pick a player</span></span>';
     var menu = '';
     if (open) {
-      menu = '<div class="pr-ddw"><div class="pr-dd pr-pdd" role="listbox"><button type="button" class="pr-it pr-pi pr-none' + (p ? '' : ' on') + '" data-pi="">No player</button>' + ro.map(function (x) {
-        return '<button type="button" role="option" class="pr-it pr-pi' + (x.i === pi ? ' on' : '') + '" data-pi="' + x.i + '"><span class="pr-in">' + esc(x.n) + '</span><span class="pr-pr">' + pBits(x, tm) + '</span></button>';
+      menu = '<div class="pr-ddw"><div class="pr-dd pr-pdd" role="listbox"><button type="button" class="pr-it pr-pi pr-none' + (p ? '' : ' on') + '" data-pi="">No player</button>' + menuOrder(ro, tm, l).map(function (x) {
+        if (x.gh) return '<div class="pr-gh">' + x.gh + '</div>';
+        return '<button type="button" role="option" class="pr-it pr-pi' + (x.i === pi ? ' on' : '') + '" data-pi="' + x.i + '"><span class="pr-in">' + esc(x.n) + '</span><span class="pr-pr">' + pBits(x, tm, l, 1) + '</span></button>';
       }).join('') + '</div></div>';
     }
     return '<div class="pr-pw" data-ps="' + esc(ok) + '" data-side="' + side + '"><button type="button" class="pr-sel pr-psel' + (flag ? ' ' + flag : '') + '" aria-haspopup="listbox" aria-expanded="' + open + '" aria-label="' + esc(l + ' player') + '">' + face + CHEV + '</button>' + menu + '</div>';

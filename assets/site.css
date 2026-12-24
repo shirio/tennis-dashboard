@@ -121,12 +121,13 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .ln-S1 { background: #52473B; color: #FFF; } .ln-S2, .ln-S3 { background: #6E6152; color: #FFF; }
 .ln-D1 { background: #8A7C6A; color: #FFF; } .ln-D2 { background: #B3A796; color: #2F271E; }
 .ln-D3, .ln-D4, .ln-D5 { background: #D3CABD; color: #3F362B; }
-/* S / D chips before a singles / doubles value: "[S] 4–5 [D] 17–3", "WTN [S] 3.10 [D] 3.15" (Shirin, 2026-12-03) */
-.sdp { white-space: nowrap; } .sdp + .sdp { margin-left: 6px; }
-.sdc { padding: 0 4px; margin-right: 3px; line-height: 14px; vertical-align: 1px; }
-.mc .s .sdc { font-size: 11px !important; }
-@media (max-width: 340px) { .mcols { gap: 2px; } .mc .s { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 0 3px; } .sdp + .sdp { margin-left: 0; } }
-.sdw { margin-right: 2px; color: var(--muted); }
+/* the card's main rating and the small asides under it (Shirin's M3, 2026-12-23) */
+.mc .rq { color: var(--q, inherit); }
+.mc .v .rs { padding: 0 5px; margin: 0 -5px; border-radius: 5px; }
+.mc .s .rq { font-weight: 500; }
+.mc .s.asd { gap: 8px; }
+.mc .asd > span { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 340px) { .mcols { gap: 2px; } .mc .s { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 0 3px; } }
 .tag { justify-self: start; white-space: nowrap; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .tag i { font-style: normal; font-weight: 400; }
 .tag-Districts { background: #EEF1E8; color: #3F5244; }
@@ -490,12 +491,6 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .hr { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; margin: 0 -12px; padding: 2px 12px; border-radius: 8px; transition: background-color 100ms; }
 .hr[data-href] { cursor: pointer; }
 .hr[data-href]:hover, .hr[data-href]:focus-within, .hr.rowhov { background: #F3EFE4; }
-table.pm tr[data-href] { cursor: pointer; }
-table.pm tr[data-href] td { transition: background-color 100ms; }
-table.pm tr[data-href]:hover td, table.pm tr[data-href]:focus-within td { background: #F3EFE4; }
-table.pm tr[data-href]:hover td.c-date, table.pm tr[data-href]:focus-within td.c-date { border-radius: 8px 0 0 8px; }
-table.pm:not(.no-c-op) tr[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr[data-href]:hover td.c-sc, table.pm.no-c-op tr[data-href]:focus-within td.c-sc { border-radius: 0 8px 8px 0; }
 .pn a { color: var(--ink); }
 .pn a:hover { color: var(--accent); text-decoration: underline; }
 .mcard { width: fit-content; max-width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
@@ -703,18 +698,6 @@ table.pinhead.stuck thead tr:last-child th::after { opacity: 1; }
 .mcard { --cardpad: 20px; }
 table.pm.pinhead th { padding-top: 6px; padding-bottom: 16px; vertical-align: bottom; }
 @media (max-width: 760px) { .dir-card { --cardpad: 4px; } .mcard { --cardpad: 8px; } }
-/* postseason runs: the hover keeps the run's block shape (only its outer corners round) and
-   deepens the lavender instead of the neutral wash (Shirin, 2026-12-01) */
-table.pm tr.post[data-href]:hover td, table.pm tr.post[data-href]:focus-within td { background: linear-gradient(180deg, #E9E2F2 0%, #E3DBEE 100%); }
-table.pm tr.post[data-href]:hover td.c-date, table.pm tr.post[data-href]:focus-within td.c-date,
-table.pm:not(.no-c-op) tr.post[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr.post[data-href]:hover td.c-sc, table.pm.no-c-op tr.post[data-href]:focus-within td.c-sc { border-radius: 0; }
-table.pm tr.post.pf[data-href]:hover td.c-date, table.pm tr.post.pf[data-href]:focus-within td.c-date { border-top-left-radius: 8px; }
-table.pm tr.post.po-l[data-href]:hover td.c-date, table.pm tr.post.po-l[data-href]:focus-within td.c-date { border-bottom-left-radius: 8px; }
-table.pm:not(.no-c-op) tr.post.pf[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.pf[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr.post.pf[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.pf[data-href]:focus-within td.c-sc { border-top-right-radius: 8px; }
-table.pm:not(.no-c-op) tr.post.po-l[data-href]:hover td.c-op, table.pm:not(.no-c-op) tr.post.po-l[data-href]:focus-within td.c-op,
-table.pm.no-c-op tr.post.po-l[data-href]:hover td.c-sc, table.pm.no-c-op tr.post.po-l[data-href]:focus-within td.c-sc { border-bottom-right-radius: 8px; }
 /* every pill menu, including the Players selects, uses the player page's menu rows */
 .menu button { width: 100%; font: inherit; font-size: 14px; align-items: center; }
 /* every menu row highlights on hover and keyboard focus, in the tables' row-highlight color (Shirin, 2026-12-01);
@@ -766,10 +749,11 @@ table.pm .pn.me .mel { color: var(--ink); font-weight: 600; }  /* same ink as pa
 table.pm .pn .pd .dl.up, .mt-lines .p .pd .dl.up { color: #2E7D32; }
 table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
 /* match history ratings: mixed purple, women pink, men blue; singles add a soft wash (Shirin, 2026-12-23) */
-table.pm .q-w { --q: #A33B74; --qw: rgba(163,59,116,.13); } table.pm .q-m { --q: #2F639E; --qw: rgba(47,99,158,.13); }
-table.pm .q-x { --q: #7646BE; }
+.q-w { --q: #A33B74; --qw: rgba(163,59,116,.13); } .q-m { --q: #2F639E; --qw: rgba(47,99,158,.13); }
+.q-x { --q: #7646BE; }
 table.pm tr[class*="q-"] .rp > .rt { color: var(--q); }
-table.pm .rp > .rt.rs { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }
+.mq { color: var(--q); }
+table.pm .rp > .rt.rs, .mc .rs, .mq.rs { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }
 table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
 
 /* disqualified lines, as on the original dashboard (Shirin, 2026-12-02): the whole line italic and dimmed,
@@ -1568,10 +1552,6 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 /* the lefty hand after a name anywhere else (explorers) */
 img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em; vertical-align: -.12em; }
 
-/* profile header: shIQ and mxQ side by side in one column for players who play a lot of mixed (Shirin, 2026-12-11) */
-.mc .mc2 { display: flex; gap: 14px; justify-content: center; }
-.mc .mc2 > div { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.dsum .mc .mc2 > div { gap: 2px; }
 /* Home team card for a team still in registration: roster stats instead of matches (Shirin, 2026-12-11) */
 .fc .freg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .fc .fh .st-pill { margin-left: 8px; vertical-align: 2px; }
@@ -1764,6 +1744,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mt-lines .mch { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--muted); margin: -4px 0 0; }
 .mt-lines .mch b { color: var(--ink); font-weight: 500; }
 table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
+table.pm td.c-sc .oddl { display: block; width: fit-content; margin: 0 auto; padding: 1px 4px 5px; }
 
 /* Matchups doubles (Shirin's round 4, 2026-12-19): each side's two searches stack, one "vs" between the sides */
 .mu-pick.mu-dbl { align-items: center; }
@@ -1818,6 +1799,8 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-pi { white-space: nowrap; padding: 5px 10px; gap: 14px; }
 .pr-pi .pr-in { overflow: hidden; text-overflow: ellipsis; }
 .pr-pr { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pr-pr .mq.rs { display: inline-block; box-sizing: border-box; min-width: 2.75em; text-align: center; }
+.pr-pr .mq-0 { visibility: hidden; }
 .pr-none { color: var(--muted); }
 .pr-tw { position: relative; max-width: 300px; margin: 0 auto; }
 .pr-tsel { border-radius: 12px; padding: 9px 12px 9px 14px; }
