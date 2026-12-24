@@ -1767,9 +1767,17 @@ table.pm td.c-sc .oddl { display: block; width: fit-content; margin: 0 auto; pad
   .mu-dbl:has(.mu-minus:hover) .mu-sb[data-k$="2"] > * { opacity: .55; }
   .mu-minus:hover { background-color: #E9C9B4; }
 }
-@media (max-width: 880px) { .mu-dbl { padding-right: 12px; } .mu-minus { right: -14px; } }  /* no room outside the page: the boxes give up a little */
-.mu-nms.dbl { align-items: start; }
-.mu-nms .mu-ss { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (max-width: 880px) { .mu-dbl { padding-right: 12px; } .mu-minus { right: -14px; } .mu-minus::before { inset: -11px -2px -11px -6px; } }  /* no room outside the page: the boxes give up a little */
+/* each pair on its own soft card, its record along the bottom linking to the doubles explorer (D1, Shirin, 2026-12-23) */
+.mu-nms.dbl { gap: 8px; align-items: stretch; }
+.mu-nms .mu-ss { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 10px 4px 0; border-radius: 14px; overflow: hidden; background: linear-gradient(170deg, #FBF8F1, #F1ECDF); box-shadow: 0 1px 2px rgba(60,50,30,.10); }
+.mu-ss .mu-duo { display: block; margin: auto -4px 0; padding: 7px 0 8px; background: rgba(255,255,255,.6); font-size: 14px; line-height: 20px; white-space: nowrap; color: var(--muted); }
+.mu-ss .nb:last-of-type { margin-bottom: 4px; }
+.mu-ss > .nb:last-child { margin-bottom: 10px; }
+.mu-ss a.mu-duo { color: var(--accent); font-weight: 500; text-decoration: none; }
+.mu-ss a.mu-duo:active { background: #FFFFFF; }
+@media (hover: hover) { .mu-ss a.mu-duo:hover { background: #FFFFFF; } }
+.mu-duo .n { font-variant-numeric: tabular-nums; }
 
 /* chance tags in K3 slate blue, one weight for expected wins and surprises; the bolt alone marks a surprise (Shirin, 2026-12-21) */
 .wf, .wf.up { color: #4A6684; font-weight: 500; }

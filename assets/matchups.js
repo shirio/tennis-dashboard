@@ -273,6 +273,19 @@
       });
     });
   }
+  // a pair's record in the last year they played, linking to the doubles explorer opened on their matches. It counts
+  // what the explorer counts (defaults and retired lines too), so the number is the same on both pages.
+  function duo(page, mate, P, Q2) {
+    function withMate(D, pg) { return D.R.filter(function (r) { return r.u && r.pt && r.pt !== 'S' && !r.nw && !r.dq && (r.p || []).some(function (s) { return (D.pp[s[0]] || [])[1] === pg; }); }); }
+    var ls = withMate(P, mate), back = withMate(Q2, page)[0]; if (!ls.length) return '';
+    var y = Math.max.apply(null, ls.map(function (r) { return +r.u[1]; })), n = {}, area = '';
+    ls = ls.filter(function (r) { return +r.u[1] === y; });
+    ls.forEach(function (r) { n[r.u[0]] = (n[r.u[0]] || 0) + 1; if (!area || n[r.u[0]] > n[area]) area = r.u[0]; });
+    ls = ls.filter(function (r) { return r.u[0] === area; });
+    var w = ls.filter(function (r) { return r.w; }).length, txt = '<span class="n">' + w + '–' + (ls.length - w) + '</span> in ' + y;
+    if (!back || /^x:/.test(back.pt) || /^x:/.test(ls[0].pt)) return '<span class="mu-duo">' + txt + '</span>';
+    return '<a class="mu-duo" href="' + esc(ROOT + 'explorer.html?st=' + area + '#' + new URLSearchParams({ y: y, v: 'db', 'with': back.pt, pair: ls[0].pt })) + '">' + txt + '</a>';
+  }
   function render() {
     var dbl = !!(PART && A2 && B2);
     var fa = first(A.nm) + (dbl ? ' & ' + first(A2.nm) : ''), fb = first(B.nm) + (dbl ? ' & ' + first(B2.nm) : ''), g = A.g || 'W';
@@ -377,7 +390,9 @@
     // The higher win % half is green; a tie stays neutral.
     var ra = sa.n ? sa.w / sa.n : -1, rb = sb.n ? sb.w / sb.n : -1;
     function half(t, win) { return '<div class="h' + (win ? ' win' : '') + '"><div class="big">' + wl(t) + '</div><div class="mwp">' + wpct(t) + '</div></div>'; }
-    var nms = dbl ? '<div class="mu-ss">' + side(S.a, A, 1) + side(S.a2, A2, 1) + '</div><div class="mu-ss">' + side(S.b, B, 1) + side(S.b2, B2, 1) + '</div>' : side(S.a, A) + side(S.b, B);
+    // each pair on its own soft card, with the pair's record along its bottom (Shirin's pick D1, 2026-12-23)
+    var da = dbl ? duo(S.a, S.a2, A, A2) : '', db = dbl ? duo(S.b, S.b2, B, B2) : '', none = '<span class="mu-duo">No record</span>';
+    var nms = dbl ? '<div class="mu-ss">' + side(S.a, A, 1) + side(S.a2, A2, 1) + (da || (db && none)) + '</div><div class="mu-ss">' + side(S.b, B, 1) + side(S.b2, B2, 1) + (db || (da && none)) + '</div>' : side(S.a, A) + side(S.b, B);
     var summary = '<div class="card mu-card"><div class="mu-sum"><div class="mu-nms' + (dbl ? ' dbl' : '') + '">' + nms + '</div>' + ch +
       '<div class="mu-sb2">' + half(sa, ra > rb) + half(sb, rb > ra) + '<div class="med">vs</div>' +
       '<div class="cn">' + keys.length + ' same opponent' + (keys.length === 1 ? '' : 's') + '</div></div></div></div>';
