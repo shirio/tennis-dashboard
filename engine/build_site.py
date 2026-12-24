@@ -2720,7 +2720,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         (d / "index.js").write_text("TM.index(" + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                     encoding="utf-8")
         # [name, page, NTRP, registered city + state, gender, shIQ, mxQ, engine shIQ, engine mxQ, mixed lines,
-        #  singles strength, singles lines, shown singles rating]: search rows show the NTRP in the person's
+        #  singles strength, singles lines, shown singles rating,
+        #  shown mxQ (any mixed line)]: search rows show the NTRP in the person's
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
         # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
@@ -2746,7 +2747,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                          # over Nabil Nassri, a singles player)
                          *singles_inputs(cpid, v),
                          # the singles rating people see (player pages, Team matchups' singles lines); None with no singles
-                         round(v["ssq"], 2) if v.get("ssq") is not None else None)
+                         round(v["ssq"], 2) if v.get("ssq") is not None else None,
+                         # mxQ today for anyone with a rated mixed line, however few ([6] is only for people who play a
+                         # lot of it): mixed pairs in Matchups show it (Shirin, 2026-12-23)
+                         round(_mxq.DISP[cpid][-1][1], 2) if _mxq.DISP.get(cpid) else None)
                         for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
