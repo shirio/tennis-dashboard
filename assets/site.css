@@ -125,7 +125,7 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 .mc .rq { color: var(--q, inherit); }
 .mc .v .rs { padding: 0 5px; margin: 0 -5px; border-radius: 5px; }
 .mc .s .rq { font-weight: 500; }
-.mc .asd, .dsum .mc .asd { gap: 8px; }
+.mc .s.asd { gap: 8px; }
 .mc .asd > span { display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 340px) { .mcols { gap: 2px; } .mc .s { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 0 3px; } }
 .tag { justify-self: start; white-space: nowrap; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
@@ -770,7 +770,8 @@ table.pm .pn .pd .dl.dn, .mt-lines .p .pd .dl.dn { color: #B23A2E; }
 .q-w { --q: #A33B74; --qw: rgba(163,59,116,.13); } .q-m { --q: #2F639E; --qw: rgba(47,99,158,.13); }
 .q-x { --q: #7646BE; }
 table.pm tr[class*="q-"] .rp > .rt { color: var(--q); }
-table.pm .rp > .rt.rs, .mc .rs { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }
+.mq { color: var(--q); }
+table.pm .rp > .rt.rs, .mc .rs, .mq.rs { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }
 table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
 
 /* disqualified lines, as on the original dashboard (Shirin, 2026-12-02): the whole line italic and dimmed,
@@ -1815,6 +1816,8 @@ table.pm td.c-sc .wfr { display: block; margin-top: 2px; line-height: 1.2; }
 .pr-pi { white-space: nowrap; padding: 5px 10px; gap: 14px; }
 .pr-pi .pr-in { overflow: hidden; text-overflow: ellipsis; }
 .pr-pr { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pr-pr .mq.rs { display: inline-block; box-sizing: border-box; min-width: 2.75em; text-align: center; }
+.pr-pr .mq-0 { visibility: hidden; }
 .pr-none { color: var(--muted); }
 .pr-tw { position: relative; max-width: 300px; margin: 0 auto; }
 .pr-tsel { border-radius: 12px; padding: 9px 12px 9px 14px; }
