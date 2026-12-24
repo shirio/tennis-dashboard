@@ -3290,6 +3290,10 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
                 rec.pop("eso", None)
             rec["sn"] = int(_num(rp.get("shiq_singles_matches")) or 0)
             rec["dn"] = max(0, int(_num(rp.get("shiq_matches")) or 0) - rec["sn"])
+        if "dn" not in rec:
+            # no engine record matched (2026-12-23: Shannon Demus, 19 doubles lines, got no no-singles penalty)
+            rec["sn"] = int(_num(v["p"].get("shiq_singles_matches")) or 0)
+            rec["dn"] = max(0, int(_num(v["p"].get("shiq_matches")) or 0) - rec["sn"])
         if rec.get("eso") is not None and rec.get("sn"):
             # today's singles rating as shown (display scale, no no-singles penalty), like a singles line's "sg"
             rec["ssq"] = to_display(rec["eq"] + rec["eso"], rec.get("elv"))
