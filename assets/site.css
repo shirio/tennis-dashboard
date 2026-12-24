@@ -1754,6 +1754,20 @@ table.pm td.c-sc .oddl { display: block; width: fit-content; margin: 0 auto; pad
 .mu-pick .mu-col .mu-sb { flex: none; }
 .mu-addp { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 4px; margin-top: 6px; font: inherit; font-size: 14px; font-weight: 500; color: var(--accent); cursor: pointer; }
 .mu-addp .mu-plus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #F4E3D6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 .8v6.4M.8 4h6.4' stroke='%23A8532A' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 8px no-repeat; font-size: 0; }
+/* takes both partners away: outside the boxes so it belongs to the row, and both partners tint while it's hovered or
+   pressed (Shirin's R1, 2026-12-23). Each box's own x still only clears that player. */
+.mu-dbl { position: relative; }
+.mu-minus { position: absolute; right: -32px; bottom: calc(25% - 13px); width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: #F4E3D6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5h7' stroke='%23A8532A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 10px no-repeat; cursor: pointer; }
+.mu-minus::before { content: ""; position: absolute; inset: -11px -5px -11px -3px; }
+.mu-dbl:has(.mu-minus:active) .mu-sb[data-k$="2"] { background: linear-gradient(180deg, #FBEFE7, #F5E1D4); box-shadow: none; }
+.mu-dbl:has(.mu-minus:active) .mu-sb[data-k$="2"] > * { opacity: .55; }
+.mu-minus:active { background-color: #E9C9B4; }
+@media (hover: hover) {
+  .mu-dbl:has(.mu-minus:hover) .mu-sb[data-k$="2"] { background: linear-gradient(180deg, #FBEFE7, #F5E1D4); box-shadow: none; }
+  .mu-dbl:has(.mu-minus:hover) .mu-sb[data-k$="2"] > * { opacity: .55; }
+  .mu-minus:hover { background-color: #E9C9B4; }
+}
+@media (max-width: 880px) { .mu-dbl { padding-right: 12px; } .mu-minus { right: -14px; } }  /* no room outside the page: the boxes give up a little */
 .mu-nms.dbl { align-items: start; }
 .mu-nms .mu-ss { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
