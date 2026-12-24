@@ -1,7 +1,8 @@
 // Predictor (Shirin, 2026-12-19): two teams' lineups, line by line, with each line's chance and the match's.
 // Teams come from the season files (sitedata/<st>/<year>-<season>.js); each line starts from the team's Sharks lineup
 // and every player is a dropdown of that team's roster. A finished team plays as it was then: each player's engine
-// number after the team's last match (team.et); a team still playing uses today's (people.js [7]). Same curves as
+// number after the team's last match (team.et); a team still playing uses today's (people.js [7]). Singles lines use
+// singles strength instead (team.es then, people.js [10] today), like Matchups (Shirin, 2026-12-23). Same curves as
 // the season pages' line "p" (TM.lineChance). The team dropdown lists every team in the league, both flights under
 // shaded headers; its last item searches any team in any state, year, season, or league.
 (function () {
@@ -31,11 +32,15 @@
 
   // ---------- data
   var ENG = {};  // player page -> engine shIQ
+  var ENS = {};  // player page -> singles strength on the same scale
+  var SD = {};  // player page -> [singles rating as shown, singles matches played]
   var MX = {};  // player page -> [internal mxQ, mixed lines, NTRP level, gender] for mixed lines
   function takePeople(d) {
     (d || []).forEach(function (p) {
       if (!p[1]) return;
       if (p[7] != null) ENG[p[1]] = p[7];
+      if (p[10] != null) ENS[p[1]] = p[10];
+      SD[p[1]] = [p[12] == null ? null : p[12], p[11] || 0];
       // no mixed lines yet: mxQ starts from shIQ, or from the NTRP level - 0.25 with no shIQ (engine/mxq.py)
       var lv = parseFloat(p[2]), mx = p[8] != null ? p[8] : p[7] != null ? p[7] : isNaN(lv) ? null : lv - 0.25;
       MX[p[1]] = [mx, p[9] || 0, isNaN(lv) ? null : lv, p[4] === 'M' ? 'M' : p[4] === 'F' ? 'F' : ''];
@@ -86,11 +91,11 @@
       var p = person(D, r[0]);
       p.lv = r[1]; p.dq = then && r[2] != null ? r[2] : p.q;
       if (tm.L.div === 'X' && r.length > 3 && r[3] != null && !(then && r[2] != null)) p.dq = r[3];  // mixed teams show mxQ
-      p.e = p.page ? ENG[p.page] : null; p.wl = wl[r[0]] || null;
+      p.e = p.page ? ENG[p.page] : null; p.es = p.page ? ENS[p.page] : null; p.sd = p.page && SD[p.page] || [null, 0]; p.wl = wl[r[0]] || null;
       p.mx = p.page ? MX[p.page] || null : null;
       var t = then && then[k], lv = parseFloat(r[1]);
       if (t != null && tm.L.div === 'X') p.mx = [t[0], t[1], isNaN(lv) ? (p.mx || [])[2] : lv, p.g || (p.mx || [])[3] || ''];
-      else if (t != null) p.e = t;
+      else if (t != null) { p.e = t; p.es = tm.T.es ? tm.T.es[k] : null; if (tm.T.sd && tm.T.sd[k]) p.sd = tm.T.sd[k]; }
       return p;
     }).sort(function (a, b) { return (b.dq || 0) - (a.dq || 0) || (a.n < b.n ? -1 : 1); });
   }
@@ -194,7 +199,8 @@
       if (ma.concat(mb).some(function (v) { return !v || v[0] == null; })) return null;
       return TM.mixedChance(ma, mb);
     }
-    var a = pa.map(function (p) { return p.e; }), b = pb.map(function (p) { return p.e; });
+    var sg = pa.length === 1, val = function (p) { return sg && p.es != null ? p.es : p.e; };
+    var a = pa.map(val), b = pb.map(val);
     if (a.concat(b).some(function (v) { return v == null; })) return null;
     return TM.lineChance(a, b);
   }
@@ -327,19 +333,34 @@
 
   // player dropdown: our own menu, one tight line per player: name, NTRP in its color, shIQ (mxQ on mixed) (Shirin, 2026-12-21)
   function pInk(p, tm) { return p && TM.ratingInk ? TM.ratingInk(p.lv, p.g === 'M' || p.g === 'F' ? (p.g === 'M' ? 'M' : 'W') : tm.L.div === 'M' ? 'M' : 'W') : ''; }
-  function pBits(p, tm) {
-    return '<span style="color:' + (pInk(p, tm) || 'inherit') + '">' + esc(p.u || p.lv || '') + '</span>' + (p.dq != null ? ' · ' + p.dq.toFixed(2) : '');
+  // only the rating the line is played on: singles on the soft wash, doubles plain, mixed purple; a player with no
+  // singles shows just the level on a singles line (Shirin, 2026-12-23)
+  function pBits(p, tm, l, inMenu) {
+    var X = tm.L.div === 'X', sg = l.charAt(0) === 'S' && !X, v = sg ? p.sd[0] : p.dq, g = sexOf(p) || (tm.L.div === 'M' ? 'M' : 'F');
+    function val(t) { return ' · <span class="mq' + (sg ? ' rs' : '') + '">' + t + '</span>'; }
+    return '<span class="' + (X ? 'q-x' : g === 'M' ? 'q-m' : 'q-w') + '"><span style="color:' + (pInk(p, tm) || 'inherit') + '">' + esc(p.u || p.lv || '') + '</span>' +
+      (v != null ? val(v.toFixed(2)) : inMenu && sg ? '<span class="mq-0" aria-hidden="true">' + val('0.00') + '</span>' : '') + '</span>';
+  }
+  // the player list on a singles line: who plays singles (3+ matches) by singles rating, then everyone else (Shirin's
+  // pick B, 2026-12-23); other lines keep the roster's order
+  function menuOrder(ro, tm, l) {
+    if (l.charAt(0) !== 'S' || tm.L.div === 'X') return ro;
+    var by = ro.slice().sort(function (a, b) { return (b.sd[0] == null ? -1 : b.sd[0]) - (a.sd[0] == null ? -1 : a.sd[0]); });
+    var yes = by.filter(function (p) { return p.sd[1] >= 3; }), no = by.filter(function (p) { return p.sd[1] < 3; });
+    return yes.length && no.length ? [{ gh: 'Plays singles' }].concat(yes, [{ gh: 'Rarely or never' }], no) : by;
   }
   function playerSel(side, l, j, flag) {
+    flag = dragCls(side, l, j) || flag;
     var ro = side === 'a' ? RA : RB, lu = side === 'a' ? LA : LB, pi = (lu[l] || [])[j], tm = side === 'a' ? TA : TB;
     var p = ro.filter(function (x) { return x.i === pi; })[0], ok = 'p~' + side + '~' + l + '~' + j, open = OPEN === ok;
-    var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r">' + pBits(p, tm) +
+    var face = p ? '<span class="pr-tx"><span class="pr-pn">' + esc(p.n) + '</span><span class="pr-r">' + pBits(p, tm, l) +
       (p.wl ? '<span class="pr-wl">' + p.wl[0] + '–' + p.wl[1] + '</span>' : '') + '</span></span>'
       : '<span class="pr-tx"><span class="pr-pn pr-ph">Pick a player</span></span>';
     var menu = '';
     if (open) {
-      menu = '<div class="pr-ddw"><div class="pr-dd pr-pdd" role="listbox"><button type="button" class="pr-it pr-pi pr-none' + (p ? '' : ' on') + '" data-pi="">No player</button>' + ro.map(function (x) {
-        return '<button type="button" role="option" class="pr-it pr-pi' + (x.i === pi ? ' on' : '') + '" data-pi="' + x.i + '"><span class="pr-in">' + esc(x.n) + '</span><span class="pr-pr">' + pBits(x, tm) + '</span></button>';
+      menu = '<div class="pr-ddw"><div class="pr-dd pr-pdd" role="listbox"><button type="button" class="pr-it pr-pi pr-none' + (p ? '' : ' on') + '" data-pi="">No player</button>' + menuOrder(ro, tm, l).map(function (x) {
+        if (x.gh) return '<div class="pr-gh">' + x.gh + '</div>';
+        return '<button type="button" role="option" class="pr-it pr-pi' + (x.i === pi ? ' on' : '') + '" data-pi="' + x.i + '"><span class="pr-in">' + esc(x.n) + '</span><span class="pr-pr">' + pBits(x, tm, l, 1) + '</span></button>';
       }).join('') + '</div></div>';
     }
     return '<div class="pr-pw" data-ps="' + esc(ok) + '" data-side="' + side + '"><button type="button" class="pr-sel pr-psel' + (flag ? ' ' + flag : '') + '" aria-haspopup="listbox" aria-expanded="' + open + '" aria-label="' + esc(l + ' player') + '">' + face + CHEV + '</button>' + menu + '</div>';
@@ -351,6 +372,17 @@
     var ctxTm = TA || TB || LG;
     var ctx = ctxTm && (same || !(TA && TB)) ? '<div class="pr-ctx"><a href="' + esc('league.html?' + new URLSearchParams({ st: ctxTm.x.st, y: ctxTm.x.y, s: ctxTm.x.s, l: ctxTm.L.lid })) + '">' +
       esc(cap(ctxTm.x.s) + ' ' + ctxTm.x.y + ' · ' + DIVN[ctxTm.L.div] + ' ' + ctxTm.L.tag + ' ' + ctxTm.L.level) + '</a></div>' : '';
+    var PT = parts();
+    var h2h = headToHead();
+    var empty = !(TA || TB || LG) ? '<p class="mut pr-empty">Pick two teams to line them up.</p>' : '';
+    var y = window.scrollY;
+    main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + PT.band + PT.rows + '</div>' + h2h + empty + '</section><div style="height:40px"></div>';
+    window.scrollTo(0, y);
+    var q = main.querySelector('.pr-dd input[data-q]');
+    if (q) { q.focus(); var v = q.value; try { q.setSelectionRange(v.length, v.length); } catch (e) {} }
+  }
+  // the scoreboard and the lines, with odds for the lineups as they stand
+  function parts() {
     var ps = LABELS.map(lineP), known = ps.filter(function (p) { return p != null; });
     var full = TA && TB && known.length === LABELS.length && known.length > 0;
     var mc = full ? TM.matchChance(known) : null, aw = mc ? Math.round(100 * mc.w) : null;
@@ -360,26 +392,26 @@
     }
     var foot = aw != null ? '<div class="pr-ft">' + (aw === 50 ? '<span class="wf">50%</span>' : TM.winTag(aw > 50 ? aw : 100 - aw, aw > 50, true)) + '</div>' : '';
     var band = '<div class="pr-sb' + (mc ? '' : ' bare') + '">' + half('a') + half('b') + '<div class="pr-med">vs</div>' + foot + '</div>';
-    var rows = '';
-    if (TA || TB) {
-      rows = '<div class="pr-rows">' + LABELS.map(function (l, ix) {
-        var n = l.charAt(0) === 'S' ? 1 : 2, p = ps[ix], mid = '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>';
-        if (p != null) { var hp = Math.round(100 * p); mid += hp === 50 ? '<span class="wf">50%</span>' : TM.winTag(hp > 50 ? hp : 100 - hp, hp > 50, true); }
-        function col(side) {
-          if (!(side === 'a' ? TA : TB)) return '<div class="pr-sd"></div>';
-          var h = '', fl = flags(side, l); for (var j = 0; j < n; j++) h += playerSel(side, l, j, fl.box[j]);
-          fl.notes.forEach(function (x) { h += '<div class="pr-nt pr-nt-' + x[0] + '">' + esc(x[1]) + '</div>'; }); return '<div class="pr-sd">' + h + '</div>';
-        }
-        return '<div class="pr-row">' + col('a') + '<div class="pr-md">' + mid + '</div>' + col('b') + '</div>';
-      }).join('') + '</div>';
+    function mid(l) {
+      var p = ps[LABELS.indexOf(l)], h = '<span class="ln ln-' + esc(l) + '">' + esc(l) + '</span>';
+      if (p != null) { var hp = Math.round(100 * p); h += hp === 50 ? '<span class="wf">50%</span>' : TM.winTag(hp > 50 ? hp : 100 - hp, hp > 50, true); }
+      return h;
     }
-    var h2h = headToHead();
-    var empty = !(TA || TB || LG) ? '<p class="mut pr-empty">Pick two teams to line them up.</p>' : '';
-    var y = window.scrollY;
-    main.innerHTML = '<section class="sec col pr">' + title + ctx + '<div class="card pr-card">' + band + rows + '</div>' + h2h + empty + '</section><div style="height:40px"></div>';
-    window.scrollTo(0, y);
-    var q = main.querySelector('.pr-dd input[data-q]');
-    if (q) { q.focus(); var v = q.value; try { q.setSelectionRange(v.length, v.length); } catch (e) {} }
+    function col(side, l) {
+      if (!(side === 'a' ? TA : TB)) return '';
+      var h = '', fl = flags(side, l), n = slots(l);
+      for (var j = 0; j < n; j++) h += playerSel(side, l, j, fl.box[j]);
+      fl.notes.forEach(function (x) { h += '<div class="pr-nt pr-nt-' + x[0] + '">' + esc(x[1]) + '</div>'; });
+      return h;
+    }
+    // one grip per line on each team's outer edge (Shirin's pick G1, 2026-12-23)
+    function grip(side, l) {
+      return (side === 'a' ? TA : TB) && LABELS.length > 1 ? '<span class="pr-gp pr-gp-' + side + '" data-gp="' + side + '~' + esc(l) + '" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : '';
+    }
+    var rows = TA || TB ? '<div class="pr-rows">' + LABELS.map(function (l) {
+      return '<div class="pr-row" data-l="' + esc(l) + '"><div class="pr-sd">' + col('a', l) + '</div><div class="pr-md">' + mid(l) + '</div><div class="pr-sd">' + col('b', l) + '</div>' + grip('a', l) + grip('b', l) + '</div>';
+    }).join('') + '</div>' : '';
+    return { band: band, rows: rows, mid: mid, col: col };
   }
 
   // ---------- the two teams' own matches against each other, league and playoffs (Shirin, 2026-12-21)
@@ -433,6 +465,138 @@
     return D2;
   }
   function dk(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
+
+  // ---------- drag a line by its grip to swap it with another line of the same team (Shirin, 2026-12-23)
+  // The lineup is swapped live while dragging, so whoever you're over is already in your old spot and the odds are the
+  // new ones; dropping anywhere else puts it all back. A singles player trades with the one doubles player they're
+  // over, and a doubles line over a singles line trades only the player over it.
+  var DR = null;
+  function slots(l) { return l.charAt(0) === 'S' ? 1 : 2; }
+  function sideLU(side, v) { if (v) { if (side === 'a') LA = v; else LB = v; } return side === 'a' ? LA : LB; }
+  function dragCls(side, l, j) {
+    if (!DR || !DR.on || DR.side !== side) return '';
+    var k = l + '~' + j;
+    return DR.gap[k] ? 'pr-gap' : DR.moved[k] ? 'pr-mv' : '';
+  }
+  // [from slot, to slot] pairs for a drop on line `to`; j is the player involved when a singles line is
+  function pairsFor(from, to, j) {
+    if (slots(from) === slots(to)) return slots(from) === 1 ? [[from + '~0', to + '~0']] : [[from + '~0', to + '~0'], [from + '~1', to + '~1']];
+    return slots(from) === 1 ? [[from + '~0', to + '~' + j]] : [[from + '~' + j, to + '~0']];
+  }
+  function dragTo(pairs) {
+    var key = pairs.map(function (p) { return p.join('>'); }).join();
+    if (key === DR.key) return;
+    DR.key = key; DR.gap = {}; DR.moved = {};
+    var lu = {};
+    LABELS.forEach(function (l) { lu[l] = (DR.base[l] || []).slice(); });
+    function at(k) { var x = k.split('~'); return [x[0], +x[1]]; }
+    pairs.forEach(function (p) {
+      var f = at(p[0]), t = at(p[1]), v = lu[f[0]][f[1]];
+      lu[f[0]][f[1]] = lu[t[0]][t[1]]; lu[t[0]][t[1]] = v;
+      DR.gap[p[1]] = 1; DR.moved[p[0]] = p[1];
+    });
+    if (!pairs.length) for (var j = 0; j < slots(DR.from); j++) DR.gap[DR.from + '~' + j] = 1;
+    // only the player who is trading stays in hand; a partner goes back to their own spot
+    [].forEach.call(DR.el.children, function (c, i) { c.style.visibility = !pairs.length || DR.moved[DR.from + '~' + i] ? '' : 'hidden'; });
+    sideLU(DR.side, lu);
+    var PT = parts();
+    main.querySelector('.pr-sb').outerHTML = PT.band;
+    // the rows are repainted inside their cells: the grip being held has to stay in the page
+    [].forEach.call(main.querySelectorAll('.pr-row'), function (r) {
+      var l = r.getAttribute('data-l'), sd = r.querySelectorAll('.pr-sd');
+      sd[0].innerHTML = PT.col('a', l); sd[1].innerHTML = PT.col('b', l);
+      r.querySelector('.pr-md').innerHTML = PT.mid(l);
+    });
+    // whoever is in hand shows the rating they'll have where they'd land: singles over a singles spot, doubles over a
+    // doubles one (Shirin, 2026-12-23)
+    [].forEach.call(DR.el.children, function (c, i) {
+      var k = DR.from + '~' + i, to = slotEl(DR.side, DR.moved[k] || k).querySelector('.pr-r'), r = c.querySelector('.pr-r');
+      if (to && r) r.innerHTML = to.innerHTML;
+    });
+    Object.keys(DR.moved).forEach(function (k) { slide(slotEl(DR.side, k), DR.box[DR.moved[k]].top - window.scrollY); });
+  }
+  function slotEl(side, k) { return main.querySelector('.pr-pw[data-ps="p~' + side + '~' + k + '"] .pr-sel'); }
+  function calm() { return !Element.prototype.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function slide(el, top) {
+    if (!el || calm()) return;
+    el.animate([{ transform: 'translateY(' + (top - el.getBoundingClientRect().top) + 'px)' }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
+  }
+  function dragStart() {
+    if (OPEN) { OPEN = ''; delete SEARCH.a; delete SEARCH.b; [].forEach.call(main.querySelectorAll('.pr-ddw'), function (x) { x.remove(); }); }
+    DR.on = true; DR.base = sideLU(DR.side); DR.key = null; DR.box = {}; DR.row = {};
+    LABELS.forEach(function (l) {
+      var top = Infinity, bot = -Infinity;
+      for (var j = 0; j < slots(l); j++) {
+        var r = slotEl(DR.side, l + '~' + j).getBoundingClientRect();
+        DR.box[l + '~' + j] = { top: r.top + window.scrollY, mid: (r.top + r.bottom) / 2 + window.scrollY, left: r.left, w: r.width, h: r.height };
+        top = Math.min(top, r.top + window.scrollY); bot = Math.max(bot, r.bottom + window.scrollY);
+      }
+      DR.row[l] = { top: top, bot: bot };
+    });
+    var b0 = DR.box[DR.from + '~0'], el = document.createElement('div');
+    el.className = 'pr-fl'; el.style.width = b0.w + 'px';
+    for (var j = 0; j < slots(DR.from); j++) el.appendChild(slotEl(DR.side, DR.from + '~' + j).cloneNode(true));
+    document.body.appendChild(el);
+    DR.el = el; DR.dx = DR.x0 - b0.left; DR.dy = DR.y0 - (b0.top - window.scrollY);
+    document.documentElement.classList.add('pr-dragging');
+    DR.raf = requestAnimationFrame(autoScroll);
+  }
+  function dragMove() {
+    var R = DR.row[DR.from], h = R.bot - R.top, left = DR.x - DR.dx, top = DR.y - DR.dy;
+    DR.el.style.transform = 'translate(' + left + 'px,' + top + 'px) rotate(-1deg)';
+    var b0 = DR.box[DR.from + '~0'], mid = top + window.scrollY + h / 2, to = null, best = 28;  // up to 28px outside a line still counts
+    if (Math.abs(left - b0.left) < b0.w) LABELS.forEach(function (l) {
+      var d = Math.max(DR.row[l].top - mid, mid - DR.row[l].bot, 0);
+      if (d < best) { best = d; to = l; }
+    });
+    if (!to || to === DR.from) { dragTo([]); return; }
+    var j = 0;
+    if (slots(DR.from) < slots(to)) j = Math.abs(DR.box[to + '~0'].mid - mid) <= Math.abs(DR.box[to + '~1'].mid - mid) ? 0 : 1;
+    else if (slots(DR.from) > slots(to)) j = mid >= DR.box[to + '~0'].mid ? 0 : 1;  // the one of the pair nearer the singles spot
+    dragTo(pairsFor(DR.from, to, j));
+  }
+  // near the top or bottom of the screen the page scrolls along
+  function autoScroll() {
+    if (!DR || !DR.on) return;
+    var hd = document.querySelector('.tm-hdr'), t = (hd ? hd.getBoundingClientRect().bottom : 0) + 30 - DR.y, b = DR.y - (window.innerHeight - 50), v = t > 0 ? -Math.min(12, t / 4) : b > 0 ? Math.min(12, b / 4) : 0;
+    if (v) { var y = window.scrollY; window.scrollBy(0, v); if (window.scrollY !== y) dragMove(); }
+    DR.raf = requestAnimationFrame(autoScroll);
+  }
+  function dragEnd(drop) {
+    var d = DR;
+    if (!d) return;
+    if (!d.on) { DR = null; return; }
+    if (!drop) dragTo([]);
+    cancelAnimationFrame(d.raf);
+    document.documentElement.classList.remove('pr-dragging');
+    var held = [], gold = Object.keys(d.moved);
+    Object.keys(d.gap).forEach(function (k, i) { var c = d.el.children[gold.length ? +gold[i].split('~')[1] : i]; held.push([k, c.getBoundingClientRect().top]); });
+    d.el.remove(); DR = null; render();
+    // what was in hand settles into its spot, and the gold of a swap fades
+    held.forEach(function (x) { slide(slotEl(d.side, x[0]), x[1]); });
+    if (gold.length && !calm()) gold.concat(Object.keys(d.gap)).forEach(function (k) {
+      var el = slotEl(d.side, k);
+      if (el && !/pr-(er|gn|dup)/.test(el.className)) el.animate([{ backgroundColor: '#FBEBC2', borderColor: '#E6CB87' }, { backgroundColor: '#FFFFFF', borderColor: '#E3DBCD' }], { duration: 900, easing: 'ease-in' });
+    });
+  }
+  main.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest('.pr-gp');
+    if (!g || DR || e.button) return;
+    e.preventDefault();
+    var k = g.getAttribute('data-gp').split('~');
+    DR = { side: k[0], from: k[1], id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, gap: {}, moved: {} };
+  });
+  // iPhones: no long-press selection or page swipe from a grip
+  main.addEventListener('touchstart', function (e) { if (e.target.closest('.pr-gp')) e.preventDefault(); }, { passive: false });
+  window.addEventListener('pointermove', function (e) {
+    if (!DR|| e.pointerId !== DR.id) return;
+    DR.x = e.clientX; DR.y = e.clientY;
+    if (!DR.on) { if (Math.abs(DR.x - DR.x0) + Math.abs(DR.y - DR.y0) < 5) return; dragStart(); }
+    dragMove();
+  });
+  window.addEventListener('pointerup', function (e) { if (DR && e.pointerId === DR.id) dragEnd(true); });
+  window.addEventListener('pointercancel', function (e) { if (DR && e.pointerId === DR.id) dragEnd(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') dragEnd(false); });
 
   // ---------- events
   main.addEventListener('click', function (e) {

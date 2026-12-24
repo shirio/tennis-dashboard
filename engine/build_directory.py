@@ -2592,6 +2592,11 @@ TEAM_PREFIX_FOLDER = {
 }
 
 
+# Nationals team names the map above misses, by the spelling TennisLink printed ("MidAtlantic/Mitrovic/18&Over3.5W").
+# Kept apart because they only place people who otherwise have no page (_section_of).
+TEAM_PREFIX_LATE = {"midatlantic": "midatlantic", "pnw": "pnw", "pacificnorthest": "pnw"}
+
+
 def _page_href(pid: str) -> str:
     """Site-root path of a player page id."""
     return f"players/{pid}.html" if "/" in pid else f"{PLAYER_DIR.as_posix()}/{pid}.html"
@@ -2650,6 +2655,23 @@ def _folder_planner(crawl: dict):
     return folder
 
 
+def _section_of(person: dict, matches: dict):
+    """The section folder of someone _folder_planner can't place, from the teams they played for (Shirin,
+    2026-12-23: Mesanie Lee, only ever seen at 2024 Nationals, had no page, so odds with her couldn't open
+    Matchups). A section championship's area is that section; at Nationals the team's name starts with it.
+    None when the team only says Intermountain (no one state) or is named some other way."""
+    from collections import Counter
+    slug = SECTION_SLUGS.get(f"USTA/{person.get('area') or ''}")
+    if slug:
+        return slug
+    votes: Counter = Counter()
+    for mm in person.get("matches") or []:
+        pre = str((matches.get(mm[0]) or {}).get(mm[2]) or "").split("/")[0].strip().lower()
+        if pre in TEAM_PREFIX_LATE:
+            votes[TEAM_PREFIX_LATE[pre]] += 1
+    return votes.most_common(1)[0][0] if votes else None
+
+
 def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
@@ -2692,6 +2714,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     _CRAWL = load_crawl(YEAR_FROM) or {}
     _PAST_PEOPLE.clear()
     planners: dict[int, object] = {}
+    crawls = {YEAR_FROM: _CRAWL}
     pages: dict[str, dict] = {}
     pid_page: dict[str, str] = {}
     c_hist, c_tl, core_of = {}, {}, {}
@@ -2706,6 +2729,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             old_c = load_crawl(y)
             if not old_c:
                 continue
+            crawls[y] = old_c
             o_tl = load_timelines(players, old_c)
             o_hist = crawl_histories(old_c, o_tl, _with_mxq(load_line_timelines(players, old_c)),
                                      load_line_timelines(players, old_c, singles=True))
@@ -2752,18 +2776,10 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     near = set(c_hist) if ALL_STATES else _people_near_state(_CRAWL, YEAR_FROM, STATE.lower())
     if not ALL_STATES:
         near |= {c for c, (y, _) in _PAST_PEOPLE.items() if planners[y](c) == STATE.lower()}
-    for cpid in sorted(c_hist):
-        if cpid in pid_page or cpid not in near:
-            continue
-        if cpid in _PAST_PEOPLE:
-            py, person = _PAST_PEOPLE[cpid]
-            fold = planners[py](cpid)
-        else:
-            person = _CRAWL["people"][cpid]
-            fold = folder_of(cpid)
+    unplaced = []
+
+    def add_page(cpid: str, person: dict, fold: str) -> None:
         area = person.get("area") or ""
-        if not fold:
-            continue  # can't tell where they're from: no page, the name stays plain text (Shirin, 2026-12-03)
         base = _slug(person["name"]) if fold == STATE.lower() else f"{fold}/{_slug(person['name'])}"
         pg, k = base, 2
         while pg in pages:
@@ -2798,7 +2814,35 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
         pages[pg] = {"p": p, "hist": c_hist[cpid], "pit": TimelinePit(c_tl.get(cpid)), "info": info}
         pid_page[cpid] = pg
+
+    for cpid in sorted(c_hist):
+        if cpid in pid_page or cpid not in near:
+            continue
+        if cpid in _PAST_PEOPLE:
+            py, person = _PAST_PEOPLE[cpid]
+            fold = planners[py](cpid)
+        else:
+            py, person, fold = YEAR_FROM, _CRAWL["people"][cpid], folder_of(cpid)
+        if fold:
+            add_page(cpid, person, fold)
+        else:
+            unplaced.append((cpid, py, person))
     _plan_list_pages(db, pages, pid_page, newest, shiq)
+    if ALL_STATES:
+        # Then the people the crawl's area can't place, by the section their team played for (_section_of).
+        # Last, so no page already planned changes its address, and never someone who is really a player with a
+        # page under another crawl id (those fold into that page). The NV-only build leaves them out, for size.
+        page_cpid = {pg: c for c, pg in pid_page.items()}
+        folded = _crawl_aliases(crawls, pages, page_cpid, _people_genders(crawls))
+        n = 0
+        for cpid, py, person in sorted(unplaced, key=lambda u: (-len(c_hist[u[0]]), u[0])):
+            fold = None if cpid in folded else _section_of(person, crawls[py].get("matches") or {})
+            # Not placed, or the section already has a page under that name (most often the same person under another
+            # crawl id, but a name alone doesn't prove it): no page, the name stays plain text (Shirin, 2026-12-03)
+            if fold and f"{fold}/{_slug(person['name'])}" not in pages:
+                add_page(cpid, person, fold)
+                n += 1
+        print(f"  [pages] {n} players placed by their team's section; {len(unplaced) - n} still without a page")
     return pages, pid_page
 
 
@@ -3188,6 +3232,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     from engine.crawl_history import load_line_timelines
     info: dict[str, dict] = {}
 
+    from engine.shiq_display import to_display
+
     def _shrunk_so(off, n):
         """singles offset (singles shIQ - shIQ), shrunk toward 0 by n/(n+10) singles matches: 6 singles
         matches shouldn't outweigh 50 (Shirin, 2026-12-04: Yari plays far more singles than Emmy)"""
@@ -3209,6 +3255,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         raw = _RAW_SHIQ.get(cpid) or {}
         if _num(raw.get("shiq")) is not None:
             info[cpid]["eq"] = _num(raw.get("shiq"))
+            info[cpid]["elv"] = _num(raw.get("level_played"))
             if n_s and _num(raw.get("shiq_singles")) is not None:
                 info[cpid]["eso"] = _shrunk_so(_num(raw.get("shiq_singles")) - _num(raw.get("shiq")), n_s)
         info[cpid]["sn"] = int(n_s or 0)  # rated singles lines (Matchups' singles edge needs 3+ on both sides)
@@ -3236,6 +3283,7 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         # state answers to it (2026-12-22: Heather George, 4.0 in Nevada, carried a Utah player's 2.63)
         if rp and _num(rp.get("global_rating")) is not None and _num((_RAW_SHIQ.get(cpid) or {}).get("shiq")) is None:
             rec["eq"] = _num(rp["global_rating"])
+            rec["elv"] = _num(rp.get("shiq_level_played"))
             if _num(rp.get("shiq_singles")) is not None:
                 rec["eso"] = _shrunk_so(_num(rp["shiq_singles"]) - rec["eq"], _num(rp.get("shiq_singles_matches")) or 0)
             else:
@@ -3246,6 +3294,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             # no engine record matched (2026-12-23: Shannon Demus, 19 doubles lines, got no no-singles penalty)
             rec["sn"] = int(_num(v["p"].get("shiq_singles_matches")) or 0)
             rec["dn"] = max(0, int(_num(v["p"].get("shiq_matches")) or 0) - rec["sn"])
+        if rec.get("eso") is not None and rec.get("sn"):
+            # today's singles rating as shown (display scale, no no-singles penalty), like a singles line's "sg"
+            rec["ssq"] = to_display(rec["eq"] + rec["eso"], rec.get("elv"))
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))

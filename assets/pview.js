@@ -263,6 +263,16 @@
     var c = ['hr', cls].filter(Boolean).join(' ');
     return '<div class="' + c + '"' + (href ? ' data-href="' + esc(href) + '"' : '') + '>' + cells + '</div>';
   }
+  // a line's % opens Matchups for the four (or two) who played it, this player's side on the left; the score is the
+  // way to the match page (Shirin, 2026-12-23)
+  var OWN = D._page || pageOf(location.href);
+  function pageOf(h) { var p = new URL(h, location.href).pathname, i = p.indexOf('/players/'); return i >= 0 ? p.slice(i + 1) : null; }
+  function muHref(r) {
+    var a = (r.p || []), b = (r.o || []), pg = function (s) { var h = person(s[0]).h; return h && pageOf(h); };
+    if (!OWN || a.length > 1 || b.length !== a.length + 1) return null;
+    var q = [['a', OWN], ['b', pg(b[0])]].concat(a.length ? [['a2', pg(a[0])], ['b2', pg(b[1])]] : []);
+    return q.every(function (x) { return x[1]; }) ? ROOT + 'matchups.html#' + q.map(function (x) { return x.join('='); }).join('&') : null;
+  }
   function person(i) { var p = D.pp[i] || ['']; return { n: p[0], h: p[1] || null }; }
   var SUFFIX = /^(jr|sr|ii|iii|iv|v|vi)\.?$/i;  // "Mercedes Renteria IV" -> M. Renteria (Shirin, 2026-12-04)
   function shortName(n) { var parts = n.split(/\s+/).filter(Boolean); while (parts.length > 2 && SUFFIX.test(parts[parts.length - 1])) parts.pop(); return parts.length > 1 ? parts[0].charAt(0) + '. ' + parts[parts.length - 1] : n; }
@@ -384,7 +394,7 @@
     // ---- matches
     var nm0 = D.nm || '', meLab = nm0.split(/\s+/).filter(Boolean).length ? esc(nm0.split(/\s+/).filter(Boolean)[0]) : 'Me';
     out.tb = D.R.map(function (r) {
-      var wko = r.k && !r.nw, ls = lineShort(r.n), q = r.q, mixed = r.x, lg = r.l || '';
+      var wko = r.k && !r.nw, ls = lineShort(r.n), sg = !r.x && r.sg, q = sg || r.q, mixed = r.x, lg = r.l || '';
       var dlt = q && !wko ? delta(q[1] - q[0]) : '';
       var before = q && !wko ? fx(q[0], 2) : '';  // going in, like partners and opponents (Shirin, 2026-12-02)
       // mixed lines carry no shIQ: everyone shows the USTA rating in effect then, in their gender's ink, no change
@@ -408,13 +418,14 @@
         var lgt = sh ? '<span class="lgf">' + esc(lgd) + '</span><span class="lgs">' + esc(sh) + '</span>' : esc(lgd);
         lgh = lhref ? '<a href="' + lhref + '">' + lgt + '</a>' : lgt;
       }
-      function names(side, us) {
+      function names(side, us, sgl) {  // sgl: singles ratings on a singles line, [going in, after] per player
         return (side || []).map(function (s, i) {
-          var p = person(s[0]), rt = s[1], d = rt ? s[2] : null;
+          var p = person(s[0]), rt = s[1], d = rt ? s[2] : null, one = (sgl || [])[i];
+          if (one) { rt = fx(one[0], 2); d = one[1] - one[0]; }
           if (mixed && !wko && !rt) { var uh = uHtml((us || [])[i]); return '<span class="pn">' + nameLink(p) + (s[3] ? ' <span class="dqt">(DQ)</span>' : '') + (uh ? ' <span class="rp">' + uh + '</span>' : '') + '</span>'; }
           return '<span class="pn">' + nameLink(p) +
             (s[3] ? ' <span class="dqt">(DQ)</span>' : '') +
-            (rt ? ' <span class="rp"><span class="rt">' + esc(rt) + '</span>' + (wko || d == null ? '' : '<span class="pd">' + delta(d) + '</span>') + '</span>' : '') +
+            (rt ? ' <span class="rp"><span class="rt' + (one ? ' rs' : '') + '">' + esc(rt) + '</span>' + (wko || d == null ? '' : '<span class="pd">' + delta(d) + '</span>') + '</span>' : '') +
             '</span>';
         }).join('');
       }
@@ -427,9 +438,9 @@
       // it always shows, rating and change only when known: a match newer than the last ratings run has neither
       // (Shirin, 2026-12-08); on a default, only the side that showed up gets it (2026-12-03)
       var me = (wko && r.o && !before && !meDq) ? '' : '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq +
-        (before ? ' <span class="rp"><span class="rt">' + before + '</span>' + (dlt ? '<span class="pd">' + dlt + '</span>' : '') + '</span>' : '') + '</span>';
+        (before ? ' <span class="rp"><span class="rt' + (sg ? ' rs' : '') + '">' + before + '</span>' + (dlt ? '<span class="pd">' + dlt + '</span>' : '') + '</span>' : '') + '</span>';
       var partner = me + (names(r.p, r.pu) || (me ? '' : '<span class="mut">—</span>'));
-      var opps = names(r.o, r.ou);
+      var opps = names(r.o, r.ou, r.os);
       var mth = teamHref(r.mh), oth = teamHref(r.oh);
       var mytH = mth ? '<a class="tm" href="' + mth + '">' + esc(r.mt) + '</a>' : '<span class="tm">' + esc(r.mt) + '</span>';
       var optH = oth ? '<a class="tm" href="' + oth + '">' + esc(r.ot) + '</a>' : '<span class="tm">' + esc(r.ot) + '</span>';
@@ -450,12 +461,14 @@
       var mhref = r.u ? ROOT + 'match.html?st=' + r.u[0] + '&y=' + r.u[1] + '&s=' + r.u[2] + '&m=' + esc(r.m) : null;
       // this side's chance going in, arrow toward the winner (Shirin's W1, 2026-12-19)
       // (on profiles this runs before site.js: site.js draws it from data-wc)
-      if (r.c != null && !wko && !r.dq && !r.nw) {
-        var wc = r.w ? r.c : 100 - r.c;
-        sc += window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, !!r.w) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (r.w ? 1 : 0) + '"></span>';
-      }
       if (mhref) sc = '<a class="scl" href="' + mhref + '">' + sc + '</a>';
-      var cls = [post && 'post', r.dq && 'dq', wko && 'wko'].filter(Boolean).join(' ');
+      if (r.c != null && !wko && !r.dq && !r.nw) {
+        var wc = r.w ? r.c : 100 - r.c, muh = muHref(r);
+        sc += (muh ? '<a class="oddl" href="' + esc(muh) + '">' : '') + (window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, !!r.w) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (r.w ? 1 : 0) + '"></span>') + (muh ? '</a>' : '');
+      }
+      // ratings in color: mixed purple, doubles pink or blue, singles ratings (r.sg, r.os) the same with a soft wash (Shirin, 2026-12-23)
+      var qk = mixed ? 'q-x' : g === 'M' ? 'q-m' : 'q-w';
+      var cls = [post && 'post', r.dq && 'dq', wko && 'wko', qk].filter(Boolean).join(' ');
       var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g);
       if (lg === 'Tri-Level' && r.fn && r.fn.length > 1) {
         // a Tri-Level line shows the whole flight's range ("3.5–4.5", "6.0–8.0"), like the Leagues page
@@ -465,7 +478,7 @@
       }
       return '<tr data-y="' + year(r.d) + '" data-lv="' + esc(lvTxt) + '" data-lg="' + esc(lg + (r.ls ? ' ' + r.ls : '')) + '" ' +
         'data-ln="' + esc(ls) + '" data-pt="' + esc(r.pt) + '"' + (mixed ? ' data-x="1"' : '') + (q && !wko ? ' data-d="' + fx(q[1] - q[0], 4) + '"' : '') +
-        ' data-w="' + (wko || r.dq || r.nw ? '' : (r.w ? 1 : 0)) + '"' + (cls ? ' class="' + cls + '"' : '') + (mhref ? ' data-href="' + mhref + '"' : '') + '>' +
+        ' data-w="' + (wko || r.dq || r.nw ? '' : (r.w ? 1 : 0)) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' +
         '<td class="c-date">' + esc(mdy(r.d)) + '</td><td class="c-lv">' + lvHtml + '</td><td class="c-lg">' + lgh + '</td>' +
         '<td class="c-line"><span class="ln ln-' + esc(ls) + '">' + esc(ls) + '</span></td>' +
         '<td class="c-pt">' + partner + mytH + '</td><td class="c-sc">' + sc + '</td><td class="c-op">' + opps + optH + '</td></tr>';
