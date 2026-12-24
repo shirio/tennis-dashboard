@@ -1582,7 +1582,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
   .sgr .h[data-k="p"] .hl { position: absolute; right: 0; bottom: 0; white-space: nowrap; }
 }
 /* ---------- Matchups (matchups.html, assets/matchups.js; Shirin's pick A1, 2026-12-14) */
-.mu { max-width: 1040px; margin-left: auto; margin-right: auto; }
+/* both Matchups tabs share one centered column, so the card sits under both sides and the title stays put between
+   tabs (Shirin, 2026-12-23); 802px of content is what an opened match table needs */
+.sec.mu, .sec.pr { max-width: 850px; margin-left: auto; margin-right: auto; }
 .phd .who .sub .cmp-w { margin-left: 12px; white-space: nowrap; }  /* same divider, icon and weight as team and league pages (Shirin, 2026-12-23) */
 .cmp-w .cmp-div { display: inline-block; width: 1px; height: 16px; margin-right: 12px; vertical-align: -3px; background: #D9D1C3; }
 .cmp-w .cmp-go { color: var(--accent); font-size: 14px; font-weight: 400; }
@@ -1606,7 +1608,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-empty { margin: 8px 2px; }
 .mu-card { margin-bottom: 16px; }
 /* summary = R1 scoreboard (Shirin's pick, 2026-12-17) */
-@media (min-width: 761px) { .mu-card { width: fit-content; min-width: 470px; padding-left: 26px; padding-right: 26px; } }
+@media (min-width: 761px) { .mu-card { padding-left: 26px; padding-right: 26px; } }
 .mu-sum { text-align: center; }
 .mu-nms { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: end; }
 .mu-nms .nb { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
@@ -1942,3 +1944,12 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
    number + arrow put it there only for a left arrow (Shirin, 2026-12-22); 10px = the arrow and its gap */
 .gi .wf.wr, .mt-ch .wf.wr { position: relative; left: 10px; }
 @media (min-width: 761px) { .mt-mid .wf.wr { position: relative; left: 10px; } }  /* phones' line cards have no room for the arrow */
+/* desktop player pages sit in one centered column as wide as a full match table, instead of against the left edge
+   (Shirin, 2026-12-23). The Matches card fills it, so filtering never shifts the page; extra columns grow it to the
+   right as far as the window allows. The header's soft tint still runs edge to edge. */
+@media (min-width: 761px) {
+  body[data-page="player"] #main > .sec { max-width: 944px; margin-left: auto; margin-right: auto; }
+  body[data-page="player"] #main > .phd { border-image: linear-gradient(180deg, #FBF8F1 0%, var(--page) 100%) fill 0 / 0 / 0 100vw; }
+  body[data-page="player"] .mcard { min-width: 100%; max-width: min(100vw - 48px, 50vw + 424px); }
+  body[data-page="player"] .mcard table.pm { width: 100%; }
+}
