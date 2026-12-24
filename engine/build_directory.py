@@ -3242,6 +3242,10 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
                 rec.pop("eso", None)
             rec["sn"] = int(_num(rp.get("shiq_singles_matches")) or 0)
             rec["dn"] = max(0, int(_num(rp.get("shiq_matches")) or 0) - rec["sn"])
+        if "dn" not in rec:
+            # no engine record matched (2026-12-23: Shannon Demus, 19 doubles lines, got no no-singles penalty)
+            rec["sn"] = int(_num(v["p"].get("shiq_singles_matches")) or 0)
+            rec["dn"] = max(0, int(_num(v["p"].get("shiq_matches")) or 0) - rec["sn"])
         rec.update(name=_nc(v["p"]["name"]), page=_page_href(pg), usta=usta,
                    shiq=float(sq) if sq not in (None, "", "None") else rec.get("shiq"), bump=_bump_brief(b),
                    place=_search_place(i, v["p"], _page_href(pg)))
