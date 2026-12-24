@@ -1251,7 +1251,7 @@
   // Singles & Doubles explorer, a whole state (Shirin, 2026-12-07: "directory level for an entire state")
   // =====================================================================
   // Filters live in the hash (the staging viewer drops query strings): y, v (sg/db), season, div, tag, level,
-  // with (partner's id), vs (opponent's id). One year loads at a time (sitedata/<st>/xp-<year>.js).
+  // with (partner's id), vs (opponent's id), pair (with's partner: opens that pair and scrolls to it). One year loads at a time (sitedata/<st>/xp-<year>.js).
   function xpHash() { var o = {}; new URLSearchParams(location.hash.slice(1)).forEach(function (v, k) { o[k] = v; }); return o; }
   function xpHref(f, o) {
     var x = Object.assign({}, f, o), p = new URLSearchParams();
@@ -1283,7 +1283,8 @@
   function xpPaint(IX, X, f, years, opt) {
     var R = opt ? opt.root : main();
     var OLD = f.y !== years[0];  // a past year: NTRP and shIQ headers say "then" (Shirin, 2026-12-08)
-    var kind = f.v, P = X.P;
+    var kind = f.v, P = X.P, pairId = f.pair;
+    delete f.pair;  // used once, so the filter links on the page don't carry it along
     function pref(r) { return typeof r === 'number' ? P[r] : null; }
     function pname(r) { var p = pref(r); return p ? p[1] : String(r).replace(/^~/, ''); }
     var LEFT = {}; (IX.lefty || []).forEach(function (pg) { LEFT[pg] = 1; });
@@ -1395,6 +1396,9 @@
     }
     var st = { key: 'w', desc: true, min: 3,  /* 3+ matches by default (Shirin, 2026-12-08) */ q: '', open: {}, all: false };
     if (withIx != null || vsIx != null) st.min = 1;
+    // from a pair's record in Matchups: their row starts open and in view (Shirin, 2026-12-23)
+    var pairIx = kind === 'db' && withIx != null && pairId != null ? pidIx[pairId] : null, goRow = '';
+    if (pairIx != null) { goRow = [withIx, pairIx].sort(pairOrder).join('|'); if (box[goRow]) st.open[goRow] = 1; else goRow = ''; }
     // ---- person filters (partner / opponent): pick from everyone in this year
     function chip(key, ix, label) {
       var o = {}; o[key] = '';
@@ -1624,6 +1628,14 @@
       }
     }
     draw();
+    if (goRow) showPair();
+    // the pair's row near the top of the screen, only when it and its matches don't already fit
+    function showPair() {
+      var row = Array.prototype.filter.call(grid.querySelectorAll('.xp-r'), function (r) { return r.dataset.x === goRow; })[0]; if (!row) return;
+      var hd = document.querySelector('.tm-hdr'), top = (hd ? hd.offsetHeight : 0) + 56, a = row.firstElementChild.getBoundingClientRect();
+      var dw = row.nextElementSibling, b = dw ? dw.getBoundingClientRect().bottom : a.bottom;
+      if (a.top < top || b > window.innerHeight) window.scrollTo(0, window.scrollY + a.top - top);
+    }
   }
 
   function playoffs(D, L) {
