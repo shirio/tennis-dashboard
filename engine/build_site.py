@@ -1553,7 +1553,7 @@ def _engine_info(info: dict) -> dict:
 
 
 SINGLES_POINTS = 3.0  # singles lines in the last 6 months count 1, older ones up to 2 years 0.5
-SINGLES_TIE = 0.05  # lineup totals this close count as a tie, broken by singles experience
+SINGLES_TIE = 0.0  # lineup totals this close count as a tie, broken by singles experience
 SINGLES_NEAR = 2.0  # a near miss can still play singles when clearly stronger than every qualifier
 
 LINE_FMT: dict = defaultdict(Counter)  # (season, tag, div, level) and coarser keys -> Counter of (singles, doubles)
@@ -1922,6 +1922,10 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         cand += [p for p in sq if p not in cand and singles_ok(p)]
     if len(cand) < n_s:
         cand += sorted((p for p in sq if p not in cand), key=lambda p: -sq[p])[:n_s - len(cand)]
+    def singles_lines_2y(p):
+        return sum(1 for y, mo, d, fl in (info.get(p) or {}).get("sx") or []
+                   if last and 0 <= (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 744)
+
     from itertools import combinations
     combos = []
     for singles in combinations(sorted(cand), n_s):
@@ -1931,7 +1935,10 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         total = sum(spick[p] for p in singles) + 0.5 * sum(sq[p] for p in rest)
         # near-tie key: singles wins beyond what the ratings expected over two years (Shirin, 2026-12-19: Michelle
         # Meert, 2-3 in 2026 singles against 4.2 expected, took S1 over Megan Bell on singles "experience")
-        combos.append((total, sum(singles_won_over(p, last) for p in singles), sorted(singles, key=lambda p: -ss[p]), rest))
+        # (2026-12-23: in close 2026 singles lines, wins beyond expected picked the winner 49% of the time, no
+        # better than a coin; singles record 50%, more singles lines 51.5%, the higher strength 52%. Shirin picked
+        # no tie window: the best total wins; singles experience only settles exact ties)
+        combos.append((total, sum(singles_lines_2y(p) for p in singles), sorted(singles, key=lambda p: -ss[p]), rest))
     top = max(c[0] for c in combos)
     # near tie: the players who have beaten their singles odds most take the singles spots (Shirin, 2026-12-16: Yari, 27.5
     # singles points, over Shi, 7.5, on 2027 40+ 3.5 All In 1; singles experience doesn't predict singles
