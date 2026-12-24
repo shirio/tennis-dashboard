@@ -1967,6 +1967,21 @@
   // mixed flight); the flight's division only when we don't know theirs
   function ownDiv(p, div) { return p && p.g ? (p.g === 'M' ? 'M' : 'W') : div; }
   TM.ratingInk = function (u, d) { return ratingInk(u, d); };
+  // a player's ratings after their level, with no labels: the color says which is which (Shirin, 2026-12-24). Someone
+  // who plays a lot of mixed: the better of singles and doubles, then mixed. Everyone else: singles, then doubles.
+  // Singles sits on the soft wash and mixed is purple. A rating needs 3 matches behind it, as on the player's own page.
+  // p = a people.js row; near = drop a singles rating within this much of the doubles one (Home cards, Shirin, 2026-12-24)
+  TM.ratingVals = function (p, near) {
+    var q = p[4] === 'M' ? 'q-m' : 'q-w', out = [];
+    function v(x, c, wash) { return '<span class="' + c + '"><span class="mq-v mq' + (wash ? ' rs' : '') + '">' + f2(x) + '</span></span>'; }
+    var s = p[12] != null && p[11] >= 3 ? p[12] : null, d = p[5] != null && (s == null || p[14] == null || p[14] >= 3) ? p[5] : null;
+    if (near && s != null && d != null && Math.abs(s - d) <= near + 1e-9) s = null;
+    if (p[6] != null && s != null && d != null) { if (s > d) d = null; else s = null; }
+    if (s != null) out.push(v(s, q, 1));
+    if (d != null) out.push(v(d, q));
+    if (p[6] != null) out.push(v(p[6], 'q-x'));
+    return out;
+  };
   // text color for a player's mxQ: the middle (violet) stop of the mixed chip ramp at the pair level (2 x mxQ),
   // deepened toward ink like ratingInk (Matchups Q1c, Shirin 2026-12-17)
   TM.mixedInk = function (x) { x = parseFloat(x); return isNaN(x) ? '' : hexMix(xStops(2 * x)[1], '#2A1E3E', .18); };
@@ -2655,8 +2670,9 @@
     }
     rows.sort(function (a, b) { return dk(b.m.d) - dk(a.m.d); });
     var p = P || { n: f.n, usta: '', sq: null };
-    // mxQ beside shIQ, like the profile header: mixed-only players and heavy mixed players (Shirin, 2026-12-11)
-    var ppx = (people || cache._people || []).find(function (x) { return x[1] === f.page; }), pmx = ppx && ppx[6] != null ? ppx[6] : null;
+    var ppx = (people || cache._people || []).find(function (x) { return x[1] === f.page; });
+    // the same ratings as Matchups (Shirin, 2026-12-24); someone not on the people list has just the one number
+    var rv = TM.ratingVals(ppx || [p.n, '', '', '', p.g, p.sq], 0.02), DOT = '<span class="lab"> · </span>';
     // Follow card (Shirin, 2026-12-03, "side by side"): header = name, USTA now · shIQ; each row = date with the
     // player's shIQ change for that line, set scores, partner then vs then opponents (each with the USTA rating in
     // effect that season and the shIQ going into the match), and the level + line chips side by side
@@ -2705,9 +2721,7 @@
     // the page path from this season's data wins: a follow saved before pages moved folders keeps working
     var home = ROOT + ((P && P.page) || f.page);
     return '<div class="card fc"' + cardLink(home) + '>' + TM.starButton(f, 20) + '<div class="fh"><a class="nm" href="' + esc(home) + '">' + esc(p.n) + '</a>' +
-      (now || p.sq != null || pmx != null ? ' <span class="fhr">' + (now ? '<span style="color:' + (ratingInk(now, ownDiv(p, hdiv)) || 'inherit') + '">' + esc(now) + '</span>' : '') +
-        (p.sq != null ? '<span class="lab">' + (now ? ' · ' : '') + f2(p.sq) + '</span>' : '') +
-        (pmx != null ? '<span class="lab">' + (now || p.sq != null ? ' · ' : '') + 'mxQ ' + f2(pmx) + '</span>' : '') + '</span>' : '') +
+      (now || rv.length ? ' <span class="fhr">' + (now ? ['<span style="color:' + (ratingInk(now, ownDiv(p, hdiv)) || 'inherit') + '">' + esc(now) + '</span>'] : []).concat(rv).join(DOT) + '</span>' : '') +
       (TM.bumpSeason() && p.bump && p.bump[0] !== 'hold' ? ' ' + bumpHtml(p) : '') + (folStName(st) ? ' <span class="fst">' + esc(folStName(st)) + '</span>' : '') + '</div>' +  // in season: the forecast arrow beside the ratings
       '<div class="ms">' + ms + '</div></div>';
   }
