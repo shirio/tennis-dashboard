@@ -3443,6 +3443,10 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     # otherwise the men's/women's teams they played on.
     import engine.build_site as _bs
     _bs.LINE_TL_E = line_tl_e
+    _bs.SLINE_TL = {}
+    for c in years.values():  # singles ratings per singles line, for the Singles list (Shirin, 2026-12-24)
+        for cpid, d in load_line_timelines(players, c, singles=True).items():
+            _bs.SLINE_TL.setdefault(cpid, {}).update(d)
     _bs.GENDER = _people_genders(years)
     for cpid, rec in info.items():
         if cpid in _bs.GENDER:

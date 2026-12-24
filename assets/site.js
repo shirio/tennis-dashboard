@@ -1379,7 +1379,8 @@
       var oqs = [];
       r.games.forEach(function (g) { if (g.oq.length && g.oq.every(function (x) { return x != null; })) oqs.push(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length); });
       r.opp = oqs.length ? oqs.reduce(function (a, b) { return a + b; }, 0) / oqs.length : null;
-      var sq = r.refs.map(function (x) { var p = pref(x); return p ? (p[6] != null ? p[6] : p[4]) : null; });  // shIQ then: at that year's end (Shirin, 2026-12-08)
+      var sq = r.refs.map(function (x) { var p = pref(x); return !p ? null : kind === 'sg' ? (p[7] != null ? p[7] : null) : p[6] != null ? p[6] : p[4]; });  // singles: the singles rating (Shirin, 2026-12-24)
+       // shIQ then: at that year's end (Shirin, 2026-12-08)
       r.sq = sq.every(function (x) { return x != null; }) ? sq.reduce(function (a, b) { return a + b; }, 0) / sq.length : null;
       r.usta = r.refs.length === 1 && pref(r.refs[0]) ? pref(r.refs[0])[3] || '' : '';
       r.n = r.refs.map(pname).join(' / ');
@@ -1451,12 +1452,14 @@
         var lgl = lvChip(xpLineLevel(g.lg[4], g.l), g.lg[3]);  // the level's colored chip (Shirin, 2026-12-08)
         return '<div class="xg' + (g.stage ? ' post' + (pp ? '' : ' po-f') + (pn ? '' : ' po-l') : '') + '"><a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a>' + (opt ? '' : '<span class="nw xp-lv">' + lgl + '</span>') +
           '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
-          '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + oq + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
+          '<span class="xp-op">' + opp + (oq ? ' <span class="lab">' + (kind === 'sg' ? rate(+oq, (pref(r.refs[0]) || [])[5] === 'M') : oq) + '</span>' : '') + (g.stage ? ' <span class="lab">· ' + g.stage + '</span>' : '') + '</span>' +
           '<a class="xp-sc" href="' + mu + '">' + esc(g.s) + '</a><span class="xp-fv' + (g.fav == null ? '' : g.fav >= 50 ? ' fav' : ' dog') + '">' + xpFavText(g.fav) + '</span>' +
           '<span class="xp-dq">' + (dq.length === 1 ? DELTA(dq[0]) : '') + '</span><span class="xp-lc">' + lnChip(g.l) + '</span></div>';  // the line, always, as the last column (Shirin, 2026-12-08)
       }).join('') + '</div></div>';
     }
     var CAP = 150, DOTS = 20;
+    // singles ratings sit on the soft wash everywhere, in the player's color (Shirin, 2026-12-23)
+    function rate(v, man) { return v == null ? '' : kind === 'sg' ? '<span class="' + (man ? 'q-m' : 'q-w') + '"><span class="mq rs xp-sr">' + f2(v) + '</span></span>' : f2(v); }
     function draw() {
       var qw = st.q.toLowerCase().split(/\s+/).filter(Boolean);
       var list = rows.filter(function (r) {
@@ -1492,12 +1495,13 @@
           return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid })) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
         }).join('') + '</span>';
         var p0 = r.refs.length === 1 ? pref(r.refs[0]) : null, ink = p0 && r.usta ? ratingInk(r.usta, p0[5] === 'M' ? 'M' : 'W') : '';
+        var man = p0 && p0[5] === 'M';
         var cell = {
           t: '<span class="c-t">' + (r.tid != null ? tlk(r.tid) + (r.nt > 1 ? ' <span class="lab">+' + (r.nt - 1) + '</span>' : '') : '') + '</span>',
           v: '<span class="chipsrow c-v">' + r.lvls.map(function (x) { return lvChip(x[0], x[1]); }).join('') + '</span>',
           u: r.refs.length > 1 ? '<span class="c-n xp-pr xp-uc">' + r.refs.map(function (x) { return '<span class="xp-pp">' + nt(x) + '</span>'; }).join('<span class="xp-sl"> / </span>') + '</span>'
             : '<span class="c-n"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + ntrpSlot(r.usta) + '</span>',
-          q: '<span class="c-n">' + f2(r.sq) + '</span>', w: '<span class="c-n"><button type="button" class="xp-rec' + (open ? ' on' : '') + '" aria-expanded="' + open + '">' + wl(r.w, r.lo) + '</button></span>',
+          q: '<span class="c-n">' + rate(r.sq, man) + '</span>', w: '<span class="c-n"><button type="button" class="xp-rec' + (open ? ' on' : '') + '" aria-expanded="' + open + '">' + wl(r.w, r.lo) + '</button></span>',
           p: '<span class="c-n">' + Math.round(100 * r.w / (r.w + r.lo)) + '%</span>', o: '<span class="c-n">' + f2(r.opp) + '</span>',
           l: chips, r: dots
         };
