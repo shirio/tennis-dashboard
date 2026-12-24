@@ -38,7 +38,7 @@
   function loadPeople() { return peopleReady || (peopleReady = TM.load(st() + '/people').then(function () { return PEOPLE || []; })); }
 
   // ---------- one player's data from their page
-  var DATA = {}, SMAIN = {};
+  var DATA = {};
   function loadPlayer(page) {
     if (DATA[page]) return DATA[page];
     return (DATA[page] = fetch(ROOT + page).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
@@ -48,9 +48,6 @@
       // the page's people links are relative to players/<area>/: make them work from here
       D.pp = D.pp.map(function (p) { return [p[0], p[1] ? pagePath(new URL(p[1], base)) : null]; });
       D._page = page;
-      // a singles-first player's main rating on their own page is the singles one, on the wash (Shirin's pick I4, 2026-12-23)
-      var sm = /<span class="v"><span class="rq rs">([\d.]+)</.exec(html);
-      SMAIN[page] = sm ? +sm[1] : null;
       D._lefty = /<img class="lefty"/.test(html);  // the profile header carries the lefty hand (Shirin's list)
       var tb = document.createElement('tbody');
       tb.innerHTML = window.TMPV(D, ROOT).tb;
@@ -161,31 +158,13 @@
     var ink = TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
     return ' <span class="nt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2]) + '</span>';
   }
-  // the one rating shown beside the level, unlabeled, as elsewhere ("4.0c · 3.66"): used when every player on the
-  // page shows only shIQ or only mxQ, so a label would say nothing (Shirin, 2026-12-22)
-  function bareQ(page, noMx) {
-    var p = BYPAGE[page]; if (!p) return '';
-    var m = p[5] != null ? mainQ(page, noMx) : p[6] != null && !noMx ? mxVal(p) : '';
-    return m && (p[2] ? ' · ' : ' ') + m;
-  }
-  function qKinds(page, noMx) { var p = BYPAGE[page]; return p ? (p[5] != null ? 1 : 0) + (p[6] != null && !noMx ? 1 : 0) : 0; }
-  // the same main rating as the player's own page: singles on the soft wash for singles-first players, else shIQ;
-  // pairs always show the doubles one
-  function mainQ(page, dbl) {
-    var p = BYPAGE[page], sm = dbl ? null : SMAIN[page];
-    return '<span class="' + (p[4] === 'M' ? 'q-m' : 'q-w') + '"><span class="mq-v mq' + (sm != null ? ' rs' : '') + '">' + (sm != null ? sm : p[5]).toFixed(2) + '</span></span>';
-  }
-  function mxVal(p) { return '<span class="q-x"><span class="mq-v mq">' + (p[6] != null ? p[6] : p[13]).toFixed(2) + '</span></span>'; }
-  // a mixed pair's player: level and mxQ, or just the level with no mixed on record
-  function mixedQ(page) {
-    var p = BYPAGE[page];
-    return p[6] == null && p[13] == null ? '' : (p[2] ? ' · ' : ' ') + mxVal(p);
-  }
-  function ratingLine(page, noMx) {
-    var p = BYPAGE[page]; if (!p) return '';
-    // label beside each value (Shirin's pick Q1c, 2026-12-17), in the rating colors used everywhere (2026-12-23)
-    return (p[5] != null ? '<span>sh<span class="iq">I</span>Q ' + mainQ(page, noMx) + '</span>' : '') +
-      (p[6] != null && !noMx ? '<span>mxQ ' + mxVal(p) + '</span>' : '');
+  // the ratings after the level, unlabeled (Shirin, 2026-12-24): one player's own ratings; a pair shows doubles, or mxQ
+  // when both pairs are mixed (nothing with no mixed on record)
+  function ratings(page, pair, mixedPairs) {
+    var p = BYPAGE[page]; if (!p) return [];
+    if (!pair) return TM.ratingVals(p);
+    var v = mixedPairs ? (p[6] != null ? p[6] : p[13]) : p[5];
+    return v == null ? [] : ['<span class="' + (mixedPairs ? 'q-x' : p[4] === 'M' ? 'q-m' : 'q-w') + '"><span class="mq-v mq">' + v.toFixed(2) + '</span></span>'];
   }
   function oppLabel(key, name) {
     var p = BYPAGE[key], ink = p && TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
@@ -348,12 +327,10 @@
     var ppl = [[S.a].concat(dbl ? [S.a2] : []), [S.b].concat(dbl ? [S.b2] : [])].map(function (s) { return s.map(function (k) { return BYPAGE[k]; }); });
     var all = ppl[0].concat(ppl[1]);
     var mixedPairs = dbl && all.every(function (p) { return p && (p[4] === 'M' || p[4] === 'F'); }) && ppl.every(function (s) { return s[0][4] !== s[1][4]; });
-    var bare = mixedPairs || (dbl ? [[S.a, 1], [S.a2, 1], [S.b, 1], [S.b2, 1]] : [[S.a], [S.b]]).every(function (x) { return qKinds(x[0], x[1]) < 2; });
-    function side(page, P, noMx) {
-      var lv = ntrpTag(page);
+    function side(page, P) {
       return '<div class="nb"><div class="nm"><a href="' + esc(ROOT + page) + '">' + esc(P.nm) +
-        (P._lefty ? '<img class="lefty" src="' + esc(ROOT) + 'assets/lefty.png" alt="Lefty" width="10" height="14">' : '') + '</a>' +
-        (bare ? ' <span class="nq">' + lv.replace(/^ /, '') + (mixedPairs ? mixedQ(page) : bareQ(page, noMx)) + '</span></div>' : lv + '</div><div class="sub">' + ratingLine(page, noMx) + '</div>') + '</div>';
+        (P._lefty ? '<img class="lefty" src="' + esc(ROOT) + 'assets/lefty.png" alt="Lefty" width="10" height="14">' : '') + '</a> <span class="nq">' +
+        [ntrpTag(page).trim()].concat(ratings(page, dbl, mixedPairs)).filter(Boolean).join(' · ') + '</span></div></div>';
     }
     // the chance to win, the small arrow toward the favorite and its % (Shirin, 2026-12-19): shIQ's singles curve for
     // two players, doubles for two pairs; only when everyone has a shIQ and the same gender (mixed has its own model)
@@ -392,7 +369,7 @@
     function half(t, win) { return '<div class="h' + (win ? ' win' : '') + '"><div class="big">' + wl(t) + '</div><div class="mwp">' + wpct(t) + '</div></div>'; }
     // each pair on its own soft card, with the pair's record along its bottom (Shirin's pick D1, 2026-12-23)
     var da = dbl ? duo(S.a, S.a2, A, A2) : '', db = dbl ? duo(S.b, S.b2, B, B2) : '', none = '<span class="mu-duo">No record</span>';
-    var nms = dbl ? '<div class="mu-ss">' + side(S.a, A, 1) + side(S.a2, A2, 1) + (da || (db && none)) + '</div><div class="mu-ss">' + side(S.b, B, 1) + side(S.b2, B2, 1) + (db || (da && none)) + '</div>' : side(S.a, A) + side(S.b, B);
+    var nms = dbl ? '<div class="mu-ss">' + side(S.a, A) + side(S.a2, A2) + (da || (db && none)) + '</div><div class="mu-ss">' + side(S.b, B) + side(S.b2, B2) + (db || (da && none)) + '</div>' : side(S.a, A) + side(S.b, B);
     var summary = '<div class="card mu-card"><div class="mu-sum"><div class="mu-nms' + (dbl ? ' dbl' : '') + '">' + nms + '</div>' + ch +
       '<div class="mu-sb2">' + half(sa, ra > rb) + half(sb, rb > ra) + '<div class="med">vs</div>' +
       '<div class="cn">' + keys.length + ' same opponent' + (keys.length === 1 ? '' : 's') + '</div></div></div></div>';
@@ -437,6 +414,12 @@
   }
   // a summary name that would wrap shows as initial + last name, so both sides stay level (Shirin's names rule)
   function fitNames() {
+    // one name and its ratings don't fit on a line: everyone's ratings go under the names, so the sides stay level
+    var box = main.querySelector('.mu-nms'); if (!box) return;
+    box.classList.remove('und');
+    var nmsAll = Array.prototype.slice.call(box.querySelectorAll('.nm'));
+    nmsAll.forEach(function (nm) { var a = nm.querySelector('a'); if (a && a.getAttribute('data-n')) a.firstChild.nodeValue = a.getAttribute('data-n'); });
+    if (nmsAll.some(function (nm) { return nm.getBoundingClientRect().height > parseFloat(getComputedStyle(nm).fontSize) * 1.9; })) box.classList.add('und');
     main.querySelectorAll('.mu-nms .nm').forEach(function (nm) {
       var a = nm.querySelector('a'), t = a && a.firstChild; if (!t || t.nodeType !== 3) return;
       var full = a.getAttribute('data-n') || t.nodeValue, w = full.split(' ');
