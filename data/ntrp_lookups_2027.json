@@ -1,0 +1,449 @@
+{
+ "nv": {
+  "jim sevalt": {
+   "name": "Jim Sevalt",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER|3.0 MEN- 40 & OVER|DTC #1"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Sevalt, Jim",
+    "gender": "M",
+    "city": "LAS VEGAS",
+    "state": "NV",
+    "level": "3.0",
+    "rating_date": "10/10/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=xv3IRdTAdSHoNMy6wLbV3g%3d%3d&e=1",
+    "name": "Jim Sevalt"
+   },
+   "candidates": []
+  },
+  "michael cunningham": {
+   "name": "Michael Cunningham",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER|3.0 MEN- 40 & OVER|DTC #2"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Cunningham, Michael",
+    "gender": "M",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "3.0",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=cz4eCCrAIj6lox3pI7yWHw%3d%3d&e=1",
+    "name": "Michael Cunningham"
+   },
+   "candidates": []
+  },
+  "kurtis hon": {
+   "name": "Kurtis Hon",
+   "roster_ntrp": "4",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER|4.5 MEN- 40 & OVER|LIFE TIME FITNESS/GV"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Hon, Kurtis",
+    "gender": "M",
+    "city": "Henderson",
+    "state": "NV",
+    "level": "4.0",
+    "rating_date": "12/15/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=MnM%2bi7QIDz%2f4UrzixVbUjA%3d%3d&e=1",
+    "name": "Kurtis Hon"
+   },
+   "candidates": []
+  },
+  "aaron jones": {
+   "name": "Aaron Jones",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|TPC"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Jones, Aaron",
+    "gender": "M",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "3.0",
+    "rating_date": "11/8/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=aB9Rcl%2f0KI5N%2f%2bUbgdXwzg%3d%3d&e=1",
+    "name": "Aaron Jones"
+   },
+   "candidates": []
+  },
+  "dominik karelus": {
+   "name": "Dominik Karelus",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|SPANISH TRAIL #2"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Karelus, Dominik",
+    "gender": "M",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "3.0",
+    "rating_date": "2/22/2025",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=BQ%2fR2dzfFPqkX3H7owq3KQ%3d%3d&e=1",
+    "name": "Dominik Karelus"
+   },
+   "candidates": []
+  },
+  "curt reynolds": {
+   "name": "Curt Reynolds",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 6.0- 40 & OVER|SPANISH TRAIL #2"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Reynolds, Curt",
+    "gender": "M",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "3.5",
+    "rating_date": "2/14/2025",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=x0Ttbh0QWZCGXCBa0otMfQ%3d%3d&e=1",
+    "name": "Curt Reynolds"
+   },
+   "candidates": []
+  },
+  "courtney soriano": {
+   "name": "Courtney Soriano",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER- W2.5|2.5 WOMEN|ALL IN"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Soriano, Courtney",
+    "gender": "F",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "2.5",
+    "rating_date": "12/16/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=CwkuheDTnrDJNjy%2fi9DJ6A%3d%3d&e=1",
+    "name": "Courtney Soriano"
+   },
+   "candidates": []
+  },
+  "brenda bourn": {
+   "name": "Brenda Bourn",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER|3.0 WOMEN- 40 & OVER/A|DTC #4"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Bourn, Brenda",
+    "gender": "F",
+    "city": "Lk Havasu Cty",
+    "state": "AZ",
+    "level": "3.0",
+    "rating_date": "12/31/2026",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=xbWYAJCaRqkOYzPvY3JDmw%3d%3d&e=1",
+    "name": "Brenda Bourn"
+   },
+   "candidates": []
+  },
+  "kendrya joseph": {
+   "name": "Kendrya Joseph",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER|3.0 WOMEN- 40 & OVER/A|WHITNEY MESA PARK"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Joseph, Kendrya",
+    "gender": "F",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "3.0",
+    "rating_date": "12/12/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=lxRTh2WvD2sXmQTf9fFwvg%3d%3d&e=1",
+    "name": "Kendrya Joseph"
+   },
+   "candidates": []
+  },
+  "janice hoffman": {
+   "name": "Janice Hoffman",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER|3.5 WOMEN- 40 & OVER/A|ALL IN #1"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Hoffman, Janice",
+    "gender": "F",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "3.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=uZkihJpwg149FbLw2INK0Q%3d%3d&e=1",
+    "name": "Janice Hoffman"
+   },
+   "candidates": []
+  },
+  "josie sherwood": {
+   "name": "Josie Sherwood",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER|3.0 WOMEN- 40 & OVER/B|RED ROCK CC"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Sherwood, Josie",
+    "gender": "F",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "3.0",
+    "rating_date": "12/23/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=VjLUTdgTNKoprikzLcs6%2bw%3d%3d&e=1",
+    "name": "Josie Sherwood"
+   },
+   "candidates": []
+  },
+  "ruth tang": {
+   "name": "Ruth Tang",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/B|SPANISH OAKS"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Tang, Ruth",
+    "gender": "F",
+    "city": "Henderson",
+    "state": "NV",
+    "level": "3.0",
+    "rating_date": "12/18/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=smvkH%2fsTE3GXk3HXKYZJjg%3d%3d&e=1",
+    "name": "Ruth Tang"
+   },
+   "candidates": []
+  },
+  "matt dayton": {
+   "name": "Matt Dayton",
+   "roster_ntrp": "4",
+   "teams": [
+    "2027 USTA MIXED LEAGUE 40 & OVER|MIXED 7.0- 40 & OVER/B|DESERT PALM #2"
+   ],
+   "searched_at": "2026-12-25T15:29",
+   "status": "found",
+   "pick": {
+    "name_raw": "Dayton, Matt",
+    "gender": "M",
+    "city": "Henderson",
+    "state": "NV",
+    "level": "4.0",
+    "rating_date": "12/15/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=nspgm5G%2f159odZmxhmvA5w%3d%3d&e=1",
+    "name": "Matt Dayton"
+   },
+   "candidates": []
+  }
+ },
+ "id": {
+  "nicole chattin": {
+   "name": "Nicole Chattin",
+   "roster_ntrp": "4",
+   "teams": [
+    "2027 USTA MIXED 18 & OVER - POCATELLO|MIXED 8.0 - MIXED 18 & OVER|POWER ACES*"
+   ],
+   "searched_at": "2026-12-25T15:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Chattin, Nicole",
+    "gender": "F",
+    "city": "Pocatello",
+    "state": "ID",
+    "level": "4.0",
+    "rating_date": "11/27/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=NqzgD7nTytVMD5HoYgHZlw%3d%3d&e=1",
+    "name": "Nicole Chattin"
+   },
+   "candidates": []
+  },
+  "gavin landon": {
+   "name": "Gavin Landon",
+   "roster_ntrp": "4",
+   "teams": [
+    "2027 TRI-LEVEL - BOISE/TV|MEN 3.0/3.5/4.0|TRICERATOPS"
+   ],
+   "searched_at": "2026-12-25T15:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Landon, Gavin",
+    "gender": "M",
+    "city": "MERIDIAN",
+    "state": "ID",
+    "level": "4.0",
+    "rating_date": "12/31/2026",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=KLHD8bHIFtXZLUH5TnTLRg%3d%3d&e=1",
+    "name": "Gavin Landon"
+   },
+   "candidates": []
+  },
+  "jenny hemly": {
+   "name": "Jenny Hemly",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 TRI-LEVEL - BOISE/TV|WOMEN 3.0/3.5/4.0|WE'RE TRI-ING"
+   ],
+   "searched_at": "2026-12-25T15:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Hemly, Jenny",
+    "gender": "F",
+    "city": "Boise",
+    "state": "ID",
+    "level": "3.0",
+    "rating_date": "12/31/2026",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=BKC0pqlPXKWQ72QdRIIVCw%3d%3d&e=1",
+    "name": "Jenny Hemly"
+   },
+   "candidates": []
+  },
+  "joshua black": {
+   "name": "Joshua Black",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 USTA MIXED 18 & OVER - IDAHO FALLS|MIXED 7.0 - MIXED 18 & OVER|NET NINJAS*"
+   ],
+   "searched_at": "2026-12-25T15:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Black, Joshua",
+    "gender": "M",
+    "city": "Idaho Falls",
+    "state": "ID",
+    "level": "3.5",
+    "rating_date": "7/17/2025",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Q9lgo5IKSYsFuquWX%2b6YWw%3d%3d&e=1",
+    "name": "Joshua Black"
+   },
+   "candidates": []
+  },
+  "katie walther": {
+   "name": "Katie Walther",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 TRI-LEVEL - BOISE/TV|WOMEN 3.0/3.5/4.0|AFTER DARK ACES"
+   ],
+   "searched_at": "2026-12-25T15:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Walther, Katie",
+    "gender": "F",
+    "city": "Boise",
+    "state": "ID",
+    "level": "3.0",
+    "rating_date": "12/31/2024",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=QwgOaqs4hWsg%2bw%2fadQp55A%3d%3d&e=1",
+    "name": "Katie Walther"
+   },
+   "candidates": []
+  },
+  "tim lindeman": {
+   "name": "Tim Lindeman",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 TRI-LEVEL - BOISE/TV|MEN 3.0/3.5/4.0|TRI-ANGLES"
+   ],
+   "searched_at": "2026-12-25T15:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Lindeman, Tim",
+    "gender": "M",
+    "city": "Meridian",
+    "state": "ID",
+    "level": "3.5",
+    "rating_date": "6/11/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=OXdSuLp%2fT8LVeXSeY6VT3A%3d%3d&e=1",
+    "name": "Tim Lindeman"
+   },
+   "candidates": []
+  }
+ },
+ "ut": {
+  "lisa johannessen": {
+   "name": "Lisa Johannessen",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|3.5W|SLTHC-HAROLDSEN"
+   ],
+   "searched_at": "2026-12-25T15:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Johannessen, Lisa",
+    "gender": "F",
+    "city": "Salt Lake City",
+    "state": "UT",
+    "level": "3.5",
+    "rating_date": "12/31/2026",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Bi6YA9gqU8GTjgEm%2bYDpZA%3d%3d&e=1",
+    "name": "Lisa Johannessen"
+   },
+   "candidates": []
+  },
+  "kayla huish": {
+   "name": "Kayla Huish",
+   "roster_ntrp": "4.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|4.5W|SUNPRO-MERAKI"
+   ],
+   "searched_at": "2026-12-25T15:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Huish, Kayla",
+    "gender": "F",
+    "city": "Spanish Fork",
+    "state": "UT",
+    "level": "4.5",
+    "rating_date": "8/12/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=wjgst8HLdyynkcy55w%2by7w%3d%3d&e=1",
+    "name": "Kayla Huish"
+   },
+   "candidates": []
+  }
+ }
+}

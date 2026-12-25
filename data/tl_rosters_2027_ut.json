@@ -527,7 +527,18 @@
     },
     {
      "name": "Lisa Johannessen",
-     "ntrp": "3.5"
+     "ntrp": "3.5",
+     "lookup": {
+      "name_raw": "Johannessen, Lisa",
+      "gender": "F",
+      "city": "Salt Lake City",
+      "state": "UT",
+      "level": "3.5",
+      "rating_date": "12/31/2026",
+      "rating_type": "C",
+      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Bi6YA9gqU8GTjgEm%2bYDpZA%3d%3d&e=1",
+      "name": "Lisa Johannessen"
+     }
     },
     {
      "name": "Mckenna Kimball",
@@ -782,7 +793,18 @@
     },
     {
      "name": "Kayla Huish",
-     "ntrp": "4.5"
+     "ntrp": "4.5",
+     "lookup": {
+      "name_raw": "Huish, Kayla",
+      "gender": "F",
+      "city": "Spanish Fork",
+      "state": "UT",
+      "level": "4.5",
+      "rating_date": "8/12/2026",
+      "rating_type": "S",
+      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=wjgst8HLdyynkcy55w%2by7w%3d%3d&e=1",
+      "name": "Kayla Huish"
+     }
     }
    ],
    "captain": "SalleeAnn Miller",
