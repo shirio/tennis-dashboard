@@ -1921,6 +1921,11 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         return any(0 <= (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 186
                    for y, mo, d, fl in (info.get(p) or {}).get("sx") or []) if last else False
 
+    def singles_year(p):
+        # a singles line within a year of the team's last match (of today, for a team yet to play)
+        return any(0 <= (last[0] - y) * 372 + (last[1] - mo) * 31 + (last[2] - d) <= 372
+                   for y, mo, d, fl in (info.get(p) or {}).get("sx") or []) if last else False
+
     def singles_points(p):
         if not last:
             return 0.0
@@ -1938,10 +1943,17 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
     # someone from outside the team's singles still has to be clearly better
     # (2026-12-23: and has played singles lately; with no singles record, a strong doubles player like Jennifer
     # Covington took S1 from the team's own singles player)
-    cand += [p for p in sq if p not in cand and singles_now(p) and top_team is not None and ss[p] >= top_team + 0.15]
+    # (2026-12-25: an outsider also needs a singles line in the past year)
+    cand += [p for p in sq if p not in cand and singles_now(p) and singles_year(p) and top_team is not None
+             and ss[p] >= top_team + 0.15]
     # a team short of its own singles players fills from people who play singles, recent first (2026-12-23: with
     # anyone allowed, the line math parked a weak doubles player with no singles at S1, Shannon Demus on spring 3.0
     # Club Ridges, so it can keep stronger players in doubles)
+    # people with singles in the past year come before "old friends" whose last singles was longer ago (Shirin,
+    # 2026-12-25: Dorothea Cheng, no singles since 4/2025, at S1 on winter 40+ 4.0 DTC2 over Tharika, Mari and Alex,
+    # who all played lots of singles this year)
+    if len(cand) < n_s:
+        cand += [p for p in sq if p not in cand and singles_now(p) and singles_year(p)]
     if len(cand) < n_s:
         cand += [p for p in sq if p not in cand and singles_now(p)]
     if len(cand) < n_s:
