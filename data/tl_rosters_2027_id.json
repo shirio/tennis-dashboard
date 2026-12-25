@@ -102,7 +102,18 @@
    "roster": [
     {
      "name": "Nicole Chattin",
-     "ntrp": "4"
+     "ntrp": "4",
+     "lookup": {
+      "name_raw": "Chattin, Nicole",
+      "gender": "F",
+      "city": "Pocatello",
+      "state": "ID",
+      "level": "4.0",
+      "rating_date": "11/27/2026",
+      "rating_type": "S",
+      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=NqzgD7nTytVMD5HoYgHZlw%3d%3d&e=1",
+      "name": "Nicole Chattin"
+     }
     }
    ],
    "league_dates": "01/25/2027 - 03/07/2027"
@@ -148,7 +159,18 @@
     },
     {
      "name": "Gavin Landon",
-     "ntrp": "4"
+     "ntrp": "4",
+     "lookup": {
+      "name_raw": "Landon, Gavin",
+      "gender": "M",
+      "city": "MERIDIAN",
+      "state": "ID",
+      "level": "4.0",
+      "rating_date": "12/31/2026",
+      "rating_type": "C",
+      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=KLHD8bHIFtXZLUH5TnTLRg%3d%3d&e=1",
+      "name": "Gavin Landon"
+     }
     },
     {
      "name": "Yuri Mereszczak",
@@ -316,7 +338,18 @@
     },
     {
      "name": "Jenny Hemly",
-     "ntrp": "3"
+     "ntrp": "3",
+     "lookup": {
+      "name_raw": "Hemly, Jenny",
+      "gender": "F",
+      "city": "Boise",
+      "state": "ID",
+      "level": "3.0",
+      "rating_date": "12/31/2026",
+      "rating_type": "C",
+      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=BKC0pqlPXKWQ72QdRIIVCw%3d%3d&e=1",
+      "name": "Jenny Hemly"
+     }
     },
     {
      "name": "Amy Wendel",
@@ -519,7 +552,18 @@
     },
     {
      "name": "Joshua Black",
-     "ntrp": "3.5"
+     "ntrp": "3.5",
+     "lookup": {
+      "name_raw": "Black, Joshua",
+      "gender": "M",
+      "city": "Idaho Falls",
+      "state": "ID",
+      "level": "3.5",
+      "rating_date": "7/17/2025",
+      "rating_type": "S",
+      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Q9lgo5IKSYsFuquWX%2b6YWw%3d%3d&e=1",
+      "name": "Joshua Black"
+     }
     }
    ],
    "league_dates": "01/25/2027 - 03/07/2027"
@@ -715,7 +759,18 @@
     },
     {
      "name": "Katie Walther",
-     "ntrp": "3"
+     "ntrp": "3",
+     "lookup": {
+      "name_raw": "Walther, Katie",
+      "gender": "F",
+      "city": "Boise",
+      "state": "ID",
+      "level": "3.0",
+      "rating_date": "12/31/2024",
+      "rating_type": "C",
+      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=QwgOaqs4hWsg%2bw%2fadQp55A%3d%3d&e=1",
+      "name": "Katie Walther"
+     }
     }
    ],
    "captain": "Hillary Lilya",
@@ -917,7 +972,18 @@
     },
     {
      "name": "Tim Lindeman",
-     "ntrp": "3.5"
+     "ntrp": "3.5",
+     "lookup": {
+      "name_raw": "Lindeman, Tim",
+      "gender": "M",
+      "city": "Meridian",
+      "state": "ID",
+      "level": "3.5",
+      "rating_date": "6/11/2026",
+      "rating_type": "S",
+      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=OXdSuLp%2fT8LVeXSeY6VT3A%3d%3d&e=1",
+      "name": "Tim Lindeman"
+     }
     }
    ],
    "league_dates": "07/05/2027 - 08/08/2027"
