@@ -1748,6 +1748,9 @@
     var roLv = {}; (t.ro || []).forEach(function (r) { if (r[1]) roLv[r[0]] = r[1]; });  // the roster's level (no letter)
     Object.keys(stats).forEach(function (p) { var r = /^\d+$/.test(p) ? +p : p; if (roster.indexOf(r) < 0) roster.push(r); });
     var dqp = dqPlayers(D, tid);
+    // the singles rating beside shIQ for people who play singles, as [then, now, hardly plays doubles], and everyone's
+    // past-year [singles, doubles] lines until the first match (Shirin's BC2, 2026-12-24)
+    var sgl = {}, year = {}; (t.ro || []).forEach(function (r, i) { if (t.sr && t.sr[i]) sgl[r[0]] = t.sr[i]; if (t.yr) year[r[0]] = t.yr[i]; });
     var people = roster.map(function (ref) {
       var p = person(D, ref); p.ref = ref; p.st = stats[ref]; p.sqt = sqThen[ref] != null ? sqThen[ref] : null;
       if (MXT) p = Object.assign({}, p, { sq: mxNow[ref] != null ? mxNow[ref] : p.sq });
@@ -1810,26 +1813,34 @@
     var uTN = people.some(function (p) { return !p.dq && p.usta && p.now && String(p.usta) !== String(p.now); });
     var qTN = L.status === 'complete' && people.some(function (p) { return p.sqt != null; });
     if (!qTN) sqNow = true;
+    function sOf(p) { var s = sgl[p.ref]; return s ? s[sqNow ? 1 : 0] : null; }
+    function dOf(p) { return sgl[p.ref] && sgl[p.ref][2] ? null : qOf(p); }  // someone who only plays singles has just that rating
+    var two = Object.keys(sgl).length > 0, pre = !!t.yr && !people.some(function (p) { return p.st; });
     function roHtml(key, desc) {
       var ps = people.slice(), SV = {
         n: function (p) { return p.n.toLowerCase(); },
         u: function (p) { var x = parseFloat(uOf(p)); return isNaN(x) ? null : x; },
-        q: function (p) { var v = qOf(p); return v == null ? null : v; },
+        q: function (p) { var v = dOf(p); return v == null ? sOf(p) : v; },
         w: function (p) { return p.st ? p.st.w - p.st.l + (p.st.w + p.st.l) / 1000 : null; },
-        l: function (p) { return p.st ? p.st.w + p.st.l : null; }
+        l: function (p) { return p.st ? p.st.w + p.st.l : null; },
+        y: function (p) { var y = year[p.ref]; return y ? y[0] * 1000 + y[1] : null; }  // most singles first
       }, sv = SV[key], sv2 = roKey2 && roKey2 !== key ? SV[roKey2] : null;
       if (sv) ps.sort(function (a, b) {
         return sortCmp(sv(a), sv(b), desc) || sortTie(sv2, roDesc2, a, b) || a.n.localeCompare(b.n);
       });
-      var heads = [['n', 'Player'], ['u', 'USTA' + (uTN ? '<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>' : '')], ['q', QLAB + (qTN ? '<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>' : '')], ['w', 'W–L'], ['l', 'Lines']];
+      var heads = [['n', 'Player'], ['u', 'USTA' + (uTN ? '<br><span class="unow" data-now role="button" tabindex="0">' + (roNow ? 'now' : 'then') + '</span>' : '')], ['q', QLAB + (qTN ? '<br><span class="unow" data-sqnow role="button" tabindex="0">' + (sqNow ? 'now' : 'then') + '</span>' : '')]].concat(pre ? [['y', 'Past year']] : [['w', 'W–L'], ['l', 'Lines']]);
       var h = heads.map(function (x) {
         return '<span class="h rs' + (x[0] === key ? ' sorted' + (desc ? ' desc' : '') : '') + '" data-k="' + x[0] + '" role="button" tabindex="0"><span class="hl">' + x[1] + '</span></span>';
       }).join('');
       ps.forEach(function (p) {
         var s = p.st, chips = '';
         if (s) chips = Object.keys(s.lines).sort(lineOrder).map(function (k) { return '<span class="ln ln-' + k + '">' + k + (s.lines[k] > 1 ? '×' + s.lines[k] : '') + '</span>'; }).join('');
+        var y = pre && year[p.ref] || [0, 0];
+        if (pre) chips = [['S', 'S1', y[0]], ['D', 'D2', y[1]]].map(function (c) { return c[2] ? '<span class="ln ln-' + c[1] + '">' + c[0] + (c[2] > 1 ? '×' + c[2] : '') + '</span>' : ''; }).join('');
+        var q = f2(two ? dOf(p) : qOf(p)), sv1 = sOf(p);
+        if (two) q = '<span class="q2 ' + (ownDiv(person(D, p.ref), div) === 'M' ? 'q-m' : 'q-w') + '"><span>' + (dOf(p) == null && sv1 != null ? '' : q) + '</span><span>' + (sv1 != null ? '<span class="mq rs">' + f2(sv1) + '</span>' : '') + '</span></span>';
         var ink = ratingInk(uOf(p), ownDiv(person(D, p.ref), div));
-        h += '<div class="hr' + (p.dq ? ' dq' : '') + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + (p.dq ? ' <span class="dqt">(DQ)</span>' : '') + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + f2(qOf(p)) + '</span><span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span><span class="chipsrow">' + chips + '</span></div>';
+        h += '<div class="hr' + (p.dq ? ' dq' : '') + (p.page ? '" data-href="' + esc(ROOT + p.page) : ' nolink') + '"><span class="nw">' + plink(D, p.ref) + (p.dq ? ' <span class="dqt">(DQ)</span>' : '') + '</span><span' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(uOf(p) || '') + '</span><span>' + q + '</span>' + (pre ? '' : '<span>' + (s ? wl(s.w, s.l) : '<span class="lab">–</span>') + '</span>') + '<span class="chipsrow">' + chips + '</span></div>';
       });
       return h;
     }
@@ -1900,7 +1911,7 @@
       (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div><div class="tsumw">' + cards + '</div></div></section>' +
       // one tab per section, so nothing waits below the fold (Shirin, 2026-12-02); the tab is the title
       pageTabs([['ro', 'Roster']].concat(f || PO ? [['st', 'Standings']] : [], [['ma', 'Matches']])) +
-      '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro">' + rh + '</div></div></div></section>' +
+      '<section class="sec row last" data-psec="ro"><div class="card col" style="flex:0 1 auto"><div class="scroll-x"><div class="ro' + (two ? ' two' : '') + (pre ? ' pre' : '') + '">' + rh + '</div></div></div></section>' +
       (f || PO ? '<section class="sec row last" data-psec="st" hidden><div class="card col" style="flex:0 1 auto">' + (f ? standings(srows, { rows: true }) : '') + teamPlayoffStandings(D, L, tid) + '</div></section>' : '') +
       '<section class="sec row last" data-psec="ma" hidden><div class="card col" style="flex:0 1 auto">' + playedHead + (mlist || (!PO && !todo) ? '<div class="tm-list">' + (mlist || '<span class="mut">No matches yet</span>') + '</div>' : '') +
       (todo ? todoHead + '<div class="tm-list">' + todo + '</div>' : '') + post + '</div></section>';
