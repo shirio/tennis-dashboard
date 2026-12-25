@@ -439,7 +439,7 @@ def _write_crawl_people(res) -> int:
     out = {}
     top = _levels_played(res)
     form = _level_form(res, top)
-    asof = _level_played_asof(res)
+    s_today, asof = _strength_anchors(res, _own_levels(res, getattr(res, "_pbn", {}) or {}))
     for k, person in getattr(res, "crawl_people", {}).items():
         if k not in res.matches:
             continue
@@ -451,7 +451,7 @@ def _write_crawl_people(res) -> int:
                       "singles_matches": sm,
                       "timeline": _all_levels_timeline(res, k),
                       "lines": _line_timeline(res, k),
-                      "level_played": _level_played(top, k, person.get("level"), form),
+                      "level_played": s_today.get(k, _level_played(top, k, person.get("level"), form)),
                       "lp_dates": lp_pack(asof.get(k, ({}, {}))[0])}
     st = getattr(res, "past_state", None)
     for k, (pid, person) in (getattr(st, "past_people", None) or {}).items():
@@ -467,7 +467,7 @@ def _write_crawl_people(res) -> int:
                     "singles_matches": sm,
                     "timeline": _all_levels_timeline(res, k),
                     "lines": _line_timeline(res, k),
-                    "level_played": _level_played(top, k, person.get("level"), form),
+                    "level_played": s_today.get(k, _level_played(top, k, person.get("level"), form)),
                     "lp_dates": lp_pack(asof.get(k, ({}, {}))[0]),
                     "past": True}
     (R.PLAYERS_JSON.parent / "shiq_crawl_people.json").write_text(
@@ -638,6 +638,111 @@ def _level_played_asof(res) -> dict[str, tuple[dict, dict]]:
     return out
 
 
+def _own_levels(res, pbn: dict) -> dict:
+    """{player key: own NTRP level} for players.json people and crawled people (this and earlier seasons)."""
+    out = {k: _level_num(p.get("ntrp_rating")) for k, p in (pbn or {}).items()}
+    st = getattr(res, "past_state", None)
+    for k, (_pid, person) in (getattr(st, "past_people", None) or {}).items():
+        out.setdefault(k, _level_num(person.get("level")))
+    for k, person in getattr(res, "crawl_people", {}).items():
+        out[k] = _level_num(person.get("level")) or out.get(k)
+    return {k: v for k, v in out.items() if v is not None}
+
+
+STRENGTH_PRIOR = 5.0   # proven strength leans toward the player's own NTRP level - 0.20 until n / (n + 5) lines
+
+
+def _strength_anchors(res, own_levels: dict) -> tuple[dict, dict]:
+    """Display ceiling anchors from PROVEN STRENGTH (Shirin, 2026-12-24: "8 games off Seda says a ton about my
+    level"; the ceiling must judge whom you played, not the NTRP of the flight). Each line's "plays like" =
+    the opponents' SHOWN rating going into the line + the strength gap the game share implies, minus half the
+    partner's edge over you (wins next to a much stronger partner prove less). The anchor is the mean over the
+    FORM_DAYS before the date, shrunk toward own level - 0.20 by n / (n + STRENGTH_PRIOR); the display then eases
+    toward anchor + CEILING_UP. Shown ratings come from the earlier level-and-games anchors (_level_played_asof),
+    so this is one pass over them. Returns ({player: anchor today}, {player: ({date: anchor}, {ref: anchor})}).
+    Trial 2026-12-24: Nevada teammates 0.10+ apart in the engine shown in the wrong order 468 -> 278."""
+    from engine.ratings_v9 import games_won, line_ref
+    from engine.shiq_display import to_display
+    from engine.bump import implied_gap
+    cached = getattr(res, "_strength_anchor_cache", None)
+    if cached is not None:
+        return cached
+
+    def day(d):
+        try:
+            m, dd, y = (int(x) for x in d.split("/"))
+            return y * 372 + m * 31 + dd
+        except (ValueError, AttributeError):
+            return None
+    old = _level_played_asof(res)
+    st = getattr(res, "past_state", None)
+    lt: dict = {}
+    for src in (getattr(st, "line_timeline", None) or {}, res.line_timeline):
+        for k, refs in src.items():
+            lt.setdefault(k, {}).update(refs)
+    events = [e for e, _ in list(getattr(st, "pre_match", None) or []) + list(res.pre_match)]
+    seen_refs = set()
+    pl: dict[str, list] = {}
+    top_by: dict[str, list] = {}
+    for e in events:
+        t = day(e.date)
+        if t is None or not e.winner_keys or len(e.winner_keys) != len(e.loser_keys):
+            continue
+        ref = line_ref(e)
+        if ref in seen_refs:
+            continue
+        seen_refs.add(ref)
+        lv = _level_num(e.division)
+        if lv is not None:
+            for k in e.winner_keys + e.loser_keys:
+                top_by.setdefault(k, []).append((t, lv))
+        w, l = games_won(e.score or "")
+        if w + l == 0:
+            continue
+
+        def shown(k):
+            pre = (lt.get(k) or {}).get(ref)
+            if not pre:
+                return None
+            o = old.get(k)
+            anc = o[1].get(ref, o[0].get(e.date)) if o else None
+            return to_display(pre[0], anc)
+        sw = [shown(k) for k in e.winner_keys]
+        sl = [shown(k) for k in e.loser_keys]
+        if None in sw or None in sl:
+            continue
+        for own, opp, keys, g in ((sw, sl, e.winner_keys, w), (sl, sw, e.loser_keys, l)):
+            od = sum(opp) / len(opp)
+            gap = implied_gap(g / (w + l))
+            for i, k in enumerate(keys):
+                partner = [x for j, x in enumerate(own) if j != i]
+                v = od + gap - ((partner[0] - own[i]) / 2 if partner else 0.0)
+                pl.setdefault(k, []).append((t, e.date, ref, v))
+
+    def anchor(k, vs, t):
+        lv = own_levels.get(k)
+        if lv is None:
+            lv = max((x for d, x in top_by.get(k, []) if d <= t and t - d <= FORM_DAYS), default=None)
+        prior = lv - 0.20 if lv is not None else sum(vs) / len(vs)
+        return round((sum(vs) + STRENGTH_PRIOR * prior) / (len(vs) + STRENGTH_PRIOR), 4)
+    today: dict[str, float] = {}
+    asof: dict[str, tuple[dict, dict]] = {}
+    for k, rows in pl.items():
+        rows.sort()
+        last = rows[-1][0]
+        today[k] = anchor(k, [v for t, _, _, v in rows if last - t <= FORM_DAYS], last)
+        dates, refs = asof.setdefault(k, ({}, {}))
+        for t, d, ref, _v in rows:
+            a = anchor(k, [v for t2, _, _, v in rows if t2 <= t and t - t2 <= FORM_DAYS], t)
+            dates[d] = a
+            refs[ref] = a
+    # people with no rated line keep the level-and-games anchors
+    for k, v in old.items():
+        asof.setdefault(k, v)
+    res._strength_anchor_cache = (today, asof)
+    return today, asof
+
+
 def _c_level(ntrp: Optional[str]) -> Optional[float]:
     parts = (ntrp or "").split()
     if len(parts) == 2 and parts[1] == "C":
@@ -674,7 +779,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
     pbn, res = compute(players)
     top = _levels_played(res)
     form = _level_form(res, top)
-    asof = _level_played_asof(res)
+    s_today, asof = _strength_anchors(res, _own_levels(res, pbn))
     n = 0
     for k, p in pbn.items():
         # Call right after run_ratings(), while global_rating is still v8's.
@@ -693,7 +798,7 @@ def apply_v9(players: list[dict] | None = None, save: bool = True) -> dict:
                     p[f"rating_timeline_{div}"] = {}
                     p[f"rating_post_timeline_{div}"] = {}
             continue
-        p["shiq_level_played"] = _level_played(top, k, p.get("ntrp_rating"), form)
+        p["shiq_level_played"] = s_today.get(k, _level_played(top, k, p.get("ntrp_rating"), form))
         p["shiq_lp_dates"], p["shiq_lp_lines"] = (lp_pack(x) for x in asof.get(k, ({}, {})))
         r = round(res.rating[k], 4)
         for f in ("global_rating", "current_division_rating", "rating_30", "rating_35"):
