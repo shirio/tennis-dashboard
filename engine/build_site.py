@@ -2554,6 +2554,61 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
     return out
 
 
+def played_lines(year_crawls: dict) -> dict:
+    """{pid: (sorted singles dates, sorted doubles dates)}: every played line that isn't mixed or a default."""
+    from engine.crawl_history import _is_mixed
+    seen = defaultdict(lambda: ({}, {}))
+    for crawl in year_crawls.values():
+        ms = (crawl or {}).get("matches") or {}
+        days = {mid: _dkey(m.get("date")) for mid, m in ms.items() if not _is_mixed(m)}
+        real = {(mid, ln.get("line")) for mid in days for ln in ms[mid].get("lines") or []
+                if ln.get("winner") and ln.get("players_home") and ln.get("players_away")}
+        for pid, person in ((crawl or {}).get("people") or {}).items():
+            for mid, lab, _side in person.get("matches") or []:
+                if days.get(mid) and (mid, lab) in real:
+                    seen[ALIAS.get(pid, pid)]["Singles" not in lab][(mid, lab)] = days[mid]
+    return {p: (sorted(s.values()), sorted(d.values())) for p, (s, d) in seen.items()}
+
+
+ROSTER_SINGLES = 3  # singles lines in a year that make someone a singles player on a roster (Shirin, 2026-12-24)
+
+
+def roster_ratings(data: dict, dates: dict, lines: dict, people_info: dict) -> None:
+    """Each women's and men's roster's singles side (Shirin's BC2, 2026-12-24), in roster order, as of the team's last
+    match (a team still playing: today):
+      sr  [singles rating then, now, 1 if they hardly play doubles] for players with 3+ singles lines in the past year
+      yr  [singles, doubles] lines in the past year, only until the team's first match"""
+    from bisect import bisect_right
+    P = data.get("P") or []
+    mine = defaultdict(list)
+    for mid, m in (data.get("matches") or {}).items():
+        if m.get("r") and dates.get(mid):
+            for t in (m.get("h"), m.get("a")):
+                mine[t].append(dates[mid])
+    t0 = _date.today()
+    now = (t0.year, t0.month, t0.day)
+    for tid, t in (data.get("teams") or {}).items():
+        lg = (data.get("leagues") or {}).get(t.get("lid")) or {}
+        if lg.get("div") == "X" or not t.get("ro"):
+            continue
+        ds = mine.get(tid) or [dates[x] for x in ((data.get("champs") or {}).get(t.get("po")) or {}).get("mids") or []
+                               if dates.get(x)]
+        when = max(ds) if ds and lg.get("status") == "complete" else now
+        since = (when[0] - 1, when[1], when[2])
+        sr, yr = [], []
+        for r in t["ro"]:
+            pid = P[r[0]][0] if isinstance(r[0], int) and r[0] < len(P) else r[0]
+            s, d = (bisect_right(x, when) - bisect_right(x, since) for x in lines.get(pid) or ((), ()))
+            yr.append([s, d])
+            v = (people_info.get(pid) or {}).get("ssq")
+            then = _asof_s(pid, when, v) if s >= ROSTER_SINGLES else None
+            sr.append([round(then, 2), round(v if v is not None else then, 2), 1 if d <= s * .1 else 0] if then is not None else 0)
+        if any(sr):
+            t["sr"] = sr
+        if not ds:
+            t["yr"] = yr
+
+
 def _fill_season_levels(year_crawls: dict) -> None:
     """SEASON_U for everyone else in the crawls: opponents whose own state's season wasn't built, so every
     player on a profile match row has an NTRP (Shirin, 2026-12-24). A person's own id wins over an alias's."""
@@ -2817,6 +2872,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
     for ct, xr in xraw:
         if ct not in TEAM_LINKS and xr in TEAM_LINKS:
             TEAM_LINKS[ct] = TEAM_LINKS[xr]  # player-page rows too
+    lines = played_lines(year_crawls)
     for path, data in pending:
         for cid, C in (data.get("champs") or {}).items():
             for k, row in enumerate(C.get("teams") or []):
@@ -2829,6 +2885,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                     _roster_only_team(data, cid, C, k, row, ct, people_info)
                     for c in cts:  # its other flights' keys open the same roster page
                         TEAM_STATES.setdefault(c, {}).update(TEAM_STATES.get(ct) or {})
+        roster_ratings(data, dates, lines, people_info)
         path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
                         encoding="utf-8")
     by_state = defaultdict(list)

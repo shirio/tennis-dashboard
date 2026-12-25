@@ -730,6 +730,11 @@ mark.hit { background: rgba(196,98,45,.18); color: inherit; border-radius: 3px; 
 .ro .h.sorted .hl::after { content: "\25B2"; font-size: 8px; position: absolute; left: 100%; margin-left: 3px; top: 50%; transform: translateY(-50%); color: var(--ink); }
 .ro .h.sorted.desc .hl::after { content: "\25BC"; }
 .ro .hr { align-items: center; padding-top: 3px; padding-bottom: 3px; }
+/* a roster with singles players: shIQ then the singles rating on its soft wash, one title centered over both; before the
+   first match, Past year replaces W–L and Lines (Shirin's BC2, 2026-12-24) */
+.ro .q2 { display: grid; grid-template-columns: 36px 36px; column-gap: 10px; text-align: center; }
+.ro.two .h[data-k="q"] { text-align: center; justify-self: center; }
+.ro.pre { grid-template-columns: repeat(4, max-content); }
 .ro { row-gap: 3px; }
 .hsum a.hsl:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* team page rows: one hover strip per row (Roster, Standings, Matches, postseason); the strips carry the row spacing */
@@ -1420,6 +1425,10 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
   /* phones: a narrower Player column so more of Lines shows (Shirin, 2026-12-07); a full name that doesn't fit
      wraps at word breaks (option B), the row stays centered on it */
   .ro { --namecap: 112px; }
+  .ro.pre { --namecap: 120px; column-gap: 8px; }
+  .ro.two { column-gap: 10px; }
+  .ro.two.pre { column-gap: 8px; }
+  .ro .q2 { grid-template-columns: 31px 35px; column-gap: 4px; }
   .ro .hr > .nw:first-child { min-width: 0; white-space: normal; overflow-wrap: break-word; align-self: stretch; display: flex; align-items: center; }
   .ro .hr > .nw:first-child .nw { white-space: normal; }
   .ro.measure .hr > .nw:first-child, .ro.measure .hr > .nw:first-child .nw { white-space: nowrap; }
