@@ -11446,6 +11446,38 @@
     "name": "Noah Berg"
    },
    "candidates": []
+  },
+  "bruno costa rendon": {
+   "name": "Bruno Costa Rendon",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 MIXED 18 & OVER - DIABLO SOUTH|DS MIXED - 6.0|MISSION HILLS 18MX6.0A"
+   ],
+   "searched_at": "2026-12-25T20:42",
+   "status": "not_found",
+   "pick": null,
+   "candidates": []
+  },
+  "chris traina": {
+   "name": "Chris Traina",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - NAPA SOLANO|NS MEN - 3.0|SOLANO TA/CENTENNIAL PRK 40AM3.0B"
+   ],
+   "searched_at": "2026-12-25T20:42",
+   "status": "found",
+   "pick": {
+    "name_raw": "Traina, Chris",
+    "gender": "M",
+    "city": "Vacaville",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "10/9/2025",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=nj0YrcmDnQZKlmAnxknLow%3d%3d&e=1",
+    "name": "Chris Traina"
+   },
+   "candidates": []
   }
  }
 }
