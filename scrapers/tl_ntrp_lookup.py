@@ -49,7 +49,7 @@ from scrapers.ntrp_list import parse_results_html  # noqa: E402
 from scrapers.scrape_ntrp_list import SEARCH_URL, _dismiss_cookie_banner  # noqa: E402
 
 REGION_STATES = {"nv": {"NV"}, "id": {"ID"}, "ut": {"UT"}, "co": {"CO"}, "mt": {"MT"}, "wy": {"WY"},
-                 "sf": {"CA", "NV"}}
+                 "sf": {"CA", "NV"}, "dc": {"DC", "MD", "VA"}, "md": {"MD", "DC", "VA"}, "va": {"VA", "DC", "MD"}}
 RETRY_AFTER = timedelta(days=7)
 
 

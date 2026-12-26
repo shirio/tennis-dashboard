@@ -65,12 +65,18 @@ STATE_NAMES = {
     # site areas outside Intermountain (Shirin, 2026-12-08: NorCal on the site). "SF" started as USTA NorCal's
     # San Francisco list; since the Dec 17 crawl (all 3,801 NorCal league teams) it is the whole section.
     "SF": "Northern California",
+    "DC": "Washington DC",
 }
 # an area's crawled teams are keyed by their TennisLink district (NEVADA|..., NO. CALIFORNIA|...): areas that
 # aren't a state name theirs here, with the USTA section they sit in
-AREA_DISTRICT = {"SF": "NO. CALIFORNIA"}
-SECTION_SHORT = {"NO. CALIFORNIA": "NorCal", "SO. CALIFORNIA": "SoCal", "INTERMOUNTAIN": "Intermountain"}
-AREA_SECTION = {"SF": "NorCal"}
+AREA_DISTRICT = {"SF": "NO. CALIFORNIA", "DC": "WASHINGTON D.C."}
+SECTION_SHORT = {"NO. CALIFORNIA": "NorCal", "SO. CALIFORNIA": "SoCal", "INTERMOUNTAIN": "Intermountain",
+                 "MID ATLANTIC": "Mid-Atlantic"}
+# areas outside Intermountain: the section the site shows for each, and that section as TennisLink writes it
+AREA_SECTION = {"SF": "NorCal", "DC": "Mid-Atlantic", "MD": "Mid-Atlantic", "VA": "Mid-Atlantic"}
+AREA_SECTION_TL = {"SF": "NO. CALIFORNIA", "DC": "MID ATLANTIC", "MD": "MID ATLANTIC", "VA": "MID ATLANTIC"}
+# areas that hold their own playoffs under club names (NorCal's area playoffs), instead of one Districts
+AREA_PLAYOFFS = {"SF"}
 # NorCal's USTA areas (Shirin, 2026-12-17: split NorCal into its areas, like Intermountain's states). A flight names
 # its area ("Women's 4.0 - SF - 1", "Men 8.5 / MA"); Tri-Level, Mixed 65+ and a few 70+ flights are section-wide.
 NC_AREAS = json.loads((Path(__file__).resolve().parent.parent / "data" / "norcal_areas.json").read_text())["names"]
@@ -831,7 +837,7 @@ class SeasonBuilder:
                 for tid in ftids:
                     fm.update(self.team_mids(tid))
                 flights.append({"name": lab, "teams": ft, "mids": sorted(fm)})
-                if self.state in AREA_DISTRICT:
+                if self.state in AREA_PLAYOFFS:
                     flights[-1]["ar"] = flight_area(*fk)
                 all_mids |= fm
             for mid in all_mids:
@@ -899,7 +905,7 @@ class SeasonBuilder:
             # its Districts players share (Shirin, 2026-12-07: team pages show their own postseason)
             # NorCal-style areas keep club names through Sectionals, so another area's club sharing a few players
             # (Walnut Creek RC) is not one of ours: exact names only there
-            if self.state in AREA_DISTRICT and stage in ("Sectionals", "Nationals"):
+            if self.state in AREA_PLAYOFFS and stage in ("Sectionals", "Nationals"):
                 return clean_team(name, self.state), None, None
             return clean_team(name, self.state), None, self.roster_match(champ_tid, group_tids, tid_short)
         area, cap = renamed_parts(name)
@@ -936,7 +942,7 @@ class SeasonBuilder:
         name (NORCAL/WANG/... is San Francisco's Goldman TC, Shirin 2026-12-09: its team page had no Sectionals
         or Nationals and its player's Nationals rows opened Utah's copy)."""
         s = {self.state_name, self.section, SECTION_SHORT.get((self.section or "").upper(), "")}
-        if self.state not in AREA_DISTRICT:
+        if self.state not in AREA_SECTION:
             s.add("Intermountain")
         return s - {"", None}
 
@@ -1055,16 +1061,16 @@ class SeasonBuilder:
         out = {}
         for stage in ("Districts", "Sectionals", "Nationals"):
             ks = by_stage.get(stage) or []
-            if self.state in AREA_DISTRICT and stage != "Nationals":
+            if self.state in AREA_SECTION and stage != "Nationals":
                 # generic flight keys ("Women's 4.5|8/14/2026") are shared by every section's championship: keep
                 # only our section's (Texas teams Houston and Abilene sat in NorCal's Sectionals)
-                ks = [k for k in ks if AREA_DISTRICT[self.state] in (self.champs[k].get("level") or "").upper()]
+                ks = [k for k in ks if AREA_SECTION_TL[self.state] in (self.champs[k].get("level") or "").upper()]
             if not ks:
                 continue
             # NorCal holds one area playoff per area (SF, EB, LP, ...): each is its own Districts table, never one
             # table of every area's teams (Shirin, 2026-12-09)
             groups = [("", ks)]
-            if self.state in AREA_DISTRICT and stage == "Districts":
+            if self.state in AREA_PLAYOFFS and stage == "Districts":
                 by_area = defaultdict(list)
                 for k in ks:
                     by_area[_area_code(self.champs[k])].append(k)
@@ -1075,7 +1081,7 @@ class SeasonBuilder:
                 mids = []
                 for k in sorted(ks, key=lambda k: _dk(self.champs[k]["date"])):
                     for i in self.champs[k].get("match_ids") or []:
-                        if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid, self.state in AREA_DISTRICT):
+                        if "C" + i in self.matches and "C" + i not in mids and self.match_fits_league(self.matches["C" + i], lid, self.state in AREA_PLAYOFFS):
                             mids.append("C" + i)
                 if not mids:
                     continue
@@ -1089,7 +1095,7 @@ class SeasonBuilder:
                 more = defaultdict(list)
                 # NorCal-style areas keep club names at Sectionals and only exact names alias there, so those
                 # entries are our own teams too (Shirin, 2026-12-10: Sectionals rows on NorCal pages were plain text)
-                area_club = self.state in AREA_DISTRICT and stage == "Sectionals"
+                area_club = self.state in AREA_PLAYOFFS and stage == "Sectionals"
                 for mid in mids:
                     m = self.matches[mid]
                     for i, side in enumerate(("home", "away")):

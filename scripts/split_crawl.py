@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DISTRICTS = {"nv": "NEVADA", "ut": "UTAH", "id": "IDAHO", "co": "COLORADO",
              "mt": "MONTANA", "wy": "WYOMING", "nm": "NEW MEXICO",
+             "dc": "WASHINGTON D.C.", "md": "MARYLAND", "va": "VIRGINIA",
              "sf": "NO. CALIFORNIA"}  # San Francisco list: its NorCal teams
 
 

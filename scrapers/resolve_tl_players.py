@@ -299,6 +299,7 @@ def fetch_candidate_teams(rows: list[dict], cache: dict) -> None:
 # state's players the same way.
 DISTRICTS = {"nv": "NEVADA", "ut": "UTAH", "id": "IDAHO", "co": "COLORADO",
              "mt": "MONTANA", "wy": "WYOMING", "nm": "NEW MEXICO",
+             "dc": "WASHINGTON D.C.", "md": "MARYLAND", "va": "VIRGINIA",
              "nc": "NO. CALIFORNIA"}
 
 

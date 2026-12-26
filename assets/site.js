@@ -350,10 +350,12 @@
     'Texas': 'Texas', 'Southwest': 'Arizona, New Mexico', 'Intermountain': 'Colorado, Idaho, Montana, Nevada, Utah, Wyoming',
     'Pacific Northwest': 'Washington, Oregon, Alaska', 'Hawaii Pacific': 'Hawaii', 'Northern California': 'Northern California', 'Southern California': 'Southern California' };
   // areas outside Intermountain and the USTA section each sits in (Shirin, 2026-12-08: NorCal on the site)
-  var AREA_SEC = { SF: 'Northern California' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
+  var AREA_SEC = { SF: 'Northern California', DC: 'Mid-Atlantic', MD: 'Mid-Atlantic', VA: 'Mid-Atlantic' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
   function secOf(st) { return AREA_SEC[String(st || '').toUpperCase()] || 'Intermountain'; }
   function secHasData(k) { return (window.TM_STATES || [['NV', 'Nevada']]).some(function (s) { return secOf(s[0]) === k; }); }
-  var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>' +
+  // sections whose states have their own map: shapes in TM_MAPS[key], drawn w by h
+  var STATE_MAPS = { 'Intermountain': { key: 'im', w: 540, h: 500 }, 'Mid-Atlantic': { key: 'ma', w: 540, h: 330 } };
+  var MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>' +
     // hover on a section or state with data: the same clay, a step deeper (Shirin, 2026-12-09: they had no hover)
     '<linearGradient id="mponh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C97A30"/><stop offset="1" stop-color="#8E3C12"/></linearGradient>';
   function loadMaps(cb) {
@@ -446,22 +448,24 @@
     lb += '<g class="mp-a nd" data-sec="Caribbean"><rect x="690" y="410" width="88" height="26" rx="8"/><text class="mp-t" x="734" y="427" text-anchor="middle">Caribbean</text></g>';
     return '<svg class="mp-svg" viewBox="0 0 900 470" role="img" aria-label="USTA sections">' + defs + sh + lb + '</svg>';
   }
-  function stSvg() {
-    var M = TM_MAPS, have = mapStates(), cur = ST.toUpperCase(), sh = '', lb = '';
-    Object.keys(M.im).forEach(function (a) {
+  function stSvg(sec) {
+    var m = STATE_MAPS[sec], S = TM_MAPS[m.key], have = mapStates(), cur = ST.toUpperCase(), sh = '', lb = '';
+    Object.keys(S).forEach(function (a) {
       var cls = a === cur ? ' on' : have[a] ? '' : ' nd';
-      sh += '<path class="mp-a' + cls + '" data-st="' + a + '" d="' + M.im[a].d + '"/>';
-      var x = M.im[a].c[0], y = M.im[a].c[1];
+      var x = S[a].c[0], y = S[a].c[1];
+      // DC's real outline is too small to tap or label, so it is a circle where DC sits
+      sh += a === 'DC' ? '<circle class="mp-a' + cls + '" data-st="DC" cx="' + x + '" cy="' + y + '" r="19"/>'
+        : '<path class="mp-a' + cls + '" data-st="' + a + '" d="' + S[a].d + '"/>';
       lb += '<text class="mp-s' + cls + '" data-st="' + a + '" x="' + x + '" y="' + (y + 5) + '" text-anchor="middle">' + a + '</text>';
-      if (!have[a]) lb += '<text class="mp-nd" x="' + x + '" y="' + (y + 21) + '" text-anchor="middle">no data yet</text>';
+      if (!have[a] && a !== 'WV') lb += '<text class="mp-nd" x="' + x + '" y="' + (y + 21) + '" text-anchor="middle">no data yet</text>';
     });
-    return '<svg class="mp-svg mp-st" viewBox="0 0 540 500" role="img" aria-label="' + MAP_SEC + ' states"><defs>' + MAP_GRAD + '</defs>' + sh + lb + '</svg>';
+    return '<svg class="mp-svg mp-st" viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="' + sec + ' states"><defs>' + MAP_GRAD + '</defs>' + sh + lb + '</svg>';
   }
   function openMap(pill, which) {
     var old = document.querySelector('.mp-pop'); if (old) { var same = old._pill === pill && old._which === which; old.remove(); if (same) return; }
     loadMaps(function () {
       var pop = document.createElement('div'); pop.className = 'mp-pop'; pop._pill = pill; pop._which = which;
-      function show(w) {
+      function show(w) {  // w: sec, nc (NorCal's areas), or a section with a state map
         pop._which = w;
         pop.classList.toggle('mp-nc', w === 'nc');
         if (w === 'nc') {
@@ -470,8 +474,8 @@
             '<button type="button" class="nc-all' + (cur === '' ? ' on' : '') + '" data-area="">All areas</button><span class="mp-hov"></span></div>' + ncSvg();
           return;
         }
-        pop.innerHTML = '<div class="mp-hd">' + (w === 'sec' ? 'USTA sections' : '<button type="button" class="mp-back" aria-label="All sections">‹</button>' + MAP_SEC) +
-          '<span class="mp-hov"></span></div>' + (w === 'sec' ? secSvg() : stSvg());
+        pop.innerHTML = '<div class="mp-hd">' + (w === 'sec' ? 'USTA sections' : '<button type="button" class="mp-back" aria-label="All sections">‹</button>' + w) +
+          '<span class="mp-hov"></span></div>' + (w === 'sec' ? secSvg() : stSvg(w));
       }
       if (which === 'nc' && !window.TM_NCMAP) { loadNcMap(function () { openMap(pill, which); }); return; }
       show(which);
@@ -494,7 +498,7 @@
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
         pop.querySelectorAll(k ? '[data-sec="' + k + '"]' : '[data-st="' + st + '"]').forEach(function (x) { x.classList.add('hov'); });
         if (k) h.textContent = k + (secHasData(k) ? '' : ' · no data yet') + (SEC_STATES[k] && SEC_STATES[k] !== k ? ' · ' + SEC_STATES[k] : '');
-        else h.textContent = (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
+        else h.textContent = st === 'WV' ? 'West Virginia · no USTA league players' : (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
       });
       pop.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -503,7 +507,7 @@
         if (ta) { pickArea(ta.getAttribute('data-area')); return; }
         var t = e.target.closest('[data-sec], [data-st]'); if (!t) return;
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
-        if (k === MAP_SEC) { show('st'); return; }
+        if (STATE_MAPS[k] && secHasData(k)) { show(k); return; }
         if (k === NC_SEC && secHasData(k)) { loadNcMap(function () { show('nc'); }); return; }
         if (k && secHasData(k)) {  // a section with one area (NorCal) goes straight to it
           var a = (window.TM_STATES || []).filter(function (x) { return secOf(x[0]) === k; })[0];
@@ -521,7 +525,7 @@
     if (!g) { var pp = document.querySelector('.mp-pop'); if (pp && !pp.contains(e.target)) pp.remove(); return; }
     e.preventDefault(); e.stopPropagation();
     document.querySelectorAll('.menu').forEach(function (m) { m.hidden = true; });
-    openMap(g, !g.hasAttribute('data-statename') ? 'sec' : secOf(ST) === MAP_SEC ? 'st' : secOf(ST) === NC_SEC ? 'nc' : 'sec');
+    openMap(g, !g.hasAttribute('data-statename') ? 'sec' : STATE_MAPS[secOf(ST)] ? secOf(ST) : secOf(ST) === NC_SEC ? 'nc' : 'sec');
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var pp = document.querySelector('.mp-pop'); if (pp) pp.remove(); } });
   // keep an open menu inside the window: flip it to right-align when it would run off the edge
@@ -2768,7 +2772,7 @@
   // Search (header + home hero)
   // =====================================================================
   // player-page folders of the section the site covers (the Intermountain pill)
-  var SECTION_FOLDERS = secOf(ST) === 'Northern California' ? ['norcal'] : ['nv', 'ut', 'id', 'co', 'mt', 'wy'];
+  var SECTION_FOLDERS = secOf(ST) === 'Northern California' ? ['norcal'] : secOf(ST) === 'Mid-Atlantic' ? ['dc', 'md', 'va', 'midatlantic'] : ['nv', 'ut', 'id', 'co', 'mt', 'wy'];
   function wireSearch(box, IX) {
     if (!box) return;
     var inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), sel = -1;

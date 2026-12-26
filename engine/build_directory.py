@@ -2599,7 +2599,8 @@ _LIST_PEOPLE: dict = {}  # TennisLink id -> person stub, for list-only pages (no
 IM_AREAS = {"NEVADA": "nv", "UTAH": "ut", "IDAHO": "id", "COLORADO": "co", "MONTANA": "mt", "WYOMING": "wy"}
 # site areas outside Intermountain whose year-end list (data/ntrp_<code>_<year>.json) places players: list code ->
 # (crawl area, page folder). NorCal's list is "sf" and its pages live in players/norcal/ (the section folder).
-LIST_AREAS = {"sf": ("NO. CALIFORNIA", "norcal")}
+LIST_AREAS = {"sf": ("NO. CALIFORNIA", "norcal"), "dc": ("WASHINGTON D.C.", "dc"), "md": ("MARYLAND", "md"),
+              "va": ("VIRGINIA", "va")}
 SECTION_SLUGS = {
     "USTA/CARIBBEAN": "caribbean", "USTA/EASTERN": "eastern", "USTA/FLORIDA": "florida", "USTA/HAWAII": "hawaii",
     "USTA/MID ATLANTIC": "midatlantic", "USTA/MIDDLE STATES": "middlestates", "USTA/MIDWEST": "midwest",
@@ -2649,13 +2650,18 @@ def _folder_planner(crawl: dict):
     for sec, slug in SECTION_SLUGS.items():
         area_folder.setdefault(sec, slug)
     # a TennisLink year-end list (an Intermountain state's, then NorCal's) wins over the crawl's area
+    # Someone on two of DC's, Maryland's and Virginia's lists (teams cross the river) gets the page of the state they
+    # live in, when that list has them; else the first list's.
     list_state: dict[str, str] = {}
     for code in list(IM_AREAS.values()) + list(LIST_AREAS):
         for f in sorted(DATA_DIR.glob(f"ntrp_{code}_*.json")):
             if re.match(r"ntrp_[a-z]{2}_\d{4}\.json$", f.name):
                 for r in _load(f, []):
                     k = _par1(r.get("history_url"))
-                    if k and code in LIST_AREAS:
+                    if k and code in LIST_AREAS and (r.get("state") or "").lower() == code \
+                            and list_state.get(k) not in IM_AREAS.values():
+                        list_state[k] = LIST_AREAS[code][1]
+                    elif k and code in LIST_AREAS:
                         list_state.setdefault(k, LIST_AREAS[code][1])  # an Intermountain list wins
                     elif k:
                         list_state[k] = code
@@ -3226,7 +3232,7 @@ def _state_bumped(code: str, pid_page: dict) -> dict | None:
 # Players from outside Intermountain (playoff opponents) have no city on file, and their "state" is often a
 # district or section ("Usta/So. California", "San Diego", "National"). Search shows a two-letter state where
 # their section is one state, else the section's short name.
-_SECTION_PLACE = {"nv": "NV", "ut": "UT", "id": "ID", "co": "CO", "mt": "MT", "wy": "WY", "socal": "CA", "norcal": "CA", "texas": "TX", "florida": "FL", "hawaii": "HI",
+_SECTION_PLACE = {"nv": "NV", "ut": "UT", "id": "ID", "co": "CO", "mt": "MT", "wy": "WY", "dc": "DC", "md": "MD", "va": "VA", "socal": "CA", "norcal": "CA", "texas": "TX", "florida": "FL", "hawaii": "HI",
                   "caribbean": "Caribbean", "pnw": "Pacific NW", "northern": "Northern", "southern": "Southern",
                   "movalley": "Missouri Valley", "midwest": "Midwest", "midatlantic": "Mid-Atlantic",
                   "middlestates": "Middle States", "eastern": "Eastern", "newengland": "New England",

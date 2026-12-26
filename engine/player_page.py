@@ -367,7 +367,8 @@ def _bump_html(bump: dict | None, level) -> tuple[str, str]:
 
 _FOLDER_ST = {"norcal": "sf"}  # player-page folder -> its area's sitedata code (Shirin, 2026-12-09: Elaine's Nationals row opened Utah)
 _STATE_CODES = {"SF": "sf", "SAN FRANCISCO": "sf", "NORTHERN CALIFORNIA": "sf", "NO. CALIFORNIA": "sf", "NV": "nv", "NEVADA": "nv", "UTAH": "ut", "UT": "ut", "IDAHO": "id", "ID": "id", "COLORADO": "co",
-                "CO": "co", "MONTANA": "mt", "MT": "mt", "WYOMING": "wy", "WY": "wy"}
+                "CO": "co", "MONTANA": "mt", "MT": "mt", "WYOMING": "wy", "WY": "wy", "DC": "dc", "WASHINGTON D.C.": "dc",
+                "WASHINGTON DC": "dc", "MD": "md", "MARYLAND": "md", "VA": "va", "VIRGINIA": "va"}
 
 
 def _site_team(tid):
