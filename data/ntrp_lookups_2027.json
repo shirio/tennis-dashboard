@@ -11478,6 +11478,48 @@
     "name": "Chris Traina"
    },
    "candidates": []
+  },
+  "xinran xiao": {
+   "name": "Xinran Xiao",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - UPPER PENINSULA|UP MIXED - 6.0|FOSTER CITY TC/EDGEWATER PK 18MX6.0A"
+   ],
+   "searched_at": "2026-12-26T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Xiao, Xinran",
+    "gender": "M",
+    "city": "Burlingame",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "12/4/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=RJuT6lkIhgBDg1bEiJl4Mg%3d%3d&e=1",
+    "name": "Xinran Xiao"
+   },
+   "candidates": []
+  },
+  "divya patnam": {
+   "name": "Divya Patnam",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MID PENINSULA|MP WOMEN - 2.5|ALPINE HILLS 40AW2.5A"
+   ],
+   "searched_at": "2026-12-26T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Patnam, Divya",
+    "gender": "F",
+    "city": "Atherton",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "2/8/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=buKCPEcJw%2bp%2bzr0ymkBn3A%3d%3d&e=1",
+    "name": "Divya Patnam"
+   },
+   "candidates": []
   }
  }
 }
