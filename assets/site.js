@@ -592,6 +592,10 @@
   function leagueTitle(L) { return DIVN[L.div] + ' ' + L.level; }
   function seasonLine(D, L) { return D.year + ' ' + cap(L.season) + (L.tag !== '18+' ? ' · ' + L.tag : ''); }
   function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+  // the tab and Google title: what the page is about, then the league it belongs to (Shirin, 2026-12-25)
+  function setTitle() { document.title = [].slice.call(arguments).filter(Boolean).concat('Tennis Menace').join(' \u00b7 '); }
+  function plain(h) { var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
+  function leagueName(D, L) { return L ? DIVN[L.div] + ' ' + L.tag + ' ' + L.level + ', ' + cap(D.season) + ' ' + D.year : ''; }
 
   // ---------- people + teams
   function person(D, ref) {
@@ -1154,6 +1158,7 @@
   function renderLeague(D, IX) {
     var L = D.leagues[Q.get('l')];
     if (!L) return notFound('That league isn’t in our data.');
+    setTitle(leagueName(D, L), D.stateName);
     var nfl = L.flights.length;
     var head = '<section class="sec col">' + leagueChips(D, IX, L) +
       '<div class="col" style="gap:4px"><div class="cmp-row"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' + cmpLink('team-matchups.html#l=' + [ST, D.year, D.season, L.lid].join('~')) + '</div>' +
@@ -1693,6 +1698,7 @@
       return cid ? { c: cid } : null;
     });
     var L = D.leagues[C.lid], local = C.stage === 'Districts';
+    setTitle(C.stage, leagueName(D, L));
     var rows = C.teams.map(function (r, j) { return { place: j + 1, label: champLabel(D, r, local, L && L.level), st: r.st }; });
     var hasRounds = C.mids.some(function (x) { return D.matches[x] && D.matches[x].rd; });
     main().innerHTML = '<section class="sec col">' + leagueChips(D, IX, L) +
@@ -1718,6 +1724,7 @@
     var tid = Q.get('t'), t = D.teams[tid];
     if (!t) return notFound('That team isn’t in our data.');
     var tm = teamMatches(D, tid), L = tm.L, f = tm.f;
+    setTitle(t.n, leagueName(D, L));
     // teams still forming in registration have no standing yet, so no "1st of 10"
     var place = f && L.status !== 'registration' ? f.st.findIndex(function (r) { return r[0] === tid; }) + 1 : 0;
     var srow = f ? f.st[place - 1] : null, rec = srow ? srow.slice(1) : [0, 0, 0, 0, 0, 0];
@@ -2036,6 +2043,7 @@
     }
     var hn = C ? champSide(D, C, m.hk, C.stage === 'Districts') : esc(sideName(D, m, 'h'));
     var an = C ? champSide(D, C, m.ak, C.stage === 'Districts') : esc(sideName(D, m, 'a'));
+    setTitle(plain(hn) + ' vs ' + plain(an), mdy(m.d), leagueName(D, L));
     // headline sides (Shirin, 2026-12-02): state + captain at Sectionals/Nationals with the club as a small line
     // under it; the captain is the first thing to wrap, never the score or the other team
     function headSide(k) {

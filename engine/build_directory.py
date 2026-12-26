@@ -41,6 +41,7 @@ from engine.build_html import (
     _traverse_match_histories,
 )
 from engine.appeals import appeal_call, load_dynamics
+from engine.crawl_people import load_crawl_people
 from engine.ntrp_defs import RATING_TYPES, format_ntrp, parse_ntrp
 
 DATA_DIR = Path("data")
@@ -508,7 +509,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
 <html lang="en" data-st="{code.lower()}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-<title>Tennis Menace</title>
+<title>{_esc(state_name)} players · Tennis Menace</title>
 {icons_html("")}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
@@ -2763,7 +2764,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             pid_page[cpid] = p["id"]
         elif histories.get(_nkey(p["name"])):
             pages[p["id"]] = {"p": p, "hist": histories[_nkey(p["name"])], "pit": pit}
-    shiq = display_crawl_people(_load(DATA_DIR / "shiq_crawl_people.json", {}))
+    shiq = display_crawl_people(load_crawl_people(DATA_DIR))
     # Out-of-state players.json players (Utah, Idaho, Colorado) get a name-slug page here, so their
     # shIQ comes from players.json, not the crawl-only file (Shirin, 2026-12-02: Jen Solomon had none)
     core_by_cpid = person_player_keys(players, _CRAWL) if _CRAWL else {}
@@ -3390,11 +3391,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     # the engine scale (Shirin, 2026-12-07: fav % in the Singles & Doubles explorer)
     from engine.crawl_history import person_player_keys
     lvp: dict = {}
-    _cpp = Path("data/shiq_crawl_people.json")
-    if _cpp.exists():
-        for _pid, _v in json.loads(_cpp.read_text()).items():
-            if _v.get("level_played") is not None:
-                lvp[_pid] = _v["level_played"]
+    for _pid, _v in load_crawl_people(DATA_DIR).items():
+        if _v.get("level_played") is not None:
+            lvp[_pid] = _v["level_played"]
     for c in years.values():
         for _pid, _pl in person_player_keys(players, c).items():
             if _pl.get("shiq_level_played") is not None:
@@ -3917,7 +3916,7 @@ def build_directory() -> dict:
     with_hist = {k: v["p"] for k, v in pages.items()}
     person_by_url = {}
     global _RAW_SHIQ
-    _RAW_SHIQ = _load(DATA_DIR / "shiq_crawl_people.json", {})  # engine scale, for Sharks decisions
+    _RAW_SHIQ = load_crawl_people(DATA_DIR)  # engine scale, for Sharks decisions
     crawl_shiq = display_crawl_people(_RAW_SHIQ)
     for cpid, person in (_CRAWL.get("people") or {}).items():
         if person.get("history_url") and cpid in pid_page:
