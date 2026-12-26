@@ -1212,10 +1212,48 @@ def year_end_levels() -> dict:
                         k = (unquote(q[0]), t)
                         dt = (int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
                         _LEVEL_DATE[k] = min(_LEVEL_DATE.get(k, dt), dt)
+        # looked-up levels of new roster players fill in only where no list has them
+        for f in sorted(DATA_DIR.glob("tl_rosters_*_*.json")):
+            mm = re.match(r"tl_rosters_(\d{4})_[a-z]+\.json$", f.name)
+            if not mm:
+                continue
+            for rows in roster_lookups(int(mm.group(1))).values():
+                for r in rows:
+                    q = parse_qs(urlparse(r["history_url"]).query).get("par1")
+                    t = _lvl_text(r.get("level"), r.get("rating_type"))
+                    if q and t:
+                        _YEAR_END[int(mm.group(1))].setdefault(unquote(q[0]), t)
+                        dm = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", r.get("rating_date") or "")
+                        if dm:
+                            _LEVEL_DATE.setdefault((unquote(q[0]), t), (int(dm.group(3)), int(dm.group(1)), int(dm.group(2))))
     return _YEAR_END
 
 
 _LEVEL_DATE: dict = {}  # (TennisLink par1, "3.0c") -> earliest rating date any list shows for it
+_LOOKUPS: dict = {}
+
+
+def roster_lookups(year: int) -> dict:
+    """{region code: [rating-list-style rows]} for registration-roster players on no ratings list, whose level,
+    letter and date the Mac looked up by name ("lookup" on roster rows in data/tl_rosters_<year>_<code>.json,
+    scrapers/tl_ntrp_lookup.py). They count like a year-`year` list row, so a new person shows their letter from
+    the pull that found them (Shirin, 2026-12-25: Brenda Bourn on DTC4 showed a bare 3.0)."""
+    if year not in _LOOKUPS:
+        out: dict = defaultdict(list)
+        seen: set = set()
+        for f in sorted(DATA_DIR.glob(f"tl_rosters_{year}_*.json")):
+            code = f.stem.rsplit("_", 1)[-1].lower()
+            for t in (json.loads(f.read_text()).get("teams") or {}).values():
+                for r in t.get("roster") or []:
+                    lk = r.get("lookup") or {}
+                    if lk.get("history_url") and lk.get("level") and (code, lk["history_url"]) not in seen:
+                        seen.add((code, lk["history_url"]))
+                        out[code].append({"name": lk.get("name") or r.get("name"), "level": lk["level"],
+                                          "rating_type": lk.get("rating_type") or "",
+                                          "rating_date": lk.get("rating_date") or "",
+                                          "history_url": lk["history_url"]})
+        _LOOKUPS[year] = dict(out)
+    return _LOOKUPS[year]
 
 
 def season_level(person: dict, year: int) -> str:
@@ -2371,8 +2409,9 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
         by_list: dict = defaultdict(set)
         rows_by: dict = {}
         for ly in (year, year - 1):
-            for r in json.loads((DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").read_text()) \
-                    if (DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").exists() else []:
+            for r in (json.loads((DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").read_text())
+                      if (DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").exists() else []) + \
+                    (roster_lookups(year).get(code.lower(), []) if ly == year else []):
                 q = parse_qs(urlparse(r.get("history_url") or "").query).get("par1")
                 if q and r.get("name"):
                     k = unquote(q[0])
