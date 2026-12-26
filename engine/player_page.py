@@ -476,6 +476,16 @@ def wtn_title(name: str) -> str:
     return f"{_e(first)}’s World Tennis Number" if len(first.strip(".")) > 1 else "World Tennis Number"
 
 
+def page_title(name: str, lvl, place: str) -> str:
+    """"Aaron Girvin, 4.5, Las Vegas, NV · Tennis Menace": what people search for (Shirin, 2026-12-25). Places that
+    are TennisLink's own labels read as real ones ("Region_8" is Florida; "National" isn't a place)."""
+    place = re.sub(r"\bRegion_\d+", "Florida", place or "", flags=re.I)
+    place = re.sub(r"\bNo\. California", "Northern California", place, flags=re.I)
+    if place.lower() == "national":
+        place = ""
+    return ", ".join(x for x in (name, f"{float(lvl):.1f}" if lvl is not None else "", place) if x) + " · Tennis Menace"
+
+
 def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team, renamed_label=None) -> str:
     """A player page: the header and summary card as plain HTML (search engines, first paint), plus the player's data
     as inline JSON that assets/pview.js renders into the year-end chart, Teams / Partners cards and match table
@@ -810,7 +820,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     name_head, name_last = name[:_cut], name[_cut:]
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
             '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="#8E978B" stroke-width="1.4" stroke-linejoin="round"/></svg></button>')
-    head = head_html("Tennis Menace", root)  # every tab reads Tennis Menace (Shirin, 2026-12-01)
+    head = head_html(page_title(name, lvl, city_state), root)
     # pview.js swaps each <i data-pv> slot for its part of the page, before site.js and player.js run
     return f"""{head}
 <body data-page="player" data-g="{g}">{header_html(root)}

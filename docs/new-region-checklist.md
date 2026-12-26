@@ -29,7 +29,7 @@ code is `SF`.
 - [ ] **shIQ runs on all their matches** (engine reads every `data/crawl/<year>/*.json`). Check every own-region
       player with a non-mixed match has a shIQ.
       **Audit by count, not by presence or accuracy:** report `players with shIQ / own-region players with a
-      non-mixed match` for the area (check both `players.json` and `shiq_crawl_people`). Anything under ~95% means
+      non-mixed match` for the area (check both `players.json` and `data/shiq_crawl_people/`). Anything under ~95% means
       the engine was not run on that area; run it before checking anything else. (2026-12-09: NorCal had shIQ for
       ~2,000 of 15,700 players, only opponents of NV/Nationals teams. The audit missed it because it measured pick
       accuracy, which quietly skipped lines where nobody had a rating, and a few players having shIQ looked like ✓.)

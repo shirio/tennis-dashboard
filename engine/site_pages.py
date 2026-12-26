@@ -6,6 +6,7 @@ from sitedata/ with assets/site.js; see engine/build_site.py.
 """
 from __future__ import annotations
 
+import html as _html
 from pathlib import Path
 
 ROOT = Path(".")
@@ -69,11 +70,13 @@ def asset_v(name: str) -> str:
 
 
 def head_html(title: str, root: str = "", extra: str = "", versioned: bool = False) -> str:
+    # each page has its own title so Google can tell them apart (Shirin, 2026-12-25; every tab used to read
+    # "Tennis Menace"). League, team, match and playoff pages name themselves in site.js (setTitle).
     return (f'<!DOCTYPE html>\n<html lang="en" data-root="{root}"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             # iOS Safari turns venue names / dates into Maps and Calendar links (Shirin, 2026-12-03)
             f'<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">\n'
-            f'<title>Tennis Menace</title>\n{icons_html(root)}\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css{asset_v("site.css") if versioned else ""}">{extra}\n</head>')
+            f'<title>{_html.escape(title, quote=False)}</title>\n{icons_html(root)}\n{FONTS}\n<link rel="stylesheet" href="{root}assets/site.css{asset_v("site.css") if versioned else ""}">{extra}\n</head>')
 
 
 def shell(page: str, title: str, states: list, body_extra: str = "", home: bool = False) -> str:
@@ -99,7 +102,7 @@ def write_shells(states: list) -> None:
     """states: [(code, name)] with site data."""
     write_states_js(states)
     pages = {
-        "index.html": ("home", "Tennis Menace", True),
+        "index.html": ("home", "Tennis Menace · USTA league players, teams and ratings", True),
         "leagues.html": ("leagues", "Leagues · Tennis Menace", False),
         "league.html": ("league", "League · Tennis Menace", False),
         "team.html": ("team", "Team · Tennis Menace", False),
@@ -121,6 +124,6 @@ def write_shells(states: list) -> None:
             html = html.replace("</script>\n</body>", f'</script>\n<script src="assets/predictor.js{asset_v("predictor.js")}"></script>\n</body>')
         (ROOT / fn).write_text(html, encoding="utf-8")
     faq = (Path(__file__).parent / "faq_body.html").read_text(encoding="utf-8")
-    (ROOT / "faq.html").write_text(shell("static", "Tennis Menace", states, body_extra=faq)
+    (ROOT / "faq.html").write_text(shell("static", "FAQ · Tennis Menace", states, body_extra=faq)
                                    .replace('<body data-page="static">', '<body data-page="static">')
                                    .replace(header_html("", ""), header_html("", "faq")), encoding="utf-8")
