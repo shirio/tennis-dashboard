@@ -470,9 +470,9 @@ def _write_crawl_people(res) -> int:
                     "level_played": s_today.get(k, _level_played(top, k, person.get("level"), form)),
                     "lp_dates": lp_pack(asof.get(k, ({}, {}))[0]),
                     "past": True}
-    (R.PLAYERS_JSON.parent / "shiq_crawl_people.json").write_text(
-        json.dumps(out, indent=1, ensure_ascii=False))
-    # singles strength per singles line, beside it (that file is near GitHub's 100 MB file cap)
+    from engine.crawl_people import save_crawl_people
+    save_crawl_people(out, R.PLAYERS_JSON.parent)
+    # singles strength per singles line, beside it
     sl = {}
     for k, person in getattr(res, "crawl_people", {}).items():
         if k[4:] in out and (v := _line_singles(res, k)):

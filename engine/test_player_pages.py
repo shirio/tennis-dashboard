@@ -31,3 +31,16 @@ def test_write_states_js(tmp_path, monkeypatch):
     monkeypatch.setattr(site_pages, "ROOT", tmp_path)
     site_pages.write_states_js([("NV", "Nevada"), ("UT", "Utah")])
     assert (tmp_path / "sitedata" / "states.js").read_text() == 'window.TM_STATES=[["NV", "Nevada"], ["UT", "Utah"]];\n'
+
+
+def test_page_title():
+    from engine.player_page import page_title
+    assert page_title("Aaron Girvin", "4.5", "Las Vegas, NV") == "Aaron Girvin, 4.5, Las Vegas, NV · Tennis Menace"
+    assert page_title("Sergio Campos", None, "Region_8") == "Sergio Campos, Florida · Tennis Menace"
+    assert page_title("John Huynh", 4.0, "Campbell, No. California") == "John Huynh, 4.0, Campbell, Northern California · Tennis Menace"
+    assert page_title("Benoit Kroely", 3.0, "National") == "Benoit Kroely, 3.0 · Tennis Menace"
+
+
+def test_head_html_uses_and_escapes_the_title():
+    from engine.site_pages import head_html
+    assert "<title>Singles &amp; Doubles · Tennis Menace</title>" in head_html("Singles & Doubles · Tennis Menace")

@@ -10,7 +10,7 @@ person ids for partners and opponents so links and ratings never mix up
 two people with the same name.
 
 Pre-match ShiQ comes from ``shiq_timeline`` ({date: [before, after]}): players.json
-for core players, data/shiq_crawl_people.json for everyone else.
+for core players, data/shiq_crawl_people/ for everyone else.
 """
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ def _is_mixed(m: dict) -> bool:
 ROOT = Path(__file__).resolve().parent.parent
 
 
+from engine.crawl_people import load_crawl_people  # noqa: E402
 from engine.shiq_display import lp_unpack  # noqa: E402
 
 
@@ -251,7 +252,7 @@ def _line_label(lbl: str) -> str:
     return f"{m.group(1)}# {m.group(2)}" if m else lbl
 
 
-def load_timelines(players: list[dict], crawl: dict, crawl_people_path: Path | None = None) -> dict[str, dict]:
+def load_timelines(players: list[dict], crawl: dict, data_dir: Path | None = None) -> dict[str, dict]:
     """{crawl person id: {date: [before, after]}}."""
     from engine import ratings as R
     from engine.crawl_events import person_keys
@@ -262,16 +263,14 @@ def load_timelines(players: list[dict], crawl: dict, crawl_people_path: Path | N
         p = pbn.get(k)
         if p and p.get("shiq_timeline"):
             out[pid] = _js(p["shiq_timeline"])
-    path = crawl_people_path or ROOT / "data" / "shiq_crawl_people.json"
-    if path.exists():
-        for pid, v in json.loads(path.read_text()).items():
-            if pid not in out and v.get("timeline"):
-                out[pid] = _disp(_js(v["timeline"]), v.get("level_played"), lp_unpack(v.get("lp_dates")))
+    for pid, v in load_crawl_people(data_dir or ROOT / "data").items():
+        if pid not in out and v.get("timeline"):
+            out[pid] = _disp(_js(v["timeline"]), v.get("level_played"), lp_unpack(v.get("lp_dates")))
     return out
 
 
 def load_line_timelines(players: list[dict], crawl: dict,
-                        crawl_people_path: Path | None = None, raw: bool = False,
+                        data_dir: Path | None = None, raw: bool = False,
                         singles: bool = False) -> dict[str, dict]:
     """{crawl person id: {"match id|line": [before, after]}}: each line's own change. raw=True keeps crawl
     people on the engine scale (pass raw players.json records too). singles=True: singles lines only, with
@@ -285,28 +284,27 @@ def load_line_timelines(players: list[dict], crawl: dict,
         f = "shiq_slines" if singles else "shiq_lines"
         if p and p.get(f):
             out[pid] = p[f]
-    path = crawl_people_path or ROOT / "data" / "shiq_crawl_people.json"
+    data_dir = data_dir or ROOT / "data"
     sl = {}
     if singles:
-        sp = path.parent / "shiq_crawl_slines.json"
+        sp = data_dir / "shiq_crawl_slines.json"
         sl = json.loads(sp.read_text()) if sp.exists() else {}
-    if path.exists():
-        for pid, v in json.loads(path.read_text()).items():
-            src = sl.get(pid) if singles else v.get("lines")
-            if pid not in out and src:
-                tl = _js(src)
-                if raw:
-                    out[pid] = tl
-                    continue
-                # each line capped as of its match date; only this crawl's lines (a person's other years come
-                # from those years' crawls: here they'd have no date and fall back to TODAY's cap, and
-                # callers merge the years, so the last year's call overwrote earlier lines with today's cap)
-                byd = lp_unpack(v.get("lp_dates"))
-                cm = crawl.get("matches") or {}
-                tl = {ref: x for ref, x in tl.items() if ref.split("|")[0] in cm}
-                asof = {ref: byd[d] for ref in tl
-                        if (d := (cm.get(ref.split("|")[0]) or {}).get("date")) in byd}
-                out[pid] = _disp(tl, v.get("level_played"), asof)
+    for pid, v in load_crawl_people(data_dir).items():
+        src = sl.get(pid) if singles else v.get("lines")
+        if pid not in out and src:
+            tl = _js(src)
+            if raw:
+                out[pid] = tl
+                continue
+            # each line capped as of its match date; only this crawl's lines (a person's other years come
+            # from those years' crawls: here they'd have no date and fall back to TODAY's cap, and
+            # callers merge the years, so the last year's call overwrote earlier lines with today's cap)
+            byd = lp_unpack(v.get("lp_dates"))
+            cm = crawl.get("matches") or {}
+            tl = {ref: x for ref, x in tl.items() if ref.split("|")[0] in cm}
+            asof = {ref: byd[d] for ref in tl
+                    if (d := (cm.get(ref.split("|")[0]) or {}).get("date")) in byd}
+            out[pid] = _disp(tl, v.get("level_played"), asof)
     return out
 
 
