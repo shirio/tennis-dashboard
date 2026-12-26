@@ -317,6 +317,10 @@ _BH = _DH.replace('</svg>', '<circle cx="6" cy="7.2" r="1.25" fill="currentColor
 _CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="#A84C1C" stroke-width="1.5" fill="none"/></svg>'
 
 
+DIR_LINES = 3  # rated lines before a singles rating, or a doubles rating beside one, shows
+_DIR_IQ = 'sh<span class="iq">I</span>Q'
+_DIR_PAIR = {"q": "qs", "qs": "q", "wd": "ws", "ws": "wd"}  # D and S columns under one title, picked as one
+
 DIR_CHUNK = 2500  # rows inline in the page; the rest load right after in sitedata/<st>/dir-<n>.js
 
 
@@ -339,6 +343,13 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
     src_rows = rows
     rows = [r[:4] + [r[4][lo:hi], r[5][lo:hi]] + r[6:9] + [r[9][lo:hi]] + (r[10:11] or [None]) + [_mxq_now(r[3])]
             for r in rows]
+    # r[12]: the singles rating, for people with 3+ rated singles lines; someone with under 3 doubles lines shows only that
+    # one, as on rosters (Shirin, 2026-12-25: directory option 2A)
+    for r in rows:
+        sg, dn = _singles_now(r[3])
+        r.append(sg)
+        if sg is not None and dn < DIR_LINES:
+            r[2] = None
     if code.upper() == "SF":  # NorCal rows carry their areas for the area picker (Shirin, 2026-12-17)
         rows = [r + [_AREA_ROW.get(id(src)) or ""] for r, src in zip(rows, src_rows)]
     ryears = rec_years(code)
@@ -380,11 +391,11 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         if i:
             cols.append((f"d{i}", f"Δ {years[i-1]}–{str(years[i])[-2:]}"))
             sec[f"d{i}"] = "h"
-    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("mx", "mxQ"), ("qd", "QΔ"), ("ws", "Singles"), ("wd", "Doubles"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
+    cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("qs", "shIQ"), ("mx", "mxQ"), ("wd", "WTN"), ("ws", "WTN"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
     # Record (W-L) sits in Win power, one plain right-aligned column; "All time" picker over "Record" (Shirin, 2026-12-07)
     if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
         cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
-    sec.update({"q": "w", "mx": "w", "qd": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
+    sec.update({"q": "w", "qs": "w", "mx": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
                 "r": "w", "rp": "w",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
                 "y%d" % L: "", f"d{L}": ""})
@@ -394,7 +405,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
     # past years are one Columns row now, so they're all on or all off: on for desktop, off on phones (set in the
     # page, like Sex); past changes off (Shirin, 2026-12-08)
     default_on = {k: 1 for k, _ in cols
-                  if not ((k[0] == "y" and int(k[1:]) < L) or (k[0] == "d" and int(k[1:]) < L) or k in ("b", "e", "s", "rp", "qd"))}  # QΔ hidden by default (Shirin, 2026-12-11)
+                  if not ((k[0] == "y" and int(k[1:]) < L) or (k[0] == "d" and int(k[1:]) < L) or k in ("b", "e", "s", "rp", "wd", "ws"))}  # WTN only when picked (Shirin, 2026-12-25)
     # Bump is off by default now that year-end ratings are out (Shirin, 2026-11-30)
     ckeys = [k for k, _ in cols if k not in gaps]
     _ks = ["s", "n"] + [k for k, _ in cols if k not in ("s", "n")]  # pads count: the hover strip's ends are the row's ends
@@ -446,15 +457,14 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         elif k == "rp":
             # Win % for the same season pick; off by default (Shirin, 2026-12-08)
             heads.append('<th data-k="rp" class="c-rp num">Win %</th>')
-        elif k in ("ws", "wd"):
-            fmt_name = "singles" if k == "ws" else "doubles"
-            # sort-only titles: the explanation sits on the "Win power" group title (Shirin, 2026-12-04: sorting
-            # matters more than the tooltip)
-            heads.append(f'<th data-k="{k}" class="c-{k} num ctr">{lbl}</th>')
+        elif k in _DIR_PAIR:
+            # shIQ and WTN each sit over a D and an S column that sort on their own (Shirin, 2026-12-25). The shared title
+            # hangs from the S cell, which paints over the D one; tapping it sorts by D.
+            top = f'<span class="qt">{_DIR_IQ if k == "qs" else "WTN"}</span>' if k in ("qs", "ws") else ""
+            what = ("shIQ" if k[0] == "q" else "World Tennis Number") + (" singles" if top else " doubles")
+            heads.append(f'<th data-k="{k}" class="c-{k} num" aria-label="{what}">{top}{"S" if top else "D"}</th>')
         else:
-            heads.append('<th data-k="q" class="c-q num">sh<span class="iq">I</span>Q</th>' if k == "q" else
-                         '<th data-k="mx" class="c-mx num">mxQ</th>' if k == "mx" else
-                         '<th data-k="qd" class="c-qd num" aria-label="mxQ minus shIQ"><span class=\"dtri\" aria-label=\"Change\"><svg width=\"9\" height=\"8\" viewBox=\"0 0 8 7\" aria-hidden=\"true\"><path d=\"M4 0.5L7.5 6.5H0.5Z\" fill=\"currentColor\"/></svg></span> Q</th>' if k == "qd" else
+            heads.append('<th data-k="mx" class="c-mx num">mxQ</th>' if k == "mx" else
                          '<th data-k="e" class="c-e num">EoY</th>' if k == "e" else
                          '<th data-k="b" class="c-b bump">forecast</th>')
     # Columns menu grouped by section: USTA (Sex), Rating history (every year and change,
@@ -488,6 +498,8 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
                             '<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> '
                             f'{span}</span><span class="ck" aria-hidden="true">✓</span></label>')
             continue
+        if k in ("qs", "ws"):
+            continue  # on the row of their D column: one shIQ pick and one WTN pick (Shirin, 2026-12-25)
         s = msec.get(k, "")
         if s != last and s in MSECS:
             menu.append(f'<div class="mh">{MSECS[s]}</div>')
@@ -497,10 +509,10 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             lbl = "NTRP"
         elif k == f"d{L}":
             lbl = "Δ NTRP"
-        _lab = ('sh<span class="iq">I</span>Q' if k == "q" else '<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> Q' if k == "qd" else
+        _lab = (_DIR_IQ if k == "q" else '<span class="mq q-x">mxQ</span>' if k == "mx" else
                 ('<span class="dtri" aria-label="Change"><svg width="9" height="8" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg></span> '
                  + _esc(lbl[2:]) if lbl.startswith("Δ ") else _esc(lbl)))
-        menu.append(f'<label><input type="checkbox" class="vh" data-c="{k}"><span class="cl">'
+        menu.append(f'<label><input type="checkbox" class="vh" data-c="{k + "," + _DIR_PAIR[k] if k in _DIR_PAIR else k}"><span class="cl">'
                     + _lab + '</span><span class="ck" aria-hidden="true">✓</span></label>')
     menu = "".join(menu)
     note = ("<p class='note'>Showing our own Nevada players until the full USTA 2026 "
@@ -642,9 +654,15 @@ th.c-e .hl {{ display: inline-block; text-align: right; }}
 td.ctr, th.ctr {{ text-align: center; }}
 /* Win power numbers sit centered in their columns, digits all one width so decimals line up; the
    #tbl prefix beats the table's own left alignment, which was winning (Shirin, 2026-12-02) */
-#tbl th.c-q, #tbl td.c-q, #tbl th.c-mx, #tbl td.c-mx, #tbl th.c-qd, #tbl td.c-qd, #tbl th.c-ws, #tbl td.c-ws, #tbl th.c-wd, #tbl td.c-wd {{ text-align: center; }}
-#tbl td.c-q, #tbl td.c-mx, #tbl td.c-qd, #tbl td.c-ws, #tbl td.c-wd {{ font-variant-numeric: tabular-nums; }}
-th.c-q.sorted .hl, th.c-mx.sorted .hl, th.c-qd.sorted .hl {{ left: -5px; }}
+#tbl th.c-q, #tbl td.c-q, #tbl th.c-mx, #tbl td.c-mx, #tbl th.c-qs, #tbl td.c-qs, #tbl th.c-ws, #tbl td.c-ws, #tbl th.c-wd, #tbl td.c-wd {{ text-align: center; }}
+#tbl td.c-q, #tbl td.c-mx, #tbl td.c-qs, #tbl td.c-ws, #tbl td.c-wd {{ font-variant-numeric: tabular-nums; }}
+th.c-q.sorted .hl, th.c-qs.sorted .hl, th.c-mx.sorted .hl, th.c-wd.sorted .hl, th.c-ws.sorted .hl {{ left: -5px; }}
+#tbl td.c-mx {{ color: #7646BE; }}
+/* one title over a D and an S column of the same width, level with "All time" */
+#tbl thead tr.ch th.c-qs, #tbl thead tr.ch th.c-ws {{ padding-top: 22px; z-index: 5; }}
+table.pin-copy thead tr.ch th.c-qs, table.pin-copy thead tr.ch th.c-ws {{ position: relative !important; }}  /* the phone's pinned copy: its titles hang from their own cells too */
+.qt {{ position: absolute; top: 3px; right: 0; width: calc(100% + var(--dw, 100%)); text-align: center; color: var(--muted); font-weight: 400; }}
+@media (max-width: 760px) {{ .qt {{ top: 11px; }} #tbl thead tr.ch th.c-qs, #tbl thead tr.ch th.c-ws {{ padding-top: 33px; }} }}
 th.ctr.sorted .hl {{ left: -5px; }}
 .lt {{ color: inherit; text-transform: lowercase; cursor: help; }}
 td.num .lt {{ display: inline-block; width: 1.4em; text-align: left; }}
@@ -662,11 +680,15 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 #more[hidden] {{ display: none; }}  /* the site's .more style was beating [hidden]: no Show more once every row is listed */
 .note {{ background: #fff8e1; border-radius: 10px; padding: .5rem .8rem; font-size: 13px; margin-bottom: .8rem; }}
 {hide_css}
-@media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} table:not(.show-w) .c-ws, table:not(.show-w) .c-wd {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
+@media (max-width: 760px) {{ table:not(.show-s) .c-s {{ display: none; }} .dir {{ padding: 16px 16px 32px; }} .qwrap {{ flex: 1 1 220px; order: 9; }} .controls .colwrap {{ order: 10; margin-left: 6px; }} .dir-card {{ display: flex; padding: 10px 4px 8px; }} #tbl th, #tbl td {{ padding-left: 6px; padding-right: 6px; }} }}
 /* Phones (Shirin, 2026-12-02): 'yy history years, a tight change column and section gaps so more
    columns fit next to the name, and the Name column frozen while the table scrolls sideways. */
 @media (max-width: 760px) {{
   #tbl th.delta, #tbl td.delta, #tbl th[data-k^="d"] {{ padding-left: 0 !important; padding-right: 0 !important; width: 10px; min-width: 10px; max-width: 10px; }}
+  /* D, S, mxQ, and W–L sit close, so all of them fit beside the name (Shirin, 2026-12-25: mxQ stays on phones) */
+  #tbl th.c-q, #tbl td.c-q, #tbl th.c-qs, #tbl td.c-qs, #tbl th.c-mx, #tbl td.c-mx, #tbl th.c-wd, #tbl td.c-wd, #tbl th.c-ws, #tbl td.c-ws {{ padding-left: 1px; padding-right: 1px; }}
+  #tbl th.c-wd, #tbl td.c-wd {{ padding-left: 6px; }}
+  #tbl th.c-r, #tbl td.c-r {{ padding-left: 2px; padding-right: 1px; }} #tbl th.rec .rsw {{ right: 1px; }} .lr {{ letter-spacing: -.8px; }}  /* 100+ wins and losses squeeze a little, so they don't widen the column for everyone */
   /* history-year carets get 2px on each side; the {years[L]} change column stays tight (Shirin, 2026-12-02) */
   #tbl td.delta:not(.c-d{L}), #tbl th[data-k^="d"]:not([data-k="d{L}"]) {{ padding-left: 2px !important; padding-right: 2px !important; box-sizing: border-box; width: 14px; min-width: 14px; max-width: 14px; }}  /* 10px of room for the Δ title, so it never spills out of its column (Shirin, 2026-12-08) */
   #tbl td.delta:not(.c-d{L}) svg.caret {{ margin-left: -2px; margin-right: -2px; }}  /* the 14px caret box centers in that 10px, under its title */
@@ -711,10 +733,10 @@ th.yr.sorted .hl {{ left: calc(var(--cx, 0px) - 5px); }}
 (function() {{
   var t = document.getElementById('tbl'), C = {json.dumps(ckeys)}, D = {json.dumps(default_on)}, L = {L}, on = null;
   if (window.matchMedia('(min-width: 761px)').matches) {{ D.s = 1; C.forEach(function(k) {{ if (k[0] === 'y' && +k.slice(1) < L) D[k] = 1; }}); }}
-  try {{ on = JSON.parse(localStorage.getItem('{code.lower()}DirCols7')); }} catch (e) {{}}
+  try {{ on = JSON.parse(localStorage.getItem('{code.lower()}DirCols8')); }} catch (e) {{}}
   if (!on || typeof on !== 'object') on = D;
   C.forEach(function(k) {{ t.classList.toggle('h-' + k, !(k in on ? on[k] : D[k])); }});
-  t.classList.toggle('show-s', !!on.s); t.classList.toggle('show-w', on._w === 1);
+  t.classList.toggle('show-s', !!on.s);
 }})();
 </script>
 </div>
@@ -734,7 +756,7 @@ var COLS = {json.dumps(ckeys)};
 var ORDER = {json.dumps([k for k, _ in cols])};
 var SEC = {json.dumps(sec)};
 var SECN = {json.dumps(SECS)};
-var DEF = {json.dumps(default_on)};
+var DEF = {json.dumps(default_on)}, PAIR = {json.dumps(_DIR_PAIR)};
 var RYEARS = {json.dumps(ryears)}, recY = '';  // Record column: '' = all time, else one season
 var PAGE = 300, shown = PAGE, sortK = 'n', sortDir = 1, view = [], on;
 var sex = '';
@@ -799,6 +821,7 @@ function wtnCell(r, o, k, f) {{
   if (!w || w[o] == null) return '<td class="c-' + k + ' num ctr"></td>';
   return '<td class="c-' + k + ' num ctr">' + w[o].toFixed(2) + '</td>';
 }}
+function qg(r) {{ return r[1] === 'M' ? 'q-m' : 'q-w'; }}  // men blue, women pink
 function ECH(c) {{
   var up = c === 'bu' || c === 'blu', dn = c === 'bd' || c === 'bld';
   if (!up && !dn) return '';
@@ -1016,7 +1039,7 @@ function val(r, k) {{
   if (k === 's') return r[1];
   if (k === 'q') return r[2];
   if (k === 'mx') return r[11];
-  if (k === 'qd') return (r[11] == null || r[2] == null) ? null : r[11] - r[2];  // mxQ minus shIQ
+  if (k === 'qs') return r[12];
   if (k === 'b') return r[6] ? r[6][2] : null;
   if (k === 'e') return r[8] ? r[8][0] : null;
   if (k === 'r') {{ var w = rec(r); return w ? w[0] * 10000 - w[1] : null; }}  // most wins, then fewest losses (Shirin, 2026-12-07)
@@ -1107,13 +1130,13 @@ function render() {{
         if (spLs.length && spLs.some(function(l) {{ return spMatch(r, i, l); }})) cell = '<mark class="hit">' + cell + '</mark>';
         h += '<td class="c-y' + i + ' num">' + cell + '</td>';
       }} else if (k === 'q') {{
-        h += '<td class="c-q num">' + (r[2] == null ? '' : r[2].toFixed(2)) + '</td>';
+        h += '<td class="c-q num">' + (r[2] == null ? '' : '<span class="mq ' + qg(r) + '">' + r[2].toFixed(2) + '</span>') + '</td>';
+      }} else if (k === 'qs') {{
+        h += '<td class="c-qs num">' + (r[12] == null ? '' : '<span class="mq rs ' + qg(r) + '">' + r[12].toFixed(2) + '</span>') + '</td>';
       }} else if (k === 'mx') {{
         h += '<td class="c-mx num">' + (r[11] == null ? '' : r[11].toFixed(2)) + '</td>';
-      }} else if (k === 'qd') {{ var qd = val(r, 'qd'), qr = qd == null ? 0 : Math.round(qd * 100);
-        h += '<td class="c-qd num">' + (qd == null ? '' : (qr > 0 ? '+' : qr < 0 ? '\u2212' : '') + (Math.abs(qr) / 100).toFixed(2)) + '</td>';
       }} else if (k === 'r') {{ var w = rec(r);
-        h += '<td class="c-r num">' + (w ? w[0] + '–' + w[1] : '') + '</td>';
+        h += '<td class="c-r num">' + (!w ? '' : w[0] > 99 && w[1] > 99 ? '<span class="lr">' + w[0] + '–' + w[1] + '</span>' : w[0] + '–' + w[1]) + '</td>';
       }} else if (k === 'rp') {{ var wp = rec(r);
         h += '<td class="c-rp num">' + (wp ? Math.round(100 * wp[0] / (wp[0] + wp[1])) + '%' : '') + '</td>';
       }} else if (k === 'ws') {{ h += wtnCell(r, 0, 'ws', 'singles');
@@ -1261,8 +1284,8 @@ function groupHead() {{
     var s = SEC[k] || '';
     if (prev && prev.s === s) prev.n++; else runs.push(prev = {{ s: s, n: 1 }});
   }});
-  // "Win power" carries the one explanation card for shIQ, Singles and Doubles; their titles only sort (Shirin, 2026-12-04)
-  var WTIP = '<span style="display:flex;flex-direction:column;gap:1px"><b>sh<span class="iq">I</span>Q</b><span>Our rating from every league match, on the NTRP scale.</span></span><span style="display:flex;flex-direction:column;gap:1px;margin-top:4px"><b>Singles · Doubles</b><span>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), mapped to the NTRP scale.</span></span>';
+  // "Win power" carries the one explanation card for shIQ and WTN; their titles only sort (Shirin, 2026-12-04)
+  var WTIP = '<span style="display:flex;flex-direction:column;gap:1px"><b>sh<span class="iq">I</span>Q</b><span>Our rating from every league match, on the NTRP scale.</span></span><span style="display:flex;flex-direction:column;gap:1px;margin-top:4px"><b>WTN</b><span>World Tennis Number from the International Tennis Federation, on a scale of 40 (new player) to 1 (pro), mapped to the NTRP scale.</span></span>';
   gh.innerHTML = runs.map(function(r) {{
     var lb = SECN[r.s];
     if (lb && r.s === 'w') lb = '<span class="tt" tabindex="0" role="button"><span class="tq">' + lb + '</span><span class="ttb" hidden>' + WTIP + '</span></span>';
@@ -1296,7 +1319,7 @@ window.addEventListener('resize', centerCarets);
 (function() {{
   // Sex shows by default on desktop, hidden by default on phone (Shirin, 2026-12-01)
   if (window.matchMedia('(min-width: 761px)').matches) {{ DEF.s = 1; COLS.forEach(function(k) {{ if (k[0] === 'y' && +k.slice(1) < LAST) DEF[k] = 1; }}); }}
-  var KEY = '{code.lower()}DirCols7', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
+  var KEY = '{code.lower()}DirCols8', tbl = document.getElementById('tbl'), btn = document.getElementById('colbtn'),
       menu = document.getElementById('colmenu');
   try {{ on = JSON.parse(localStorage.getItem(KEY)); }} catch (e) {{ on = null; }}
   if (!on || typeof on !== 'object') on = Object.assign({{}}, DEF);
@@ -1305,11 +1328,10 @@ window.addEventListener('resize', centerCarets);
   (function() {{ var us = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1)).get('sort') || '', m = /^d(\\d{{4}})$/.exec(us);
     if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }});
       us = th ? th.getAttribute('data-k') : ''; }}
-    if (us && COLS.indexOf(us) >= 0) on[us] = 1; }})();
+    if (us && COLS.indexOf(us) >= 0) {{ on[us] = 1; if (PAIR[us]) on[PAIR[us]] = 1; }} }})();
   window.applyCols = function() {{
     COLS.forEach(function(k) {{ tbl.classList.toggle('h-' + k, !on[k]); }});
     tbl.classList.toggle('show-s', !!on.s);
-    tbl.classList.toggle('show-w', on._w === 1);
     menu.querySelectorAll('input').forEach(function(i) {{ i.checked = i.dataset.c.split(',').every(function(c) {{ return !!on[c]; }}); }});
     ends();
   }};
@@ -1334,7 +1356,7 @@ window.addEventListener('resize', centerCarets);
   var openY = 0;
   window.addEventListener('scroll', function() {{ if (!menu.hidden && Math.abs(window.scrollY - openY) > 24) setOpen(false); }}, {{ passive: true }});
   menu.addEventListener('change', function(e) {{ var c = e.target.dataset.c; if (!c) return;
-    c.split(',').forEach(function(x) {{ on[x] = e.target.checked ? 1 : 0; }}); if (c === 's') on._s = 1; if (c === 'ws' || c === 'wd') on._w = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); }});
+    c.split(',').forEach(function(x) {{ on[x] = e.target.checked ? 1 : 0; }}); if (c === 's') on._s = 1; applyCols(); save(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths(); }});
   document.getElementById('colreset').onclick = function() {{ on = Object.assign({{}}, DEF); applyCols(); if (document.getElementById('fsp').value) apply(); else render(); if (lockW) fitWidths();
     try {{ localStorage.removeItem(KEY); }} catch (e) {{}} }};
   document.addEventListener('click', function(e) {{ if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); }});
@@ -1362,7 +1384,8 @@ document.querySelectorAll('th[data-k]').forEach(function(th) {{
   th.onclick = function(e) {{
     if (e && e.target.closest && e.target.closest('.rsw')) return;  // the Record title's season picker
     var k = th.dataset.k;
-    if (sortK === k) sortDir = -sortDir; else {{ sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'qd' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
+    if (e && e.target.closest && e.target.closest('.qt')) {{ k = PAIR[k]; th = document.querySelector('th[data-k="' + k + '"]'); }}  // the shared title sorts by D
+    if (sortK === k) sortDir = -sortDir; else {{ sortK2 = sortK; sortDir2 = sortDir; sortK = k; sortDir = (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'qs' || k === 'b' || k === 'e' || k[0] === 'w' || k[0] === 'r') ? -1 : 1; }}
     document.querySelectorAll('th').forEach(function(x) {{ x.classList.remove('sorted', 'desc'); }});
     th.classList.add('sorted'); if (sortDir < 0) th.classList.add('desc');
     apply();
@@ -1423,6 +1446,7 @@ function fitWidths() {{
     view = step > 1 ? ROWS.filter(function(r, i) {{ return i % step === 0; }}) : ROWS.slice(); shown = view.length; render();
     lockW = {{}};
     ths.forEach(function(th) {{ lockW[th.dataset.k] = Math.ceil(th.getBoundingClientRect().width); }});
+    ['q', 'wd'].forEach(function(k) {{ tbl.querySelector('th.c-' + PAIR[k]).style.setProperty('--dw', lockW[k] + 'px'); }});  // the shared title centers over D and S
     on = keepOn; tbl.className = keepCls; shown = PAGE;
   }}
   var others = 0;
@@ -1497,7 +1521,9 @@ document.querySelectorAll('#tbl th[data-k]').forEach(function(th) {{ th.innerHTM
  }});
 // the All time picker hangs from the W–L title's top right corner, outside the part that slides over for the sort arrow,
 // so sorting never moves it (Shirin, 2026-12-08)
-(function() {{ var rs = document.getElementById('rsw'); if (rs && rs.parentNode.classList.contains('hl')) rs.parentNode.parentNode.insertBefore(rs, rs.parentNode); }})();
+(function() {{ var rs = document.getElementById('rsw'); if (rs && rs.parentNode.classList.contains('hl')) rs.parentNode.parentNode.insertBefore(rs, rs.parentNode);
+  // and the shIQ and WTN titles, so they stay centered over D and S
+  document.querySelectorAll('#tbl .hl > .qt').forEach(function(q) {{ q.parentNode.parentNode.insertBefore(q, q.parentNode); }}); }})();
 var nmcap = document.createElement('style'); nmcap.id = 'nmcap'; document.head.appendChild(nmcap);
 fitWidths();
 window.addEventListener('resize', fitWidths);
@@ -1520,7 +1546,7 @@ function saveView() {{
     if (m) {{ var th = Array.prototype.find.call(document.querySelectorAll('th.delta'), function(t) {{ return (t.getAttribute('aria-label') || '').slice(-4) === m[1]; }}); k = th ? th.getAttribute('data-k') : null; }}
     if (k && document.querySelector('th[data-k="' + k + '"]')) {{
       var dd = U.get('dir');
-      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'qd' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
+      v = {{ k: k, d: dd === 'asc' ? 1 : dd === 'desc' ? -1 : (k[0] === 'd' || k === 'q' || k === 'mx' || k === 'qs' || k === 'b') ? -1 : 1, sex: /^[FM]$/.test(U.get('sex') || '') ? U.get('sex') : '', q: '', fr: '', shown: 0, y: 0 }};
       if (history.replaceState) history.replaceState(null, '', location.pathname);
     }}
   }}
@@ -3478,6 +3504,9 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     if os.environ.get("SITE_ARGS_DUMP"):  # dev: rerun build_site alone from this dump
         import pickle
         Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch_by, home)))
+    for v in info.values():  # singles ratings for the directories
+        if v.get("page") and v.get("ssq") is not None and int(v.get("sn") or 0) >= DIR_LINES:
+            _SGL_LINK[v["page"]] = (round(v["ssq"], 2), int(v.get("dn") or 0))
     stats = build_site(years, codes, info, line_tl, watch_by, home)
     print(f"  [site] sitedata/  {len(stats)} state-years: "
           + ", ".join(f"{s} {y} {n[0]} leagues {n[1]} teams" for (s, y), n in sorted(stats.items())))
@@ -3886,6 +3915,14 @@ def _mxq_now(link):
             if v is not None:
                 _MXQ_LINK["players/" + (pg if "/" in pg else "nv/" + pg) + ".html"] = round(v, 4)
     return _MXQ_LINK.get(link) if link else None
+
+
+_SGL_LINK: dict = {}  # page -> (singles rating or None, rated doubles lines)
+
+
+def _singles_now(link) -> tuple:
+    """Directory: (singles rating, or None under DIR_LINES rated singles lines; rated doubles lines)."""
+    return _SGL_LINK.get(link, (None, 0)) if link else (None, 0)
 
 
 def _with_mxq(lines: dict) -> dict:
