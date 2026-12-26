@@ -111,9 +111,15 @@ class RecordColumnTest(unittest.TestCase):
         hist = [{"date": "3/1/2024", "won": True}, {"date": "4/1/2024", "won": False},
                 {"date": "5/1/2026", "won": True}, {"date": "6/1/2026", "won": True, "wko": True},
                 {"date": "7/1/2023", "won": True}]
-        self.assertEqual(record_by_year(hist, [2024, 2025, 2026]), [[1, 1], None, [1, 0]])
-        self.assertEqual(record_by_year(hist, [2026]), [[1, 0]])
+        self.assertEqual(record_by_year(hist, [2024, 2025, 2026]), [[1, 1, 0, 0], None, [1, 0, 0, 0]])
+        self.assertEqual(record_by_year(hist, [2026]), [[1, 0, 0, 0]])
         self.assertIsNone(record_by_year(hist[4:], [2026]))
+
+    def test_record_counts_the_mixed_part(self):
+        # [wins, losses, mixed wins, mixed losses]: the "Mixed only" / "No mixed" picks need the last two
+        hist = [{"date": "5/1/2026", "won": True}, {"date": "5/8/2026", "won": True, "mixed": True},
+                {"date": "5/9/2026", "won": False, "mixed": True}]
+        self.assertEqual(record_by_year(hist, [2026]), [[2, 1, 1, 1]])
 
 if __name__ == "__main__":
     unittest.main()
