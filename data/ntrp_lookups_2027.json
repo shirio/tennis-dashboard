@@ -11541,6 +11541,27 @@
     "name": "Divya Patnam"
    },
    "candidates": []
+  },
+  "kim thompson": {
+   "name": "Kim Thompson",
+   "roster_ntrp": "4",
+   "teams": [
+    "2027 ADULT 40 & OVER - SAN FRANCISCO|SF WOMEN - 4.0|CALIFORNIA TC 40AW4.0A"
+   ],
+   "searched_at": "2026-12-26T20:47",
+   "status": "found",
+   "pick": {
+    "name_raw": "Thompson, Kim",
+    "gender": "F",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "4.0",
+    "rating_date": "12/8/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=G6l6NZhX5CFFRZ0UezA2IQ%3d%3d&e=1",
+    "name": "Kim Thompson"
+   },
+   "candidates": []
   }
  }
 }
