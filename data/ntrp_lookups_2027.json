@@ -11567,6 +11567,7 @@
    "name": "Kim Thompson",
    "roster_ntrp": "4",
    "teams": [
+    "2027 ADULT 40 & OVER DAYTIME - MARIN|MA WOMEN - 4.0|MARIN CC 40AW4.0A-DT",
     "2027 ADULT 40 & OVER - SAN FRANCISCO|SF WOMEN - 4.0|CALIFORNIA TC 40AW4.0A"
    ],
    "searched_at": "2026-12-26T20:47",
@@ -11581,6 +11582,69 @@
     "rating_type": "S",
     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=G6l6NZhX5CFFRZ0UezA2IQ%3d%3d&e=1",
     "name": "Kim Thompson"
+   },
+   "candidates": []
+  },
+  "keith orlesky": {
+   "name": "Keith Orlesky",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA MEN - 3.0|SCOTT VALLEY 40AM3.0A"
+   ],
+   "searched_at": "2026-12-27T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Orlesky, Keith",
+    "gender": "M",
+    "city": "Mill Valley",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/12/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Gj7%2bFUH6fbbXbMOebvI1%2fA%3d%3d&e=1",
+    "name": "Keith Orlesky"
+   },
+   "candidates": []
+  },
+  "gautam malhotra": {
+   "name": "Gautam Malhotra",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA MEN - 3.5 - 1|TIBURON PEN C 40AM3.5A"
+   ],
+   "searched_at": "2026-12-27T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Malhotra, Gautam",
+    "gender": "M",
+    "city": "Tiburon",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/24/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=0ZUfEjmlTRaRiREkzdjbuA%3d%3d&e=1",
+    "name": "Gautam Malhotra"
+   },
+   "candidates": []
+  },
+  "lei zhang": {
+   "name": "Lei Zhang",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 MIXED 18 & OVER - SOUTH BAY|SB MIXED - 7.0|BAY CLUB SANTA CLARA 18MX7.0A"
+   ],
+   "searched_at": "2026-12-27T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Zhang, Lei",
+    "gender": "M",
+    "city": "Santa Clara",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/26/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=hxxai1GaxD9gvUGzzCSkKw%3d%3d&e=1",
+    "name": "Lei Zhang"
    },
    "candidates": []
   }
