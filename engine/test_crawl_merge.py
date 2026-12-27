@@ -5,7 +5,7 @@ Run:
 """
 import unittest
 
-from engine.crawl_events import merge_crawls
+from engine.crawl_events import join_same_slots, merge_crawls
 
 
 class TestMergeCrawls(unittest.TestCase):
@@ -62,6 +62,36 @@ class TestRematch(unittest.TestCase):
         events, _ = crawl_events(crawl, {}, [])
         self.assertEqual([e.match_id for e in events], ["C4"])
 
+
+class TestJoinSameSlots(unittest.TestCase):
+    """The same scorecard line resolved to different ids in two regions' files."""
+
+    @staticmethod
+    def crawl(people):
+        return {"matches": {"C1": {"teams": ["T1", "T2"]}, "C2": {"teams": ["T1", "T3"]}, "L9": {"teams": ["T8", "T9"]}},
+                "people": people, "identity_person": {"ann lee#T1": "x:a", "ann lee#T8": "x:a"}}
+
+    def test_moves_to_the_tennislink_id_for_that_team_only(self):
+        c = self.crawl({"x:a": {"name": "Ann Lee", "teams": ["T1", "T8"],
+                                "matches": [["C1", "#1 Singles", "home"], ["C2", "#1 Singles", "home"], ["L9", "#1 Singles", "home"]]},
+                        "real": {"name": "Ann Lee", "teams": ["T1"], "matches": [["C1", "#1 Singles", "home"]]}})
+        join_same_slots(c)
+        self.assertEqual([r[0] for r in c["people"]["real"]["matches"]], ["C1", "C2"])
+        self.assertEqual([r[0] for r in c["people"]["x:a"]["matches"]], ["L9"])  # maybe a namesake: stays
+        self.assertEqual(c["identity_person"], {"ann lee#T1": "real", "ann lee#T8": "x:a"})
+
+    def test_two_tennislink_ids_and_partners_are_never_joined(self):
+        slot = [["C1", "#1 Doubles", "home"]]
+        c = self.crawl({"r1": {"name": "Ann Lee", "matches": list(slot)}, "r2": {"name": "Ann Lee", "matches": list(slot)},
+                        "x:b": {"name": "Bea Lee", "matches": list(slot)}})
+        self.assertEqual(join_same_slots(c), 0)
+        self.assertEqual(len(c["people"]), 3)
+
+    def test_two_unresolved_ids_keep_the_first(self):
+        c = self.crawl({"x:b": {"name": "Ann Lee", "matches": [["C1", "#1 Singles", "home"]]},
+                        "x:a": {"name": "Ann Lee", "matches": [["C1", "#1 Singles", "home"], ["C2", "#2 Singles", "home"]]}})
+        self.assertEqual(join_same_slots(c), 1)
+        self.assertEqual(len(c["people"]["x:b"]["matches"]), 2)
 
 if __name__ == "__main__":
     unittest.main()
