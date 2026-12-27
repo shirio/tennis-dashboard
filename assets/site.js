@@ -547,7 +547,9 @@
     var menu = items && items.length ? '<span class="menu" hidden>' + items.map(function (it) {
       if (it.hr) return '<hr>';
       var cls = (it.on ? 'on' : '') + (it.dim ? ' dim' : '');
-      return it.href ? '<a class="' + cls + '" href="' + esc(it.href) + '"><span>' + it.label + '</span>' + (it.right ? '<span class="lab">' + it.right + '</span>' : '') + '</a>'
+      // filter picks are views of a page Google already has: don't send it through every combination
+      var nf = /[?&](season|tag|level|div)=[^&]/.test(it.href || '') ? ' rel="nofollow"' : '';
+      return it.href ? '<a class="' + cls + '"' + nf + ' href="' + esc(it.href) + '"><span>' + it.label + '</span>' + (it.right ? '<span class="lab">' + it.right + '</span>' : '') + '</a>'
         : '<span class="' + cls + '" style="display:flex;justify-content:space-between;gap:18px;padding:6px 10px;border-radius:8px">' + it.label + '</span>';
     }).join('') + '</span>' : '';
     return '<span class="pill' + (on ? ' on' : '') + '"' + (menu ? ' data-menu="1" role="button" tabindex="0"' : '') + '>' + esc(label) + ' ' + CHEV(on ? '#FFFFFF' : '#3F4A40') + menu + '</span>';
@@ -598,6 +600,26 @@
   function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; }
   // the tab and Google title: what the page is about, then the league it belongs to (Shirin, 2026-12-25)
   function setTitle() { document.title = [].slice.call(arguments).filter(Boolean).concat('Tennis Menace').join(' \u00b7 '); }
+  // The page's one address for Google (rel=canonical): https, the keys that name the page in a fixed order, no
+  // filters. Home, Leagues and Schedule keep only the state and NorCal area. Player, FAQ and Players pages carry
+  // theirs in the HTML (engine/site_pages.py canonical_html), so they are left alone here.
+  var CANON = { home: ['index.html', []], leagues: ['leagues.html', []], schedule: ['schedule.html', []], explorer: ['explorer.html', []], matchups: ['matchups.html'], predictor: ['team-matchups.html'],
+    league: ['league.html', ['y', 's', 'l']], team: ['team.html', ['y', 's', 't']], match: ['match.html', ['y', 's', 'm']], playoff: ['playoff.html', ['y', 's', 'c']] };
+  function canonical(page, q) {
+    var c = CANON[page], p = new URLSearchParams(), st = (q.get('st') || 'nv').toLowerCase(), ar = (q.get('area') || '').toLowerCase();
+    if (!c || (c[1] || []).some(function (k) { return !q.get(k); })) return '';
+    if (c[1] && (c[1].length || st !== 'nv')) p.set('st', st);  // plain Home, Leagues and Schedule are Nevada's
+    if (c[1] && !c[1].length && st === 'sf' && NC_AREAS[ar.toUpperCase()]) p.set('area', ar);
+    (c[1] || []).forEach(function (k) { p.set(k, q.get(k)); });
+    var s = p.toString();
+    return 'https://tennismenace.app/' + (page === 'home' && !s ? '' : c[0]) + (s ? '?' + s : '');
+  }
+  TM.canonical = canonical;
+  function setCanonical(page) {
+    var h = canonical(page, Q);
+    if (!h || document.querySelector('link[rel="canonical"]')) return;
+    var l = document.createElement('link'); l.rel = 'canonical'; l.href = h; document.head.appendChild(l);
+  }
   function plain(h) { var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
   function leagueName(D, L) { return L ? DIVN[L.div] + ' ' + L.tag + ' ' + L.level + ', ' + cap(D.season) + ' ' + D.year : ''; }
 
@@ -2280,8 +2302,13 @@
   });
   function leagueFilters(IX, y, f, page) {
     var Y = IX.years[y] || {};
-    var href = function (o) { return u(page, Object.assign({ y: y }, f, o)); };
-    var ys = Object.keys(IX.years).sort().reverse().map(function (yy) { return { label: yy, href: u(page, Object.assign({}, f, { y: yy })), on: yy === y }; });
+    // always the same order and no blank filters, so one view has one address
+    var href = function (o) {
+      var a = Object.assign({ y: y }, f, o), b = {};
+      ['y', 'season', 'tag', 'level', 'div'].forEach(function (k) { if (a[k]) b[k] = a[k]; });
+      return u(page, b);
+    };
+    var ys = Object.keys(IX.years).sort().reverse().map(function (yy) { return { label: yy, href: href({ y: yy }), on: yy === y }; });
     var tags = [], lvls = [];
     SEAS.forEach(function (s) { Object.keys(Y[s] || {}).forEach(function (k) { var x = Y[s][k]; if (tags.indexOf(x.tag) < 0) tags.push(x.tag); x.level.split('/').forEach(function (l) { if (lvls.indexOf(l) < 0) lvls.push(l); }); }); });
     tags.sort(tagCmp);
@@ -3145,6 +3172,7 @@
     })();
     fitPins();
     var page = document.body.getAttribute('data-page');
+    setCanonical(page);
     if (page === 'schedule' || page === 'static') {
       // the State pill names the state whose schedule this is (?st=ut), not the page's built-in Nevada
       // (Shirin, 2026-12-09: picked Utah, opened Schedule, the pill said Nevada)

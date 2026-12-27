@@ -44,3 +44,28 @@ def test_page_title():
 def test_head_html_uses_and_escapes_the_title():
     from engine.site_pages import head_html
     assert "<title>Singles &amp; Doubles · Tennis Menace</title>" in head_html("Singles & Doubles · Tennis Menace")
+
+
+def test_canonical_addresses():
+    """Google listed http:// copies and filter views as duplicates with no canonical (Shirin, 2026-12-27). Pages with
+    one address carry it in the HTML; pages addressed by a query get it from site.js, so their HTML must have none."""
+    from engine.site_pages import canonical_html, head_html
+    assert canonical_html("players/nv/scot-martin.html") == \
+        '<link rel="canonical" href="https://tennismenace.app/players/nv/scot-martin.html">'
+    assert "canonical" not in head_html("Team · Tennis Menace")
+    src = (Path(__file__).parent / "player_page.py").read_text()
+    assert "canonical_html(page)" in src
+
+
+def test_sitemap_leaves_out_pages_that_need_a_query(tmp_path):
+    import importlib.util
+    f = Path(__file__).parent.parent / "scripts" / "make_sitemap.py"
+    spec = importlib.util.spec_from_file_location("make_sitemap", f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for n in ("index.html", "team.html", "match.html", "league.html", "playoff.html", "leagues.html"):
+        (tmp_path / n).write_text("")
+    mod.main(str(tmp_path), "https://tennismenace.app")
+    xml = (tmp_path / "sitemap-1.xml").read_text()
+    assert xml.count("<loc>") == 2
+    assert "<loc>https://tennismenace.app/</loc>" in xml and "leagues.html" in xml

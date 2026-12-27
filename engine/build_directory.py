@@ -326,7 +326,7 @@ DIR_CHUNK = 2500  # rows inline in the page; the rest load right after in siteda
 
 def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: str = STATE,
                     state_name: str = "Nevada", states: list | None = None) -> str:
-    from engine.site_pages import icons_html, header_html, asset_v
+    from engine.site_pages import icons_html, header_html, asset_v, canonical_html
     from engine.build_site import AREA_SECTION as _AREA_SECTION
     years = list(DIR_YEARS)
     # Leave off trailing years nobody has a rating for yet (e.g. 2027 before year-end
@@ -522,6 +522,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>{_esc(state_name)} players · Tennis Menace</title>
+{canonical_html(f"{code.lower()}_directory.html")}
 {icons_html("")}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
