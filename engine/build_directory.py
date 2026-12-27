@@ -2061,7 +2061,7 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
         mix = "MIXED" in f'{r.get("league_full", "")} {r.get("flight", "")}'.upper()
         # Postseason rows get the lavender wash (Shirin, 2026-11-25), since the
         # League column is hidden by default on phones.
-        post = r.get("league") in ("Playoff", "Districts", "Sectionals", "Nationals")
+        post = r.get("league") in ("Playoff", "Districts", "Regionals", "Sectionals", "Nationals")
         cls = " ".join(c for c, on in (("dq", dq), ("mix", mix), ("post", post)) if on)
         row_attr = (f' class="{cls}"' if cls else "") + (
             f' title="Invalid match: {_esc(", ".join(dq))} disqualified"' if dq else "")

@@ -29,7 +29,7 @@ from datetime import date, timedelta
 
 from engine.site_pages import head_html, header_html
 
-POSTSEASON = ("Playoff", "Districts", "Sectionals", "Nationals")
+POSTSEASON = ("Playoff", "Districts", "Regionals", "Sectionals", "Nationals")
 GBG = {"W": [("#EDD4DF", "#E9C9D7"), ("#DB99B8", "#D27FA6"), ("#C66E9B", "#B84A82"), ("#A85685", "#922C67"), ("#8B4A73", "#6E1D50"), ("#6E415E", "#4A1236")],
        "M": [("#D4DFEE", "#C9D7EA"), ("#99B5DD", "#7FA3D4"), ("#658FC8", "#3F73BA"), ("#5179AB", "#255796"), ("#48658F", "#1A3F73"), ("#405372", "#10284F")]}
 GFG = {"W": ["#6E2A4C", "#4A1232", "#FFF", "#FFF", "#FFF", "#FFF"], "M": ["#23426A", "#0F2A4E", "#FFF", "#FFF", "#FFF", "#FFF"]}

@@ -248,7 +248,7 @@ def appeal_downs(key_par1: dict) -> dict[str, tuple[float, int]]:
     from urllib.parse import unquote
     by_par1: dict[str, tuple[float, int]] = {}
     for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "data", "ntrp_*_20*.json"))):
-        if "computer" in f:
+        if not re.search(r"ntrp_[a-z]{2}_\d{4}\.json$", f):  # not a state's list: ntrp_lookups_2027, ..._computer
             continue
         try:
             rows = json.load(open(f))

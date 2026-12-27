@@ -174,6 +174,8 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
         from engine import crawl_alias
         amap = crawl_alias.alias_map()
         crawl_alias.fold(crawl, amap, crawl_alias.real_records())
+        from engine.midatlantic import rename_champ_teams
+        rename_champ_teams(crawl)
         fix_tri_level_lines(crawl)
         tag_mixed_playoffs(crawl)
         fill_roster_levels(crawl)

@@ -1,0 +1,105 @@
+"""Mid-Atlantic's own TennisLink habits (DC, Maryland and Virginia, added 2026-12-26).
+
+- A state's leagues are run by local areas, and the area starts the league's name ("2026 NOVA Adult 18 & Over").
+- Singles, Doubles and 18-39 are leagues of their own beside Adult 18+ and 40+.
+- The adult leagues' winners meet at one of two regional championships (MD/DC, VA/WV) before Sectionals.
+- Championship teams are named by area and captain, "NOVA - Frazier 3.5W", where other sections write
+  "NV/Edge/18&Over3.5W".
+"""
+from __future__ import annotations
+
+import re
+
+# area as TennisLink writes it -> (its district, the name the site shows)
+AREAS = {
+    "D.C.": ("WASHINGTON D.C.", "Washington DC"), "WASHINGTON D.C.": ("WASHINGTON D.C.", "Washington DC"),
+    "ANNE ARUNDEL": ("MARYLAND", "Anne Arundel"), "BALTIMORE": ("MARYLAND", "Baltimore"),
+    "CALVERT": ("MARYLAND", "Calvert"), "CARROLL": ("MARYLAND", "Carroll"), "CHARLES": ("MARYLAND", "Charles"),
+    "FREDERICK": ("MARYLAND", "Frederick"), "HAGERSTOWN": ("MARYLAND", "Hagerstown"),
+    "HARFORD": ("MARYLAND", "Harford"), "HOWARD": ("MARYLAND", "Howard"), "MONTGOMERY": ("MARYLAND", "Montgomery"),
+    "PRINCE GEORGES": ("MARYLAND", "Prince George's"), "ST. MARYS": ("MARYLAND", "St. Mary's"),
+    "TALBOT": ("MARYLAND", "Talbot"),
+    "CHARLOTTESVILLE": ("VIRGINIA", "Charlottesville"), "FREDERICKSBURG": ("VIRGINIA", "Fredericksburg"),
+    "HAMPTON ROADS": ("VIRGINIA", "Hampton Roads"), "HARRISONBURG": ("VIRGINIA", "Harrisonburg"),
+    "LOUDOUN": ("VIRGINIA", "Loudoun"), "LYNCHBURG": ("VIRGINIA", "Lynchburg"), "NOVA": ("VIRGINIA", "NOVA"),
+    "PENINSULA": ("VIRGINIA", "Peninsula"), "RICHMOND": ("VIRGINIA", "Richmond"), "ROANOKE": ("VIRGINIA", "Roanoke"),
+    "SHENANDOAH": ("VIRGINIA", "Shenandoah"),
+}
+DISTRICT_OF = {k: v[0] for k, v in AREAS.items()}
+DISTRICTS = set(DISTRICT_OF.values())
+AREA_NAMES = {v[1] for v in AREAS.values()}
+_ALT = "|".join(re.escape(a) for a in sorted(AREAS, key=len, reverse=True))
+_LEAGUE = re.compile(rf"(?:20\d\d )?({_ALT})(?= )", re.I)
+_TEAM = re.compile(rf"({_ALT}) - (.+?)(?: (\d.*))?$", re.I)
+
+
+def league_area(league: str) -> str:
+    """The area a league's or flight's name starts with ("NOVA"), or ""."""
+    m = _LEAGUE.match(league or "")
+    return AREAS[m.group(1).upper()][1] if m else ""
+
+
+def league_kind(text: str) -> str:
+    """Mid-Atlantic leagues other sections don't run as leagues of their own: "Singles", "Doubles", "40+ Doubles",
+    "Weekday Doubles", "18-39", "40+ Weekday". "" for the usual kinds and for every other section."""
+    if not _LEAGUE.match(text or ""):
+        return ""
+    u = text.upper()
+    if "TRI" in u and "LEVEL" in u:
+        return ""
+    age = re.search(r"\b(40|55|65|70) ?& ?OVER", u)
+    pre = f"{age.group(1)}+ " if age else ""
+    day = "Weekday " if "WEEKDAY" in u else ""
+    if "SINGLES" in u:
+        return f"{pre}{day}Singles"
+    if "DOUBLES" in u:
+        return f"{pre}{day}Doubles"
+    if "18-39" in u:
+        return "18-39"
+    return f"{pre}{day}".strip() if day else ""
+
+
+def split_team(name: str):
+    """("NOVA", "Frazier", "3.5W") from "NOVA - Frazier 3.5W", else None."""
+    m = _TEAM.match((name or "").strip())
+    return (AREAS[m.group(1).upper()][1], m.group(2).strip(), m.group(3) or "") if m else None
+
+
+def rename_champ_teams(crawl: dict) -> int:
+    """Write Mid-Atlantic's championship team names the way every other section's are written, area/captain/division
+    ("NOVA/Frazier/18&Over3.5W"), so playoffs, team links and labels treat them alike. The age comes from the
+    championship's name. Team ids keep TennisLink's name. Changes ``crawl`` in place; returns names rewritten."""
+    n = 0
+
+    def new(name, champ_name):
+        p = split_team(name)
+        u = (champ_name or "").upper()
+        if not p or "MID-ATLANTIC" not in u:
+            return None
+        area, cap, lv = p
+        lv = lv.replace(",", "/").replace(" ", "")
+        mixed = "MIXED" in u and not re.search(r"\d[MW]$", lv) and ("ADULT" not in u or lv.endswith("X"))
+        if "TRI-LEVEL" in u:
+            div = "TriLevel"
+        else:
+            ages = re.findall(r"(?:ADULT|MIXED) (18|40|55|65)", u)
+            age = ages[-1 if mixed else 0] if ages else ""
+            div = f"{age}&Over" if age else ""
+        return f"{area}/{cap}/{'Mixed' if mixed else ''}{div}{lv.rstrip('X') if mixed else lv}"
+
+    for m in (crawl.get("matches") or {}).values():
+        if m.get("kind") != "champ" or "MID ATLANTIC" not in (m.get("level") or "").upper():
+            continue
+        for side, tid in zip(("home", "away"), m.get("teams") or ("", "")):
+            # the match page says only "Mixed 6.0": its team id carries the championship's full name
+            if v := new(m.get(side), (tid or "").split("|")[1] if (tid or "").count("|") >= 3 else m.get("league")):
+                m[side], n = v, n + 1
+    for tid, t in (crawl.get("teams") or {}).items():
+        if t.get("kind") == "champ":
+            if v := new(t.get("name"), tid.split("|")[1]):
+                t["name"], n = v, n + 1
+    return n
+
+
+def is_regional(champ_name: str) -> bool:
+    return "MID-ATLANTIC" in (champ_name or "").upper() and "REGIONAL CHAMPIONSHIP" in champ_name.upper()

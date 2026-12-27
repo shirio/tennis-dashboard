@@ -39,6 +39,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from engine.crawl_history import _league_kind, norm_name
+from engine.midatlantic import AREA_NAMES as MA_AREA_NAMES, AREAS as MA_AREAS, is_regional, league_area
 
 OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
@@ -189,6 +190,8 @@ def is_renamed(name: str) -> bool:
 
 
 def _area_label(prefix: str) -> str:
+    if prefix in MA_AREA_NAMES:
+        return prefix
     p = re.sub(r"[^A-Za-z]", "", prefix or "")
     up = p.upper()
     if up in STATE_NAMES:
@@ -228,9 +231,10 @@ def _division(text: str) -> str | None:
 
 def _level(text: str) -> str | None:
     # Tri-Level flights spell the range "3.0/3.5/4.0", "3.0-3.5-4.0" or "3.0 - 3.5 - 4.0" (Wyoming's Jackson flight)
-    t = re.search(r"(\d\.\d)\s*[/-]\s*(\d\.\d)\s*[/-]\s*(\d\.\d)", text or "")
+    # and Mid-Atlantic's "5.0, 4.5, 4.0", highest first
+    t = re.search(r"(\d\.\d)\s*[,/-]\s*(\d\.\d)\s*[,/-]\s*(\d\.\d)", text or "")
     if t:
-        return "/".join(t.groups())
+        return "/".join(sorted(t.groups()) if "," in t.group(0) else t.groups())
     lv = re.search(r"(?<![\d.])(\d{1,2}\.\d)", text or "")  # NorCal mixed runs up to "MX10.0"
     return lv.group(1) if lv else None
 
@@ -306,6 +310,8 @@ def _stage(cf: dict) -> str:
     nm = (cf.get("name") or "").upper()
     if "NATIONAL" in lv or "NATIONAL" in nm:
         return "Nationals"
+    if is_regional(nm):
+        return "Regionals"  # Mid-Atlantic's MD/DC and VA/WV championships, between the local leagues and Sectionals
     if " - " in lv:
         return "Districts"
     return "Sectionals"
@@ -931,7 +937,7 @@ class SeasonBuilder:
                 if is_renamed(tn) and (renamed_parts(tn)[1] or "").lower().split()[-1:] == cap.lower().split()[-1:] and renamed_parts(tn)[1]:
                     alias = tid_short[tid]
                     break
-        if area in self.own_areas() and area != self.state_name and stage != "Nationals":  # the section's name only at Nationals
+        if area in self.own_areas() and area not in MA_AREA_NAMES and area != self.state_name and stage != "Nationals":  # the section's name only at Nationals
             area = self.area_of(champ_tid) or area
         if local and alias:
             return None, None, alias
@@ -944,6 +950,8 @@ class SeasonBuilder:
         s = {self.state_name, self.section, SECTION_SHORT.get((self.section or "").upper(), "")}
         if self.state not in AREA_SECTION:
             s.add("Intermountain")
+        if AREA_SECTION.get(self.state) == "Mid-Atlantic":  # its championship teams are named by local area
+            s |= {n for d, n in MA_AREAS.values() if d + "|" == self.prefix}
         return s - {"", None}
 
     def xstate_team(self, champ_tid, name):
@@ -1059,7 +1067,7 @@ class SeasonBuilder:
         if sect and not by_stage.get("Nationals"):
             by_stage["Nationals"] = self.national_for(sect[-1])
         out = {}
-        for stage in ("Districts", "Sectionals", "Nationals"):
+        for stage in ("Districts", "Regionals", "Sectionals", "Nationals"):
             ks = by_stage.get(stage) or []
             if self.state in AREA_SECTION and stage != "Nationals":
                 # generic flight keys ("Women's 4.5|8/14/2026") are shared by every section's championship: keep
@@ -1118,7 +1126,7 @@ class SeasonBuilder:
                 key = lambda m, i: m.get("home" if i == 0 else "away")  # noqa: E731
                 st = tally(ms, key)
                 ordered = (knockout_order(ms, st, key) if stage == "Nationals"
-                           else sectional_order(ms, st, key) if stage == "Sectionals"
+                           else sectional_order(ms, st, key) if stage in ("Regionals", "Sectionals")
                            else order(st, None, ms, key))
                 tlist = []
                 nmap = {}
@@ -1145,7 +1153,8 @@ class SeasonBuilder:
                     tlist.append(row)
                     nmap[nm] = j
                 dates = [self.matches[x]["date"] for x in mids]
-                where = {"Districts": area or self.state_name, "Sectionals": self.section or "Section"}.get(stage, "")
+                where = {"Districts": area or self.state_name, "Sectionals": self.section or "Section",
+                         "Regionals": "MD/DC" if " MD/DC " in first.get("name", "") else "VA/WV"}.get(stage, "")
                 if stage == "Nationals":
                     where = f"{len(ordered)} sections"
                 rounds = {}
