@@ -1,0 +1,6667 @@
+{
+ "2026 Washington D.C. Adult 18 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0091CF82D0E0B695E40BEA09&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 66,
+  "subflights": 11,
+  "team_names": [
+   [
+    "Washington D.C. Adult 18 & Over 2.5 Women",
+    "Rock and Rally"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 2.5 Women",
+    "LoVV 2.5"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 2.5 Women",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 2.5 Women",
+    "2.5 Lady Terminetters"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 2.5 Women",
+    "Rackets & Ruckus"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Men",
+    "3.0 Terminetters"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Men",
+    "Serve It Up"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Men",
+    "DC Tennis Club (3.0 men)"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Women",
+    "Drop Shot Divas 18"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Women",
+    "Ad In"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Women",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Women",
+    "NETwork"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Women",
+    "Killer Bees"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Women",
+    "Court Commanders"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Women",
+    "LoVV DC"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Women",
+    "3.0 Lady Terminetters"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.0 Women",
+    "One Hit Wonders"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Men",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Men",
+    "Smooth Strokes"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Men",
+    "Happy Tennis Fun Times"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Men",
+    "Chip N Charge"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Men",
+    "Bjorn's Borgs"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Men",
+    "3.5 Terminetters"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Men",
+    "DC Tennis Club (3.5 men)"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Men",
+    "Smash Bros"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Men",
+    "DC Rally Champs"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "Gut Instinct"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "Backhanded Compliments"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "LoVV"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "Over Served"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "Pair Jordans"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "Lady Noon Ballers"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "Set2Win"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "Capital Crush"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 3.5 Women",
+    "Drop Shot Divas"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Men",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Men",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Men",
+    "Hitmen"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Men",
+    "DJ Kitten"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Men",
+    "Grandslammers"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Men",
+    "Rogers"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Men",
+    "Breakers"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Men",
+    "Highly Strung"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Women",
+    "40 LOVE"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Women",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Women",
+    "Serve On - 18 Spring"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Women",
+    "Zhang"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Women",
+    "LoVV"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Women",
+    "Lob & Order: Special Tennis Unit 4.0"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.0 Women",
+    "Rocks Weekend"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Men",
+    "Heavy Hitters"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Men",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Men",
+    "Titans"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Men",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Women",
+    "GPS"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Women",
+    "Lady Titans"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Women",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Women",
+    "Strung Out"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Women",
+    "Queen of the Court"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 4.5 Women",
+    "Future Titans"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 5.0 Men",
+    "Smash Bros"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 5.0 Men",
+    "Team Lieber"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 5.0 Women",
+    "McCann"
+   ],
+   [
+    "Washington D.C. Adult 18 & Over 5.0 Women",
+    "Jakubik"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Adult 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0099A436D049B695E40BEA39&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 48,
+  "subflights": 9,
+  "team_names": [
+   [
+    "Washington D.C. Adult 40 & Over 2.5 Women",
+    "LoVV 2.5"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 2.5 Women",
+    "40+ 2.5 Lady Terminetters"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 2.5 Women",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.0 Men",
+    "40+ 3.0 Terminetters"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.0 Men",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.0 Women",
+    "Ad In"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.0 Women",
+    "The NETwork"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.0 Women",
+    "LoVV 3.0"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.0 Women",
+    "Drop Shot Divas 3.0"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.0 Women",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.0 Women",
+    "Court Commanders"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Men",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Men",
+    "Breakers"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Men",
+    "Chip N Charge"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Men",
+    "Bjorn's Borgs"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Men",
+    "40+ 3.5 Terminetters"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Men",
+    "MAJR Winners"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Men",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "Capital SMAD"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "LoVV"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "Gut Instinct"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "Lady Noon Ballers"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "Violet Femmes"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "Set2Win"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "Love All"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "Simply Smashing"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "DC Racqueteers"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "C'MON!"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "Drop Shot Divas 3.5"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 3.5 Women",
+    "The NETwork"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Men",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Men",
+    "Rogers"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Men",
+    "Toussaint"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Men",
+    "Grand Slammers"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Men",
+    "Breakers"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Women",
+    "Chastain"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Women",
+    "40 LOVE"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Women",
+    "LoVV"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Women",
+    "Double the Fun"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Women",
+    "Serve On - 40"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Women",
+    "Lob & Order: Special Tennis Unit"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.0 Women",
+    "Weekend Smashers 4.0"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.5 Men",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.5 Men",
+    "Campbell"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.5 Women",
+    "Walter"
+   ],
+   [
+    "Washington D.C. Adult 40 & Over 4.5 Women",
+    "Carvajal"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Adult 55 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB002314FE901D6578501A7A59284FAE6D&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 8,
+  "subflights": 3,
+  "team_names": [
+   [
+    "Washington D.C. Adult 55 & Over 7.0 Men",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Adult 55 & Over 7.0 Men",
+    "Chip N Charge"
+   ],
+   [
+    "Washington D.C. Adult 55 & Over 7.0 Women",
+    "String Sisters"
+   ],
+   [
+    "Washington D.C. Adult 55 & Over 7.0 Women",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Adult 55 & Over 7.0 Women",
+    "EN FUN"
+   ],
+   [
+    "Washington D.C. Adult 55 & Over 7.0 Women",
+    "Set2Win"
+   ],
+   [
+    "Washington D.C. Adult 55 & Over 8.0 Men",
+    "Rogers"
+   ],
+   [
+    "Washington D.C. Adult 55 & Over 8.0 Men",
+    "Lee"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Combo": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00413913D0E6B695E40BFA69&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 24,
+  "subflights": 5,
+  "team_names": [
+   [
+    "Washington D.C. Combo 5.5 Women",
+    "5.5 Lady Terminetters"
+   ],
+   [
+    "Washington D.C. Combo 5.5 Women",
+    "DC Tennis Club (5.5W)"
+   ],
+   [
+    "Washington D.C. Combo 5.5 Women",
+    "Rock and Rally"
+   ],
+   [
+    "Washington D.C. Combo 6.5 Men",
+    "DC Rally Champs"
+   ],
+   [
+    "Washington D.C. Combo 6.5 Men",
+    "6.5 Terminetters"
+   ],
+   [
+    "Washington D.C. Combo 6.5 Men",
+    "DC Tennis Club (6.5 men)"
+   ],
+   [
+    "Washington D.C. Combo 6.5 Women",
+    "C'MON!"
+   ],
+   [
+    "Washington D.C. Combo 6.5 Women",
+    "No Man's Land"
+   ],
+   [
+    "Washington D.C. Combo 6.5 Women",
+    "DC Tennis Club (6.5W)"
+   ],
+   [
+    "Washington D.C. Combo 6.5 Women",
+    "All Aces"
+   ],
+   [
+    "Washington D.C. Combo 6.5 Women",
+    "NETwork"
+   ],
+   [
+    "Washington D.C. Combo 6.5 Women",
+    "Killer Bees"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Men",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Men",
+    "Breakers"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Men",
+    "Cedar Sprint 7.5M"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Men",
+    "DJ Kitten"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Men",
+    "Chip N Charge"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Men",
+    "DCTC Mens 7.5"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Men",
+    "Serving Body & Face"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Women",
+    "Cedar Sprint 7.5W"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Women",
+    "Lob & Order: Special Tennis Unit"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Women",
+    "C'MON!"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Women",
+    "Backhanded Compliments"
+   ],
+   [
+    "Washington D.C. Combo 7.5 Women",
+    "Pair Jordans"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Combo Mixed": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00432DBAD08CB695E40BFA19&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 14,
+  "subflights": 3,
+  "team_names": [
+   [
+    "Washington D.C. Combo Mixed 6.5",
+    "Bjorn's Borgs"
+   ],
+   [
+    "Washington D.C. Combo Mixed 6.5",
+    "6.5 MXD Terminetters"
+   ],
+   [
+    "Washington D.C. Combo Mixed 6.5",
+    "The NETwork"
+   ],
+   [
+    "Washington D.C. Combo Mixed 6.5",
+    "Ad It Up"
+   ],
+   [
+    "Washington D.C. Combo Mixed 6.5",
+    "DC Tennis Club (6.5 MXD)"
+   ],
+   [
+    "Washington D.C. Combo Mixed 6.5",
+    "Boys & The Bees"
+   ],
+   [
+    "Washington D.C. Combo Mixed 7.5",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Combo Mixed 7.5",
+    "Cedar Sprint 7.5X"
+   ],
+   [
+    "Washington D.C. Combo Mixed 7.5",
+    "Mixing It Up"
+   ],
+   [
+    "Washington D.C. Combo Mixed 7.5",
+    "Pair Jordans"
+   ],
+   [
+    "Washington D.C. Combo Mixed 7.5",
+    "Chip N Charge"
+   ],
+   [
+    "Washington D.C. Combo Mixed 7.5",
+    "We're Tennis Friends"
+   ],
+   [
+    "Washington D.C. Combo Mixed 8.5",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Combo Mixed 8.5",
+    "Lenore"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Mixed 18 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00AA8BDB900BC056512F7A59284FAE9D&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 23,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Washington D.C. Mixed 18 & Over 6.0",
+    "Ad It Up"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 6.0",
+    "Lobster Mobsters"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 6.0",
+    "6.0 MXD Terminetters"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 6.0",
+    "The Boys & the Bees"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 6.0",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "Bjorn's Borgs"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "High Noon Ballers"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "Chip N Charge"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "We're Tennis Friends"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "Just for Fuzz"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "Mixed Masters"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 7.0",
+    "7.0 MXD Terminetters"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 8.0",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 8.0",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 8.0",
+    "Tara's Smashers"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 8.0",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 8.0",
+    "Strokes of Genius"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 8.0",
+    "We're Tennis Friends"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 9.0",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Mixed 18 & Over 9.0",
+    "Cedar Sprint"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Mixed 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB005C774BD0E1B695E40BEAC9&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 13,
+  "subflights": 3,
+  "team_names": [
+   [
+    "Washington D.C. Mixed 40 & Over 6.0",
+    "Ad It Up"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 6.0",
+    "Net Gains"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 6.0",
+    "40+ 6.0 MXD Terminetters"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 6.0",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 7.0",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 7.0",
+    "Mixed Masters"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 7.0",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 7.0",
+    "Chip N Charge"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 7.0",
+    "High Noon Ballers"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 7.0",
+    "We're Tennis Friends"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 7.0",
+    "DC Tennis Club (7.0 mixed)"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 8.0",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Mixed 40 & Over 8.0",
+    "Anderson & Anderson"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Mixed 55 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00B1B7AD90A5C7F91DDC7A59284FBE3D&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 3,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Washington D.C. Mixed 55 & Over 7.0",
+    "Mid-Atlantic/Dong/55&Over7.0X"
+   ],
+   [
+    "Washington D.C. Mixed 55 & Over 7.0",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Mixed 55 & Over 7.0",
+    "Bjorn's Borgs"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Singles": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB006D3891D046B695E40BFA29&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 43,
+  "subflights": 8,
+  "team_names": [
+   [
+    "Washington D.C. Singles 2.5 Women",
+    "2.5 Lady Terminetters"
+   ],
+   [
+    "Washington D.C. Singles 2.5 Women",
+    "Rock and Rally"
+   ],
+   [
+    "Washington D.C. Singles 2.5 Women",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Singles 2.5 Women",
+    "Rackets & Ruckus"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Men",
+    "Racqueteers"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Men",
+    "3.0 Terminetters"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Men",
+    "DC Tennis Club (3.0 men)"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Women",
+    "Wang"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Women",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Women",
+    "Killer Bees"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Women",
+    "The NETwork"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Women",
+    "Racqueteers 3.0"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Women",
+    "3.0 Lady Terminetters"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Women",
+    "Queen Bees"
+   ],
+   [
+    "Washington D.C. Singles 3.0 Women",
+    "Spin & Tonic"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Men",
+    "DC Tennis Club (3.5 men)"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Men",
+    "Bjorn's Borgs"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Men",
+    "Chip N Charge"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Men",
+    "DC Rally Champs"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Men",
+    "AceMongers"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Men",
+    "3.5 Terminetters"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Men",
+    "Breakers"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Men",
+    "Racqueteers 3.5"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Men",
+    "District, Set, Match"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Women",
+    "No Man's Land"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Women",
+    "Pair Jordans"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Women",
+    "Single Lady Noon Ballers"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Women",
+    "Spinergy"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Women",
+    "Set2Win"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Women",
+    "DC Tennis Club"
+   ],
+   [
+    "Washington D.C. Singles 3.5 Women",
+    "Wang"
+   ],
+   [
+    "Washington D.C. Singles 4.0 Men",
+    "Who Is We? Flipper Grillers"
+   ],
+   [
+    "Washington D.C. Singles 4.0 Men",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Singles 4.0 Men",
+    "DJ Kitten"
+   ],
+   [
+    "Washington D.C. Singles 4.0 Men",
+    "Breakers"
+   ],
+   [
+    "Washington D.C. Singles 4.0 Men",
+    "We're Tennis Friends"
+   ],
+   [
+    "Washington D.C. Singles 4.0 Women",
+    "40 LOVE"
+   ],
+   [
+    "Washington D.C. Singles 4.0 Women",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Singles 4.0 Women",
+    "Capy Squad"
+   ],
+   [
+    "Washington D.C. Singles 4.0 Women",
+    "My Shot"
+   ],
+   [
+    "Washington D.C. Singles 4.5 Men",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Singles 4.5 Men",
+    "Who Is We? Flipper Grillers"
+   ],
+   [
+    "Washington D.C. Singles 4.5 Men",
+    "Khoality Balls"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Tri-Level": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB001E0D3090EE5FA246677A59284FBE1D&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 21,
+  "subflights": 5,
+  "team_names": [
+   [
+    "Washington D.C. Tri-Level 3.5, 3.0, 2.5 Women",
+    "Drop Shot Divas"
+   ],
+   [
+    "Washington D.C. Tri-Level 3.5, 3.0, 2.5 Women",
+    "DC Tennis Club (TriLevel)"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Men",
+    "Who Is We? Flipper Grillers"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Men",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Men",
+    "Tri-Level Terminetters"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Men",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Men",
+    "Chip N Charge"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Men",
+    "Breakers"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Men",
+    "DC Tennis Club (Tri-Level Men)"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Women",
+    "C'MON!"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Women",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Women",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Women",
+    "All Aces"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Women",
+    "Tri Tri Again"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.0, 3.5, 3.0 Women",
+    "Pair Jordans"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.5, 4.0, 3.5 Men",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.5, 4.0, 3.5 Men",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.5, 4.0, 3.5 Women",
+    "Cedar Sprint"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.5, 4.0, 3.5 Women",
+    "40 LOVE"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.5, 4.0, 3.5 Women",
+    "Lob & Order: Special Tennis Unit DC Tri"
+   ],
+   [
+    "Washington D.C. Tri-Level 4.5, 4.0, 3.5 Women",
+    "Anderson & Anderson"
+   ]
+  ]
+ },
+ "2026 Washington D.C. Tri-Level Mixed": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00BE92039003930620667A59284FBE4D&par2=2026&par3=0",
+  "district": "WASHINGTON D.C.",
+  "teams": 7,
+  "subflights": 2,
+  "team_names": [
+   [
+    "Washington D.C. Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Mixed Masters"
+   ],
+   [
+    "Washington D.C. Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Tri-Level MXD Terminetters"
+   ],
+   [
+    "Washington D.C. Tri-Level Mixed 4.5, 4.0, 3.5",
+    "Net Assets"
+   ],
+   [
+    "Washington D.C. Tri-Level Mixed 4.5, 4.0, 3.5",
+    "Anderson & Anderson"
+   ],
+   [
+    "Washington D.C. Tri-Level Mixed 4.5, 4.0, 3.5",
+    "Cedar Sprint HiTriX"
+   ]
+  ]
+ },
+ "2026 NOVA Adult 18 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00102123903D7B9DC2827A5928AF3E6D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 98,
+  "subflights": 10,
+  "team_names": [
+   [
+    "NOVA Adult 18 & Over 2.5 Women",
+    "Team 7 Volley Girls"
+   ],
+   [
+    "NOVA Adult 18 & Over 2.5 Women",
+    "Team 1 Love&Learn Tennis"
+   ],
+   [
+    "NOVA Adult 18 & Over 2.5 Women",
+    "Team 6 Heuer"
+   ],
+   [
+    "NOVA Adult 18 & Over 2.5 Women",
+    "Team 4 Double Trouble"
+   ],
+   [
+    "NOVA Adult 18 & Over 2.5 Women",
+    "Team 2 Chantilly Drop Shots"
+   ],
+   [
+    "NOVA Adult 18 & Over 2.5 Women",
+    "Team 3 Slice Girls"
+   ],
+   [
+    "NOVA Adult 18 & Over 2.5 Women",
+    "Team 5 Vienna Vixens- Spring 2.5"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Men",
+    "Team 1 Who Is We? Rabbit Grillers"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Men",
+    "Team 5 Belle Haven 3.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Men",
+    "Team 4 Tiger Balm 3.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Men",
+    "Team 3 Wolves 3.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Men",
+    "Team 2 Love&Learn Tennis"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Men",
+    "Team 8 Amigos"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Men",
+    "Team 9 Courtmasters"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Men",
+    "Team 7 Ageless All Stars"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Men",
+    "Team 6 Unstrung Heroes"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 5 Slice Girls"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 13 The Wimble Dawns"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 9 Haven Aces"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 10 Causing a Racquet 3.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 15 Lucky Spin 3.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 14 Love&Learn Tennis"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 6 Volley Girls"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 4 Loosely Strung"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 11 Spring26W3.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 7 Court Queens"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 8 Belle Haven Aces 1"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 12 Tennisity"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 2 Lovely Aces"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 1 Net Assets"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.0 Women",
+    "Team 3 Love & Deuces 3.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 3 Who Is We? Rabbit Grillers"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 13 Courtmasters"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 1 Wolves"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 2 Lord of the Strings"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 11 Challengers"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 10 Serve Aces"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 4 PiF NOVA 3.5 18"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 5 Mid-Court Crisis"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 8 Tiger Balm 3.5"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 14 Ramshetti"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 12 Net-Dominators"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 6 Doubles The Fun"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 9 Racqueteers"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Men",
+    "Team 7 RBGCC Spring '26"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 10 Serve Me A Double"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 3 Spinergy"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 8 String Courtettes"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 9 Forty Racquets"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 11 Serves You Right"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 16 Servivors"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 6 Wasabi Peas 3.5"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 12 Get A Grip"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 14 Strings Attached"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 5 SuperNovas"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 1 The Avengers"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 17 RBGCC"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 2 Love & Deuces 3.5"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 13 Worldgate"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 15 Westwood Racquettes"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 4 Rapid Fire"
+   ],
+   [
+    "NOVA Adult 18 & Over 3.5 Women",
+    "Team 7 Volley Girls"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 6 Who Is We? Z's Last Chance Saloon"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 9 MixedBag"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 7 Net Assets"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 4 Wolves"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 10 Net Dominators Rabbit Grillers"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 1 DMV Tennis Club"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 5 Lord of the Strings"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 8 Courtmasters"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 2 Maddi"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Men",
+    "Team 3 Smashers"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 10 Grace's Aces"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 3 Mulanbloom 4.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 6 Serve Me A Double"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 1 Over Served"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 9 Get A Grip 4.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 5 The Spring Signature Serve-tini's"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 8 Carvajal"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 2 WASABI PEAS 4.0"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 7 Shotmakers-18 Spring"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 11 Sledgehammers"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.0 Women",
+    "Team 4 Double Trouble"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Men",
+    "Team 8 Net Assets"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Men",
+    "Team 2 Always Causing A Racquet"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Men",
+    "Team 1 DMV Tennis Club"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Men",
+    "Team 3 Wolves"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Men",
+    "Team 4 Who Is We? Next Gen"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Men",
+    "Team 7 Courtmasters"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Men",
+    "Team 5 Z's Last Chance Saloon"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Men",
+    "Team 6 TBD"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Women",
+    "Team 3 Graces Aces"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Women",
+    "Team 2 The Ringers"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Women",
+    "Team 1 Carvajal"
+   ],
+   [
+    "NOVA Adult 18 & Over 4.5 Women",
+    "Team 4 Racketinas"
+   ],
+   [
+    "NOVA Adult 18 & Over 5.0 Men",
+    "Team 3 Schaefer"
+   ],
+   [
+    "NOVA Adult 18 & Over 5.0 Men",
+    "Team 2 Torres"
+   ],
+   [
+    "NOVA Adult 18 & Over 5.0 Men",
+    "Team 1 Baby got backhand"
+   ]
+  ]
+ },
+ "2026 NOVA Adult 18 & Over Weekday": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00A67E7ED03AB695E4EB4A39&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 19,
+  "subflights": 4,
+  "team_names": [
+   [
+    "NOVA Adult 18 & Over Weekday 3.0 Women",
+    "Team 3 Sullivant"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.0 Women",
+    "Team 1 Rapid Fire"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.0 Women",
+    "Team 2 Slice Girls"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.0 Women",
+    "Team 4 Matchmakers and Friends"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.5 Women",
+    "Team 2 Violet Femmes"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.5 Women",
+    "Team 5 Net Ninjas"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.5 Women",
+    "Team 6 Hit Happens"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.5 Women",
+    "Team 1 Aces High"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.5 Women",
+    "Team 4 Love Bites"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.5 Women",
+    "Team 8 Rally Gals"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.5 Women",
+    "Team 7 Double Trouble"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 3.5 Women",
+    "Team 3 Rapid Fire"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 4.0 Women",
+    "Team 3 Spring Chicks"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 4.0 Women",
+    "Team 2 Net Nuts"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 4.0 Women",
+    "Team 1 10S Junkies"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 4.0 Women",
+    "Team 5 Match Point Magnolias"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 4.0 Women",
+    "Team 4 Smart Aces 4.0"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 4.5 Women",
+    "Team 1 Coleman"
+   ],
+   [
+    "NOVA Adult 18 & Over Weekday 4.5 Women",
+    "Team 2 Spring Chicks"
+   ]
+  ]
+ },
+ "2026 NOVA Adult 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00427160D046B695E4EB4AD9&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 68,
+  "subflights": 9,
+  "team_names": [
+   [
+    "NOVA Adult 40 & Over 2.5 Women",
+    "Team 2 Causing a Racquet 2.5"
+   ],
+   [
+    "NOVA Adult 40 & Over 2.5 Women",
+    "Team 1 Deuces WildHall"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Men",
+    "Team 2 Courtmasters"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Men",
+    "Team 3 Unstrung Heroes"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Men",
+    "Team 1 Ageless All Stars"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 8 Lucky Spin 3.0 Summer"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 13 Causing a Racquet 3.0"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 9 Volley Girls"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 5 Pop, Fizz, Ace!"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 11 Loosely Strung"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 2 Barnett Slice Girls"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 7 Simply Smashing"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 14 WGCC Slice Girls"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 15 ANCC Slice Girls"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 6 Love & Deuces 3.0"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 12 Tennisity"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 4 Lovely Aces"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 10 ANCC Serving Shade"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 16 Rapid Fire"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 3 Court Queens"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 17 Vienna Vixens - Summer 3.0"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.0 Women",
+    "Team 1 Double Trouble"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Men",
+    "Team 2 Lord of the Strings"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Men",
+    "Team 6 40 Love plus"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Men",
+    "Team 3 Courtmasters"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Men",
+    "Team 5 PiF Nova 3.5 40"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Men",
+    "Team 1 There\u2019s Men In Here"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Men",
+    "Team 7 District Aces"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Men",
+    "Team 4 Racqueteers"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Men",
+    "Team 8 RBGCC Summer '26"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 10 Causing a Racquet 3.5"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 4 Serve Me A Double 3.5"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 1 Servivors"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 3 Serves You Right"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 13 Mulanbloom 3.5"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 5 String Courtettes"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 9 OVER SERVED again"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 6 Summer Racquet"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 2 Slice and Dice"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 7 Love & Deuces 3.5"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 8 Westwood Racquettes"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 12 Strings Attached"
+   ],
+   [
+    "NOVA Adult 40 & Over 3.5 Women",
+    "Team 11 Rapid Fire"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Men",
+    "Team 1 DMV Tennis Club"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Men",
+    "Team 4 Net Dominators Rabbit Grillers"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Men",
+    "Team 7 Maddi"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Men",
+    "Team 5 More Bold Aggressive Ridiculous Tenni"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Men",
+    "Team 8 Pirates Over 40"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Men",
+    "Team 3 Lord of the Strings"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Men",
+    "Team 2 Courtmasters"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Men",
+    "Team 6 Smashers"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 4 LadyBallers"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 3 Graces Aces"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 2 Serve Me A Double 4.0"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 10 Resting Ace Face"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 9 Served with a Twist"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 5 Smack That Ace"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 7 OVER SERVED again"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 11 Double trouble"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 8 Wasabi Peas Summer 40+"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 1 Sledgehammers"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.0 Women",
+    "Team 6 Double Trouble"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.5 Men",
+    "Team 4 Westwood Team Fever Tree"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.5 Men",
+    "Team 2 Effio"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.5 Men",
+    "Team 1 AceBlattRosen"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.5 Men",
+    "Team 3 LOTS"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.5 Women",
+    "Team 2 Carvajal"
+   ],
+   [
+    "NOVA Adult 40 & Over 4.5 Women",
+    "Team 1 The Roland Girlos"
+   ]
+  ]
+ },
+ "2026 NOVA Adult 55 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00961F11E057EE85841BFA4918&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 16,
+  "subflights": 6,
+  "team_names": [
+   [
+    "NOVA Adult 55 & Over 6.0 Men",
+    "Team 2 Ageless All Stars"
+   ],
+   [
+    "NOVA Adult 55 & Over 6.0 Men",
+    "Team 1 Unstrung Heroes"
+   ],
+   [
+    "NOVA Adult 55 & Over 6.0 Women",
+    "Team 2 BoomerRacquets"
+   ],
+   [
+    "NOVA Adult 55 & Over 6.0 Women",
+    "Team 1 Net Assets"
+   ],
+   [
+    "NOVA Adult 55 & Over 7.0 Men",
+    "Team 2 PiF 7.0 55"
+   ],
+   [
+    "NOVA Adult 55 & Over 7.0 Men",
+    "Team 1 Crenshaw"
+   ],
+   [
+    "NOVA Adult 55 & Over 7.0 Women",
+    "Team 2 FOREVER YOUNG at night"
+   ],
+   [
+    "NOVA Adult 55 & Over 7.0 Women",
+    "Team 3 GOLDEN GIRLS - SUMMER"
+   ],
+   [
+    "NOVA Adult 55 & Over 7.0 Women",
+    "Team 1 Furgal"
+   ],
+   [
+    "NOVA Adult 55 & Over 8.0 Men",
+    "Team 2 Rogers"
+   ],
+   [
+    "NOVA Adult 55 & Over 8.0 Men",
+    "Team 3 Pirates Over 40"
+   ],
+   [
+    "NOVA Adult 55 & Over 8.0 Men",
+    "Team 1 Chestnut Forks"
+   ],
+   [
+    "NOVA Adult 55 & Over 8.0 Women",
+    "Team 3 Game Breakers"
+   ],
+   [
+    "NOVA Adult 55 & Over 8.0 Women",
+    "Team 1 Swinging in to Action"
+   ],
+   [
+    "NOVA Adult 55 & Over 8.0 Women",
+    "Team 2 Net Stalkers"
+   ],
+   [
+    "NOVA Adult 55 & Over 8.0 Women",
+    "Team 4 55-Love"
+   ]
+  ]
+ },
+ "2026 NOVA Adult 65 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00535F84E0212B85841BFA7938&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 6,
+  "subflights": 2,
+  "team_names": [
+   [
+    "NOVA Adult 65 & Over 7.0 Women",
+    "Team 1 Lucky Strings"
+   ],
+   [
+    "NOVA Adult 65 & Over 7.0 Women",
+    "Team 3 Kissals Missilles"
+   ],
+   [
+    "NOVA Adult 65 & Over 7.0 Women",
+    "Team 2 GAME ON"
+   ],
+   [
+    "NOVA Adult 65 & Over 7.0 Women",
+    "Team 4 Queen Bees"
+   ],
+   [
+    "NOVA Adult 65 & Over 8.0 Women",
+    "Team 1 Fine Whines"
+   ],
+   [
+    "NOVA Adult 65 & Over 8.0 Women",
+    "Team 2 The Perennials"
+   ]
+  ]
+ },
+ "2026 NOVA Combo": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0071F709E0DD9C85841BFA7918&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 40,
+  "subflights": 7,
+  "team_names": [
+   [
+    "NOVA Combo 5.5 Women",
+    "Team 6 Volley Girls"
+   ],
+   [
+    "NOVA Combo 5.5 Women",
+    "Team 3 Belle Haven Aces 5.5"
+   ],
+   [
+    "NOVA Combo 5.5 Women",
+    "Team 8 Vienna Vixens - 5.5 Fall 2026"
+   ],
+   [
+    "NOVA Combo 5.5 Women",
+    "Team 7 Rice Girls"
+   ],
+   [
+    "NOVA Combo 5.5 Women",
+    "Team 4 Deuces Wild"
+   ],
+   [
+    "NOVA Combo 5.5 Women",
+    "Team 5 Chantilly Ace"
+   ],
+   [
+    "NOVA Combo 5.5 Women",
+    "Team 2 Causing a Racquet 5.5"
+   ],
+   [
+    "NOVA Combo 5.5 Women",
+    "Team 1 Court Queens"
+   ],
+   [
+    "NOVA Combo 6.5 Men",
+    "Team 1 Who Is We? Flipper Grillers"
+   ],
+   [
+    "NOVA Combo 6.5 Men",
+    "Team 3 Bazooka Octopus"
+   ],
+   [
+    "NOVA Combo 6.5 Men",
+    "Team 2 Courtmasters"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 3 Serves You Right"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 9 Break Point"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 5 All About That Ace"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 10 Mulanbloom 6.5"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 4 Love & Deuces 6.5"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 1 Controlled Chaos"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 2 Causing a Racquet 6.5"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 8 Volley Girls"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 6 Haven Aces"
+   ],
+   [
+    "NOVA Combo 6.5 Women",
+    "Team 7 Lucky Spin Combo"
+   ],
+   [
+    "NOVA Combo 7.5 Men",
+    "Team 1 Who Is We? Flipper Grillers"
+   ],
+   [
+    "NOVA Combo 7.5 Men",
+    "Team 3 BART + Border"
+   ],
+   [
+    "NOVA Combo 7.5 Men",
+    "Team 2 Courtmasters"
+   ],
+   [
+    "NOVA Combo 7.5 Women",
+    "Team 7 Mulanbloom"
+   ],
+   [
+    "NOVA Combo 7.5 Women",
+    "Team 1 Serve Me A Double"
+   ],
+   [
+    "NOVA Combo 7.5 Women",
+    "Team 2 Resting Ace Face"
+   ],
+   [
+    "NOVA Combo 7.5 Women",
+    "Team 3 TBD"
+   ],
+   [
+    "NOVA Combo 7.5 Women",
+    "Team 4 Wasabi Combo 7.5"
+   ],
+   [
+    "NOVA Combo 7.5 Women",
+    "Team 5 Combo Court Queens"
+   ],
+   [
+    "NOVA Combo 7.5 Women",
+    "Team 6 Perfect Combo"
+   ],
+   [
+    "NOVA Combo 8.5 Men",
+    "Team 1 Net Assets"
+   ],
+   [
+    "NOVA Combo 8.5 Men",
+    "Team 2 WIW - Net Dominators 8.5"
+   ],
+   [
+    "NOVA Combo 8.5 Men",
+    "Team 3 LOTS of Pace 8.5"
+   ],
+   [
+    "NOVA Combo 8.5 Men",
+    "Team 6 Z's Last Chance Saloon"
+   ],
+   [
+    "NOVA Combo 8.5 Men",
+    "Team 4 Westwood Team Fever Tree"
+   ],
+   [
+    "NOVA Combo 8.5 Men",
+    "Team 5 Pinecrest"
+   ],
+   [
+    "NOVA Combo 8.5 Women",
+    "Team 1 Serve Me A Double"
+   ],
+   [
+    "NOVA Combo 8.5 Women",
+    "Team 3 Over Served"
+   ],
+   [
+    "NOVA Combo 8.5 Women",
+    "Team 2 LadyBallers 8.5"
+   ]
+  ]
+ },
+ "2026 NOVA Combo Mixed": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0067E27D9042F7A930FB7A5928AF0E2D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 26,
+  "subflights": 3,
+  "team_names": [
+   [
+    "NOVA Combo Mixed 6.5",
+    "Hassan - AMIGOS UNITED"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "Wu - Baddie Club"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "Pauldurai - Net Ninjas 6.5"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "I Am Jack's Lateral Epicondylitis"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "McKeel - PiF 6.5X"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "Yang"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "Crenshaw"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "Tisch - What\u2019s your Combo"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "Liu - MixCombo6526"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "Yu - FDP"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "Serving Bagels"
+   ],
+   [
+    "NOVA Combo Mixed 6.5",
+    "Mattis - MRHC Mixed Doubles"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "Forbes - Serves You Right"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "Wang - Wolves"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "Frazier - Mad Ranchers"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "Dandridge - A Perfect Match"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "Yu - FDP"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "Nguyen - WSOP"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "mckeel - PiF 7.5X"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "Palacios - NET NINJAS 7.5"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "Bailys Bruisers"
+   ],
+   [
+    "NOVA Combo Mixed 7.5",
+    "Kozliak - Ace Breakers"
+   ],
+   [
+    "NOVA Combo Mixed 8.5",
+    "Acosta - High Rollers"
+   ],
+   [
+    "NOVA Combo Mixed 8.5",
+    "Aragon"
+   ],
+   [
+    "NOVA Combo Mixed 8.5",
+    "Holtmann - Over Served"
+   ],
+   [
+    "NOVA Combo Mixed 8.5",
+    "B&V"
+   ]
+  ]
+ },
+ "2026 NOVA Doubles 40 & Over Winter": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0099414ED0D0B695E4EB7A39&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 83,
+  "subflights": 9,
+  "team_names": [
+   [
+    "NOVA Doubles 40 & Over Winter 2.5 Women",
+    "Team 3 Volley Girls"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 2.5 Women",
+    "Team 1 Causing a Racquet"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 2.5 Women",
+    "Team 2 Deuces Wild"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Men",
+    "Team 5 Courtmasters"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Men",
+    "Team 4 WGCC Hitmen"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Men",
+    "Team 2 Belle Haven 3.0"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Men",
+    "Team 1 Unstrung Heroes"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Men",
+    "Team 3 Ageless All Stars"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 18 ANCC Slice Girls"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 14 Simply Smashing"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 7 Causing a Racquet"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 16 Loosely Strung"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 17 Haven Aces 2"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 10 Tennisity"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 1 Lovely Aces"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 5 Volley Girls"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 19 Slice Girls"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 8 Pop, Fizz, Ace!"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 20 WinW3.0"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 21 VolleyVixens"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 11 Lucky Spin"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 15 Haven Aces"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 22 Net Results"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 4 Net Assets"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 2 Rapid Fire 3.0"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 3 Love & Deuces 3.0"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 9 Court Queens"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 6 Double Trouble"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 13 Vienna Vixens"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.0 Women",
+    "Team 12 Deuces Wild"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Men",
+    "Team 9 Nguyen"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Men",
+    "Team 8 Courtmasters"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Men",
+    "Team 5 Lord of the Strings"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Men",
+    "Team 7 PiF Winter 3.5 40"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Men",
+    "Team 3 RBGCC Winter '26"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Men",
+    "Team 6 Belle Haven 3.5"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Men",
+    "Team 4 District Aces"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Men",
+    "Team 2 Yu"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Men",
+    "Team 1 Doubles The Fun"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 19 Servivors"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 1 Forty Love"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 17 Serves You Right"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 5 String Courtettes"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 14 Over Served"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 16 Serve Me A Double 3.5"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 11 Causing a Racquet"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 15 Mulanbloom 3.5"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 21 RBGCC 3.5"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 2 CCF Slicers and Dicers"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 18 Strings Attached"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 22 Love Me Nots"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 12 WASABI PEAS"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 6 All About That Ace"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 3 Rapid Fire"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 7 SuperNovas"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 4 Love & Deuces 3.5"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 8 McWilliams"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 9 Volley Girls"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 20 Worldgate"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 13 Westwood Racquettes"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 3.5 Women",
+    "Team 10 Wild Strings"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Men",
+    "Team 3 Bold Aggressive Ridiculous Tennis"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Men",
+    "Team 7 Who Is We"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Men",
+    "Team 2 Lord of the Strings"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Men",
+    "Team 4 High Voltage"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Men",
+    "Team 1 Smashers"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Men",
+    "Team 6 Courtmasters"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Men",
+    "Team 5 Kirkendall"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Men",
+    "Team 8 Challengers"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Women",
+    "Team 2 LadyBallers"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Women",
+    "Team 4 Over Served 4.0"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Women",
+    "Team 1 Sleigh the Day (and Night)"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Women",
+    "Team 8 Resting Ace Face"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Women",
+    "Team 7 Sledgehammers"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Women",
+    "Team 6 Serve Me A Double 4.0"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Women",
+    "Team 5 Frosty Forehands"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.0 Women",
+    "Team 3 Shotmakers-40"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.5 Men",
+    "Team 2 Westwood Team Fever Tree"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.5 Men",
+    "Team 3 Belle Haven"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.5 Men",
+    "Team 1 DMV Tennis Club"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.5 Women",
+    "Team 3 Sister Squad"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.5 Women",
+    "Team 1 Ladyballers 4.5"
+   ],
+   [
+    "NOVA Doubles 40 & Over Winter 4.5 Women",
+    "Team 2 Grace's Aces 40+ 4.5"
+   ]
+  ]
+ },
+ "2026 NOVA Doubles 55 & Over Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB005D1A93903237FCA4077A5928AF3E9D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 5,
+  "subflights": 1,
+  "team_names": [
+   [
+    "NOVA Doubles 55 & Over 7.0 Women",
+    "Team 3 Aim Set Smash!"
+   ],
+   [
+    "NOVA Doubles 55 & Over 7.0 Women",
+    "Team 1 Forever Young"
+   ],
+   [
+    "NOVA Doubles 55 & Over 7.0 Women",
+    "Team 5 Queens of the Court"
+   ],
+   [
+    "NOVA Doubles 55 & Over 7.0 Women",
+    "Team 4 Kissal's Missiles"
+   ],
+   [
+    "NOVA Doubles 55 & Over 7.0 Women",
+    "Team 2 Golden Girls"
+   ]
+  ]
+ },
+ "2026 NOVA Doubles Fall Weekday Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00D1B72F90EB16051C9A7A4928BF3E0D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 11,
+  "subflights": 2,
+  "team_names": [
+   [
+    "NOVA Doubles Fall Weekday 3.0 Women",
+    "Team 3 Rice Girls 3.0"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.0 Women",
+    "Team 2 Holding Court"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.0 Women",
+    "Team 1 Vienna Vixens"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.5 Women",
+    "Team 4 NOVA Fireballs"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.5 Women",
+    "Team 1 Violet Femmes"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.5 Women",
+    "Team 2 Fall Double Trouble 3.5"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.5 Women",
+    "Team 5 Aces High"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.5 Women",
+    "Team 6 Lucky Spin 3.5 DAY"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.5 Women",
+    "Team 3 WDoubleDay3.5"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.5 Women",
+    "Team 7 Hot Shots"
+   ],
+   [
+    "NOVA Doubles Fall Weekday 3.5 Women",
+    "Team 8 AprilLadiesDoubles"
+   ]
+  ]
+ },
+ "2026 NOVA Doubles Winter Weekday Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00F1FDDA90ECA858FC2D7A49580FAE9D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 6,
+  "subflights": 1,
+  "team_names": [
+   [
+    "NOVA Doubles Winter Weekday 3.5 Women",
+    "Team 5 Violet Femmes"
+   ],
+   [
+    "NOVA Doubles Winter Weekday 3.5 Women",
+    "Team 6 Double Trouble"
+   ],
+   [
+    "NOVA Doubles Winter Weekday 3.5 Women",
+    "Team 3 Double Aces"
+   ],
+   [
+    "NOVA Doubles Winter Weekday 3.5 Women",
+    "Team 2 Lucky Spin 3.5 Day"
+   ],
+   [
+    "NOVA Doubles Winter Weekday 3.5 Women",
+    "Team 1 Rapid Fire"
+   ],
+   [
+    "NOVA Doubles Winter Weekday 3.5 Women",
+    "Team 4 Morrison"
+   ]
+  ]
+ },
+ "2026 NOVA Mixed 18 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00262CCAE0056C85841BFA49D8&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 39,
+  "subflights": 5,
+  "team_names": [
+   [
+    "NOVA Mixed 18 & Over 10.0",
+    "Mid-Atlantic/Kim/18&Over10.0XD"
+   ],
+   [
+    "NOVA Mixed 18 & Over 10.0",
+    "Team 2 Topspin Lobsters"
+   ],
+   [
+    "NOVA Mixed 18 & Over 6.0",
+    "Team 9 WinterMix6.0"
+   ],
+   [
+    "NOVA Mixed 18 & Over 6.0",
+    "Team 2 Doubles Troubles"
+   ],
+   [
+    "NOVA Mixed 18 & Over 6.0",
+    "Team 7 FDP"
+   ],
+   [
+    "NOVA Mixed 18 & Over 6.0",
+    "Team 1 Crenshaw"
+   ],
+   [
+    "NOVA Mixed 18 & Over 6.0",
+    "Team 8 Racquet Science"
+   ],
+   [
+    "NOVA Mixed 18 & Over 6.0",
+    "Team 6 Etheridge - NOVA All Stars"
+   ],
+   [
+    "NOVA Mixed 18 & Over 6.0",
+    "Team 3 Love & Learn Tennis- Penunia"
+   ],
+   [
+    "NOVA Mixed 18 & Over 6.0",
+    "Team 4 Love & Learn Tennis- Zapata"
+   ],
+   [
+    "NOVA Mixed 18 & Over 6.0",
+    "Team 5 Causing a Racquet 6.0"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 12 Ko"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 10 PiF Winter X7.0 18"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 9 Serves You Right"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 8 Mad Ranchers 7.0"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 2 FDP"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 3 Hopkins-Sultan"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 1 Crenshaw"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 13 Ace Breakers"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 5 Causing a Racquet 7.0"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 11 RBCC 7.0 Mixed"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 6 Net Ninjas 7.0"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 4 Team Tisch"
+   ],
+   [
+    "NOVA Mixed 18 & Over 7.0",
+    "Team 7 Topspin Riot"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 6 Grace's Aces 18+ 8.0"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 5 Over Served"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 7 Mad Ranchers 8.0"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 9 WIW Mixed Grillers 8.0"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 4 Wolves"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 1 Spoilers"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 2 Topliners"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 3 Unstrung Heroes"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 8 Backhanded Compliments"
+   ],
+   [
+    "NOVA Mixed 18 & Over 8.0",
+    "Team 10 Wanamaker"
+   ],
+   [
+    "NOVA Mixed 18 & Over 9.0",
+    "Team 2 Grace's Aces 18+ 9.0"
+   ],
+   [
+    "NOVA Mixed 18 & Over 9.0",
+    "Team 4 String Theory"
+   ],
+   [
+    "NOVA Mixed 18 & Over 9.0",
+    "Team 3 Topspin Lobsters"
+   ],
+   [
+    "NOVA Mixed 18 & Over 9.0",
+    "Team 1 Triple Threat"
+   ],
+   [
+    "NOVA Mixed 18 & Over 9.0",
+    "Team 5 Racquet Lab"
+   ]
+  ]
+ },
+ "2026 NOVA Mixed 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00CAB5F290A5B15C8DBB7A5928AF0E1D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 29,
+  "subflights": 4,
+  "team_names": [
+   [
+    "NOVA Mixed 40 & Over 6.0",
+    "Team 2 FDP"
+   ],
+   [
+    "NOVA Mixed 40 & Over 6.0",
+    "Team 6 Tennis Titans"
+   ],
+   [
+    "NOVA Mixed 40 & Over 6.0",
+    "Team 1 Crenshaw"
+   ],
+   [
+    "NOVA Mixed 40 & Over 6.0",
+    "Team 8 Montague-Daddio"
+   ],
+   [
+    "NOVA Mixed 40 & Over 6.0",
+    "Team 4 NOVA All Stars"
+   ],
+   [
+    "NOVA Mixed 40 & Over 6.0",
+    "Team 7 Racquet Science"
+   ],
+   [
+    "NOVA Mixed 40 & Over 6.0",
+    "Team 3 Grand Slam Breakfast Club"
+   ],
+   [
+    "NOVA Mixed 40 & Over 6.0",
+    "Team 5 Match Makers"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 4 PiF NOVA 7.0 40"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 11 K.O."
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 9 Serves You Right"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 7 Mad Ranchers"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 3 Lord of the Strings"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 8 BWB"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 12 Ace Breakers"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 6 Great Falls Aces"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 13 Montague-Daddio"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 2 Double Trouble"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 5 Yu- FDP"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 14 WGCC"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 10 RBCC 7.0 Mixed"
+   ],
+   [
+    "NOVA Mixed 40 & Over 7.0",
+    "Team 1 Crenshaw"
+   ],
+   [
+    "NOVA Mixed 40 & Over 8.0",
+    "Team 4 Graces Aces"
+   ],
+   [
+    "NOVA Mixed 40 & Over 8.0",
+    "Team 2 Make it a Mixed"
+   ],
+   [
+    "NOVA Mixed 40 & Over 8.0",
+    "Team 1 High Rollers"
+   ],
+   [
+    "NOVA Mixed 40 & Over 8.0",
+    "Team 3 WIW Mixed Grillers 8.0"
+   ],
+   [
+    "NOVA Mixed 40 & Over 8.0",
+    "Team 5 In Mixed Company"
+   ],
+   [
+    "NOVA Mixed 40 & Over 9.0",
+    "Team 1 High Rollers"
+   ],
+   [
+    "NOVA Mixed 40 & Over 9.0",
+    "Team 2 Graces Aces"
+   ]
+  ]
+ },
+ "2026 NOVA Mixed 55 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB006A71C3E0073B85841BFA7958&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 6,
+  "subflights": 2,
+  "team_names": [
+   [
+    "NOVA Mixed 55 & Over 7.0",
+    "Team 1 PiF X55"
+   ],
+   [
+    "NOVA Mixed 55 & Over 7.0",
+    "Team 2 FDP"
+   ],
+   [
+    "NOVA Mixed 55 & Over 7.0",
+    "Team 4 Crenshaw"
+   ],
+   [
+    "NOVA Mixed 55 & Over 7.0",
+    "Team 3 Miller"
+   ],
+   [
+    "NOVA Mixed 55 & Over 8.0",
+    "Mid-Atlantic/Baily/55&Over8.0X"
+   ],
+   [
+    "NOVA Mixed 55 & Over 8.0",
+    "Team 1 Pirates Over 55"
+   ]
+  ]
+ },
+ "2026 NOVA Singles": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB005A516B90DC6DB0520E7A5928AF0E5D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 70,
+  "subflights": 9,
+  "team_names": [
+   [
+    "NOVA Singles 2.5 Women",
+    "Team 1 Court Queens"
+   ],
+   [
+    "NOVA Singles 2.5 Women",
+    "Team 3 Causing a Racquet 2.5"
+   ],
+   [
+    "NOVA Singles 2.5 Women",
+    "Team 2 Slice Girls"
+   ],
+   [
+    "NOVA Singles 3.0 Men",
+    "Team 1 Who Is We? Flipper Grillers"
+   ],
+   [
+    "NOVA Singles 3.0 Men",
+    "Team 2 Courtmasters"
+   ],
+   [
+    "NOVA Singles 3.0 Men",
+    "Team 4 Tiger Balm 3.0"
+   ],
+   [
+    "NOVA Singles 3.0 Men",
+    "Team 3 Love&Learn Tennis"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 10 Sweet Spot"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 11 ANCC Rally Queens"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 8 Causing a Racquet 3.0"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 2 Controlled Chaos"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 3 Lovely Aces"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 6 Belle Haven Singles 3.0"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 5 Love & Deuces singles"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 1 Tuckahoe"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 4 Also Causing a Racquet"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 12 Fall3.0 Ladies"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 7 Volley Girls"
+   ],
+   [
+    "NOVA Singles 3.0 Women",
+    "Team 9 Drop Shot Divas"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 8 Wolves"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 2 Who Is We? Flipper Grillers"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 1 Tiger Balm"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 4 Courtmasters"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 3 Lord of the Strings"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 7 Cub Balm 3.5"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 9 30\u2013Love"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 5 Racqueteers"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 10 Lunar Legends 3.5"
+   ],
+   [
+    "NOVA Singles 3.5 Men",
+    "Team 6 WSOP"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 2 Frazier"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 1 Causing a Racket"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 9 Zhang"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 6 Aces High"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 8 SuperNOVAS"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 3 Spinergy"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 7 S-3.5 Wasabi Peas"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 10 Zhao"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 5 Honey Deuces"
+   ],
+   [
+    "NOVA Singles 3.5 Women",
+    "Team 4 Volley Girls"
+   ],
+   [
+    "NOVA Singles 4.0 Men",
+    "Team 2 Who Is We? Flipper Grillers"
+   ],
+   [
+    "NOVA Singles 4.0 Men",
+    "Team 8 Wolves"
+   ],
+   [
+    "NOVA Singles 4.0 Men",
+    "Team 4 Lord of the Strings"
+   ],
+   [
+    "NOVA Singles 4.0 Men",
+    "Team 3 Courtmasters-Velasquez"
+   ],
+   [
+    "NOVA Singles 4.0 Men",
+    "Team 6 Solo Grillers LRC"
+   ],
+   [
+    "NOVA Singles 4.0 Men",
+    "Team 1 Tiger Balm"
+   ],
+   [
+    "NOVA Singles 4.0 Men",
+    "Team 9 Z's Last Chance Saloon"
+   ],
+   [
+    "NOVA Singles 4.0 Men",
+    "Team 5 Set Apart"
+   ],
+   [
+    "NOVA Singles 4.0 Men",
+    "Team 7 MixedBag"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 5 Kim"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 3 Sassy Smashers"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 8 Singles Crush"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 7 Wasabi Singles 4.0"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 2 Court Warriors"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 10 Capy Squad"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 4 Frazier"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 9 Double trouble"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 1 Tennis the Menace"
+   ],
+   [
+    "NOVA Singles 4.0 Women",
+    "Team 6 McQuillan"
+   ],
+   [
+    "NOVA Singles 4.5 Men",
+    "Team 2 Net Assets"
+   ],
+   [
+    "NOVA Singles 4.5 Men",
+    "Team 1 Who Is We? Flipper Grillers"
+   ],
+   [
+    "NOVA Singles 4.5 Men",
+    "Team 7 Khoality Balls"
+   ],
+   [
+    "NOVA Singles 4.5 Men",
+    "Team 4 DMV Tennis Club"
+   ],
+   [
+    "NOVA Singles 4.5 Men",
+    "Team 3 Courtmasters"
+   ],
+   [
+    "NOVA Singles 4.5 Men",
+    "Team 8 Z's Last Chance Saloon"
+   ],
+   [
+    "NOVA Singles 4.5 Men",
+    "Team 5 LOTS of winners"
+   ],
+   [
+    "NOVA Singles 4.5 Men",
+    "Team 6 MixedBag"
+   ],
+   [
+    "NOVA Singles 4.5 Women",
+    "Team 4 The Ringers"
+   ],
+   [
+    "NOVA Singles 4.5 Women",
+    "Team 3 Kim"
+   ],
+   [
+    "NOVA Singles 4.5 Women",
+    "Team 2 All the Singles Ladies"
+   ],
+   [
+    "NOVA Singles 4.5 Women",
+    "Team 1 Baldwin"
+   ]
+  ]
+ },
+ "2026 NOVA Tri-Level": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00CF214BD045B695E4EB4A79&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 42,
+  "subflights": 7,
+  "team_names": [
+   [
+    "NOVA Tri-Level 3.5, 3.0, 2.5 Women",
+    "Team 2 Volley Girls"
+   ],
+   [
+    "NOVA Tri-Level 3.5, 3.0, 2.5 Women",
+    "Team 4 Belle Haven Aces"
+   ],
+   [
+    "NOVA Tri-Level 3.5, 3.0, 2.5 Women",
+    "Team 3 Love&Learn Tennis"
+   ],
+   [
+    "NOVA Tri-Level 3.5, 3.0, 2.5 Women",
+    "Team 5 Tri Causing a Racquet"
+   ],
+   [
+    "NOVA Tri-Level 3.5, 3.0, 2.5 Women",
+    "Team 6 Haven Aces"
+   ],
+   [
+    "NOVA Tri-Level 3.5, 3.0, 2.5 Women",
+    "Team 7 Rothschild"
+   ],
+   [
+    "NOVA Tri-Level 3.5, 3.0, 2.5 Women",
+    "Team 1 Tri-ing Our Best"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Men",
+    "Team 5 Net Assets"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Men",
+    "Team 2 Who Is We? Flipper Grillers"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Men",
+    "Team 4 Lord of the Strings"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Men",
+    "Team 1 Belle Haven Tri-Level"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Men",
+    "Team 6 Challengers"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Men",
+    "Team 9 FDP"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Men",
+    "Team 3 Tiger Balm Tri"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Men",
+    "Team 7 Wolves"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Men",
+    "Team 8 Net Dominators Rabbit Grillers"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Women",
+    "Team 5 LadyBallers Tri"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Women",
+    "Team 1 Game Over Tri Again"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Women",
+    "Team 4 Tri and Catch Us"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Women",
+    "Team 6 Yang"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Women",
+    "Team 3 WASABI TRI 4.0"
+   ],
+   [
+    "NOVA Tri-Level 4.0, 3.5, 3.0 Women",
+    "Team 2 Called To Serve"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Men",
+    "Team 9 Who Is We? Flipper Grillers"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Men",
+    "Team 2 Net Assets"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Men",
+    "Team 3 Net Dominators Rabbit Grillers"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Men",
+    "Team 5 Set Apart"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Men",
+    "Team 8 Wolves"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Men",
+    "Team 1 Maddi"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Men",
+    "Team 4 Zaret"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Men",
+    "Team 6 LOTS of Hi Drama"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Men",
+    "Team 7 Smashers"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Women",
+    "Team 5 Graces Aces High Tri"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Women",
+    "Team 3 Honey Deuces"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Women",
+    "Team 4 MulanBloom Tri"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Women",
+    "Team 2 Trifecta"
+   ],
+   [
+    "NOVA Tri-Level 4.5, 4.0, 3.5 Women",
+    "Team 1 NOVA Crush"
+   ],
+   [
+    "NOVA Tri-Level 5.0, 4.5, 4.0 Men",
+    "Team 2 Who Is We? High Rollers"
+   ],
+   [
+    "NOVA Tri-Level 5.0, 4.5, 4.0 Men",
+    "Team 1 Net Assets"
+   ],
+   [
+    "NOVA Tri-Level 5.0, 4.5, 4.0 Men",
+    "Team 3 Net Dominators Rabbit Grillers"
+   ],
+   [
+    "NOVA Tri-Level 5.0, 4.5, 4.0 Women",
+    "Team 2 Graces Aces Super High Tri"
+   ],
+   [
+    "NOVA Tri-Level 5.0, 4.5, 4.0 Women",
+    "Team 1 McCann"
+   ],
+   [
+    "NOVA Tri-Level 5.0, 4.5, 4.0 Women",
+    "Team 3 Wendy Carvajal"
+   ]
+  ]
+ },
+ "2026 NOVA Tri-Level Mixed": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0043328A901EC2378EB37A5928AF1E1D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "NOVA",
+  "teams": 12,
+  "subflights": 2,
+  "team_names": [
+   [
+    "NOVA Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Team 6 WIW Attackers LRC"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Team 4 Ace Life"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Team 8 Tri and Stop Us"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Team 2 Mid-Court Crisis"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Team 1 Stars & Stripes"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Team 3 High Strung"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Team 5 RBCC Tri-Levl"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Team 7 MRHC Mixed Tri"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.5, 4.0, 3.5",
+    "Team 2 Kim"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.5, 4.0, 3.5",
+    "Team 1 Make It A Triple Mixed 4.5"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.5, 4.0, 3.5",
+    "Team 3 WIW Attackers LRC"
+   ],
+   [
+    "NOVA Tri-Level Mixed 4.5, 4.0, 3.5",
+    "Team 4 Doubles Espresso"
+   ]
+  ]
+ },
+ "2026 Loudoun Adult 18 & Over Winter": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00D564239060EEC0C0B87A59383F6E4D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 19,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Loudoun Adult 18 & Over Winter 3.0 Men",
+    "Cebulash - Who Is We? Rabbit Grillers"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.0 Men",
+    "Colan - Smash Bros"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.0 Men",
+    "Huthoefer - Amigos"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.0 Men",
+    "Rentsch - Challengers"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.0 Men",
+    "Bowes - Serve Aces"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.5 Men",
+    "Cebulash - Who Is We? Rabbit Grillers"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.5 Men",
+    "Hopkins - Serve-Aces"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.5 Men",
+    "Team Courtmasters"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.5 Men",
+    "Batish - Loudon strikers"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.5 Men",
+    "Mckeel - PiF Winter Loco 3.5 18"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.5 Men",
+    "McKeon - Gonia's Gorillas"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.5 Men",
+    "Hassan - WIW? Cribber Grillers"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 3.5 Men",
+    "Rentsch - Challengers"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 4.0 Men",
+    "Cebulash - Who Is We? Z's High Voltage"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 4.0 Men",
+    "Ly - WIW? Cribber Grillers"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 4.0 Men",
+    "Team Courtmasters"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 4.0 Men",
+    "Team Maddi"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 4.5 Men",
+    "Cebulash - Who Is We? Stringing Winners"
+   ],
+   [
+    "Loudoun Adult 18 & Over Winter 4.5 Men",
+    "Ly- WIW? Cribber Grillers"
+   ]
+  ]
+ },
+ "2026 Loudoun Adult 18 & Over Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB006BE78BE0C78F85840B6A69D8&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 26,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Loudoun Adult 18 & Over 2.5 Women",
+    "Smith - Serves You Right (RCC)"
+   ],
+   [
+    "Loudoun Adult 18 & Over 2.5 Women",
+    "McDonald"
+   ],
+   [
+    "Loudoun Adult 18 & Over 2.5 Women",
+    "Wooten - Love All"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.0 Women",
+    "Belardo - Village People 3.0"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.0 Women",
+    "Haugh - Stoneleigh"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.0 Women",
+    "Butler - Glam Slam"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.0 Women",
+    "Sullivant - Baseline Beauties"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.0 Women",
+    "Marple"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.0 Women",
+    "Zaneis - Creighton Farms 3.0"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "Norman/Skinner - Creighton Farms 3.5 Spring"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "Marcotte - Spring Fireballs"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "McManus - McKane"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "Belardo - Village People 3.5"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "Nitta - Holding Court"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "Schaefer - RC Causing a Racquet"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "Budnyk - The Volley Llamas"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "Smith - Mood Swings"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "Grande Slam"
+   ],
+   [
+    "Loudoun Adult 18 & Over 3.5 Women",
+    "McMullen - TBOLOCO"
+   ],
+   [
+    "Loudoun Adult 18 & Over 4.0 Women",
+    "Moore- Serves You Right"
+   ],
+   [
+    "Loudoun Adult 18 & Over 4.0 Women",
+    "Slahetka - Sets In The City"
+   ],
+   [
+    "Loudoun Adult 18 & Over 4.0 Women",
+    "Shepherd - Love Actually"
+   ],
+   [
+    "Loudoun Adult 18 & Over 4.0 Women",
+    "Pongsugree - Loudoun Star Divas"
+   ],
+   [
+    "Loudoun Adult 18 & Over 4.0 Women",
+    "Brill - Tennisanity"
+   ],
+   [
+    "Loudoun Adult 18 & Over 4.0 Women",
+    "Schinner - Love Means Nothing"
+   ],
+   [
+    "Loudoun Adult 18 & Over 4.0 Women",
+    "Cooke - Stoneleigh 4.0-On the Rise"
+   ]
+  ]
+ },
+ "2026 Loudoun Adult 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00FDF710D014B695F47B2A59&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 30,
+  "subflights": 7,
+  "team_names": [
+   [
+    "Loudoun Adult 40 & Over 2.5 Women",
+    "Moore- Forehands at the Farm"
+   ],
+   [
+    "Loudoun Adult 40 & Over 2.5 Women",
+    "Smith - RCC Summer 2026"
+   ],
+   [
+    "Loudoun Adult 40 & Over 2.5 Women",
+    "Wooten - Love All"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.0 Men",
+    "Higginbotham - Courtmasters"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.0 Men",
+    "Bowes - Serve Aces"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.0 Women",
+    "Ramsey - Love and Racquets"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.0 Women",
+    "Belardo - Village People 3.0"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.0 Women",
+    "Butler - Glam Slam"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.0 Women",
+    "Sullivant - Baseline Beauties"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.0 Women",
+    "Marlin - LGCC Over Served"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.0 Women",
+    "E. McDonald - On the Rise"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.0 Women",
+    "Creighton - R. McDonald"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.5 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.5 Men",
+    "Klinge - Courtmasters"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.5 Women",
+    "Nitta - Holding Court"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.5 Women",
+    "MARCOTTE - Sets in the Summer"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.5 Women",
+    "McManus - McChang"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.5 Women",
+    "Belardo - Village People 3.5"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.5 Women",
+    "Budnyk - Volley Llamas: SPF 40+"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.5 Women",
+    "McMullen - TBOLOCO 40+"
+   ],
+   [
+    "Loudoun Adult 40 & Over 3.5 Women",
+    "Ziff - Mood Swings"
+   ],
+   [
+    "Loudoun Adult 40 & Over 4.0 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Adult 40 & Over 4.0 Men",
+    "Ramshetti - Challengers"
+   ],
+   [
+    "Loudoun Adult 40 & Over 4.0 Men",
+    "Alford - Chestnut Forks"
+   ],
+   [
+    "Loudoun Adult 40 & Over 4.0 Men",
+    "Inanlar - Courtmasters"
+   ],
+   [
+    "Loudoun Adult 40 & Over 4.0 Women",
+    "Pongsugree - Loudoun Star Divas-SUMMER"
+   ],
+   [
+    "Loudoun Adult 40 & Over 4.0 Women",
+    "Walter - Slightly Older Spring Chicks"
+   ],
+   [
+    "Loudoun Adult 40 & Over 4.0 Women",
+    "Anderson - Violet Femmes"
+   ],
+   [
+    "Loudoun Adult 40 & Over 4.0 Women",
+    "Donadoni - Serves You Right"
+   ],
+   [
+    "Loudoun Adult 40 & Over 4.0 Women",
+    "Cooke - Stoneleigh- 4 the fun of it"
+   ]
+  ]
+ },
+ "2026 Loudoun Adult 55 & Over Men": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0008077DE00D0585946B5A69D8&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 2,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Loudoun Adult 55 & Over 7.0 Men",
+    "Cornista - Courtmasters Loudoun 7.0"
+   ],
+   [
+    "Loudoun Adult 55 & Over 7.0 Men",
+    "Tiong - Team Challengers"
+   ]
+  ]
+ },
+ "2026 Loudoun Combo": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00573620902AD26120BD7A59383F6E2D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 24,
+  "subflights": 6,
+  "team_names": [
+   [
+    "Loudoun Combo 5.5 Women",
+    "Saleck - Stoneleigh 5.5 Combo"
+   ],
+   [
+    "Loudoun Combo 5.5 Women",
+    "McDonald - Creighton\u2019s Combo Crew 5.5"
+   ],
+   [
+    "Loudoun Combo 5.5 Women",
+    "Moyer - River Creek"
+   ],
+   [
+    "Loudoun Combo 6.5 Men",
+    "Hopkins - Serve Aces 6.5"
+   ],
+   [
+    "Loudoun Combo 6.5 Men",
+    "Samodal - Courtmasters Loudoun 6.5"
+   ],
+   [
+    "Loudoun Combo 6.5 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Combo 6.5 Men",
+    "Colan - Smash Bros"
+   ],
+   [
+    "Loudoun Combo 6.5 Women",
+    "Anderson - Violet Femmes"
+   ],
+   [
+    "Loudoun Combo 6.5 Women",
+    "Martin - Volley Llamas - Shear Luck"
+   ],
+   [
+    "Loudoun Combo 6.5 Women",
+    "Norman- Creighton Farms"
+   ],
+   [
+    "Loudoun Combo 6.5 Women",
+    "Mottet - Village People Combo"
+   ],
+   [
+    "Loudoun Combo 6.5 Women",
+    "Pongsugree - Crazy Combo Chicks 6.5"
+   ],
+   [
+    "Loudoun Combo 6.5 Women",
+    "MARCOTTE - Mix & Match"
+   ],
+   [
+    "Loudoun Combo 6.5 Women",
+    "Young - Dream Team"
+   ],
+   [
+    "Loudoun Combo 6.5 Women",
+    "Place - Sweet Shots"
+   ],
+   [
+    "Loudoun Combo 6.5 Women",
+    "River Creek - Moyer"
+   ],
+   [
+    "Loudoun Combo 7.5 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Combo 7.5 Men",
+    "Cornista"
+   ],
+   [
+    "Loudoun Combo 7.5 Women",
+    "Hopkins - Combo Crushers"
+   ],
+   [
+    "Loudoun Combo 7.5 Women",
+    "Donadoni - #1 With Fries and a Coke"
+   ],
+   [
+    "Loudoun Combo 7.5 Women",
+    "Pongsugree - Crazy Combo Chicks 7.5"
+   ],
+   [
+    "Loudoun Combo 7.5 Women",
+    "Welsh - LGCC Better Together"
+   ],
+   [
+    "Loudoun Combo 8.5 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Combo 8.5 Men",
+    "Team Maddi"
+   ]
+  ]
+ },
+ "2026 Loudoun Combo Mixed": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB005771B59025B6ACC1847A59383F6E0D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 10,
+  "subflights": 3,
+  "team_names": [
+   [
+    "Loudoun Combo Mixed 6.5",
+    "Datla - Love at First Serve"
+   ],
+   [
+    "Loudoun Combo Mixed 6.5",
+    "Kemon - Kiss My Ace"
+   ],
+   [
+    "Loudoun Combo Mixed 6.5",
+    "Holguin - Klinge"
+   ],
+   [
+    "Loudoun Combo Mixed 6.5",
+    "Jagasia - Ace Life"
+   ],
+   [
+    "Loudoun Combo Mixed 7.5",
+    "Pandit - WIW-Net Dominators-Mixed Grillers 7.5"
+   ],
+   [
+    "Loudoun Combo Mixed 7.5",
+    "Kearney - LGCC"
+   ],
+   [
+    "Loudoun Combo Mixed 7.5",
+    "Acosta - High Rollers"
+   ],
+   [
+    "Loudoun Combo Mixed 7.5",
+    "Jagasia - Ace Life"
+   ],
+   [
+    "Loudoun Combo Mixed 8.5",
+    "Perepu - Net Dominators-Mixed Grillers"
+   ],
+   [
+    "Loudoun Combo Mixed 8.5",
+    "Sagoo - Loudon Strikers"
+   ]
+  ]
+ },
+ "2026 Loudoun Doubles Fall Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00836FFFE0E9C285840B6A1928&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 24,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Loudoun Doubles Fall 2.5 Women",
+    "Wooten - Love All"
+   ],
+   [
+    "Loudoun Doubles Fall 2.5 Women",
+    "McDonald - Doubles and Diamonds"
+   ],
+   [
+    "Loudoun Doubles Fall 2.5 Women",
+    "Smith - Serves You Right"
+   ],
+   [
+    "Loudoun Doubles Fall 3.0 Women",
+    "Butler - Glam Slam"
+   ],
+   [
+    "Loudoun Doubles Fall 3.0 Women",
+    "Belardo - Village People 3.0"
+   ],
+   [
+    "Loudoun Doubles Fall 3.0 Women",
+    "Shepley"
+   ],
+   [
+    "Loudoun Doubles Fall 3.0 Women",
+    "Barnett - Slice Girls"
+   ],
+   [
+    "Loudoun Doubles Fall 3.0 Women",
+    "Marple"
+   ],
+   [
+    "Loudoun Doubles Fall 3.0 Women",
+    "Marlin - LGCC Over Served"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "RC/Schaefer-Serve me a Double"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "Norman/Skinner Double Trouble"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "MARCOTTE - 3.5 Fall Fireballs"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "Nitta"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "Belardo - Village People 3.5"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "McMullen - It Takes Two"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "McManus - McChang"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "Nilsson - Dynamic Duos"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "Anderson - Violet Femmes"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "Smith - Mood Swings"
+   ],
+   [
+    "Loudoun Doubles Fall 3.5 Women",
+    "Sullivant - Spice Girls"
+   ],
+   [
+    "Loudoun Doubles Fall 4.0 Women",
+    "Pongsugree - Fall Doubles Divas"
+   ],
+   [
+    "Loudoun Doubles Fall 4.0 Women",
+    "Donadoni - Serves You Right"
+   ],
+   [
+    "Loudoun Doubles Fall 4.0 Women",
+    "Aguiar - Tennis Sharks"
+   ],
+   [
+    "Loudoun Doubles Fall 4.0 Women",
+    "MARCOTTE - 4.0 Fall Fireballs"
+   ]
+  ]
+ },
+ "2026 Loudoun Doubles Winter Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB003EBCC19093EDACF24F7A59383F6E5D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 30,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Loudoun Doubles Winter 2.5 Women",
+    "Smith - RC Winter 2.5 Team"
+   ],
+   [
+    "Loudoun Doubles Winter 2.5 Women",
+    "McDonald - Diamonds and Doubles"
+   ],
+   [
+    "Loudoun Doubles Winter 3.0 Women",
+    "Butler - Glam Slam"
+   ],
+   [
+    "Loudoun Doubles Winter 3.0 Women",
+    "Sullivant"
+   ],
+   [
+    "Loudoun Doubles Winter 3.0 Women",
+    "Belardo - Village People 3.0"
+   ],
+   [
+    "Loudoun Doubles Winter 3.0 Women",
+    "Matta - Westwood Racquettes"
+   ],
+   [
+    "Loudoun Doubles Winter 3.0 Women",
+    "Barnett - Slice Girls"
+   ],
+   [
+    "Loudoun Doubles Winter 3.0 Women",
+    "Wasan - Rapid Fire"
+   ],
+   [
+    "Loudoun Doubles Winter 3.0 Women",
+    "Marple"
+   ],
+   [
+    "Loudoun Doubles Winter 3.0 Women",
+    "Everling - Overserved"
+   ],
+   [
+    "Loudoun Doubles Winter 3.0 Women",
+    "Walchli"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "MARCOTTE - 3.5 Winter Fireballs"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "Friedman- Arctic Crush"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "Nitta"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "Belardo - Village People 3.5"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "RC/Schaefer-Serve me a Double"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "Campbell/Williams"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "Skinner- CF Polar Pairs"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "Lapp - Smart Aces"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "Grande/McMullen"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "Nilsson - Dynamic Duos"
+   ],
+   [
+    "Loudoun Doubles Winter 3.5 Women",
+    "Smith - Mood Swings"
+   ],
+   [
+    "Loudoun Doubles Winter 4.0 Women",
+    "Green - Ineligible Legends"
+   ],
+   [
+    "Loudoun Doubles Winter 4.0 Women",
+    "Shepherd - Frozen Assets"
+   ],
+   [
+    "Loudoun Doubles Winter 4.0 Women",
+    "Zimmerman - Doubles or Nothing"
+   ],
+   [
+    "Loudoun Doubles Winter 4.0 Women",
+    "Okoh-Tisch - Let Love Win"
+   ],
+   [
+    "Loudoun Doubles Winter 4.0 Women",
+    "McQuillan"
+   ],
+   [
+    "Loudoun Doubles Winter 4.0 Women",
+    "Aguiar - Tennis Sharks"
+   ],
+   [
+    "Loudoun Doubles Winter 4.0 Women",
+    "Brill - Tennisanity"
+   ],
+   [
+    "Loudoun Doubles Winter 4.0 Women",
+    "MARCOTTE - 4.0 Winter Fireballs"
+   ]
+  ]
+ },
+ "2026 Loudoun Mixed 18 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0076CA9F90199208388D7A59383F1E6D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 15,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Loudoun Mixed 18 & Over 6.0",
+    "Liang - FDP - Loudoun"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 6.0",
+    "Bixler - Play It Forward"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 7.0",
+    "ACOSTA - High Rollers"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 7.0",
+    "Batish - Loudon Strikers"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 7.0",
+    "Ly- Net Dominators-Mixed Grillers"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 7.0",
+    "Hopkins-Sultan"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 7.0",
+    "Liang - FDP - Loudoun 18"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 7.0",
+    "Mckeel - PiF Loco 7.0 18"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 7.0",
+    "RCC - Moyer"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 8.0",
+    "Ly - WIW Attackers LRC"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 8.0",
+    "Batish - Loudon Strikers"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 8.0",
+    "Perepu - Net Dominators-Mixed Grillers"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 8.0",
+    "Kearney- LGCC Mixed Nuts"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 9.0",
+    "ACOSTA - High Rollers"
+   ],
+   [
+    "Loudoun Mixed 18 & Over 9.0",
+    "Cebulash - Who Is We? Rabbit Grillers"
+   ]
+  ]
+ },
+ "2026 Loudoun Mixed 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00CEE868E009C685840B6A69C8&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 9,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Loudoun Mixed 40 & Over 6.0",
+    "Hassan - Amigos Sun Voyager"
+   ],
+   [
+    "Loudoun Mixed 40 & Over 6.0",
+    "Choubey - DMV Tennis Lovers"
+   ],
+   [
+    "Loudoun Mixed 40 & Over 7.0",
+    "Hassan - Amigos in Sync"
+   ],
+   [
+    "Loudoun Mixed 40 & Over 7.0",
+    "Jagasia - Ace Life"
+   ],
+   [
+    "Loudoun Mixed 40 & Over 8.0",
+    "Ly - WIW Attackers LRC"
+   ],
+   [
+    "Loudoun Mixed 40 & Over 8.0",
+    "ACOSTA - High Rollers"
+   ],
+   [
+    "Loudoun Mixed 40 & Over 8.0",
+    "Batish - Loudon Strikers"
+   ],
+   [
+    "Loudoun Mixed 40 & Over 9.0",
+    "Graces Aces 40+ 9.0"
+   ],
+   [
+    "Loudoun Mixed 40 & Over 9.0",
+    "Team Nguyen"
+   ]
+  ]
+ },
+ "2026 Loudoun Singles": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00E176B7E05F2F85840B6A1968&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 21,
+  "subflights": 8,
+  "team_names": [
+   [
+    "Loudoun Singles 2.5 Women",
+    "McDonald - Singles Society"
+   ],
+   [
+    "Loudoun Singles 2.5 Women",
+    "Wooten"
+   ],
+   [
+    "Loudoun Singles 3.0 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Singles 3.0 Men",
+    "Higginbotham - Courtmasters"
+   ],
+   [
+    "Loudoun Singles 3.0 Men",
+    "Walker - Gold Team"
+   ],
+   [
+    "Loudoun Singles 3.0 Women",
+    "Haugh - Stoneleigh"
+   ],
+   [
+    "Loudoun Singles 3.0 Women",
+    "McLister Overserved"
+   ],
+   [
+    "Loudoun Singles 3.5 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Singles 3.5 Men",
+    "Karim - Racqueteers"
+   ],
+   [
+    "Loudoun Singles 3.5 Men",
+    "Jagadeesan - Courtmasters"
+   ],
+   [
+    "Loudoun Singles 3.5 Women",
+    "McMullen"
+   ],
+   [
+    "Loudoun Singles 3.5 Women",
+    "Yriart - The Raquettes"
+   ],
+   [
+    "Loudoun Singles 3.5 Women",
+    "Skinner 3.5 Singles"
+   ],
+   [
+    "Loudoun Singles 3.5 Women",
+    "McManus"
+   ],
+   [
+    "Loudoun Singles 4.0 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Singles 4.0 Men",
+    "Ly - Solo Grillers LRC"
+   ],
+   [
+    "Loudoun Singles 4.0 Men",
+    "Inanlar - Courtmasters"
+   ],
+   [
+    "Loudoun Singles 4.0 Women",
+    "Moore"
+   ],
+   [
+    "Loudoun Singles 4.0 Women",
+    "Fulkerson - Singles, No Chaser"
+   ],
+   [
+    "Loudoun Singles 4.5 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Singles 4.5 Men",
+    "Inanlar - Challengers"
+   ]
+  ]
+ },
+ "2026 Loudoun Tri-Level Men": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0073324F90C12A2531887A59383F6E8D&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 5,
+  "subflights": 2,
+  "team_names": [
+   [
+    "Loudoun Tri-Level 4.0, 3.5, 3.0 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Loudoun Tri-Level 4.0, 3.5, 3.0 Men",
+    "Sagoo - Loudon strikers"
+   ],
+   [
+    "Loudoun Tri-Level 4.0, 3.5, 3.0 Men",
+    "McKeon - Gonia's Gorillas"
+   ],
+   [
+    "Loudoun Tri-Level 4.5, 4.0, 3.5 Men",
+    "Cebulash - Who Is We? Stringing Winners"
+   ],
+   [
+    "Loudoun Tri-Level 4.5, 4.0, 3.5 Men",
+    "Flam - Team Commonwealth"
+   ]
+  ]
+ },
+ "2026 Loudoun Tri-Level Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00C1CFF2E0EE6B85840B6A19C8&par2=2026&par3=0",
+  "district": "VIRGINIA",
+  "area": "LOUDOUN",
+  "teams": 8,
+  "subflights": 2,
+  "team_names": [
+   [
+    "Loudoun Tri-Level 4.0, 3.5, 3.0 Women",
+    "Pongsugree - TRI4FUN -Spring"
+   ],
+   [
+    "Loudoun Tri-Level 4.0, 3.5, 3.0 Women",
+    "Hughes"
+   ],
+   [
+    "Loudoun Tri-Level 4.0, 3.5, 3.0 Women",
+    "Eickelberg - Love All"
+   ],
+   [
+    "Loudoun Tri-Level 4.0, 3.5, 3.0 Women",
+    "MARCOTTE - Tri & Stop Us"
+   ],
+   [
+    "Loudoun Tri-Level 4.0, 3.5, 3.0 Women",
+    "Welsh - Never Hurts To Tri"
+   ],
+   [
+    "Loudoun Tri-Level 4.0, 3.5, 3.0 Women",
+    "Okoh-Tisch - Let Love Win"
+   ],
+   [
+    "Loudoun Tri-Level 4.5, 4.0, 3.5 Women",
+    "Green/Sicairos - Good Good Girls"
+   ],
+   [
+    "Loudoun Tri-Level 4.5, 4.0, 3.5 Women",
+    "Pongsugree - TRI4FUN-4.5 SUMMER"
+   ]
+  ]
+ },
+ "2026 Montgomery Adult 18 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00F8C53A90FDB955C6FB7A5928BF4E6D&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 38,
+  "subflights": 8,
+  "team_names": [
+   [
+    "Montgomery Adult 18 & Over 3.0 Men",
+    "Tyler - Sinner Sinner, Chicken Dinner"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.0 Men",
+    "ACERs MoCo Men's 18+."
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.0 Women",
+    "Nelson - Not Racket Science"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.0 Women",
+    "kau - Honey Deuce 18+ 3.0"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.0 Women",
+    "Sharma - Ace Ace Baby"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.0 Women",
+    "Handelman - Racquet Handels"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.0 Women",
+    "Aizpuru - Serves You Right"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Men",
+    "Chen - Smiles and Laughs"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Men",
+    "Wolf - Sultans of Swing"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Men",
+    "Piaggio - FHLTC - Forest Hills (next to the) Lawn"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Men",
+    "Hamawy - BigRacquet"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Men",
+    "Soh - Game Changers"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Men",
+    "Fung - RPM"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Men",
+    "Zhang - Les Ballers"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Women",
+    "Farrington - break a string 18+ 3.5"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Women",
+    "Thongphok - 18+ Unbelievaballs"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Women",
+    "Juh - New Wave"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Women",
+    "SHAFFER - ATOYS"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Women",
+    "Eyman - Fire & Slice"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Women",
+    "Not Racket Science Boosters"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Women",
+    "Hayes-Gehrke - Cosmic Strings 18"
+   ],
+   [
+    "Montgomery Adult 18 & Over 3.5 Women",
+    "Sharma Smith - Game, Set, Sass!"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.0 Men",
+    "Hsiung"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.0 Men",
+    "Ramil - SomeMoCopsey"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.0 Men",
+    "Klein - Carlan Kleletti"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.0 Men",
+    "Soh - Game Changers"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.0 Women",
+    "Rubino"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.0 Women",
+    "Farrington - break a string 18+ 4.0"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.0 Women",
+    "Jones - Happy Feet"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.0 Women",
+    "Henmueller - Ball Busters"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.0 Women",
+    "Fairbanks"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.5 Men",
+    "Team Lieber"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.5 Men",
+    "Forster - Acesbacktoback"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.5 Men",
+    "Hu - Threebody"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.5 Men",
+    "Miletti"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.5 Women",
+    "Feldman - Smart Aces"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.5 Women",
+    "Sipocz"
+   ],
+   [
+    "Montgomery Adult 18 & Over 4.5 Women",
+    "Williamson - MoCo 4.5"
+   ]
+  ]
+ },
+ "2026 Montgomery Adult 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB009113FD9032AEDD65257A5928BF4E9D&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 40,
+  "subflights": 8,
+  "team_names": [
+   [
+    "Montgomery Adult 40 & Over 3.0 Men",
+    "ACERs MoCo Men's 40+."
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.0 Men",
+    "McKeon - Defenders"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.0 Women",
+    "Kau - Honey Deuce"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.0 Women",
+    "Nelson - Not Racket Science"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.0 Women",
+    "Cornelius - The Corn Identity"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.0 Women",
+    "Jezek - Acing Gracefully 2026"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.0 Women",
+    "Handelman - Racquet Handels"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.0 Women",
+    "Lewis - Net Results"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Men",
+    "Zhang - Tenbots"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Men",
+    "Soh - Game Changers"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Men",
+    "Piaggio - Forest Hills (next to the) Lawn Tennis C"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Men",
+    "Wolf - Sultans of Swing"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Men",
+    "Munshell - IHT 40+ 3.5"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Men",
+    "Zhang - Les Ballers"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Women",
+    "Farrington - break a string 3.5 40+"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Women",
+    "juh - New Wave"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Women",
+    "Thongphok - 40+ Unbelievaballs"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Women",
+    "Shaffer - ATOYS AHC"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Women",
+    "Eyman - Fire & Slice"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Women",
+    "Hayes-Gehrke - Cosmic Strings 40"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Women",
+    "Darling - Not Racket Science 3.5"
+   ],
+   [
+    "Montgomery Adult 40 & Over 3.5 Women",
+    "Cornelius - Corn Crushers"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Men",
+    "Nguyen - Mixedbags"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Men",
+    "Insane Klein Posse"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Men",
+    "Rogers"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Men",
+    "ZHANG - Tenbots 4.0"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Men",
+    "Munshell - IHT 40+ 4.0"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Women",
+    "Rubino"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Women",
+    "Spicer - Spicegirls 4.0"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Women",
+    "Farrington - break a string 40+ 4.0"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Women",
+    "Jones - Happy Feet"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Women",
+    "Bragale - Ball Busters"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.0 Women",
+    "Fairbanks"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.5 Men",
+    "Tull & Lieber"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.5 Men",
+    "AceBlattRosen - AHC"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.5 Men",
+    "Miletti"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.5 Men",
+    "Kendall"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.5 Men",
+    "Hu - ThreeBody40"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.5 Women",
+    "Carr - GPS"
+   ],
+   [
+    "Montgomery Adult 40 & Over 4.5 Women",
+    "Macher - Smart Aces"
+   ]
+  ]
+ },
+ "2026 Montgomery Adult 55 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00E01413E099E085841BEA2908&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 14,
+  "subflights": 6,
+  "team_names": [
+   [
+    "Montgomery Adult 55 & Over 6.0 Women",
+    "Spencer - Drop Shot Divas!"
+   ],
+   [
+    "Montgomery Adult 55 & Over 6.0 Women",
+    "Hoferek - Aspen Hill"
+   ],
+   [
+    "Montgomery Adult 55 & Over 7.0 Men",
+    "Xu - Smiles and Laughs"
+   ],
+   [
+    "Montgomery Adult 55 & Over 7.0 Men",
+    "McKeon - Defenders"
+   ],
+   [
+    "Montgomery Adult 55 & Over 7.0 Women",
+    "Ahmed - Racket Reines"
+   ],
+   [
+    "Montgomery Adult 55 & Over 7.0 Women",
+    "Dong - Bluefin"
+   ],
+   [
+    "Montgomery Adult 55 & Over 7.0 Women",
+    "Nenon - Senioritas"
+   ],
+   [
+    "Montgomery Adult 55 & Over 8.0 Men",
+    "Forster - Double Shots"
+   ],
+   [
+    "Montgomery Adult 55 & Over 8.0 Men",
+    "Zehr - Gotta Serve Somebody"
+   ],
+   [
+    "Montgomery Adult 55 & Over 8.0 Women",
+    "Farrington- Double Nickels"
+   ],
+   [
+    "Montgomery Adult 55 & Over 8.0 Women",
+    "Bragale - Fiona's Fantastics"
+   ],
+   [
+    "Montgomery Adult 55 & Over 8.0 Women",
+    "Moorhead - WonderWomenLV+"
+   ],
+   [
+    "Montgomery Adult 55 & Over 9.0 Men",
+    "Mid-Atlantic/Turner/55&Over9.0M"
+   ],
+   [
+    "Montgomery Adult 55 & Over 9.0 Men",
+    "Team Dechter & Lieber"
+   ]
+  ]
+ },
+ "2026 Montgomery Adult 65 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00BB8A3590F0E6E28A497A5928BF5E8D&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 3,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Montgomery Adult 65 & Over 6.0 Women",
+    "Great Gets (Pinto)"
+   ],
+   [
+    "Montgomery Adult 65 & Over 6.0 Women",
+    "Rabin"
+   ],
+   [
+    "Montgomery Adult 65 & Over 6.0 Women",
+    "Bresler"
+   ]
+  ]
+ },
+ "2026 Montgomery Adult 65 & Over Men": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00793B3A903A921DCF3A7A4928AF2E3D&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 1,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Montgomery Adult 65 & Over 9.0 Men",
+    "Mid-Atlantic/Olson/65&Over9.0M"
+   ]
+  ]
+ },
+ "2026 Montgomery Combo Fall": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00FEC8BBE0A82C85841BEA2958&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 24,
+  "subflights": 7,
+  "team_names": [
+   [
+    "Montgomery Combo Fall 5.5 Women",
+    "Wei - Ace of Grace"
+   ],
+   [
+    "Montgomery Combo Fall 5.5 Women",
+    "Aizpuru - Aiz Aiz Baby"
+   ],
+   [
+    "Montgomery Combo Fall 5.5 Women",
+    "Handelman - Racquet Handels"
+   ],
+   [
+    "Montgomery Combo Fall 6.5 Men",
+    "Liang - Just For Fun"
+   ],
+   [
+    "Montgomery Combo Fall 6.5 Men",
+    "Hamawy - BigRacquet"
+   ],
+   [
+    "Montgomery Combo Fall 6.5 Women",
+    "Farrington - break a string 6.5 18+"
+   ],
+   [
+    "Montgomery Combo Fall 6.5 Women",
+    "Sharma - ACE ACE BABY MOCO 6.5"
+   ],
+   [
+    "Montgomery Combo Fall 6.5 Women",
+    "Bose - Honey Deuce"
+   ],
+   [
+    "Montgomery Combo Fall 6.5 Women",
+    "Dentoni - Wildcats"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Men",
+    "Bondali - Clarksbug Stars"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Men",
+    "Soh - Game Changers"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Men",
+    "McKeon - Defenders"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Men",
+    "Wolf - Sultans of Swing"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Men",
+    "Fung - RPM"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Women",
+    "Jones - Happy Feet"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Women",
+    "Farrington - break a string 7.5"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Women",
+    "Juh - New Wave"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Women",
+    "Rubino"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Women",
+    "Opar"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Women",
+    "Ballard - Drop it Like It's Hot"
+   ],
+   [
+    "Montgomery Combo Fall 7.5 Women",
+    "Zack Manor"
+   ],
+   [
+    "Montgomery Combo Fall 8.5 Men",
+    "Chen"
+   ],
+   [
+    "Montgomery Combo Fall 8.5 Men",
+    "Jeon - ReString"
+   ],
+   [
+    "Montgomery Combo Fall 8.5 Women",
+    "Henmueller/Bryan"
+   ]
+  ]
+ },
+ "2026 Montgomery Combo Mixed Fall": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00DC845BD066B685E42B4A59&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 10,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Montgomery Combo Mixed Fall 5.5",
+    "Esposito - Raquet Science"
+   ],
+   [
+    "Montgomery Combo Mixed Fall 5.5",
+    "McKeon - Title IXs"
+   ],
+   [
+    "Montgomery Combo Mixed Fall 7.5",
+    "Du - Juan"
+   ],
+   [
+    "Montgomery Combo Mixed Fall 7.5",
+    "Juh - New Wave"
+   ],
+   [
+    "Montgomery Combo Mixed Fall 7.5",
+    "Rubino"
+   ],
+   [
+    "Montgomery Combo Mixed Fall 7.5",
+    "Thongphok - Aces & Aches"
+   ],
+   [
+    "Montgomery Combo Mixed Fall 8.5",
+    "wang - Maybach"
+   ],
+   [
+    "Montgomery Combo Mixed Fall 8.5",
+    "Kendall - Night Court"
+   ],
+   [
+    "Montgomery Combo Mixed Fall 9.5",
+    "Potapova - MehrKats"
+   ],
+   [
+    "Montgomery Combo Mixed Fall 9.5",
+    "Feldman - Aces & Kings"
+   ]
+  ]
+ },
+ "2026 Montgomery Combo Mixed Summer": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB004A0FB1902ABEB544727A5928BF5E4D&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 4,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Montgomery Combo Mixed Summer 6.5",
+    "Randle - RUTHLESS Racket"
+   ],
+   [
+    "Montgomery Combo Mixed Summer 6.5",
+    "Hamawy - BigRacquet"
+   ],
+   [
+    "Montgomery Combo Mixed Summer 6.5",
+    "Tha'll Be Thur-ee, Love"
+   ],
+   [
+    "Montgomery Combo Mixed Summer 6.5",
+    "Esposito - Raquet Science"
+   ]
+  ]
+ },
+ "2026 Montgomery Combo Spring Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00EC421ED08FB695E4FBEA69&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 3,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Montgomery Combo Spring 6.5 Women",
+    "Farrington - break a string"
+   ],
+   [
+    "Montgomery Combo Spring 6.5 Women",
+    "foster - Net Gain"
+   ],
+   [
+    "Montgomery Combo Spring 6.5 Women",
+    "Grynaviski - Lob It Like Its Hot"
+   ]
+  ]
+ },
+ "2026 Montgomery Combo Winter": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00E6E7569028B8B2C1117A5928BF5E1D&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 31,
+  "subflights": 8,
+  "team_names": [
+   [
+    "Montgomery Combo Winter 5.5 Women",
+    "LIU"
+   ],
+   [
+    "Montgomery Combo Winter 5.5 Women",
+    "Aizpuru - Queens of the Court"
+   ],
+   [
+    "Montgomery Combo Winter 6.5 Men",
+    "Liang - Just For Fun"
+   ],
+   [
+    "Montgomery Combo Winter 6.5 Men",
+    "Randle - RUTHLESS Racquets"
+   ],
+   [
+    "Montgomery Combo Winter 6.5 Men",
+    "Rubiano - Top Spin"
+   ],
+   [
+    "Montgomery Combo Winter 6.5 Women",
+    "Farrington - break a string 6.5 Winter"
+   ],
+   [
+    "Montgomery Combo Winter 6.5 Women",
+    "Net Ninjas"
+   ],
+   [
+    "Montgomery Combo Winter 6.5 Women",
+    "Ferentinos - Zack-Manor"
+   ],
+   [
+    "Montgomery Combo Winter 6.5 Women",
+    "Dentoni - Wildcats"
+   ],
+   [
+    "Montgomery Combo Winter 6.5 Women",
+    "Ahmed - Get A Grip!"
+   ],
+   [
+    "Montgomery Combo Winter 6.5 Women",
+    "Cornelius - Candy Corn Combo"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Men",
+    "Soh - Game Changers"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Men",
+    "Chen"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Men",
+    "Wolf - Sultans of Swing"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Men",
+    "Munshell - IHT 7.5 Combo"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Men",
+    "Kim - RPM"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Men",
+    "McKeon - Defenders"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Men",
+    "Hamdani - Ace Kissers"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Men",
+    "Zhang - Les Ballers"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Women",
+    "Rubino"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Women",
+    "Thongphok - Happy Feet 7.5W"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Women",
+    "juh - New Wave"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Women",
+    "Farrington - break a string 7.5 Winter"
+   ],
+   [
+    "Montgomery Combo Winter 7.5 Women",
+    "Ballard - Drop It Like It's Hot"
+   ],
+   [
+    "Montgomery Combo Winter 8.5 Men",
+    "Kendall - Night Court"
+   ],
+   [
+    "Montgomery Combo Winter 8.5 Men",
+    "Hu - CapStar"
+   ],
+   [
+    "Montgomery Combo Winter 8.5 Women",
+    "Feldman - Total Bad Aces"
+   ],
+   [
+    "Montgomery Combo Winter 8.5 Women",
+    "Vissering - Grounded & Lobs"
+   ],
+   [
+    "Montgomery Combo Winter 8.5 Women",
+    "Bryan"
+   ],
+   [
+    "Montgomery Combo Winter 9.5 Women",
+    "Feldman - Kiss My Ace"
+   ],
+   [
+    "Montgomery Combo Winter 9.5 Women",
+    "Stratton 9.5"
+   ]
+  ]
+ },
+ "2026 Montgomery Doubles Fall Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0072F4E6D06DB695E4FB1A79&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 36,
+  "subflights": 3,
+  "team_names": [
+   [
+    "Montgomery Doubles Fall 3.0 Women",
+    "Esposito - The Hit Squad"
+   ],
+   [
+    "Montgomery Doubles Fall 3.0 Women",
+    "Boroumand - Net Party Lakewood CC"
+   ],
+   [
+    "Montgomery Doubles Fall 3.0 Women",
+    "Grynaviski - Lob It Like Its Hot"
+   ],
+   [
+    "Montgomery Doubles Fall 3.0 Women",
+    "Laeng - Norbeck - Kic"
+   ],
+   [
+    "Montgomery Doubles Fall 3.0 Women",
+    "Hall/Sampson Aspen Hll"
+   ],
+   [
+    "Montgomery Doubles Fall 3.0 Women",
+    "Pinto"
+   ],
+   [
+    "Montgomery Doubles Fall 3.0 Women",
+    "Congressional Coakley/Stipivic"
+   ],
+   [
+    "Montgomery Doubles Fall 3.0 Women",
+    "Cobb - Wise Aces"
+   ],
+   [
+    "Montgomery Doubles Fall 3.0 Women",
+    "Goehrung - Manor Matchpoints"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Henry - Norbeck Blue Belles"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Pugh - Norbeck Yellowjackets"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Rowan - Bethesda Ballers"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Carey - Anything But Net"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Congressional Moore/Sporidis"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Henkin - The Day Dream Team"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Casseres - Baby Got Backhand"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "foster - Net Gain"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Congressional Wager/Brown"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Korolkoff - Chicks with Sticks"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Manor 3.5 - Smith"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Coursen - No Strings Attached (Team Course)"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Pels - Edge Plus"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Porto - Lakewood 3.5"
+   ],
+   [
+    "Montgomery Doubles Fall 3.5 Women",
+    "Wiesel - Slice Girls"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Larson - Double Trouble"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Korolkoff/Mayer"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Maggin - Lakewood"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Ocampo/Psacharopoulos - Congressional"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Block/Copeland/Dixon - AHC Manor"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Aguiar - Tennis Sharks"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Birchfield - Smart Aces 4.0"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Ferramosca - Arlington Crushes"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Sato-Power Smash"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Ialeggio - Edge Plus"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Dudley-Overserved"
+   ],
+   [
+    "Montgomery Doubles Fall 4.0 Women",
+    "Manor 4.0"
+   ]
+  ]
+ },
+ "2026 Montgomery Doubles Summer Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00A1F550D077B685944B5AD9&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 14,
+  "subflights": 3,
+  "team_names": [
+   [
+    "Montgomery Doubles Summer 3.0 Women",
+    "Brown-Congressional Sun Setters"
+   ],
+   [
+    "Montgomery Doubles Summer 3.0 Women",
+    "Pinto - Great Gets summer"
+   ],
+   [
+    "Montgomery Doubles Summer 3.0 Women",
+    "Esposito - The Slice Girls"
+   ],
+   [
+    "Montgomery Doubles Summer 3.5 Women",
+    "Spencer - Start With Love \u2764\ufe0f"
+   ],
+   [
+    "Montgomery Doubles Summer 3.5 Women",
+    "Pugh - Norbeck Sunsetters"
+   ],
+   [
+    "Montgomery Doubles Summer 3.5 Women",
+    "Pendergast - Fire & Slice"
+   ],
+   [
+    "Montgomery Doubles Summer 3.5 Women",
+    "Anderson - Violet Femmes"
+   ],
+   [
+    "Montgomery Doubles Summer 3.5 Women",
+    "Burns - Congressional Summer Smash"
+   ],
+   [
+    "Montgomery Doubles Summer 3.5 Women",
+    "Carey - Anything But Net"
+   ],
+   [
+    "Montgomery Doubles Summer 4.0 Women",
+    "Psacharopoulos - Congressional"
+   ],
+   [
+    "Montgomery Doubles Summer 4.0 Women",
+    "Yuan Power Smash"
+   ],
+   [
+    "Montgomery Doubles Summer 4.0 Women",
+    "Ialeggio - Edge Plus"
+   ],
+   [
+    "Montgomery Doubles Summer 4.0 Women",
+    "Block - Wonder Women 4.0"
+   ],
+   [
+    "Montgomery Doubles Summer 4.0 Women",
+    "Hjelle - Norbeck Netters"
+   ]
+  ]
+ },
+ "2026 Montgomery Doubles Winter Women": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB009646D8D055B695E4FB1A29&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 49,
+  "subflights": 5,
+  "team_names": [
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "ANDREWS - COLUMBIA PLUS 1"
+   ],
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "Course"
+   ],
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "Hall/Sampson AHC"
+   ],
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "Laeng - Norbeck Kickin' Aces"
+   ],
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "Pinto - Players"
+   ],
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "Aschenbach - Congressional"
+   ],
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "Esposito - The Slice Girls"
+   ],
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "Pohoryles - Net Party Lakewood"
+   ],
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "Cobb - Wise Aces"
+   ],
+   [
+    "Montgomery Doubles Winter 3.0 Women",
+    "Brady - Manor (3.0)"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Carey - Anything But Net"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Henry - Norbeck Blue Belles"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Bodi - Triple Fault"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Korolkoff - Chicks With Sticks"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "MARCOTTE - Maryland Madness Winter"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Foster - Net Gain"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Rowan - Bethesda Ballers"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Swain - Net Chix"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Pels - Edge plus"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Brown - Congressional 3.5"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight A",
+    "Borsh - Double Trouble"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Pugh - Norbeck Yellowjackets"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Henkin - The Day Dream Team"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Farrington - Poaching Pairs DAY Winter"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Gourovitch - Aspen Hill Volley Girls"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "King - Over Served"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Pohoryles - Overserved Lakewood"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Team Burns - Congressional"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Spencer - Start with Love"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Love All - Wofford"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "andrews - Serve me a double"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Gibian - McLean Racquettes"
+   ],
+   [
+    "Montgomery Doubles Winter 3.5 Women /Flight B",
+    "Maureen Smith - Manor"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight A",
+    "Block Copeland - Aspen Hill Club"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight A",
+    "Korolkoff/Mayer"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight A",
+    "Birchfield - Smart Aces 4.0"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight A",
+    "Psacharopoulos - Congressional"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight A",
+    "Horowitz - BCC"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight A",
+    "Wolf - Sam's club"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight A",
+    "Ferramosca - Arlington Crushes 4.0"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight A",
+    "Bell-Love All"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight B",
+    "Barber - Double Trouble"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight B",
+    "Maggin - Lakewood CC"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight B",
+    "Yuan - Power Smash"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight B",
+    "Sherri Dixon - Manor 4.0"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight B",
+    "Aguiar - Tennis Sharks"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight B",
+    "Callahan"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight B",
+    "Ialeggio - Edge Plus"
+   ],
+   [
+    "Montgomery Doubles Winter 4.0 Women /Flight B",
+    "Noyes - Beltway Backhands"
+   ]
+  ]
+ },
+ "2026 Montgomery Mixed 18 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB006B0F45D047B695E4FB0AC9&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 16,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Montgomery Mixed 18 & Over 6.0",
+    "Esposito - Racquet Science"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 6.0",
+    "Kosztowny"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 7.0",
+    "Du - Juan"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 7.0",
+    "Dong - Bluefin"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 7.0",
+    "Munshell - IHT 18+ Mix 7.0"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 7.0",
+    "Juh - New Wave"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 7.0",
+    "Randle - RUTHLESS Racquets"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 8.0",
+    "wang - Maybach"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 8.0",
+    "Lee 8.0 18+ MoCo"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 8.0",
+    "Happy Feet 8.0 18+"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 8.0",
+    "Duval"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 8.0",
+    "McInerney - Your Pace or Mine 8.0"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 8.0",
+    "Xu - Bluefin 2618"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 9.0",
+    "Lee 9.0 18+ MoCo"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 9.0",
+    "McInerney - Mischief Managed"
+   ],
+   [
+    "Montgomery Mixed 18 & Over 9.0",
+    "Feldman - Double the Fun"
+   ]
+  ]
+ },
+ "2026 Montgomery Mixed 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0059EF79D0F4B695E4FB1A69&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 11,
+  "subflights": 4,
+  "team_names": [
+   [
+    "Montgomery Mixed 40 & Over 6.0",
+    "Randle - RUTHLESS Racket Mixed 6.0"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 6.0",
+    "Esposito - Raquet Science"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 7.0",
+    "Dong - Bluefin"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 7.0",
+    "Juh - New Wave"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 7.0",
+    "Randle - RUTHLESS Racket"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 8.0",
+    "Lee"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 8.0",
+    "Rubino"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 8.0",
+    "Kendall"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 8.0",
+    "Pratt - Great Sets"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 9.0",
+    "Lee"
+   ],
+   [
+    "Montgomery Mixed 40 & Over 9.0",
+    "Feldman - Double the Fun"
+   ]
+  ]
+ },
+ "2026 Montgomery Mixed 55 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0048EBAED0B2B695E4FB1AD9&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 3,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Montgomery Mixed 55 & Over 8.0",
+    "Leuba - Hot Sets"
+   ],
+   [
+    "Montgomery Mixed 55 & Over 8.0",
+    "Xu - Bluefin"
+   ],
+   [
+    "Montgomery Mixed 55 & Over 8.0",
+    "Rubino"
+   ]
+  ]
+ },
+ "2026 Montgomery Singles": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00E9F8CEE0352F85841BEAD948&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 24,
+  "subflights": 7,
+  "team_names": [
+   [
+    "Montgomery Singles 3.0 Men",
+    "Scanio - You've Been Served"
+   ],
+   [
+    "Montgomery Singles 3.0 Men",
+    "McKeon"
+   ],
+   [
+    "Montgomery Singles 3.0 Women",
+    "Tennis Darlings - Dullabh"
+   ],
+   [
+    "Montgomery Singles 3.0 Women",
+    "Sharma - Ace Ace Baby (singles 3.0)"
+   ],
+   [
+    "Montgomery Singles 3.0 Women",
+    "Storer - Not Racket Science: Smash Force Edition"
+   ],
+   [
+    "Montgomery Singles 3.0 Women",
+    "Aizpuru - On Thin Aiz"
+   ],
+   [
+    "Montgomery Singles 3.5 Men",
+    "Randle - RUTHLESS Racket"
+   ],
+   [
+    "Montgomery Singles 3.5 Men",
+    "Kim - RPM"
+   ],
+   [
+    "Montgomery Singles 3.5 Men",
+    "Iancu - Single Shots"
+   ],
+   [
+    "Montgomery Singles 3.5 Men",
+    "Chen"
+   ],
+   [
+    "Montgomery Singles 3.5 Men",
+    "LIANG - Just For Fun"
+   ],
+   [
+    "Montgomery Singles 3.5 Women",
+    "Du - Juan"
+   ],
+   [
+    "Montgomery Singles 3.5 Women",
+    "Henkin - Serve & Folly"
+   ],
+   [
+    "Montgomery Singles 3.5 Women",
+    "Zhao"
+   ],
+   [
+    "Montgomery Singles 3.5 Women",
+    "Randle - RUTHLESS Racket"
+   ],
+   [
+    "Montgomery Singles 4.0 Men",
+    "Cebulash - Who Is We? Flipper Grillers"
+   ],
+   [
+    "Montgomery Singles 4.0 Men",
+    "Jeon - ReString"
+   ],
+   [
+    "Montgomery Singles 4.0 Men",
+    "Hamdani - Smooth Strokes"
+   ],
+   [
+    "Montgomery Singles 4.0 Men",
+    "CJ Rock 4.0 (Du)"
+   ],
+   [
+    "Montgomery Singles 4.0 Men",
+    "Chen"
+   ],
+   [
+    "Montgomery Singles 4.0 Women",
+    "Du - Juan"
+   ],
+   [
+    "Montgomery Singles 4.0 Women",
+    "Spicer - Feelin' Single"
+   ],
+   [
+    "Montgomery Singles 4.5 Women",
+    "Dennis - Singles Ladies"
+   ],
+   [
+    "Montgomery Singles 4.5 Women",
+    "Pena Castro - Ball too well"
+   ]
+  ]
+ },
+ "2026 Montgomery Tri-Level": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00CE484890EB0A9A31B57A5928BF5E7D&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 15,
+  "subflights": 6,
+  "team_names": [
+   [
+    "Montgomery Tri-Level 4.0, 3.5, 3.0 Men",
+    "Xu - Bluefin Tri"
+   ],
+   [
+    "Montgomery Tri-Level 4.0, 3.5, 3.0 Men",
+    "Hamawy - BigRacquet"
+   ],
+   [
+    "Montgomery Tri-Level 4.0, 3.5, 3.0 Men",
+    "Jeon - Restring"
+   ],
+   [
+    "Montgomery Tri-Level 4.0, 3.5, 3.0 Women",
+    "Farrington - break a sTRIng"
+   ],
+   [
+    "Montgomery Tri-Level 4.0, 3.5, 3.0 Women",
+    "Ifill - Net Ninjas"
+   ],
+   [
+    "Montgomery Tri-Level 4.0, 3.5, 3.0 Women",
+    "Jones - Happy Feet"
+   ],
+   [
+    "Montgomery Tri-Level 4.0, 3.5, 3.0 Women",
+    "Anderson - Violet Femmes"
+   ],
+   [
+    "Montgomery Tri-Level 4.5, 4.0, 3.5 Men",
+    "Cebulash - Who Is We? Rabbit Grillers"
+   ],
+   [
+    "Montgomery Tri-Level 4.5, 4.0, 3.5 Men",
+    "Hassan - DMV Amigos"
+   ],
+   [
+    "Montgomery Tri-Level 4.5, 4.0, 3.5 Women",
+    "Feldman - Triple the Fun"
+   ],
+   [
+    "Montgomery Tri-Level 4.5, 4.0, 3.5 Women",
+    "Thompson- TenACEious Team"
+   ],
+   [
+    "Montgomery Tri-Level 5.0, 4.5, 4.0 Men",
+    "Team Lieber"
+   ],
+   [
+    "Montgomery Tri-Level 5.0, 4.5, 4.0 Men",
+    "Hassan - DMV Amigos"
+   ],
+   [
+    "Montgomery Tri-Level 5.0, 4.5, 4.0 Women",
+    "Pena Castro - Spin it off"
+   ],
+   [
+    "Montgomery Tri-Level 5.0, 4.5, 4.0 Women",
+    "Sipocz"
+   ]
+  ]
+ },
+ "2026 Montgomery Tri-Level Fall": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB002996B290E75F9BCF4A7A49287F1E5D&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 5,
+  "subflights": 2,
+  "team_names": [
+   [
+    "Montgomery Tri-Level Fall 3.5, 3.0, 2.5 Men",
+    "Hamawy - BigRacquet"
+   ],
+   [
+    "Montgomery Tri-Level Fall 3.5, 3.0, 2.5 Men",
+    "Diep - Here we go"
+   ],
+   [
+    "Montgomery Tri-Level Fall 3.5, 3.0, 2.5 Women",
+    "Eyman - Fire & Slice"
+   ],
+   [
+    "Montgomery Tri-Level Fall 3.5, 3.0, 2.5 Women",
+    "Grynaviski"
+   ],
+   [
+    "Montgomery Tri-Level Fall 3.5, 3.0, 2.5 Women",
+    "Aizpuru - The Aiz Pack"
+   ]
+  ]
+ },
+ "2026 Montgomery Tri-Level Mixed": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0069D021D03EB685946B6AD9&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "MONTGOMERY",
+  "teams": 5,
+  "subflights": 2,
+  "team_names": [
+   [
+    "Montgomery Tri-Level Mixed 4.0, 3.5, 3.0",
+    "Xu - Bluefin XTri"
+   ],
+   [
+    "Montgomery Tri-Level Mixed 4.0, 3.5, 3.0",
+    "RUTHLESS Racquet Tri-mixed (3/3.5/4.0)"
+   ],
+   [
+    "Montgomery Tri-Level Mixed 4.0, 3.5, 3.0",
+    "The Racqueteers - Idrees"
+   ],
+   [
+    "Montgomery Tri-Level Mixed 5.0, 4.5, 4.0",
+    "Crazy Aces"
+   ],
+   [
+    "Montgomery Tri-Level Mixed 5.0, 4.5, 4.0",
+    "Mischief Managed - Jakubik"
+   ]
+  ]
+ },
+ "2026 Prince Georges Adult 18 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00675088D071B695E40BFAD9&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 23,
+  "subflights": 6,
+  "team_names": [
+   [
+    "Prince Georges Adult 18 & Over 2.5 Women",
+    "Lady Acers 2.5"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 2.5 Women",
+    "Racqueteers 2.5"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 2.5 Women",
+    "Serving You 2.5"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 2.5 Women",
+    "LoVV 2.5"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.0 Men",
+    "BTA"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.0 Men",
+    "Racqueteers"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.0 Men",
+    "Acers 3.0"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.0 Women",
+    "Racqueteers 3.0"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.0 Women",
+    "Serving You 3.0"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.0 Women",
+    "Kennedy - LoVV"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.0 Women",
+    "Lady Acers 3.0"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.0 Women",
+    "Wiley - LoVV"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.0 Women",
+    "Rallymakers"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.5 Men",
+    "Seattle Seahawks"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.5 Men",
+    "Racq Pack"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.5 Men",
+    "Acers 3.5"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.5 Women",
+    "Lob & Order: Special Tennis Unit"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.5 Women",
+    "Racqueteers 3.5"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.5 Women",
+    "Serving You 3.5"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.5 Women",
+    "Net Girlz"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 3.5 Women",
+    "Different Strokes"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 4.0 Men",
+    "Smooth Strokes"
+   ],
+   [
+    "Prince Georges Adult 18 & Over 4.0 Men",
+    "Well Strung"
+   ]
+  ]
+ },
+ "2026 Prince Georges Adult 18-39": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00F56129E0FD1285841BEA59C8&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 2,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Prince Georges Adult 18-39 6.0 Women",
+    "Slice Queens"
+   ],
+   [
+    "Prince Georges Adult 18-39 6.0 Women",
+    "LoVV"
+   ]
+  ]
+ },
+ "2026 Prince Georges Adult 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00C7D19DE08BFC85841B1AC9D8&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 9,
+  "subflights": 3,
+  "team_names": [
+   [
+    "Prince Georges Adult 40 & Over 3.0 Men",
+    "Ravens"
+   ],
+   [
+    "Prince Georges Adult 40 & Over 3.0 Men",
+    "Acers"
+   ],
+   [
+    "Prince Georges Adult 40 & Over 3.0 Women",
+    "LoVV 3.0"
+   ],
+   [
+    "Prince Georges Adult 40 & Over 3.0 Women",
+    "Racqueteers 3.0"
+   ],
+   [
+    "Prince Georges Adult 40 & Over 3.0 Women",
+    "Serving You"
+   ],
+   [
+    "Prince Georges Adult 40 & Over 3.0 Women",
+    "Lady Acers"
+   ],
+   [
+    "Prince Georges Adult 40 & Over 3.5 Women",
+    "Lob & Order: Special Tennis Unit"
+   ],
+   [
+    "Prince Georges Adult 40 & Over 3.5 Women",
+    "Serving You"
+   ],
+   [
+    "Prince Georges Adult 40 & Over 3.5 Women",
+    "Net Girlz"
+   ]
+  ]
+ },
+ "2026 Prince Georges Adult 55 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00F7FFBCD09DB695E4FB6A59&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 6,
+  "subflights": 2,
+  "team_names": [
+   [
+    "Prince Georges Adult 55 & Over 6.0 Women",
+    "Racqueteers"
+   ],
+   [
+    "Prince Georges Adult 55 & Over 6.0 Women",
+    "HITZ Happens!"
+   ],
+   [
+    "Prince Georges Adult 55 & Over 6.0 Women",
+    "Serving You"
+   ],
+   [
+    "Prince Georges Adult 55 & Over 7.0 Women",
+    "LoVV Seasoned"
+   ],
+   [
+    "Prince Georges Adult 55 & Over 7.0 Women",
+    "Net Girlz"
+   ],
+   [
+    "Prince Georges Adult 55 & Over 7.0 Women",
+    "Different Strokes"
+   ]
+  ]
+ },
+ "2026 Prince Georges Combo": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB005A12D6D039B695E4FB6A79&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 13,
+  "subflights": 3,
+  "team_names": [
+   [
+    "Prince Georges Combo 5.5 Women",
+    "Serving You"
+   ],
+   [
+    "Prince Georges Combo 5.5 Women",
+    "LoVV"
+   ],
+   [
+    "Prince Georges Combo 5.5 Women",
+    "Lady Acers"
+   ],
+   [
+    "Prince Georges Combo 5.5 Women",
+    "No Love"
+   ],
+   [
+    "Prince Georges Combo 6.5 Women",
+    "Get A Grip"
+   ],
+   [
+    "Prince Georges Combo 6.5 Women",
+    "Serving You"
+   ],
+   [
+    "Prince Georges Combo 6.5 Women",
+    "Different Strokes"
+   ],
+   [
+    "Prince Georges Combo 6.5 Women",
+    "LoVV 6.5 Combo"
+   ],
+   [
+    "Prince Georges Combo 6.5 Women",
+    "Racqueteers 6.5"
+   ],
+   [
+    "Prince Georges Combo 6.5 Women",
+    "The Rally Collective"
+   ],
+   [
+    "Prince Georges Combo 7.5 Women",
+    "LoVV"
+   ],
+   [
+    "Prince Georges Combo 7.5 Women",
+    "Between the Lines"
+   ],
+   [
+    "Prince Georges Combo 7.5 Women",
+    "Net Girlz"
+   ]
+  ]
+ },
+ "2026 Prince Georges Combo Mixed": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00E06BFAE0F58885841BEA59D8&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 5,
+  "subflights": 2,
+  "team_names": [
+   [
+    "Prince Georges Combo Mixed 5.5",
+    "Combo Ravens"
+   ],
+   [
+    "Prince Georges Combo Mixed 5.5",
+    "No Strings Attached"
+   ],
+   [
+    "Prince Georges Combo Mixed 5.5",
+    "Acers & LA"
+   ],
+   [
+    "Prince Georges Combo Mixed 6.5",
+    "Racqueteers PG 6.5x"
+   ],
+   [
+    "Prince Georges Combo Mixed 6.5",
+    "Acers & LA"
+   ]
+  ]
+ },
+ "2026 Prince Georges Doubles": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0011C955D0B9B685E40B1A29&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 5,
+  "subflights": 2,
+  "team_names": [
+   [
+    "Prince Georges Doubles 3.0 Women",
+    "LoVV"
+   ],
+   [
+    "Prince Georges Doubles 3.0 Women",
+    "Racqueteers 3.0 Day League"
+   ],
+   [
+    "Prince Georges Doubles 3.0 Women",
+    "MIR"
+   ],
+   [
+    "Prince Georges Doubles 3.5 Women",
+    "Day League Racqs 3.5"
+   ],
+   [
+    "Prince Georges Doubles 3.5 Women",
+    "Makin a Racquet"
+   ]
+  ]
+ },
+ "2026 Prince Georges Mixed 18 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB0005AB3BE0BC3E85841BEA5958&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 10,
+  "subflights": 3,
+  "team_names": [
+   [
+    "Prince Georges Mixed 18 & Over 6.0",
+    "No Strings Attached"
+   ],
+   [
+    "Prince Georges Mixed 18 & Over 6.0",
+    "Acers & LA"
+   ],
+   [
+    "Prince Georges Mixed 18 & Over 6.0",
+    "Racqueteers"
+   ],
+   [
+    "Prince Georges Mixed 18 & Over 6.0",
+    "Game Set LoVV"
+   ],
+   [
+    "Prince Georges Mixed 18 & Over 7.0",
+    "PG All-Stars"
+   ],
+   [
+    "Prince Georges Mixed 18 & Over 7.0",
+    "Love Is Blind"
+   ],
+   [
+    "Prince Georges Mixed 18 & Over 7.0",
+    "CP 6-7"
+   ],
+   [
+    "Prince Georges Mixed 18 & Over 7.0",
+    "Acers & LA"
+   ],
+   [
+    "Prince Georges Mixed 18 & Over 8.0",
+    "Courtside Vibes"
+   ],
+   [
+    "Prince Georges Mixed 18 & Over 8.0",
+    "Groundies & Lobs Mix"
+   ]
+  ]
+ },
+ "2026 Prince Georges Mixed 40 & Over": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00178D28D0CBB695E4FB6A69&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 3,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Prince Georges Mixed 40 & Over 6.0",
+    "No Strings Attached"
+   ],
+   [
+    "Prince Georges Mixed 40 & Over 6.0",
+    "Mixed Ravens"
+   ],
+   [
+    "Prince Georges Mixed 40 & Over 6.0",
+    "Acers & LA"
+   ]
+  ]
+ },
+ "2026 Prince Georges Singles": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00842A26901D1DA124E27A5928BF2E5D&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 11,
+  "subflights": 5,
+  "team_names": [
+   [
+    "Prince Georges Singles 2.5 Women",
+    "LoVV 2.5"
+   ],
+   [
+    "Prince Georges Singles 2.5 Women",
+    "Racqueteers 2.5"
+   ],
+   [
+    "Prince Georges Singles 3.0 Men",
+    "Smash Bros"
+   ],
+   [
+    "Prince Georges Singles 3.0 Men",
+    "Racqueteers"
+   ],
+   [
+    "Prince Georges Singles 3.0 Women",
+    "Racqueteers 3.0"
+   ],
+   [
+    "Prince Georges Singles 3.0 Women",
+    "Court Jesters"
+   ],
+   [
+    "Prince Georges Singles 3.5 Men",
+    "No Pushers"
+   ],
+   [
+    "Prince Georges Singles 3.5 Men",
+    "Keeling"
+   ],
+   [
+    "Prince Georges Singles 3.5 Men",
+    "Racqueteers 3.5"
+   ],
+   [
+    "Prince Georges Singles 3.5 Women",
+    "Lob & Order: Special Tennis Unit"
+   ],
+   [
+    "Prince Georges Singles 3.5 Women",
+    "Racqueteers"
+   ]
+  ]
+ },
+ "2026 Prince Georges Tri-Level": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00A84E48E09A6885841BEA5918&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 3,
+  "subflights": 1,
+  "team_names": [
+   [
+    "Prince Georges Tri-Level 3.5, 3.0, 2.5 Women",
+    "Stamper"
+   ],
+   [
+    "Prince Georges Tri-Level 3.5, 3.0, 2.5 Women",
+    "Racqueteers"
+   ],
+   [
+    "Prince Georges Tri-Level 3.5, 3.0, 2.5 Women",
+    "LoVV Low-Tri"
+   ]
+  ]
+ },
+ "2026 Prince Georges Tri-Level Mixed": {
+  "t4": "StatsAndStandings.aspx?t=4&par1=DB00CEC921D0F2B695E4FB6A29&par2=2026&par3=0",
+  "district": "MARYLAND",
+  "area": "PRINCE GEORGES",
+  "teams": 0,
+  "subflights": 0,
+  "team_names": []
+ }
+}
