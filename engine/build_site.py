@@ -676,9 +676,12 @@ class SeasonBuilder:
         return out
 
     def flight_label(self, keys, key):
+        sub = key[1]
+        area = league_area(key[0])
+        if area and area != self.state_name:  # Virginia's and Maryland's leagues are run by area: "NOVA", "Loudoun B"
+            return f"{area} {sub.split()[-1]}" if len(sub.split()) == 2 and sub.startswith("Flight ") else area
         if len(keys) == 1:
             return ""
-        sub = key[1]
         if len(sub) <= 3:
             return f"Flight {sub}"
         others = [k[1] for k in keys]

@@ -537,8 +537,8 @@
   TM.fitMenu = fitMenu;
   // league tags: ages ascending (18+, 40+, 55+ ...), then Senior, Weekday, Tri-Level, others
   function tagCmp(a, b) {
-    var na = parseInt(a, 10), nb = parseInt(b, 10), o = ['Senior', 'Weekday', 'Tri-Level'];
-    if (!isNaN(na) || !isNaN(nb)) return isNaN(na) ? 1 : isNaN(nb) ? -1 : na - nb;
+    var na = parseInt(a, 10), nb = parseInt(b, 10), o = ['Senior', 'Weekday', 'Singles', 'Doubles', 'Weekday Doubles', 'Tri-Level'];
+    if (!isNaN(na) || !isNaN(nb)) return isNaN(na) ? 1 : isNaN(nb) ? -1 : na - nb || String(a).length - String(b).length;
     var ia = o.indexOf(a), ib = o.indexOf(b);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || String(a).localeCompare(b);
   }
@@ -860,6 +860,8 @@
   // its full standings and this team marked, like the playoff page (Shirin, 2026-12-09)
   // a stage's tables: NorCal's Districts are one area playoff per area (ch.areas), each its own table
   // (Shirin, 2026-12-09); with a team, only the one it played in
+  // Regionals are Mid-Atlantic's: MD/DC and VA/WV championships before Sectionals
+  var STAGES = ['Districts', 'Regionals', 'Sectionals', 'Nationals'];
   function stageChamps(D, L, s, tid) {
     var ch = (L && L.champs) || {}, ids = s === 'Districts' && ch.areas ? ch.areas : ch[s] ? [ch[s]] : [];
     return ids.map(function (c) { return D.champs[c]; }).filter(function (C) {
@@ -869,7 +871,7 @@
   function stageChamp(D, L, s, tid) { return stageChamps(D, L, s, tid)[0]; }
   function teamPlayoffStandings(D, L, tid) {
     var ch = (L && L.champs) || {}, lv = (D.leagues[L.lid] || {}).level, out = '';
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+    STAGES.forEach(function (s) {
       var C = stageChamp(D, L, s, tid);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
@@ -1167,7 +1169,7 @@
     var head = '<section class="sec col">' + leagueChips(D, IX, L) +
       '<div class="col" style="gap:4px"><div class="cmp-row"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' + cmpLink('team-matchups.html#l=' + [ST, D.year, D.season, L.lid].join('~')) + '</div>' +
       // the pills already say year, season, league and state: only what they don't (Shirin, 2026-12-02)
-      '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts || L.status === 'registration' ? '' : ' · No Districts') +
+      '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts || L.status === 'registration' || secOf(ST) === 'Mid-Atlantic' ? '' : ' · No Districts') +
       ' · <span class="st-pill st-' + L.status + '">' + (L.status === 'complete' ? 'Complete' : L.status === 'registration' ? 'Registration' : 'In progress') + '</span></div></div></section>';
     var fl = L.flights.map(function (f, i) {
       var rows = f.st.map(function (r, j) {
@@ -1252,7 +1254,7 @@
   function leagueMids(D, L) {
     var out = [];
     L.flights.forEach(function (f) { out = out.concat(f.mids); });
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { out = out.concat(C.mids); }); });
+    STAGES.forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { out = out.concat(C.mids); }); });
     return out;
   }
 
@@ -1654,7 +1656,7 @@
   function playoffs(D, L) {
     var ch = L.champs || {};
     var st = [];
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { st.push([s, C]); }); });
+    STAGES.forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { st.push([s, C]); }); });
     if (!st.length) return '';
     var cards = st.map(function (sc, i) {
       var s = sc[0], C = sc[1], rows = C.teams, local = s === 'Districts';
@@ -1903,7 +1905,7 @@
     var todoHead = '<div class="grp' + (anyOdds && !anyWent ? ' odh' : '') + '"><span>Still to play</span>' + (anyOdds && !anyWent ? odt : '') + '</div>';
     // postseason groups
     var post = '';
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+    STAGES.forEach(function (s) {
       var C = stageChamp(D, L, s, tid);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
@@ -2590,7 +2592,7 @@
     // the last two played matches, playoffs included (Districts, Sectionals, Nationals), by date (Shirin, 2026-12-07)
     function dk(m) { var d = /(\d+)\/(\d+)\/(\d+)/.exec(m.d || ''); return d ? (+d[3] < 100 ? 2000 + +d[3] : +d[3]) * 10000 + d[1] * 100 + +d[2] : 0; }
     var played = tm.mids.filter(function (x) { return D.matches[x].r; }).map(function (x) { return { mid: x }; });
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+    STAGES.forEach(function (s) {
       var C = stageChamp(D, L, s, f.t);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === f.t; });
@@ -2601,7 +2603,7 @@
     // a playoff team's header shows its place at the farthest stage it reached ("3rd at Nationals"), not its flight
     // place (Shirin, 2026-12-10)
     var far = null;
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+    STAGES.forEach(function (s) {
       var C = stageChamp(D, L, s, f.t), k = C ? C.teams.findIndex(function (r) { return r.t === f.t || r.r === f.t; }) : -1;
       if (k >= 0) far = ord(k + 1) + ' at ' + s;
     });
