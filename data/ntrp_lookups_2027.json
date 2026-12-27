@@ -400,6 +400,27 @@
     "name": "Tim Lindeman"
    },
    "candidates": []
+  },
+  "matt dorcy": {
+   "name": "Matt Dorcy",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 TRI-LEVEL - BOISE/TV|MEN 3.0/3.5/4.0|TRI-ANGLES"
+   ],
+   "searched_at": "2026-12-26T19:19",
+   "status": "found",
+   "pick": {
+    "name_raw": "Dorcy, Matt",
+    "gender": "M",
+    "city": "MERIDIAN",
+    "state": "ID",
+    "level": "3.0",
+    "rating_date": "12/31/2026",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Bo%2fIT2bK1OiULcli7Z44Tg%3d%3d&e=1",
+    "name": "Matt Dorcy"
+   },
+   "candidates": []
   }
  },
  "ut": {
@@ -11518,6 +11539,27 @@
     "rating_type": "S",
     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=buKCPEcJw%2bp%2bzr0ymkBn3A%3d%3d&e=1",
     "name": "Divya Patnam"
+   },
+   "candidates": []
+  },
+  "kim thompson": {
+   "name": "Kim Thompson",
+   "roster_ntrp": "4",
+   "teams": [
+    "2027 ADULT 40 & OVER - SAN FRANCISCO|SF WOMEN - 4.0|CALIFORNIA TC 40AW4.0A"
+   ],
+   "searched_at": "2026-12-26T20:47",
+   "status": "found",
+   "pick": {
+    "name_raw": "Thompson, Kim",
+    "gender": "F",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "4.0",
+    "rating_date": "12/8/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=G6l6NZhX5CFFRZ0UezA2IQ%3d%3d&e=1",
+    "name": "Kim Thompson"
    },
    "candidates": []
   }
