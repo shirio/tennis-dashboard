@@ -1227,10 +1227,48 @@ def year_end_levels() -> dict:
                         k = (unquote(q[0]), t)
                         dt = (int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
                         _LEVEL_DATE[k] = min(_LEVEL_DATE.get(k, dt), dt)
+        # looked-up levels of new roster players fill in only where no list has them
+        for f in sorted(DATA_DIR.glob("tl_rosters_*_*.json")):
+            mm = re.match(r"tl_rosters_(\d{4})_[a-z]+\.json$", f.name)
+            if not mm:
+                continue
+            for rows in roster_lookups(int(mm.group(1))).values():
+                for r in rows:
+                    q = parse_qs(urlparse(r["history_url"]).query).get("par1")
+                    t = _lvl_text(r.get("level"), r.get("rating_type"))
+                    if q and t:
+                        _YEAR_END[int(mm.group(1))].setdefault(unquote(q[0]), t)
+                        dm = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", r.get("rating_date") or "")
+                        if dm:
+                            _LEVEL_DATE.setdefault((unquote(q[0]), t), (int(dm.group(3)), int(dm.group(1)), int(dm.group(2))))
     return _YEAR_END
 
 
 _LEVEL_DATE: dict = {}  # (TennisLink par1, "3.0c") -> earliest rating date any list shows for it
+_LOOKUPS: dict = {}
+
+
+def roster_lookups(year: int) -> dict:
+    """{region code: [rating-list-style rows]} for registration-roster players on no ratings list, whose level,
+    letter and date the Mac looked up by name ("lookup" on roster rows in data/tl_rosters_<year>_<code>.json,
+    scrapers/tl_ntrp_lookup.py). They count like a year-`year` list row, so a new person shows their letter from
+    the pull that found them (Shirin, 2026-12-25: Brenda Bourn on DTC4 showed a bare 3.0)."""
+    if year not in _LOOKUPS:
+        out: dict = defaultdict(list)
+        seen: set = set()
+        for f in sorted(DATA_DIR.glob(f"tl_rosters_{year}_*.json")):
+            code = f.stem.rsplit("_", 1)[-1].lower()
+            for t in (json.loads(f.read_text()).get("teams") or {}).values():
+                for r in t.get("roster") or []:
+                    lk = r.get("lookup") or {}
+                    if lk.get("history_url") and lk.get("level") and (code, lk["history_url"]) not in seen:
+                        seen.add((code, lk["history_url"]))
+                        out[code].append({"name": lk.get("name") or r.get("name"), "level": lk["level"],
+                                          "rating_type": lk.get("rating_type") or "",
+                                          "rating_date": lk.get("rating_date") or "",
+                                          "history_url": lk["history_url"]})
+        _LOOKUPS[year] = dict(out)
+    return _LOOKUPS[year]
 
 
 def season_level(person: dict, year: int) -> str:
@@ -1444,7 +1482,11 @@ def _asof_s(pid, when, now):
     i = bisect_right(pts, (when, float("inf"))) if pts and when else 0
     if not i:
         return None
-    return now if i == len(pts) and now is not None else pts[i - 1][1]
+    # today's number only for a date that is still recent; an old season keeps the number after its own last
+    # singles line (2026-12-25: Brezya J Rhodes, last singles 5/2024, showed today's 3.92 on spring 2024 3.0 DTC2)
+    t0 = _date.today()
+    recent = (t0.year - when[0]) * 372 + (t0.month - when[1]) * 31 + (t0.day - when[2]) <= 62
+    return now if i == len(pts) and now is not None and recent else pts[i - 1][1]
 
 
 PAIR_RES: dict = {}  # (pid, pid) sorted -> [(date key, game share minus expected), ...] (build_directory fills it)
@@ -1705,6 +1747,11 @@ def team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict,
             v = _mxq.disp_asof(p, mx_when)
             if v is not None:
                 return round(v, 2)
+        # a singles spot shows the singles number Team matchups shows for that player ("sd"), when they have one
+        # (Shirin, 2026-12-25)
+        sd = (eng.get("_sd") or {}).get(p)
+        if singles and sd and sd[0] is not None:
+            return sd[0]
         i = info.get(p) or {}
         v = _asof(p, last_, float(i["shiq"])) if i.get("shiq") is not None else None
         if v is None:
@@ -1728,6 +1775,7 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         skl = [[line, [pids], [values]], ...]. Mixed, combo and Tri-Level flights use the
         strongest LEGAL lineup (_sharks_ruled)."""
     lines_by: dict = defaultdict(int)
+    lines_s: dict = defaultdict(int)  # of those, singles lines
     d_use: dict = defaultdict(list)  # pid -> doubles line numbers played for this team
     pair_use: dict = defaultdict(list)  # sorted pair -> doubles line numbers they played together for this team
     played = 0
@@ -1752,6 +1800,8 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
                 for p in ln.get(side) or []:
                     if not str(p).startswith("~"):
                         lines_by[p] += 1
+                        if lab.startswith("S"):
+                            lines_s[p] += 1
         if m.get("r"):
             played += 1
     pids = [p for p, _ in team.get("ro") or [] if p and not str(p).startswith("~")]
@@ -1765,7 +1815,13 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
            "sk": None, "skl": None}
     tot = sum(lines_by[p] for p in sq)
     if played >= 2 and tot:
-        out["la"] = round(sum(sq[p] * lines_by[p] for p in sq) / tot, 3)
+        # singles lines count at the player's singles rating (the roster's pink singles number), doubles lines at
+        # shIQ (Shirin, 2026-12-25: "to be technically correct we should use their singles ratings")
+        def at_line(p):
+            v = (info.get(p) or {}).get("ssq")
+            s_v = float(v) if v is not None and not mixed_t and not _ENGINE else sq[p]
+            return sq[p] * (lines_by[p] - lines_s[p]) + s_v * lines_s[p]
+        out["la"] = round(sum(at_line(p) for p in sq) / tot, 3)
     last_ = max((k for k in (_dkey(m.get("d")) for m in matches.values() if tid in (m.get("h"), m.get("a"))) if k),
                 default=None)
     # a team with no match yet (registration) rates on today's mxQ (Shirin, 2026-12-13: DTC3's Sharks showed shIQ)
@@ -1899,11 +1955,14 @@ def _team_strength(tid: str, team: dict, matches: dict, info: dict, league: dict
         out["_es"] = {p: round(v, 3) for p, v in ss.items()}
         # and the singles rating people see (no penalty), with the singles lines behind it: singles lines in Team
         # matchups show it (team "sd"; Shirin, 2026-12-23)
-        from engine.shiq_display import to_display
-        out["_sd"] = {p: [round(to_display(sq[p] + float((info.get(p) or {}).get("so") or 0.0),
-                                           (info.get(p) or {}).get("elv")), 2)
-                          if _sn(p) and (info.get(p) or {}).get("eq") is not None else None, _sn(p)]
-                      for p in sq}
+        # (2026-12-25: the same singles number as the roster's pink singles chip and the singles lines, as of the
+        # team's last match: today's number on the engine scale skipped the date-by-date display cap, so Kelly
+        # Elwart showed 3.98 on a 2025 3.5 team where her shIQ then was 3.44)
+        def _sdv(p):
+            v = (info.get(p) or {}).get("ssq")
+            x = _asof_s(p, last, float(v) if v is not None else None) if _sn(p) else None
+            return round(x, 2) if x is not None else None
+        out["_sd"] = {p: [_sdv(p), _sn(p)] for p in sq}
     # first choice (Shirin, 2026-12-05): players on "active duty" in singles: singles for this team, or
     # singles on any other team (any level) within about a season (186 days) of this team's last match
     # (Maria Allen played S1 at 3.5 while her 3.0 team only used her in doubles)
@@ -2365,8 +2424,9 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
         by_list: dict = defaultdict(set)
         rows_by: dict = {}
         for ly in (year, year - 1):
-            for r in json.loads((DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").read_text()) \
-                    if (DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").exists() else []:
+            for r in (json.loads((DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").read_text())
+                      if (DATA_DIR / f"ntrp_{code.lower()}_{ly}.json").exists() else []) + \
+                    (roster_lookups(year).get(code.lower(), []) if ly == year else []):
                 q = parse_qs(urlparse(r.get("history_url") or "").query).get("par1")
                 if q and r.get("name"):
                     k = unquote(q[0])
