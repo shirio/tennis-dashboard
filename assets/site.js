@@ -2160,6 +2160,9 @@
     // their own half; captains and the tie line share one row under them; score, tie line and chance centered
     function cut(side) { var mm = /<span class="tl-sub">[\s\S]*?<\/span>(?=<\/(a|span)>$)/.exec(side); return mm ? [side.replace(mm[0], ''), mm[0]] : [side, '']; }
     var LH = cut(homeLeft ? hl : al), RH = cut(homeLeft ? al : hl);
+    // "Norman/Skinner" may wrap after its slash, so two long captains' names stay on a phone's screen
+    var slash = function (html) { return ('>' + html + '<').replace(/>([^<]+)</g, function (_, t) { return '>' + t.replace(/\//g, '/<wbr>') + '<'; }).slice(1, -1); };
+    LH[0] = slash(LH[0]); RH[0] = slash(RH[0]);
     // names stay plain ink; only a 2–2 marks its winner with the green wash, since the score alone can't say who won
     // (Shirin, 2026-12-22)
     var tied = m.r && m.r[0] === m.r[1];
