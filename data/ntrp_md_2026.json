@@ -21522,11 +21522,12 @@
   "gender": "M",
   "city": "Arnold",
   "state": "MD",
-  "level": null,
+  "level": "4.0",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=iyvCBopJ%2f7UgrIKxEcUtpw%3d%3d&e=1",
-  "name": "Jeffrey Heely"
+  "name": "Jeffrey Heely",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Heeter, Julia",
@@ -26873,11 +26874,12 @@
   "gender": "F",
   "city": "San Jose",
   "state": "CA",
-  "level": null,
+  "level": "4.0",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=vdFG3o%2f8urFpLGqc8y0H7A%3d%3d&e=1",
-  "name": "June Kim"
+  "name": "June Kim",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Kim, Jung",
@@ -27251,11 +27253,12 @@
   "gender": "F",
   "city": "ARNOLD",
   "state": "MD",
-  "level": null,
+  "level": "4.0",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=FfLAfVJGd9ZH6mUUjW%2fBug%3d%3d&e=1",
-  "name": "Elaine Kitano"
+  "name": "Elaine Kitano",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Kitay, Jeff",

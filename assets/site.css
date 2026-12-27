@@ -2018,6 +2018,7 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
 .pr-sel.pr-gap > * { visibility: hidden; }
 .pr-sel.pr-mv, .pr-sel.pr-mv:hover { background: linear-gradient(180deg, #FFF6DD, #F6E2AF); border-color: #E6CB87; box-shadow: 0 0 0 3px rgba(233,205,134,.35); }
 @media (max-width: 760px) {
+  .mt-mid .dfm { max-width: 96px; text-align: center; }  /* a long team name before "retired" wraps instead of widening the card past the screen */
   .pr-card { padding-left: 10px; padding-right: 10px; }
   .pr-row { padding-left: 17px; padding-right: 17px; }
   .pr-gp-a { left: -8px; padding-left: 5px; box-sizing: border-box; }

@@ -2140,11 +2140,12 @@
   "gender": "F",
   "city": "San Francisco",
   "state": "CA",
-  "level": null,
+  "level": "3.5",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=yExnZyfOW1mN0vGlI6LlyQ%3d%3d&e=1",
-  "name": "Marcela Anongos"
+  "name": "Marcela Anongos",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Anouch, Anass",
@@ -9947,11 +9948,12 @@
   "gender": "F",
   "city": "San Francisco",
   "state": "CA",
-  "level": null,
+  "level": "4.0",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=RDqQ9EHBMXAiUoHQo0eeXQ%3d%3d&e=1",
-  "name": "Sally Brien"
+  "name": "Sally Brien",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Briggs, Adam",
@@ -25701,11 +25703,12 @@
   "gender": "M",
   "city": "Miami",
   "state": "FL",
-  "level": null,
+  "level": "3.5",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=oj4IAMzkkKV6V53yROLZ%2fA%3d%3d&e=1",
-  "name": "Adam Dupont-Alyaqoub"
+  "name": "Adam Dupont-Alyaqoub",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Dupre, Shannon",
@@ -38699,11 +38702,12 @@
   "gender": "M",
   "city": "Redwood City",
   "state": "CA",
-  "level": null,
+  "level": "4.0",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=4mGei3IXIClfImQE4ubtlQ%3d%3d&e=1",
-  "name": "David Harmon"
+  "name": "David Harmon",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Harmon, Ezra",
@@ -59081,11 +59085,12 @@
   "gender": "F",
   "city": "Chevy Chase",
   "state": "MD",
-  "level": null,
+  "level": "3.0",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=5%2fxDVXCJ4E0aZoTvDIl4bg%3d%3d&e=1",
-  "name": "Stephanie Marcus"
+  "name": "Stephanie Marcus",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Marcus, Stephanie",
@@ -91282,11 +91287,12 @@
   "gender": "F",
   "city": "Richmond",
   "state": "VA",
-  "level": null,
+  "level": "4.0",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=4Fzm0%2bTq9JGAd4rfEBhN4Q%3d%3d&e=1",
-  "name": "Erika Stone"
+  "name": "Erika Stone",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Stone, Farrah",
@@ -99923,11 +99929,12 @@
   "gender": "M",
   "city": "AMELIA COURT HOUSE",
   "state": "VA",
-  "level": null,
+  "level": "3.5",
   "rating_date": "",
   "rating_type": "",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=E9LX0xARxH5KWPW4oZurrw%3d%3d&e=1",
-  "name": "Delvin Watts"
+  "name": "Delvin Watts",
+  "source": "2026 team roster"
  },
  {
   "name_raw": "Watts, Rebecca",

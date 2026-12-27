@@ -2090,8 +2090,8 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
     last = max((_dkey(r["date"]) for r in history), default=(0, 0, 0))
     shiq_sub = f"{last[1]}/{last[2]}/{last[0] % 100:02d}" if last[0] else "&nbsp;"
 
-    from engine.normalize import city_case
-    city_state = ", ".join(x for x in [city_case(info.get("city") or ""), info.get("state")] if x) or p.get("state", "")
+    from engine.home_place import city_state as _city_state
+    city_state = _city_state(info, p)
     gender = {"F": "Female", "M": "Male"}.get(info.get("gender") or "F", "")
     lvl, letter = info.get("cur_level", info.get("level")), info.get("cur_type", info.get("rating_type"))
     if lvl is None:
@@ -3244,13 +3244,16 @@ def _search_place(i: dict, p: dict, page: str = "") -> str:
     city and state, with the state as its two-letter code ("Park City, UT"). State only when there's no
     city."""
     from engine.build_site import STATE_NAMES
+    from engine.normalize import city_case
     code = {n.upper(): c for c, n in STATE_NAMES.items()}
-    st = (i.get("state") or p.get("state") or "").strip()
+    from engine.home_place import home_state
+    st = home_state(i, p)
+    if re.fullmatch(r"[A-Z]{2}", st) and st not in STATE_NAMES and (i.get("city") or ""):
+        return f'{city_case(i["city"])}, {st}'  # lives outside the states we cover ("Oakland, CA")
     st = code.get(st.upper(), st if st.upper() in STATE_NAMES else "")
     if not st:
         parts = page.split("/")
         st = _SECTION_PLACE.get(parts[1], "") if len(parts) > 2 else ""
-    from engine.normalize import city_case
     return ", ".join(x for x in (city_case(i.get("city") or ""), st) if x)
 
 

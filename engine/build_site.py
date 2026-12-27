@@ -2758,6 +2758,10 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             xp = XpYear(crawl, year, people_info)
             if not crawl:
                 continue
+            # a season we never crawled has only the odd team that met another state at Nationals: no pages for it
+            if AREA_SECTION.get(st.upper()) == "Mid-Atlantic" and not crawl.get("registration") \
+                    and not (DATA_DIR / "crawl" / str(year) / f"{st.lower()}.json").exists():
+                continue
             sb = SeasonBuilder(crawl, year, st, people_info, line_tl)
             res = sb.build()
             xraw += sb.po_xraw
