@@ -400,6 +400,27 @@
     "name": "Tim Lindeman"
    },
    "candidates": []
+  },
+  "matt dorcy": {
+   "name": "Matt Dorcy",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 TRI-LEVEL - BOISE/TV|MEN 3.0/3.5/4.0|TRI-ANGLES"
+   ],
+   "searched_at": "2026-12-26T19:19",
+   "status": "found",
+   "pick": {
+    "name_raw": "Dorcy, Matt",
+    "gender": "M",
+    "city": "MERIDIAN",
+    "state": "ID",
+    "level": "3.0",
+    "rating_date": "12/31/2026",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Bo%2fIT2bK1OiULcli7Z44Tg%3d%3d&e=1",
+    "name": "Matt Dorcy"
+   },
+   "candidates": []
   }
  },
  "ut": {
