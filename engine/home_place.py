@@ -15,7 +15,7 @@ from engine.normalize import city_case
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 LISTS = ("sf", "dc", "md", "va")  # the lists whose district and home state can differ
-DISTRICT_STATE = {"SF": "CA", "NORTHERN CALIFORNIA": "CA", "WASHINGTON D.C.": "DC", "MARYLAND": "MD", "VIRGINIA": "VA"}
+DISTRICT_STATE = {"SF": "CA", "NO. CALIFORNIA": "CA", "NORTHERN CALIFORNIA": "CA", "WASHINGTON D.C.": "DC", "MARYLAND": "MD", "VIRGINIA": "VA"}
 
 
 def _par1(url: str | None) -> str:
@@ -38,7 +38,7 @@ def _homes() -> dict[str, tuple[str, str]]:
 
 def home_state(info: dict, p: dict) -> str:
     """The player's home state: their list row's, else the one on file with a district spelled as its state."""
-    row = _homes().get(_par1(p.get("history_url") or info.get("history_url")))
+    row = _homes().get(info.get("tl_pid") or _par1(p.get("history_url")))
     if row and (not info.get("city") or row[0].lower() == info["city"].strip().lower()):
         return row[1]
     st = (info.get("state") or p.get("state") or "").strip()

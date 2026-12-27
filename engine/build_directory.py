@@ -2829,7 +2829,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
              "shiq_singles": sq.get("shiq_singles"), "ntrp_rating": person.get("level")}
         info = {"city": (person.get("city") or "").title() or None,
                 "state": "NV" if area == "NEVADA" else area.title(),
-                "gender": _guess_gender(c_hist[cpid])}
+                "gender": _guess_gender(c_hist[cpid]),
+                "tl_pid": person.get("tl_pid") or _par1(person.get("history_url"))}
         lv = re.match(r"(\d\.\d)\s*([A-Z])?", person.get("level") or "")
         if lv:
             info.update(level=lv.group(1), rating_type=lv.group(2))
