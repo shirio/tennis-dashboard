@@ -2061,7 +2061,7 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
         mix = "MIXED" in f'{r.get("league_full", "")} {r.get("flight", "")}'.upper()
         # Postseason rows get the lavender wash (Shirin, 2026-11-25), since the
         # League column is hidden by default on phones.
-        post = r.get("league") in ("Playoff", "Districts", "Sectionals", "Nationals")
+        post = r.get("league") in ("Playoff", "Districts", "Regionals", "Sectionals", "Nationals")
         cls = " ".join(c for c, on in (("dq", dq), ("mix", mix), ("post", post)) if on)
         row_attr = (f' class="{cls}"' if cls else "") + (
             f' title="Invalid match: {_esc(", ".join(dq))} disqualified"' if dq else "")
@@ -2090,8 +2090,8 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
     last = max((_dkey(r["date"]) for r in history), default=(0, 0, 0))
     shiq_sub = f"{last[1]}/{last[2]}/{last[0] % 100:02d}" if last[0] else "&nbsp;"
 
-    from engine.normalize import city_case
-    city_state = ", ".join(x for x in [city_case(info.get("city") or ""), info.get("state")] if x) or p.get("state", "")
+    from engine.home_place import city_state as _city_state
+    city_state = _city_state(info, p)
     gender = {"F": "Female", "M": "Male"}.get(info.get("gender") or "F", "")
     lvl, letter = info.get("cur_level", info.get("level")), info.get("cur_type", info.get("rating_type"))
     if lvl is None:
@@ -2599,7 +2599,8 @@ _LIST_PEOPLE: dict = {}  # TennisLink id -> person stub, for list-only pages (no
 IM_AREAS = {"NEVADA": "nv", "UTAH": "ut", "IDAHO": "id", "COLORADO": "co", "MONTANA": "mt", "WYOMING": "wy"}
 # site areas outside Intermountain whose year-end list (data/ntrp_<code>_<year>.json) places players: list code ->
 # (crawl area, page folder). NorCal's list is "sf" and its pages live in players/norcal/ (the section folder).
-LIST_AREAS = {"sf": ("NO. CALIFORNIA", "norcal")}
+LIST_AREAS = {"sf": ("NO. CALIFORNIA", "norcal"), "dc": ("WASHINGTON D.C.", "dc"), "md": ("MARYLAND", "md"),
+              "va": ("VIRGINIA", "va")}
 SECTION_SLUGS = {
     "USTA/CARIBBEAN": "caribbean", "USTA/EASTERN": "eastern", "USTA/FLORIDA": "florida", "USTA/HAWAII": "hawaii",
     "USTA/MID ATLANTIC": "midatlantic", "USTA/MIDDLE STATES": "middlestates", "USTA/MIDWEST": "midwest",
@@ -2649,13 +2650,18 @@ def _folder_planner(crawl: dict):
     for sec, slug in SECTION_SLUGS.items():
         area_folder.setdefault(sec, slug)
     # a TennisLink year-end list (an Intermountain state's, then NorCal's) wins over the crawl's area
+    # Someone on two of DC's, Maryland's and Virginia's lists (teams cross the river) gets the page of the state they
+    # live in, when that list has them; else the first list's.
     list_state: dict[str, str] = {}
     for code in list(IM_AREAS.values()) + list(LIST_AREAS):
         for f in sorted(DATA_DIR.glob(f"ntrp_{code}_*.json")):
             if re.match(r"ntrp_[a-z]{2}_\d{4}\.json$", f.name):
                 for r in _load(f, []):
                     k = _par1(r.get("history_url"))
-                    if k and code in LIST_AREAS:
+                    if k and code in LIST_AREAS and (r.get("state") or "").lower() == code \
+                            and list_state.get(k) not in IM_AREAS.values():
+                        list_state[k] = LIST_AREAS[code][1]
+                    elif k and code in LIST_AREAS:
                         list_state.setdefault(k, LIST_AREAS[code][1])  # an Intermountain list wins
                     elif k:
                         list_state[k] = code
@@ -2823,7 +2829,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
              "shiq_singles": sq.get("shiq_singles"), "ntrp_rating": person.get("level")}
         info = {"city": (person.get("city") or "").title() or None,
                 "state": "NV" if area == "NEVADA" else area.title(),
-                "gender": _guess_gender(c_hist[cpid])}
+                "gender": _guess_gender(c_hist[cpid]),
+                "tl_pid": person.get("tl_pid") or _par1(person.get("history_url"))}
         lv = re.match(r"(\d\.\d)\s*([A-Z])?", person.get("level") or "")
         if lv:
             info.update(level=lv.group(1), rating_type=lv.group(2))
@@ -3226,7 +3233,7 @@ def _state_bumped(code: str, pid_page: dict) -> dict | None:
 # Players from outside Intermountain (playoff opponents) have no city on file, and their "state" is often a
 # district or section ("Usta/So. California", "San Diego", "National"). Search shows a two-letter state where
 # their section is one state, else the section's short name.
-_SECTION_PLACE = {"nv": "NV", "ut": "UT", "id": "ID", "co": "CO", "mt": "MT", "wy": "WY", "socal": "CA", "norcal": "CA", "texas": "TX", "florida": "FL", "hawaii": "HI",
+_SECTION_PLACE = {"nv": "NV", "ut": "UT", "id": "ID", "co": "CO", "mt": "MT", "wy": "WY", "dc": "DC", "md": "MD", "va": "VA", "socal": "CA", "norcal": "CA", "texas": "TX", "florida": "FL", "hawaii": "HI",
                   "caribbean": "Caribbean", "pnw": "Pacific NW", "northern": "Northern", "southern": "Southern",
                   "movalley": "Missouri Valley", "midwest": "Midwest", "midatlantic": "Mid-Atlantic",
                   "middlestates": "Middle States", "eastern": "Eastern", "newengland": "New England",
@@ -3238,13 +3245,16 @@ def _search_place(i: dict, p: dict, page: str = "") -> str:
     city and state, with the state as its two-letter code ("Park City, UT"). State only when there's no
     city."""
     from engine.build_site import STATE_NAMES
+    from engine.normalize import city_case
     code = {n.upper(): c for c, n in STATE_NAMES.items()}
-    st = (i.get("state") or p.get("state") or "").strip()
+    from engine.home_place import home_state
+    st = home_state(i, p)
+    if re.fullmatch(r"[A-Z]{2}", st) and st not in STATE_NAMES and (i.get("city") or ""):
+        return f'{city_case(i["city"])}, {st}'  # lives outside the states we cover ("Oakland, CA")
     st = code.get(st.upper(), st if st.upper() in STATE_NAMES else "")
     if not st:
         parts = page.split("/")
         st = _SECTION_PLACE.get(parts[1], "") if len(parts) > 2 else ""
-    from engine.normalize import city_case
     return ", ".join(x for x in (city_case(i.get("city") or ""), st) if x)
 
 

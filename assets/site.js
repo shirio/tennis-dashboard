@@ -350,10 +350,12 @@
     'Texas': 'Texas', 'Southwest': 'Arizona, New Mexico', 'Intermountain': 'Colorado, Idaho, Montana, Nevada, Utah, Wyoming',
     'Pacific Northwest': 'Washington, Oregon, Alaska', 'Hawaii Pacific': 'Hawaii', 'Northern California': 'Northern California', 'Southern California': 'Southern California' };
   // areas outside Intermountain and the USTA section each sits in (Shirin, 2026-12-08: NorCal on the site)
-  var AREA_SEC = { SF: 'Northern California' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
+  var AREA_SEC = { SF: 'Northern California', DC: 'Mid-Atlantic', MD: 'Mid-Atlantic', VA: 'Mid-Atlantic' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
   function secOf(st) { return AREA_SEC[String(st || '').toUpperCase()] || 'Intermountain'; }
   function secHasData(k) { return (window.TM_STATES || [['NV', 'Nevada']]).some(function (s) { return secOf(s[0]) === k; }); }
-  var MAP_SEC = 'Intermountain', MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>' +
+  // sections whose states have their own map: shapes in TM_MAPS[key], drawn w by h
+  var STATE_MAPS = { 'Intermountain': { key: 'im', w: 540, h: 500 }, 'Mid-Atlantic': { key: 'ma', w: 540, h: 330 } };
+  var MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>' +
     // hover on a section or state with data: the same clay, a step deeper (Shirin, 2026-12-09: they had no hover)
     '<linearGradient id="mponh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C97A30"/><stop offset="1" stop-color="#8E3C12"/></linearGradient>';
   function loadMaps(cb) {
@@ -446,22 +448,24 @@
     lb += '<g class="mp-a nd" data-sec="Caribbean"><rect x="690" y="410" width="88" height="26" rx="8"/><text class="mp-t" x="734" y="427" text-anchor="middle">Caribbean</text></g>';
     return '<svg class="mp-svg" viewBox="0 0 900 470" role="img" aria-label="USTA sections">' + defs + sh + lb + '</svg>';
   }
-  function stSvg() {
-    var M = TM_MAPS, have = mapStates(), cur = ST.toUpperCase(), sh = '', lb = '';
-    Object.keys(M.im).forEach(function (a) {
+  function stSvg(sec) {
+    var m = STATE_MAPS[sec], S = TM_MAPS[m.key], have = mapStates(), cur = ST.toUpperCase(), sh = '', lb = '';
+    Object.keys(S).forEach(function (a) {
       var cls = a === cur ? ' on' : have[a] ? '' : ' nd';
-      sh += '<path class="mp-a' + cls + '" data-st="' + a + '" d="' + M.im[a].d + '"/>';
-      var x = M.im[a].c[0], y = M.im[a].c[1];
+      var x = S[a].c[0], y = S[a].c[1];
+      // DC's real outline is too small to tap or label, so it is a circle where DC sits
+      sh += a === 'DC' ? '<circle class="mp-a' + cls + '" data-st="DC" cx="' + x + '" cy="' + y + '" r="19"/>'
+        : '<path class="mp-a' + cls + '" data-st="' + a + '" d="' + S[a].d + '"/>';
       lb += '<text class="mp-s' + cls + '" data-st="' + a + '" x="' + x + '" y="' + (y + 5) + '" text-anchor="middle">' + a + '</text>';
-      if (!have[a]) lb += '<text class="mp-nd" x="' + x + '" y="' + (y + 21) + '" text-anchor="middle">no data yet</text>';
+      if (!have[a] && a !== 'WV') lb += '<text class="mp-nd" x="' + x + '" y="' + (y + 21) + '" text-anchor="middle">no data yet</text>';
     });
-    return '<svg class="mp-svg mp-st" viewBox="0 0 540 500" role="img" aria-label="' + MAP_SEC + ' states"><defs>' + MAP_GRAD + '</defs>' + sh + lb + '</svg>';
+    return '<svg class="mp-svg mp-st" viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="' + sec + ' states"><defs>' + MAP_GRAD + '</defs>' + sh + lb + '</svg>';
   }
   function openMap(pill, which) {
     var old = document.querySelector('.mp-pop'); if (old) { var same = old._pill === pill && old._which === which; old.remove(); if (same) return; }
     loadMaps(function () {
       var pop = document.createElement('div'); pop.className = 'mp-pop'; pop._pill = pill; pop._which = which;
-      function show(w) {
+      function show(w) {  // w: sec, nc (NorCal's areas), or a section with a state map
         pop._which = w;
         pop.classList.toggle('mp-nc', w === 'nc');
         if (w === 'nc') {
@@ -470,8 +474,8 @@
             '<button type="button" class="nc-all' + (cur === '' ? ' on' : '') + '" data-area="">All areas</button><span class="mp-hov"></span></div>' + ncSvg();
           return;
         }
-        pop.innerHTML = '<div class="mp-hd">' + (w === 'sec' ? 'USTA sections' : '<button type="button" class="mp-back" aria-label="All sections">‹</button>' + MAP_SEC) +
-          '<span class="mp-hov"></span></div>' + (w === 'sec' ? secSvg() : stSvg());
+        pop.innerHTML = '<div class="mp-hd">' + (w === 'sec' ? 'USTA sections' : '<button type="button" class="mp-back" aria-label="All sections">‹</button>' + w) +
+          '<span class="mp-hov"></span></div>' + (w === 'sec' ? secSvg() : stSvg(w));
       }
       if (which === 'nc' && !window.TM_NCMAP) { loadNcMap(function () { openMap(pill, which); }); return; }
       show(which);
@@ -494,7 +498,7 @@
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
         pop.querySelectorAll(k ? '[data-sec="' + k + '"]' : '[data-st="' + st + '"]').forEach(function (x) { x.classList.add('hov'); });
         if (k) h.textContent = k + (secHasData(k) ? '' : ' · no data yet') + (SEC_STATES[k] && SEC_STATES[k] !== k ? ' · ' + SEC_STATES[k] : '');
-        else h.textContent = (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
+        else h.textContent = st === 'WV' ? 'West Virginia · no USTA league players' : (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
       });
       pop.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -503,7 +507,7 @@
         if (ta) { pickArea(ta.getAttribute('data-area')); return; }
         var t = e.target.closest('[data-sec], [data-st]'); if (!t) return;
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
-        if (k === MAP_SEC) { show('st'); return; }
+        if (STATE_MAPS[k] && secHasData(k)) { show(k); return; }
         if (k === NC_SEC && secHasData(k)) { loadNcMap(function () { show('nc'); }); return; }
         if (k && secHasData(k)) {  // a section with one area (NorCal) goes straight to it
           var a = (window.TM_STATES || []).filter(function (x) { return secOf(x[0]) === k; })[0];
@@ -521,7 +525,7 @@
     if (!g) { var pp = document.querySelector('.mp-pop'); if (pp && !pp.contains(e.target)) pp.remove(); return; }
     e.preventDefault(); e.stopPropagation();
     document.querySelectorAll('.menu').forEach(function (m) { m.hidden = true; });
-    openMap(g, !g.hasAttribute('data-statename') ? 'sec' : secOf(ST) === MAP_SEC ? 'st' : secOf(ST) === NC_SEC ? 'nc' : 'sec');
+    openMap(g, !g.hasAttribute('data-statename') ? 'sec' : STATE_MAPS[secOf(ST)] ? secOf(ST) : secOf(ST) === NC_SEC ? 'nc' : 'sec');
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var pp = document.querySelector('.mp-pop'); if (pp) pp.remove(); } });
   // keep an open menu inside the window: flip it to right-align when it would run off the edge
@@ -533,8 +537,8 @@
   TM.fitMenu = fitMenu;
   // league tags: ages ascending (18+, 40+, 55+ ...), then Senior, Weekday, Tri-Level, others
   function tagCmp(a, b) {
-    var na = parseInt(a, 10), nb = parseInt(b, 10), o = ['Senior', 'Weekday', 'Tri-Level'];
-    if (!isNaN(na) || !isNaN(nb)) return isNaN(na) ? 1 : isNaN(nb) ? -1 : na - nb;
+    var na = parseInt(a, 10), nb = parseInt(b, 10), o = ['Senior', 'Weekday', 'Singles', 'Doubles', 'Weekday Doubles', 'Tri-Level'];
+    if (!isNaN(na) || !isNaN(nb)) return isNaN(na) ? 1 : isNaN(nb) ? -1 : na - nb || String(a).length - String(b).length;
     var ia = o.indexOf(a), ib = o.indexOf(b);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || String(a).localeCompare(b);
   }
@@ -856,6 +860,8 @@
   // its full standings and this team marked, like the playoff page (Shirin, 2026-12-09)
   // a stage's tables: NorCal's Districts are one area playoff per area (ch.areas), each its own table
   // (Shirin, 2026-12-09); with a team, only the one it played in
+  // Regionals are Mid-Atlantic's: MD/DC and VA/WV championships before Sectionals
+  var STAGES = ['Districts', 'Regionals', 'Sectionals', 'Nationals'];
   function stageChamps(D, L, s, tid) {
     var ch = (L && L.champs) || {}, ids = s === 'Districts' && ch.areas ? ch.areas : ch[s] ? [ch[s]] : [];
     return ids.map(function (c) { return D.champs[c]; }).filter(function (C) {
@@ -865,7 +871,7 @@
   function stageChamp(D, L, s, tid) { return stageChamps(D, L, s, tid)[0]; }
   function teamPlayoffStandings(D, L, tid) {
     var ch = (L && L.champs) || {}, lv = (D.leagues[L.lid] || {}).level, out = '';
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+    STAGES.forEach(function (s) {
       var C = stageChamp(D, L, s, tid);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
@@ -1163,7 +1169,7 @@
     var head = '<section class="sec col">' + leagueChips(D, IX, L) +
       '<div class="col" style="gap:4px"><div class="cmp-row"><h1 class="t">' + esc(leagueTitle(L)) + '</h1>' + cmpLink('team-matchups.html#l=' + [ST, D.year, D.season, L.lid].join('~')) + '</div>' +
       // the pills already say year, season, league and state: only what they don't (Shirin, 2026-12-02)
-      '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts || L.status === 'registration' ? '' : ' · No Districts') +
+      '<div class="sub">' + (nfl > 1 ? nfl + ' flights' : '1 flight') + ((L.champs || {}).Districts || L.status === 'registration' || secOf(ST) === 'Mid-Atlantic' ? '' : ' · No Districts') +
       ' · <span class="st-pill st-' + L.status + '">' + (L.status === 'complete' ? 'Complete' : L.status === 'registration' ? 'Registration' : 'In progress') + '</span></div></div></section>';
     var fl = L.flights.map(function (f, i) {
       var rows = f.st.map(function (r, j) {
@@ -1248,7 +1254,7 @@
   function leagueMids(D, L) {
     var out = [];
     L.flights.forEach(function (f) { out = out.concat(f.mids); });
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { out = out.concat(C.mids); }); });
+    STAGES.forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { out = out.concat(C.mids); }); });
     return out;
   }
 
@@ -1650,7 +1656,7 @@
   function playoffs(D, L) {
     var ch = L.champs || {};
     var st = [];
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { st.push([s, C]); }); });
+    STAGES.forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { st.push([s, C]); }); });
     if (!st.length) return '';
     var cards = st.map(function (sc, i) {
       var s = sc[0], C = sc[1], rows = C.teams, local = s === 'Districts';
@@ -1899,7 +1905,7 @@
     var todoHead = '<div class="grp' + (anyOdds && !anyWent ? ' odh' : '') + '"><span>Still to play</span>' + (anyOdds && !anyWent ? odt : '') + '</div>';
     // postseason groups
     var post = '';
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+    STAGES.forEach(function (s) {
       var C = stageChamp(D, L, s, tid);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === tid || r.r === tid; });
@@ -2154,6 +2160,9 @@
     // their own half; captains and the tie line share one row under them; score, tie line and chance centered
     function cut(side) { var mm = /<span class="tl-sub">[\s\S]*?<\/span>(?=<\/(a|span)>$)/.exec(side); return mm ? [side.replace(mm[0], ''), mm[0]] : [side, '']; }
     var LH = cut(homeLeft ? hl : al), RH = cut(homeLeft ? al : hl);
+    // "Norman/Skinner" may wrap after its slash, so two long captains' names stay on a phone's screen
+    var slash = function (html) { return ('>' + html + '<').replace(/>([^<]+)</g, function (_, t) { return '>' + t.replace(/\//g, '/<wbr>') + '<'; }).slice(1, -1); };
+    LH[0] = slash(LH[0]); RH[0] = slash(RH[0]);
     // names stay plain ink; only a 2–2 marks its winner with the green wash, since the score alone can't say who won
     // (Shirin, 2026-12-22)
     var tied = m.r && m.r[0] === m.r[1];
@@ -2586,7 +2595,7 @@
     // the last two played matches, playoffs included (Districts, Sectionals, Nationals), by date (Shirin, 2026-12-07)
     function dk(m) { var d = /(\d+)\/(\d+)\/(\d+)/.exec(m.d || ''); return d ? (+d[3] < 100 ? 2000 + +d[3] : +d[3]) * 10000 + d[1] * 100 + +d[2] : 0; }
     var played = tm.mids.filter(function (x) { return D.matches[x].r; }).map(function (x) { return { mid: x }; });
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+    STAGES.forEach(function (s) {
       var C = stageChamp(D, L, s, f.t);
       if (!C) return;
       var k = C.teams.findIndex(function (r) { return r.t === f.t; });
@@ -2597,7 +2606,7 @@
     // a playoff team's header shows its place at the farthest stage it reached ("3rd at Nationals"), not its flight
     // place (Shirin, 2026-12-10)
     var far = null;
-    ['Districts', 'Sectionals', 'Nationals'].forEach(function (s) {
+    STAGES.forEach(function (s) {
       var C = stageChamp(D, L, s, f.t), k = C ? C.teams.findIndex(function (r) { return r.t === f.t || r.r === f.t; }) : -1;
       if (k >= 0) far = ord(k + 1) + ' at ' + s;
     });
@@ -2768,7 +2777,7 @@
   // Search (header + home hero)
   // =====================================================================
   // player-page folders of the section the site covers (the Intermountain pill)
-  var SECTION_FOLDERS = secOf(ST) === 'Northern California' ? ['norcal'] : ['nv', 'ut', 'id', 'co', 'mt', 'wy'];
+  var SECTION_FOLDERS = secOf(ST) === 'Northern California' ? ['norcal'] : secOf(ST) === 'Mid-Atlantic' ? ['dc', 'md', 'va', 'midatlantic'] : ['nv', 'ut', 'id', 'co', 'mt', 'wy'];
   function wireSearch(box, IX) {
     if (!box) return;
     var inp = box.querySelector('input'), sug = box.querySelector('.tm-sugg'), sel = -1;

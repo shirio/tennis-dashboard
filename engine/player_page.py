@@ -29,7 +29,7 @@ from datetime import date, timedelta
 
 from engine.site_pages import head_html, header_html
 
-POSTSEASON = ("Playoff", "Districts", "Sectionals", "Nationals")
+POSTSEASON = ("Playoff", "Districts", "Regionals", "Sectionals", "Nationals")
 GBG = {"W": [("#EDD4DF", "#E9C9D7"), ("#DB99B8", "#D27FA6"), ("#C66E9B", "#B84A82"), ("#A85685", "#922C67"), ("#8B4A73", "#6E1D50"), ("#6E415E", "#4A1236")],
        "M": [("#D4DFEE", "#C9D7EA"), ("#99B5DD", "#7FA3D4"), ("#658FC8", "#3F73BA"), ("#5179AB", "#255796"), ("#48658F", "#1A3F73"), ("#405372", "#10284F")]}
 GFG = {"W": ["#6E2A4C", "#4A1232", "#FFF", "#FFF", "#FFF", "#FFF"], "M": ["#23426A", "#0F2A4E", "#FFF", "#FFF", "#FFF", "#FFF"]}
@@ -367,7 +367,8 @@ def _bump_html(bump: dict | None, level) -> tuple[str, str]:
 
 _FOLDER_ST = {"norcal": "sf"}  # player-page folder -> its area's sitedata code (Shirin, 2026-12-09: Elaine's Nationals row opened Utah)
 _STATE_CODES = {"SF": "sf", "SAN FRANCISCO": "sf", "NORTHERN CALIFORNIA": "sf", "NO. CALIFORNIA": "sf", "NV": "nv", "NEVADA": "nv", "UTAH": "ut", "UT": "ut", "IDAHO": "id", "ID": "id", "COLORADO": "co",
-                "CO": "co", "MONTANA": "mt", "MT": "mt", "WYOMING": "wy", "WY": "wy"}
+                "CO": "co", "MONTANA": "mt", "MT": "mt", "WYOMING": "wy", "WY": "wy", "DC": "dc", "WASHINGTON D.C.": "dc",
+                "WASHINGTON DC": "dc", "MD": "md", "MARYLAND": "md", "VA": "va", "VIRGINIA": "va"}
 
 
 def _site_team(tid):
@@ -802,8 +803,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         m_cols += (f'<span class="msep"></span><div class="mc"><span class="l">{_mxq_tip(root, wtn_tip)}</span>'
                    f'<span class="v"><span class="rq q-x">{mq:.2f}</span></span><span class="s">&nbsp;</span></div>')
     m_sum = f'<div class="card msum"><div class="mcols">{m_cols}</div></div>'
-    from engine.normalize import city_case
-    city_state = ", ".join(x for x in [city_case(info.get("city") or ""), info.get("state")] if x) or p.get("state", "")
+    from engine.home_place import city_state as _city_state
+    city_state = _city_state(info, p)
     gword = {"F": "Woman", "M": "Man"}.get(info.get("gender") or "", "")  # unknown (mixed only, no list row): say nothing
     sub = " · ".join(x for x in (city_state, gword) if x)
     follow = json.dumps({"id": "p:" + p.get("id", ""), "type": "player", "page": info.get("page") or f'players/nv/{p.get("id", "")}.html',

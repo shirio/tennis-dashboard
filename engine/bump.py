@@ -516,7 +516,8 @@ def is_nv_crawl_key(k: str) -> bool:
 # (Shirin, 2026-12-17: every state gets Bump). Levels stay centered on Nevada's players and only Nevada's
 # playoff opponents count as known: centering each area on its own players and treating every crawled area
 # as known scored the same (2027 lists, 34,538 computer-rated players: 89.9% vs 90.0% right).
-HOME_AREAS = {"NEVADA", "UTAH", "IDAHO", "COLORADO", "MONTANA", "WYOMING", "NO. CALIFORNIA"}
+HOME_AREAS = {"NEVADA", "UTAH", "IDAHO", "COLORADO", "MONTANA", "WYOMING", "NO. CALIFORNIA",
+              "WASHINGTON D.C.", "MARYLAND", "VIRGINIA"}
 
 
 def home_area(k: str) -> Optional[str]:

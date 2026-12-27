@@ -157,7 +157,7 @@ function fontOf(el) { var c = getComputedStyle(el); return [c.fontStyle, c.fontW
     }
     return lo < hi ? [lo, hi] : null;
   }
-  var LG_SHORT = { Sectionals: 'Sec', Districts: 'Dist', Nationals: 'Nat' };
+  var LG_SHORT = { Sectionals: 'Sec', Districts: 'Dist', Regionals: 'Reg', Nationals: 'Nat' };
   function lgText(td) {
     var w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) { if (n.data.trim()) return n; }

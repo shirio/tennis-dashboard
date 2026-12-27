@@ -97,11 +97,68 @@ def merge_crawls(parts: list[dict]) -> dict:
     return out
 
 
+def join_same_slots(crawl: dict) -> int:
+    """One name on one side of one scorecard line is one person, even when two regions' files, resolved apart, gave
+    them different ids: Nationals players are ``x:`` people in the files of their opponents' states and TennisLink
+    ids in their own (2026-12-26, when Mid-Atlantic came in). The other id's matches for that team move to the
+    TennisLink id, or to the first file's ``x:`` id when neither has one. Two TennisLink ids are never joined.
+    Matches for other teams stay put: those may be a namesake's. Changes ``crawl`` in place; returns ids emptied."""
+    from engine.crawl_history import norm_name
+    people, matches = crawl.get("people") or {}, crawl.get("matches") or {}
+    order = {pid: i for i, pid in enumerate(people)}
+    slots: dict = {}
+    for pid, p in people.items():
+        nm = norm_name(p.get("name") or "")
+        for mid, line, side in p.get("matches") or []:
+            slots.setdefault((mid, line, side, nm), set()).add(pid)
+
+    def team_of(mid, side):
+        ts = (matches.get(mid) or {}).get("teams") or []
+        i = 0 if side == "home" else 1
+        return ts[i] if i < len(ts) else None
+
+    moves: dict = {}  # (id, team) -> the id its matches for that team belong to
+    for (mid, _line, side, _nm), pids in slots.items():
+        real = [x for x in pids if not str(x).startswith("x:")]
+        if len(pids) < 2 or len(real) > 1:
+            continue
+        keep, team = real[0] if real else min(pids, key=order.get), team_of(mid, side)
+        for pid in pids - {keep}:
+            if team and str(moves.get((pid, team)) or "x:").startswith("x:"):  # a TennisLink id, once found, stays
+                moves[(pid, team)] = keep
+    for k in moves:  # an id that itself moves for this team passes on what it gets
+        while (moves[k], k[1]) in moves:
+            moves[k] = moves[(moves[k], k[1])]
+    gone = 0
+    for pid in sorted({p for p, _ in moves}, key=order.get):
+        p, stay = people[pid], []
+        for r in p.get("matches") or []:
+            keep = moves.get((pid, team_of(r[0], r[2])))
+            if not keep:
+                stay.append(r)
+            elif r not in people[keep].setdefault("matches", []):
+                people[keep]["matches"] = people[keep]["matches"] + [r]
+        for team in p.get("teams") or []:
+            keep = moves.get((pid, team))
+            if keep and team not in (people[keep].get("teams") or []):
+                people[keep]["teams"] = list(people[keep].get("teams") or []) + [team]
+        p["matches"], p["teams"] = stay, [t for t in p.get("teams") or [] if (pid, t) not in moves]
+        if not stay:
+            del people[pid]
+            gone += 1
+    for k, pid in (crawl.get("identity_person") or {}).items():
+        keep = moves.get((pid, k.split("#", 1)[1] if "#" in k else None))
+        if keep:
+            crawl["identity_person"][k] = keep
+    return gone
+
+
 def load_raw_crawl(year: int = 2026) -> Optional[dict]:
     """The year's crawl files merged, as crawled (no alias folding or fixes)."""
     files = sorted(crawl_dir(year).glob("*.json")) if crawl_dir(year).is_dir() else []
     if files:
         crawl = merge_crawls([json.loads(f.read_text()) for f in files])
+        join_same_slots(crawl)
     else:
         p = crawl_path(year)
         crawl = json.loads(p.read_text()) if p.exists() else None
@@ -117,6 +174,8 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
         from engine import crawl_alias
         amap = crawl_alias.alias_map()
         crawl_alias.fold(crawl, amap, crawl_alias.real_records())
+        from engine.midatlantic import rename_champ_teams
+        rename_champ_teams(crawl)
         fix_tri_level_lines(crawl)
         tag_mixed_playoffs(crawl)
         fill_roster_levels(crawl)

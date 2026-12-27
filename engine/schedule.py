@@ -196,7 +196,7 @@ def compact_events(doc: dict, leagues: list[dict], section: str = "Intermountain
     return out
 
 
-_SECTION_OF = {"SF": "NorCal"}  # areas outside Intermountain (build_site.AREA_SECTION)
+_SECTION_OF = {"SF": "NorCal", "DC": "Mid-Atlantic", "MD": "Mid-Atlantic", "VA": "Mid-Atlantic"}  # areas outside Intermountain (build_site.AREA_SECTION)
 
 
 def write_all(src: Path = SRC, out: Path = OUT) -> dict:

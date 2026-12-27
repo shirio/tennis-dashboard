@@ -157,6 +157,36 @@ def champ_to_local(d) -> dict[str, str]:
     return out
 
 
+# Mid-Atlantic's section championships name each team by its local area and captain ("NOVA - Frazier 3.5W",
+# "D.C. - Hamdani 3.5M") and give only the section as the district: the area says which district the team is from.
+MA_DISTRICTS = {"WASHINGTON D.C.", "MARYLAND", "VIRGINIA"}
+MA_AREAS = {"D.C.": "WASHINGTON D.C.", "WASHINGTON D.C.": "WASHINGTON D.C.",
+            **dict.fromkeys(("ANNE ARUNDEL", "BALTIMORE", "CALVERT", "CARROLL", "CHARLES", "FREDERICK", "HAGERSTOWN",
+                             "HARFORD", "HOWARD", "MONTGOMERY", "PRINCE GEORGES", "ST. MARYS", "TALBOT"), "MARYLAND"),
+            **dict.fromkeys(("CHARLOTTESVILLE", "FREDERICKSBURG", "HAMPTON ROADS", "HARRISONBURG", "LOUDOUN",
+                             "LYNCHBURG", "NOVA", "PENINSULA", "RICHMOND", "ROANOKE", "SHENANDOAH"), "VIRGINIA")}
+
+
+def ma_area(label: str, area: str) -> str:
+    """A championship team's district from a Mid-Atlantic label, "MID ATLANTIC" for the section's own team
+    ("Mid-Atlantic/Wolf/40&Over3.5W", also at Nationals), else the area as it was."""
+    head = label.split("/")[0].strip().upper().replace("-", " ")
+    if "/" in label and head in ("MID ATLANTIC", "MIDATLANTIC"):
+        return "MID ATLANTIC"
+    if area.upper().endswith("MID ATLANTIC") and " - " in label:
+        return MA_AREAS.get(label.split(" - ")[0].strip().upper(), area)
+    return area
+
+
+def ma_captain(team: str) -> str:
+    """Captain in either Mid-Atlantic spelling: "NOVA - Frazier 3.5W" and "Mid-Atlantic/Frazier/18&Over3.5W"."""
+    name = team.rsplit("|", 1)[-1]
+    if name.count("/") >= 2:
+        return name.split("/")[1].strip().upper()
+    m = re.match(r"(.+?) - (.+?)(?: \d.*)?$", name)
+    return m.group(2).strip().upper() if m and m.group(1).strip().upper() in MA_AREAS else ""
+
+
 def build_identities(d) -> dict:
     c2l = champ_to_local(d)
     ids = {}
@@ -183,7 +213,7 @@ def build_identities(d) -> dict:
             for side, idx in (("home", 0), ("away", 1)):
                 tid = m["teams"][idx]
                 area = norm_area(m.get("district", "")) if m["kind"] == "league" else \
-                    champ_area(m["home"] if idx == 0 else m["away"], m.get("level", ""))
+                    ma_area(m[side], champ_area(m[side], m.get("level", "")))
                 for p in ln[f"players_{side}"]:
                     it = ident(p, tid, area)
                     ref = [mid, ln["line"], side]
@@ -299,6 +329,7 @@ def fetch_candidate_teams(rows: list[dict], cache: dict) -> None:
 # state's players the same way.
 DISTRICTS = {"nv": "NEVADA", "ut": "UTAH", "id": "IDAHO", "co": "COLORADO",
              "mt": "MONTANA", "wy": "WYOMING", "nm": "NEW MEXICO",
+             "dc": "WASHINGTON D.C.", "md": "MARYLAND", "va": "VIRGINIA",
              "nc": "NO. CALIFORNIA"}
 
 
@@ -334,6 +365,18 @@ def load_area_lists() -> dict:
                 # teams belong to their home-state person (see resolve)
                 MOVED[(a, nn)] = home[(l[nn][0].get("state") or "").upper()]
                 del l[nn]
+    # DC, Maryland and Virginia teams share players, and some live in none of the lists' own states (or their home
+    # list lacks them): one list keeps such a player, so they stay one person.
+    seen = {}
+    for a in ("WASHINGTON D.C.", "MARYLAND", "VIRGINIA"):
+        l = out.get(a, {})
+        for nn in list(l):
+            keep = [r for r in l[nn] if seen.setdefault(r.get("history_url"), a) == a]
+            if keep:
+                l[nn] = keep
+            else:
+                MOVED[(a, nn)] = seen[l[nn][0].get("history_url")]
+                del l[nn]
     return out
 
 
@@ -363,7 +406,9 @@ def resolve(d, fetch: bool) -> dict:
         team = it["local_team"] or it["team"]
         if any(team in d.get("player_teams_by_url", {}).get(c.get("history_url"), []) for c in cands):
             continue  # on the listed player's own team list: a rating change, same person
+        # Mid-Atlantic is too far from the other lists' states for a shared name to mean the same player
         other = [(a, c) for a, l in area_lists.items() if a != it["area"]
+                 and (a in MA_DISTRICTS) == (it["area"] in MA_DISTRICTS)
                  for c in l.get(it["nname"], []) if _lvl(c) == _lvl_of(it["ntrp"])]
         if len(other) == 1:
             it["area"] = other[0][0]
@@ -422,6 +467,25 @@ def resolve(d, fetch: bool) -> dict:
                 listed = [ar for ar, l in area_lists.items() if l.get(it["nname"])]
                 if len(listed) == 1 and len(area_lists[listed[0]][it["nname"]]) == 1:
                     it["area"] = listed[0]
+
+    # Mid-Atlantic's own teams mix its three districts the same way: the player's district is the one where they
+    # played for that captain, else the only one the name appears in, else the only list that has the name.
+    if any(a in area_lists for a in MA_DISTRICTS):
+        ma_areas, ma_cap = collections.defaultdict(set), collections.defaultdict(set)
+        for it in ids.values():
+            if it["area"] in MA_DISTRICTS:
+                ma_areas[it["nname"]].add(it["area"])
+                if ma_captain(it["team"]):
+                    ma_cap[(it["nname"], ma_captain(it["team"]))].add(it["area"])
+        for it in ids.values():
+            if it["area"] != "MID ATLANTIC":
+                continue
+            listed = {a for a in MA_DISTRICTS if len(area_lists.get(a, {}).get(it["nname"], [])) == 1}
+            for found in (ma_cap.get((it["nname"], ma_captain(it["team"])), set()), ma_areas[it["nname"]],
+                          listed if not ma_areas[it["nname"]] else set()):
+                if len(found) == 1:
+                    it["area"] = next(iter(found))
+                    break
 
     by_name_area = collections.defaultdict(list)
     for it in ids.values():

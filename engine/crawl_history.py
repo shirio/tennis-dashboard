@@ -73,11 +73,14 @@ def level_of(m: dict, line: dict) -> str:
 
 def league_tag(m: dict) -> str:
     """Short league label: 18+, 40+, Fall, Weekday, Summer, Tri-Level, Districts, Sectionals, Nationals..."""
+    from engine.midatlantic import is_regional
     if m.get("kind") == "champ":
         lv = (m.get("level") or "").upper()
         lg = (m.get("league") or "").upper()
         if "NATIONAL" in lv or "NATIONAL" in lg:
             return "Nationals"
+        if any(is_regional(t.split("|")[1]) for t in m.get("teams") or [] if (t or "").count("|") >= 3):
+            return "Regionals"
         if "PLAYOFF" in lg:
             return "Playoff"
         if " - " in lv:  # 'USTA/INTERMOUNTAIN - NEVADA'
@@ -98,6 +101,9 @@ _LEAGUE_PATS = [(r"TRI[- ]?LEVEL", "Tri-Level"), (r"\b18 ?& ?OVER", "18+"), (r"\
 
 
 def _league_kind(text: str) -> str:
+    from engine.midatlantic import league_kind
+    if k := league_kind(text):
+        return k
     for pat, tag in _LEAGUE_PATS:
         x = re.search(pat, text or "")
         if x:
@@ -105,7 +111,7 @@ def _league_kind(text: str) -> str:
     return ""
 
 
-POSTSEASON = ("Playoff", "Districts", "Sectionals", "Nationals")
+POSTSEASON = ("Playoff", "Districts", "Regionals", "Sectionals", "Nationals")
 
 
 def league_sub(m: dict, crawl: dict) -> str:
@@ -162,7 +168,7 @@ def champ_team_label(name: str) -> str:
     parts = [x.strip() for x in name.split("/")]
     if len(parts) >= 3:
         def fix(s):  # keep TennisLink's own casing (NorCal, MOValley) unless it's all caps
-            return s.title() if s.isupper() and len(s) > 3 else s
+            return s.title() if s.isupper() and len(s) > 3 and s != "NOVA" else s
         return f"{fix(parts[0])}{CAP_SEP}{cap_initial(fix(parts[1]))}"
     return name
 
@@ -400,7 +406,7 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
         lbl = _team_name(team_id, raw)
         # the other state's team at Sectionals/Nationals reads state + captain ("Utah · Hales"), not the club
         # it came from (Shirin, 2026-12-03: Suzette's 11/6 row said "The Bagel Project")
-        if opp and m is not None and is_renamed(raw) and league_tag(m) in ("Sectionals", "Nationals"):
+        if opp and m is not None and is_renamed(raw) and league_tag(m) in ("Regionals", "Sectionals", "Nationals"):
             lbl = champ_team_label(raw)
             area, _, rest = lbl.partition(CAP_SEP)
             if rest and area.upper() in _ST_NAMES:
