@@ -1,9 +1,9 @@
 name: Staging preview
 
-# Puts every open pull request on staging.tennismenace.app/pr-<number>/, and the staging branch (every open change
-# merged together) on staging.tennismenace.app/all/. Only what differs from the live site is stored, in the bucket's
-# _staging/<name>/ folder; the staging Worker (staging/) serves the live file for everything else, so each preview is
-# the whole site with every player page.
+# Puts every open pull request on staging.tennismenace.app/pr-<number>/, and all of them together on
+# staging.tennismenace.app/all/ (scripts/combine_prs.py). Only what differs from the live site is stored, in the
+# bucket's _staging/<name>/ folder; the staging Worker (staging/) serves the live file for everything else, so each
+# preview is the whole site with every player page.
 #
 # CSS, JS and FAQ changes need no build and show about a minute after a push. Data and engine changes rebuild
 # every page first.
@@ -11,25 +11,35 @@ name: Staging preview
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
-  push:
-    branches: [staging]
+  workflow_run:   # all/ again on top of what just went live
+    workflows: [Deploy public site to Cloudflare R2]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
-
-concurrency:
-  group: preview-${{ github.event.pull_request.number || 'all' }}
-  cancel-in-progress: true   # a newer push replaces a preview still being made
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   preview:
     # secrets don't reach pull requests from forks
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ github.event.pull_request.number && fromJSON(format('["pr-{0}", "all"]', github.event.pull_request.number)) || fromJSON('["all"]') }}
+    concurrency:
+      group: preview-${{ matrix.name }}
+      # a newer push replaces a pull request's preview still being made; all/ finishes first, or steady pushes
+      # from many pull requests would keep it from ever being ready
+      cancel-in-progress: ${{ matrix.name != 'all' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      NAME: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'all' }}
+      NAME: ${{ matrix.name }}
       R2_BUCKET: ${{ vars.R2_BUCKET }}
       RCLONE_CONFIG_R2_TYPE: s3
       RCLONE_CONFIG_R2_PROVIDER: Cloudflare
@@ -42,12 +52,12 @@ jobs:
         run: curl -fsSL https://rclone.org/install.sh | sudo bash
 
       - name: Remove a closed pull request's preview
-        if: github.event.action == 'closed'
+        if: github.event.action == 'closed' && matrix.name != 'all'
         run: rclone purge "r2:$R2_BUCKET/_staging/$NAME" --checkers 64 || true
 
       # the pull request merged into main (its first parent); same light checkout as deploy-r2.yml
       - uses: actions/checkout@v4
-        if: github.event.action != 'closed'
+        if: github.event.action != 'closed' || matrix.name == 'all'
         with:
           fetch-depth: 2
           filter: blob:none
@@ -59,33 +69,44 @@ jobs:
             !/data/
             /data/schedule/
 
-      - name: What to compare with
-        if: github.event.action != 'closed'
-        id: main
+      # main plus every open pull request, instead of the one that was pushed
+      - name: Combine the open pull requests
+        if: matrix.name == 'all'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$NAME" = all ]; then
-            sha=$(git ls-remote origin refs/heads/main | cut -f1)
-          else
-            sha=$(git rev-parse HEAD^1)
-          fi
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          cp scripts/combine_prs.py /tmp/
+          git fetch --quiet --depth=1 --filter=blob:none origin main
+          git checkout --quiet FETCH_HEAD
+          echo "MAIN=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            | PYTHONPATH=. python3 /tmp/combine_prs.py "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: What to compare with
+        if: github.event.action != 'closed' || matrix.name == 'all'
+        id: main
+        run: echo "sha=${MAIN:-$(git rev-parse HEAD^1)}" >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/build-site
-        if: github.event.action != 'closed'
+        if: github.event.action != 'closed' || matrix.name == 'all'
         id: plan
         with:
           against: ${{ steps.main.outputs.sha }}
 
       - name: Upload what differs from the live site
-        if: github.event.action != 'closed'
+        if: github.event.action != 'closed' || matrix.name == 'all'
         env:
           MODE: ${{ steps.plan.outputs.mode }}
         run: |
-          # from a clean folder, so a file that went back to the live version doesn't keep an older preview
+          if [ "$MODE" != none ]; then
+            rclone lsf "r2:$R2_BUCKET" -R --files-only --fast-list --hash MD5 --format hp --exclude "/_*/**" > /tmp/live
+            python3 scripts/site_deploy.py differing _site < /tmp/live > /tmp/differing
+            echo "$(wc -l < /tmp/live) live files, $(wc -l < /tmp/differing) differ"
+          fi
+          # into a clean folder, so a file that went back to the live version doesn't keep an older preview
           rclone purge "r2:$R2_BUCKET/_staging/$NAME" --checkers 64 || true
           if [ "$MODE" != none ]; then
-            rclone copy _site "r2:$R2_BUCKET/_staging/$NAME" --compare-dest "r2:$R2_BUCKET" \
-              --checksum --transfers 256 --checkers 256 --s3-no-head \
-              --stats 30s --stats-one-line --stats-log-level NOTICE
+            rclone copy _site "r2:$R2_BUCKET/_staging/$NAME" --files-from-raw /tmp/differing --no-check-dest \
+              --transfers 256 --s3-no-head --stats 30s --stats-one-line --stats-log-level NOTICE
           fi
           echo "https://staging.tennismenace.app/$NAME/" | tee -a "$GITHUB_STEP_SUMMARY"

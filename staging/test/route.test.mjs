@@ -37,3 +37,11 @@ test('falls back to the live file, passes 304 on, and is never indexed or cached
     assert.equal(b.status, 304);
   } finally { globalThis.fetch = real; }
 });
+
+test('icons are staging\'s own, in every preview and with a ?v= hash', async () => {
+  const env = { ICONS: { fetch: async (r) => new Response(new URL(r.url).pathname) } };
+  for (const at of ['/all/assets/favicon.svg?v=1a', '/pr-3/assets/favicon.svg']) {
+    const r = await worker.fetch(new Request('https://staging.tennismenace.app' + at), env);
+    assert.equal(await r.text(), '/favicon.svg');
+  }
+});

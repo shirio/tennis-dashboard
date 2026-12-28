@@ -58,3 +58,12 @@ def test_quick_swaps_asset_links_in_the_live_directories(tmp_path, monkeypatch):
     assert v in (site / "index.html").read_text() and json.dumps(["UT", "Utah"]) in (site / "index.html").read_text()
     assert (site / "assets" / "site.js").read_text() == "new js"
     assert (site / "faq.html").exists()
+
+
+def test_differing_lists_new_and_changed_files(tmp_path):
+    (tmp_path / "players").mkdir()
+    for name, text in {"index.html": "a", "players/x.html": "b", "new.html": "c"}.items():
+        (tmp_path / name).write_text(text)
+    listing = ["0cc175b9c0f1b6a831c399e269772661;index.html\n", "00000000000000000000000000000000;players/x.html\n",
+               "00000000000000000000000000000000;gone.html\n"]
+    assert D.differing(tmp_path, listing) == ["new.html", "players/x.html"]
