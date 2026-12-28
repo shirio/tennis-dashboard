@@ -2,6 +2,7 @@
 
     python3 scripts/site_deploy.py plan <live commit or ""> <changed files on stdin>   -> none | quick | full
     python3 scripts/site_deploy.py quick <_site folder>
+    python3 scripts/site_deploy.py differing <_site folder> <"md5;path" lines on stdin>    -> paths that aren't in the list
 
 A full deploy rebuilds every page from the crawl data. Most changes don't need that: player pages link assets/ at
 stable addresses, so new CSS or JS, FAQ text or Sectionals dates only touch a handful of files. "quick" writes just
@@ -65,8 +66,19 @@ def quick(site: Path) -> None:
     print(f"quick deploy: {len(list(site.glob('*.html')))} root pages, {n} directories with new asset links")
 
 
+def differing(site: Path, listing) -> list[str]:
+    """Files in _site that the live site doesn't have, or has with other contents. One listing of the bucket answers
+    this in seconds; rclone's own --compare-dest asks about every file separately, 25 minutes for the whole site."""
+    import hashlib
+    live = dict(reversed(x.rstrip("\n").split(";", 1)) for x in listing if ";" in x)
+    return [name for f in sorted(site.rglob("*")) if f.is_file()
+            for name in [f.relative_to(site).as_posix()] if live.get(name) != hashlib.md5(f.read_bytes()).hexdigest()]
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "plan":
         print(plan(sys.argv[2], [x.strip() for x in sys.stdin if x.strip()]))
+    elif sys.argv[1] == "differing":
+        sys.stdout.writelines(f"{x}\n" for x in differing(Path(sys.argv[2]), sys.stdin))
     else:
         quick(Path(sys.argv[2]))
