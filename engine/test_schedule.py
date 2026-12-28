@@ -54,3 +54,27 @@ def test_section_events_only_reach_their_section():
     ev = {"events": [{"kind": "sectionals", "tag": "55+", "div": "X", "levels": ["6.0"], "start": "2027-01-07",
                       "end": "2027-01-08", "section": "Intermountain"}]}
     assert compact_events(ev, GOOD["leagues"]) and compact_events(ev, GOOD["leagues"], "NorCal") == []
+
+
+def test_playoff_place_passes_through():
+    doc = dict(GOOD, leagues=[dict(GOOD["leagues"][0], playoffs=[
+        {"kind": "districts", "start": "2027-09-10", "end": "2027-09-12", "where": "Las Vegas"}])])
+    assert compact(doc)["leagues"][0]["po"] == [{"kind": "districts", "start": "9/10/2027", "end": "9/12/2027", "where": "Las Vegas"}]
+
+
+def test_last_years_sectionals_go_out_beside_this_year(tmp_path):
+    import json
+    from engine.schedule import write_all
+    src = tmp_path / "src"
+    src.mkdir()
+    ev = [{"kind": "sectionals", "tag": "18+", "levels": ["3.0"], "start": "2026-08-07", "end": "2026-08-09",
+           "where": "Salt Lake City, UT", "section": "Intermountain"},
+          {"kind": "nationals", "tag": "18+", "levels": ["3.0"], "start": "2026-10-09", "end": "2026-10-11"}]
+    (src / "events-2026.json").write_text(json.dumps({"year": 2026, "events": ev}))
+    (src / "nv-2027.json").write_text(json.dumps(GOOD))
+    (src / "sf-2027.json").write_text(json.dumps(dict(GOOD, state="SF")))
+    write_all(src, tmp_path / "out")
+    nv = (tmp_path / "out/nv/schedule.js").read_text()
+    y = json.loads(nv[nv.index("(") + 1:nv.rindex(")")])["years"]["2027"]
+    assert [(e["kind"], e["start"], e["where"]) for e in y["last"]] == [("sectionals", "8/7/2026", "Salt Lake City, UT")]
+    assert "events" not in y and '"last"' not in (tmp_path / "out/sf/schedule.js").read_text()
