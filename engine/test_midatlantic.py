@@ -63,3 +63,13 @@ def test_combo_runs_are_one_league_and_playoffs_are_the_areas_own():
     assert _stage({"name": "Nevada Districts", "level": "USTA/INTERMOUNTAIN - NEVADA"}) == "Districts"
     assert _level("SHENANDOAH TRI-LEVEL SUMMER WEEKEND 3.5, 3,0, 2.5 WOMEN") == "2.5/3.0/3.5"
     assert _level("5.0,4.5,4.0") == "4.0/4.5/5.0"
+
+
+def test_a_flight_named_by_level_alone_takes_its_championships_age():
+    from engine.midatlantic import rename_champ_teams
+    champ = "Mid-Atlantic Mixed 40 & Over Section Championship - Mixed 8.0"
+    m = lambda name, title: {"kind": "champ", "level": "USTA/MID ATLANTIC", "league": title, "home": name, "away": name,  # noqa: E731
+                             "teams": [f"CHAMP|{title}|9/25/2026|{name.upper()}"] * 2}
+    crawl = {"matches": {"1": m("NOVA - Reynolds 8.0X", champ), "2": m("HOWARD - Turner 7.0X", "Mixed 7.0")}}
+    rename_champ_teams(crawl)
+    assert crawl["matches"]["2"]["home"] == "Howard/Turner/Mixed40&Over7.0"

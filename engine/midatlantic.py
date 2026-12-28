@@ -93,9 +93,18 @@ def rename_champ_teams(crawl: dict) -> int:
     ("NOVA/Frazier/18&Over3.5W"), so playoffs, team links and labels treat them alike. The age comes from the
     championship's name. Team ids keep TennisLink's name. Changes ``crawl`` in place; returns names rewritten."""
     n = 0
+    # some flights go by their level alone ("Mixed 7.0|9/25/2026"): that date's championship says which one it was
+    on: dict[str, set] = {}
+    for m in (crawl.get("matches") or {}).values():
+        for tid in (m.get("teams") or []) if m.get("kind") == "champ" else []:
+            q = (tid or "").split("|")
+            if len(q) > 3 and q[1].upper().startswith("MID-ATLANTIC"):
+                on.setdefault(q[2], set()).add(q[1].split(" Championship")[0])
 
-    def new(name, champ_name):
+    def new(name, champ_name, date=""):
         p = split_team(name)
+        if "MID-ATLANTIC" not in (champ_name or "").upper() and len(on.get(date, ())) == 1:
+            champ_name = f"{next(iter(on[date]))} - {champ_name}"
         u = (champ_name or "").upper()
         if not p or "MID-ATLANTIC" not in u:
             return None
@@ -115,11 +124,12 @@ def rename_champ_teams(crawl: dict) -> int:
             continue
         for side, tid in zip(("home", "away"), m.get("teams") or ("", "")):
             # the match page says only "Mixed 6.0": its team id carries the championship's full name
-            if v := new(m.get(side), (tid or "").split("|")[1] if (tid or "").count("|") >= 3 else m.get("league")):
+            q = (tid or "").split("|")
+            if v := new(m.get(side), *q[1:3]) if len(q) > 3 else new(m.get(side), m.get("league")):
                 m[side], n = v, n + 1
     for tid, t in (crawl.get("teams") or {}).items():
         if t.get("kind") == "champ":
-            if v := new(t.get("name"), tid.split("|")[1]):
+            if v := new(t.get("name"), *tid.split("|")[1:3]):
                 t["name"], n = v, n + 1
     return n
 

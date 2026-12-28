@@ -856,6 +856,8 @@ class SeasonBuilder:
                 if self.state in AREA_PLAYOFFS:
                     flights[-1]["ar"] = flight_area(*fk)
                 all_mids |= fm
+            if AREA_SECTION.get(self.state) == "Mid-Atlantic":  # an area's flights together: "Richmond Weekend A", "... B"
+                flights.sort(key=lambda f: f["name"])
             for mid in all_mids:
                 m = self.matches[mid]
                 ts = m.get("teams") or [None, None]
