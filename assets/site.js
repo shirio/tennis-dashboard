@@ -1351,19 +1351,45 @@
     var years = (IX.xp || []).map(String).sort().reverse();
     if (!years.length) return notFound('No match data for this state yet.');
     var f = xpHash();
+    // January opens on the past 12 months, so the list isn't one match deep; from February 1 it opens on the new year
+    // (Shirin's J1, 2026-12-28). Both years' lines, "12" in the address
+    var now = new Date(), ny = now.getFullYear(), ys12 = [ny, ny - 1].map(String).filter(function (y) { return years.indexOf(y) >= 0; });
+    if (now.getMonth() === 0 && ys12.length) years.unshift('12');
     if (years.indexOf(f.y) < 0) f.y = years[0];
     if (f.v !== 'db') f.v = 'sg';
     main().innerHTML = '<section class="sec"><p class="mut">Loading…</p></section>';
-    load(ST + '/xp-' + f.y).then(function (X) {
+    (f.y === '12' ? Promise.all(ys12.map(function (y) { return load(ST + '/xp-' + y); })).then(function (Xs) {
+      return xpJoin(Xs.filter(Boolean), (ny - 1) * 10000 + 100 + now.getDate());
+    }) : load(ST + '/xp-' + f.y)).then(function (X) {
       if (!X) return notFound('No match data for that year.');
       xpPaint(IX, X, f, years);
     });
+  }
+  // several years' lines (newest first) as one, from a day on: people once, as the newest year has them; teams and
+  // leagues keep their own year, which their links need
+  function xpJoin(Xs, since) {
+    if (!Xs.length) return null;
+    var O = { state: Xs[0].state, year: Xs[0].year, P: [], T: [], L: [], M: [], R: [] }, pix = {};
+    Xs.forEach(function (X) {
+      var pm = X.P.map(function (p) { if (pix[p[0]] == null) { pix[p[0]] = O.P.length; O.P.push(p); } return pix[p[0]]; });
+      var t0 = O.T.length, l0 = O.L.length, mm = {};
+      X.T.forEach(function (t) { var c = t.slice(); c[4] = X.year; O.T.push(c); });
+      X.L.forEach(function (l) { var c = l.slice(); c[5] = X.year; O.L.push(c); });
+      function tm(v) { return typeof v === 'number' ? v + t0 : v; }
+      function pr(v) { return typeof v === 'number' ? pm[v] : v; }
+      X.R.forEach(function (r) {
+        var m = X.M[r[0]]; if (xpDate(m[1]) < since) return;
+        if (mm[r[0]] == null) { mm[r[0]] = O.M.length; var c = m.slice(); c[2] += l0; c[3] = tm(c[3]); c[4] = tm(c[4]); O.M.push(c); }
+        var q = r.slice(); q[0] = mm[r[0]]; q[2] = r[2].map(pr); q[3] = r[3].map(pr); O.R.push(q);
+      });
+    });
+    return O;
   }
   // opt (league page tabs, Shirin 2026-12-16: "it should reuse the same code"): { root, lid } paints this same
   // explorer inside the league's Singles/Doubles tab, its lines limited to that league, with no state filter menus
   function xpPaint(IX, X, f, years, opt) {
     var R = opt ? opt.root : main();
-    var OLD = f.y !== years[0];  // a past year: NTRP and shIQ headers say "then" (Shirin, 2026-12-08)
+    var OLD = f.y !== '12' && f.y !== years.filter(function (y) { return y !== '12'; })[0];  // a past year: NTRP and shIQ headers say "then" (Shirin, 2026-12-08)
     var kind = f.v, P = X.P, pairId = f.pair;
     delete f.pair;  // used once, so the filter links on the page don't carry it along
     function pref(r) { return typeof r === 'number' ? P[r] : null; }
@@ -1416,7 +1442,7 @@
       return [{ label: 'All', href: xpHref(f, o0), on: !f[key] }].concat(vals.map(function (v) { var o = {}; o[key] = v; if (key === 'div' && v !== f.div) o.level = levelFor(v, f.level, function (lv) { return hasLv(v, lv); }); return { label: lab ? lab(v) : v, href: xpHref(f, o), on: f[key] === v }; }));
     }
     var pills = '<nav class="chips">' +
-      pill(f.y, true, years.map(function (y) { return { label: y, href: xpHref(f, { y: y, with: f.with, vs: f.vs }), on: y === f.y }; })) +
+      pill(f.y === '12' ? '12 mo.' : f.y, true, years.map(function (y) { return { label: y === '12' ? 'Past 12 months' : y, href: xpHref(f, { y: y, with: f.with, vs: f.vs }), on: y === f.y }; })) +
       pill(f.season ? cap(f.season) : 'Season', !!f.season, items('season', seasons, cap)) +
       pill(f.tag || 'League', !!f.tag, items('tag', tags)) +
       pill(f.div ? DIVN[f.div] : 'Gender', !!f.div, items('div', divs, function (d) { return DIVN[d]; })) +
@@ -1474,10 +1500,12 @@
     function tname(ti) { var t = X.T[ti]; return t ? t[2] : ''; }
     function tlk(ti) {
       var t = X.T[ti]; if (!t) return '';
-      return '<a class="xp-tm" href="' + esc(teamUrl(X.year, t[0], t[1])) + '">' + esc(t[2]) + '</a>';
+      return '<a class="xp-tm" href="' + esc(teamUrl(t[4] || X.year, t[0], t[1])) + '">' + esc(t[2]) + '</a>';
     }
     var st = { key: 'w', desc: true, min: 3,  /* 3+ matches by default (Shirin, 2026-12-08) */ q: '', open: {}, all: false };
     if (withIx != null || vsIx != null) st.min = 1;
+    // early in a year hardly anyone has 3 yet: fewer, so the list never opens empty or nearly so
+    if (!opt && !f.season && !f.div && !f.tag && !f.level) while (st.min > 1 && rows.filter(function (r) { return r.games.length >= st.min; }).length < 10) st.min--;
     // from a pair's record in Matchups: their row starts open and in view (Shirin, 2026-12-23)
     var pairIx = kind === 'db' && withIx != null && pairId != null ? pidIx[pairId] : null, goRow = '';
     if (pairIx != null) { goRow = [withIx, pairIx].sort(pairOrder).join('|'); if (box[goRow]) st.open[goRow] = 1; else goRow = ''; }
@@ -1529,7 +1557,7 @@
         var oq = g.oq.length && g.oq.every(function (x) { return x != null; }) ? f2(g.oq.reduce(function (a, b) { return a + b; }, 0) / g.oq.length) : '';
         var ot = typeof g.otm === 'number' ? tname(g.otm) : String(g.otm || '').replace(/^~/, '');
         var dq = g.q.map(function (x) { return x ? x[1] - x[0] : null; }).filter(function (x) { return x != null; });
-        var mu = esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid }));
+        var mu = esc(u('match.html', { y: g.lg[5] || X.year, s: g.lg[0], m: g.mid }));
         var lgl = lvChip(xpLineLevel(g.lg[4], g.l), g.lg[3]);  // the level's colored chip (Shirin, 2026-12-08)
         return '<div class="xg' + (g.stage ? ' post' + (pp ? '' : ' po-f') + (pn ? '' : ' po-l') : '') + '"><a class="mut dt" href="' + mu + '">' + esc(md(g.d)) + '</a>' + (opt ? '' : '<span class="nw xp-lv">' + lgl + '</span>') +
           '<a class="' + (g.won ? 'wp' : 'lp') + '" href="' + mu + '">' + (g.won ? 'W' : 'L') + '</a>' +
@@ -1573,7 +1601,7 @@
         var gs = r.games.length > DOTS ? r.games.slice(-DOTS) : r.games;
         var dots = '<span class="xp-dots">' + (r.games.length > DOTS ? '<span class="lab xs">+' + (r.games.length - DOTS) + '</span>' : '') + gs.map(function (g) {
           var tip = md(g.d) + ' · ' + g.l + ' · ' + (g.dflt ? 'default' : g.opp.map(pname).join(' / ')) + ' · ' + g.s + (g.fav != null ? ' · ' + xpFavText(g.fav) : '');
-          return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(u('match.html', { y: X.year, s: g.lg[0], m: g.mid })) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
+          return '<a class="xd ' + (g.won ? 'w' : 'l') + '" href="' + esc(u('match.html', { y: g.lg[5] || X.year, s: g.lg[0], m: g.mid })) + '" title="' + esc(tip) + '">' + (g.won ? 'W' : 'L') + '</a>';
         }).join('') + '</span>';
         var p0 = r.refs.length === 1 ? pref(r.refs[0]) : null, ink = p0 && r.usta ? ratingInk(r.usta, p0[5] === 'M' ? 'M' : 'W') : '';
         var man = p0 && p0[5] === 'M';
