@@ -15,6 +15,7 @@ for core players, data/shiq_crawl_people/ for everyone else.
 from __future__ import annotations
 
 from collections import Counter
+import functools
 import json
 import re
 import unicodedata
@@ -322,6 +323,7 @@ def person_player_keys(players: list[dict], crawl: dict) -> dict[str, dict]:
     return {pid: pbn[k] for pid, k in person_keys(crawl, pbn).items() if k in pbn}
 
 
+@functools.lru_cache(maxsize=None)
 def norm_name(s: str) -> str:
     """Same key the identity pass uses (scrapers.scrape_tl_teams.norm):
     accents dropped, punctuation such as ' and - turned into spaces."""
@@ -379,6 +381,19 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
         _a = _p.get("area")
         if _a and (_a.title() if _a.isupper() else _a) not in SECTION_NAMES:
             area_by_name.setdefault(norm_name(_p.get("name") or ""), set()).add(_a)
+
+    @functools.lru_cache(maxsize=None)
+    def match_words(mid):
+        """(league, postseason league, mixed) labels of a match: the same for everyone who played in it"""
+        m = matches[mid]
+        tag = league_tag(m)
+        return tag, league_sub(m, crawl) if tag in POSTSEASON else "", _is_mixed(m)
+
+    @functools.lru_cache(maxsize=None)
+    def side_name(mid, side, opp):
+        """One side's team name on a match row, as its own players' pages show it or their opponents'."""
+        m = matches[mid]
+        return team_name((m.get("teams") or ["", ""])[side], m.get("away" if side else "home", ""), m, side, opp=opp)
 
     def side_area(m, side):
         """Most common home area of the players on one side of a match ('Idaho')."""
@@ -461,16 +476,17 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
             p_ids = [pid_of(n, my_tid) for n in partners]
             o_ids = [pid_of(n, op_tid) for n in theirs]
             date = m.get("date", "")
+            tag, sub, mixed = match_words(mid)
             wko = not mine or not theirs or not line.get("winner")
             # a played line whose winner the scorecard left out (NorCal area playoffs): kept out of records like a
             # default, but shown as played (Shirin, 2026-12-09: the 4/4 Districts row looked like a DQ)
             no_win = bool(mine and theirs and line.get("score") and not line.get("winner"))
             rows.append({
-                "date": date, "mid": mid, "div": level_of(m, line) or "?", "league": league_tag(m),
-                "league_sub": league_sub(m, crawl) if league_tag(m) in POSTSEASON else "",
-                "league_full": m.get("league", ""), "flight": m.get("flight", ""), "mixed": _is_mixed(m),
-                "my_team": team_name(my_tid, m.get("home" if side == "home" else "away", ""), m, hi),
-                "opp_team": team_name(op_tid, m.get("away" if side == "home" else "home", ""), m, 1 - hi, opp=True),
+                "date": date, "mid": mid, "div": level_of(m, line) or "?", "league": tag,
+                "league_sub": sub,
+                "league_full": m.get("league", ""), "flight": m.get("flight", ""), "mixed": mixed,
+                "my_team": side_name(mid, hi, False),
+                "opp_team": side_name(mid, 1 - hi, True),
                 "my_team_full": m.get("home" if side == "home" else "away", ""),
                 "opp_team_full": m.get("away" if side == "home" else "home", ""),
                 "my_tid": my_tid, "opp_tid": op_tid,

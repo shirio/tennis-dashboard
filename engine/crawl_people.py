@@ -20,8 +20,28 @@ def _parts(data_dir: Path) -> list[Path]:
     return sorted((Path(data_dir) / FOLDER).glob("*.json"), key=lambda p: int(p.stem))
 
 
+_SHARED: dict | None = None  # folder -> records, while the site build shares one copy
+
+
+def share_crawl_people() -> None:
+    """From here on load_crawl_people returns the same dict every time in this process (120 MB of JSON, read a dozen
+    times by one site build). For callers that only read it."""
+    global _SHARED
+    if _SHARED is None:
+        _SHARED = {}
+
+
 def load_crawl_people(data_dir: Path = Path("data")) -> dict[str, dict]:
     """Every record, or {} when the engine has never run."""
+    if _SHARED is None:
+        return _read(data_dir)
+    k = Path(data_dir).resolve()
+    if k not in _SHARED:
+        _SHARED[k] = _read(data_dir)
+    return _SHARED[k]
+
+
+def _read(data_dir: Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for f in _parts(data_dir):
         out.update(json.loads(f.read_text(encoding="utf-8")))

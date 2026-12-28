@@ -750,6 +750,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     # S / D records open the explorer on this player's singles lines or doubles pairs (Shirin, 2026-12-08)
     from urllib.parse import urlencode
     _xcp = info.get("cpid")
+    if _xcp and home_st:
+        pd["xw"] = [home_st.lower(), _xcp]  # January's 12-month record links there too (assets/pview.js)
+
     def _xp(lab):
         if not (_xcp and home_st):
             return ""

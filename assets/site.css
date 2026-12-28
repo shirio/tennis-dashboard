@@ -1058,7 +1058,7 @@ table.pin-copy thead tr.gh th .gl { position: static !important; transform: none
 .mp-pop { position: absolute; z-index: 60; width: min(560px, calc(100vw - 16px)); box-sizing: border-box; padding: 14px 16px 12px; border-radius: 16px;
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF7EF 100%); box-shadow: 0 2px 6px rgba(50,45,30,.10), 0 18px 44px rgba(50,45,30,.16); }
 .mp-hd { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); min-height: 22px; flex-wrap: wrap; }
-.mp-hov { font-weight: 400; font-size: 12px; color: var(--muted); flex: 1 1 100%; min-height: 16px; }
+.mp-hov { font-weight: 400; font-size: 12px; color: var(--muted); flex: 1 1 100%; min-height: 16px; min-width: 0; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }  /* always one line, so the map never moves */
 .mp-back { border: 0; background: none; font-size: 20px; line-height: 1; padding: 0 4px 2px 0; color: var(--accent); cursor: pointer; }
 .mp-svg { display: block; width: 100%; height: auto; margin-top: 6px; font-family: Inter, system-ui, sans-serif; }
 .mp-st { max-width: 420px; margin: 6px auto 0; }
@@ -1546,7 +1546,7 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 @media (min-width: 761px) {
   .mp-pop { width: min(760px, calc(100vw - 16px)); padding: 18px 22px 16px; }
   .mp-hd { font-size: 18px; }
-  .mp-hov { font-size: 15px; min-height: 20px; }
+  .mp-hov { font-size: 15px; min-height: 20px; line-height: 20px; }
   .mp-t { font-size: 15px; }
   .mp-st .mp-s { font-size: 19px; }
   .mp-nd { font-size: 13px; }
@@ -2100,4 +2100,32 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
   .unsup .uc { width: 88px; }
   .unsup .uc img { left: 14px; }
   .unsup .uc::before { left: 16px; }
+}
+
+/* match rows line up from the bottom (Shirin's B1, 2026-12-28): the chance shares a line with the team names, and the
+   last set shares one with the last player line above them. Every cell sits on the row's bottom inset (--rp); the
+   sums below are the team line (17.6px) and, on phones, the 3px under each player */
+table.pm td.c-pt, table.pm td.c-op, table.pm td.c-sc { --rp: 12px; vertical-align: bottom; padding-top: var(--rp); padding-bottom: var(--rp); }
+table.pm td .cw > .tm { box-sizing: border-box; min-height: 17.6px; }  /* a match with no team names keeps the line */
+table.pm td.c-sc .scl { display: flex; width: fit-content; margin: 0 auto -1px; }
+table.pm td.c-sc .oddl { line-height: 15.6px; padding: 1px 4px 5px; margin: -1px auto -5px; }
+table.pm td.c-sc .wfr { margin-top: 0; font-size: 12px; line-height: 15.6px; }
+table.pm td.c-sc .wfr .wf { line-height: 15.6px; vertical-align: baseline; }
+table.pm td.c-sc:not(:has(.wfr)) { padding-bottom: calc(var(--rp) + 15.6px); }
+table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 17.6px); }
+@media (max-width: 760px) {
+  table.pm td.c-pt, table.pm td.c-op, table.pm td.c-sc { --rp: 6px; }
+  table.pm td.c-sc { padding-top: 11px; }
+  table.pm td.c-sc .scl { margin-bottom: 1.7px; }
+  table.pm td.c-sc:not(:has(.wfr)) { padding-bottom: calc(var(--rp) + 15.6px); }
+  table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 20.3px); }
+}
+/* a window too narrow for the full rows (site.js fitRows): Partner and Opponents share the squeeze, and a rating with its
+   change drops under the name when they don't fit on one line (Shirin, 2026-12-28) */
+@media (min-width: 761px) {
+  table.pm.tight { width: 100%; }
+  table.pm.tight th, table.pm.tight td { padding-left: 6px; padding-right: 6px; }
+  table.pm.tight th.c-pt, table.pm.tight td.c-pt, table.pm.tight th.c-op, table.pm.tight td.c-op { width: auto; }
+  table.pm.tight td.c-pt, table.pm.tight td.c-op, table.pm.tight td.c-pt .pn, table.pm.tight td.c-op .pn { white-space: normal; }
+  table.pm.tight td.c-lg { white-space: nowrap; }
 }
