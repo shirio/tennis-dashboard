@@ -7,6 +7,9 @@ import { AwsClient } from 'aws4fetch';
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
   json: 'application/json', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', xml: 'application/xml' };
 
+// Tab and home screen icons are staging's own (icons/, a blue ball), so its tabs are easy to tell from the live site's.
+const ICON = /^\/(?:pr-\d+|all)\/assets\/(favicon\.svg|favicon-32\.png|apple-touch-icon\.png)$/;
+
 /** Where a request goes: {redirect} or {keys}, the bucket files to try in order; null when it's no preview address. */
 export function route(pathname) {
   let path;
@@ -26,6 +29,8 @@ export default {
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     const url = new URL(req.url);
     if (url.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n');
+    const icon = ICON.exec(url.pathname);
+    if (icon) return env.ICONS.fetch(new Request(new URL('/' + icon[1], url), req));
     const to = route(url.pathname);
     if (!to) return new Response('Not found', { status: 404 });
     if (to.redirect) return new Response(null, { status: 302, headers: { location: to.redirect + url.search } });
