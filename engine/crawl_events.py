@@ -206,6 +206,35 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
     return crawl
 
 
+FIRST_YEAR = 2024   # oldest season in data/crawl/
+
+
+def crawl_years() -> list[int]:
+    """Every season with crawl files, oldest first. A new season joins by itself with its first results pull."""
+    ys = {int(d.name) for d in (ROOT / "data" / "crawl").glob("20[0-9][0-9]") if any(d.glob("*.json"))}
+    ys |= {int(f.stem[-4:]) for f in (ROOT / "data").glob("tl_team_matches_20[0-9][0-9].json")}
+    return sorted(y for y in ys if y >= FIRST_YEAR)
+
+
+def has_results(crawl: Optional[dict]) -> bool:
+    """At least one match with a winner: before that a season is only schedules, which registration already shows."""
+    return any(ln.get("winner") for m in ((crawl or {}).get("matches") or {}).values() for ln in m.get("lines") or [])
+
+
+def seasons_since(year: int) -> list[int]:
+    """Seasons after ``year`` that have results."""
+    return [y for y in crawl_years() if y > year and has_results(load_crawl(y))]
+
+
+def load_rated_crawl(year: int = 2026) -> Optional[dict]:
+    """The crawl shIQ rates as the current season: ``year``'s, plus every later season's results so far. The rating
+    runs straight on across New Year, so nobody's number moves until new lines come in, and then only through those
+    lines. A person in both keeps ``year``'s record (their starting level)."""
+    crawl = load_crawl(year)
+    later = [load_crawl(y) for y in seasons_since(year)] if crawl else []
+    return merge_crawls([crawl, *later]) if later else crawl
+
+
 _ROSTERS = None
 
 

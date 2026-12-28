@@ -20,7 +20,6 @@ from collections import Counter, defaultdict
 
 from engine.normalize import _nkey
 
-YEARS = (2024, 2025, 2026)
 _MAP: dict | None = None
 _REAL: dict = {}
 
@@ -46,8 +45,8 @@ def alias_map(years: dict | None = None) -> dict:
     if cache and _MAP is not None:
         return _MAP
     if cache:
-        from engine.crawl_events import load_raw_crawl
-        years = {y: c for y in YEARS if (c := load_raw_crawl(y))}
+        from engine.crawl_events import crawl_years, load_raw_crawl
+        years = {y: c for y in crawl_years() if (c := load_raw_crawl(y))}
     gender = _genders(years)
     sigs: dict = defaultdict(set)
     names: dict = {}

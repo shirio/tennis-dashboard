@@ -29,7 +29,7 @@ the club name + captain locally and "State Captain" against other states.
 from __future__ import annotations
 
 from engine import mxq as _mxq
-from datetime import date as _date
+from datetime import date as _date, timedelta as _timedelta
 from engine import parallel
 from engine import retire as _retire
 import functools
@@ -563,6 +563,9 @@ class SeasonBuilder:
         self.people_info = people_info                 # pid -> {page, usta, shiq, bump}
         self.line_tl = line_tl                         # pid -> {"mid|line": [b, a]}
         self.ident = crawl.get("identity_person", {})
+        # teams with no results yet, from the registration rosters: a season can be both, its winter leagues playing
+        # while spring still signs up (merge_registration)
+        self.forming = set(crawl.get("teams") or {}) if crawl.get("registration") else crawl.get("forming") or set()
         self.teams = crawl.get("teams", {})
         self.matches = crawl.get("matches", {})
         self.champs = crawl.get("champ_flights", {})
@@ -602,7 +605,7 @@ class SeasonBuilder:
             if not tag or not div or not lvl:
                 continue
             mids = self.team_mids(tid)
-            if not mids and not self.c.get("registration"):
+            if not mids and tid not in self.forming:
                 continue
             if not self.section:
                 self.section = (t.get("section") or "").replace("USTA/", "").title()
@@ -883,7 +886,7 @@ class SeasonBuilder:
             dates = [self.matches[x]["date"] for x in all_mids]
             leagues[lid] = {"lid": lid, "season": g["season"], "tag": g["tag"], "div": g["div"], "level": g["level"],
                             "flights": flights, "n": len(g["teams"]),
-                            "status": "registration" if self.c.get("registration") else "progress" if pending else "complete",
+                            "status": "registration" if self.forming.issuperset(g["teams"]) else "progress" if pending else "complete",
                             "from": min(dates, key=_dk) if dates else "", "to": max(dates, key=_dk) if dates else ""}
             self.attach_champs(lid, g, leagues[lid], teams, tid_short, matches, champs, people)
         self.raw_of = defaultdict(list)
@@ -1441,7 +1444,8 @@ def _people_table(pids: set, crawl: dict, info: dict, year: int) -> dict:
         row = [name_case(person.get("name") or i.get("name") or ""), i.get("page")]
         # teams forming in registration play on the newest year-end list (2027 rosters: the Dec 2026 ratings;
         # Shirin, 2026-12-10), not the rating their last crawl showed
-        row.append((i.get("usta") or season_level(person, year)) if crawl.get("registration") else season_level(person, year))
+        reg = crawl.get("registration") or pid in (crawl.get("forming_people") or ())
+        row.append((i.get("usta") or season_level(person, year)) if reg else season_level(person, year))
         row.append(round(float(i["shiq"]), 2) if i.get("shiq") is not None else None)
         row.append(i.get("bump"))
         row.append(i.get("usta") or None)  # newest year-end rating we have ("USTA now" on rosters)
@@ -2536,6 +2540,69 @@ def registration_crawl(year: int, latest: dict, older: tuple = (), today: _date 
             "people": people, "identity_person": ident}
 
 
+def _crawl_tid(tid: str) -> str:
+    """A registration team id as the results crawl spells it: without the subflight ("... / A")."""
+    area, league, flight, name = tid.split("|", 3)
+    return "|".join((area, league, re.sub(r"\s*/\s*[A-Z0-9]{1,3}\s*$", "", flight), name))
+
+
+def merge_registration(crawl: dict, reg: dict) -> dict:
+    """One crawl for a season that is playing and signing up at once (2027 from January 2: Nevada's winter 40+ has
+    results while its other leagues are still forming). The results crawl wins wherever it has a team or match; the
+    registration rosters add the teams it doesn't have yet, posted schedules, start times and links for rostered
+    players with no line yet. "forming" holds the teams whose flight has no result yet, so each league gets its own
+    status. Neither input is changed."""
+    def flight_of(tid):
+        return tid.rsplit("|", 1)[0]
+
+    def caps(t):
+        return norm_name(t.get("captain") or "")
+    teams, matches = dict(crawl.get("teams") or {}), dict(crawl.get("matches") or {})
+    league_ms = {k: m for k, m in matches.items() if k.startswith("L")}
+    started = {flight_of(t) for m in league_ms.values() if played(m) for t in m.get("teams") or [] if t}
+    covered: dict = defaultdict(set)  # flight -> captains of its teams in the results crawl
+    for tid, t in teams.items():
+        if t.get("kind") == "league" and caps(t):
+            covered[flight_of(tid)].add(caps(t))
+    tid_of, forming = {}, set()
+    for rid, t in (reg.get("teams") or {}).items():
+        tid = _crawl_tid(rid)
+        if tid in teams:
+            have = teams[tid]
+            teams[tid] = {**t, **{k: v for k, v in have.items() if v}, "match_ids": have.get("match_ids") or []}
+        elif flight_of(tid) in started and caps(t) in covered[flight_of(tid)]:
+            continue  # renamed since: the results crawl has this captain's team under its new name
+        else:
+            teams[tid] = t
+        tid_of[rid] = tid
+        if flight_of(tid) not in started:
+            forming.add(tid)
+    now = max((_dk(m.get("date")) for m in league_ms.values() if played(m)), default=(0, 0, 0))
+    pairs = {(m.get("date"), frozenset(m.get("teams") or [])) for m in league_ms.values()}
+    for mid, m in (reg.get("matches") or {}).items():
+        if not all(t in tid_of for t in m["teams"]):
+            continue
+        ts = [tid_of[t] for t in m["teams"]]
+        have = matches.get(mid)
+        if have is not None:
+            # the scorecard has no start time until it's played; a rescheduled match's old time is no use
+            if not played(have) and have.get("date") == m["date"] and have.get("teams") == ts:
+                matches[mid] = {**have, **{k: m[k] for k in ("time", "home_known") if m.get(k)}}
+        elif (m["date"], frozenset(ts)) not in pairs and (_dk(m["date"]) > now or flight_of(ts[0]) not in started):
+            matches[mid] = dict(m, teams=ts)
+    ident = dict(crawl.get("identity_person") or {})
+    for k, pid in (reg.get("identity_person") or {}).items():
+        nm, _, rid = k.partition("#")
+        if rid in tid_of:
+            ident.setdefault(f"{nm}#{tid_of[rid]}", pid)
+    people = dict(crawl.get("people") or {})
+    extra = {p: v for p, v in (reg.get("people") or {}).items() if p not in people}
+    # an earlier season's record, so without that season's matches
+    people.update({p: dict(v, matches=[], teams=[]) for p, v in extra.items()})
+    return dict(crawl, teams=teams, matches=matches, identity_person=ident, people=people, forming=forming,
+                forming_people=set(extra))
+
+
 def fmt_time(t: str) -> str:
     """'2:00 PM' -> '2pm', '2:30 PM' -> '2:30pm' (Shirin, 2026-12-21)."""
     m = re.match(r"^(\d{1,2})(?::(\d\d))?\s*([AaPp])\.?[Mm]\.?$", (t or "").strip())
@@ -2593,10 +2660,12 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict, year: int |
     (data/tl_rosters_<year>_<st>.json teams[...].schedule, from the Mac crawl; Shirin 2026-12-21: "some schedules
     are out now"). Each match is on both teams' schedules: it is kept once, keyed "LS" + a stable digest of
     league, flight, date and the two teams. Each row says whether the team is home and the start time (Mac
-    crawl, 2026-12-21), so the home team goes first and the time rides along (Shirin's H1, 2026-12-21). A row
+    crawl, 2026-12-21), so the home team goes first and the time rides along (Shirin's H1, 2026-12-21). A match whose
+    TennisLink id is known is keyed "L" + that id, the key its result comes in under, so its page keeps its address. A row
     without the home flag falls back to name order with no time."""
     import hashlib
     out: dict = {}
+    slots: set = set()
     fixes = schedule_time_fixes(year) if year else {}
     lvl_known = level_times(year) if year else {}
     # TennisLink fills a level's schedule with one placeholder time until the real ones are set: when every row of a
@@ -2615,9 +2684,11 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict, year: int |
             if not otid or otid == tid or otid not in teams or tid not in teams:
                 continue
             a, b = sorted((tid, otid), key=lambda x: (norm_name(teams[x]["name"]), x))
-            mid = "LS" + hashlib.sha1("|".join((league, flight, d, a, b)).encode()).hexdigest()[:12]
-            if mid in out:
+            slot = "LS" + hashlib.sha1("|".join((league, flight, d, a, b)).encode()).hexdigest()[:12]
+            mid = f"L{r['match_id']}" if r.get("match_id") else slot
+            if slot in slots or mid in out:
                 continue
+            slots.add(slot)
             hk = isinstance(r.get("home"), bool)
             if hk:
                 a, b = (tid, otid) if r["home"] else (otid, tid)
@@ -2762,14 +2833,20 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         print(f"  [mxQ] {mxq.compute(year_crawls, shiq_e, GENDER, ALIAS)} mixed lines rated")
     pending, xraw = [], []
     year_crawls = dict(year_crawls)
-    ny = max(year_crawls) + 1 if year_crawls else None
-    reg = registration_crawl(ny, year_crawls[ny - 1], tuple(year_crawls[y] for y in sorted(year_crawls, reverse=True) if y < ny - 1)) if ny else None
     REG_TEAMS.clear()
-    reg_pids = set()
-    if reg:
-        year_crawls[ny] = reg
-        reg_pids = {ALIAS.get(p, p) for p in reg["identity_person"].values()}
-        print(f"  [reg] {len(reg['teams'])} registration teams, {len(reg_pids)} linked people")
+    reg_pids: dict = {}
+    # the season after the newest one with results is all registration; the newest one can still have leagues signing up
+    ny = max(year_crawls) if year_crawls else None
+    for y in ([ny, ny + 1] if ny else []):
+        prev = [year_crawls[k] for k in sorted(year_crawls, reverse=True) if k < y]
+        reg = registration_crawl(y, prev[0], (*prev[1:], year_crawls.get(y))) if prev else None
+        if not reg:
+            continue
+        year_crawls[y] = merge_registration(year_crawls[y], reg) if year_crawls.get(y) else reg
+        reg_pids[y] = {ALIAS.get(p, p) for p in year_crawls[y]["identity_person"].values()}
+        print(f"  [reg] {y}: {len(reg['teams'])} registration teams, "
+              f"{len({ALIAS.get(p, p) for p in reg['identity_person'].values()})} linked people"
+              + (f"; {len(year_crawls[y]['forming'])} teams still without a result" if "forming" in year_crawls[y] else ""))
 
     def build_state(st):
         """One state's files, except its season files: those wait in `pending` until every state's links are known."""
@@ -2785,7 +2862,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 continue
             # a season we never crawled has only the odd team that met another state at Nationals: no pages for it
             if AREA_SECTION.get(st.upper()) == "Mid-Atlantic" and not crawl.get("registration") \
-                    and not (DATA_DIR / "crawl" / str(year) / f"{st.lower()}.json").exists():
+                    and not (DATA_DIR / "crawl" / str(year) / f"{st.lower()}.json").exists() \
+                    and not ("forming" in crawl and (DATA_DIR / f"tl_rosters_{year}_{st.lower()}.json").exists()):
                 continue
             sb = SeasonBuilder(crawl, year, st, people_info, line_tl)
             res = sb.build()
@@ -2918,16 +2996,20 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 for mid in ma:
                     MATCH_LINKS[mid] = [st.lower(), year, season]
                     MATCH_STATES.setdefault(mid, {})[st.lower()] = [st.lower(), year, season]
+                on_line = {(p_, m_[s_]) for m_ in ma_raw.values() for ln_ in m_["lines"] for s_ in "ha" for p_ in ln_[s_]}
                 for t in tm.values():
                     rec = next((r[1:3] for f in lg[t["lid"]]["flights"] for r in f["st"] if r[0] == t["t"]), [0, 0])
-                    if crawl.get("registration"):  # player pages list the teams they're registering on (Shirin, 2026-12-12)
-                        L_ = lg[t["lid"]]
+                    L_ = lg[t["lid"]]
+                    signing = L_["status"] == "registration"
+                    # player pages list the teams they're registering on (Shirin, 2026-12-12), and keep a team whose
+                    # league has just started there until their first line for it puts it on their Teams card
+                    if signing or ("forming" in crawl and L_["status"] == "progress"):
                         for p_, *_ in t.get("ro") or []:
                             p_ = plist[p_] if isinstance(p_, int) else p_  # rosters hold people-table indices by now
-                            if p_ in reg_pids:
+                            if p_ in reg_pids.get(year, ()) and (p_, t["t"]) not in on_line:
                                 REG_TEAMS.setdefault(p_, []).append([st.lower(), year, season, t["t"], t["lid"], t["n"],
                                                                       L_["level"], L_["tag"], L_["div"]])
-                    for raw_tid in ([] if crawl.get("registration") else sb.raw_of.get(t["t"], [])):  # no matches yet: player pages keep the played season as current
+                    for raw_tid in ([] if signing else sb.raw_of.get(t["t"], [])):  # no matches yet: player pages keep the played season as current
                         TEAM_LINKS[raw_tid] = [st.lower(), year, season, t["t"], t["lid"], rec[0], rec[1]]
                     search_teams.append([t["n"], year, season, t["t"], v["div"] if False else lg[t["lid"]]["div"],
                                          lg[t["lid"]]["level"], lg[t["lid"]]["tag"], t.get("cap")])
@@ -2936,7 +3018,9 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                                                                    separators=(",", ":")) + ");\n", encoding="utf-8")
                 xp_years.append(year)
             stats[(st, year)] = (len(res["leagues"]), len(res["teams"]), len(res["matches"]))
-        index["reg"] = [str(y) for y, c in year_crawls.items() if c and c.get("registration") and str(y) in index["years"]]
+        # years where nothing has been played yet: every league of this region is still signing up
+        index["reg"] = [y for y, ss in index["years"].items()
+                        if ss and all(L["status"] == "registration" for lg in ss.values() for L in lg.values())]
         index["teams"] = search_teams
         index["xp"] = xp_years  # years with a Singles & Doubles explorer file
         # lefties (Shirin's list, data/lefties.json): the explorers put her L hand after their names (2026-12-09)
@@ -2957,15 +3041,14 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
         # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
-        # players with 10+ mixed lines in the newest played year
-        play_y = max([int(y) for y, c in year_crawls.items() if c and not c.get("registration")] or [0])
+        # players with 10+ mixed lines in the past year
+        year_ago = (_date.today() - _timedelta(days=365)).timetuple()[:3]
 
         def _mx(cpid, sq):
             pts = _mxq.DISP.get(cpid)
             if not pts:
                 return None
-            ly = pts[-1][0][0]
-            if sq is None or (ly >= play_y and sum(1 for k, _ in pts if k[0] == ly) >= 10):
+            if sq is None or sum(1 for k, _ in pts if k >= year_ago) >= 10:
                 return round(pts[-1][1], 2)
             return None
         plist = sorted({(name_case(v.get("name")), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "",

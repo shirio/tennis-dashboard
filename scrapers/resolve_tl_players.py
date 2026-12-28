@@ -333,6 +333,27 @@ DISTRICTS = {"nv": "NEVADA", "ut": "UTAH", "id": "IDAHO", "co": "COLORADO",
              "nc": "NO. CALIFORNIA"}
 
 
+def add_lookups(out: dict) -> int:
+    """Rostered players on no ratings list whose rating was looked up by name (scrapers/tl_ntrp_lookup.py keeps it as
+    "lookup" on the season's registration rosters): they count like a row of their district's list, so a new
+    self-rate keeps one person id from registration to their first match."""
+    names = {**DISTRICTS, "sf": "NO. CALIFORNIA"}
+    n = 0
+    for f in sorted((ROOT / "data").glob(f"tl_rosters_{YEAR}_*.json")):
+        district = names.get(f.stem.rsplit("_", 1)[-1])
+        if district not in out:
+            continue
+        have = {r.get("history_url") for rows in out[district].values() for r in rows}
+        for t in json.loads(f.read_text())["teams"].values():
+            for r in t.get("roster") or []:
+                lk = r.get("lookup") or {}
+                if lk.get("history_url") and lk.get("level") and lk["history_url"] not in have:
+                    have.add(lk["history_url"])
+                    out[district][norm(r["name"])].append({**lk, "name": lk.get("name") or r["name"]})
+                    n += 1
+    return n
+
+
 def load_area_lists() -> dict:
     """{district: {normalized name: [list rows]}} for every list present."""
     out = {"NEVADA": collections.defaultdict(list)}
@@ -345,6 +366,8 @@ def load_area_lists() -> dict:
         out[district] = collections.defaultdict(list)
         for r in json.loads(f.read_text()):
             out[district][norm(r["name"])].append(r)
+    if n := add_lookups(out):
+        print(f"{n} rostered players on no list, from their looked-up ratings")
     # A player can be listed in two districts (Las Vegas men on the Montana
     # list too). Keep them only on their home state's list when that list is
     # loaded, so their person stays in their own state. Nevada's list is never

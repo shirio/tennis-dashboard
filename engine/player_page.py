@@ -201,7 +201,7 @@ def _score(score: str, won: bool) -> str:
     return "".join(out)
 
 
-MXQ_HEADER_LINES = 10   # mixed lines in the header's year that earn mxQ a place beside shIQ
+MXQ_HEADER_LINES = 10   # mixed lines in the header's year, or the past 12 months, that earn mxQ a place beside shIQ
 
 
 def _mxq_tip(root: str, wtn: str = "") -> str:
@@ -243,6 +243,12 @@ def _past_year_lines(rows: list[dict]) -> tuple[int, int]:
         if k and tuple(k) >= since and not _row_mixed(r):
             n[0 if "singles" in r["line"].lower() else 1] += 1
     return n[0], n[1]
+
+
+def _past_year_mixed(rows: list[dict]) -> int:
+    """Mixed lines played in the past year. The calendar year alone would drop everybody's mxQ in January."""
+    since = (date.today() - timedelta(days=365)).timetuple()[:3]
+    return sum(1 for r in rows if _row_mixed(r) and (k := _dk(r["date"])) and tuple(k) >= since)
 
 
 def _wl(p) -> str:
@@ -740,6 +746,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         rteams.append(x)
     rteams.sort(key=lambda x: (x["y"], _SEASON_RANK.get(x["s"], 9), "x" in x, x["lg"], x["v"]))
     cy, cur_season = _current_season()
+    # Winter follows fall: last fall's teams stay on the card (many still have matches in January) until the player
+    # has a line this winter, or spring starts. Without this, one winter result anywhere empties every Teams card.
+    if cur_season == "winter" and ly == str(int(cy or 0) - 1) and any(z[3]["s"] == "fall" for z in trows):
+        cy, cur_season = ly, "fall"
     _cy = info.get("cur_year")
     pd = {"v": 1, "g": g, "nm": name, "ly": ly, "cs": [cy, cur_season], "cy": _cy,
           "yrs": [list(t) + ([(info.get("ap") or {})[t[0]]] if t[0] in (info.get("ap") or {}) else []) for t in (info.get("years") or [])], "lv": float(lvl) if lvl is not None else None, "lt": letter or "",
@@ -790,7 +800,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     if cur:
         m_cols += f'<span class="msep"></span><div class="mc"><span class="l">{_e(ly)}</span><span class="v">{_wl(tot)}</span><span class="s">{sd or "&nbsp;"}</span></div>'
     mq = _mxq_now(info.get("cpid"))
-    n_mx = sum(1 for r in cur if _row_mixed(r))
+    n_mx = max(sum(1 for r in cur if _row_mixed(r)), _past_year_mixed(played))
     qk = {"F": "q-w", "M": "q-m"}.get(info.get("gender") or "", "")
     if sq is not None:
         aside = []
