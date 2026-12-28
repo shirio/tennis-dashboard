@@ -201,7 +201,7 @@ def _score(score: str, won: bool) -> str:
     return "".join(out)
 
 
-MXQ_HEADER_LINES = 10   # mixed lines in the past year that earn mxQ a place beside shIQ
+MXQ_HEADER_LINES = 10   # mixed lines in the header's year, or the past 12 months, that earn mxQ a place beside shIQ
 
 
 def _mxq_tip(root: str, wtn: str = "") -> str:
@@ -246,7 +246,7 @@ def _past_year_lines(rows: list[dict]) -> tuple[int, int]:
 
 
 def _past_year_mixed(rows: list[dict]) -> int:
-    """Mixed lines played in the past year. Not the calendar year's: on January 2 nobody would have enough."""
+    """Mixed lines played in the past year. The calendar year alone would drop everybody's mxQ in January."""
     since = (date.today() - timedelta(days=365)).timetuple()[:3]
     return sum(1 for r in rows if _row_mixed(r) and (k := _dk(r["date"])) and tuple(k) >= since)
 
@@ -797,7 +797,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     if cur:
         m_cols += f'<span class="msep"></span><div class="mc"><span class="l">{_e(ly)}</span><span class="v">{_wl(tot)}</span><span class="s">{sd or "&nbsp;"}</span></div>'
     mq = _mxq_now(info.get("cpid"))
-    n_mx = _past_year_mixed(played)
+    n_mx = max(sum(1 for r in cur if _row_mixed(r)), _past_year_mixed(played))
     qk = {"F": "q-w", "M": "q-m"}.get(info.get("gender") or "", "")
     if sq is not None:
         aside = []
