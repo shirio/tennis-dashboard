@@ -69,6 +69,15 @@ def asset_v(name: str) -> str:
     return "?v=" + hashlib.md5(f.read_bytes()).hexdigest()[:10] if f.exists() else ""
 
 
+SITE_URL = "https://tennismenace.app"
+
+
+def canonical_html(path: str) -> str:
+    """The page's one address for Google, always https. Pages whose address needs its query (Home, League, Team,
+    Match...) must NOT carry this: site.js sets theirs, and Google wants the raw HTML and the script never to differ."""
+    return f'<link rel="canonical" href="{SITE_URL}/{_html.escape(path)}">'
+
+
 def head_html(title: str, root: str = "", extra: str = "", versioned: bool = False) -> str:
     # each page has its own title so Google can tell them apart (Shirin, 2026-12-25; every tab used to read
     # "Tennis Menace"). League, team, match and playoff pages name themselves in site.js (setTitle).
@@ -125,5 +134,6 @@ def write_shells(states: list) -> None:
         (ROOT / fn).write_text(html, encoding="utf-8")
     faq = (Path(__file__).parent / "faq_body.html").read_text(encoding="utf-8")
     (ROOT / "faq.html").write_text(shell("static", "FAQ · Tennis Menace", states, body_extra=faq)
+                                   .replace("\n</head>", "\n" + canonical_html("faq.html") + "\n</head>", 1)
                                    .replace('<body data-page="static">', '<body data-page="static">')
                                    .replace(header_html("", ""), header_html("", "faq")), encoding="utf-8")

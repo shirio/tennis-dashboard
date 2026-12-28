@@ -27,7 +27,7 @@ import re
 from collections import defaultdict
 from datetime import date, timedelta
 
-from engine.site_pages import head_html, header_html
+from engine.site_pages import canonical_html, head_html, header_html
 
 POSTSEASON = ("Playoff", "Districts", "Regionals", "Sectionals", "Nationals")
 GBG = {"W": [("#EDD4DF", "#E9C9D7"), ("#DB99B8", "#D27FA6"), ("#C66E9B", "#B84A82"), ("#A85685", "#922C67"), ("#8B4A73", "#6E1D50"), ("#6E415E", "#4A1236")],
@@ -821,7 +821,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     name_head, name_last = name[:_cut], name[_cut:]
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
             '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="#8E978B" stroke-width="1.4" stroke-linejoin="round"/></svg></button>')
-    head = head_html(page_title(name, lvl, city_state), root)
+    head = head_html(page_title(name, lvl, city_state), root, extra="\n" + canonical_html(page))
     # pview.js swaps each <i data-pv> slot for its part of the page, before site.js and player.js run
     return f"""{head}
 <body data-page="player" data-g="{g}">{header_html(root)}

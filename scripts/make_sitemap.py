@@ -10,12 +10,15 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 PER_FILE = 45000
+# Empty without a query (?st=..&t=..), so their bare addresses aren't pages. Google reaches the real ones by link.
+NOT_PAGES = {"league.html", "team.html", "match.html", "playoff.html"}
 
 
 def main(site: str, base: str) -> None:
     root = Path(site)
     base = base.rstrip("/")
     pages = sorted(p.relative_to(root).as_posix() for p in root.rglob("*.html"))
+    pages = [p for p in pages if p not in NOT_PAGES]
     # The front page is served at "/", not "/index.html"
     urls = [f"{base}/" if p == "index.html" else f"{base}/{p}" for p in pages]
     chunks = [urls[i:i + PER_FILE] for i in range(0, len(urls), PER_FILE)]
