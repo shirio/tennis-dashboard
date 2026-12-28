@@ -2094,3 +2094,12 @@ table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 17.6px); }
   table.pm td.c-sc:not(:has(.wfr)) { padding-bottom: calc(var(--rp) + 15.6px); }
   table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 20.3px); }
 }
+/* a window too narrow for the full rows (site.js fitRows): Partner and Opponents share the squeeze, and a rating with its
+   change drops under the name when they don't fit on one line (Shirin, 2026-12-28) */
+@media (min-width: 761px) {
+  table.pm.tight { width: 100%; }
+  table.pm.tight th, table.pm.tight td { padding-left: 6px; padding-right: 6px; }
+  table.pm.tight th.c-pt, table.pm.tight td.c-pt, table.pm.tight th.c-op, table.pm.tight td.c-op { width: auto; }
+  table.pm.tight td.c-pt, table.pm.tight td.c-op, table.pm.tight td.c-pt .pn, table.pm.tight td.c-op .pn { white-space: normal; }
+  table.pm.tight td.c-lg { white-space: nowrap; }
+}
