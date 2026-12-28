@@ -52,6 +52,7 @@ runs:
       shell: bash
       env:
         ALL_STATES: "1"
+        PYTHONHASHSEED: "0"   # some ties are settled by set order: keep pages from changing between identical builds
       run: python3 -u -W ignore -c "from engine.build_directory import build_directory; build_directory()"
 
     - name: Stage site files
