@@ -1717,6 +1717,28 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mp-svg.ma-map { margin-top: 8px; }
 .mp-svg.ma-map .mp-t.nc-t { font-size: 10.5px; font-weight: 500; fill: var(--ink); pointer-events: none; }
 .mp-svg.ma-map .mp-t.nc-t.on { fill: #FFFFFF; font-weight: 600; }
+/* the whole state as one choice (Shirin's board pick W1, 2026-12-28): a clay outline and a button tied to it */
+.ma-wrap { position: relative; }
+.mp-svg.ma-map { overflow: visible; }  /* the outline at the map's edges */
+.ma-ol { fill: #FFFFFF; stroke: #C4662B; stroke-width: 7.7; stroke-linejoin: round; cursor: pointer; }
+.ma-ln { fill: none; stroke: #C4662B; stroke-width: 2.4; }
+.ma-all { position: absolute; border: 0; border-radius: 999px; padding: 8px 14px; color: #FFFFFF; background: linear-gradient(135deg, #E39A4C, #B4521F);
+  font: inherit; font-size: 14px; line-height: 17px; font-weight: 600; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 6px rgba(120, 60, 20, .28); }
+.ma-va .ma-all { left: 1.5%; top: 27%; }
+.ma-md .ma-all { left: 5%; top: 80%; }
+.ma-wrap.hov .ma-ol { stroke: #B4521F; stroke-width: 11; }
+.ma-wrap.hov .ma-ln { stroke: #B4521F; }
+.ma-wrap.hov .ma-all { filter: brightness(1.06); }
+.ma-wrap.hov .mp-a[data-area] { fill: #F3D3B8; }
+.ma-wrap.hov .mp-a.nd { fill: #F8E6D6; }
+.ma-wrap.hov .mp-t.nc-t.on { fill: var(--ink); }
+@media (min-width: 761px) {
+  .ma-ol { stroke-width: 4.5; }
+  .ma-ln { stroke-width: 1.2; }
+  .ma-wrap.hov .ma-ol { stroke-width: 6.3; }
+  .ma-all { padding: 10px 18px; font-size: 17px; line-height: 21px; }
+  .ma-va .ma-all { left: 5.5%; top: 30%; }
+}
 @media (min-width: 761px) {
   .nc-maps { flex-direction: row; align-items: center; }
   .nc-maps .mp-svg { flex: 1 1 0; min-width: 0; }

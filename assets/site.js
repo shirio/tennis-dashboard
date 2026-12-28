@@ -413,6 +413,10 @@
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/mamap.js'; sc.onload = cb; document.head.appendChild(sc);
   }
   // Virginia's or Maryland's areas on the state's real map (counties in no area grey)
+  // The whole state is one more choice: outlined, with a "See All Virginia" button tied to the outline by a line
+  // (Shirin's board pick W1, 2026-12-28: "All of Virginia" in the header wasn't visible enough). The button sits in the
+  // map's empty corner; the line runs from under it to a point on the border.
+  var MA_ALL = { va: 'M88 78L112 143', md: 'M112 188L171 78' };
   function maSvg(st) {
     var S = TM_MAMAP[st], m = S.main, cur = ST === st ? areaNow(st) : '', sh = '', lb = '';
     sh = m.n.map(function (d) { return '<path class="mp-a nd" d="' + d + '"/>'; }).join('');
@@ -421,7 +425,11 @@
       sh += '<path class="mp-a' + on + '" data-area="' + a + '" d="' + v[0] + '"/>';
       lb += '<text class="mp-t nc-t ma-t' + on + '" x="' + v[1] + '" y="' + (v[2] + 4) + '" text-anchor="middle">' + esc(S.names[a]) + '</text>';
     });
-    return '<svg class="mp-svg ma-map" viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="' + esc(S.name) + ' areas"><defs>' + MAP_GRAD + '</defs>' + sh + lb + '</svg>';
+    // every shape again underneath with a thick line, so only the state's outer border shows
+    var all = m.n.concat(Object.keys(m.a).map(function (a) { return m.a[a][0]; })).join('');
+    return '<div class="ma-wrap ma-' + st + '"><svg class="mp-svg ma-map" viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="' + esc(S.name) + ' areas"><defs>' + MAP_GRAD + '</defs>' +
+      '<path class="ma-ln" d="' + MA_ALL[st] + '"/><path class="ma-ol" data-area="" d="' + all + '"/>' + sh + lb + '</svg>' +
+      '<button type="button" class="ma-all" data-area="">See All ' + esc(S.name) + '</button></div>';
   }
   function loadNcMap(cb) {
     if (window.TM_NCMAP) return cb();
@@ -505,9 +513,7 @@
         pop._st = w === 'nc' ? 'sf' : MA_AREAS[w] ? w : '';
         pop.classList.toggle('mp-nc', w === 'nc' || !!MA_AREAS[w]);
         if (MA_AREAS[w]) {
-          var cm = ST === w ? areaNow(w) : null;
-          pop.innerHTML = '<div class="mp-hd"><button type="button" class="mp-back" aria-label="Mid-Atlantic states">‹</button>' + esc(TM_MAMAP[w].name) +
-            '<button type="button" class="nc-all' + (cm === '' ? ' on' : '') + '" data-area="">All of ' + esc(TM_MAMAP[w].name) + '</button><span class="mp-hov"></span></div>' + maSvg(w);
+          pop.innerHTML = '<div class="mp-hd"><button type="button" class="mp-back" aria-label="Mid-Atlantic states">‹</button>' + esc(TM_MAMAP[w].name) + '<span class="mp-hov"></span></div>' + maSvg(w);
           return;
         }
         if (w === 'nc') {
@@ -529,9 +535,10 @@
       var left = Math.min(r.right - pop.offsetWidth, W - 8 - pop.offsetWidth);
       pop.style.left = Math.max(8, left) + 'px';
       pop.addEventListener('mouseover', function (e) {
-        var t = e.target.closest('[data-sec], [data-st], path[data-area]'), h = pop.querySelector('.mp-hov');
+        var t = e.target.closest('[data-sec], [data-st], path[data-area], .ma-all'), h = pop.querySelector('.mp-hov');
         pop.querySelectorAll('.hov').forEach(function (x) { x.classList.remove('hov'); });
         if (!t) { h.textContent = ''; return; }
+        if (t.getAttribute('data-area') === '') { h.textContent = ''; t.closest('.ma-wrap').classList.add('hov'); return; }  // the whole state lights up
         if (t.hasAttribute('data-area')) {  // the same area in the full map and the Bay Area close-up
           var ar = t.getAttribute('data-area');
           pop.querySelectorAll('path[data-area="' + ar + '"]').forEach(function (x) { x.classList.add('hov'); });
