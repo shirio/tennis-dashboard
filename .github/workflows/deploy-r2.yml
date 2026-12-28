@@ -8,7 +8,7 @@ name: Deploy public site to Cloudflare R2
 # Run it by hand with "full" ticked to force a rebuild.
 #
 # _deploy/live.json in the bucket says which commit is live. It reads "uploading" while files are going up, so a
-# deploy that dies halfway is followed by a full one.
+# deploy that dies halfway is followed by a full one. _staging/ holds the previews (preview.yml).
 #
 # Needs these repo settings (Settings > Secrets and variables > Actions):
 #   secrets   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
@@ -73,58 +73,29 @@ jobs:
             !/data/
             /data/schedule/
 
-      - uses: actions/setup-python@v5
-        if: steps.cfg.outputs.ok == 'true'
-        with:
-          python-version: "3.12"
-
       - name: Install rclone
         if: steps.cfg.outputs.ok == 'true'
         run: curl -fsSL https://rclone.org/install.sh | sudo bash
 
-      - name: Compare with the live site
+      - name: Which commit is live
         if: steps.cfg.outputs.ok == 'true'
-        id: plan
+        id: live
         env:
           FORCE: ${{ inputs.full }}
         run: |
-          live=$(rclone cat "r2:$R2_BUCKET/_deploy/live.json" 2>/dev/null | jq -r 'select(.state == "live") | .sha' || true)
-          if [ "$FORCE" = "true" ] || ! [[ "$live" =~ ^[0-9a-f]{40}$ ]] \
-              || ! git fetch --quiet --depth=1 --filter=blob:none origin "$live"; then
-            live=
-          fi
-          if [ -n "$live" ]; then git diff --no-renames --name-only "$live" HEAD > /tmp/changed; else : > /tmp/changed; fi
-          mode=$(python3 scripts/site_deploy.py plan "$live" < /tmp/changed)
-          echo "live: ${live:-unknown}, $(wc -l < /tmp/changed) files changed since -> $mode deploy" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          sha=$(rclone cat "r2:$R2_BUCKET/_deploy/live.json" 2>/dev/null | jq -r 'select(.state == "live") | .sha' || true)
+          if [ "$FORCE" = "true" ]; then sha=; fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-      - name: Quick build
-        if: steps.plan.outputs.mode == 'quick'
-        run: |
-          mkdir -p _site
-          rclone copy "r2:$R2_BUCKET" _site --include "/*_directory.html" --include "/sitedata/states.js"
-          python3 scripts/site_deploy.py quick _site
+      - uses: ./.github/actions/build-site
+        if: steps.cfg.outputs.ok == 'true'
+        id: plan
+        with:
+          against: ${{ steps.live.outputs.sha }}
 
-      - name: Get the crawl data
+      - name: Sitemap
         if: steps.plan.outputs.mode == 'full'
-        run: |
-          printf '/*\n!/players/\n!/sitedata/\n' | git sparse-checkout set --no-cone --stdin
-
-      - name: Build every page for all states
-        if: steps.plan.outputs.mode == 'full'
-        env:
-          ALL_STATES: "1"
-        run: python3 -W ignore -c "from engine.build_directory import build_directory; build_directory()"
-
-      - name: Stage site files
-        if: steps.plan.outputs.mode == 'full'
-        run: |
-          mkdir -p _site
-          cp ./*.html _site/
-          cp -r assets _site/
-          mv players sitedata _site/
-          python3 scripts/make_sitemap.py _site "$SITE_URL"
-          du -sh _site; find _site -type f | wc -l
+        run: python3 scripts/make_sitemap.py _site "$SITE_URL"
 
       - name: Upload changed files to R2
         if: steps.plan.outputs.mode == 'full' || steps.plan.outputs.mode == 'quick'
@@ -141,7 +112,7 @@ jobs:
           # 256 at a time: files are ~10 KB, so nearly all the time is waiting for R2 to answer.
           verb=copy; [ "$MODE" = full ] && verb=sync
           rclone $verb _site "r2:$R2_BUCKET" \
-            --exclude "/assets/**" --exclude "/_deploy/**" \
+            --exclude "/assets/**" --exclude "/_deploy/**" --exclude "/_staging/**" \
             --checksum --fast-list --transfers 256 --checkers 64 --s3-no-head \
             --header-upload "Cache-Control: public, max-age=300" \
             --stats 30s --stats-one-line --stats-log-level NOTICE

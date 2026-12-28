@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.side == 'old' && '0054472e8' || github.sha }}
+          ref: ${{ matrix.side == 'old' && '0054472e893ac833a6330911f603691290428969' || github.sha }}
           fetch-depth: 1
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}

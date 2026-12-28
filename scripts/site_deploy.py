@@ -21,7 +21,7 @@ GENERATED = re.compile(r"(players|sitedata)/|[a-z]{2}_directory\.html$|"
                        r"(index|leagues|league|team|match|playoff|explorer|schedule|matchups|team-matchups|faq)\.html$")
 QUICK = re.compile(r"assets/|engine/faq_body\.html$|data/schedule/events-|[^/]+\.html$")
 # Code and data the build reads. Anything not listed here or above (notes, docs, tests, scrapers) isn't on the site.
-FULL = re.compile(r"engine/(?!test_)|data/|scripts/(site_deploy|make_sitemap)\.py$|\.github/workflows/deploy-r2\.yml$")
+FULL = re.compile(r"engine/(?!test_)|data/|scripts/(site_deploy|make_sitemap)\.py$|\.github/(workflows/deploy-r2\.yml|actions/build-site/)")
 
 
 def plan(live: str, files: list[str]) -> str:
