@@ -2049,3 +2049,5 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
   .sc-ev.po .sc-ls { grid-column: 2 / 4; }
   .sc-ev.po .sc-l { flex-direction: row; gap: 4px 8px; }
 }
+
+@media (max-width: 380px) { .ptabs:has(button:nth-child(5)) button { padding: 6px; } }
