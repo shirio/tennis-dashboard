@@ -116,12 +116,15 @@ if __name__ == "__main__":
 
 class TestYearEndWindow(unittest.TestCase):
     def test_summer_and_late_matches_do_not_count(self):
-        self.assertTrue(bump.counts_toward_year_end("6/16/2026", "2026 USTA ADULT LEAGUE 18 & OVER"))
-        self.assertFalse(bump.counts_toward_year_end("7/14/2026", "2026 NTA SUMMER LEAGUE"))
-        self.assertFalse(bump.counts_toward_year_end("11/14/2026", "2026 NTA ADULT FALL LEAGUE"))
-        self.assertTrue(bump.counts_toward_year_end("11/8/2026", "2026 NTA ADULT FALL LEAGUE"))
-        self.assertTrue(bump.counts_toward_year_end("12/6/2025", ""))
-        self.assertFalse(bump.counts_toward_year_end("6/1/2026", "2026 USTA ADULT MIXED 18 & OVER"))
+        self.assertTrue(bump.counts_toward_year_end("6/16/2026", "2026 USTA ADULT LEAGUE 18 & OVER", 2026))
+        self.assertFalse(bump.counts_toward_year_end("7/14/2026", "2026 NTA SUMMER LEAGUE", 2026))
+        self.assertFalse(bump.counts_toward_year_end("11/14/2026", "2026 NTA ADULT FALL LEAGUE", 2026))
+        self.assertTrue(bump.counts_toward_year_end("11/8/2026", "2026 NTA ADULT FALL LEAGUE", 2026))
+        self.assertTrue(bump.counts_toward_year_end("12/6/2025", "", 2026))
+        self.assertFalse(bump.counts_toward_year_end("6/1/2026", "2026 USTA ADULT MIXED 18 & OVER", 2026))
+        # the 2027 rating year starts where 2026's ended
+        self.assertTrue(bump.counts_toward_year_end("11/14/2026", "2026 NTA ADULT FALL LEAGUE", 2027))
+        self.assertFalse(bump.counts_toward_year_end("11/8/2026", "2026 NTA ADULT FALL LEAGUE", 2027))
 
     def test_two_level_call(self):
         c = bump.year_end_call(4.09, 30, 3.5, "C")
@@ -319,7 +322,7 @@ def test_wtn_pulls_score_toward_doubles_wtn_near_up_line():
 
 def test_unrated_leagues_skip_year_end():
     d = "6/1/2026"
-    assert bump.counts_toward_year_end(d, "USTA FLEX LEAGUE -- SEASON II") is True
-    assert bump.counts_toward_year_end(d, "USTA FLEX LEAGUE -- SEASON II -- DOES NOT AFFECT NTRP") is False
-    assert bump.counts_toward_year_end(d, "2026 NWW Winter Singles Flex (Social)") is False
-    assert bump.counts_toward_year_end(d, "Coed Social League") is False
+    assert bump.counts_toward_year_end(d, "USTA FLEX LEAGUE -- SEASON II", 2026) is True
+    assert bump.counts_toward_year_end(d, "USTA FLEX LEAGUE -- SEASON II -- DOES NOT AFFECT NTRP", 2026) is False
+    assert bump.counts_toward_year_end(d, "2026 NWW Winter Singles Flex (Social)", 2026) is False
+    assert bump.counts_toward_year_end(d, "Coed Social League", 2026) is False

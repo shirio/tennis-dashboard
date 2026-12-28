@@ -485,8 +485,33 @@ def year_end_call(estimate: Optional[float], matches: int, level: Optional[float
 RATING_YEAR_WINDOWS = {
     2025: ("11/10/2024", "11/9/2025"),   # cutoff assumed Nov 9 (Shirin, unconfirmed)
     2026: ("11/9/2025", "11/8/2026"),
+    2027: ("11/9/2026", "11/8/2027"),
 }
-CURRENT_RATING_YEAR = 2026
+# The year whose year-end rating Bump forecasts. 2027 starts from everyone's 2027 level (the year-end 2026
+# lists, out Dec 2026) and counts lines from Nov 9, 2026 on.
+CURRENT_RATING_YEAR = 2027
+
+
+def list_levels(year: int) -> dict[str, tuple]:
+    """{"tl::<TennisLink par1>": (level, letter)} from every state's year-end list for ``year``
+    (data/ntrp_<st>_<year>.json): the level a player starts that rating year at."""
+    import glob, json, os, re
+    from urllib.parse import unquote
+    out: dict[str, tuple] = {}
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                           "data", f"ntrp_*_{year}.json"))):
+        if not re.search(r"ntrp_[a-z]{2}_\d{4}\.json$", f):
+            continue
+        try:
+            rows = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        for r in rows if isinstance(rows, list) else []:
+            m = re.search(r"par1=([^&]+)", r.get("history_url") or "")
+            lv = parse_level(f"{r.get('level') or ''} {r.get('rating_type') or ''}".strip())
+            if m and lv[0] is not None:
+                out.setdefault("tl::" + unquote(m.group(1)), lv)
+    return out
 
 
 def counts_toward_year_end(date: str, league: str = "",
@@ -609,6 +634,12 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
                 person = prev["people"][pid]
                 levels[k] = parse_level(person.get("level"))
                 starts[k] = start_rating(C.baseline_for(person, pm), *levels[k])
+    # the rating year starts at the level on that year's list (a crawl's "level" is whatever TennisLink showed
+    # when it was crawled, and last year's season rosters show last year's level)
+    for k, lv in list_levels(year).items():
+        if k in levels and levels[k] != lv:
+            levels[k] = lv
+            starts[k] = mid_level_start(lv[0], starts.get(k))
     if year == CURRENT_RATING_YEAR:
         # WTN is a current snapshot, so only the current year's calls use it.
         from engine import wtn as W
