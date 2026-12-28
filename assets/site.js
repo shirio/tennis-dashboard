@@ -356,6 +356,30 @@
   var AREA_SEC = { SF: 'Northern California', DC: 'Mid-Atlantic', MD: 'Mid-Atlantic', VA: 'Mid-Atlantic' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
   function secOf(st) { return AREA_SEC[String(st || '').toUpperCase()] || 'Intermountain'; }
   function secHasData(k) { return (window.TM_STATES || [['NV', 'Nevada']]).some(function (s) { return secOf(s[0]) === k; }); }
+  // Pages in a section we don't crawl hold only the matches seen at playoffs or against covered teams, so a band under the
+  // header says the whole page is incomplete (Shirin's board pick U4, 2026-12-28). It goes away by itself once one of the
+  // section's areas is in TM_STATES. Player folder (engine SECTION_SLUGS) -> section name on the map, name in the band.
+  var UNSUP = { caribbean: ['Caribbean', 'The Caribbean'], eastern: ['Eastern', 'The Eastern section'], florida: ['Florida', 'Florida'],
+    hawaii: ['Hawaii Pacific', 'Hawaii'], midatlantic: ['Mid-Atlantic', 'The Mid-Atlantic'], middlestates: ['Middle States', 'The Middle States section'],
+    midwest: ['Midwest', 'The Midwest'], movalley: ['Missouri Valley', 'The Missouri Valley'], newengland: ['New England', 'New England'],
+    norcal: ['Northern California', 'Northern California'], northern: ['Northern', 'The Northern section'],
+    pnw: ['Pacific Northwest', 'The Pacific Northwest'], socal: ['Southern California', 'Southern California'],
+    southern: ['Southern', 'The Southern section'], southwest: ['Southwest', 'The Southwest'], texas: ['Texas', 'Texas'] };
+  // the other spellings Nationals team names start with ("SoCal \u00b7 Roberts")
+  var UNSUP_AS = { 'Pacific NW': 'pnw', 'Pnw': 'pnw', 'Hawaii': 'hawaii', 'NorCal': 'norcal', 'SoCal': 'socal' };
+  function teamSec(name) {
+    var m = /^(.+?)\s\u00b7\s/.exec(name || ''); if (!m) return '';
+    return UNSUP_AS[m[1]] || Object.keys(UNSUP).filter(function (k) { return UNSUP[k][0] === m[1]; })[0] || '';
+  }
+  function unsupBand(k) {
+    var r = UNSUP[k], mn = document.getElementById('main');
+    if (!r || !mn || !window.TM_STATES || secHasData(r[0]) || document.querySelector('.unsup')) return;
+    var d = document.createElement('div'); d.className = 'unsup'; d.setAttribute('role', 'note');
+    d.innerHTML = '<span class="ut"><span>Incomplete page:</span> <span>' + esc(r[1]) + ' isn\u2019t supported yet</span></span>' +
+      '<span class="uc" aria-hidden="true"><img src="' + ROOT + 'assets/ball.svg" alt="" width="34" height="34"></span>';
+    mn.parentNode.insertBefore(d, mn);
+  }
+  if (document.body.dataset.page === 'player') unsupBand((/\/players\/([a-z]+)\/[^/]*$/.exec(location.pathname) || [])[1]);
   // sections whose states have their own map: shapes in TM_MAPS[key], drawn w by h
   var STATE_MAPS = { 'Intermountain': { key: 'im', w: 540, h: 500 }, 'Mid-Atlantic': { key: 'ma', w: 540, h: 330 } };
   var MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>' +
@@ -1808,6 +1832,7 @@
     if (!t) return notFound('That team isn’t in our data.');
     var tm = teamMatches(D, tid), L = tm.L, f = tm.f;
     setTitle(t.n, leagueName(D, L));
+    unsupBand(teamSec(t.n));  // another section's playoff team
     // teams still forming in registration have no standing yet, so no "1st of 10"
     var place = f && L.status !== 'registration' ? f.st.findIndex(function (r) { return r[0] === tid; }) + 1 : 0;
     var srow = f ? f.st[place - 1] : null, rec = srow ? srow.slice(1) : [0, 0, 0, 0, 0, 0];
