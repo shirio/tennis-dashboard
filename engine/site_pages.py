@@ -53,10 +53,12 @@ def header_html(root: str = "", active: str = "", search: bool = True, states: l
 
 
 def icons_html(root: str = "") -> str:
-    """Tennis ball favicon (SVG, 32px PNG fallback, 180px Apple touch icon)."""
-    return (f'<link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">'
-            f'<link rel="icon" type="image/png" sizes="32x32" href="{root}assets/favicon-32.png">'
-            f'<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">')
+    """A ball inside a win chance ring (Shirin's F11, 2026-12-28): SVG, 32px PNG fallback, 180px Apple touch icon.
+    Root pages link them by content hash, player pages at stable URLs (see asset_v)."""
+    v = (lambda name: "") if root else asset_v
+    return (f'<link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg{v("favicon.svg")}">'
+            f'<link rel="icon" type="image/png" sizes="32x32" href="{root}assets/favicon-32.png{v("favicon-32.png")}">'
+            f'<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png{v("apple-touch-icon.png")}">')
 
 
 def asset_v(name: str) -> str:
