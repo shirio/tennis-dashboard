@@ -11710,6 +11710,111 @@
     "name": "McMillan Sam"
    },
    "candidates": []
+  },
+  "emily morkemo": {
+   "name": "Emily Morkemo",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 ADULT 40 & OVER DAYTIME - MARIN|MA WOMEN - 2.5+|TIBURON PEN C 40AW2.5+A-DT"
+   ],
+   "searched_at": "2026-12-28T13:20",
+   "status": "found",
+   "pick": {
+    "name_raw": "Morkemo, Emily",
+    "gender": "F",
+    "city": "Tiburon",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "12/2/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=RgaCXsU7MnASB6I471xwPQ%3d%3d&e=1",
+    "name": "Emily Morkemo"
+   },
+   "candidates": []
+  },
+  "branden hurley": {
+   "name": "Branden Hurley",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA MEN - 3.5 - 2|BELVEDERE TC 40AM3.5A"
+   ],
+   "searched_at": "2026-12-28T13:20",
+   "status": "found",
+   "pick": {
+    "name_raw": "Hurley, Branden",
+    "gender": "M",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/19/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=QL9KwhGJ%2f3%2fH3AKdOZa5xw%3d%3d&e=1",
+    "name": "Branden Hurley"
+   },
+   "candidates": []
+  },
+  "dominique hawthorne": {
+   "name": "Dominique Hawthorne",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA WOMEN - 3.5 - 1|HARBOR PT 40AW3.5A"
+   ],
+   "searched_at": "2026-12-28T13:20",
+   "status": "found",
+   "pick": {
+    "name_raw": "Hawthorne, Dominique",
+    "gender": "F",
+    "city": "MILL VALLEY",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/18/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=7fuczBPoiCMuTN0q4Q6Onw%3d%3d&e=1",
+    "name": "Dominique Hawthorne"
+   },
+   "candidates": []
+  },
+  "andrew valencia": {
+   "name": "Andrew Valencia",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 MIXED 18 & OVER - SOUTH BAY|SB MIXED - 6.0|BAY CLUB SANTA CLARA 18MX6.0A"
+   ],
+   "searched_at": "2026-12-28T13:20",
+   "status": "found",
+   "pick": {
+    "name_raw": "Valencia, Andrew",
+    "gender": "M",
+    "city": "Los Altos",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/9/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=OXr8GzKjLNnSajY%2b8geekg%3d%3d&e=1",
+    "name": "Andrew Valencia"
+   },
+   "candidates": []
+  },
+  "christina lopez": {
+   "name": "Christina Lopez",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - NAPA SOLANO|NS WOMEN - 2.5|SOLANO TA/CENTENNIAL PRK 40AW2.5A"
+   ],
+   "searched_at": "2026-12-28T13:20",
+   "status": "found",
+   "pick": {
+    "name_raw": "Lopez, Christina",
+    "gender": "F",
+    "city": "Fairfield",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "12/26/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=0ZUfEjmlTRa6CUtH9qAXiQ%3d%3d&e=1",
+    "name": "Christina Lopez"
+   },
+   "candidates": []
   }
  }
 }

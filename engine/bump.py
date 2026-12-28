@@ -314,19 +314,26 @@ def fit_year_end(events: list[R.CourtEvent], start: dict[str, float],
          for k in e.winner_keys + e.loser_keys}
     prior_w = {k: (PRIOR_WEIGHT_SELF if letters.get(k) == "S"
                    else PRIOR_WEIGHT_COMPUTER) for k in per_player}
+    total_w = {k: prior_w[k] + sum(weight[(k, i)] for i in idxs) for k, idxs in per_player.items()}
+    # what each pass needs of an event, looked up once: its gap, and both sides' (player, weight)
+    sides = [(gap, [(k, weight.get((k, i), 0.0)) for k in e.winner_keys],
+              [(k, weight.get((k, i), 0.0)) for k in e.loser_keys]) for i, (e, gap, _) in enumerate(scored)]
     for _ in range(FIT_ITERATIONS):
-        push = {k: 0.0 for k in Y}
-        for i, (e, gap, _) in enumerate(scored):
-            sw = sum(Y[k] for k in e.winner_keys) / len(e.winner_keys)
-            sl = sum(Y[k] for k in e.loser_keys) / len(e.loser_keys)
+        push = dict.fromkeys(Y, 0.0)
+        for gap, ws, ls in sides:
+            if len(ws) == 2:
+                sw = (Y[ws[0][0]] + Y[ws[1][0]]) / 2
+                sl = (Y[ls[0][0]] + Y[ls[1][0]]) / 2
+            else:
+                sw = sum(Y[k] for k, _w in ws) / len(ws)
+                sl = sum(Y[k] for k, _w in ls) / len(ls)
             surplus = gap - (sw - sl)
-            for k in e.winner_keys:
-                push[k] += weight.get((k, i), 0.0) * surplus
-            for k in e.loser_keys:
-                push[k] -= weight.get((k, i), 0.0) * surplus
+            for k, w in ws:
+                push[k] += w * surplus
+            for k, w in ls:
+                push[k] -= w * surplus
         for k in per_player:
-            total_w = prior_w[k] + sum(weight[(k, i)] for i in per_player[k])
-            step = (push[k] - prior_w[k] * (Y[k] - (start.get(k) or 3.0))) / total_w
+            step = (push[k] - prior_w[k] * (Y[k] - (start.get(k) or 3.0))) / total_w[k]
             Y[k] += FIT_DAMPING * step
     return ({k: Y[k] for k in per_player},
             {k: len(v) for k, v in per_player.items()})
