@@ -1008,7 +1008,7 @@
         // a defaulted line says "default" on the empty side, with its score in grey italics, like the match page (Shirin, 2026-12-22)
         var none = '<em class="dfm">default</em>', dflt = !l.h.length || !l.a.length;
         return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + (l.h.map(function (x) { return plinkFit(D, x); }).join('') || none) + '</span>' +
-          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st' + (dflt ? ' set dset' : '') + '">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + (l.a.map(function (x) { return plinkFit(D, x); }).join('') || none) + '</span>';
+          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x, i, all) { return '<span class="st' + (dflt ? ' set dset' : '') + '">' + tmSet(l, i, all, esc(x)) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + (l.a.map(function (x) { return plinkFit(D, x); }).join('') || none) + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
       out += '<div class="mx' + (up ? ' up' : '') + '" data-m="' + esc(mid) + '"><div class="mx-row"' + (up ? '' : ' role="button" tabindex="0"') + '>' + (tms ? '<span class="tm0">' + (opts.dateCol ? esc(md(m.d)) : shared(m.d) ? '' : mTimeH(m)) + '</span>' : '') +
@@ -1043,6 +1043,8 @@
   function tieText(by, won) { return by[0] ? by[1] + ' ' + by[0] : 'D1 ' + (won ? 'win' : 'loss'); }
   // the number centers under the match score and the word hangs off to its right (Shirin, 2026-12-22)
   function tieTwo(by, leftWon) { return by[0] ? '<span class="tb"><span class="tbg" aria-hidden="true">' + by[0] + ' </span>' + by[1] + ' ' + by[0] + '</span>' : leftWon ? WC_L + ' D1 win' : 'D1 win ' + WC_R; }
+  // time ran out during the last set: a small clock beside it, drawn by .tmk (Shirin, 2026-12-28)
+  function tmSet(l, i, sets, h) { return l.tm && i === sets.length - 1 ? '<span class="tmk">' + h + '</span>' : h; }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
     // anywhere on the match's top row toggles its lines, gaps included (Shirin, 2026-12-02)
@@ -2216,7 +2218,7 @@
       // a default line's score isn't a real double bagel: grey italic sets (Shirin's pick C, 2026-12-03)
       var dflt = !(l.h && l.h.length) || !(l.a && l.a.length);  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
       return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
-        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + esc(s) + '</span>'; }).join('') +
+        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s, i) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + tmSet(l, i, sets, esc(s)) + '</span>'; }).join('') +
         (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dq ? muLink(l[Ls], l[Rs], winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls)) : '') +
         // the losing side retired (Shirin, 2026-12-14): "<team> retired" under the partial score, naming the team, not a player
         (l.rt && l.w ? '<em class="dfm">' + esc(sideName(D, m, l.w === 'h' ? 'a' : 'h', true)) + ' retired</em>' : '') + '</div>' +
