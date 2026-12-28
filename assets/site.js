@@ -2302,9 +2302,14 @@
     var Y = IX.years[y] || {};
     var f = opts.filter || {};
     var maxN = 0;  // count column sized to the biggest count in view (Colorado has 3 digits)
-    var cols = SEAS.filter(function (s) { return Y[s] && (!f.season || f.season === s); }).map(function (s) {
+    function done(s) { return Object.keys(Y[s]).every(function (k) { return Y[s][k].status === 'complete'; }); }
+    // completed seasons go behind the ones still being played, so the current season is never wrapped below the fold
+    // (Shirin, 2026-12-28); within each group, calendar order
+    var ss = SEAS.filter(function (s) { return Y[s] && (!f.season || f.season === s); });
+    ss = ss.filter(function (s) { return !done(s); }).concat(ss.filter(done));
+    var cols = ss.map(function (s) {
       var lg = Y[s], keys = Object.keys(lg);
-      var allDone = keys.every(function (k) { return lg[k].status === 'complete'; });
+      var allDone = done(s);
       var allReg = keys.every(function (k) { return lg[k].status === 'registration'; });  // teams still forming: no matches yet
       var divs = ['W', 'M', 'X'].filter(function (d) { return (!f.div || f.div === d) && keys.some(function (k) { return lg[k].div === d; }); });
       var cards = divs.map(function (dv) {
