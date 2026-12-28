@@ -1,0 +1,91 @@
+name: Staging preview
+
+# Puts every open pull request on staging.tennismenace.app/pr-<number>/, and the staging branch (every open change
+# merged together) on staging.tennismenace.app/all/. Only what differs from the live site is stored, in the bucket's
+# _staging/<name>/ folder; the staging Worker (staging/) serves the live file for everything else, so each preview is
+# the whole site with every player page.
+#
+# CSS, JS and FAQ changes need no build and show about a minute after a push. Data and engine changes rebuild
+# every page first.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number || 'all' }}
+  cancel-in-progress: true   # a newer push replaces a preview still being made
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    # secrets don't reach pull requests from forks
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NAME: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'all' }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+    steps:
+      - name: Install rclone
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
+
+      - name: Remove a closed pull request's preview
+        if: github.event.action == 'closed'
+        run: rclone purge "r2:$R2_BUCKET/_staging/$NAME" --checkers 64 || true
+
+      # the pull request merged into main (its first parent); same light checkout as deploy-r2.yml
+      - uses: actions/checkout@v4
+        if: github.event.action != 'closed'
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/players/
+            !/sitedata/
+            !/data/
+            /data/schedule/
+
+      - name: What to compare with
+        if: github.event.action != 'closed'
+        id: main
+        run: |
+          if [ "$NAME" = all ]; then
+            sha=$(git ls-remote origin refs/heads/main | cut -f1)
+          else
+            sha=$(git rev-parse HEAD^1)
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/build-site
+        if: github.event.action != 'closed'
+        id: plan
+        with:
+          against: ${{ steps.main.outputs.sha }}
+
+      - name: Upload what differs from the live site
+        if: github.event.action != 'closed'
+        env:
+          MODE: ${{ steps.plan.outputs.mode }}
+        run: |
+          # from a clean folder, so a file that went back to the live version doesn't keep an older preview
+          rclone purge "r2:$R2_BUCKET/_staging/$NAME" --checkers 64 || true
+          if [ "$MODE" != none ]; then
+            rclone copy _site "r2:$R2_BUCKET/_staging/$NAME" --compare-dest "r2:$R2_BUCKET" \
+              --checksum --transfers 256 --checkers 256 --s3-no-head \
+              --stats 30s --stats-one-line --stats-log-level NOTICE
+          fi
+          echo "https://staging.tennismenace.app/$NAME/" | tee -a "$GITHUB_STEP_SUMMARY"

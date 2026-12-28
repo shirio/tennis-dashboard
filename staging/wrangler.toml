@@ -1,0 +1,7 @@
+# staging.tennismenace.app: every open pull request on top of the live site. See README.md.
+# Deployed by .github/workflows/deploy-staging-worker.yml.
+name = "tennis-staging"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = false
+routes = [{ pattern = "staging.tennismenace.app", custom_domain = true }]

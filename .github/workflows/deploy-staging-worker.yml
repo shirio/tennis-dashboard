@@ -1,0 +1,60 @@
+name: Deploy staging Worker
+
+# Deploys staging/ (the Worker behind staging.tennismenace.app) to Cloudflare, from main or straight from a pull
+# request that changes it: it only ever serves previews. The previews themselves come from preview.yml.
+#
+# Uses the secrets CLOUDFLARE_API_TOKEN (see deploy-analytics.yml) and R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
+# R2_SECRET_ACCESS_KEY and the variable R2_BUCKET (see deploy-r2.yml).
+
+on:
+  push:
+    branches: [main]
+    paths: ['staging/**', '.github/workflows/deploy-staging-worker.yml']
+  pull_request:
+    paths: ['staging/**', '.github/workflows/deploy-staging-worker.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging-worker
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: staging
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install and test
+        run: npm install --no-audit --no-fund && npm test
+      - name: Deploy
+        run: npx wrangler deploy
+      - name: Give it read access to the site's bucket
+        env:
+          SECRETS: >-
+            {"R2_ACCOUNT_ID": "${{ secrets.R2_ACCOUNT_ID }}", "R2_BUCKET": "${{ vars.R2_BUCKET }}",
+            "R2_ACCESS_KEY_ID": "${{ secrets.R2_ACCESS_KEY_ID }}", "R2_SECRET_ACCESS_KEY": "${{ secrets.R2_SECRET_ACCESS_KEY }}"}
+        run: printf '%s' "$SECRETS" | npx wrangler secret bulk
+      - name: Check it answers
+        run: |
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /tmp/page -w '%{http_code}' https://staging.tennismenace.app/all/ || true)
+            echo "try $i: $code"
+            if [ "$code" = 200 ] && grep -q 'Tennis Menace' /tmp/page; then exit 0; fi
+            sleep 15
+          done
+          exit 1
