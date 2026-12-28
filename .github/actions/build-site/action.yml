@@ -1,0 +1,66 @@
+name: Build the site
+description: >
+  Works out the smallest build that turns one commit's site into the checked-out one's (scripts/site_deploy.py: none,
+  quick or full) and leaves the files to upload in _site. Used by the live deploy and the staging previews. Expects a
+  checkout without players/, sitedata/ and data/ (see deploy-r2.yml), and the R2_BUCKET and RCLONE_CONFIG_R2_* env.
+inputs:
+  against:
+    description: Commit to compare with; empty = unknown, build everything
+    default: ""
+outputs:
+  mode:
+    description: none, quick or full
+    value: ${{ steps.plan.outputs.mode }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Compare
+      id: plan
+      shell: bash
+      env:
+        AGAINST: ${{ inputs.against }}
+      run: |
+        base=$AGAINST
+        if ! [[ "$base" =~ ^[0-9a-f]{40}$ ]] || ! git fetch --quiet --depth=1 --filter=blob:none origin "$base"; then
+          base=
+        fi
+        if [ -n "$base" ]; then git diff --no-renames --name-only "$base" HEAD > /tmp/changed; else : > /tmp/changed; fi
+        mode=$(python3 scripts/site_deploy.py plan "$base" < /tmp/changed)
+        echo "$mode build: $(wc -l < /tmp/changed) files changed since ${base:-an unknown commit}" | tee -a "$GITHUB_STEP_SUMMARY"
+        echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+    - name: Quick build
+      if: steps.plan.outputs.mode == 'quick'
+      shell: bash
+      run: |
+        mkdir -p _site
+        rclone copy "r2:$R2_BUCKET" _site --include "/*_directory.html" --include "/sitedata/states.js"
+        python3 scripts/site_deploy.py quick _site
+
+    - name: Get the crawl data
+      if: steps.plan.outputs.mode == 'full'
+      shell: bash
+      run: git sparse-checkout set --no-cone '/*' '!/players/' '!/sitedata/'
+
+    # The committed copy of players/ and sitedata/ is a Nevada-only build and is never used here
+    - name: Build every page for all states
+      if: steps.plan.outputs.mode == 'full'
+      shell: bash
+      env:
+        ALL_STATES: "1"
+        PYTHONHASHSEED: "0"   # some ties are settled by set order: keep pages from changing between identical builds
+      run: python3 -u -W ignore -c "from engine.build_directory import build_directory; build_directory()"
+
+    - name: Stage site files
+      if: steps.plan.outputs.mode == 'full'
+      shell: bash
+      run: |
+        mkdir -p _site
+        cp ./*.html _site/
+        cp -r assets _site/
+        mv players sitedata _site/
+        du -sh _site; find _site -type f | wc -l

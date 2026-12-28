@@ -87,8 +87,8 @@ def merge_crawls(parts: list[dict]) -> dict:
             seen = {tuple(r) for r in have.get("matches", [])}
             have["matches"] = list(have.get("matches", [])) + [
                 r for r in per.get("matches", []) if tuple(r) not in seen]
-            have["teams"] = list(have.get("teams", [])) + [
-                t for t in per.get("teams", []) if t not in set(have.get("teams", []))]
+            on = set(have.get("teams", []))
+            have["teams"] = list(have.get("teams", [])) + [t for t in per.get("teams", []) if t not in on]
         for k, v in part.items():   # anything else (e.g. _resolve): first file wins
             if k not in out and k not in ("year", "state", "code"):
                 out[k] = v
@@ -153,8 +153,28 @@ def join_same_slots(crawl: dict) -> int:
     return gone
 
 
+_RAW: Optional[dict] = None     # year -> crawl as crawled, while the site build shares one copy (share_crawls)
+_LOADED: Optional[dict] = None  # year -> crawl ready to use
+
+
+def share_crawls() -> None:
+    """From here on every load_crawl(year) in this process returns the same dict instead of reading ~300 MB of JSON
+    again: the site build asks ten times. For callers that only read it."""
+    global _RAW, _LOADED
+    if _RAW is None:
+        _RAW, _LOADED = {}, {}
+
+
 def load_raw_crawl(year: int = 2026) -> Optional[dict]:
     """The year's crawl files merged, as crawled (no alias folding or fixes)."""
+    if _RAW is None:
+        return _read_crawl(year)
+    if year not in _RAW:
+        _RAW[year] = _read_crawl(year)
+    return _RAW[year]
+
+
+def _read_crawl(year: int) -> Optional[dict]:
     files = sorted(crawl_dir(year).glob("*.json")) if crawl_dir(year).is_dir() else []
     if files:
         crawl = merge_crawls([json.loads(f.read_text()) for f in files])
@@ -169,16 +189,20 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
     """The year's crawl: every data/crawl/<year>/*.json merged, else the old
     combined data/tl_team_matches_<year>.json, else None. Crawl aliases with
     team evidence are folded into their real player (engine/crawl_alias.py)."""
+    if _LOADED is not None and year in _LOADED:
+        return _LOADED[year]
+    from engine import crawl_alias
+    amap = crawl_alias.alias_map()  # reads every season as crawled, so before this one is changed below
     crawl = load_raw_crawl(year)
     if crawl:
-        from engine import crawl_alias
-        amap = crawl_alias.alias_map()
         crawl_alias.fold(crawl, amap, crawl_alias.real_records())
         from engine.midatlantic import rename_champ_teams
         rename_champ_teams(crawl)
         fix_tri_level_lines(crawl)
         tag_mixed_playoffs(crawl)
         fill_roster_levels(crawl)
+    if _LOADED is not None:
+        _LOADED[year] = crawl
     return crawl
 
 

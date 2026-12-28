@@ -352,6 +352,11 @@
     'Midwest': 'Illinois, Indiana, Michigan, Ohio, Wisconsin', 'Northern': 'Minnesota, North Dakota, South Dakota', 'Missouri Valley': 'Iowa, Kansas, Missouri, Nebraska, Oklahoma',
     'Texas': 'Texas', 'Southwest': 'Arizona, New Mexico', 'Intermountain': 'Colorado, Idaho, Montana, Nevada, Utah, Wyoming',
     'Pacific Northwest': 'Washington, Oregon, Alaska', 'Hawaii Pacific': 'Hawaii', 'Northern California': 'Northern California', 'Southern California': 'Southern California' };
+  var SEC_ABBR = { Connecticut: 'CT', Maine: 'ME', Massachusetts: 'MA', 'New Hampshire': 'NH', 'Rhode Island': 'RI', Vermont: 'VT', 'New York': 'NY', 'New Jersey': 'NJ',
+    Pennsylvania: 'PA', Delaware: 'DE', Virginia: 'VA', Maryland: 'MD', 'West Virginia': 'WV', Alabama: 'AL', Arkansas: 'AR', Georgia: 'GA', Kentucky: 'KY', Louisiana: 'LA',
+    Mississippi: 'MS', 'North Carolina': 'NC', 'South Carolina': 'SC', Tennessee: 'TN', Illinois: 'IL', Indiana: 'IN', Michigan: 'MI', Ohio: 'OH', Wisconsin: 'WI', Minnesota: 'MN',
+    'North Dakota': 'ND', 'South Dakota': 'SD', Iowa: 'IA', Kansas: 'KS', Missouri: 'MO', Nebraska: 'NE', Oklahoma: 'OK', Arizona: 'AZ', 'New Mexico': 'NM', Colorado: 'CO', Idaho: 'ID',
+    Montana: 'MT', Nevada: 'NV', Utah: 'UT', Wyoming: 'WY', Washington: 'WA', Oregon: 'OR', Alaska: 'AK' };
   // areas outside Intermountain and the USTA section each sits in (Shirin, 2026-12-08: NorCal on the site)
   var AREA_SEC = { SF: 'Northern California', DC: 'Mid-Atlantic', MD: 'Mid-Atlantic', VA: 'Mid-Atlantic' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
   function secOf(st) { return AREA_SEC[String(st || '').toUpperCase()] || 'Intermountain'; }
@@ -524,7 +529,13 @@
         }
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
         pop.querySelectorAll(k ? '[data-sec="' + k + '"]' : '[data-st="' + st + '"]').forEach(function (x) { x.classList.add('hov'); });
-        if (k) h.textContent = k + (secHasData(k) ? '' : ' · no data yet') + (SEC_STATES[k] && SEC_STATES[k] !== k ? ' · ' + SEC_STATES[k] : '');
+        if (k) {
+          var sl = SEC_STATES[k] && SEC_STATES[k] !== k ? SEC_STATES[k] : '', kt = k + (secHasData(k) ? '' : ' · no data yet');
+          h.textContent = kt + (sl ? ' · ' + sl : '');
+          // the line under the title never grows to two: that moved the map from under the pointer, over and over
+          // (Shirin, 2026-12-28, New England). A long list of states goes to their postal codes
+          if (h.scrollWidth > h.clientWidth) h.textContent = kt + ' · ' + sl.split(', ').map(function (n) { return n.replace(/^(northern|southern) /, '').replace(/^.*$/, function (x) { return (n !== x ? n.charAt(0).toUpperCase() + '. ' : '') + (SEC_ABBR[x] || x); }); }).join(', ');
+        }
         else h.textContent = st === 'WV' ? 'West Virginia · no USTA league players' : (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
       });
       pop.addEventListener('click', function (e) {
@@ -2961,8 +2972,20 @@
   // pin under it. Plain CSS sticky; offsets are measured only on load and resize. A table
   // wider than its box keeps its sideways scroll, and its titles follow the page in JS.
   // =====================================================================
+  // match rows in a window too narrow for them (between phone and full desktop): Partner and Opponents share the squeeze
+  // and a rating drops under its name, instead of Opponents running off the card (Shirin, 2026-12-28)
+  function fitRows() {
+    var ts = [].slice.call(document.querySelectorAll('table.pm:not(.pin-copy)')).filter(function (t) { return t.offsetParent; });
+    ts.forEach(function (t) { t.classList.remove('tight'); });
+    if (window.matchMedia('(max-width: 760px)').matches) return;  // phones have their own fixed columns
+    var over = ts.filter(function (t) { return t.offsetWidth > t.parentNode.clientWidth + 1; });
+    over.forEach(function (t) { t.classList.add('tight'); });
+  }
+  var rowsT = 0;
+  window.addEventListener('resize', function () { if (!rowsT) rowsT = requestAnimationFrame(function () { rowsT = 0; fitRows(); }); });
   var pinIO = [];
   function fitPins() {
+    fitRows();
     var bar = document.querySelector('.tm-hdr'), barH = bar ? bar.offsetHeight : 0;
     var row = document.querySelector('.pinrow'), stack = barH;
     var tables = document.querySelectorAll('table.pinhead:not(.pin-copy)');  // never the pinned copy itself
