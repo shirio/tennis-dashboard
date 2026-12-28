@@ -56,6 +56,42 @@ class RetiredScorecardTest(unittest.TestCase):
         self.assertEqual(line["players_away"], "Shi L Oskooi")
         self.assertNotIn("retired", (line["players_home"] + line["players_away"]).lower())
 
+        self.assertEqual(line["status"], "Retired")
+
+
+# Two doubles lines shaped like a NOVA scorecard: line 1 "Completed", line 2
+# a timed match stopped at 3-3 in the second set.
+TIMED = """
+<html><body>
+<div>Team 6 (Home Team)</div>
+<div>Team 7 (Visiting Team)</div>
+<table>
+<tr><td>1# Doubles</td></tr>
+<tr><td>12:30 PM</td><td>Edita Hester<br>Karen Jin<br>Completed</td><td>Vs.</td>
+    <td>Heather Carskaddan<br>Kim Buckingham</td><td>6-4<br>6-2</td></tr>
+<tr><td>2# Doubles</td></tr>
+<tr><td>12:30 PM</td><td>Tina Flippo<br>Kendra Lucking<br>Timed Match</td><td>Vs.</td>
+    <td>Ann Bauer<br>Brooke Raffetto</td><td>7-5<br>3-3</td></tr>
+</table>
+<div>TOTAL TEAM SCORE</div>
+</body></html>
+"""
+
+
+@unittest.skipIf(sync_playwright is None, "playwright not installed")
+class TimedMatchStatusTest(unittest.TestCase):
+    def test_line_status_is_kept_and_not_a_name(self):
+        from scrapers.scrape_tennislink import _parse_match_detail_page
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page = browser.new_page()
+            page.set_content(TIMED)
+            lines = _parse_match_detail_page(page)
+            browser.close()
+        self.assertEqual([l["status"] for l in lines], ["Completed", "Timed Match"])
+        self.assertEqual(lines[1]["players_home"], "Tina Flippo / Kendra Lucking")
+        self.assertEqual(lines[1]["score"], "7-5 3-3")
+
 
 if __name__ == "__main__":
     unittest.main()

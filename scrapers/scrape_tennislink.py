@@ -441,13 +441,22 @@ def _extract_team_matches(page: Page, team_name: str) -> list[dict]:
     return matches
 
 
+# Per-line status TennisLink prints under the home players ("Completed",
+# "Timed Match", "Retired", "Default", "Not Played", ...). Kept as printed, in
+# title case; note that on a retirement it sits under the WINNER's name.
+_LINE_STATUS = re.compile(r"^(completed|timed match|retired|default(ed)?|not played|"
+                          r"dbl\.? default|double default|walkover|forfeit(ed)?|suspended|in progress)$", re.I)
+_LINE_STATUS_LABEL = {"dbl. default": "Double Default", "dbl default": "Double Default"}
+
+
 def _parse_match_detail_page(page: Page) -> list[dict]:
     """
     Parse line-by-line results from the TennisLink match detail page
     (reached by clicking the date link in the team schedule table).
 
-    Returns list of dicts: {line, players_home, players_away, score, result}
-    where line is e.g. "1# Singles", result is "home" or "away".
+    Returns list of dicts: {line, players_home, players_away, score, result, status}
+    where line is e.g. "1# Singles", result is "home" or "away", and status is
+    the line's printed status ("Completed", "Timed Match", "Retired", ...) or "".
 
     Winner detection uses the radio button checked state (strWinner=Home/Visitor)
     rather than score parsing, because TennisLink displays scores winner-first
@@ -626,6 +635,7 @@ def _parse_match_detail_page(page: Page) -> list[dict]:
         away_players: list[str] = []
         scores: list[str] = []
         in_away = False
+        status = ""   # the line's printed status: "Completed", "Timed Match", "Retired", ...
 
         # Check if header line has player name after tab: "#1 Singles\tElena Bolha"
         header_line = lines_in_section[0] if lines_in_section else ""
@@ -659,6 +669,9 @@ def _parse_match_detail_page(page: Page) -> list[dict]:
                 if re.match(r'^\d+:\d+\s*(am|pm|midnight|noon)$', tl, re.I):
                     continue
 
+                if _LINE_STATUS.match(tl):
+                    status = status or _LINE_STATUS_LABEL.get(tl, t)
+                    continue
                 if tl in _noise:
                     continue
                 if tl == 'vs.':
@@ -694,6 +707,7 @@ def _parse_match_detail_page(page: Page) -> list[dict]:
                 "players_away": " / ".join(away_players),
                 "score": score_str,
                 "result": result,
+                "status": status,
             })
 
     return lines
