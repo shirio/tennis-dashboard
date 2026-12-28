@@ -1,0 +1,43 @@
+name: Compare site builds (temporary)
+# Builds the all-states site from main and from this branch and checks the files are identical. No deploy, no secrets.
+on:
+  push:
+    branches: [claude/project-thread-10j2km]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [old, new]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'old' && '0054472e8' || github.sha }}
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Build
+        env: {ALL_STATES: "1"}
+        run: |
+          git rm -rq --cached players sitedata; rm -rf players sitedata
+          (while sleep 10; do echo "$(date +%T) used MB: $(free -m | awk 'NR==2{print $3}')"; done) & 
+          time python3 -u -W ignore -c "from engine.build_directory import build_directory; build_directory()"
+      - run: |
+          mkdir out; find players sitedata *.html -type f -print0 | sort -z | xargs -0 md5sum > out/${{ matrix.side }}.md5
+          tar czf out/${{ matrix.side }}-site.tgz sitedata *_directory.html
+          wc -l out/*.md5
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.side }}", path: out}
+  compare:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true}
+      - run: |
+          wc -l old.md5 new.md5
+          diff old.md5 new.md5 > d.txt && echo IDENTICAL || { grep -c '^[<>]' d.txt; head -60 d.txt; exit 1; }

@@ -30,10 +30,12 @@ from __future__ import annotations
 
 from engine import mxq as _mxq
 from datetime import date as _date
+from engine import parallel
 from engine import retire as _retire
 import json
 import math
 import os
+import pickle
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -2761,7 +2763,9 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         year_crawls[ny] = reg
         reg_pids = {ALIAS.get(p, p) for p in reg["identity_person"].values()}
         print(f"  [reg] {len(reg['teams'])} registration teams, {len(reg_pids)} linked people")
-    for st in states:
+
+    def build_state(st):
+        """One state's files, except its season files: those wait in `pending` until every state's links are known."""
         d = OUT / st.lower()
         d.mkdir(parents=True, exist_ok=True)
         index = {"state": st.upper(), "name": STATE_NAMES.get(st.upper(), st), "section": "", "years": {}}
@@ -2778,7 +2782,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 continue
             sb = SeasonBuilder(crawl, year, st, people_info, line_tl)
             res = sb.build()
-            xraw += sb.po_xraw
+            xraw.extend(sb.po_xraw)
             if not res["leagues"]:
                 continue
             index["section"] = index["section"] or sb.section
@@ -2976,37 +2980,108 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                         for cpid, v in people_info.items() if v.get("page") and v.get("name")}, key=lambda t: t[:5])
         (d / "people.js").write_text("TM.people(" + json.dumps([list(x) for x in plist], ensure_ascii=False,
                                                                 separators=(",", ":")) + ");\n", encoding="utf-8")
-    # other states' playoff teams link their own state's team page, now that every state's teams are known
-    for ct, xr in xraw:
-        if ct not in TEAM_LINKS and xr in TEAM_LINKS:
-            TEAM_LINKS[ct] = TEAM_LINKS[xr]  # player-page rows too
-    lines = played_lines(year_crawls)
-    for path, data in pending:
-        for cid, C in (data.get("champs") or {}).items():
-            for k, row in enumerate(C.get("teams") or []):
-                xr = row.pop("xr", None)
-                ct = row.pop("ct", None)
-                cts = row.pop("cts", None) or []
-                if xr and xr in TEAM_LINKS:
-                    row["x"] = TEAM_LINKS[xr][:4]
-                elif ct and not row.get("t"):
-                    _roster_only_team(data, cid, C, k, row, ct, people_info)
-                    for c in cts:  # its other flights' keys open the same roster page
-                        TEAM_STATES.setdefault(c, {}).update(TEAM_STATES.get(ct) or {})
-        roster_ratings(data, dates, lines, people_info)
-        path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
-                        encoding="utf-8")
-    by_state = defaultdict(list)
-    for path, data in pending:
-        by_state[path.parent].append(data)
-    for d, datas in by_state.items():
-        write_rosters(d, datas)
+
+    def link_states():
+        # other states' playoff teams link their own state's team page, now that every state's teams are known
+        for ct, xr in xraw:
+            if ct not in TEAM_LINKS and xr in TEAM_LINKS:
+                TEAM_LINKS[ct] = TEAM_LINKS[xr]  # player-page rows too
+
+    def finish() -> dict:
+        """The waiting season files; returns {state: [(playoff team key, its roster page or None, its other keys)]}."""
+        lines = played_lines(year_crawls)
+        pages = defaultdict(list)
+        for path, data in pending:
+            for cid, C in (data.get("champs") or {}).items():
+                for k, row in enumerate(C.get("teams") or []):
+                    xr = row.pop("xr", None)
+                    ct = row.pop("ct", None)
+                    cts = row.pop("cts", None) or []
+                    if xr and xr in TEAM_LINKS:
+                        row["x"] = TEAM_LINKS[xr][:4]
+                    elif ct and not row.get("t"):
+                        pages[path.parent.name].append((ct, _roster_only_team(data, cid, C, k, row, ct, people_info), cts))
+            roster_ratings(data, dates, lines, people_info)
+            path.write_text("TM.season(" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n",
+                            encoding="utf-8")
+        by_state = defaultdict(list)
+        for path, data in pending:
+            by_state[path.parent].append(data)
+        for d, datas in by_state.items():
+            write_rosters(d, datas)
+        return pages
+
+    n_workers = min(parallel.workers(), len(states))
+    if n_workers < 2:
+        for st in states:
+            build_state(st)
+        link_states()
+        roster_pages = finish()
+    else:
+        roster_pages = _build_states(states, build_state, link_states, finish, xraw, stats, n_workers)
+    for st in states:
+        for ct, page, cts in roster_pages.get(st.lower()) or ():
+            if page:
+                TEAM_STATES.setdefault(ct, {})[st.lower()] = page
+            for c in cts:  # its other flights' keys open the same roster page
+                TEAM_STATES.setdefault(c, {}).update(TEAM_STATES.get(ct) or {})
     from engine.site_pages import write_shells
     write_shells([(st.upper(), STATE_NAMES.get(st.upper(), st)) for st in states])
     from engine.schedule import write_all as write_schedules
     write_schedules()  # sitedata/<st>/schedule.js from data/schedule/ (league calendar)
     _fill_season_levels(year_crawls)
     return stats
+
+
+def _build_states(states: list, build_state, link_states, finish, xraw: list, stats: dict, n: int) -> dict:
+    """build_site's states on n cores (engine/parallel.py), with the same result as one after another. Each worker
+    takes the next biggest state until none is left and hands over what its states learned (team and match links,
+    levels, chances). Those merge in state order and go back to every worker, which then writes its season files."""
+    size = {st: sum(f.stat().st_size for f in (DATA_DIR / "crawl").glob(f"*/{st.lower()}.json")) for st in states}
+    todo = sorted(states, key=lambda st: -size[st])
+    take = parallel.counter()
+    keep_first = (SEASON_U, LINE_U, LINE_P)  # the first state to know an entry keeps it
+    keep_last = (TEAM_LINKS, MATCH_LINKS)    # a later state's entry replaces an earlier one's
+
+    def worker(_i, sync):
+        found = {}
+        while (k := take()) < len(todo):
+            for t in keep_first + keep_last + (MATCH_STATES, REG_TEAMS, xraw, stats):
+                t.clear()
+            build_state(todo[k])
+            # pickled right away: the next state starts from empty tables
+            found[todo[k]] = pickle.dumps((keep_first, keep_last, MATCH_STATES, REG_TEAMS, xraw, stats, LINE_FMT),
+                                          protocol=5)
+        links, fmt = sync(found)
+        TEAM_LINKS.clear()
+        TEAM_LINKS.update(links)
+        LINE_FMT.clear()
+        LINE_FMT.update(fmt)
+        return finish()
+
+    def merge(founds):
+        found = {st: v for f in founds for st, v in f.items()}
+        fmt: dict = {}
+        for st in states:
+            firsts, lasts, match_states, reg_teams, raw, stat, fmt = pickle.loads(found[st])
+            for t, got in zip(keep_first, firsts):
+                for k, v in got.items():
+                    t.setdefault(k, v)
+            for t, got in zip(keep_last, lasts):
+                t.update(got)
+            for k, v in match_states.items():
+                MATCH_STATES.setdefault(k, {}).update(v)
+            for k, v in reg_teams.items():
+                REG_TEAMS.setdefault(k, []).extend(v)
+            xraw.extend(raw)
+            stats.update(stat)
+        link_states()
+        return TEAM_LINKS, fmt  # line formats: the last state's, as when the states run one after another
+
+    pages: dict = {}
+    for got in parallel.run(worker, n, merge):
+        pages.update(got)
+    return pages
 
 
 def write_rosters(d: Path, seasons: list[dict]) -> None:
@@ -3025,11 +3100,13 @@ def write_rosters(d: Path, seasons: list[dict]) -> None:
                                   encoding="utf-8")
 
 
-def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str, people_info: dict | None = None) -> None:
+def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str,
+                      people_info: dict | None = None) -> list | None:
     """Another state's playoff team with no team page of its own (we never crawled that state's season): a
     roster-only team from the opponent rosters (data/opponent_rosters), so its name still opens a page with its
     players and levels (Shirin, 2026-12-09: Montana Taylor at 2024 Sectionals). Players who played us link by
-    the season's people table; the rest show their name and roster level."""
+    the season's people table; the rest show their name and roster level. Returns the page's place in the site
+    ([state, year, season, team id, league id], for TEAM_STATES), or None when there is nobody to list."""
     from engine.crawl_history import norm_name
     P = data.get("P") or []
     played = set()
@@ -3054,7 +3131,7 @@ def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str,
         # it here (Shirin, 2026-12-09: "any team we've seen in matches should have a roster page")
         ro = [[i, None, None] for i in sorted((i for i in played if i < len(P)), key=lambda i: str(P[i][1]))]
     if not ro:
-        return
+        return None
     tid = f"{cid}-t{k}"
     nm = "\u2009·\u2009".join(x for x in (row.get("n"), row.get("cap")) if x)  # "Montana · Taylor", like renamed teams
     team = {"n": nm, "sh": nm, "lid": C.get("lid"), "ro": ro, "po": cid}
@@ -3065,8 +3142,7 @@ def _roster_only_team(data: dict, cid: str, C: dict, k: int, row: dict, ct: str,
     row["r"] = tid
     # player-page rows link this page too, the player's own state's copy first (Shirin, 2026-12-09: Elaine's
     # Nationals opponents were plain text)
-    st = str(data.get("state") or "").lower()
-    TEAM_STATES.setdefault(ct, {})[st] = [st, data.get("year"), data.get("season"), tid, C.get("lid")]
+    return [str(data.get("state") or "").lower(), data.get("year"), data.get("season"), tid, C.get("lid")]
 
 
 def _roster_only_strength(data: dict, C: dict, k: int, tid: str, ro: list, lg: dict, people_info: dict) -> dict:

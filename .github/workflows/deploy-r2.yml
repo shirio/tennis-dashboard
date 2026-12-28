@@ -1,9 +1,14 @@
 name: Deploy public site to Cloudflare R2
 
-# Builds player pages for every supported state (ALL_STATES=1, ~62k pages,
-# too big for GitHub Pages' 1 GB cap) and uploads the site to the R2 bucket
-# behind the public domain. rclone --checksum uploads only files whose content
-# changed, so a rebuild that touches few pages costs few R2 writes.
+# Puts main on the public site (the R2 bucket behind tennismenace.app). scripts/site_deploy.py compares main with
+# what is live and picks the smallest deploy:
+#   none    only docs, tests, scrapers or committed page copies changed
+#   quick   CSS, JS, FAQ text or Sectionals dates: about a minute, no build
+#   full    data or engine code: rebuilds every page for every state (ALL_STATES=1, ~117k player pages) on all cores
+# Run it by hand with "full" ticked to force a rebuild.
+#
+# _deploy/live.json in the bucket says which commit is live. It reads "uploading" while files are going up, so a
+# deploy that dies halfway is followed by a full one.
 #
 # Needs these repo settings (Settings > Secrets and variables > Actions):
 #   secrets   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
@@ -14,10 +19,18 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full:
+        description: Rebuild every page even if nothing needs it
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-r2
-  cancel-in-progress: true   # a newer merge supersedes a deploy still running
+  # A merge waits for the running deploy, then goes out in one deploy with any others that came in meanwhile
+  # (GitHub keeps only the newest waiting run). Cancelling the running one let steady merges hold back the
+  # site for over an hour (2026-12-28).
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -25,11 +38,17 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 90  # a change to every page needs ~30 min to build and 15+ to upload
+    timeout-minutes: 60
     env:
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_BUCKET: ${{ vars.R2_BUCKET }}
       SITE_URL: https://tennismenace.app
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
     steps:
       - name: Check R2 settings
         id: cfg
@@ -40,55 +59,96 @@ jobs:
             echo "R2 secrets/variable not set yet; skipping deploy."
           fi
 
+      # Without the crawl data and the committed pages this takes seconds. A full deploy fetches data/ below;
+      # players/ and sitedata/ are always built here, never taken from the repo.
       - uses: actions/checkout@v4
         if: steps.cfg.outputs.ok == 'true'
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/players/
+            !/sitedata/
+            !/data/
+            /data/schedule/
 
       - uses: actions/setup-python@v5
         if: steps.cfg.outputs.ok == 'true'
         with:
           python-version: "3.12"
 
-      - name: Build player pages for all states
+      - name: Install rclone
         if: steps.cfg.outputs.ok == 'true'
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
+
+      - name: Compare with the live site
+        if: steps.cfg.outputs.ok == 'true'
+        id: plan
+        env:
+          FORCE: ${{ inputs.full }}
+        run: |
+          live=$(rclone cat "r2:$R2_BUCKET/_deploy/live.json" 2>/dev/null | jq -r 'select(.state == "live") | .sha' || true)
+          if [ "$FORCE" = "true" ] || ! [[ "$live" =~ ^[0-9a-f]{40}$ ]] \
+              || ! git fetch --quiet --depth=1 --filter=blob:none origin "$live"; then
+            live=
+          fi
+          if [ -n "$live" ]; then git diff --no-renames --name-only "$live" HEAD > /tmp/changed; else : > /tmp/changed; fi
+          mode=$(python3 scripts/site_deploy.py plan "$live" < /tmp/changed)
+          echo "live: ${live:-unknown}, $(wc -l < /tmp/changed) files changed since -> $mode deploy" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      - name: Quick build
+        if: steps.plan.outputs.mode == 'quick'
+        run: |
+          mkdir -p _site
+          rclone copy "r2:$R2_BUCKET" _site --include "/*_directory.html" --include "/sitedata/states.js"
+          python3 scripts/site_deploy.py quick _site
+
+      - name: Get the crawl data
+        if: steps.plan.outputs.mode == 'full'
+        run: |
+          printf '/*\n!/players/\n!/sitedata/\n' | git sparse-checkout set --no-cone --stdin
+
+      - name: Build every page for all states
+        if: steps.plan.outputs.mode == 'full'
         env:
           ALL_STATES: "1"
         run: python3 -W ignore -c "from engine.build_directory import build_directory; build_directory()"
 
       - name: Stage site files
-        if: steps.cfg.outputs.ok == 'true'
+        if: steps.plan.outputs.mode == 'full'
         run: |
           mkdir -p _site
           cp ./*.html _site/
-          cp -r assets players sitedata _site/
+          cp -r assets _site/
+          mv players sitedata _site/
           python3 scripts/make_sitemap.py _site "$SITE_URL"
           du -sh _site; find _site -type f | wc -l
 
-      - name: Install rclone
-        if: steps.cfg.outputs.ok == 'true'
-        run: curl -fsSL https://rclone.org/install.sh | sudo bash
-
       - name: Upload changed files to R2
-        if: steps.cfg.outputs.ok == 'true'
+        if: steps.plan.outputs.mode == 'full' || steps.plan.outputs.mode == 'quick'
         env:
-          RCLONE_CONFIG_R2_TYPE: s3
-          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
-          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
-          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+          MODE: ${{ steps.plan.outputs.mode }}
         run: |
-          # Pages and data: cached up to 5 minutes. assets/ (site.css, site.js, player.js) is linked from player
-          # pages at stable URLs with no ?v= tag (root pages add a content hash), so a CSS/JS change rewrites only that file; it is served no-cache, so
-          # browsers revalidate (ETag -> 304) and pick up a deploy on the next load. Excluded files are left
-          # alone by the first sync (no --delete-excluded), and the second sync owns assets/.
-          rclone sync _site "r2:$R2_BUCKET" \
-            --exclude "/assets/**" \
-            --checksum --fast-list --transfers 32 --checkers 64 \
+          mark() { printf '{"state": "%s", "sha": "%s"}\n' "$1" "$GITHUB_SHA" | rclone rcat "r2:$R2_BUCKET/_deploy/live.json" --header-upload "Cache-Control: no-store"; }
+          mark uploading
+          # Pages and data: cached up to 5 minutes. assets/ (site.css, site.js, pview.js) is linked from player
+          # pages at stable URLs with no ?v= tag (root pages add a content hash), so a CSS/JS change rewrites only
+          # that file; it is served no-cache, so browsers revalidate (ETag -> 304) and pick up a deploy on the next
+          # load. Excluded files are left alone (no --delete-excluded); the assets/ sync owns assets/.
+          # A full deploy also deletes pages that no longer exist (sync); a quick one only adds and replaces (copy).
+          # 256 at a time: files are ~10 KB, so nearly all the time is waiting for R2 to answer.
+          verb=copy; [ "$MODE" = full ] && verb=sync
+          rclone $verb _site "r2:$R2_BUCKET" \
+            --exclude "/assets/**" --exclude "/_deploy/**" \
+            --checksum --fast-list --transfers 256 --checkers 64 --s3-no-head \
             --header-upload "Cache-Control: public, max-age=300" \
-            --stats 30s --stats-one-line
+            --stats 30s --stats-one-line --stats-log-level NOTICE
           # assets/ is a handful of files: upload all of them every time, so every one carries no-cache
           # (player.js still had the old max-age=300 because sync skips unchanged files).
           rclone sync _site/assets "r2:$R2_BUCKET/assets" \
             --ignore-times --fast-list \
             --header-upload "Cache-Control: no-cache" \
-            --stats-one-line
+            --stats-one-line --stats-log-level NOTICE
+          mark live
