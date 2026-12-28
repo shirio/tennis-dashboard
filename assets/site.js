@@ -3217,7 +3217,7 @@
     })();
     (function () {  // phones: the ball opens a menu with Leagues / Players / FAQ; the wordmark still goes Home (Shirin, 2026-12-02)
       var logo = document.querySelector('.tm-hdr .tm-logo'), nav = document.querySelector('.tm-hdr .tm-nav');
-      var ball = logo && logo.querySelector('svg');
+      var ball = logo && logo.querySelector('img, svg');
       if (!ball || !nav) return;
       var bm = document.createElement('span');
       bm.className = 'tm-bm'; bm.setAttribute('data-menu', '1'); bm.setAttribute('role', 'button'); bm.setAttribute('tabindex', '0');
