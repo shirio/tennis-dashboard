@@ -1310,7 +1310,6 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-k { white-space: nowrap; }
 .sc-k-reg { color: var(--accent); }
 .sc-k-start { color: var(--win-ink); }
-.sc-k-districts, .sc-k-sectionals, .sc-k-nationals { color: #6E4BB0; }
 .sc-k-poreg { color: var(--accent); }
 .sc-at { color: var(--muted); font-size: 12px; line-height: 20px; white-space: nowrap; margin-left: -3px; }
 /* weekly: seven day columns on wide screens, one row per day on phones */
@@ -1533,7 +1532,10 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 /* playoff rows: level + line chips on one line, the stage under them (Shirin, 2026-12-10) */
 .fc .fch.fpo, .fc:has(> .fh) .fch.fpo { flex-direction: column; align-items: center; gap: 4px; }
 .fc .fpr { display: inline-flex; gap: 4px; align-items: center; }
-.fc .fstg { font-size: 12px; font-weight: 600; color: #5E4E7A; background: #E3DBEE; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+/* playoff stage names are one lavender chip everywhere: Home's playoff matches, the league page's Playoffs card, and Key
+   dates. Purple text is mxQ's (V1, Shirin's pick, 2026-12-28) */
+.fc .fstg, .po-s, .sc-k-districts, .sc-k-sectionals, .sc-k-nationals { font-size: 12px; font-weight: 600; color: #5E4E7A; background: #E3DBEE; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.po-s, .sc-k-districts, .sc-k-sectionals, .sc-k-nationals { line-height: 16px; justify-self: start; align-self: start; }
 /* player Teams list: expanded rows say their season (lc = collapsed label, le = expanded); mixed teams sit in
    their own group under the women's/men's teams, a gap apart (Shirin, 2026-12-09) */
 .pc-list .tl .le, .pc-list.allt .tl .lc { display: none; }
@@ -2033,8 +2035,8 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
 
 /* league pages: playoff dates and places (Shirin, 2026-12-27) */
 .card.po-dates { flex: 0 1 auto; gap: 10px; }
-.po-g { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 7px 16px; font-size: 14px; line-height: 20px; }
-.po-s { color: #6E4BB0; }
+.po-g { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 7px 16px; align-items: center; font-size: 14px; line-height: 20px; }
+.po-g .po-s { align-self: center; }
 .po-w { grid-column: 2 / 4; }
 /* the flights row's Playoffs tab: only the dates and the stages, and no second "Playoffs" title */
 .po-only[hidden], .po-dates[hidden] { display: none; }
