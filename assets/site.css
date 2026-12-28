@@ -2055,3 +2055,23 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
   .sc-kf button { flex: 1 1 auto; padding: 4px 6px; }
 }
 
+
+/* "Incomplete page" band on pages of sections we don't support yet (Shirin's board pick U4, 2026-12-28): a clay court, a
+   white line, and the ball landing out past it */
+.unsup { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 84px;
+  padding: 10px 170px; overflow: hidden; color: #FFFFFF; background: linear-gradient(180deg, #C96C31, #B5551E);
+  box-shadow: 0 2px 8px rgba(90, 40, 10, .22); font-size: 18px; line-height: 24px; font-weight: 600; text-align: center; }
+.unsup .ut > span { white-space: nowrap; }
+/* past the line: darker ground, from the slanted line to the right edge */
+.unsup .uc { position: absolute; top: 0; bottom: 0; right: -20px; width: 210px; background: rgba(110, 45, 10, .38);
+  border-left: 7px solid rgba(255, 255, 255, .93); transform: skewX(-15deg); }
+.unsup .uc::before { content: ""; position: absolute; left: 24px; top: 50%; width: 32px; height: 8px; margin-top: 15px; border-radius: 50%;
+  background: rgba(75, 28, 6, .5); transform: skewX(15deg); }  /* the ball's shadow */
+.unsup .uc img { position: absolute; left: 22px; top: 50%; margin-top: -21px; transform: skewX(15deg); }
+@media (max-width: 760px) {
+  .unsup { justify-content: flex-start; min-height: 88px; padding: 10px 92px 10px 16px; font-size: 15px; line-height: 21px; text-align: left; }
+  .unsup .ut > span { display: block; white-space: normal; text-wrap: balance; }
+  .unsup .uc { width: 88px; }
+  .unsup .uc img { left: 14px; }
+  .unsup .uc::before { left: 16px; }
+}
