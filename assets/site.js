@@ -1493,8 +1493,8 @@
     }
     var st = { key: 'w', desc: true, min: 3,  /* 3+ matches by default (Shirin, 2026-12-08) */ q: '', open: {}, all: false };
     if (withIx != null || vsIx != null) st.min = 1;
-    // early in a year nobody has 3 yet: the most matches anyone has, so the list never opens empty
-    if (!opt && rows.length) st.min = Math.min(st.min, Math.max.apply(null, rows.map(function (r) { return r.games.length; })));
+    // early in a year hardly anyone has 3 yet: fewer, so the list never opens empty or nearly so
+    if (!opt && !f.season && !f.div && !f.tag && !f.level) while (st.min > 1 && rows.filter(function (r) { return r.games.length >= st.min; }).length < 10) st.min--;
     // from a pair's record in Matchups: their row starts open and in view (Shirin, 2026-12-23)
     var pairIx = kind === 'db' && withIx != null && pairId != null ? pidIx[pairId] : null, goRow = '';
     if (pairIx != null) { goRow = [withIx, pairIx].sort(pairOrder).join('|'); if (box[goRow]) st.open[goRow] = 1; else goRow = ''; }
