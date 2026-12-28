@@ -28,6 +28,7 @@ Section and national playoffs every state shares (Sectionals, Nationals), one fi
            {"kind": "sectionals" | "nationals", "tag": "55+", "div": "X",   # div only for mixed rows
             "levels": ["6.0", "8.0"], "start": "2027-01-07", "end": "2027-01-08", "where": "Missoula, MT",
             "deadline": "2026-12-18", "season": "fall", "section": "Intermountain"}]}  # deadline, season, section optional
+    The year before's Sectionals also go out as "last", shown where this year's are not posted yet.
     A non-mixed row takes its genders from the state's own leagues with that tag and level (men, women or both).
 
 Output: sitedata/<st>/schedule.js   TM.schedule({"state": "NV", "years": {"2027": {...}}})
@@ -118,7 +119,7 @@ def compact(doc: dict) -> dict:
             row["note"] = lg["note"]
         if lg.get("playoffs"):
             row["po"] = [dict({"kind": p["kind"], "start": _mdy(p["start"]), "end": _mdy(p["end"])},
-                              **({"levels": p["levels"]} if p.get("levels") else {})) for p in lg["playoffs"]]
+                              **{k: p[k] for k in ("where", "levels") if p.get(k)}) for p in lg["playoffs"]]
         fl = []
         for f in lg["flights"]:
             x = {"div": f.get("div", lg.get("div")), "level": f["level"]}
@@ -220,6 +221,13 @@ def write_all(src: Path = SRC, out: Path = OUT) -> dict:
         y = compact(doc)
         if str(doc["year"]) in events:
             y["events"] = compact_events(events[str(doc["year"])], doc["leagues"], _SECTION_OF.get(st.upper(), "Intermountain"))
+        # last year's Sectionals: a guide on league pages until this year's dates are posted (Shirin, 2026-12-27)
+        last = events.get(str(doc["year"] - 1))
+        if last:
+            rows = compact_events({"events": [e for e in last["events"] if e["kind"] == "sectionals"]}, doc["leagues"],
+                                  _SECTION_OF.get(st.upper(), "Intermountain"))
+            if rows:
+                y["last"] = rows
         by_state.setdefault(st, {})[str(doc["year"])] = y
     for st, years in by_state.items():
         (out / st).mkdir(parents=True, exist_ok=True)

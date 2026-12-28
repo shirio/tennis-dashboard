@@ -2024,3 +2024,24 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
   .pr-gp-a { left: -8px; padding-left: 5px; box-sizing: border-box; }
   .pr-gp-b { right: -8px; padding-right: 5px; box-sizing: border-box; }
 }
+
+/* league pages: playoff dates and places (Shirin, 2026-12-27) */
+.card.po-dates { flex: 0 1 auto; gap: 10px; }
+.po-g { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 7px 16px; font-size: 14px; line-height: 20px; }
+.po-s { color: #6E4BB0; }
+.po-w { grid-column: 2 / 4; }
+/* the flights row's Playoffs tab: only the dates and the stages, and no second "Playoffs" title */
+.po-only[hidden], .po-dates[hidden] { display: none; }
+#main.po-on .po-only { display: flex; }
+#main.po-on > .sec.row[data-psec], #main.po-on .po-h, #main.po-on .po-only .ct { display: none; }
+.po-e { font-size: 13px; }
+
+/* Schedule, Key dates filter */
+.sc-ns { color: var(--muted); font-size: 13px; padding: 10px 0 2px; }
+@media (max-width: 760px) {
+  .po-dates { width: 100%; }
+  .sc-at { margin-left: 0; }  /* a line of its own under the chips */
+  .sc-kf { display: flex; width: 100%; }
+  .sc-kf button { flex: 1 1 auto; padding: 4px 6px; }
+}
+

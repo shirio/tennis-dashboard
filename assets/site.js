@@ -37,6 +37,9 @@
     }));
   }
   TM.load = load;
+  // sitedata/<st>/schedule.js: the Schedule page (assets/schedule.js) and league pages' playoff dates
+  TM.SCH = {};
+  TM.schedule = function (d) { TM.SCH[d.state.toLowerCase()] = d; };
 
   // ---------- small helpers
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1223,12 +1226,17 @@
     var nTeams = L.flights.reduce(function (a, f) { return a + f.st.length; }, 0), stTabs = nTeams >= 20;
     // before any schedule is posted, the Schedule tab is one short note, not an empty card per flight (Shirin, 2026-12-21)
     var noSched = L.flights.every(function (f) { return !f.mids.length; });
+    // Playoffs: dates and places still to come sit after the matches (under them on phones). The flights row ends with a
+    // Playoffs tab: those dates and every stage played so far (Shirin, 2026-12-27: "All, Flight A, B, Playoffs", not up
+    // beside Standings and Matches)
+    var PD = poDates(D, L, IX), PR = playoffs(D, L), poTab = !!(PD.rows.length || PR);
     var ftPs = (stTabs ? ['st'] : []).concat(noSched ? [] : ['sc']).join(' ');
-    var ftabs = nfl > 1 && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs"><a class="xtb" href="#" data-ft="-1">All</a>' + L.flights.map(function (f, i) {
+    var ftabs = (nfl > 1 || poTab) && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs"><a class="xtb" href="#" data-ft="-1">All</a>' + (nfl > 1 ? L.flights : []).map(function (f, i) {
       return '<a class="xtb" href="#" data-ft="' + i + '">' + esc(f.name || 'Flight ' + (i + 1)) + '</a>';
-    }).join('') + '</span></section>' : '';
+    }).join('') + (poTab ? '<a class="xtb" href="#" data-ft="po">Playoffs</a>' : '') + '</span></section>' : '';
     main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Matches']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) + ftabs +
-      '<section class="sec row" data-psec="st sc">' + fl + '</section><div data-psec="st sc">' + playoffs(D, L) + '</div>' +
+      '<section class="sec row" data-psec="st sc">' + fl + poDatesCard(PD, ' data-panel="sc"') + '</section>' +
+      (PD.rows.length ? '<section class="sec row po-only" hidden>' + poDatesCard(PD) + '</section>' : '') + '<div class="po-res" data-psec="st sc">' + PR + '</div>' +
       (xpOn ? '<div data-psec="sg" hidden></div><div data-psec="db" hidden></div>' : '') + '<div style="height:40px"></div>';
     if (xpOn) {
       var years = (IX.xp || []).map(String).sort().reverse();
@@ -1246,24 +1254,26 @@
       });
     }
     wireTabs('st');
-    if (nfl > 1) {
+    if (nfl > 1 || ftabs) {
       // "All" first and on by default: every flight stacked with its title (Shirin, 2026-12-21)
       var FL = -1;
       var paintFl = function () {
         var on = main().querySelector('.ptabs button.on'), k = on ? on.dataset.ptab : 'st';
-        var FLn = k === 'sc' && noSched ? 0 : FL, tabbed = (k === 'sc' || (k === 'st' && stTabs)) && FLn >= 0;
-        main().querySelectorAll('.ftabs .xtb').forEach(function (a) { a.classList.toggle('on', +a.dataset.ft === FL); });
-        var oneList = k === 'sc' && FLn < 0;  // Schedule + All: the merged list only
+        var po = FL === 'po' && ftPs.split(' ').indexOf(k) >= 0;  // a tab without the flights row shows everything
+        var FLn = k === 'sc' && noSched ? 0 : FL === 'po' ? -1 : FL, tabbed = (k === 'sc' || (k === 'st' && stTabs)) && FLn >= 0;
+        main().querySelectorAll('.ftabs .xtb').forEach(function (a) { a.classList.toggle('on', a.dataset.ft === String(FL)); });
+        var oneList = nfl > 1 && k === 'sc' && FLn < 0;  // Schedule + All: the merged list only
         main().querySelectorAll('.card[data-fl]').forEach(function (c) {
           if (c.dataset.fl === 'all') { c.hidden = !oneList; c.classList.toggle('fl-one', oneList); return; }
           c.hidden = oneList || (tabbed && +c.dataset.fl !== FLn);
           c.classList.toggle('fl-one', tabbed);
         });
+        main().classList.toggle('po-on', po);  // Playoffs: only its dates and stages (site.css)
       };
       var ftEl = main().querySelector('.ftabs');
       if (ftEl) ftEl.addEventListener('click', function (e) {
         var a = e.target.closest('[data-ft]'); if (!a) return;
-        e.preventDefault(); FL = +a.dataset.ft; paintFl();
+        e.preventDefault(); FL = a.dataset.ft === 'po' ? 'po' : +a.dataset.ft; paintFl();
         if (window.TM && TM.fitPins) TM.fitPins();
       });
       main().querySelector('.ptabs').addEventListener('click', function () { setTimeout(paintFl, 0); });
@@ -1675,6 +1685,50 @@
     }
   }
 
+  // When and where this league's Districts, Sectionals and Nationals are (Shirin, 2026-12-27), from the state's schedule.
+  // A stage that has been played has its own card with its date and place (playoffs() below), so it isn't repeated here.
+  // The schedule says nothing about which leagues go on, so Sectionals and Nationals show only for a league with
+  // Districts this year or any playoffs last year (summer and fall 18+ stop at the season's end).
+  var PO_KIND = { districts: 'Districts', sectionals: 'Sectionals', nationals: 'Nationals' };
+  function poDates(D, L, IX) {
+    var S = TM.SCH[ST], ys = (S && S.years) || {}, Y = ys[D.year] || {}, seen = {}, out = [];
+    function hit(x) { return x.tag === L.tag && (x.flights || []).some(function (f) { return f.div === L.div && f.level === L.level; }); }
+    function add(p) { var k = [p.kind, p.start, p.where].join('|'); if (!seen[k]) { seen[k] = 1; out.push({ s: PO_KIND[p.kind], a: p.start, b: p.end, where: p.where }); } }
+    (Y.leagues || []).forEach(function (lg) {
+      if (lg.season === D.season && hit(lg)) (lg.po || []).forEach(function (p) { if (!p.levels || p.levels.indexOf(L.level) >= 0) add(p); });
+    });
+    var prev = (((IX.years || {})[D.year - 1] || {})[D.season] || {})[L.lid], was = (prev && prev.champs) || {};
+    var goes = out.length || Object.keys(was).length;
+    // an event with an entry deadline closes the season it names, that year (January's Mixed 55+ Sectionals close fall)
+    Object.keys(ys).forEach(function (y) {
+      (ys[y].events || []).forEach(function (e) {
+        if (!hit(e)) return;
+        if (e.deadline ? e.season === D.season && /\d{4}$/.exec(e.deadline)[0] === String(D.year) : goes && y === String(D.year)) add(e);
+      });
+    });
+    function has(s) { return out.some(function (x) { return x.s === s; }); }
+    if (goes && !has('Sectionals') && (was.Sectionals || has('Nationals'))) {
+      var l = (Y.last || []).filter(hit)[0];
+      if (l) out.push({ s: 'Sectionals', last: l });
+    }
+    out = out.filter(function (x) { return !stageChamps(D, L, x.s).length; });
+    out.sort(function (a, b) { return STAGES.indexOf(a.s) - STAGES.indexOf(b.s) || dk(a.a) - dk(b.a); });
+    return { rows: out, est: Y.est && out.some(function (x) { return x.s === 'Districts'; }) };
+  }
+  function poDatesCard(P, attrs) {
+    if (!P.rows.length) return '';
+    var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function rng(a, b) {  // Apr 5–9, Apr 30–May 2
+      var x = /(\d+)\/(\d+)/.exec(a), z = /(\d+)\/(\d+)/.exec(b || a);
+      return MN[x[1] - 1] + ' ' + x[2] + (x[0] === z[0] ? '' : '–' + (x[1] === z[1] ? '' : MN[z[1] - 1] + ' ') + z[2]);
+    }
+    return '<div class="card col po-dates"' + (attrs || '') + '><span class="ct">Playoffs</span><div class="po-g">' + P.rows.map(function (r) {
+      return '<span class="po-s">' + r.s + '</span>' + (r.last
+        ? '<span class="po-w mut">Not posted yet (' + rng(r.last.start, r.last.end) + ' in ' + esc(r.last.where.replace(/,.*$/, '')) + ' last year)</span>'
+        : '<span class="nw">' + rng(r.a, r.b) + '</span><span>' + esc(r.where || '') + '</span>');
+    }).join('') + '</div>' + (P.est ? '<span class="mut po-e">Districts dates estimated from last year</span>' : '') + '</div>';
+  }
+
   function playoffs(D, L) {
     var ch = L.champs || {};
     var st = [];
@@ -1697,7 +1751,7 @@
           more: '<a class="more" href="' + pu + '">Standings &amp; matches <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 1.5L5.5 5 2 8.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></a>',
           sub: '<span class="nw">' + esc(C.where) + ' ·</span> <span class="nw">' + esc(md(C.from)) + (C.to !== C.from ? '–' + esc(md(C.to)) : '') + '</span>' }) + '</div>';
     }).join('');
-    return '<section class="sec col"><div class="h2" style="margin-top:8px">Playoffs</div><div class="stages">' + cards + '</div></section>';
+    return '<section class="sec col"><div class="h2 po-h" style="margin-top:8px">Playoffs</div><div class="stages">' + cards + '</div></section>';
   }
 
   // =====================================================================
@@ -3199,8 +3253,8 @@
       });
       return;
     }
-    need().then(function (r) {
-      var D = areaD(r[0]), IX = areaIX(r[1]);
+    Promise.all([need(), page === 'league' ? load(ST + '/schedule') : null]).then(function (all) {
+      var r = all[0], D = areaD(r[0]), IX = areaIX(r[1]);
       if (!D || !IX) return notFound('That season isn’t in our data.');
       // the State pill names the state this page is about (e.g. an Idaho team), not the saved pick
       if (IX.name) document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = stName(IX.state, IX.name) + ' '; });
