@@ -18,12 +18,22 @@ import sys
 import traceback
 
 
-def workers() -> int:
-    """How many processes to use: BUILD_WORKERS, else every core. 1 where fork isn't available."""
+def workers(each_mb: int = 0) -> int:
+    """How many processes to use: BUILD_WORKERS, else every core, but no more than fit in the free memory at each_mb
+    apiece (what a worker adds to the shared data by touching it). 1 where fork isn't available."""
     if "fork" not in mp.get_all_start_methods():
         return 1
-    n = os.environ.get("BUILD_WORKERS")
-    return max(1, int(n) if n else os.cpu_count() or 1)
+    if n := os.environ.get("BUILD_WORKERS"):
+        return max(1, int(n))
+    n = os.cpu_count() or 1
+    if each_mb:
+        try:
+            with open("/proc/meminfo") as f:
+                free_kb = next(int(ln.split()[1]) for ln in f if ln.startswith("MemAvailable"))
+            n = min(n, free_kb // 1024 // each_mb)
+        except (OSError, StopIteration):
+            n = min(n, 2)
+    return max(1, n)
 
 
 class _Failed:

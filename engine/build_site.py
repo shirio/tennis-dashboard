@@ -32,6 +32,7 @@ from engine import mxq as _mxq
 from datetime import date as _date
 from engine import parallel
 from engine import retire as _retire
+import functools
 import json
 import math
 import os
@@ -2136,6 +2137,7 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
         cap = line_lv[i]
         return lvl[a] + lvl[b] <= cap + 1e-9 and max(lvl[a], lvl[b]) <= cap / 2 + 0.5 + 1e-9
 
+    @functools.cache
     def fit(a, b):
         n_tog = pair_count(a, b, when)
         # small bonus for lines played together, up to FAMILIAR_FLAT at FAMILIAR_FULL lines; it also settles
@@ -2166,11 +2168,14 @@ def _sharks_ruled(sq: dict, people: dict, n_d: int, lvtxt: str, lv, tri: bool, m
             if opp:
                 near.append((total, list(chosen)))
             return
-        bound = total + sum(next((v for v, a, b in pairs[j] if a not in used and b not in used), -1e9)
-                            for j in range(i, n_d))
+        tops = [next((v for v, a, b in pairs[j] if a not in used and b not in used), -1e9) for j in range(i, n_d)]
+        bound = total + sum(tops)
+        rest = sum(tops[1:])
         if best[0] is not None and bound <= best[0] - keep:
             return
         for v, a, b in pairs[i]:
+            if best[0] is not None and total + v + rest < best[0] - keep - 1e-6:
+                break  # pairs come strongest first: none from here on can lead to a lineup worth keeping
             if a in used or b in used:
                 continue
             if opp and plain and chosen and rank[min(a, b, key=rank.get)] < rank[min(chosen[-1], key=rank.get)]:
@@ -3011,7 +3016,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             write_rosters(d, datas)
         return pages
 
-    n_workers = min(parallel.workers(), len(states))
+    n_workers = min(parallel.workers(each_mb=2600), len(states))
     if n_workers < 2:
         for st in states:
             build_state(st)
