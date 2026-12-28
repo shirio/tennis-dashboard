@@ -131,6 +131,36 @@ def rename_champ_teams(crawl: dict) -> int:
         if t.get("kind") == "champ":
             if v := new(t.get("name"), *tid.split("|")[1:3]):
                 t["name"], n = v, n + 1
+    return n + _name_winners(crawl)
+
+
+def _team_key(name: str):
+    """(captain, age, top level) of "NOVA/McKeel/Mixed40&Over7.0" and of "Mid-Atlantic/McKeel/40&Over7.0XD" alike."""
+    m = re.match(r"[^/]+/\s*([^/]+?)/?(TriLevel|(?:Mixed)?(\d\d)&Over)\s*(\d+\.\d)(.*)$", name or "", re.I)
+    if not m:
+        return None
+    mixed = "mixed" in m.group(2).lower() or m.group(5).upper().startswith("X")
+    return (m.group(1).split()[-1].lower(), m.group(3) or "tri", m.group(4),
+            "X" if mixed else (re.findall(r"[MW]", m.group(5).upper()) or [""])[-1])
+
+
+def _name_winners(crawl: dict) -> int:
+    """TennisLink renames the team that wins Sectionals to "Mid-Atlantic/McKeel/...", often in the middle of it, so one
+    team would show as two rows with its record split. Inside the section it keeps the area name it came with."""
+    ours = [m for m in (crawl.get("matches") or {}).values()
+            if m.get("kind") == "champ" and "MID ATLANTIC" in (m.get("level") or "").upper()]
+    areas: dict[tuple, set] = {}
+    for m in ours:
+        for side in ("home", "away"):
+            nm = m.get(side) or ""
+            if nm.split("/")[0] in AREA_NAMES and (k := _team_key(nm)):
+                areas.setdefault(k, set()).add(nm)
+    n = 0
+    for m in ours:
+        for side in ("home", "away"):
+            nm = m.get(side) or ""
+            if nm.upper().startswith("MID-ATLANTIC/") and len(got := areas.get(_team_key(nm), ())) == 1:
+                m[side], n = next(iter(got)), n + 1
     return n
 
 
