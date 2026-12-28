@@ -130,7 +130,7 @@ h1.t { font-size: 30px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
 @media (max-width: 340px) { .mcols { gap: 2px; } .mc .s { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 0 3px; } }
 .tag { justify-self: start; white-space: nowrap; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .tag i { font-style: normal; font-weight: 400; }
-.tag-Districts, .tag-Regionals { background: #EEF1E8; color: #3F5244; }
+.tag-Playoffs, .tag-Districts, .tag-Regionals { background: #EEF1E8; color: #3F5244; }
 .tag-Sectionals { background: #F3E6CF; color: #7A5418; }
 .tag-Nationals { background: #FBE7B5; color: #7A4A00; }
 .st-pill { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }

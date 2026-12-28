@@ -47,6 +47,10 @@ def league_kind(text: str) -> str:
     u = text.upper()
     if "TRI" in u and "LEVEL" in u:
         return ""
+    if "COMBO" in u:
+        return "Combo"  # weekday, weekend and weeknight combos are one league; the flight says which
+    if "MIXED OTHER" in u:
+        return "Mixed"
     age = re.search(r"\b(40|55|65|70) ?& ?OVER", u)
     pre = f"{age.group(1)}+ " if age else ""
     day = "Weekday " if "WEEKDAY" in u else ""
@@ -57,6 +61,25 @@ def league_kind(text: str) -> str:
     if "18-39" in u:
         return "18-39"
     return f"{pre}{day}".strip() if day else ""
+
+
+_RUN = re.compile(r"WEEKDAY|WEEKNIGHT|WEEKEND|WINTER|SPRING|SUMMER|FALL", re.I)
+
+
+def league_run(league: str) -> str:
+    """What tells an area's leagues of one kind apart: "Weekend", "Weeknight" ("" when the name says nothing)."""
+    return " ".join(w.title() for w in _RUN.findall(league or ""))
+
+
+def is_local_playoff(cf: dict) -> bool:
+    """An area's own playoff between its flight winners ("Richmond Singles 3.0 Women Flight Playoff"), not Nationals'
+    "3rd/4th Playoff"."""
+    return "MID ATLANTIC" in (cf.get("level") or "").upper() and "PLAYOFF" in (cf.get("name") or "").upper()
+
+
+def playoff_area(cf: dict) -> str:
+    """The area whose playoff it is, from its name or the league of a team that played it."""
+    return league_area(cf.get("name")) or league_area(((cf.get("from_team") or "") + "||").split("|")[1])
 
 
 def split_team(name: str):
@@ -70,9 +93,18 @@ def rename_champ_teams(crawl: dict) -> int:
     ("NOVA/Frazier/18&Over3.5W"), so playoffs, team links and labels treat them alike. The age comes from the
     championship's name. Team ids keep TennisLink's name. Changes ``crawl`` in place; returns names rewritten."""
     n = 0
+    # some flights go by their level alone ("Mixed 7.0|9/25/2026"): that date's championship says which one it was
+    on: dict[str, set] = {}
+    for m in (crawl.get("matches") or {}).values():
+        for tid in (m.get("teams") or []) if m.get("kind") == "champ" else []:
+            q = (tid or "").split("|")
+            if len(q) > 3 and q[1].upper().startswith("MID-ATLANTIC"):
+                on.setdefault(q[2], set()).add(q[1].split(" Championship")[0])
 
-    def new(name, champ_name):
+    def new(name, champ_name, date=""):
         p = split_team(name)
+        if "MID-ATLANTIC" not in (champ_name or "").upper() and len(on.get(date, ())) == 1:
+            champ_name = f"{next(iter(on[date]))} - {champ_name}"
         u = (champ_name or "").upper()
         if not p or "MID-ATLANTIC" not in u:
             return None
@@ -92,12 +124,43 @@ def rename_champ_teams(crawl: dict) -> int:
             continue
         for side, tid in zip(("home", "away"), m.get("teams") or ("", "")):
             # the match page says only "Mixed 6.0": its team id carries the championship's full name
-            if v := new(m.get(side), (tid or "").split("|")[1] if (tid or "").count("|") >= 3 else m.get("league")):
+            q = (tid or "").split("|")
+            if v := new(m.get(side), *q[1:3]) if len(q) > 3 else new(m.get(side), m.get("league")):
                 m[side], n = v, n + 1
     for tid, t in (crawl.get("teams") or {}).items():
         if t.get("kind") == "champ":
-            if v := new(t.get("name"), tid.split("|")[1]):
+            if v := new(t.get("name"), *tid.split("|")[1:3]):
                 t["name"], n = v, n + 1
+    return n + _name_winners(crawl)
+
+
+def _team_key(name: str):
+    """(captain, age, top level) of "NOVA/McKeel/Mixed40&Over7.0" and of "Mid-Atlantic/McKeel/40&Over7.0XD" alike."""
+    m = re.match(r"[^/]+/\s*([^/]+?)/?(TriLevel|(?:Mixed)?(\d\d)&Over)\s*(\d+\.\d)(.*)$", name or "", re.I)
+    if not m:
+        return None
+    mixed = "mixed" in m.group(2).lower() or m.group(5).upper().startswith("X")
+    return (m.group(1).split()[-1].lower(), m.group(3) or "tri", m.group(4),
+            "X" if mixed else (re.findall(r"[MW]", m.group(5).upper()) or [""])[-1])
+
+
+def _name_winners(crawl: dict) -> int:
+    """TennisLink renames the team that wins Sectionals to "Mid-Atlantic/McKeel/...", often in the middle of it, so one
+    team would show as two rows with its record split. Inside the section it keeps the area name it came with."""
+    ours = [m for m in (crawl.get("matches") or {}).values()
+            if m.get("kind") == "champ" and "MID ATLANTIC" in (m.get("level") or "").upper()]
+    areas: dict[tuple, set] = {}
+    for m in ours:
+        for side in ("home", "away"):
+            nm = m.get(side) or ""
+            if nm.split("/")[0] in AREA_NAMES and (k := _team_key(nm)):
+                areas.setdefault(k, set()).add(nm)
+    n = 0
+    for m in ours:
+        for side in ("home", "away"):
+            nm = m.get(side) or ""
+            if nm.upper().startswith("MID-ATLANTIC/") and len(got := areas.get(_team_key(nm), ())) == 1:
+                m[side], n = next(iter(got)), n + 1
     return n
 
 
