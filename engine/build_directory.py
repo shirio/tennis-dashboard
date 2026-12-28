@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from engine.season import bump_season
 import functools
+import gc
 import hashlib
 import html as _html
 import json
@@ -40,6 +41,7 @@ from engine.build_html import (
     _nkey,
     _traverse_match_histories,
 )
+from engine import parallel
 from engine.appeals import appeal_call, load_dynamics
 from engine.crawl_people import load_crawl_people
 from engine.ntrp_defs import RATING_TYPES, format_ntrp, parse_ntrp
@@ -2743,8 +2745,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     standings history."""
     global _CRAWL
     from engine.crawl_events import load_crawl
-    from engine.crawl_history import (TimelinePit, crawl_histories, load_line_timelines,
-                                      load_timelines, person_player_keys)
+    from engine.crawl_history import TimelinePit, crawl_histories, load_timelines, person_player_keys
     _CRAWL = load_crawl(YEAR_FROM) or {}
     _PAST_PEOPLE.clear()
     planners: dict[int, object] = {}
@@ -2754,8 +2755,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
     c_hist, c_tl, core_of = {}, {}, {}
     if _CRAWL:
         c_tl = load_timelines(players, _CRAWL)
-        c_hist = crawl_histories(_CRAWL, c_tl, _with_mxq(load_line_timelines(players, _CRAWL)),
-                                 load_line_timelines(players, _CRAWL, singles=True))
+        c_hist = crawl_histories(_CRAWL, c_tl, _with_mxq(_line_timelines(players, YEAR_FROM, _CRAWL)),
+                                 _line_timelines(players, YEAR_FROM, _CRAWL, singles=True))
         # Earlier seasons' crawls add those years' matches to the same people
         # (TennisLink person ids are stable across years), so a page shows
         # every crawled season and the Year filter appears (Shirin, 2026-11-30).
@@ -2765,8 +2766,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
                 continue
             crawls[y] = old_c
             o_tl = load_timelines(players, old_c)
-            o_hist = crawl_histories(old_c, o_tl, _with_mxq(load_line_timelines(players, old_c)),
-                                     load_line_timelines(players, old_c, singles=True))
+            o_hist = crawl_histories(old_c, o_tl, _with_mxq(_line_timelines(players, y, old_c)),
+                                     _line_timelines(players, y, old_c, singles=True))
             planners[y] = _folder_planner(old_c)
             for cpid, rows in o_hist.items():
                 if cpid not in c_hist:
@@ -3025,6 +3026,7 @@ def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str, first_year
     return by_year
 
 
+@functools.lru_cache(maxsize=1)
 def _newest_lists() -> dict:
     """{TennisLink player id: newest year-end list row} across every state's ntrp_<st>_<year>.json."""
     from urllib.parse import parse_qs, unquote, urlparse
@@ -3480,8 +3482,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     import engine.build_site as _bs
     _bs.LINE_TL_E = line_tl_e
     _bs.SLINE_TL = {}
-    for c in years.values():  # singles ratings per singles line, for the Singles list (Shirin, 2026-12-24)
-        for cpid, d in load_line_timelines(players, c, singles=True).items():
+    for y, c in years.items():  # singles ratings per singles line, for the Singles list (Shirin, 2026-12-24)
+        for cpid, d in _line_timelines(players, y, c, singles=True).items():
             _bs.SLINE_TL.setdefault(cpid, {}).update(d)
     _bs.GENDER = _people_genders(years)
     for cpid, rec in info.items():
@@ -3856,6 +3858,17 @@ def _dir_states() -> list[tuple[str, str]]:
     return out
 
 
+_LINE_TLS: dict = {}  # (year, singles) -> load_line_timelines for display players
+
+
+def _line_timelines(players: list[dict], year: int, crawl: dict, singles: bool = False) -> dict:
+    """One crawl year's line timelines on the display scale, worked out once per build."""
+    from engine.crawl_history import load_line_timelines
+    if (year, singles) not in _LINE_TLS:
+        _LINE_TLS[(year, singles)] = load_line_timelines(players, crawl, singles=singles)
+    return _LINE_TLS[(year, singles)]
+
+
 _YTL: dict = {}  # crawl years with their line timelines (display and engine scale), loaded once
 
 
@@ -3870,7 +3883,7 @@ def _year_timelines(players: list[dict]):
             if not c:
                 continue
             years[y] = c
-            for pid, d in load_line_timelines(players, c).items():
+            for pid, d in _line_timelines(players, y, c).items():
                 line_tl.setdefault(pid, {}).update(d)
             # the same timelines on the engine scale: Sharks picks use engine numbers (Shirin, 2026-12-08)
             for pid, d in load_line_timelines(list(_RAW_PLAYERS.values()), c, raw=True).items():
@@ -3947,6 +3960,12 @@ def _with_mxq(lines: dict) -> dict:
 
 def build_directory() -> dict:
     global _RAW_PLAYERS
+    from engine.crawl_events import share_crawls
+    from engine.crawl_people import share_crawl_people
+    share_crawls()
+    share_crawl_people()
+    # The build only piles data up until it exits, so looking for garbage finds nothing and costs a third of the time
+    gc.disable()
     _raw_players = _load(PLAYERS_JSON, [])
     players = display_players(_raw_players)   # shIQ on the display scale
     _RAW_PLAYERS = {r["id"]: r for r in _raw_players if r.get("id")}  # player id -> engine-scale record
@@ -4174,16 +4193,25 @@ def build_directory() -> dict:
     print(f"  [reg] {len(build_site.REG_TEAMS)} people on registration rosters, {len(reg_by_page)} with pages")
 
     page_cpid = {pg: cpid for cpid, pg in pid_page.items()}
-    for pid, v in pages.items():
-        info = info_by_id.get(pid) or v.get("info") or {"state": STATE, "gender": "F"}
-        if not info.get("bump") and not info.get("bump_settled") and page_cpid.get(pid) in crawl_bumps:
-            info = dict(info, bump=crawl_bumps[page_cpid[pid]])
-        info = dict(info, cpid=page_cpid.get(pid), page=_page_href(pid))
-        hist = _with_shiq(v["p"], v["hist"], v["pit"])
-        html = player_page.player_html(v["p"], info, hist, link_for, _site_team_name)
-        out = Path(_page_href(pid))
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(html, encoding="utf-8")
+    todo = list(pages.items())
+    for pid, _ in todo:
+        Path(_page_href(pid)).parent.mkdir(parents=True, exist_ok=True)
+
+    def write_pages(i, _sync, n):
+        """Every nth player page, starting at the ith."""
+        for pid, v in todo[i::n]:
+            info = info_by_id.get(pid) or v.get("info") or {"state": STATE, "gender": "F"}
+            if not info.get("bump") and not info.get("bump_settled") and page_cpid.get(pid) in crawl_bumps:
+                info = dict(info, bump=crawl_bumps[page_cpid[pid]])
+            info = dict(info, cpid=page_cpid.get(pid), page=_page_href(pid))
+            hist = _with_shiq(v["p"], v["hist"], v["pit"])
+            html = player_page.player_html(v["p"], info, hist, link_for, _site_team_name)
+            Path(_page_href(pid)).write_text(html, encoding="utf-8")
+    n_workers = parallel.workers()
+    if n_workers < 2:
+        write_pages(0, None, 1)
+    else:
+        parallel.run(functools.partial(write_pages, n=n_workers), n_workers)
     # Pages left over from an earlier build (renamed, moved to another folder, or no longer linked)
     keep = {_page_href(pid) for pid in pages}
     for old in Path("players").glob("*/*.html"):
