@@ -1713,6 +1713,10 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .nc-box { fill: none; stroke: #B4521F; stroke-opacity: .6; stroke-width: 1.3; pointer-events: none; }
 .nc-maps .mp-t.nc-t { font-size: 13px; font-weight: 500; fill: var(--ink); pointer-events: none; }
 .nc-maps .mp-t.nc-t.on { fill: #FFFFFF; font-weight: 600; }
+/* Virginia's and Maryland's area maps (2026-12-28): one map, smaller labels (their areas sit close together) */
+.mp-svg.ma-map { margin-top: 8px; }
+.mp-svg.ma-map .mp-t.nc-t { font-size: 10.5px; font-weight: 500; fill: var(--ink); pointer-events: none; }
+.mp-svg.ma-map .mp-t.nc-t.on { fill: #FFFFFF; font-weight: 600; }
 @media (min-width: 761px) {
   .nc-maps { flex-direction: row; align-items: center; }
   .nc-maps .mp-svg { flex: 1 1 0; min-width: 0; }

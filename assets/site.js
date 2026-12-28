@@ -18,7 +18,7 @@
   TM.rosters = function (d) { cache[d.state.toLowerCase() + '/rosters'] = d; };
   TM.xp = function (d) {
     // NorCal: keep the picked area's lines; section-wide flights and playoffs (no area) stay in every area (Shirin, 2026-12-17)
-    var a = hasAreas(d.state) ? areaNow() : '';
+    var a = hasAreas(d.state) ? areaNow(d.state) : '';
     if (a) d.R = d.R.filter(function (r) { var m = d.M[r[0]]; return !m[6] || m[6] === a; });
     cache[d.state.toLowerCase() + '/xp-' + d.year] = d;
   };
@@ -372,31 +372,63 @@
   var NC_AREAS = { DN: 'Diablo North', DS: 'Diablo South', EB: 'East Bay', SF: 'San Francisco', MA: 'Marin', SM: 'Sonoma',
     NS: 'Napa-Solano', UP: 'Upper Peninsula', MP: 'Mid-Peninsula', LP: 'Lower Peninsula', SB: 'South Bay', MB: 'Monterey Bay',
     SA: 'Sacramento', FA: 'Fresno', CV: 'Central Valley', RT: 'Reno-Tahoe' };
+  // Virginia and Maryland get the same picker over their league areas (Shirin, 2026-12-28); names mirror
+  // engine/midatlantic.py AREA_CODES, maps in assets/mamap.js
+  var MA_AREAS = {
+    va: { NO: 'NOVA', LO: 'Loudoun', RI: 'Richmond', CV: 'Charlottesville', FB: 'Fredericksburg', HR: 'Hampton Roads',
+      PE: 'Peninsula', HB: 'Harrisonburg', SH: 'Shenandoah', LY: 'Lynchburg', RO: 'Roanoke' },
+    md: { MO: 'Montgomery', PG: "Prince George's", HO: 'Howard', AA: 'Anne Arundel', BA: 'Baltimore', HF: 'Harford',
+      FR: 'Frederick', HG: 'Hagerstown', CA: 'Calvert', CH: 'Charles', SM: "St. Mary's" } };
+  var ST_AREAS = { sf: NC_AREAS, va: MA_AREAS.va, md: MA_AREAS.md };
   var NC_SEC = 'Northern California';
-  function hasAreas(st) { return String(st || '').toUpperCase() === 'SF'; }
-  function areaNow() {
-    var q = Q.get('area');
-    if (q == null) { try { q = localStorage.getItem('tmArea'); } catch (e) { q = null; } }
+  function stAreas(st) { return ST_AREAS[String(st || '').toLowerCase()] || null; }
+  function hasAreas(st) { return !!stAreas(st); }
+  // each state's pick is saved on its own (NorCal's kept its first key)
+  function areaKey(st) { st = String(st || ST).toLowerCase(); return st === 'sf' ? 'tmArea' : 'tmArea.' + st; }
+  function areaNow(st) {
+    st = String(st || ST).toLowerCase();
+    var A = stAreas(st); if (!A) return '';
+    var q = st === ST ? Q.get('area') : null;
+    if (q == null) { try { q = localStorage.getItem(areaKey(st)); } catch (e) { q = null; } }
     q = String(q || '').toUpperCase();
-    return NC_AREAS[q] ? q : '';
+    return A[q] ? q : '';
   }
-  // the State pill's words: the area for NorCal, else the state
-  function stName(st, nm) { return hasAreas(st) ? (NC_AREAS[areaNow()] || 'All areas') : nm; }
+  // the State pill's words: the area where one is picked; NorCal "All areas", Virginia and Maryland their own name
+  function stName(st, nm) {
+    var A = stAreas(st); if (!A) return nm;
+    return A[areaNow(st)] || (String(st).toLowerCase() === 'sf' ? 'All areas' : nm || mapStates()[String(st).toUpperCase()] || nm);
+  }
   TM.area = areaNow;
-  function pickArea(a) {
-    try { localStorage.setItem('tmArea', a); localStorage.setItem('tmState', 'sf'); } catch (err) {}
+  function pickArea(a, st) {
+    st = String(st || 'sf').toLowerCase();
+    try { localStorage.setItem(areaKey(st), a); localStorage.setItem('tmState', st); } catch (err) {}
     // pages that follow the area redraw for it; any other page goes to the area's Home
-    var pg = document.body.getAttribute('data-page'), dir = /sf_directory\.html$/.test(location.pathname);
-    var p = new URLSearchParams(dir || pg === 'home' || pg === 'leagues' ? location.search : '');
-    p.set('st', 'sf'); p.set('area', a.toLowerCase());
-    location.href = (dir ? ROOT + 'sf_directory.html' : ROOT + (pg === 'leagues' ? 'leagues.html' : 'index.html')) + '?' + p.toString();
+    var pg = document.body.getAttribute('data-page'), dir = location.pathname.slice(-(st.length + 15)) === st + '_directory.html';
+    var p = new URLSearchParams((dir || pg === 'home' || pg === 'leagues') && ST === st ? location.search : '');
+    p.set('st', st); p.set('area', a.toLowerCase());
+    location.href = (dir ? ROOT + st + '_directory.html' : ROOT + (pg === 'leagues' ? 'leagues.html' : 'index.html')) + '?' + p.toString();
+  }
+  function loadMaMap(cb) {
+    if (window.TM_MAMAP) return cb();
+    var sc = document.createElement('script'); sc.src = ROOT + 'assets/mamap.js'; sc.onload = cb; document.head.appendChild(sc);
+  }
+  // Virginia's or Maryland's areas on the state's real map (counties in no area grey)
+  function maSvg(st) {
+    var S = TM_MAMAP[st], m = S.main, cur = ST === st ? areaNow(st) : '', sh = '', lb = '';
+    sh = m.n.map(function (d) { return '<path class="mp-a nd" d="' + d + '"/>'; }).join('');
+    Object.keys(m.a).forEach(function (a) {
+      var v = m.a[a], on = a === cur ? ' on' : '';
+      sh += '<path class="mp-a' + on + '" data-area="' + a + '" d="' + v[0] + '"/>';
+      lb += '<text class="mp-t nc-t ma-t' + on + '" x="' + v[1] + '" y="' + (v[2] + 4) + '" text-anchor="middle">' + esc(S.names[a]) + '</text>';
+    });
+    return '<svg class="mp-svg ma-map" viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="' + esc(S.name) + ' areas"><defs>' + MAP_GRAD + '</defs>' + sh + lb + '</svg>';
   }
   function loadNcMap(cb) {
     if (window.TM_NCMAP) return cb();
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/ncmap.js'; sc.onload = cb; document.head.appendChild(sc);
   }
   function ncSvg() {
-    var M = TM_NCMAP, cur = ST === 'sf' ? areaNow() : '', bay = {};
+    var M = TM_NCMAP, cur = ST === 'sf' ? areaNow('sf') : '', bay = {};
     M.bay.forEach(function (a) { bay[a] = 1; });
     function part(m, lab, cls) {
       var sh = m.n.map(function (d) { return '<path class="mp-a nd" d="' + d + '"/>'; }).join(''), lb = '';
@@ -468,11 +500,18 @@
     var old = document.querySelector('.mp-pop'); if (old) { var same = old._pill === pill && old._which === which; old.remove(); if (same) return; }
     loadMaps(function () {
       var pop = document.createElement('div'); pop.className = 'mp-pop'; pop._pill = pill; pop._which = which;
-      function show(w) {  // w: sec, nc (NorCal's areas), or a section with a state map
+      function show(w) {  // w: sec, nc (NorCal's areas), va / md (their areas), or a section with a state map
         pop._which = w;
-        pop.classList.toggle('mp-nc', w === 'nc');
+        pop._st = w === 'nc' ? 'sf' : MA_AREAS[w] ? w : '';
+        pop.classList.toggle('mp-nc', w === 'nc' || !!MA_AREAS[w]);
+        if (MA_AREAS[w]) {
+          var cm = ST === w ? areaNow(w) : null;
+          pop.innerHTML = '<div class="mp-hd"><button type="button" class="mp-back" aria-label="Mid-Atlantic states">‹</button>' + esc(TM_MAMAP[w].name) +
+            '<button type="button" class="nc-all' + (cm === '' ? ' on' : '') + '" data-area="">All of ' + esc(TM_MAMAP[w].name) + '</button><span class="mp-hov"></span></div>' + maSvg(w);
+          return;
+        }
         if (w === 'nc') {
-          var cur = ST === 'sf' ? areaNow() : null;
+          var cur = ST === 'sf' ? areaNow('sf') : null;
           pop.innerHTML = '<div class="mp-hd"><button type="button" class="mp-back" aria-label="All sections">‹</button>NorCal' +
             '<button type="button" class="nc-all' + (cur === '' ? ' on' : '') + '" data-area="">All areas</button><span class="mp-hov"></span></div>' + ncSvg();
           return;
@@ -481,6 +520,7 @@
           '<span class="mp-hov"></span></div>' + (w === 'sec' ? secSvg() : stSvg(w));
       }
       if (which === 'nc' && !window.TM_NCMAP) { loadNcMap(function () { openMap(pill, which); }); return; }
+      if (MA_AREAS[which] && !window.TM_MAMAP) { loadMaMap(function () { openMap(pill, which); }); return; }
       show(which);
       document.body.appendChild(pop);
       var r = pill.getBoundingClientRect(), W = document.documentElement.clientWidth;
@@ -495,7 +535,7 @@
         if (t.hasAttribute('data-area')) {  // the same area in the full map and the Bay Area close-up
           var ar = t.getAttribute('data-area');
           pop.querySelectorAll('path[data-area="' + ar + '"]').forEach(function (x) { x.classList.add('hov'); });
-          h.textContent = NC_AREAS[ar] || '';
+          h.textContent = (stAreas(pop._st) || {})[ar] || '';
           return;
         }
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
@@ -505,9 +545,9 @@
       });
       pop.addEventListener('click', function (e) {
         e.stopPropagation();
-        if (e.target.closest('.mp-back')) { show('sec'); return; }
+        if (e.target.closest('.mp-back')) { show(MA_AREAS[pop._which] ? 'Mid-Atlantic' : 'sec'); return; }
         var ta = e.target.closest('[data-area]');
-        if (ta) { pickArea(ta.getAttribute('data-area')); return; }
+        if (ta) { pickArea(ta.getAttribute('data-area'), pop._st); return; }
         var t = e.target.closest('[data-sec], [data-st]'); if (!t) return;
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
         if (STATE_MAPS[k] && secHasData(k)) { show(k); return; }
@@ -516,6 +556,7 @@
           var a = (window.TM_STATES || []).filter(function (x) { return secOf(x[0]) === k; })[0];
           if (a) st = a[0];
         }
+        if (st && mapStates()[st] && MA_AREAS[st.toLowerCase()]) { loadMaMap(function () { show(st.toLowerCase()); }); return; }
         if (st && mapStates()[st]) {
           try { localStorage.setItem('tmState', st.toLowerCase()); } catch (err) {}
           location.href = ROOT + 'index.html?st=' + st.toLowerCase();
@@ -528,7 +569,7 @@
     if (!g) { var pp = document.querySelector('.mp-pop'); if (pp && !pp.contains(e.target)) pp.remove(); return; }
     e.preventDefault(); e.stopPropagation();
     document.querySelectorAll('.menu').forEach(function (m) { m.hidden = true; });
-    openMap(g, !g.hasAttribute('data-statename') ? 'sec' : STATE_MAPS[secOf(ST)] ? secOf(ST) : secOf(ST) === NC_SEC ? 'nc' : 'sec');
+    openMap(g, !g.hasAttribute('data-statename') ? 'sec' : MA_AREAS[ST] ? ST : STATE_MAPS[secOf(ST)] ? secOf(ST) : secOf(ST) === NC_SEC ? 'nc' : 'sec');
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var pp = document.querySelector('.mp-pop'); if (pp) pp.remove(); } });
   // keep an open menu inside the window: flip it to right-align when it would run off the edge
@@ -612,7 +653,7 @@
     var c = CANON[page], p = new URLSearchParams(), st = (q.get('st') || 'nv').toLowerCase(), ar = (q.get('area') || '').toLowerCase();
     if (!c || (c[1] || []).some(function (k) { return !q.get(k); })) return '';
     if (c[1] && (c[1].length || st !== 'nv')) p.set('st', st);  // plain Home, Leagues and Schedule are Nevada's
-    if (c[1] && !c[1].length && st === 'sf' && NC_AREAS[ar.toUpperCase()]) p.set('area', ar);
+    if (c[1] && !c[1].length && (stAreas(st) || {})[ar.toUpperCase()]) p.set('area', ar);
     (c[1] || []).forEach(function (k) { p.set(k, q.get(k)); });
     var s = p.toString();
     return 'https://tennismenace.app/' + (page === 'home' && !s ? '' : c[0]) + (s ? '?' + s : '');
@@ -2406,7 +2447,7 @@
     }).join('') + '</div>';
   }
   function hpBumpedBody(IX, g) {
-    var H = IX.home, ar = hasAreas(IX.state) ? areaNow() : '', rows = H.bumped.filter(function (b) { return (!g || b[5] === g) && (!ar || (' ' + (b[6] || '') + ' ').indexOf(' ' + ar + ' ') >= 0); });
+    var H = IX.home, ar = hasAreas(IX.state) ? areaNow(IX.state) : '', rows = H.bumped.filter(function (b) { return (!g || b[5] === g) && (!ar || (' ' + (b[6] || '') + ' ').indexOf(' ' + ar + ' ') >= 0); });
     var n = { u2: 0, u: 0, d: 0, d2: 0 };
     rows.forEach(function (b) { n[b[2] >= 2 ? 'u2' : b[2] > 0 ? 'u' : b[2] <= -2 ? 'd2' : 'd']++; });
     // each count and "All N" open Players sorted by the change into this year, with the panel's gender
@@ -2434,7 +2475,7 @@
   function hpShiqBody(IX, tab) {
     var H = IX.home, tri = '<svg width="7" height="6" viewBox="0 0 8 7" aria-hidden="true"><path d="M4 0.5L7.5 6.5H0.5Z" fill="#1E7B3A"/></svg>';
     // NorCal: an area's Home lists its own players (each row ends with the player's areas)
-    var ar = hasAreas(IX.state) ? areaNow() : '';
+    var ar = hasAreas(IX.state) ? areaNow(IX.state) : '';
     var rows = (tab === 'w' ? H.winning : H.rising).filter(function (r) {
       return !ar || (' ' + (r[6] || '') + ' ').indexOf(' ' + ar + ' ') >= 0;
     }).slice(0, 5).map(function (r) {
@@ -2453,7 +2494,7 @@
     if (mode === 'shiq')
       return '<div class="card watch hpanel" data-mode="shiq"><div class="ct">sh<span class="iq">I</span>Q watch</div><div class="hsub" data-r="' + esc(H.season) + ' · last 30 days" data-w="' + esc(H.season) + '">' + esc(H.season) + ' · last 30 days</div>' +
         '<div class="hbody">' + hpShiqBody(IX, 'r') + '</div></div>';
-    var war = hasAreas(IX.state) ? areaNow() : '';
+    var war = hasAreas(IX.state) ? areaNow(IX.state) : '';
     var watch = (IX.bumpWatch || []).filter(function (w) { return !war || (' ' + (w[6] || '') + ' ').indexOf(' ' + war + ' ') >= 0; }).slice(0, 10).map(function (w) {
       return '<div class="hr" data-href="' + esc(ROOT + w[3]) + '">' + hpLevel(w[0], w[5]) + '<span class="bump bump-up nw">' + caret(true, w[1]) + ' ' + (parseFloat(w[0]) + 0.5 * w[1]).toFixed(1) + '</span><a href="' + esc(ROOT + w[3]) + '" class="nw">' + esc(w[2]) + '</a></div>';
     }).join('');
@@ -3067,7 +3108,7 @@
   // NorCal with an area picked: the index counts only that area's teams (plus section-wide flights) and names
   // the area's winner; leagues with none there drop out
   function areaIX(IX) {
-    var a = IX && hasAreas(IX.state) ? areaNow() : '';
+    var a = IX && hasAreas(IX.state) ? areaNow(IX.state) : '';
     if (!a || IX._area === a) return IX;
     IX._area = a;
     Object.keys(IX.years || {}).forEach(function (y) {
@@ -3089,7 +3130,7 @@
   }
   // ...and a season's league pages show only the area's flights and Districts (section-wide flights stay)
   function areaD(D) {
-    var a = D && hasAreas(D.state) ? areaNow() : '';
+    var a = D && hasAreas(D.state) ? areaNow(D.state) : '';
     if (!a || D._area === a) return D;
     D._area = a;
     Object.keys(D.leagues || {}).forEach(function (k) {
@@ -3098,9 +3139,10 @@
       var keep = L.flights.filter(function (f) { return !f.ar || f.ar === a; });
       if (keep.length) L.flights = keep;
       var ch = L.champs || {};
-      if (ch.areas) {
-        ch.areas = ch.areas.filter(function (c) { return String((D.champs[c] || {}).area || '').split(/\s*-\s*/)[0] === a; });
-        if (ch.areas.length) ch.Districts = ch.areas[0]; else { delete ch.areas; delete ch.Districts; }
+      if (ch.areas) {  // NorCal's Districts, Mid-Atlantic's Playoffs: one per area
+        var stg = ((D.champs[ch.areas[0]] || {}).stage) || 'Districts';
+        ch.areas = ch.areas.filter(function (c) { var C = D.champs[c] || {}; return (C.ac || String(C.area || '').split(/\s*-\s*/)[0]) === a; });
+        if (ch.areas.length) ch[stg] = ch.areas[0]; else { delete ch.areas; delete ch[stg]; }
       }
     });
     return D;
