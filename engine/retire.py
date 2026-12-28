@@ -4,6 +4,9 @@ TennisLink keeps the score winner first and only prints "Retired" beside the win
 means the away side led 3-2 and retired. A line counts as retired when the winner was behind or level when play
 stopped, or when the last set never finished, except in leagues that play timed matches (Winter leagues, socials),
 where an unfinished set with the winner ahead is just the clock.
+
+Scorecards read since 2026-12-28 also carry the line's printed status. "Timed Match" and "Retired" settle it; any other
+status ("Completed" is what captains leave it on) falls back to the score.
 """
 import re
 from collections import Counter
@@ -48,10 +51,30 @@ def learn(crawls):
     ONE_SET.update(k for k in n if one[k] / n[k] > 0.10)
 
 
-def is_retired(score, league=""):
-    s = _sets(score)
-    if not s:
+def _timed_status(status):
+    return str(status or "").strip().lower() == "timed match"
+
+
+def _finished(s, league=""):
+    """Did these sets decide the line? Two sets won, or one full set where a line is a single set."""
+    if not s or not _done(*s[-1]):
         return False
+    won = max(sum(x > y for x, y in s), sum(y > x for x, y in s))
+    return won >= 2 or (len(s) == 1 and (max(s[0]) >= 8 or _key(league) in ONE_SET))
+
+
+def is_timed(score, league="", status=""):
+    """The clock ended the line before the score did (Shirin, 2026-12-28). A timed match that was played out isn't marked."""
+    s = _sets(score)
+    return bool(s) and _timed_status(status) and not _finished(s, league)
+
+
+def is_retired(score, league="", status=""):
+    s = _sets(score)
+    if not s or _timed_status(status):
+        return False
+    if str(status or "").strip().lower() == "retired":
+        return not _finished(s, league)
     a = sum(x > y for x, y in s)
     b = sum(y > x for x, y in s)
     if a <= b:  # the winner trailed or was level: only a retirement explains the result
@@ -61,15 +84,15 @@ def is_retired(score, league=""):
     return False
 
 
-def completed(score, league=""):
+def completed(score, league="", status=""):
     """The sets as they count for standings and tied matches, winner first (USTA Reg. 2.03N): when the loser
     retired, the winner is credited with every game still to play, and a split goes to a match tiebreak.
     "6-3 3-0" -> 6-3 6-0; "2-6 1-3" -> 2-6 6-3 1-0. Stopping between sets counts too: a lone "6-2" -> 6-2 6-0, except in one-set
     leagues (TennisLink scores it so: Spanish Oaks at Spanish Trail, Weekday 4.5, fall 2026). A finished score comes back as it is."""
     s = _sets(score)
-    if not s or _key(league) in TIMED:  # the clock ended it, not a retirement
+    if not s or _timed_status(status) or (_key(league) in TIMED and str(status or "").strip().lower() != "retired"):  # the clock ended it, not a retirement
         return s
-    if not is_retired(score, league) and not (len(s) == 1 and max(s[0]) in (6, 7) and _key(league) not in ONE_SET):
+    if not is_retired(score, league, status) and not (len(s) == 1 and max(s[0]) in (6, 7) and _key(league) not in ONE_SET):
         return s
     a, b = s[-1]
     if not _done(a, b):
