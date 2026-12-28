@@ -1,5 +1,5 @@
 // staging.tennismenace.app/<preview>/<page>
-//   <preview> is pr-<number> (one pull request) or all (the staging branch: every open change together).
+//   <preview> is pr-<number> (one pull request) or all (every open pull request together).
 // A preview holds only the files that differ from the live site (the bucket's _staging/<preview>/ folder, filled by
 // .github/workflows/preview.yml). Anything it doesn't hold comes from the live site's files in the same bucket.
 import { AwsClient } from 'aws4fetch';
