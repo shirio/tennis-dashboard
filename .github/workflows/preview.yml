@@ -84,8 +84,10 @@ jobs:
           # from a clean folder, so a file that went back to the live version doesn't keep an older preview
           rclone purge "r2:$R2_BUCKET/_staging/$NAME" --checkers 64 || true
           if [ "$MODE" != none ]; then
-            rclone copy _site "r2:$R2_BUCKET/_staging/$NAME" --compare-dest "r2:$R2_BUCKET" \
-              --checksum --transfers 256 --checkers 256 --s3-no-head \
-              --stats 30s --stats-one-line --stats-log-level NOTICE
+            rclone lsf "r2:$R2_BUCKET" -R --files-only --fast-list --hash MD5 --format hp --exclude "/_*/**" > /tmp/live
+            python3 scripts/site_deploy.py differing _site < /tmp/live > /tmp/differing
+            echo "$(wc -l < /tmp/live) live files, $(wc -l < /tmp/differing) differ"
+            rclone copy _site "r2:$R2_BUCKET/_staging/$NAME" --files-from-raw /tmp/differing --no-check-dest \
+              --transfers 256 --s3-no-head --stats 30s --stats-one-line --stats-log-level NOTICE
           fi
           echo "https://staging.tennismenace.app/$NAME/" | tee -a "$GITHUB_STEP_SUMMARY"
