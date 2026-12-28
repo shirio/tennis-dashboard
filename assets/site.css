@@ -2030,7 +2030,10 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
 .po-g { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 7px 16px; font-size: 14px; line-height: 20px; }
 .po-s { color: #6E4BB0; }
 .po-w { grid-column: 2 / 4; }
-#main[data-tab="po"] .po-h, #main[data-tab="po"] .po-dates .ct { display: none; }  /* the tab already says Playoffs */
+/* the flights row's Playoffs tab: only the dates and the stages, and no second "Playoffs" title */
+.po-only[hidden], .po-dates[hidden] { display: none; }
+#main.po-on .po-only { display: flex; }
+#main.po-on > .sec.row[data-psec], #main.po-on .po-h, #main.po-on .po-only .ct { display: none; }
 .po-e { font-size: 13px; }
 
 /* Schedule, Key dates: the Playoffs filter gives the place its own spot beside the date */
@@ -2038,9 +2041,6 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
 .sc-ns { color: var(--muted); font-size: 13px; padding: 10px 0 2px; }
 @media (max-width: 760px) {
   .po-dates { width: 100%; }
-  /* five tabs (Standings to Doubles) fit one phone row */
-  .ptabs:has(button:nth-child(5)) { gap: 3px; }
-  .ptabs:has(button:nth-child(5)) button { font-size: 13px; padding: 6px 8px; }
   .sc-kf { display: flex; width: 100%; }
   .sc-kf button { flex: 1 1 auto; padding: 4px 6px; }
   .sc-ev.po { grid-template-columns: 86px auto minmax(0, 1fr); padding: 6px 0; column-gap: 12px; }
@@ -2050,4 +2050,3 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
   .sc-ev.po .sc-l { flex-direction: row; gap: 4px 8px; }
 }
 
-@media (max-width: 380px) { .ptabs:has(button:nth-child(5)) button { padding: 6px; } }

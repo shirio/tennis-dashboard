@@ -1167,7 +1167,6 @@
     function show(k) {
       if (!bar.querySelector('[data-ptab="' + k + '"]')) k = dflt;
       bar.querySelectorAll('button').forEach(function (b) { var on = b.dataset.ptab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-      main().dataset.tab = k;
       main().querySelectorAll('[data-psec]').forEach(function (s) { s.hidden = s.dataset.psec.split(' ').indexOf(k) < 0; });  // a section can serve several tabs
       main().querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== k; });
       if (window.TM && TM.fitPins) TM.fitPins();
@@ -1227,16 +1226,17 @@
     var nTeams = L.flights.reduce(function (a, f) { return a + f.st.length; }, 0), stTabs = nTeams >= 20;
     // before any schedule is posted, the Schedule tab is one short note, not an empty card per flight (Shirin, 2026-12-21)
     var noSched = L.flights.every(function (f) { return !f.mids.length; });
+    // Playoffs: dates and places still to come sit after the matches (under them on phones). The flights row ends with a
+    // Playoffs tab: those dates and every stage played so far (Shirin, 2026-12-27: "All, Flight A, B, Playoffs", not up
+    // beside Standings and Matches)
+    var PD = poDates(D, L, IX), PR = playoffs(D, L), poTab = !!(PD.rows.length || PR);
     var ftPs = (stTabs ? ['st'] : []).concat(noSched ? [] : ['sc']).join(' ');
-    var ftabs = nfl > 1 && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs"><a class="xtb" href="#" data-ft="-1">All</a>' + L.flights.map(function (f, i) {
+    var ftabs = (nfl > 1 || poTab) && ftPs ? '<section class="sec ftabs-row" data-psec="' + ftPs + '"><span class="tabs ftabs"><a class="xtb" href="#" data-ft="-1">All</a>' + (nfl > 1 ? L.flights : []).map(function (f, i) {
       return '<a class="xtb" href="#" data-ft="' + i + '">' + esc(f.name || 'Flight ' + (i + 1)) + '</a>';
-    }).join('') + '</span></section>' : '';
-    // Playoffs: dates and places still to come sit after the matches (under them on phones), and the Playoffs tab has
-    // them with every stage played so far (Shirin, 2026-12-27)
-    var PD = poDates(D, L, IX), PR = playoffs(D, L), poTab = PD.rows.length || PR;
-    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Matches']].concat(poTab ? [['po', 'Playoffs']] : [], xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) + ftabs +
+    }).join('') + (poTab ? '<a class="xtb" href="#" data-ft="po">Playoffs</a>' : '') + '</span></section>' : '';
+    main().innerHTML = head + pageTabs([['st', 'Standings'], ['sc', 'Matches']].concat(xpOn ? [['sg', 'Singles'], ['db', 'Doubles']] : [])) + ftabs +
       '<section class="sec row" data-psec="st sc">' + fl + poDatesCard(PD, ' data-panel="sc"') + '</section>' +
-      (PD.rows.length ? '<section class="sec row" data-psec="po" hidden>' + poDatesCard(PD) + '</section>' : '') + '<div class="po-res" data-psec="st sc po">' + PR + '</div>' +
+      (PD.rows.length ? '<section class="sec row po-only" hidden>' + poDatesCard(PD) + '</section>' : '') + '<div class="po-res" data-psec="st sc">' + PR + '</div>' +
       (xpOn ? '<div data-psec="sg" hidden></div><div data-psec="db" hidden></div>' : '') + '<div style="height:40px"></div>';
     if (xpOn) {
       var years = (IX.xp || []).map(String).sort().reverse();
@@ -1254,24 +1254,26 @@
       });
     }
     wireTabs('st');
-    if (nfl > 1) {
+    if (nfl > 1 || ftabs) {
       // "All" first and on by default: every flight stacked with its title (Shirin, 2026-12-21)
       var FL = -1;
       var paintFl = function () {
         var on = main().querySelector('.ptabs button.on'), k = on ? on.dataset.ptab : 'st';
-        var FLn = k === 'sc' && noSched ? 0 : FL, tabbed = (k === 'sc' || (k === 'st' && stTabs)) && FLn >= 0;
-        main().querySelectorAll('.ftabs .xtb').forEach(function (a) { a.classList.toggle('on', +a.dataset.ft === FL); });
-        var oneList = k === 'sc' && FLn < 0;  // Schedule + All: the merged list only
+        var po = FL === 'po' && ftPs.split(' ').indexOf(k) >= 0;  // a tab without the flights row shows everything
+        var FLn = k === 'sc' && noSched ? 0 : FL === 'po' ? -1 : FL, tabbed = (k === 'sc' || (k === 'st' && stTabs)) && FLn >= 0;
+        main().querySelectorAll('.ftabs .xtb').forEach(function (a) { a.classList.toggle('on', a.dataset.ft === String(FL)); });
+        var oneList = nfl > 1 && k === 'sc' && FLn < 0;  // Schedule + All: the merged list only
         main().querySelectorAll('.card[data-fl]').forEach(function (c) {
           if (c.dataset.fl === 'all') { c.hidden = !oneList; c.classList.toggle('fl-one', oneList); return; }
           c.hidden = oneList || (tabbed && +c.dataset.fl !== FLn);
           c.classList.toggle('fl-one', tabbed);
         });
+        main().classList.toggle('po-on', po);  // Playoffs: only its dates and stages (site.css)
       };
       var ftEl = main().querySelector('.ftabs');
       if (ftEl) ftEl.addEventListener('click', function (e) {
         var a = e.target.closest('[data-ft]'); if (!a) return;
-        e.preventDefault(); FL = +a.dataset.ft; paintFl();
+        e.preventDefault(); FL = a.dataset.ft === 'po' ? 'po' : +a.dataset.ft; paintFl();
         if (window.TM && TM.fitPins) TM.fitPins();
       });
       main().querySelector('.ptabs').addEventListener('click', function () { setTimeout(paintFl, 0); });
