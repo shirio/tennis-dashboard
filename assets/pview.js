@@ -506,6 +506,35 @@
       el.parentNode.removeChild(el);
     });
   }
+  // January: the header record covers the past 12 months, so nobody drops to 1–0 after one match; from February 1 it
+  // is the new year's, as built (Shirin's J1, 2026-12-28). The Singles & Doubles page does the same (site.js, xp12)
+  function january() {
+    var t = new Date(); if (t.getMonth() !== 0) return;
+    var since = (t.getFullYear() - 1) * 10000 + 100 + t.getDate(), all = [0, 0], by = { Singles: [0, 0], Doubles: [0, 0] };
+    (D.R || []).forEach(function (r) {
+      var m = /^(\d+)\/(\d+)\/(\d{4})/.exec(r.d || '');
+      if (!m || r.k || r.dq || r.nw || +m[3] * 10000 + +m[1] * 100 + +m[2] < since) return;
+      var i = r.w ? 0 : 1; all[i]++; by[/singles/i.test(r.n) ? 'Singles' : 'Doubles'][i]++;
+    });
+    if (!(all[0] + all[1])) return;  // nothing in the past year: the last year they played stays
+    function n(k) { return by[k][0] + by[k][1]; }
+    Array.prototype.forEach.call(document.querySelectorAll('.msum'), function (card) {
+      var mc = Array.prototype.filter.call(card.querySelectorAll('.mc'), function (c) { return /^20\d\d$/.test(c.querySelector('.l').textContent); })[0];
+      if (!mc) return;
+      var s = mc.querySelector('.s'), was = /^(Singles|Doubles) \d/.exec(s.textContent), a = s.querySelector('a');
+      // the aside is the same kind as the rating's: doubles when the singles rating leads
+      var k = was ? was[1] : card.querySelector('.v .rq.rs') ? 'Doubles' : 'Singles';
+      mc.querySelector('.l').textContent = 'Past 12 mo.';
+      mc.querySelector('.v').textContent = all[0] + '–' + all[1];
+      if (!n('Singles') || !n('Doubles')) { s.textContent = n('Singles') ? 'No doubles' : 'No singles'; return; }
+      var href = a ? a.getAttribute('href').replace(/([#&])y=\d+/, '$1y=12') : D.xw ? '../../explorer.html?st=' + D.xw[0] + '#' + new URLSearchParams({ y: '12', v: k === 'Singles' ? 'sg' : 'db', 'with': D.xw[1] }) : '';
+      var t2 = k + ' ' + by[k][0] + '–' + by[k][1];
+      if (!href) { s.textContent = t2; return; }
+      a = document.createElement('a'); a.className = 'sdl'; a.href = href.replace(/([#&]v=)\w+/, '$1' + (k === 'Singles' ? 'sg' : 'db')); a.textContent = t2;
+      s.textContent = ''; s.appendChild(a);
+    });
+  }
+  try { january(); } catch (e) { if (window.console) console.error(e); }
   try {
     fill(make(D, '../../')());
   } catch (e) {
