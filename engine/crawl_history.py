@@ -145,9 +145,9 @@ def cap_initial(last: str) -> str:
     if not last or " " in last.strip():
         return last
     if not _CAPS:
-        from engine.crawl_events import load_crawl
+        from engine.crawl_events import crawl_years, load_crawl
         idx: dict = {}
-        for y in (2024, 2025, 2026):
+        for y in crawl_years():
             try:
                 c = load_crawl(y) or {}
             except Exception:
@@ -185,8 +185,8 @@ _AREAS: dict = {}
 def _areas_by_name() -> dict:
     """name -> set of home states seen for it in every season's crawl (section-only areas left out)."""
     if not _AREAS:
-        from engine.crawl_events import load_crawl
-        for y in (2024, 2025, 2026):
+        from engine.crawl_events import crawl_years, load_crawl
+        for y in crawl_years():
             try:
                 c = load_crawl(y) or {}
             except Exception:
