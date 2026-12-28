@@ -11647,6 +11647,27 @@
     "name": "Lei Zhang"
    },
    "candidates": []
+  },
+  "mcmillan sam": {
+   "name": "McMillan Sam",
+   "roster_ntrp": "4",
+   "teams": [
+    "2027 ADULT 40 & OVER - SAN FRANCISCO|SF MEN - 4.0|GLTF/SAN FRAN ST U 40AM4.0A"
+   ],
+   "searched_at": "2026-12-27T20:45",
+   "status": "found",
+   "pick": {
+    "name_raw": "Sam, McMillan",
+    "gender": "M",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "4.0",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Gae3K%2fc4TVaYy5WK4esw4A%3d%3d&e=1",
+    "name": "McMillan Sam"
+   },
+   "candidates": []
   }
  }
 }
