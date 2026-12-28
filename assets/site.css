@@ -1658,7 +1658,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-fil { margin-bottom: 12px; }
 .mi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: 4px 6px; align-items: center; }
 .mi .hd { font-size: 13px; color: var(--muted); text-align: center; padding-bottom: 4px; }
-.mi .mu-row { display: contents; cursor: pointer; }
+/* each row repeats the list's columns, so its hover fills the whole row, gaps too (Shirin, 2026-12-28) */
+.mi .mu-row { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); column-gap: 6px; align-items: center; margin: -2px -8px; padding: 2px 8px; border-radius: 12px; cursor: pointer; }
+@media (hover: hover) { .mi .mu-row:hover { background: #F3EFE4; } }
 .mi .s { text-align: center; border-radius: 10px; padding: 6px 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .mi .s small { display: block; font-size: 12px; color: var(--muted); }
 /* record cells are raised chips so the row reads as tappable (Shirin's pick C, 2026-12-15) */
