@@ -2036,17 +2036,12 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
 #main.po-on > .sec.row[data-psec], #main.po-on .po-h, #main.po-on .po-only .ct { display: none; }
 .po-e { font-size: 13px; }
 
-/* Schedule, Key dates: the Playoffs filter gives the place its own spot beside the date */
-.sc-ev.po { grid-template-columns: 124px 84px 124px minmax(0, 1fr); }
+/* Schedule, Key dates filter */
 .sc-ns { color: var(--muted); font-size: 13px; padding: 10px 0 2px; }
 @media (max-width: 760px) {
   .po-dates { width: 100%; }
+  .sc-at { margin-left: 0; }  /* a line of its own under the chips */
   .sc-kf { display: flex; width: 100%; }
   .sc-kf button { flex: 1 1 auto; padding: 4px 6px; }
-  .sc-ev.po { grid-template-columns: 86px auto minmax(0, 1fr); padding: 6px 0; column-gap: 12px; }
-  .sc-ev.po .sc-k { grid-column: 2; }
-  .sc-ev.po .sc-pl { grid-column: 3; margin-left: -4px; }
-  .sc-ev.po .sc-ls { grid-column: 2 / 4; }
-  .sc-ev.po .sc-l { flex-direction: row; gap: 4px 8px; }
 }
 

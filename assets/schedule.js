@@ -184,23 +184,11 @@
       return fl.length ? '<span class="sc-lvs">' + fl.map(function (f) { var h = evHref(f.lg || lg, f); return h ? '<a class="sc-cl" href="' + esc(h) + '">' + chip(f) + '</a>' : chip(f); }).join('') + '</span>' : '';
     }).join('');
   }
-  // Key dates filter (Shirin, 2026-12-27): "quickly see" the playoffs. Its Playoffs list gives each place its own spot
-  // right beside the date (pick K2), so one date in several cities is one row per city.
+  // Key dates filter (Shirin, 2026-12-27): "quickly see" the playoffs. Every pick keeps the same list, only
+  // shorter (pick K1).
   var KF = [['', 'All'], ['reg', 'Registration'], ['start', 'First match'], ['po', 'Playoffs']];
   var KFK = { reg: ['reg', 'poreg'], start: ['start'], po: ['districts', 'sectionals', 'nationals'] };
   function kdPick() { var k = new URLSearchParams(location.search).get('kd'); return KFK[k] ? k : ''; }
-  function byPlace(evs) {
-    var out = [];
-    evs.forEach(function (e) {
-      var by = {};
-      e.lgs.forEach(function (lg) {
-        var w = lg.at || lg.where || '';
-        if (!by[w]) out.push(by[w] = Object.assign({}, e, { lgs: [], where: w }));
-        by[w].lgs.push(lg);
-      });
-    });
-    return out;
-  }
   // leagues that go on to Nationals but have no Sectionals date yet, so their gap doesn't read as "no Sectionals"
   function noSect(evs) {
     function names(k) { var o = []; evs.forEach(function (e) { if (e.kind === k) e.lgs.forEach(function (lg) { var n = lgName(lg, { season: false }); if (o.indexOf(n) < 0) o.push(n); }); }); return o; }
@@ -213,16 +201,16 @@
     // each month is its own block, every other one shaded like the calendar's month bands, with a bold full month
     // name, so months don't blend together (Shirin, 2026-12-09)
     var cur = '', out = '', n = 0;
-    var evs = events(L, E), po = kf === 'po';
+    var evs = events(L, E);
     if (kf) evs = evs.filter(function (e) { return KFK[kf].indexOf(e.kind) >= 0; });
-    (po ? byPlace(evs) : evs).forEach(function (e) {
+    evs.forEach(function (e) {
       var mk = e.d.getFullYear() + '-' + e.d.getMonth();
       if (mk !== cur) { out += (cur ? '</div>' : '') + '<div class="sc-mo' + (n++ % 2 ? ' alt' : '') + '"><div class="sc-mh">' + MONF[e.d.getMonth()] + (e.d.getFullYear() !== +y ? ' ' + e.d.getFullYear() : '') + '</div>'; cur = mk; }
-      out += '<div class="sc-ev' + (po ? ' po' : '') + ((e.d2 || e.d) < t ? ' past' : '') + '"><span class="sc-dt">' + when(e) + '</span>' +
-        '<span class="sc-k sc-k-' + e.kind + '">' + KIND[e.kind] + '</span>' + (po ? '<span class="sc-pl">' + esc(e.where) + '</span>' : '') + '<span class="sc-ls">' +
-        e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg, lg.ev ? { season: false } : null)) + '</span><span class="sc-lg">' + lgChips(lg) + '</span>' + (!po && (lg.at || lg.where) ? '<span class="sc-at">' + esc(lg.at || lg.where) + '</span>' : '') + '</span>'; }).join('') + '</span></div>';
+      out += '<div class="sc-ev' + ((e.d2 || e.d) < t ? ' past' : '') + '"><span class="sc-dt">' + when(e) + '</span>' +
+        '<span class="sc-k sc-k-' + e.kind + '">' + KIND[e.kind] + '</span><span class="sc-ls">' +
+        e.lgs.map(function (lg) { return '<span class="sc-l"><span class="sc-n">' + esc(lgName(lg, lg.ev ? { season: false } : null)) + '</span><span class="sc-lg">' + lgChips(lg) + '</span>' + (lg.at || lg.where ? '<span class="sc-at">' + esc(lg.at || lg.where) + '</span>' : '') + '</span>'; }).join('') + '</span></div>';
     });
-    return out ? out + '</div>' + (po ? noSect(evs) : '') : '<p class="mut">No dates match.</p>';
+    return out ? out + '</div>' + (kf === 'po' ? noSect(evs) : '') : '<p class="mut">No dates match.</p>';
   }
   var MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
