@@ -166,10 +166,21 @@
     var v = mixedPairs ? (p[6] != null ? p[6] : p[13]) : p[5];
     return v == null ? [] : ['<span class="' + (mixedPairs ? 'q-x' : p[4] === 'M' ? 'q-m' : 'q-w') + '"><span class="mq-v mq">' + v.toFixed(2) + '</span></span>'];
   }
-  function oppLabel(key, name) {
-    var p = BYPAGE[key], ink = p && TM.ratingInk ? TM.ratingInk(p[2], p[4] === 'M' ? 'M' : 'W') : null;
-    var nm = esc(p ? p[0] : name);
-    return '<div class="n">' + nm + '</div>' + (p ? '<span class="rt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(p[2] || '') + '</span>' + (p[5] != null ? ' <span class="q">' + p[5].toFixed(2) + '</span>' : '') : '');
+  // an opponent's ratings in the site's colors, for the kinds of matches listed against them: singles washed, doubles
+  // plain, and mxQ when a mixed line is there (Shirin, 2026-12-28). With mxQ, only the better of singles and doubles.
+  function oppLabel(key, name, ls) {
+    var p = BYPAGE[key]; if (!p) return '<div class="n">' + esc(name) + '</div>';
+    var q = p[4] === 'M' ? 'q-m' : 'q-w', out = [ntrpTag(key).trim()];
+    function v(x, c, wash) { return '<span class="' + c + '"><span class="mq-v mq' + (wash ? ' rs' : '') + '">' + x.toFixed(2) + '</span></span>'; }
+    var sg = ls.some(function (x) { return /^S/.test(x.tr.dataset.ln); }), mx = ls.some(function (x) { return x.r.x; });
+    var db = ls.some(function (x) { return /^D/.test(x.tr.dataset.ln) && !x.r.x; });
+    var s = sg && p[12] != null && p[11] >= 3 ? p[12] : null, m = mx ? (p[6] != null ? p[6] : p[13]) : null;
+    var d = p[5] != null && (db || s == null) ? p[5] : null;
+    if (m != null && s != null && d != null) { if (s > d) d = null; else s = null; }
+    if (s != null) out.push(v(s, q, 1));
+    if (d != null) out.push(v(d, q));
+    if (m != null) out.push(v(m, 'q-x'));
+    return '<div class="n">' + esc(p[0]) + '</div><span class="oq">' + out.filter(Boolean).join(' · ') + '</span>';
   }
   function searchBox(k) {
     var page = S[k], nm = page ? who(page) || page.split('/').pop().replace(/\.html$/, '').replace(/-/g, ' ') : '';
@@ -347,10 +358,10 @@
     if (cp != null) {
       // E1 (Shirin's pick, 2026-12-23): one slim strip per edge, its label in the middle and the favorite's side green.
       // Two players get singles and doubles apart, since a strong doubles player can be a weak singles one; pairs get
-      // doubles only.
+      // doubles only. The label says these are odds (O1, Shirin's pick, 2026-12-28).
       var strip = function (label, pc, notes) {
         var h = function (v, i) { return '<div class="h' + (v > 50 ? ' win' : '') + '">' + v + '%' + (notes && notes[i] ? '<div class="nt">' + notes[i] + '</div>' : '') + '</div>'; };
-        return '<div class="ed">' + h(pc, 0) + h(100 - pc, 1) + '<span class="l">' + label + '</span></div>';
+        return '<div class="ed">' + h(pc, 0) + h(100 - pc, 1) + '<span class="l">' + label + ' odds</span></div>';
       };
       var sg = '';
       if (!dbl && all.every(function (p) { return p[11] != null; })) {
@@ -393,7 +404,7 @@
     var rows = '<div class="hd nmh">' + esc(fa) + '</div><div class="hd">Opponent</div><div class="hd nmh">' + esc(fb) + '</div>';
     CQ.forEach(function (c) {
       function cell(t, side) { return '<div class="s' + (c.e === side ? ' bt' : '') + '">' + wl(t) + '<small>' + (t.n ? t.gp + '% games' : '–') + '</small></div>'; }
-      rows += '<div class="mu-row' + (OPEN[c.k] ? ' open' : '') + '" data-k="' + esc(c.k) + '">' + cell(c.a, 'a') + '<div class="o">' + oppLabel(c.k, c.name) + '</div>' + cell(c.b, 'b') + '</div>';
+      rows += '<div class="mu-row' + (OPEN[c.k] ? ' open' : '') + '" data-k="' + esc(c.k) + '">' + cell(c.a, 'a') + '<div class="o">' + oppLabel(c.k, c.name, c.la.concat(c.lb)) + '</div>' + cell(c.b, 'b') + '</div>';
       // a line the two played together is in both lists: show it once, from the left player's side, with the right
       // player's name bold beside hers so it reads as a shared match (Shirin, 2026-12-15)
       if (OPEN[c.k]) rows += '<div class="full"><div class="ex">' + tbl(c.la.map(function (x) {
