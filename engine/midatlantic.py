@@ -47,6 +47,10 @@ def league_kind(text: str) -> str:
     u = text.upper()
     if "TRI" in u and "LEVEL" in u:
         return ""
+    if "COMBO" in u:
+        return "Combo"  # weekday, weekend and weeknight combos are one league; the flight says which
+    if "MIXED OTHER" in u:
+        return "Mixed"
     age = re.search(r"\b(40|55|65|70) ?& ?OVER", u)
     pre = f"{age.group(1)}+ " if age else ""
     day = "Weekday " if "WEEKDAY" in u else ""
@@ -57,6 +61,25 @@ def league_kind(text: str) -> str:
     if "18-39" in u:
         return "18-39"
     return f"{pre}{day}".strip() if day else ""
+
+
+_RUN = re.compile(r"WEEKDAY|WEEKNIGHT|WEEKEND|WINTER|SPRING|SUMMER|FALL", re.I)
+
+
+def league_run(league: str) -> str:
+    """What tells an area's leagues of one kind apart: "Weekend", "Weeknight" ("" when the name says nothing)."""
+    return " ".join(w.title() for w in _RUN.findall(league or ""))
+
+
+def is_local_playoff(cf: dict) -> bool:
+    """An area's own playoff between its flight winners ("Richmond Singles 3.0 Women Flight Playoff"), not Nationals'
+    "3rd/4th Playoff"."""
+    return "MID ATLANTIC" in (cf.get("level") or "").upper() and "PLAYOFF" in (cf.get("name") or "").upper()
+
+
+def playoff_area(cf: dict) -> str:
+    """The area whose playoff it is, from its name or the league of a team that played it."""
+    return league_area(cf.get("name")) or league_area(((cf.get("from_team") or "") + "||").split("|")[1])
 
 
 def split_team(name: str):

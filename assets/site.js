@@ -537,7 +537,7 @@
   TM.fitMenu = fitMenu;
   // league tags: ages ascending (18+, 40+, 55+ ...), then Senior, Weekday, Tri-Level, others
   function tagCmp(a, b) {
-    var na = parseInt(a, 10), nb = parseInt(b, 10), o = ['Senior', 'Weekday', 'Singles', 'Doubles', 'Weekday Doubles', 'Tri-Level'];
+    var na = parseInt(a, 10), nb = parseInt(b, 10), o = ['Senior', 'Weekday', 'Singles', 'Weekday Singles', 'Doubles', 'Weekday Doubles', 'Tri-Level'];
     if (!isNaN(na) || !isNaN(nb)) return isNaN(na) ? 1 : isNaN(nb) ? -1 : na - nb || String(a).length - String(b).length;
     var ia = o.indexOf(a), ib = o.indexOf(b);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || String(a).localeCompare(b);
@@ -882,10 +882,11 @@
   // its full standings and this team marked, like the playoff page (Shirin, 2026-12-09)
   // a stage's tables: NorCal's Districts are one area playoff per area (ch.areas), each its own table
   // (Shirin, 2026-12-09); with a team, only the one it played in
-  // Regionals are Mid-Atlantic's: MD/DC and VA/WV championships before Sectionals
-  var STAGES = ['Districts', 'Regionals', 'Sectionals', 'Nationals'];
+  // Playoffs (one area's flight winners) and Regionals (MD/DC and VA/WV championships before Sectionals) are Mid-Atlantic's
+  var STAGES = ['Playoffs', 'Districts', 'Regionals', 'Sectionals', 'Nationals'];
+  var LOCAL = { Playoffs: 1, Districts: 1 };  // our own league teams under their own names
   function stageChamps(D, L, s, tid) {
-    var ch = (L && L.champs) || {}, ids = s === 'Districts' && ch.areas ? ch.areas : ch[s] ? [ch[s]] : [];
+    var ch = (L && L.champs) || {}, ids = LOCAL[s] && ch[s] && ch.areas ? ch.areas : ch[s] ? [ch[s]] : [];
     return ids.map(function (c) { return D.champs[c]; }).filter(function (C) {
       return C && (!tid || C.teams.some(function (r) { return r.t === tid || r.r === tid; }));
     });
@@ -903,7 +904,7 @@
       else if (s === 'Nationals' && C.teams.length > 5) show = [0, 1, 2, 3];
       var rows = show.map(function (j) {
         var r = C.teams[j], href = r.t && D.teams[r.t] ? teamUrl(D.year, D.season, r.t) : r.x ? xTeamUrl(r.x) : r.r && D.teams[r.r] ? teamUrl(D.year, D.season, r.r) : '';
-        return { place: j + 1, label: champLabel(D, r, s === 'Districts', lv), st: r.st, me: j === k, href: href };
+        return { place: j + 1, label: champLabel(D, r, LOCAL[s], lv), st: r.st, me: j === k, href: href };
       });
       // the stage name sits in the left columns beside the Matches / Lines / Sets titles, like the league page's
       // playoff cards, so no row is spent on it (Shirin, 2026-12-09)
@@ -1681,7 +1682,7 @@
     STAGES.forEach(function (s) { stageChamps(D, L, s).forEach(function (C) { st.push([s, C]); }); });
     if (!st.length) return '';
     var cards = st.map(function (sc, i) {
-      var s = sc[0], C = sc[1], rows = C.teams, local = s === 'Districts';
+      var s = sc[0], C = sc[1], rows = C.teams, local = !!LOCAL[s];
       var show = rows.map(function (r, j) { return j; }), sep = null;
       if (s === 'Nationals' && rows.length > 5) {
         var sect = ch.Sectionals && D.champs[ch.Sectionals], ours = -1;
@@ -1707,7 +1708,7 @@
   // state's copy so the State pill stays on the saved pick (Shirin, 2026-12-03: Suzette's match opened Wyoming)
   function homeCopy(D, C, find) {
     var sv = (savedState() || '').toLowerCase();
-    if (!C || C.stage === 'Districts' || !sv || sv === ST) return;
+    if (!C || LOCAL[C.stage] || !sv || sv === ST) return;
     load(sv + '/' + D.year + '-' + D.season).then(function (H) {
       if (!H || !C.teams.some(function (t) { return t.n === H.stateName; })) return;
       var q = find(H);
@@ -1725,7 +1726,7 @@
       var cid = Object.keys(H.champs || {}).find(function (k) { var x = H.champs[k]; return x.stage === C.stage && x.mids.some(function (m) { return C.mids.indexOf(m) >= 0; }); });
       return cid ? { c: cid } : null;
     });
-    var L = D.leagues[C.lid], local = C.stage === 'Districts';
+    var L = D.leagues[C.lid], local = LOCAL[C.stage];
     setTitle(C.stage, leagueName(D, L));
     var rows = C.teams.map(function (r, j) { return { place: j + 1, label: champLabel(D, r, local, L && L.level), st: r.st }; });
     var hasRounds = C.mids.some(function (x) { return D.matches[x] && D.matches[x].rd; });
@@ -1936,7 +1937,7 @@
       C.mids.forEach(function (x) {
         var m = D.matches[x]; if (!m || (m.hk !== k && m.ak !== k) || !m.r) return;
         var home = m.hk === k, ok = home ? m.ak : m.hk, won = m.r[2] === (home ? 'h' : 'a');
-        rows += '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, s === 'Districts', true) + '</span><span class="pw pwa"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a>' + (m.rd ? '<span class="tbs">' + esc(m.rd) + '</span>' : '') + '</span><span class="odc">' + wentIn(m, home) + '</span></div>';
+        rows += '<div class="hr" data-href="' + esc(matchUrl(D.year, D.season, x)) + '"><span class="mut dt">' + esc(md(m.d)) + '</span><span class="nw">' + champSide(D, C, ok, LOCAL[s], true) + '</span><span class="pw pwa"><a class="' + (won ? 'wp' : 'lp') + '" href="' + esc(matchUrl(D.year, D.season, x)) + '">' + (won ? 'W ' : 'L ') + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</a>' + (m.rd ? '<span class="tbs">' + esc(m.rd) + '</span>' : '') + '</span><span class="odc">' + wentIn(m, home) + '</span></div>';
       });
       post += '<div class="grp"><a href="' + esc(playoffUrl(D.year, D.season, C.cid)) + '">' + s + '</a> <span class="n">' + wl(r[0], r[1]) + ' · ' + ord(k + 1) + '</span></div><div class="tm-list">' + rows + '</div>';
     });
@@ -2069,15 +2070,15 @@
     if (!L) {
       Object.keys(D.leagues).some(function (k) { var lg = D.leagues[k]; return lg.flights.some(function (fl) { if (fl.mids.indexOf(mid) >= 0) { L = lg; f = fl; return true; } }); });
     }
-    var hn = C ? champSide(D, C, m.hk, C.stage === 'Districts') : esc(sideName(D, m, 'h'));
-    var an = C ? champSide(D, C, m.ak, C.stage === 'Districts') : esc(sideName(D, m, 'a'));
+    var hn = C ? champSide(D, C, m.hk, LOCAL[C.stage]) : esc(sideName(D, m, 'h'));
+    var an = C ? champSide(D, C, m.ak, LOCAL[C.stage]) : esc(sideName(D, m, 'a'));
     setTitle(plain(hn) + ' vs ' + plain(an), mdy(m.d), leagueName(D, L));
     // headline sides (Shirin, 2026-12-02): state + captain at Sectionals/Nationals with the club as a small line
     // under it; the captain is the first thing to wrap, never the score or the other team
     function headSide(k) {
       var row = C.teams[k];
       if (!row) return '';
-      var local = C.stage === 'Districts';
+      var local = LOCAL[C.stage];
       var main = champSide(D, C, k, local, true);
       return '<span class="tl"><span class="tl-main">' + main + '</span></span>';
     }
@@ -2087,7 +2088,7 @@
       if (C) {
         var row = C.teams[k];
         if (!row) return '';
-        if (C.stage !== 'Districts') {
+        if (!LOCAL[C.stage]) {
           if (row.club) return esc(clubName(row.club, L && L.level));
           // renamed in place (no separate club team): its home club's short name (DTC for Darling, Shirin 2026-12-03)
           var ft = row.t && D.teams[row.t];
@@ -2656,7 +2657,7 @@
       // the playoff look of the player follow card: lavender row, the stage at the right (Shirin, 2026-12-10)
       return '<div class="frow post" data-href="' + esc(mUrl(D.year, D.season, p.mid)) + '"><span class="mut dt">' + fdate(m) + '</span>' +
         '<span class="' + (tie ? 'tie' : won ? 'sw' : 'sl') + '">' + wl(home ? m.r[0] : m.r[1], home ? m.r[1] : m.r[0]) + '</span><span class="lab">vs</span>' +
-        '<span class="topp">' + champSide(D, C, ok, C.stage === 'Districts', true) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span>' +
+        '<span class="topp">' + champSide(D, C, ok, LOCAL[C.stage], true) + (info ? ' <span class="lab">' + info + '</span>' : '') + '</span>' +
         '<span class="fstg">' + esc(C.stage) + '</span></div>';
     }
     function row(mid, upcoming) {

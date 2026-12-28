@@ -39,7 +39,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from engine.crawl_history import _league_kind, norm_name
-from engine.midatlantic import AREA_NAMES as MA_AREA_NAMES, AREAS as MA_AREAS, is_regional, league_area
+from engine.midatlantic import AREA_NAMES as MA_AREA_NAMES, AREAS as MA_AREAS, is_local_playoff, is_regional, league_area, league_run, playoff_area
 
 OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
@@ -232,6 +232,7 @@ def _division(text: str) -> str | None:
 def _level(text: str) -> str | None:
     # Tri-Level flights spell the range "3.0/3.5/4.0", "3.0-3.5-4.0" or "3.0 - 3.5 - 4.0" (Wyoming's Jackson flight)
     # and Mid-Atlantic's "5.0, 4.5, 4.0", highest first
+    text = re.sub(r"(?<![\d.])(\d),([05])(?!\.?\d)", r"\1.\2", text or "")  # Shenandoah's typo "3.5, 3,0, 2.5"
     t = re.search(r"(\d\.\d)\s*[,/-]\s*(\d\.\d)\s*[,/-]\s*(\d\.\d)", text or "")
     if t:
         return "/".join(sorted(t.groups()) if "," in t.group(0) else t.groups())
@@ -312,6 +313,8 @@ def _stage(cf: dict) -> str:
         return "Nationals"
     if is_regional(nm):
         return "Regionals"  # Mid-Atlantic's MD/DC and VA/WV championships, between the local leagues and Sectionals
+    if is_local_playoff(cf):
+        return "Playoffs"  # one Mid-Atlantic area's flight winners
     if " - " in lv:
         return "Districts"
     return "Sectionals"
@@ -679,6 +682,10 @@ class SeasonBuilder:
         sub = key[1]
         area = league_area(key[0])
         if area and area != self.state_name:  # Virginia's and Maryland's leagues are run by area: "NOVA", "Loudoun B"
+            # an area's weekend and weeknight leagues of one level sit side by side: "Richmond Weekend"
+            runs = {league_run(k[0]) for k in keys if league_area(k[0]) == area}
+            if len(runs) > 1 and league_run(key[0]):
+                area += f" {league_run(key[0])}"
             return f"{area} {sub.split()[-1]}" if len(sub.split()) == 2 and sub.startswith("Flight ") else area
         if len(keys) == 1:
             return ""
@@ -1070,7 +1077,7 @@ class SeasonBuilder:
         if sect and not by_stage.get("Nationals"):
             by_stage["Nationals"] = self.national_for(sect[-1])
         out = {}
-        for stage in ("Districts", "Regionals", "Sectionals", "Nationals"):
+        for stage in ("Playoffs", "Districts", "Regionals", "Sectionals", "Nationals"):
             ks = by_stage.get(stage) or []
             if self.state in AREA_SECTION and stage != "Nationals":
                 # generic flight keys ("Women's 4.5|8/14/2026") are shared by every section's championship: keep
@@ -1087,6 +1094,11 @@ class SeasonBuilder:
                     by_area[_area_code(self.champs[k])].append(k)
                 if len(by_area) > 1:
                     groups = sorted(by_area.items())
+            if stage == "Playoffs":  # each area's own table
+                by_area = defaultdict(list)
+                for k in ks:
+                    by_area[playoff_area(self.champs[k])].append(k)
+                groups = sorted(by_area.items())
             for area, ks in groups:
                 # one stage may be split over several TennisLink flights (pool + final rounds)
                 mids = []
@@ -1098,7 +1110,7 @@ class SeasonBuilder:
                     continue
                 first = self.champs[sorted(ks, key=lambda k: _dk(self.champs[k]["date"]))[0]]
                 cid = f"{lid}-{stage.lower()}" + (f"-{_slug(area)}" if area else "")
-                local = stage == "Districts"
+                local = stage in ("Playoffs", "Districts")
                 names = {}
                 # one team carries a different TennisLink key per flight of the stage (pool rounds 11/13, semifinal
                 # and final 11/15): every key must reach the same page (Shirin, 2026-12-10: Elaine's 11/15 rows
@@ -1156,7 +1168,7 @@ class SeasonBuilder:
                     tlist.append(row)
                     nmap[nm] = j
                 dates = [self.matches[x]["date"] for x in mids]
-                where = {"Districts": area or self.state_name, "Sectionals": self.section or "Section",
+                where = {"Playoffs": area or self.state_name, "Districts": area or self.state_name, "Sectionals": self.section or "Section",
                          "Regionals": "MD/DC" if " MD/DC " in first.get("name", "") else "VA/WV"}.get(stage, "")
                 if stage == "Nationals":
                     where = f"{len(ordered)} sections"

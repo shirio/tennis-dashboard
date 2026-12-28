@@ -49,3 +49,17 @@ def test_regionals_are_a_stage_of_their_own():
     reg = "Mid-Atlantic MD/DC Adult 18 & Over (.5) Regional Championship - 3.5 Women"
     assert _stage({"name": reg, "level": "USTA/MID ATLANTIC"}) == "Regionals"
     assert _stage({"name": "Mid-Atlantic Adult 18 & Over Section Championship - 3.5 Women", "level": "USTA/MID ATLANTIC"}) == "Sectionals"
+
+
+def test_combo_runs_are_one_league_and_playoffs_are_the_areas_own():
+    from engine import midatlantic as MA
+    from engine.build_site import _level, _stage
+    assert MA.league_kind("2026 RICHMOND COMBO WEEKDAY WOMEN") == "Combo"
+    assert MA.league_run("2026 RICHMOND ADULT 18 & OVER WEEKNIGHT MEN") == "Weeknight"
+    cf = {"name": "3.5/3.0/2.5 Local Playoff", "level": "USTA/MID ATLANTIC - VIRGINIA - HAMPTON ROADS",
+          "from_team": "VIRGINIA|2026 HAMPTON ROADS TRI-LEVEL|HAMPTON ROADS TRI-LEVEL 3.5, 3.0, 2.5 WOMEN|BLESSING"}
+    assert _stage(cf) == "Playoffs" and MA.playoff_area(cf) == "Hampton Roads"
+    assert _stage({"name": "National Championship Adult 40 & Over 3.0 - 3rd/4th Playoff", "level": "National"}) == "Nationals"
+    assert _stage({"name": "Nevada Districts", "level": "USTA/INTERMOUNTAIN - NEVADA"}) == "Districts"
+    assert _level("SHENANDOAH TRI-LEVEL SUMMER WEEKEND 3.5, 3,0, 2.5 WOMEN") == "2.5/3.0/3.5"
+    assert _level("5.0,4.5,4.0") == "4.0/4.5/5.0"
