@@ -121,7 +121,7 @@
       'style="transform:rotate(' + (up ? 0 : 180) + 'deg)"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg>' + n + '</span>';
   }
   // sets from the player's side, one per line; sets she won on a win are green, sets she lost on a loss are red
-  function score(sc, won) {
+  function score(sc, won, timed) {
     var sets = String(sc || '').split(/\s+/).filter(Boolean);
     var nums = sets.map(function (x) { return /^\d+-\d+$/.test(x) ? x.split('-').map(Number) : null; });
     // TennisLink stores scores winner first, even when the loser retired ahead ("2-3": the losers led 3-2 and
@@ -132,7 +132,9 @@
       if (!n) return '<span class="set">' + esc(x) + '</span>';
       var mine = flip ? n[1] : n[0], theirs = flip ? n[0] : n[1];
       var cls = won && mine > theirs ? ' sw' : (!won && mine < theirs ? ' sl' : '');
-      return '<span class="set' + cls + '">' + mine + '-' + theirs + '</span>';
+      var t = mine + '-' + theirs;
+      // time ran out during the last set: a small clock beside it (Shirin, 2026-12-28)
+      return '<span class="set' + cls + '">' + (timed && i === sets.length - 1 ? '<span class="tmk">' + t + '</span>' : t) + '</span>';
     }).join('');
   }
   function wl(p) { return p[0] + '–' + p[1]; }
@@ -449,7 +451,7 @@
       var mytH = mth ? '<a class="tm" href="' + mth + '">' + esc(r.mt) + '</a>' : '<span class="tm">' + esc(r.mt) + '</span>';
       var optH = oth ? '<a class="tm" href="' + oth + '">' + esc(r.ot) + '</a>' : '<span class="tm">' + esc(r.ot) + '</span>';
       // a default line reads like the match page (Shirin, 2026-12-03): the real score, a grey italic "default"
-      var sc = r.s ? score(r.s, !!r.w) : '<em class="dfm">default</em>';
+      var sc = r.s ? score(r.s, !!r.w, r.tm) : '<em class="dfm">default</em>';
       // winner missing on the scorecard (NorCal area playoffs): the sets as printed, no win/loss color
       if (r.nw) sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { return '<span class="set">' + esc(x) + '</span>'; }).join('');
       // the losing side retired (Shirin, 2026-12-14): the partial score keeps the win/loss color on every set so it's
