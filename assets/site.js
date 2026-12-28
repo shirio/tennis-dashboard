@@ -2966,8 +2966,20 @@
   // pin under it. Plain CSS sticky; offsets are measured only on load and resize. A table
   // wider than its box keeps its sideways scroll, and its titles follow the page in JS.
   // =====================================================================
+  // match rows in a window too narrow for them (between phone and full desktop): Partner and Opponents share the squeeze
+  // and a rating drops under its name, instead of Opponents running off the card (Shirin, 2026-12-28)
+  function fitRows() {
+    var ts = [].slice.call(document.querySelectorAll('table.pm:not(.pin-copy)')).filter(function (t) { return t.offsetParent; });
+    ts.forEach(function (t) { t.classList.remove('tight'); });
+    if (window.matchMedia('(max-width: 760px)').matches) return;  // phones have their own fixed columns
+    var over = ts.filter(function (t) { return t.offsetWidth > t.parentNode.clientWidth + 1; });
+    over.forEach(function (t) { t.classList.add('tight'); });
+  }
+  var rowsT = 0;
+  window.addEventListener('resize', function () { if (!rowsT) rowsT = requestAnimationFrame(function () { rowsT = 0; fitRows(); }); });
   var pinIO = [];
   function fitPins() {
+    fitRows();
     var bar = document.querySelector('.tm-hdr'), barH = bar ? bar.offsetHeight : 0;
     var row = document.querySelector('.pinrow'), stack = barH;
     var tables = document.querySelectorAll('table.pinhead:not(.pin-copy)');  // never the pinned copy itself
