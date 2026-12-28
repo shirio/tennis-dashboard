@@ -26,7 +26,7 @@ Output data/tl_team_matches_2026.json:
   champ_flights  {champ_id: {name, level, date, match_ids}}
   matches        {match_id: {tl_id, kind, date, league, flight, district, section,
                              status, home, away, teams:[home_tid, away_tid],
-                             lines:[{line, players_home, players_away, score, winner}]}}
+                             lines:[{line, players_home, players_away, score, winner, status?}]}}
   player_teams   {our player slug: [team ids]}
   players        {name_key: {name, area, ntrp, team_ids, matches:[[match_id, line, side]]}}
                  -- EVERYONE seen on a crawled roster or match page.
@@ -569,6 +569,9 @@ def fetch_match(page, d, mkey, q) -> None:
                       "players_home": _names(ln["players_home"]),
                       "players_away": _names(ln["players_away"]),
                       "score": ln["score"], "winner": ln["result"]})
+        st = (ln.get("status") or "").strip()
+        if st:
+            lines[-1]["status"] = st.title() if st.islower() or st.isupper() else st
         if lvl:
             lines[-1]["level"] = lvl
     home, away = h.get("home", ""), h.get("away", "")
