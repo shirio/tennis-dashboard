@@ -1673,8 +1673,7 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mi .o { text-align: center; line-height: 1.25; font-size: 14px; }
 .mi .o .n { font-weight: 500; font-size: 15px; }
 .mi .o .n a { color: var(--ink); }
-.mi .o .q { color: var(--ink2); font-size: 13px; }
-.mi .o .rt { font-size: 13px; }
+.mi .o .oq { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .mi .full { grid-column: 1 / -1; }
 .mu .ex { background: #FBF8F1; border-radius: 12px; padding: 4px 6px; margin: 4px 0 10px; }
 .mu .foot { color: var(--muted); font-size: 12px; margin-top: 10px; }
@@ -1815,6 +1814,7 @@ table.pm td.c-sc .oddl { display: block; width: fit-content; margin: 0 auto; pad
 .mu-ch .h.win { background: linear-gradient(180deg, #EDF7EF, #E0F0E4); color: #1E7B3A; }
 .mu-ch .l { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 13px; color: var(--muted); }
 .mu-ch .nt { font-size: 12px; line-height: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+@media (max-width: 380px) { .mu-ch .h:first-child { padding-left: 2px; } .mu-ch .h:nth-child(2) { padding-right: 2px; } .mu-ch .l { font-size: 12px; } }
 
 /* Predictor (Shirin's round 4, 2026-12-19): team dropdowns in a scoreboard band with expected lines, each line a soft
    row card of white player dropdowns with the line chip and W1 chance between them */
