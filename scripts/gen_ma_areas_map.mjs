@@ -22,7 +22,8 @@ for (const st of ['VA', 'MD']) {
   const areas = {};
   for (const a in S.counties) {
     const fs_ = S.counties[a].map(id => by[id]).filter(Boolean);
-    areas[a] = rw(fs_.length > 1 ? turf.union(turf.featureCollection(fs_)) : fs_[0]);
+    // turf's union writes counter-clockwise rings (rewound for d3); a lone us-atlas county is already d3's way round
+    areas[a] = fs_.length > 1 ? rw(turf.union(turf.featureCollection(fs_))) : fs_[0];
   }
   const used = new Set(Object.values(S.counties).flat());
   const neutral = Object.keys(by).filter(id => !used.has(id)).map(id => by[id]);
