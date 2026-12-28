@@ -219,6 +219,12 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .lg-lines .side .nw { display: block; white-space: nowrap; }
 .lg-lines .sc { white-space: normal; text-align: center; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .lg-lines .sc .st { display: block; white-space: nowrap; }
+/* a timed match: a small clock beside the set the clock stopped (Shirin, 2026-12-28) */
+.tmk { position: relative; display: inline-block; }
+.tmk::after { content: ""; content: "" / "timed match"; position: absolute; left: calc(100% + 4px); top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--label);
+  --clk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='5'/%3E%3Cpath d='M6 3.2V6l1.9 1.3'/%3E%3C/svg%3E");
+  -webkit-mask: var(--clk) center / contain no-repeat; mask: var(--clk) center / contain no-repeat; }
+.lg-lines:has(.tmk) .sc { padding-right: 16px; }
 .go { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent); }
 .go:hover { color: var(--accent2); }
 .tb { color: var(--label); font-size: 12px; white-space: nowrap; }
@@ -1304,7 +1310,6 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .sc-k { white-space: nowrap; }
 .sc-k-reg { color: var(--accent); }
 .sc-k-start { color: var(--win-ink); }
-.sc-k-districts, .sc-k-sectionals, .sc-k-nationals { color: #6E4BB0; }
 .sc-k-poreg { color: var(--accent); }
 .sc-at { color: var(--muted); font-size: 12px; line-height: 20px; white-space: nowrap; margin-left: -3px; }
 /* weekly: seven day columns on wide screens, one row per day on phones */
@@ -1527,7 +1532,10 @@ a:hover .capn, a:hover .tl-sub, a:hover .tl-club { color: var(--accent); }
 /* playoff rows: level + line chips on one line, the stage under them (Shirin, 2026-12-10) */
 .fc .fch.fpo, .fc:has(> .fh) .fch.fpo { flex-direction: column; align-items: center; gap: 4px; }
 .fc .fpr { display: inline-flex; gap: 4px; align-items: center; }
-.fc .fstg { font-size: 12px; font-weight: 600; color: #5E4E7A; background: #E3DBEE; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+/* playoff stage names are one lavender chip everywhere: Home's playoff matches, the league page's Playoffs card, and Key
+   dates. Purple text is mxQ's (V1, Shirin's pick, 2026-12-28) */
+.fc .fstg, .po-s, .sc-k-districts, .sc-k-sectionals, .sc-k-nationals { font-size: 12px; font-weight: 600; color: #5E4E7A; background: #E3DBEE; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.po-s, .sc-k-districts, .sc-k-sectionals, .sc-k-nationals { line-height: 16px; justify-self: start; align-self: start; }
 /* player Teams list: expanded rows say their season (lc = collapsed label, le = expanded); mixed teams sit in
    their own group under the women's/men's teams, a gap apart (Shirin, 2026-12-09) */
 .pc-list .tl .le, .pc-list.allt .tl .lc { display: none; }
@@ -1658,7 +1666,9 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .mu-fil { margin-bottom: 12px; }
 .mi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: 4px 6px; align-items: center; }
 .mi .hd { font-size: 13px; color: var(--muted); text-align: center; padding-bottom: 4px; }
-.mi .mu-row { display: contents; cursor: pointer; }
+/* each row repeats the list's columns, so its hover fills the whole row, gaps too (Shirin, 2026-12-28) */
+.mi .mu-row { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); column-gap: 6px; align-items: center; margin: -2px -8px; padding: 2px 8px; border-radius: 12px; cursor: pointer; }
+@media (hover: hover) { .mi .mu-row:hover { background: #F3EFE4; } }
 .mi .s { text-align: center; border-radius: 10px; padding: 6px 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .mi .s small { display: block; font-size: 12px; color: var(--muted); }
 /* record cells are raised chips so the row reads as tappable (Shirin's pick C, 2026-12-15) */
@@ -2027,8 +2037,8 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
 
 /* league pages: playoff dates and places (Shirin, 2026-12-27) */
 .card.po-dates { flex: 0 1 auto; gap: 10px; }
-.po-g { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 7px 16px; font-size: 14px; line-height: 20px; }
-.po-s { color: #6E4BB0; }
+.po-g { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 7px 16px; align-items: center; font-size: 14px; line-height: 20px; }
+.po-g .po-s { align-self: center; }
 .po-w { grid-column: 2 / 4; }
 /* the flights row's Playoffs tab: only the dates and the stages, and no second "Playoffs" title */
 .po-only[hidden], .po-dates[hidden] { display: none; }
@@ -2045,3 +2055,23 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
   .sc-kf button { flex: 1 1 auto; padding: 4px 6px; }
 }
 
+
+/* "Incomplete page" band on pages of sections we don't support yet (Shirin's board pick U4, 2026-12-28): a clay court, a
+   white line, and the ball landing out past it */
+.unsup { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 84px;
+  padding: 10px 170px; overflow: hidden; color: #FFFFFF; background: linear-gradient(180deg, #C96C31, #B5551E);
+  box-shadow: 0 2px 8px rgba(90, 40, 10, .22); font-size: 18px; line-height: 24px; font-weight: 600; text-align: center; }
+.unsup .ut > span { white-space: nowrap; }
+/* past the line: darker ground, from the slanted line to the right edge */
+.unsup .uc { position: absolute; top: 0; bottom: 0; right: -20px; width: 210px; background: rgba(110, 45, 10, .38);
+  border-left: 7px solid rgba(255, 255, 255, .93); transform: skewX(-15deg); }
+.unsup .uc::before { content: ""; position: absolute; left: 24px; top: 50%; width: 32px; height: 8px; margin-top: 15px; border-radius: 50%;
+  background: rgba(75, 28, 6, .5); transform: skewX(15deg); }  /* the ball's shadow */
+.unsup .uc img { position: absolute; left: 22px; top: 50%; margin-top: -21px; transform: skewX(15deg); }
+@media (max-width: 760px) {
+  .unsup { justify-content: flex-start; min-height: 88px; padding: 10px 92px 10px 16px; font-size: 15px; line-height: 21px; text-align: left; }
+  .unsup .ut > span { display: block; white-space: normal; text-wrap: balance; }
+  .unsup .uc { width: 88px; }
+  .unsup .uc img { left: 14px; }
+  .unsup .uc::before { left: 16px; }
+}

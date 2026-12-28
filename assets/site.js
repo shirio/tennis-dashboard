@@ -356,6 +356,30 @@
   var AREA_SEC = { SF: 'Northern California', DC: 'Mid-Atlantic', MD: 'Mid-Atlantic', VA: 'Mid-Atlantic' }, SEC_SHORT = { 'Northern California': 'NorCal', 'Southern California': 'SoCal' };
   function secOf(st) { return AREA_SEC[String(st || '').toUpperCase()] || 'Intermountain'; }
   function secHasData(k) { return (window.TM_STATES || [['NV', 'Nevada']]).some(function (s) { return secOf(s[0]) === k; }); }
+  // Pages in a section we don't crawl hold only the matches seen at playoffs or against covered teams, so a band under the
+  // header says the whole page is incomplete (Shirin's board pick U4, 2026-12-28). It goes away by itself once one of the
+  // section's areas is in TM_STATES. Player folder (engine SECTION_SLUGS) -> section name on the map, name in the band.
+  var UNSUP = { caribbean: ['Caribbean', 'The Caribbean'], eastern: ['Eastern', 'The Eastern section'], florida: ['Florida', 'Florida'],
+    hawaii: ['Hawaii Pacific', 'Hawaii'], midatlantic: ['Mid-Atlantic', 'The Mid-Atlantic'], middlestates: ['Middle States', 'The Middle States section'],
+    midwest: ['Midwest', 'The Midwest'], movalley: ['Missouri Valley', 'The Missouri Valley'], newengland: ['New England', 'New England'],
+    norcal: ['Northern California', 'Northern California'], northern: ['Northern', 'The Northern section'],
+    pnw: ['Pacific Northwest', 'The Pacific Northwest'], socal: ['Southern California', 'Southern California'],
+    southern: ['Southern', 'The Southern section'], southwest: ['Southwest', 'The Southwest'], texas: ['Texas', 'Texas'] };
+  // the other spellings Nationals team names start with ("SoCal \u00b7 Roberts")
+  var UNSUP_AS = { 'Pacific NW': 'pnw', 'Pnw': 'pnw', 'Hawaii': 'hawaii', 'NorCal': 'norcal', 'SoCal': 'socal' };
+  function teamSec(name) {
+    var m = /^(.+?)\s\u00b7\s/.exec(name || ''); if (!m) return '';
+    return UNSUP_AS[m[1]] || Object.keys(UNSUP).filter(function (k) { return UNSUP[k][0] === m[1]; })[0] || '';
+  }
+  function unsupBand(k) {
+    var r = UNSUP[k], mn = document.getElementById('main');
+    if (!r || !mn || !window.TM_STATES || secHasData(r[0]) || document.querySelector('.unsup')) return;
+    var d = document.createElement('div'); d.className = 'unsup'; d.setAttribute('role', 'note');
+    d.innerHTML = '<span class="ut"><span>Incomplete page:</span> <span>' + esc(r[1]) + ' isn\u2019t supported yet</span></span>' +
+      '<span class="uc" aria-hidden="true"><img src="' + ROOT + 'assets/ball.svg" alt="" width="34" height="34"></span>';
+    mn.parentNode.insertBefore(d, mn);
+  }
+  if (document.body.dataset.page === 'player') unsupBand((/\/players\/([a-z]+)\/[^/]*$/.exec(location.pathname) || [])[1]);
   // sections whose states have their own map: shapes in TM_MAPS[key], drawn w by h
   var STATE_MAPS = { 'Intermountain': { key: 'im', w: 540, h: 500 }, 'Mid-Atlantic': { key: 'ma', w: 540, h: 330 } };
   var MAP_GRAD = '<linearGradient id="mpon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E39A4C"/><stop offset="1" stop-color="#B4521F"/></linearGradient>' +
@@ -1008,7 +1032,7 @@
         // a defaulted line says "default" on the empty side, with its score in grey italics, like the match page (Shirin, 2026-12-22)
         var none = '<em class="dfm">default</em>', dflt = !l.h.length || !l.a.length;
         return lnChip(l.l) + '<span class="side r' + (l.w === 'h' ? ' won' : '') + '">' + (l.h.map(function (x) { return plinkFit(D, x); }).join('') || none) + '</span>' +
-          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x) { return '<span class="st' + (dflt ? ' set dset' : '') + '">' + esc(x) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + (l.a.map(function (x) { return plinkFit(D, x); }).join('') || none) + '</span>';
+          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x, i, all) { return '<span class="st' + (dflt ? ' set dset' : '') + '">' + tmSet(l, i, all, esc(x)) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (l.w === 'a' ? ' won' : '') + '">' + (l.a.map(function (x) { return plinkFit(D, x); }).join('') || none) + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
       out += '<div class="mx' + (up ? ' up' : '') + '" data-m="' + esc(mid) + '"><div class="mx-row"' + (up ? '' : ' role="button" tabindex="0"') + '>' + (tms ? '<span class="tm0">' + (opts.dateCol ? esc(md(m.d)) : shared(m.d) ? '' : mTimeH(m)) + '</span>' : '') +
@@ -1043,6 +1067,8 @@
   function tieText(by, won) { return by[0] ? by[1] + ' ' + by[0] : 'D1 ' + (won ? 'win' : 'loss'); }
   // the number centers under the match score and the word hangs off to its right (Shirin, 2026-12-22)
   function tieTwo(by, leftWon) { return by[0] ? '<span class="tb"><span class="tbg" aria-hidden="true">' + by[0] + ' </span>' + by[1] + ' ' + by[0] + '</span>' : leftWon ? WC_L + ' D1 win' : 'D1 win ' + WC_R; }
+  // time ran out during the last set: a small clock beside it, drawn by .tmk (Shirin, 2026-12-28)
+  function tmSet(l, i, sets, h) { return l.tm && i === sets.length - 1 ? '<span class="tmk">' + h + '</span>' : h; }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
     // anywhere on the match's top row toggles its lines, gaps included (Shirin, 2026-12-02)
@@ -1808,6 +1834,7 @@
     if (!t) return notFound('That team isn’t in our data.');
     var tm = teamMatches(D, tid), L = tm.L, f = tm.f;
     setTitle(t.n, leagueName(D, L));
+    unsupBand(teamSec(t.n));  // another section's playoff team
     // teams still forming in registration have no standing yet, so no "1st of 10"
     var place = f && L.status !== 'registration' ? f.st.findIndex(function (r) { return r[0] === tid; }) + 1 : 0;
     var srow = f ? f.st[place - 1] : null, rec = srow ? srow.slice(1) : [0, 0, 0, 0, 0, 0];
@@ -2216,7 +2243,7 @@
       // a default line's score isn't a real double bagel: grey italic sets (Shirin's pick C, 2026-12-03)
       var dflt = !(l.h && l.h.length) || !(l.a && l.a.length);  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
       return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
-        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + esc(s) + '</span>'; }).join('') +
+        '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s, i) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + tmSet(l, i, sets, esc(s)) + '</span>'; }).join('') +
         (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dq ? muLink(l[Ls], l[Rs], winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls)) : '') +
         // the losing side retired (Shirin, 2026-12-14): "<team> retired" under the partial score, naming the team, not a player
         (l.rt && l.w ? '<em class="dfm">' + esc(sideName(D, m, l.w === 'h' ? 'a' : 'h', true)) + ' retired</em>' : '') + '</div>' +
