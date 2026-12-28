@@ -1808,6 +1808,7 @@ table.pm td.c-sc .oddl { display: block; width: fit-content; margin: 0 auto; pad
 .mu-ch .h.win { background: linear-gradient(180deg, #EDF7EF, #E0F0E4); color: #1E7B3A; }
 .mu-ch .l { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 13px; color: var(--muted); }
 .mu-ch .nt { font-size: 12px; line-height: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+@media (max-width: 380px) { .mu-ch .h:first-child { padding-left: 2px; } .mu-ch .h:nth-child(2) { padding-right: 2px; } .mu-ch .l { font-size: 12px; } }
 
 /* Predictor (Shirin's round 4, 2026-12-19): team dropdowns in a scoreboard band with expected lines, each line a soft
    row card of white player dropdowns with the line chip and W1 chance between them */

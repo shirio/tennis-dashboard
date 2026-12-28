@@ -358,10 +358,10 @@
     if (cp != null) {
       // E1 (Shirin's pick, 2026-12-23): one slim strip per edge, its label in the middle and the favorite's side green.
       // Two players get singles and doubles apart, since a strong doubles player can be a weak singles one; pairs get
-      // doubles only.
+      // doubles only. The label says these are odds (O1, Shirin's pick, 2026-12-28).
       var strip = function (label, pc, notes) {
         var h = function (v, i) { return '<div class="h' + (v > 50 ? ' win' : '') + '">' + v + '%' + (notes && notes[i] ? '<div class="nt">' + notes[i] + '</div>' : '') + '</div>'; };
-        return '<div class="ed">' + h(pc, 0) + h(100 - pc, 1) + '<span class="l">' + label + '</span></div>';
+        return '<div class="ed">' + h(pc, 0) + h(100 - pc, 1) + '<span class="l">' + label + ' odds</span></div>';
       };
       var sg = '';
       if (!dbl && all.every(function (p) { return p[11] != null; })) {
