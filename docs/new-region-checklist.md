@@ -22,6 +22,12 @@ code is `SF`.
       show as D. Target: 0 blanks for the region's own players.
 - [ ] **WTN pull**: `data/wtn/<month>/<code>.json` (USTA profile, Mac).
 - [ ] **League schedule**: `data/schedule/<code>-<year>.json` for the schedule page and Home card.
+- [ ] **Deadlines and key dates** for the coming year, each in the schedule's Key dates (with its Playoffs filter):
+      registration open/close per league, Districts/area playoff dates, and the section's Sectionals dates and
+      entry deadlines plus Nationals in `data/schedule/events-<year>.json` (`python -m engine.schedule`; "Not posted
+      yet" clears itself). League pages' Playoffs tab shows the same dates.
+- [ ] **Registration polls**: next year's teams as they form (`data/tl_rosters_<year>_<code>.json`, Mac), so
+      Key dates and Match days chips open the teams being formed.
 - [ ] **Re-crawl next year's list** at month end while appeals land (Dec 30 task) and include the region.
 
 ## Things only Shirin can get (ask her early, in one message)
@@ -71,7 +77,14 @@ always come from past team rosters (Shirin, 2026-12-21).
       doubles), WTN, W-L, Bump.
 - [ ] **League, team, match, playoff pages**: `sitedata/<code>/` for each season.
 - [ ] **Schedule page** and Home schedule card.
-- [ ] **Home**: follows, Bump watch, bumped-up list for the region.
+- [ ] **Home, every seasonal card** (site.js `homeMode`; preview any month with `?panel=`): check each has rows
+      in `sitedata/<code>/index.js` (`home`, `bumpWatch`), ups only, levels in gender color, no Bump score:
+      - **Bumped** (Dec-Jan): ups from the newest year-end list vs the year before (levels from past rosters).
+      - **shIQ watch** (Feb-Jun): **Rising** (biggest shIQ gain over the 30 days ending at the region's newest
+        rated match) and **Winning** (best record this season), 5 each.
+      - **EoY Bump watch** (Jul-Nov): likely ups, top 10.
+      - **Follows** and the **schedule card**.
+      - A region with an area picker (NorCal, VA, MD): each area's top lists too, and the cards follow the area.
 - [ ] **Search**: region's people and teams in `sitedata/<code>/people.js` + index.
 - [ ] **Out-of-region playoff opponents** link to their own pages (state/section folders).
 - [ ] **Sitemap + R2**: deploy picks up the new files (check the CI log's `[site]` line lists the region).
