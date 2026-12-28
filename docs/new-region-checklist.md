@@ -24,6 +24,24 @@ code is `SF`.
 - [ ] **League schedule**: `data/schedule/<code>-<year>.json` for the schedule page and Home card.
 - [ ] **Re-crawl next year's list** at month end while appeals land (Dec 30 task) and include the region.
 
+## Things only Shirin can get (ask her early, in one message)
+
+Some sources block scripts or exist only as PDFs, so these need her by hand. List every one that applies in the
+first gap table, as an ask, with the link to the page she should open.
+
+- [ ] **League schedule**: the region's yearly league calendar (PDF, Google Sheet or web page). If the host is
+      blocked from the cloud or shows a bot check (e.g. idtennis.com, utahtennis.com, constantcontact PDFs), ask
+      her for full-page screenshots or an upload. Sources so far: memory `schedule-sources`.
+- [ ] **Sectionals and Nationals dates** for the coming year, when the section's page isn't readable.
+- [ ] **Playoff rules**: how many teams each area or district sends to Sectionals, wildcards and runner-up spots,
+      and the knockout format. Our data shows results, not who qualified or why (2026-12-11: Goldman 4.5b went
+      to NorCal Sectionals after losing its area playoff).
+- [ ] **TennisLink sign-in** on her Mac when a crawl hits a CAPTCHA (the crawler stops instead of retrying).
+- [ ] **TennisRecord numbers**, only if the seeding check says the region needs them (TR blocks scripts).
+
+Never ask her for something TennisLink can't give: past year-end lists can't be pulled, so previous levels
+always come from past team rosters (Shirin, 2026-12-21).
+
 ## 2. Ratings
 
 - [ ] **shIQ runs on all their matches** (engine reads every `data/crawl/<year>/*.json`). Check every own-region
