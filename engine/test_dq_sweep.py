@@ -80,3 +80,15 @@ def test_an_open_tie_is_not_a_difference():
     m["lines"] = m["lines"][1:]   # 1-1, level on sets and games: our rules name no winner in Utah
     v = S.flights(c, "UTAH")["18+|3.0 WOMEN"][a]
     assert S.differing(c, a, v, [{"match_id": "7", "result": "Won 1-1 Confirmed"}]) == []
+
+
+def test_a_points_league_is_compared_on_lines_only():
+    head = [h.replace("Wins*", "Wins") for h in HEAD]   # Mid-Atlantic: no star, 0 wins, every match a loss
+    recs = S.printed_records([head, ["Oaks", "0", "1", "9", "2", "1", "2", "1"], ["DTC", "0", "1", "9", "1", "1", "1", "2"]])
+    assert recs == {"OAKS": [None, None, 2], "DTC": [None, None, 1]}
+    c, a, b = _crawl()
+    v = S.flights(c, "UTAH")["18+|3.0 WOMEN"][a]
+    assert S.same_record(recs["OAKS"], S.our_record(c, a, v))
+    assert S.differing(c, a, v, [{"match_id": "7", "result": "2-1 Confirmed"}]) == []
+    assert S.differing(c, a, v, [{"match_id": "7", "result": "1-2 Confirmed"}]) == [("L7", "1-2", "Won 2-1")]
+    assert S.printed_records([["Team Name", "Something else"], ["Oaks", "1"]]) == {}

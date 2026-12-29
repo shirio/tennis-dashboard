@@ -162,30 +162,45 @@ def our_record(crawl, tid, v):
 
 
 def printed_records(rows):
-    """{TEAM NAME: [wins, losses, lines won]} from a printed standings table; None for a name listed twice."""
-    head = next((r for r in rows if "Matches Played" in r and "Losses" in r), None)
+    """{TEAM NAME: [wins, losses, lines won]} from a printed standings table; None for a name listed twice. Leagues
+    ranked by points (Mid-Atlantic) print 0 wins and every match as a loss: their wins and losses are None."""
+    star = lambda c: c.replace("*", "").strip()  # noqa: E731   "Wins*" in most sections, "Wins" in Mid-Atlantic
+    head = next((r for r in rows if {"Team Name", "Wins", "Losses", "Indiv. Wins"} <= set(map(star, r))), None)
     if not head:
         return {}
-    cols, out = [head.index(c) for c in ("Wins*", "Losses", "Indiv. Wins")], {}
-    for r in rows:
-        if len(r) == len(head) and r is not head and all(r[c].isdigit() for c in cols):
-            out[r[0].upper()] = None if r[0].upper() in out else [int(r[c]) for c in cols]
+    names = list(map(star, head))
+    w, l_, lines, mp = (names.index(c) for c in ("Wins", "Losses", "Indiv. Wins", "Matches Played"))
+    body = [r for r in rows if len(r) == len(head) and r is not head and all(r[c].isdigit() for c in (w, l_, lines, mp))]
+    points = any(int(r[lines]) for r in body) and all(r[w] == "0" and r[l_] == r[mp] for r in body)
+    out = {}
+    for r in body:
+        rec = [None, None, int(r[lines])] if points else [int(r[w]), int(r[l_]), int(r[lines])]
+        out[r[0].upper()] = None if r[0].upper() in out else rec
     return out
+
+
+def same_record(printed, ours):
+    return all(p is None or p == o for p, o in zip(printed, ours))
+
+
+def result_text(r):
+    """("Won", 2, 1) -> "Won 2-1"; a points league prints no Won or Lost."""
+    return f"{r[0]} {r[1]}-{r[2]}".strip()
 
 
 def differing(crawl, tid, v, rows):
     """[(match key, printed result, ours)] where a team's printed results differ from our scorecards."""
     out = []
     for r in rows:
-        mk, g = f"L{r.get('match_id')}", re.match(r"(Won|Lost)\s+(\d+)-(\d+)", r.get("result") or "")
+        mk, g = f"L{r.get('match_id')}", re.match(r"(?:(Won|Lost)\s+)?(\d+)-(\d+)", r.get("result") or "")
         m = crawl["matches"].get(mk)
         side = side_of(m, tid, v["roster"]) if m else None
         if not g or side is None or not any(ln.get("winner") for ln in m.get("lines") or []):
             continue   # not played, not pulled yet, or a double default
-        p, ours = (g.group(1), int(g.group(2)), int(g.group(3))), our_result(m, side)
-        # a 2-2 whose winner our tiebreak rules leave open (engine/build_site.py) is not a scorecard difference
-        if p != ours and not (not ours[0] and p[1:] == ours[1:]):
-            out.append((mk, "{} {}-{}".format(*p), "{} {}-{}".format(*ours)))
+        p, ours = (g.group(1) or "", int(g.group(2)), int(g.group(3))), our_result(m, side)
+        # no word on one side: a points league, or a 2-2 whose winner our tiebreak rules leave open (build_site.py)
+        if p[1:] != ours[1:] or (p[0] and ours[0] and p[0] != ours[0]):
+            out.append((mk, result_text(p), result_text(ours)))
     return out
 
 
@@ -350,7 +365,7 @@ class Sweep:
                 continue
             for t, v in left.items():
                 rec = recs.get(crawl["teams"][t]["name"].upper())
-                if rec and rec == our_record(crawl, t, v):
+                if rec and same_record(rec, our_record(crawl, t, v)):
                     continue
                 off += 1
                 if self.printed(y, crawl, t, "results") is None and crawl["teams"][t].get("url"):
@@ -365,7 +380,7 @@ class Sweep:
                         if on:
                             ln["marks"] = {**(ln.get("marks") or {}), **on}
                     now = our_result(m, side_of(m, t, v["roster"]))
-                    if "{} {}-{}".format(*now) != printed:
+                    if printed not in (result_text(now), result_text(("", *now[1:]))):
                         self.res["unexplained"].append({"year": y, "match": mk, "team": t, "printed": printed, "ours": ours})
                         print(f"  [differs] {y} {mk} {t}: printed {printed}, ours {ours}", flush=True)
         self.save()
