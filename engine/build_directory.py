@@ -2985,14 +2985,6 @@ def _overrides_by_id() -> dict:
     return _load(DATA_DIR / "rating_overrides.json", {}).get("_by_id") or {}
 
 
-def _fill_manual(by_year: dict, tl_id: str | None) -> None:
-    """Blank seasons take the hand-looked-up level (no letter); seasons we already know keep theirs."""
-    for ys, lvl in ((_manual_history().get(tl_id) or {}).get("years") or {}).items():
-        y = int(ys)
-        if y in by_year and (by_year[y] or {}).get("level") is None and lvl is not None:
-            by_year[y] = {"level": str(lvl)}
-
-
 def _dq_steps(by_year: dict) -> dict[int, list]:
     """{year: [level, letter, how far into the year]} for a season with a confirmed mid-season disqualification: the
     rating before the D and when it came ("from" and "changed" in data/rating_overrides.json). The ratings chart shows
@@ -3007,6 +2999,14 @@ def _dq_steps(by_year: dict) -> dict[int, list]:
         at = (int(md.group(1)) - 1 + (int(md.group(2)) / 31 if md.group(2) else .5)) / 12 if md else .5
         out[y] = [float(f["level"]), f.get("rating_type") or "", round(at, 2)]
     return out
+
+
+def _fill_manual(by_year: dict, tl_id: str | None) -> None:
+    """Blank seasons take the hand-looked-up level (no letter); seasons we already know keep theirs."""
+    for ys, lvl in ((_manual_history().get(tl_id) or {}).get("years") or {}).items():
+        y = int(ys)
+        if y in by_year and (by_year[y] or {}).get("level") is None and lvl is not None:
+            by_year[y] = {"level": str(lvl)}
 
 
 def _apply_id_overrides(by_year: dict, tl_id: str | None) -> None:
