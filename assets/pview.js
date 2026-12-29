@@ -302,8 +302,6 @@
   function person(i) { var p = D.pp[i] || ['']; return { n: p[0], h: p[1] || null }; }
   var SUFFIX = /^(jr|sr|ii|iii|iv|v|vi)\.?$/i;  // "Mercedes Renteria IV" -> M. Renteria (Shirin, 2026-12-04)
   function shortName(n) { var parts = n.split(/\s+/).filter(Boolean); while (parts.length > 2 && SUFFIX.test(parts[parts.length - 1])) parts.pop(); return parts.length > 1 ? parts[0].charAt(0) + '. ' + parts[parts.length - 1] : n; }
-  var TRI = '<svg width="9" height="8" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2L11 10H1Z" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 
   function render() {
     var g = D.g, out = {};
@@ -413,7 +411,7 @@
     var tTitle = '<span class="hd"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur) + '</span>';
     var mTeams = nCur > 0 ? '<div class="mtg">' + tTitle + mtrows + rgHead + rgRows() + '</div>'
       : RG.length ? '<div class="mtg"><span class="hd">Registering</span>' + rgRows() + '</div>' : '';
-    var pTitle = '<span class="hd">Partners' + tog('p', D.P.length, pTop) + '</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>' + TRI + '</span>';
+    var pTitle = '<span class="hd">Partners' + tog('p', D.P.length, pTop) + '</span>';
     var mParts = mprow ? '<div class="mpl">' + pTitle + mprow + '</div>' : '';
     out.mc = (mTeams || mParts) ? '<div class="card mtp' + (mTeams && mParts ? '' : ' one') + '">' + mTeams + (mTeams && mParts ? '<span class="mdiv"></span>' : '') + mParts + '</div>' : '';
 

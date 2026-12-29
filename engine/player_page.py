@@ -639,8 +639,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         e["w" if r["won"] else "l"] += 1
         if r.get("sq"):
             e["d"] += r["sq"][1] - r["sq"][0]
-        if not _row_mixed(r):
-            e["c"] += 1  # lines that count toward shIQ; none = all mixed, so the change is a dash
+        if r.get("sq") or not _row_mixed(r):
+            e["c"] += 1  # lines with a rating change: shIQ, or mxQ in mixed (Shirin, 2026-12-29); none = a dash
         e["n"] = name_case(r["partners"][0])
         e["id"] = (cids or [None])[0]
     partners = []
