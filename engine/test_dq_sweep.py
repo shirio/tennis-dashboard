@@ -18,3 +18,47 @@ def test_totals_ignore_the_star():
         "OAKS (Home Team) 68.52%\nDTC #2 (Visiting Team) 31.48%"
     assert S.totals(t) == ([2, 1], [68.52, 31.48])
     assert S.totals("nothing") == ([], [])
+
+
+HEAD = ["Team Name", "Wins*", "Matches Played", "Games Won", "Points*", "Losses", "Indiv. Wins", "Indiv. Losses"]
+
+
+def _crawl(marks=None):
+    ln = lambda n, h, a, w: {"line": f"#{n} Doubles", "players_home": h, "players_away": a, "score": "6-0 6-0",  # noqa: E731
+                             "winner": w, "marks": {}}
+    lines = [ln(1, ["Ann Lee"], ["Cy Fox"], "home"), ln(2, ["Bo Ray"], ["Di Orr"], "home"), ln(3, ["Ed Lum"], ["Fay Yu"], "away")]
+    lines[0]["marks"] = marks or {}
+    a, b = "UTAH|18+|3.0 WOMEN|OAKS", "UTAH|18+|3.0 WOMEN|DTC"
+    return {"teams": {a: {"name": "Oaks", "kind": "league", "roster": [{"name": n} for n in ("Ann Lee", "Bo Ray", "Ed Lum")],
+                          "match_ids": ["7"], "league_dates": "09/01/2026 - 11/01/2026"},
+                      b: {"name": "DTC", "kind": "league", "roster": [{"name": "Cy Fox"}], "match_ids": ["7"]}},
+            "matches": {"L7": {"date": "10/20/2026", "teams": [a, b], "lines": lines}}}, a, b
+
+
+def test_flights_still_playing_or_just_finished():
+    c, a, b = _crawl()
+    day = S.dt.date
+    assert list(S.flights(c, "UTAH")["18+|3.0 WOMEN"]) == [a, b]
+    assert S.flights(c, "UTAH", day(2026, 10, 1), day(2026, 11, 12))
+    assert not S.flights(c, "UTAH", day(2026, 11, 17), day(2026, 12, 29))
+    assert not S.flights(c, "IDAHO")
+
+
+def test_printed_standings_and_a_late_star():
+    rows = [["* Calculation"], HEAD, ["Oaks", "0", "1", "9", "0.00", "1", "1", "2"], ["DTC", "1", "1", "9", "0.00", "0", "2", "1"]]
+    recs = S.printed_records(rows)
+    assert recs == {"OAKS": [0, 1, 1], "DTC": [1, 0, 2]}
+    c, a, b = _crawl()
+    fl = S.flights(c, "UTAH")["18+|3.0 WOMEN"]
+    assert S.our_record(c, a, fl[a]) == [1, 0, 2]
+    printed = [{"match_id": "7", "result": "Lost 1-2 Confirmed"}, {"match_id": "8", "result": "Not Played"}]
+    assert S.differing(c, a, fl[a], printed) == [("L7", "Lost 1-2", "Won 2-1")]
+    c, a, b = _crawl({"Ann Lee": "*"})   # once the star is known, both agree
+    assert S.our_record(c, a, fl[a]) == recs["OAKS"] and S.our_record(c, b, fl[b]) == recs["DTC"]
+    assert S.differing(c, a, fl[a], printed) == []
+
+
+def test_side_from_the_roster_when_the_header_gave_no_teams():
+    c, a, b = _crawl()
+    m = {**c["matches"]["L7"], "teams": ["|||", "|||"]}
+    assert (S.side_of(m, a, ["Ann Lee", "Bo Ray"]), S.side_of(m, b, ["Cy Fox"]), S.side_of(m, b, ["No One"])) == (0, 1, None)
