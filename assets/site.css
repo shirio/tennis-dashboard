@@ -1850,8 +1850,10 @@ table.pm td.c-sc .oddl { display: block; width: fit-content; margin: 0 auto; pad
 .mu-ch + .mu-sb2 { margin-top: 10px; }
 .mu-ch .ed { display: grid; grid-template-columns: 1fr 1fr; position: relative; min-height: 38px; }
 .mu-ch .h { display: flex; flex-direction: column; justify-content: center; padding: 4px 8px; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-align: center; }
-.mu-ch .h:first-child { padding-right: 40px; }
-.mu-ch .h:nth-child(2) { padding-left: 40px; }
+.mu-ch .h > div:first-child { display: flex; justify-content: center; align-items: baseline; gap: 9px; white-space: nowrap; }
+.mu-ch .bo { font-size: 14px; font-weight: 400; }  /* fair betting odds beside the % (A2, Shirin's pick, 2026-12-29) */
+.mu-ch .h:first-child { padding-right: 44px; }
+.mu-ch .h:nth-child(2) { padding-left: 44px; }
 .mu-ch .h.win { background: linear-gradient(180deg, #EDF7EF, #E0F0E4); color: #1E7B3A; }
 .mu-ch .l { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 13px; color: var(--muted); }
 .mu-ch .nt { font-size: 12px; line-height: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }

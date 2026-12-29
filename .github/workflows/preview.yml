@@ -75,6 +75,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -o pipefail  # a failure here stops the job, so all/ keeps its pages instead of losing every pull request
           cp scripts/combine_prs.py /tmp/
           git fetch --quiet --depth=1 --filter=blob:none origin main
           git checkout --quiet FETCH_HEAD
