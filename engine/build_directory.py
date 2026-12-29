@@ -2991,8 +2991,35 @@ def _fill_manual(by_year: dict, tl_id: str | None) -> None:
             by_year[y] = {"level": str(lvl)}
 
 
+@functools.lru_cache(maxsize=None)
+def _dq_marked(year: int) -> frozenset:
+    """TennisLink ids of the players a scorecard of that season marks (DQ) or (DQ)*. A bare * is not a DQ."""
+    from engine.crawl_events import dq_names, load_crawl
+    from engine.crawl_history import norm_name
+    crawl = load_crawl(year) or {}
+    on = {(mid, ln.get("line")): {norm_name(n) for n in names} for mid, m in (crawl.get("matches") or {}).items()
+          for ln in m.get("lines") or [] if (names := dq_names(ln))}
+    return frozenset(pid for p in (crawl.get("people") or {}).values() if on
+                     for mid, line, _ in p.get("matches") or [] if norm_name(p.get("name")) in on.get((mid, line), ())
+                     if (pid := p.get("tl_pid") or _par1(p.get("history_url"))))
+
+
+def _dq_seasons(tl_id: str | None, level) -> dict[int, float]:
+    """{year: level} for the seasons a (DQ) tag makes a D (Shirin, 2026-12-28: "When somebody gets the DQ tag, that
+    means they are a D"): the next season's level when that is higher, since they were moved up, else the season's own.
+    level(year) gives a season's level or None."""
+    out = {}
+    for y in DIR_YEARS:
+        if tl_id and y >= CRAWL_FIRST_YEAR and y <= YEAR_FROM and level(y) is not None and tl_id in _dq_marked(y):
+            nxt = level(y + 1) if y + 1 in DIR_YEARS else None
+            out[y] = max(float(level(y)), float(nxt) if nxt is not None else 0.0)
+    return out
+
+
 def _override_cells(lv: list, lt: list, tl_id: str | None) -> None:
-    """The same id-keyed fixes on a directory row's level and letter lists, so it matches the player page."""
+    """The same DQ rule and id-keyed fixes on a directory row's level and letter lists, so it matches the player page."""
+    for y, l_ in _dq_seasons(tl_id, lambda y: lv[DIR_YEARS.index(y)]).items():
+        lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = l_, "D"
     for ys, fix in (_overrides_by_id().get(tl_id) or {}).items():
         if int(ys) in DIR_YEARS:
             j = DIR_YEARS.index(int(ys))
@@ -3000,6 +3027,9 @@ def _override_cells(lv: list, lt: list, tl_id: str | None) -> None:
 
 
 def _apply_id_overrides(by_year: dict, tl_id: str | None) -> None:
+    for y, l_ in _dq_seasons(tl_id, lambda y: (by_year.get(y) or {}).get("level")).items():
+        if by_year[y].get("rating_type") != "D" or float(by_year[y]["level"]) != l_:
+            by_year[y] = {"level": l_, "rating_type": "D"}
     for ys, fix in (_overrides_by_id().get(tl_id) or {}).items():
         if int(ys) in by_year:
             by_year[int(ys)] = dict(fix)
@@ -3902,6 +3932,7 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
         w = wtn_tl.get(k)
         g = (nl or {}).get("gender") or info.get("gender")
         bump = crawl_bumps.get(cpid) if y0 == YEAR_FROM else None
+        _override_cells(lv, lt, k)
         rows.append([(v.get("p") or {}).get("name") or person["name"], g,
                      round(float(sq), 4) if sq is not None else None, _page_href(pg),
                      lv, lt, _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),

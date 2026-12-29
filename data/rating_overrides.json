@@ -1,26 +1,362 @@
 {
  "_about": "Manual rating fixes from Shirin. Keyed by player name, then season year. Applied on top of the USTA lists and TennisRecord rosters. Name keys apply to Nevada players only; for anyone else use _by_id (TennisLink id -> season year -> fix). A disqualification keeps the rating before it in \"from\" and when it changed in \"changed\" (m/yyyy or m/d/yyyy).",
  "_by_id": {
-  "YAa7uMdVGv/EZ0iTMFu98Q==": {"2026": {"level": 4.0, "rating_type": "D", "from": {"level": 2.5, "rating_type": "S"}, "changed": "7/2026",
-                               "why": "Sheel Galliara (Virginia): self-rated 2.5, disqualified and moved to 4.0 in July 2026; TennisLink marks him (DQ) on his 18+ 3.0 team (checked by Shirin)"}},
-  "THct7TdDjo/WK77iINLYyQ==": {"2026": {"level": 3.0, "rating_type": "D", "from": {"level": 2.5, "rating_type": "S"}, "changed": "3/31/2026", "rating_date": "3/31/2026",
-                               "why": "Kimberly Lippisch (Nevada): self-rated 2.5, disqualified and moved to 3.0 on 3/31/2026; TennisLink marks her (DQ) on her 2.5 team (checked by Shirin)"}},
-  "JDI69P/GMU7vqyI12Xhopw==": {"2026": {"level": 5.0, "rating_type": "D", "from": {"level": 4.5, "rating_type": "S"}, "changed": "8/7/2026", "rating_date": "8/7/2026",
-                               "why": "Beckham Butler (Nevada): (DQ) on his 4.5 team's scorecard, moved to 5.0 on 8/7/2026; the S is inferred, 2026 is his first season in our data"}},
-  "yIf/LL7bXUPjXRltVb1vPw==": {"2026": {"level": 3.0, "rating_type": "D", "from": {"level": 2.5, "rating_type": "S"}, "changed": "5/27/2026", "rating_date": "5/27/2026",
-                               "why": "Jirapa Jittprasert (Nevada): (DQ)* on all six 2.5 scorecards, moved to 3.0 on 5/27/2026; the 2.5 comes from the flight and the S is inferred, 2026 is her first season in our data"}}
+  "YAa7uMdVGv/EZ0iTMFu98Q==": {
+   "2026": {
+    "level": 4.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "7/2026",
+    "why": "Sheel Galliara (Virginia): self-rated 2.5, disqualified and moved to 4.0 in July 2026; TennisLink marks him (DQ) on his 18+ 3.0 team (checked by Shirin)"
+   }
+  },
+  "THct7TdDjo/WK77iINLYyQ==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "3/31/2026",
+    "rating_date": "3/31/2026",
+    "why": "Kimberly Lippisch (Nevada): self-rated 2.5, disqualified and moved to 3.0 on 3/31/2026; TennisLink marks her (DQ) on her 2.5 team (checked by Shirin)"
+   }
+  },
+  "JDI69P/GMU7vqyI12Xhopw==": {
+   "2026": {
+    "level": 5.0,
+    "rating_type": "D",
+    "from": {
+     "level": 4.5,
+     "rating_type": "S"
+    },
+    "changed": "8/7/2026",
+    "rating_date": "8/7/2026",
+    "why": "Beckham Butler (Nevada): (DQ) on his 4.5 team's scorecard, moved to 5.0 on 8/7/2026; the S is inferred, 2026 is his first season in our data"
+   }
+  },
+  "yIf/LL7bXUPjXRltVb1vPw==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "5/27/2026",
+    "rating_date": "5/27/2026",
+    "why": "Jirapa Jittprasert (Nevada): (DQ)* on all six 2.5 scorecards, moved to 3.0 on 5/27/2026; the 2.5 comes from the flight and the S is inferred, 2026 is her first season in our data"
+   }
+  },
+  "KSwhWccs8xDXTXkfmgwg5Q==": {
+   "2022": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Catherine Sullivan (Nevada): the roster level rose during 2022, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "1sjFMRkbhPdInXkpBeaHHA==": {
+   "2022": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Christine Vacin (Nevada): the roster level rose during 2022, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "sENyBk0Jz3EutYvNY9aw7w==": {
+   "2022": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Abraham Taylor (Nevada): the roster level rose during 2022, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "TpGuhmimAPv6RL80U9ztCg==": {
+   "2022": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Adam Neubauer (Nevada): the roster level rose during 2022, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "qdrbWqyGNQqzze27SafrJA==": {
+   "2022": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Stacy McDonald (Nevada): the roster level rose during 2022, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "MEciJrgjcaun27yjekCKQg==": {
+   "2022": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Marisela Giordano (Nevada): the roster level rose during 2022, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "ozd9Lbdz+ta71vTdHDK1tA==": {
+   "2022": {
+    "level": 4.0,
+    "rating_type": null,
+    "why": "Alvaro Ramirez (Nevada): the roster level rose during 2022, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "pXmmHnLn2+Wm4sjlmeOpIg==": {
+   "2022": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Denise Hoogland (Nevada): the roster level rose during 2022, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "LxxJAlAQrrY77ECBxrdMrQ==": {
+   "2022": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Samuel Mujica Trenche (Nevada): the roster level rose during 2022, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "1UUV2TCAmfloGUH+kyeJ5w==": {
+   "2023": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Jeremie Moll (Nevada): the roster level rose during 2023, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "7aMgR55R7k8yLlMZ8+ctNA==": {
+   "2023": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Ann Marie Weaver (Nevada): the roster level rose during 2023, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "XPIXA+ipfYnsDtIjVZyylQ==": {
+   "2023": {
+    "level": 3.5,
+    "rating_type": null,
+    "why": "Tracey Cutler (Nevada): the roster level rose during 2023, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "SJVuoBOMIb4gYt9oKxKHEw==": {
+   "2023": {
+    "level": 3.5,
+    "rating_type": null,
+    "why": "Alexander Martin (Nevada): the roster level rose during 2023, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "52kZcZAR7m66fmImf2Uaug==": {
+   "2023": {
+    "level": 3.5,
+    "rating_type": null,
+    "why": "Jennifer Jameson (Nevada): the roster level rose during 2023, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "SHlpimKxZLj3d2Awv8JuTA==": {
+   "2023": {
+    "level": 3.5,
+    "rating_type": null,
+    "why": "Liwei Li (Nevada): the roster level rose during 2023, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "vPXm7vEIBe9lPWxsMwwXTw==": {
+   "2023": {
+    "level": 3.5,
+    "rating_type": null,
+    "why": "Jane Doe (Nevada): the roster level rose during 2023, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "GCjL1McV4cPuE5e+1kfo8g==": {
+   "2023": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Sharon Pleines (Nevada): the roster level rose during 2023, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "+DXUXVkVxE7o4tr7kkbKQA==": {
+   "2024": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Marcia Niska (Nevada): the roster level rose during 2024, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "0Ulrq/zVkSPz1F7wKA5B5A==": {
+   "2024": {
+    "level": 4.0,
+    "rating_type": null,
+    "why": "William Ly (Nevada): the roster level rose during 2024, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "BqFx3DgIgqGLmlApKFfQCQ==": {
+   "2024": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Courtney Long (Nevada): the roster level rose during 2024, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "j8cFFW/wOBJ9EEvp98NitQ==": {
+   "2024": {
+    "level": 3.5,
+    "rating_type": null,
+    "why": "Elizabeth Rice (Nevada): the roster level rose during 2024, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "r0lqsk/uYzHvkkAC7vYGsw==": {
+   "2024": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Vicky Huangfu (Nevada): the roster level rose during 2024, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "uavo57sg9iJ0iSbKeVgvQw==": {
+   "2024": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Shari Abdoulah (Nevada): the roster level rose during 2024, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "z/qTPDeESXDGPnCcYQx0Zw==": {
+   "2024": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Margaret Hicks (Nevada): the roster level rose during 2024, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "DS6lfegvyz+Fb+bCmWkt1w==": {
+   "2025": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Saiakshaj Paturu (Nevada): the roster level rose during 2025, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "NtLGJzuKiJf+RFeUvvhIhA==": {
+   "2025": {
+    "level": 3.5,
+    "rating_type": null,
+    "why": "Robert Reilley (Nevada): the roster level rose during 2025, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "Z2+oM1UrrzKw2bFT57qWbQ==": {
+   "2025": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Larry Fernandez (Nevada): the roster level rose during 2025, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "n5fXDeEqfHXDUNaATG7zuw==": {
+   "2025": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Chris Marlin (Nevada): the roster level rose during 2025, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "sMypv69H+j+HdghNjiLSHg==": {
+   "2025": {
+    "level": 3.0,
+    "rating_type": null,
+    "why": "Adela Smith (Nevada): the roster level rose during 2025, but no (DQ) marker was found on TennisLink, so no letter (Shirin, 2026-12-28)"
+   }
+  },
+  "Cc3nQsA8br8u8U1QBACR2A==": {
+   "2022": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "why": "Brigitte Fallon (Nevada): 2.5 S, then 3.0 D (Shirin, 2026-12-28); (DQ)* on her 2.5 18+ team's scorecard. The date isn't known"
+   }
+  },
+  "L3UaQYVq1XRcjr4wApmFzg==": {
+   "2024": {
+    "level": 3.5,
+    "rating_type": "D",
+    "from": {
+     "level": 3.0,
+     "rating_type": "S"
+    },
+    "changed": "6/2024",
+    "why": "Alexi Bennink (Nevada): (DQ) on his 3.0 18+ team, 3.5 C on USTA's list at the end of 2024; the S and June (his last match) are inferred"
+   }
+  },
+  "v4hlu7KFRHe3N7v8ym4X0g==": {
+   "2024": {
+    "level": 5.0,
+    "rating_type": "D",
+    "from": {
+     "level": 4.5,
+     "rating_type": "S"
+    },
+    "changed": "6/2024",
+    "why": "Maxwell Miner (Nevada): (DQ) on his 4.5 18+ team, 5.0 C on USTA's list at the end of 2024; the S and June (his last match) are inferred"
+   }
+  },
+  "FNWcAUU/D4ajgGZlHnpjzA==": {
+   "2024": {
+    "level": 4.5,
+    "rating_type": "D",
+    "from": {
+     "level": 4.0,
+     "rating_type": "S"
+    },
+    "changed": "9/2024",
+    "why": "Gelico Agcaoili (Nevada): (DQ)* on all four of his 7.5 mixed scorecards, 4.5 C on USTA's list at the end of 2024; the S and September (his last match) are inferred"
+   }
+  }
  },
- "Shi L Oskooi": {"2025": {"level": 3.0, "rating_type": "S"}},
- "Jill Morrison": {"2025": {"level": 3.0, "rating_type": "A", "appeal": "down",
-                   "why": "Appealed down: cusp 3.5, appealed to 3.0 (per Shirin), though she mostly played 3.5"}},
- "Steve Kim": {"2026": {"level": 3.0, "rating_type": "A", "rating_date": "12/31/2024", "appeal": "down",
-               "why": "Appealed down from 3.5 (checked by Shirin)"}},
- "Kim Springer": {"2027": {"level": 3.0, "rating_type": "A", "rating_date": "12/31/2026", "appeal": "down",
-                  "why": "Appealed down: the computer moved her to 3.5 C after the year-end announcement (TennisRecord picked it up), then she appealed to 3.0 (per Shirin)"}},
- "Amy Kirk": {"2027": {"level": 3.5, "rating_type": "A", "rating_date": "12/31/2026", "appeal": "up",
-              "why": "Appealed up: the computer moved her to 3.0 C after the year-end announcement (TennisRecord picked it up), then she appealed to 3.5 (checked by Shirin)"}},
- "Rachel Glaze": {"2025": {"level": 3.0, "rating_type": "A", "appeal": "up",
-                  "why": "Appealed up: 2.5 C at the end of 2024, appealed to 3.0 during 2025 (per Shirin)"}},
- "Tamara Vargas": {"2024": {"level": 2.5, "rating_type": "S",
-                   "why": "First season, self-rated (per Shirin); her 2.5 C dated 12/31/2024 is her 2025 level"}}
+ "Shi L Oskooi": {
+  "2025": {
+   "level": 3.0,
+   "rating_type": "S"
+  }
+ },
+ "Jill Morrison": {
+  "2025": {
+   "level": 3.0,
+   "rating_type": "A",
+   "appeal": "down",
+   "why": "Appealed down: cusp 3.5, appealed to 3.0 (per Shirin), though she mostly played 3.5"
+  }
+ },
+ "Steve Kim": {
+  "2026": {
+   "level": 3.0,
+   "rating_type": "A",
+   "rating_date": "12/31/2024",
+   "appeal": "down",
+   "why": "Appealed down from 3.5 (checked by Shirin)"
+  }
+ },
+ "Kim Springer": {
+  "2027": {
+   "level": 3.0,
+   "rating_type": "A",
+   "rating_date": "12/31/2026",
+   "appeal": "down",
+   "why": "Appealed down: the computer moved her to 3.5 C after the year-end announcement (TennisRecord picked it up), then she appealed to 3.0 (per Shirin)"
+  }
+ },
+ "Amy Kirk": {
+  "2027": {
+   "level": 3.5,
+   "rating_type": "A",
+   "rating_date": "12/31/2026",
+   "appeal": "up",
+   "why": "Appealed up: the computer moved her to 3.0 C after the year-end announcement (TennisRecord picked it up), then she appealed to 3.5 (checked by Shirin)"
+  }
+ },
+ "Rachel Glaze": {
+  "2025": {
+   "level": 3.0,
+   "rating_type": "A",
+   "appeal": "up",
+   "why": "Appealed up: 2.5 C at the end of 2024, appealed to 3.0 during 2025 (per Shirin)"
+  }
+ },
+ "Tamara Vargas": {
+  "2024": {
+   "level": 2.5,
+   "rating_type": "S",
+   "why": "First season, self-rated (per Shirin); her 2.5 C dated 12/31/2024 is her 2025 level"
+  }
+ }
 }
