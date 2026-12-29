@@ -2771,6 +2771,7 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
     """{area: [teams, winner or None, status]} for a league in a state with areas (NorCal, VA, MD). Section-wide flights ("ar" "") count under "".
     An area's winner is its Districts playoff winner once played, else its best flight finisher when complete."""
     out: dict = {}
+    po = set()  # areas with a playoff still being played: no winner yet
     for f in lg["flights"]:
         a = f.get("ar") or ""
         o = out.setdefault(a, [0, None, "complete"])
@@ -2784,6 +2785,7 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
             continue
         if not _playoff_done(C, ma):
             out[a][2] = "progress"
+            po.add(a)
             continue
         r0 = C["teams"][0]
         tt = tm.get(r0.get("t") or "")
@@ -2795,7 +2797,32 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
                        key=lambda r: (r[1], -r[2]), default=None)
             if best and best[0] in tm:
                 o[1] = [best[0], tm[best[0]]["n"], tm[best[0]].get("cap"), False]
+        elif o[1] is None and lg["status"] == "progress" and a not in po:  # an area can be settled before the league is
+            t0 = clinched([f for f in lg["flights"] if (f.get("ar") or "") == a], ma)
+            if t0 in tm:
+                o[1] = [t0, tm[t0]["n"], tm[t0].get("cap"), False]
     return out
+
+
+def clinched(flights: list[dict], ma: dict) -> str | None:
+    """The first-place team of a league still being played, once no match left can change it (Shirin, 2026-12-28:
+    fall's Mixed Tri has one match left and its winner is settled). First place goes by most wins, then fewest losses,
+    like a finished league's, so a level record only counts while either team still has a match to play."""
+    left = defaultdict(int)
+    for f in flights:
+        for mid in f["mids"]:
+            if not ma[mid].get("r"):
+                left[ma[mid].get("h")] += 1
+                left[ma[mid].get("a")] += 1
+    top = max((f["st"][0] for f in flights if f["st"]), key=lambda r: (r[1], -r[2]), default=None)
+    if not top:
+        return None
+    worst = (top[1], -(top[2] + left[top[0]]))
+    for r in (r for f in flights for r in f["st"] if r[0] != top[0]):
+        best = (r[1] + left[r[0]], -r[2])
+        if best > worst or (best == worst and (left[r[0]] or left[top[0]])):
+            return None
+    return top[0]
 
 
 def played_lines(year_crawls: dict) -> dict:
@@ -3048,6 +3075,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                         if best:
                             tt = tm[best[0]]
                             w = [best[0], tt["n"], tt.get("cap"), False]
+                    elif v["status"] == "progress" and (t0 := clinched(v["flights"], ma)):
+                        w = [t0, tm[t0]["n"], tm[t0].get("cap"), False]
                     summ[k] = {"tag": v["tag"], "div": v["div"], "level": v["level"], "n": v["n"],
                                "status": status, "win": w, "champs": v.get("champs") or {}}
                     if any(f.get("ar") for f in v["flights"]):  # NorCal: teams and winner per area
