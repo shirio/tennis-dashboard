@@ -110,9 +110,6 @@ class TestBump(unittest.TestCase):
         self.assertNotIn("strikes", bump.year_end_call(3.0, 5, 3.0, "C", strikes=st["b"].strikes))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class TestYearEndWindow(unittest.TestCase):
     def test_summer_and_late_matches_do_not_count(self):
@@ -326,3 +323,22 @@ def test_unrated_leagues_skip_year_end():
     assert bump.counts_toward_year_end(d, "USTA FLEX LEAGUE -- SEASON II -- DOES NOT AFFECT NTRP", 2026) is False
     assert bump.counts_toward_year_end(d, "2026 NWW Winter Singles Flex (Social)", 2026) is False
     assert bump.counts_toward_year_end(d, "Coed Social League", 2026) is False
+
+
+class AutoRatingYearTest(unittest.TestCase):
+    def test_newest_list_year_switches_when_list_lands(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            for f in ("ntrp_nv_2026.json", "ntrp_nv_2027_computer.json", "ntrp_lookups_2028.json"):
+                open(os.path.join(d, f), "w").write("[]")
+            self.assertEqual(bump.newest_list_year(d), 2026)
+            open(os.path.join(d, "ntrp_ut_2027.json"), "w").write("[]")
+            self.assertEqual(bump.newest_list_year(d), 2027)
+
+    def test_window_for_unlisted_year(self):
+        self.assertEqual(bump.rating_year_window(2028), ("11/9/2027", "11/8/2028"))
+        self.assertEqual(bump.rating_year_window(2026), bump.RATING_YEAR_WINDOWS[2026])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -487,9 +487,27 @@ RATING_YEAR_WINDOWS = {
     2026: ("11/9/2025", "11/8/2026"),
     2027: ("11/9/2026", "11/8/2027"),
 }
-# The year whose year-end rating Bump forecasts. 2027 starts from everyone's 2027 level (the year-end 2026
-# lists, out Dec 2026) and counts lines from Nov 9, 2026 on.
-CURRENT_RATING_YEAR = 2027
+
+
+def rating_year_window(year: int) -> tuple[str, str]:
+    """Counting window for ``year``: listed above, else Nov 9 of the year before to Nov 8."""
+    return RATING_YEAR_WINDOWS.get(year) or (f"11/9/{year - 1}", f"11/8/{year}")
+
+
+def newest_list_year(data_dir: str | None = None) -> int:
+    """Newest year with a state year-end list (data/ntrp_<st>_<year>.json). The list for year Y
+    comes out in December of Y-1, and that is when Bump starts forecasting Y (Shirin, 2026-12-28:
+    switch on its own, nobody has to remember)."""
+    import glob, os, re
+    d = data_dir or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+    years = [int(m.group(1)) for f in glob.glob(os.path.join(d, "ntrp_*_*.json"))
+             if (m := re.search(r"ntrp_[a-z]{2}_(\d{4})\.json$", f))]
+    return max(years) if years else 2026
+
+
+# The year whose year-end rating Bump forecasts: the newest list year. Year Y starts from everyone's
+# level on the Y list and counts lines from Nov 9 of Y-1 on.
+CURRENT_RATING_YEAR = newest_list_year()
 
 
 def list_levels(year: int) -> dict[str, tuple]:
@@ -524,7 +542,7 @@ def counts_toward_year_end(date: str, league: str = "",
     # Unmarked Flex (Idaho, Nevada) still counts. shIQ keeps every match.
     if "DOES NOT AFFECT NTRP" in lg or "SOCIAL" in lg:
         return False
-    lo, hi = RATING_YEAR_WINDOWS[year]
+    lo, hi = rating_year_window(year)
     k = R._date_str_sort_key
     return k(lo) <= k(date) <= k(hi)
 
