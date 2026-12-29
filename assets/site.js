@@ -442,23 +442,41 @@
     var sc = document.createElement('script'); sc.src = ROOT + 'assets/mamap.js'; sc.onload = cb; document.head.appendChild(sc);
   }
   // Virginia's or Maryland's areas on the state's real map (counties in no area grey)
-  // The whole state is one more choice: outlined, with a "See All Virginia" button tied to the outline by a line
-  // (Shirin's board pick W1, 2026-12-28: "All of Virginia" in the header wasn't visible enough). The button sits in the
-  // map's empty corner; the line runs from under it to a point on the border.
-  var MA_ALL = { va: 'M88 78L112 143', md: 'M112 188L171 78' };
+  // Names sit around the map, each tied to its area by a thin line, and "See all Virginia" is a small button in the header
+  // (Shirin's board pick Z2, 2026-12-28). A name and its area work as one: pointing at or tapping either does the same.
+  // Per layout: w/h the drawing, k/x/y the map's scale and place in it, fs the type size, and per area the name's x, y,
+  // anchor and the point its line runs to; an area with no entry is big enough to carry its name.
+  var MA_LAY = {
+    va: {
+      d: { w: 444, h: 185, k: 1, x: 0, y: 0, fs: 8.1, t: { SH: [196, 22, 'end', 252, 28], HB: [184, 40, 'end', 226, 60], CV: [172, 58, 'end', 246, 92], LO: [346, 14, 'start', 306, 24], NO: [346, 30, 'start', 322, 42],
+        FB: [346, 52, 'start', 316, 78], PE: [403, 142, 'start', 350, 138], RO: [140, 104, 'end', 180, 132], HR: [386, 168, 'start', 368, 168] } },
+      p: { w: 343, h: 206, k: .74, x: 2, y: 34, fs: 13, t: { SH: [118, 34, 'end', 178, 58], HB: [112, 62, 'end', 168, 84], CV: [104, 90, 'end', 184, 106], LO: [249, 8, 'start', 226, 45], NO: [249, 36, 'start', 238, 64],
+        FB: [249, 64, 'start', 236, 90], PE: [282, 92, 'start', 264, 131], RO: [57, 197, 'middle', 126, 136], LY: [131, 197, 'middle', 172, 146], RI: [205, 197, 'middle', 226, 142], HR: [294, 197, 'middle', 272, 165] } } },
+    md: {
+      d: { w: 444, h: 220, k: 1, x: 0, y: 0, fs: 8.1, t: { HO: [366, 48, 'start', 258, 58], HG: [100, 62, 'end', 163, 13], MO: [150, 104, 'end', 196, 82], PG: [162, 128, 'end', 240, 112], CH: [172, 152, 'end', 218, 148],
+        SM: [196, 188, 'end', 264, 172], AA: [366, 70, 'start', 280, 86], CA: [366, 92, 'start', 278, 140] } },
+      p: { w: 343, h: 206, k: .74, x: 0, y: 36, fs: 13, t: { HG: [72, 9, 'middle', 115, 44], FR: [148, 9, 'middle', 146, 50], BA: [215, 9, 'middle', 200, 52], HF: [274, 9, 'middle', 223, 48], MO: [98, 102, 'end', 150, 96],
+        PG: [116, 130, 'end', 182, 119], CH: [116, 158, 'end', 168, 148], SM: [128, 186, 'end', 196, 168], HO: [260, 58, 'start', 187, 79], AA: [260, 86, 'start', 206, 98], CA: [260, 114, 'start', 206, 143] } } }
+  };
+  var MA_IN = { LY: [-9, 0], HO: [-7, 0], BA: [-2, 6] };  // nudges that center a name inside its area
   function maSvg(st) {
-    var S = TM_MAMAP[st], m = S.main, cur = ST === st ? areaNow(st) : '', sh = '', lb = '';
-    sh = m.n.map(function (d) { return '<path class="mp-a nd" d="' + d + '"/>'; }).join('');
+    var S = TM_MAMAP[st], m = S.main, cur = ST === st ? areaNow(st) : '', L = MA_LAY[st][window.matchMedia('(max-width: 760px)').matches ? 'p' : 'd'], fs = L.fs, sh = '', lb = '';
+    sh = m.n.map(function (d) { return '<path class="ma-n" d="' + d + '"/>'; }).join('');
     Object.keys(m.a).forEach(function (a) {
-      var v = m.a[a], on = a === cur ? ' on' : '';
-      sh += '<path class="mp-a' + on + '" data-area="' + a + '" d="' + v[0] + '"/>';
-      lb += '<text class="mp-t nc-t ma-t' + on + '" x="' + v[1] + '" y="' + (v[2] + 4) + '" text-anchor="middle">' + esc(S.names[a]) + '</text>';
+      var v = m.a[a], t = L.t[a], n = S.names[a], on = a === cur ? ' on' : '', at = ' data-area="' + a + '"';
+      sh += '<path class="ma-a' + on + '"' + at + ' d="' + v[0] + '"/>';
+      if (!t) {
+        var o = MA_IN[a] || [0, 0];
+        lb += '<text class="ma-in" font-size="' + fs + '" x="' + (v[1] + o[0]) + '" y="' + (v[2] + o[1] + fs * .35) + '" text-anchor="middle">' + esc(n) + '</text>';
+        return;
+      }
+      var mid = t[2] === 'middle', end = t[2] === 'end', up = t[1] < L.y, wd = n.length * fs * .58, x0 = mid ? t[0] - wd / 2 : end ? t[0] - wd : t[0], hh = L.k === 1 ? 16 : 28;
+      lb += '<g class="ma-l' + on + '"' + at + '><rect x="' + (x0 - 4) + '" y="' + (t[1] - hh / 2) + '" width="' + (wd + 8) + '" height="' + hh + '"/>' +
+        '<path d="M' + (mid ? t[0] : t[0] + (end ? 1 : -1) * fs * .4) + ' ' + (mid ? t[1] + (up ? 9 : -10) : t[1]) + 'L' + t[3] + ' ' + t[4] + '"/>' +
+        '<text font-size="' + fs + '" text-anchor="' + t[2] + '" x="' + t[0] + '" y="' + (t[1] + fs * .35) + '">' + esc(n) + '</text></g>';
     });
-    // every shape again underneath with a thick line, so only the state's outer border shows
-    var all = m.n.concat(Object.keys(m.a).map(function (a) { return m.a[a][0]; })).join('');
-    return '<div class="ma-wrap ma-' + st + '"><svg class="mp-svg ma-map" viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="' + esc(S.name) + ' areas"><defs>' + MAP_GRAD + '</defs>' +
-      '<path class="ma-ln" d="' + MA_ALL[st] + '"/><path class="ma-ol" data-area="" d="' + all + '"/>' + sh + lb + '</svg>' +
-      '<button type="button" class="ma-all" data-area="">See All ' + esc(S.name) + '</button></div>';
+    return '<svg class="mp-svg ma-map" viewBox="0 0 ' + L.w + ' ' + L.h + '" role="img" aria-label="' + esc(S.name) + ' areas"><defs><linearGradient id="mag" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="380" y2="190">' +
+      '<stop offset="0" stop-color="#E9AE72"/><stop offset="1" stop-color="#C87440"/></linearGradient></defs><g transform="translate(' + L.x + ' ' + L.y + ') scale(' + L.k + ')">' + sh + '</g>' + lb + '</svg>';
   }
   function loadNcMap(cb) {
     if (window.TM_NCMAP) return cb();
@@ -542,7 +560,8 @@
         pop._st = w === 'nc' ? 'sf' : MA_AREAS[w] ? w : '';
         pop.classList.toggle('mp-nc', w === 'nc' || !!MA_AREAS[w]);
         if (MA_AREAS[w]) {
-          pop.innerHTML = '<div class="mp-hd"><button type="button" class="mp-back" aria-label="Mid-Atlantic states">‹</button>' + esc(TM_MAMAP[w].name) + '<span class="mp-hov"></span></div>' + maSvg(w);
+          pop.innerHTML = '<div class="mp-hd"><button type="button" class="mp-back" aria-label="Mid-Atlantic states">‹</button>' + esc(TM_MAMAP[w].name) +
+            '<button type="button" class="ma-all" data-area="">See all ' + esc(TM_MAMAP[w].name) + '</button><span class="mp-hov" hidden></span></div>' + maSvg(w);
           return;
         }
         if (w === 'nc') {
@@ -563,14 +582,18 @@
       // under the pill, right-aligned to it, but never past either edge of the window
       var left = Math.min(r.right - pop.offsetWidth, W - 8 - pop.offsetWidth);
       pop.style.left = Math.max(8, left) + 'px';
+      pop.addEventListener('mouseleave', function () {  // nothing stays lit once the pointer is off the card
+        pop.querySelectorAll('.hov').forEach(function (x) { x.classList.remove('hov'); });
+        var h = pop.querySelector('.mp-hov'); if (h) h.textContent = '';
+      });
       pop.addEventListener('mouseover', function (e) {
-        var t = e.target.closest('[data-sec], [data-st], path[data-area], .ma-all'), h = pop.querySelector('.mp-hov');
+        var t = e.target.closest('[data-sec], [data-st], path[data-area], .ma-l, .ma-all'), h = pop.querySelector('.mp-hov');
         pop.querySelectorAll('.hov').forEach(function (x) { x.classList.remove('hov'); });
         if (!t) { h.textContent = ''; return; }
-        if (t.getAttribute('data-area') === '') { h.textContent = ''; t.closest('.ma-wrap').classList.add('hov'); return; }  // the whole state lights up
+        if (t.classList.contains('ma-all')) { pop.querySelectorAll('.ma-a').forEach(function (x) { x.classList.add('hov'); }); return; }  // the whole state lights up
         if (t.hasAttribute('data-area')) {  // the same area in the full map and the Bay Area close-up
           var ar = t.getAttribute('data-area');
-          pop.querySelectorAll('path[data-area="' + ar + '"]').forEach(function (x) { x.classList.add('hov'); });
+          pop.querySelectorAll('[data-area="' + ar + '"]').forEach(function (x) { x.classList.add('hov'); });
           h.textContent = (stAreas(pop._st) || {})[ar] || '';
           return;
         }
