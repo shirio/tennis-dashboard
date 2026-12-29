@@ -168,6 +168,7 @@ a.wp:hover, a.lp:hover { filter: brightness(.97); }
 .sg .w1 { color: var(--ink); } .sg .w2 { color: var(--ink2); }
 .sg .l { text-align: right; color: var(--label); font-size: 13px; }
 .sg .gh { grid-column: span 2; font-size: 12px; color: var(--muted); padding-left: 18px; display: flex; justify-content: center; }
+.sg .gh.gp { grid-column: span 1; padding-right: 10px; } .sg .sg-pt { text-align: center; padding-right: 10px; }
 .sg .gh span { width: 0; display: flex; justify-content: center; white-space: nowrap; }
 .sg .sh { font-size: 11px; color: var(--label); text-align: right; }
 /* preseason table: Players / Team avg / Sharks, sortable like the roster */
