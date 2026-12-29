@@ -2996,6 +2996,13 @@ def _overrides_by_id() -> dict:
     return _load(DATA_DIR / "rating_overrides.json", {}).get("_by_id") or {}
 
 
+def _dq_not_rating(year: int) -> set:
+    """TennisLink ids whose (DQ) that season wasn't about their rating, so it makes no D (Shirin, 2026-12-29: Kelly
+    Wilcox played on two teams in one league)."""
+    return {k for k, v in (_load(DATA_DIR / "rating_overrides.json", {}).get("_dq_not_rating") or {}).items()
+            if str(year) in v}
+
+
 def _dq_steps(by_year: dict) -> dict[int, list]:
     """{year: [level, letter, how far into the year]} for a season with a confirmed mid-season disqualification: the
     rating before the D and when it came ("from" and "changed" in data/rating_overrides.json). The ratings chart shows
@@ -3069,7 +3076,7 @@ def _dq_seasons(tl_id: str | None, level) -> dict[int, float]:
     season's level or None."""
     out = {}
     for y in DIR_YEARS:
-        if tl_id and y >= CRAWL_FIRST_YEAR and y <= YEAR_FROM and level(y) is not None and tl_id in _dq_marked(y):
+        if tl_id and y >= CRAWL_FIRST_YEAR and y <= YEAR_FROM and level(y) is not None and tl_id in _dq_marked(y) - _dq_not_rating(y):
             nxt = level(y + 1) if y + 1 in DIR_YEARS else None
             own = float(level(y))
             team, roster = _dq_team_level(y).get(tl_id, (9.0, 0.0))

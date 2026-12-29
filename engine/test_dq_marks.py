@@ -170,3 +170,29 @@ def test_a_dqd_players_two_records_join_by_name_and_district():
                     "x:2": who("Bo Ray", "UTAH", ["L2"]), "B": who("Bo Ray", "UTAH"),   # a bare * is no DQ
                     "x:3": who("Cy Fox", "UTAH", ["L3"]), "C": who("Cy Fox", "UTAH"), "C2": who("Cy Fox", "UTAH")}}   # two of them
     assert alias_map({1999: c}) == {"x:1": "A"}
+
+
+def test_a_later_roster_joins_the_player_tagged_below_it():
+    """Parker Holland (NorCal): (DQ)* at 3.5, then 4.0 on a combo roster under a record with no TennisLink id."""
+    from engine.crawl_alias import alias_map
+    ln = {"line": "#1 Doubles", "players_home": ["Ann Lee"], "players_away": ["Q"], "marks": {"Ann Lee": "DQ*"}}
+    who = lambda n, lv, ms=(): {"name": n, "area": "UTAH", "ntrp": lv, "teams": [f"{n}|{lv}|{ms}"], "matches": [[m, "#1 Doubles", "home"] for m in ms]}  # noqa: E731
+    join = lambda up, name="Ann Lee": alias_map({1999: {"matches": {"L1": {"lines": [ln]}}, "people": {  # noqa: E731
+        "A": who("Ann Lee", "3.5", ["L1"]), "B": who("Bo Ray", "3.5"), "x:1": who(name, up)}}})
+    assert join("4.0") == join("4.5") == {"x:1": "A"}
+    assert join("3.5") == join("3.0") == join("5.0") == join(None) == {}
+    assert join("4.0", "Bo Ray") == {}   # never tagged
+
+
+def test_reviewed_ds():
+    """Shirin, 2026-12-29: Parker 3.5, 4.0 D, 4.5 C; Amy 2.5 S, 3.5 D, 3.5 C; Kelly's (DQ) wasn't about a rating."""
+    from engine.build_site import dq_level
+    for k, start, d, end in (("98sqmK9OWIYf5TwADf4WrA==", 3.5, 4.0, 4.5), ("ofBec7JWvJSYw+Ebg7AbVA==", 2.5, 3.5, 3.5)):
+        by_year = {2026: {"level": start}, 2027: {"level": end, "rating_type": "C"}}
+        BD._apply_id_overrides(by_year, k)
+        assert (by_year[2026]["level"], by_year[2026]["rating_type"], by_year[2027]["level"]) == (d, "D", end)
+        assert BD._dq_steps(by_year)[2026][:2] == [start, "S"]
+    kelly = "s0ycixPJPJw8r829Saib3A=="
+    assert kelly in BD._dq_marked(2026)   # the marker stays on the matches
+    assert BD._dq_seasons(kelly, {2026: 3.5, 2027: 3.5}.get) == {}
+    assert dq_level("3.5c", kelly, 2026) == "3.5c"

@@ -1,5 +1,10 @@
 {
- "_about": "Manual rating fixes from Shirin. Keyed by player name, then season year. Applied on top of the USTA lists and TennisRecord rosters. Name keys apply to Nevada players only; for anyone else use _by_id (TennisLink id -> season year -> fix). A disqualification keeps the rating before it in \"from\" and when it changed in \"changed\" (m/yyyy or m/d/yyyy).",
+ "_about": "Manual rating fixes from Shirin. Keyed by player name, then season year. Applied on top of the USTA lists and TennisRecord rosters. Name keys apply to Nevada players only; for anyone else use _by_id (TennisLink id -> season year -> fix). A disqualification keeps the rating before it in \"from\" and when it changed in \"changed\" (m/yyyy or m/d/yyyy). _dq_not_rating: TennisLink id -> season year -> why, for a (DQ) that wasn't about the player's rating; the marker stays on the match and the season's rating is left alone.",
+ "_dq_not_rating": {
+  "s0ycixPJPJw8r829Saib3A==": {
+   "2026": "Kelly Wilcox (Utah): on two 18+ AM 4.0 teams at once, (DQ)* on the second; 3.5 C all year (checked by Shirin)"
+  }
+ },
  "_by_id": {
   "YAa7uMdVGv/EZ0iTMFu98Q==": {
    "2026": {
@@ -311,6 +316,30 @@
      "rating_type": "S"
     },
     "why": "Michael Gleason (Nevada): (DQ) on his 3.0 40+ team's roster page; 3.0 on a 2022 roster, 3.5 on the other 2023 rosters. The date isn't known, and the S is inferred: 2022 is his first season in our data"
+   }
+  },
+  "98sqmK9OWIYf5TwADf4WrA==": {
+   "2026": {
+    "level": 4.0,
+    "rating_type": "D",
+    "from": {
+     "level": 3.5,
+     "rating_type": "S"
+    },
+    "changed": "5/2026",
+    "why": "Parker Holland (NorCal): (DQ)* on all five 18+ 3.5 scorecards, 4.0 on the fall Combo roster (checked by Shirin); the S and May, the last marked match, are inferred"
+   }
+  },
+  "ofBec7JWvJSYw+Ebg7AbVA==": {
+   "2026": {
+    "level": 3.5,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "8/2026",
+    "why": "Amy Collier (NorCal): (DQ) on the 18+ 2.5 team, no later matches, 3.5 at year-end (checked by Shirin); August, the last marked match, is inferred"
    }
   }
  },

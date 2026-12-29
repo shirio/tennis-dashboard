@@ -1580,8 +1580,10 @@ def _playoff_done(c: dict, matches: dict) -> bool:
 
 def dq_level(text: str, tl_pid: str | None, year: int) -> str:
     """The season's rating of a player TennisLink marks (DQ), always a D (Shirin, 2026-12-28): the one in
-    data/rating_overrides.json, else the season's level."""
-    from engine.build_directory import _overrides_by_id
+    data/rating_overrides.json, else the season's level. A (DQ) that wasn't about their rating leaves it alone."""
+    from engine.build_directory import _dq_not_rating, _overrides_by_id
+    if tl_pid in _dq_not_rating(year):
+        return text
     o = (_overrides_by_id().get(tl_pid or "") or {}).get(str(year)) or {}
     if o.get("rating_type") == "D":
         return f"{float(o['level']):.1f}d"
