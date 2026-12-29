@@ -12,6 +12,8 @@ OUT: {"<year>|<tl_pid>": {name, teams: [{team, level, match, mark, raw}]}}; mark
 "DQ" | "DQ*" | "*" | "" (played, no marker) | None (never found on a scorecard).
 Saves after every player and skips finished ones, so it can be stopped and rerun.
 """
+from __future__ import annotations  # the Mac runs Python 3.9
+
 import json
 import sys
 from pathlib import Path
