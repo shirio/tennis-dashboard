@@ -2001,7 +2001,7 @@
       var m = D.matches[x]; if (!m.r) return;
       var side = PO ? (m.hk === pok ? 'h' : 'a') : m.h === tid ? 'h' : 'a';
       m.lines.forEach(function (l) {
-        if (!l.w) return;
+        if (!l.w || l.dv) return;  // a line awarded to the opponents counts for no one's own W–L
         l[side].forEach(function (p) {
           var s = stats[p] || (stats[p] = { w: 0, l: 0, lines: {} });
           if (l.w === side) s.w++; else s.l++;
@@ -2391,12 +2391,12 @@
             (pre != null ? '<span class="rt">' + pre.toFixed(2) + '</span><span class="pd">' + DELTA(q[p][1] - q[p][0]) + '</span>' : '') + '</span>' : '') + '</div>';
         }).join('') + '</div>';
       }
-      var dq = l.dq ? ' dq' : '';
+      var dq = l.dv ? ' dq' : '';
       // a default line's score isn't a real double bagel: grey italic sets (Shirin's pick C, 2026-12-03)
       var dflt = !(l.h && l.h.length) || !(l.a && l.a.length);  // disqualified line: muted, score struck through, DQ tag on the player (Shirin, 2026-12-02)
       return '<div class="mt-side l' + (l.w === Ls ? ' won' : '') + dq + '"><span></span>' + ps(Ls) + '</div>' +
         '<div class="mt-mid' + dq + '">' + lnChip(l.l) + sets.map(function (s, i) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + tmSet(l, i, sets, esc(s)) + '</span>'; }).join('') +
-        (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dq ? muLink(l[Ls], l[Rs], winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls)) : '') +
+        (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dv ? muLink(l[Ls], l[Rs], winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls)) : '') +
         // the losing side retired (Shirin, 2026-12-14): "<team> retired" under the partial score, naming the team, not a player
         (l.rt && l.w ? '<em class="dfm">' + esc(sideName(D, m, l.w === 'h' ? 'a' : 'h', true)) + ' retired</em>' : '') + '</div>' +
         '<div class="mt-side r' + (l.w === Rs ? ' won' : '') + dq + '">' + ps(Rs) + '<span></span></div>';

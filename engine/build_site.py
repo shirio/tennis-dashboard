@@ -42,6 +42,7 @@ import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from engine.crawl_events import standing_lines
 from engine.crawl_history import _league_kind, norm_name
 from engine.midatlantic import AREA_CODES as MA_AREA_CODES, AREA_NAMES as MA_AREA_NAMES, AREAS as MA_AREAS, area_code as ma_area_code, is_local_playoff, is_regional, league_area, league_run, playoff_area
 
@@ -379,7 +380,7 @@ def _no1_doubles_breaks(m: dict) -> bool:
 def tie_totals(m: dict) -> list:
     """[home sets, away sets, home games, away games] won, over every line."""
     t = [0, 0, 0, 0]
-    for ln in m["lines"]:
+    for ln in standing_lines(m):
         if ln.get("winner") not in ("home", "away"):
             continue
         i = 0 if ln["winner"] == "home" else 1
@@ -397,8 +398,9 @@ def match_result(m: dict):
     """(home lines, away lines, winner 'h'/'a'/None). A tied match goes to the team that lost fewer sets, then
     fewer games, then the winner of No. 1 doubles where the league uses it. (The rules put game winning % before
     No. 1 doubles, but in one match it is always level when games are.)"""
-    h = sum(ln.get("winner") == "home" for ln in m["lines"])
-    a = sum(ln.get("winner") == "away" for ln in m["lines"])
+    lines = standing_lines(m)
+    h = sum(ln.get("winner") == "home" for ln in lines)
+    a = sum(ln.get("winner") == "away" for ln in lines)
     if h != a:
         return h, a, ("h" if h > a else "a")
     hs, as_, hg, ag = tie_totals(m)
@@ -407,7 +409,7 @@ def match_result(m: dict):
     if hg != ag:
         return h, a, ("h" if hg > ag else "a")
     if _no1_doubles_breaks(m):
-        d1 = next((ln.get("winner") for ln in m["lines"] if (ln.get("line") or "").startswith("#1 Doubles")), "")
+        d1 = next((ln.get("winner") for ln in lines if (ln.get("line") or "").startswith("#1 Doubles")), "")
         return h, a, {"home": "h", "away": "a"}.get(d1)
     return h, a, None
 
@@ -425,7 +427,7 @@ def tally(matches: list[dict], side_key) -> dict:
             H[0] += 1; A[1] += 1
         elif w == "a":
             A[0] += 1; H[1] += 1
-        for ln in m["lines"]:
+        for ln in standing_lines(m):
             sw, sl = _sets(ln, m.get("league"))
             if ln.get("winner") == "home":
                 H[4] += sw; H[5] += sl; A[4] += sl; A[5] += sw
@@ -771,8 +773,10 @@ class SeasonBuilder:
         short = (mm.group(2)[0] + mm.group(1)) if mm else lab
         sides = []
         q = {}
+        from engine.crawl_events import awarded, dq_names, line_void, star_names
         ref = f"{m['_id']}|{lab}"
-        dqn, dqr = set(ln.get("dq") or []), []
+        dqn, dqr = set(dq_names(ln)), []
+        stn, stars = set(star_names(ln)), []
         for side, key in ((0, "players_home"), (1, "players_away")):
             refs = []
             for n in ln.get(key) or []:
@@ -788,6 +792,8 @@ class SeasonBuilder:
                     refs.append(pid)
                 else:
                     refs.append("~" + n)
+                if n in stn:
+                    stars.append(refs[-1])
                 if n in dqn:
                     dqr.append(refs[-1])
                     if pid:
@@ -823,8 +829,15 @@ class SeasonBuilder:
                 u[pid] = on
         if u:
             o["u"] = u
-        if ln.get("dq"):
+        if dqn:
             o["dq"] = dqr or 1  # who was disqualified, by the same refs as h/a
+        if stars:
+            o["st"] = stars  # a bare "*": the line went to the opponents without a DQ, same refs as h/a
+        if line_void(ln):
+            o["dv"] = 1  # the result doesn't stand
+        aw = awarded(ln)
+        if aw:
+            o["aw"] = aw[0]  # "h" / "a": the side TennisLink gave the line to; w and s stay as played
         return o
 
     def match_out(self, mid, people, home_t=None, away_t=None, hn=None, an=None, ctx=None):
@@ -1463,8 +1476,9 @@ def _canon_match(m: dict) -> dict:
         for k in ("q", "u"):
             if ln.get(k):
                 ln[k] = {c(p): v for p, v in ln[k].items()}
-        if isinstance(ln.get("dq"), list):
-            ln["dq"] = [c(x) for x in ln["dq"]]
+        for k in ("dq", "st"):
+            if isinstance(ln.get(k), list):
+                ln[k] = [c(x) for x in ln[k]]
         lines.append(ln)
     return dict(m, lines=lines)
 
@@ -1483,6 +1497,16 @@ def _playoff_done(c: dict, matches: dict) -> bool:
         except ValueError:
             pass
     return bool(dates) and max(dates) < _dt.date.today()
+
+
+def dq_level(text: str, tl_pid: str | None, year: int) -> str:
+    """The season's rating of a player TennisLink marks (DQ), always a D (Shirin, 2026-12-28): the one in
+    data/rating_overrides.json, else the season's level."""
+    from engine.build_directory import _overrides_by_id
+    o = (_overrides_by_id().get(tl_pid or "") or {}).get(str(year)) or {}
+    if o.get("rating_type") == "D":
+        return f"{float(o['level']):.1f}d"
+    return re.sub(r"[A-Za-z]$", "", str(text)).strip() + "d"
 
 
 def _people_table(pids: set, crawl: dict, info: dict, year: int) -> dict:
@@ -2927,7 +2951,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             # she played that year (Shirin, 2026-12-08)
             for p in sb.dq_pids:
                 if p in people and people[p][2]:
-                    people[p][2] = re.sub(r"[A-Za-z]$", "", str(people[p][2])).strip() + "d"
+                    people[p][2] = dq_level(people[p][2], ((crawl.get("people") or {}).get(p) or {}).get("tl_pid"), year)
             for a in [p for p in people if p in ALIAS]:  # aliases show as the real person (their page and rating)
                 real = ALIAS[a]
                 people.setdefault(real, _people_table({real}, crawl, people_info, year)[real])
@@ -2969,7 +2993,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                 ma = {k: dict(v, lines=[dict(ln, h=[rf(x) for x in ln["h"]], a=[rf(x) for x in ln["a"]],
                                              **({"q": {ix[p]: q for p, q in ln["q"].items() if p in ix}} if ln.get("q") else {}),
                                              **({"u": {ix[p]: u for p, u in ln["u"].items() if p in ix}} if ln.get("u") else {}),
-                                             **({"dq": [rf(x) for x in ln["dq"]]} if isinstance(ln.get("dq"), list) else {}))
+                                             **{k: [rf(x) for x in ln[k]] for k in ("dq", "st") if isinstance(ln.get(k), list)})
                                         for ln in v["lines"]]) for k, v in ma.items()}
                 for m in ma_raw.values():
                     t_ = tm.get(m.get("h")) or tm.get(m.get("a"))

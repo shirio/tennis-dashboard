@@ -452,6 +452,7 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
         return raw
 
     out: dict[str, list[dict]] = {}
+    from engine.crawl_events import awarded, dq_names, line_void, star_names
     for pid, person in crawl.get("people", {}).items():
         rows = []
         seen = set()
@@ -492,7 +493,8 @@ def crawl_histories(crawl: dict, timelines: dict[str, dict],
                 "my_tid": my_tid, "opp_tid": op_tid,
                 "line": _line_label(lbl), "score": line.get("score", ""), "status": line.get("status", ""),
                 "won": line.get("winner") == side, "wko": wko, "no_win": no_win,
-                "dq": line.get("dq") or [],
+                "dq": dq_names(line), "void": line_void(line),
+                "star": star_names(line), "awarded": awarded(line) and awarded(line) == side,
                 "partners": partners, "partner_ids": p_ids, "partner_r": [pre(x, date, f"{mid}|{lbl}") for x in p_ids],
                 "partner_d": [chg(x, date, f"{mid}|{lbl}") for x in p_ids],
                 "opps": theirs, "opp_ids": o_ids, "opp_r": [pre(x, date, f"{mid}|{lbl}") for x in o_ids],

@@ -1,0 +1,2422 @@
+{
+ "source": "TennisLink team pages, as printed",
+ "teams": {
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|ALL AMERICAN TENNIS CENTER": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "ALL AMERICAN TENNIS CENTER",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000766129023A6209D794A09382F3E0D4C838281&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772856"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772888"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772860"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772893"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772897"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772864"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772870"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772909"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772876"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772905"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772882"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|DTC #1": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "DTC #1",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0080CD6BE0DC28B5D40B7A49587F5E3D1C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772854"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772884"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772859"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772889"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772894"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772864"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772869"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772909"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772874"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772904"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772879"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|LIFE TIME FITNESS/GV": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "LIFE TIME FITNESS/GV",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008F528FE07C5CB5D40B7A49587F5E6D2C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772856"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772885"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772862"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772889"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772895"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772868"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772873"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772913"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772877"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772907"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772881"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|SPANISH TRAIL #2": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "SPANISH TRAIL #2",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0090F568E0F038B5D40B7A49587F5E7D9C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772858"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772886"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772862"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772892"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772898"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772866"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772870"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772911"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772874"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772907"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772880"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|DTC #1": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / A",
+   "name": "DTC #1",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A683C3E0A680B5D40B7A49587F5E2D7C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782437"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782452"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782440"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782455"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782443"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782458"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782446"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782461"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782449"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782464"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|NV/EDGE/18&OVERW4.0": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / A",
+   "name": "NV/Edge/18&OverW4.0",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B80DF1E04E46B5D40B7A49587FAE4D4C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782439"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782454"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782442"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782457"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782444"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782459"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782446"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782461"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782450"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782465"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|DTC #2": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "DTC #2",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B6C706D02486C5F46B7A49084F0E2D&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772854"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772887"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772860"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772891"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772895"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772866"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772872"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772911"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772878"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772905"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772883"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|DTC #3": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "DTC #3",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB008D73F0902AC5BEE1804A09382F3E0D4C83C291&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772855"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772888"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772859"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772892"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772896"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772865"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772871"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772910"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772877"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772904"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772883"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|NV/BOLOR/18&OVERW2.5": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "NV/Bolor/18&OverW2.5",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00F1EFEC905F426510624A09382F3E0D4C8382A1&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772857"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772887"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772861"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772893"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772898"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772865"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772869"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772910"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772875"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772906"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772881"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|STIRLING CLUB": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "STIRLING CLUB",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0079AC54E0FE14B5D40B7A49587F5E6D0C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772858"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772885"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772863"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772891"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772897"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772867"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772871"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772912"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772875"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772908"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772879"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|SUMMERLIN ARBORS": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "SUMMERLIN ARBORS",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B34C9BD0C686C5F46B7A49084F5E5D&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772855"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772886"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772861"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "TPC",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772890"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772894"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772867"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772873"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 2-1 Confirmed",
+      "match_id": "1011772912"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772878"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772906"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772882"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|TPC": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "2.5 WOMEN - 18 & OVER",
+   "name": "TPC",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB006A816AE022B4B5D40B7A49587F5E6D1C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/25/2026",
+      "c1": "",
+      "opponent": "NV/Bolor/18&OverW2.5",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772857"
+     },
+     {
+      "date": "5/6/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772884"
+     },
+     {
+      "date": "4/1/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772863"
+     },
+     {
+      "date": "5/13/2026",
+      "c1": "",
+      "opponent": "SUMMERLIN ARBORS",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772890"
+     },
+     {
+      "date": "4/8/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772896"
+     },
+     {
+      "date": "5/20/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772868"
+     },
+     {
+      "date": "4/15/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772872"
+     },
+     {
+      "date": "5/27/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772913"
+     },
+     {
+      "date": "4/22/2026",
+      "c1": "",
+      "opponent": "ALL AMERICAN TENNIS CENTER",
+      "result": "Lost 1-2 Confirmed",
+      "match_id": "1011772876"
+     },
+     {
+      "date": "6/3/2026",
+      "c1": "",
+      "opponent": "STIRLING CLUB",
+      "result": "Won 3-0 Confirmed",
+      "match_id": "1011772908"
+     },
+     {
+      "date": "4/29/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL #2",
+      "result": "Lost 0-3 Confirmed",
+      "match_id": "1011772880"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|ANTHEM CC": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / B",
+   "name": "ANTHEM CC",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0087097DE07201B5D40B7A49587FAE5D4C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782468"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782483"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782470"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782485"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782474"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782489"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782478"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782493"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782481"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782496"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|DRAGONRIDGE CC": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / A",
+   "name": "DRAGONRIDGE CC",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00E7DA14E0F75FB5D40B7A49587FAE4D7C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782438"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782453"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782442"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782457"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782445"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782460"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782447"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782462"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782449"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782464"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|DTC #2": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / B",
+   "name": "DTC #2",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB002949ECE085A7B5D40B7A49587F5E2D8C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782467"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782482"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782470"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782485"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782473"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782488"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782476"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782491"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782479"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782494"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|DTC #3": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / A",
+   "name": "DTC #3",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00B6D546907EAD116A0D4A09382F3E0D4C83D241&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782437"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782452"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782441"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782456"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782445"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782460"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782448"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782463"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782450"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782465"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|DTC #4": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / B",
+   "name": "DTC #4",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0008BD78D02A86C5F46B7A49084F6E1D&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782467"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782482"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782471"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782486"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782475"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782490"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782478"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782493"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782480"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782495"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|HOLDING TEAM": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / A",
+   "name": "HOLDING TEAM",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00AEDBBCE0D0B0B5D40B7A7948BF5E6D0C&par2=2026&par3=0",
+   "matches": null
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|LIFE TIME FITNESS/GV": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / B",
+   "name": "LIFE TIME FITNESS/GV",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D1EF169034A4705DC24A09382F3E0D4C73A281&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782469"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782484"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782471"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782486"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782473"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782488"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782477"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782492"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782481"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782496"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|RED ROCK CC #1": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / A",
+   "name": "RED ROCK CC #1",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00AADBEBE0EAF5B5D40B7A49587FAE5D6C&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782438"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782453"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782440"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782455"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782444"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782459"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782448"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782463"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782451"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "SPANISH TRAIL",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782466"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|RED ROCK CC #2": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / B",
+   "name": "RED ROCK CC #2",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0038B41B9062034A45F94A09382F3E0D4C73A251&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782469"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782484"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782472"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "SOUTHERN HIGHLANDS",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782487"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782474"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782489"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782476"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782491"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782480"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782495"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|SOUTHERN HIGHLANDS": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / B",
+   "name": "SOUTHERN HIGHLANDS",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00039DD99025A3A27FC04A09382F3E0D4C73B2D1&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782468"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "ANTHEM CC",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782483"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782472"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #2",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782487"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782475"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "DTC #4",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782490"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782477"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "LIFE TIME FITNESS/GV",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782492"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 4-1 Confirmed",
+      "match_id": "1011782479"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "DTC #2",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782494"
+     }
+    ]
+   }
+  },
+  "NEVADA|2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER|SPANISH TRAIL": {
+   "league": "2026 USTA ADULT LEAGUE 18 & OVER",
+   "flight": "4.0 WOMEN- 18 & OVER / A",
+   "name": "SPANISH TRAIL",
+   "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00D65AE99076D7E928DF4A09382F3E0D4C73B2C1&par2=2026&par3=0",
+   "matches": {
+    "header": [
+     "Date",
+     "",
+     "Opponent",
+     "Result"
+    ],
+    "rows": [
+     {
+      "date": "3/14/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782439"
+     },
+     {
+      "date": "4/25/2026",
+      "c1": "",
+      "opponent": "NV/Edge/18&OverW4.0",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782454"
+     },
+     {
+      "date": "3/21/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782441"
+     },
+     {
+      "date": "5/2/2026",
+      "c1": "",
+      "opponent": "DTC #3",
+      "result": "Lost 2-3 Confirmed",
+      "match_id": "1011782456"
+     },
+     {
+      "date": "3/28/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782443"
+     },
+     {
+      "date": "5/9/2026",
+      "c1": "",
+      "opponent": "DTC #1",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782458"
+     },
+     {
+      "date": "4/11/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 5-0 Confirmed",
+      "match_id": "1011782447"
+     },
+     {
+      "date": "5/16/2026",
+      "c1": "",
+      "opponent": "DRAGONRIDGE CC",
+      "result": "Won 3-2 Confirmed",
+      "match_id": "1011782462"
+     },
+     {
+      "date": "4/18/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Lost 1-4 Confirmed",
+      "match_id": "1011782451"
+     },
+     {
+      "date": "5/30/2026",
+      "c1": "",
+      "opponent": "RED ROCK CC #1",
+      "result": "Lost 0-5 Confirmed",
+      "match_id": "1011782466"
+     }
+    ]
+   }
+  }
+ },
+ "standings": {
+  "2026 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER": {
+   "from_team_page": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB000766129023A6209D794A09382F3E0D4C838281&par2=2026&par3=0",
+   "table": {
+    "rows": [
+     [
+      "* Calculation of game-winning percentage does not include defaulted matches."
+     ],
+     [
+      "Team Name",
+      "Wins*",
+      "Matches Played",
+      "Games Won",
+      "Points*",
+      "Losses",
+      "Indiv. Wins",
+      "Indiv. Losses",
+      "Sets Won",
+      "Sets Lost",
+      "Games Won",
+      "Games Won",
+      "Games Lost",
+      "* Games Won %"
+     ],
+     [
+      "NV/Bolor/18&OverW2.5",
+      "11",
+      "11",
+      "368",
+      "0.00",
+      "0",
+      "29",
+      "4",
+      "59",
+      "11",
+      "368",
+      "368",
+      "157",
+      "68.66%"
+     ],
+     [
+      "DTC #2",
+      "9",
+      "11",
+      "359",
+      "0.00",
+      "2",
+      "24",
+      "9",
+      "52",
+      "20",
+      "359",
+      "359",
+      "221",
+      "60.25%"
+     ],
+     [
+      "DTC #3",
+      "8",
+      "10",
+      "291",
+      "0.00",
+      "2",
+      "19",
+      "11",
+      "42",
+      "28",
+      "291",
+      "291",
+      "239",
+      "53.86%"
+     ],
+     [
+      "SPANISH TRAIL #2",
+      "6",
+      "11",
+      "290",
+      "0.00",
+      "5",
+      "16",
+      "17",
+      "35",
+      "38",
+      "290",
+      "290",
+      "279",
+      "48.81%"
+     ],
+     [
+      "SUMMERLIN ARBORS",
+      "5",
+      "11",
+      "288",
+      "0.00",
+      "6",
+      "15",
+      "18",
+      "34",
+      "40",
+      "288",
+      "288",
+      "310",
+      "48.08%"
+     ],
+     [
+      "DTC #1",
+      "5",
+      "10",
+      "215",
+      "0.00",
+      "5",
+      "13",
+      "17",
+      "27",
+      "38",
+      "215",
+      "215",
+      "274",
+      "41.51%"
+     ],
+     [
+      "LIFE TIME FITNESS/GV",
+      "4",
+      "11",
+      "265",
+      "0.00",
+      "7",
+      "16",
+      "17",
+      "35",
+      "36",
+      "265",
+      "265",
+      "280",
+      "52.16%"
+     ],
+     [
+      "TPC",
+      "3",
+      "11",
+      "261",
+      "0.00",
+      "8",
+      "15",
+      "18",
+      "33",
+      "39",
+      "261",
+      "261",
+      "283",
+      "42.94%"
+     ],
+     [
+      "ALL AMERICAN TENNIS CENTER",
+      "3",
+      "11",
+      "253",
+      "0.00",
+      "8",
+      "12",
+      "21",
+      "29",
+      "43",
+      "253",
+      "253",
+      "291",
+      "46.35%"
+     ],
+     [
+      "STIRLING CLUB",
+      "0",
+      "11",
+      "130",
+      "0.00",
+      "11",
+      "3",
+      "30",
+      "9",
+      "62",
+      "130",
+      "130",
+      "386",
+      "32.83%"
+     ]
+    ]
+   }
+  },
+  "2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER / A": {
+   "from_team_page": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00A683C3E0A680B5D40B7A49587F5E2D7C&par2=2026&par3=0",
+   "table": {
+    "rows": [
+     [
+      "* Calculation of game-winning percentage does not include defaulted matches."
+     ],
+     [
+      "Team Name",
+      "Wins*",
+      "Matches Played",
+      "Games Won",
+      "Points*",
+      "Losses",
+      "Indiv. Wins",
+      "Indiv. Losses",
+      "Sets Won",
+      "Sets Lost",
+      "Games Won",
+      "Games Won",
+      "Games Lost",
+      "* Games Won %"
+     ],
+     [
+      "NV/Edge/18&OverW4.0",
+      "9",
+      "10",
+      "490",
+      "0.00",
+      "1",
+      "33",
+      "17",
+      "71",
+      "43",
+      "490",
+      "490",
+      "419",
+      "53.91%"
+     ],
+     [
+      "RED ROCK CC #1",
+      "7",
+      "10",
+      "513",
+      "0.00",
+      "3",
+      "36",
+      "14",
+      "74",
+      "39",
+      "513",
+      "513",
+      "395",
+      "56.50%"
+     ],
+     [
+      "DTC #1",
+      "7",
+      "10",
+      "474",
+      "0.00",
+      "3",
+      "30",
+      "20",
+      "68",
+      "45",
+      "474",
+      "474",
+      "403",
+      "54.05%"
+     ],
+     [
+      "DTC #3",
+      "4",
+      "10",
+      "442",
+      "0.00",
+      "6",
+      "25",
+      "25",
+      "56",
+      "52",
+      "442",
+      "442",
+      "409",
+      "51.94%"
+     ],
+     [
+      "SPANISH TRAIL",
+      "3",
+      "10",
+      "441",
+      "0.00",
+      "7",
+      "20",
+      "30",
+      "52",
+      "65",
+      "441",
+      "441",
+      "461",
+      "48.89%"
+     ],
+     [
+      "DRAGONRIDGE CC",
+      "0",
+      "10",
+      "310",
+      "0.00",
+      "10",
+      "6",
+      "44",
+      "16",
+      "93",
+      "310",
+      "310",
+      "583",
+      "34.71%"
+     ],
+     [
+      "HOLDING TEAM",
+      "0",
+      "0",
+      "0",
+      "0.00",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0.00%"
+     ]
+    ]
+   }
+  },
+  "2026 USTA ADULT LEAGUE 18 & OVER|4.0 WOMEN- 18 & OVER / B": {
+   "from_team_page": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0087097DE07201B5D40B7A49587FAE5D4C&par2=2026&par3=0",
+   "table": {
+    "rows": [
+     [
+      "* Calculation of game-winning percentage does not include defaulted matches."
+     ],
+     [
+      "Team Name",
+      "Wins*",
+      "Matches Played",
+      "Games Won",
+      "Points*",
+      "Losses",
+      "Indiv. Wins",
+      "Indiv. Losses",
+      "Sets Won",
+      "Sets Lost",
+      "Games Won",
+      "Games Won",
+      "Games Lost",
+      "* Games Won %"
+     ],
+     [
+      "DTC #4",
+      "8",
+      "10",
+      "527",
+      "0.00",
+      "2",
+      "36",
+      "14",
+      "76",
+      "32",
+      "527",
+      "527",
+      "348",
+      "58.52%"
+     ],
+     [
+      "SOUTHERN HIGHLANDS",
+      "8",
+      "10",
+      "526",
+      "0.00",
+      "2",
+      "36",
+      "14",
+      "77",
+      "33",
+      "526",
+      "526",
+      "342",
+      "60.90%"
+     ],
+     [
+      "RED ROCK CC #2",
+      "6",
+      "10",
+      "476",
+      "0.00",
+      "4",
+      "29",
+      "21",
+      "64",
+      "55",
+      "476",
+      "476",
+      "455",
+      "50.49%"
+     ],
+     [
+      "LIFE TIME FITNESS/GV",
+      "5",
+      "10",
+      "455",
+      "0.00",
+      "5",
+      "24",
+      "26",
+      "54",
+      "60",
+      "455",
+      "455",
+      "472",
+      "49.06%"
+     ],
+     [
+      "DTC #2",
+      "2",
+      "10",
+      "335",
+      "0.00",
+      "8",
+      "14",
+      "36",
+      "33",
+      "77",
+      "335",
+      "335",
+      "528",
+      "38.73%"
+     ],
+     [
+      "ANTHEM CC",
+      "1",
+      "10",
+      "356",
+      "0.00",
+      "9",
+      "11",
+      "39",
+      "31",
+      "78",
+      "356",
+      "356",
+      "530",
+      "41.88%"
+     ]
+    ]
+   }
+  }
+ }
+}

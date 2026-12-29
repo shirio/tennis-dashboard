@@ -521,7 +521,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     usta = (f'{float(lvl):.1f}{(letter or "").lower()}' if lvl is not None else "—")
     bval, bconf = _bump_html(bump, lvl)
     # ---- records (latest year with matches)
-    played = [r for r in history if not r.get("wko") and not r.get("dq")]
+    played = [r for r in history if not r.get("wko") and not r.get("void")]
     # a player with no crawled match (on a year-end list only) shows no empty Matches table (Shirin, 2026-12-16)
     no_m = "" if history else ' style="display:none"'
     years = sorted({_year(r["date"]) for r in history if _year(r["date"])})
@@ -678,8 +678,10 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["k"] = 1
         if r.get("no_win"):
             x["nw"] = 1  # played, winner unknown: no W/L, but not drawn as a default
-        if r.get("dq"):
+        if r.get("void"):  # a plain (DQ) keeps its result and counts (Shirin, 2026-12-28); only a * line is out
             x["dq"] = 1
+            if r.get("awarded") in (True, False):
+                x["aw"] = 1 if r["awarded"] else 0  # given to this player's side, or taken from it; w stays as played
         if r.get("score"):
             x["s"] = r["score"]
             if not r.get("wko") and not r.get("no_win") and _retire.is_retired(r["score"], r.get("league_full"), r.get("status")):
@@ -689,13 +691,16 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         dqs = set(r.get("dq") or [])  # disqualified players: a DQ tag after the name (Shirin, 2026-12-02)
         if name in dqs:
             x["md"] = 1
+        stars = set(r.get("star") or [])  # a bare "*": lost the line to the opponents without a DQ
+        if name in stars:
+            x["ms"] = 1
 
         def side(ns, ids, rts, ds):
             out = []
             for i, n in enumerate(ns or []):
                 rt = (rts or [None] * 9)[i]
                 d = (ds or [None] * 9)[i] if rt else None
-                out.append([pix(n, (ids or [None] * 9)[i]), rt, d] + ([1] if n in dqs else []))
+                out.append([pix(n, (ids or [None] * 9)[i]), rt, d] + ([1] if n in dqs else [2] if n in stars else []))  # 1 = DQ, 2 = bare *
             return out
         if r.get("partners"):
             x["p"] = side(r.get("partners"), r.get("partner_ids"), r.get("partner_r"), r.get("partner_d"))
