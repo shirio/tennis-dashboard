@@ -406,8 +406,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             sec[f"d{i}"] = "h"
     cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("qs", "shIQ"), ("mx", "mxQ"), ("wd", "WTN"), ("ws", "WTN"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
     # Record (W-L) sits in Win power, one plain right-aligned column; "All time" picker over "Record" (Shirin, 2026-12-07)
-    if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
-        cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
+    # the Bump group is always in the Columns menu, off by default; off-season (engine/season.py) it's only there for
+    # people who go looking (Shirin, 2026-12-28: "a hidden column, so it's still available to them")
+    cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
     sec.update({"q": "w", "qs": "w", "mx": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
                 "r": "w", "rp": "w",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
@@ -2587,8 +2588,18 @@ def _nv_bumps(players: list[dict], links: dict, usta: list[dict]) -> tuple[dict,
         from engine import ratings as R
     except ImportError:
         return {}, {}
-    level_by_id = {p["id"]: format_ntrp(usta[i].get("level"), usta[i].get("rating_type"))
-                   for i, p in links.items() if usta[i].get("level") is not None}
+    try:
+        from engine.bump import CURRENT_RATING_YEAR as by
+    except ImportError:
+        by = YEAR_FROM
+    # Bump starts from the level on the list of the year it forecasts (2027: the year-end 2026 list)
+    rows = usta if by == YEAR_FROM else _usta_rows(by)
+    by_par1 = {_par1(r.get("history_url")): r for r in rows if r.get("history_url")}
+    level_by_id = {}
+    for i, p in links.items():
+        r = usta[i] if rows is usta else by_par1.get(_par1(usta[i].get("history_url")))
+        if r and r.get("level") is not None:
+            level_by_id[p["id"]] = format_ntrp(r.get("level"), r.get("rating_type"))
     copies = []
     for p in players:
         q = dict(p)
@@ -4095,8 +4106,14 @@ def build_directory() -> dict:
                 info["cur_year"] = YEAR_FROM if not placeholder else None
             # Once the next year-end list is out, the call it predicted is settled:
             # don't show it as a prediction on top of the new level.
-            info["bump"] = None if r27.get("level") is not None else bump
-            info["bump_settled"] = r27.get("level") is not None
+            # (a Bump that already forecasts the year after it, from the newest list's level, is never settled)
+            try:
+                from engine.bump import CURRENT_RATING_YEAR as _by
+            except ImportError:
+                _by = YEAR_FROM
+            settled = _by <= YEAR_FROM and r27.get("level") is not None
+            info["bump"] = None if settled else bump
+            info["bump_settled"] = settled
             info_by_id[page_id] = info
         by_year = {YEAR_FROM: r, YEAR_TO: r27}
         th = tr_hist.get(_nkey(r["name"])) or {}
