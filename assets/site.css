@@ -40,7 +40,7 @@ button { font: inherit; color: inherit; }
 .tm-nav { display: flex; gap: 18px; font-size: 14px; flex: 1 1 auto; flex-wrap: wrap; }
 /* the ball is its own control (site.js moves it out of the Home link): a Home link on wide screens, the menu on phones */
 .tm-bm { position: relative; display: inline-flex; align-items: center; gap: 3px; cursor: pointer; margin-right: -10px; }
-.tm-bm > svg:first-child { display: block; }
+.tm-logo > img, .tm-bm > :first-child { display: block; }
 .tm-bm .tm-car { display: none; }
 .tm-bm .menu { font-weight: 400; }
 .tm-bm .menu .on, .tm-bm .menu .on:hover { color: var(--accent); }
