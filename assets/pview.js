@@ -121,6 +121,16 @@
       'style="transform:rotate(' + (up ? 0 : 180) + 'deg)"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg>' + n + '</span>';
   }
   // sets from the player's side, one per line; sets she won on a win are green, sets she lost on a loss are red
+  // 1 = disqualified on this line. A 2 (TennisLink gave the line to the opponents without a DQ) gets no label by the
+  // name: "overturned" under the score says it (Shirin, 2026-12-28)
+  function dqWord(k) { return k === 1 ? ' <span class="dqt">(DQ)</span>' : ''; }
+  // every set in one color, for a line whose official winner the score alone can't show
+  function flat(s, played, won) {
+    return String(s).split(/\s+/).filter(Boolean).map(function (x) {
+      var p = x.split('-');
+      return '<span class="set ' + (won ? 'sw' : 'sl') + '">' + esc(p.length === 2 && !played ? p[1] + '-' + p[0] : x) + '</span>';
+    }).join('');
+  }
   function score(sc, won, timed) {
     var sets = String(sc || '').split(/\s+/).filter(Boolean);
     var nums = sets.map(function (x) { return /^\d+-\d+$/.test(x) ? x.split('-').map(Number) : null; });
@@ -431,7 +441,7 @@
           var p = person(s[0]), rt = s[1], d = rt ? s[2] : null, one = (sgl || [])[i];
           if (one) { rt = fx(one[0], 2); d = one[1] - one[0]; }
           return '<span class="pn">' + nameLink(p) +
-            (s[3] === 1 ? ' <span class="dqt">(DQ)</span>' : '') +
+            dqWord(s[3]) +
             rates((us || [])[i], rt, one, wko || d == null ? '' : delta(d)) + '</span>';
         }).join('');
       }
@@ -440,7 +450,7 @@
         return p.h ? '<a href="' + esc(p.h) + '">' + lab + '</a>' : lab;
       }
       // "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner
-      var meDq = r.md ? ' <span class="dqt">(DQ)</span>' : '';
+      var meDq = dqWord(r.md);
       // it always shows, rating and change only when known: a match newer than the last ratings run has neither
       // (Shirin, 2026-12-08); on a default, only the side that showed up gets it (2026-12-03)
       var me = (wko && r.o && !before && !meDq) ? '' : '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq +
@@ -454,11 +464,14 @@
       var sc = r.s ? score(r.s, !!r.w, r.tm) : '<em class="dfm">default</em>';
       // winner missing on the scorecard (NorCal area playoffs): the sets as printed, no win/loss color
       if (r.nw) sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { return '<span class="set">' + esc(x) + '</span>'; }).join('');
+      // awarded to the side that lost on court: the score stays as played, in the official winner's or loser's color
+      var over = r.aw != null && r.aw !== r.w && r.s;
+      if (over) sc = flat(r.s, r.w, r.aw);
       // the losing side retired (Shirin, 2026-12-14): the partial score keeps the win/loss color on every set so it's
       // clear who won, and a grey italic "retired" sits next to the TEAM that retired the line (the data doesn't say
       // which player stopped)
       if (r.rt) {
-        sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); return '<span class="set ' + (r.w ? 'sw' : 'sl') + '">' + esc(p.length === 2 && !r.w ? p[1] + '-' + p[0] : x) + '</span>'; }).join('');
+        sc = flat(r.s, r.w, r.aw != null ? r.aw : r.w);
         var retT = function (href, name) { return '<span class="tm tmr">' + (href ? '<a href="' + href + '">' + esc(name) + '</a>' : esc(name)) + ' <em class="dfm">retired</em></span>'; };
         if (r.w) optH = retT(oth, r.ot); else mytH = retT(mth, r.mt);
       }
@@ -468,13 +481,14 @@
       // this side's chance going in, arrow toward the winner (Shirin's W1, 2026-12-19)
       // (on profiles this runs before site.js: site.js draws it from data-wc)
       if (mhref) sc = '<a class="scl" href="' + mhref + '">' + sc + '</a>';
-      if (r.c != null && !wko && !r.dq && !r.nw) {
-        var wc = r.w ? r.c : 100 - r.c, muh = muHref(r);
-        sc += (muh ? '<a class="oddl" href="' + esc(muh) + '">' : '') + (window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, !!r.w) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (r.w ? 1 : 0) + '"></span>') + (muh ? '</a>' : '');
+      if (over) sc += '<span class="ovr">overturned</span>';
+      if (r.c != null && !wko && !r.nw) {
+        var won = !!(r.aw != null ? r.aw : r.w), wc = won ? r.c : 100 - r.c, muh = muHref(r);
+        sc += (muh ? '<a class="oddl" href="' + esc(muh) + '">' : '') + (window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, won, !!over) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (won ? 1 : 0) + (over ? '" data-wp="1' : '') + '"></span>') + (muh ? '</a>' : '');
       }
       // ratings in color: mixed purple, doubles pink or blue, singles ratings (r.sg, r.os) the same with a soft wash (Shirin, 2026-12-23)
       var qk = mixed ? 'q-x' : g === 'M' ? 'q-m' : 'q-w';
-      var cls = [post && 'post', r.dq && 'dq', wko && 'wko', qk].filter(Boolean).join(' ');
+      var cls = [post && 'post', wko && 'wko', qk].filter(Boolean).join(' ');
       var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g);
       if (lg === 'Tri-Level' && r.fn && r.fn.length > 1) {
         // a Tri-Level line shows the whole flight's range ("3.5–4.5", "6.0–8.0"), like the Leagues page
