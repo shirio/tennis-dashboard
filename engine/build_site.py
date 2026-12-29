@@ -746,8 +746,9 @@ class SeasonBuilder:
         short = (mm.group(2)[0] + mm.group(1)) if mm else lab
         sides = []
         q = {}
+        from engine.crawl_events import dq_names, line_void
         ref = f"{m['_id']}|{lab}"
-        dqn, dqr = set(ln.get("dq") or []), []
+        dqn, dqr = set(dq_names(ln)), []
         for side, key in ((0, "players_home"), (1, "players_away")):
             refs = []
             for n in ln.get(key) or []:
@@ -798,8 +799,10 @@ class SeasonBuilder:
                 u[pid] = on
         if u:
             o["u"] = u
-        if ln.get("dq"):
+        if dqn:
             o["dq"] = dqr or 1  # who was disqualified, by the same refs as h/a
+        if line_void(ln):
+            o["dv"] = 1  # the result doesn't stand
         return o
 
     def match_out(self, mid, people, home_t=None, away_t=None, hn=None, an=None, ctx=None):

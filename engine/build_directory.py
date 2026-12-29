@@ -215,7 +215,7 @@ def compute_records(history: list[dict]) -> dict:
            "by_div_type": defaultdict(wl), "singles": wl(), "doubles": wl(),
            "singles_by_div": defaultdict(wl), "doubles_by_div": defaultdict(wl)}
     for r in history:
-        if r.get("wko") or r.get("dq"):
+        if r.get("wko") or r.get("void"):
             continue
         i = 0 if r["won"] else 1
         div = r["div"]
@@ -252,7 +252,7 @@ def record_by_year(history: list[dict], years: list[int]) -> list | None:
     # [wins, losses, mixed wins, mixed losses]: the mixed part feeds the "Mixed only" / "No mixed" picks (Shirin, 2026-12-11)
     out = {y: [0, 0, 0, 0] for y in years}
     for r in history or []:
-        if r.get("wko") or r.get("dq"):
+        if r.get("wko") or r.get("void"):
             continue
         y = _year(r.get("date") or "")
         if y.isdigit() and int(y) in out:
@@ -2076,9 +2076,9 @@ def _player_html(p: dict, info: dict, history: list[dict], pit, link_for) -> str
         # Postseason rows get the lavender wash (Shirin, 2026-11-25), since the
         # League column is hidden by default on phones.
         post = r.get("league") in ("Playoff", "Districts", "Regionals", "Sectionals", "Nationals")
-        cls = " ".join(c for c, on in (("dq", dq), ("mix", mix), ("post", post)) if on)
+        cls = " ".join(c for c, on in (("dq", r.get("void")), ("mix", mix), ("post", post)) if on)
         row_attr = (f' class="{cls}"' if cls else "") + (
-            f' title="Invalid match: {_esc(", ".join(dq))} disqualified"' if dq else "")
+            f' title="Invalid match: {_esc(", ".join(dq))} disqualified"' if dq and r.get("void") else "")
         date = _mdy(r["date"])
         md, _, yy = date.rpartition("/")
         date_html = f'{_esc(md)}<span class="yy">/{_esc(yy)}</span>' if md else _esc(date)

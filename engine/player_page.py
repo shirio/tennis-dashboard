@@ -514,7 +514,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     usta = (f'{float(lvl):.1f}{(letter or "").lower()}' if lvl is not None else "—")
     bval, bconf = _bump_html(bump, lvl)
     # ---- records (latest year with matches)
-    played = [r for r in history if not r.get("wko") and not r.get("dq")]
+    played = [r for r in history if not r.get("wko") and not r.get("void")]
     # a player with no crawled match (on a year-end list only) shows no empty Matches table (Shirin, 2026-12-16)
     no_m = "" if history else ' style="display:none"'
     years = sorted({_year(r["date"]) for r in history if _year(r["date"])})
@@ -671,7 +671,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["k"] = 1
         if r.get("no_win"):
             x["nw"] = 1  # played, winner unknown: no W/L, but not drawn as a default
-        if r.get("dq"):
+        if r.get("void"):  # a plain (DQ) keeps its result and counts (Shirin, 2026-12-28); only a * line is out
             x["dq"] = 1
         if r.get("score"):
             x["s"] = r["score"]

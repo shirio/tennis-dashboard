@@ -43,3 +43,24 @@ def test_check_dq_reads_one_players_marker():
     assert find_player(lines, "Kimberly Lippisch") == ("DQ", "Kimberly  Lippisch - (DQ)")
     assert find_player(lines, "Ann Lee") == ("", "Ann Lee")
     assert find_player(lines, "Nobody Here") is None
+
+
+def test_plain_dq_counts_and_star_does_not():
+    from engine.crawl_events import dq_names, line_void
+    assert (dq_names({"marks": {"A B": "DQ"}}), line_void({"marks": {"A B": "DQ"}})) == (["A B"], False)
+    assert (dq_names({"marks": {"A B": "DQ*"}}), line_void({"marks": {"A B": "DQ*"}})) == (["A B"], True)
+    assert (dq_names({"marks": {"A B": "*"}}), line_void({"marks": {"A B": "*"}})) == ([], True)
+    assert line_void({"dq": ["A B"]}) and not line_void({"dq": ["A B"], "marks": {"A B": "DQ"}})
+    assert not line_void({})
+    rec = BD.compute_records([{"date": "6/14/2026", "div": "3.0", "line": "2# Doubles", "won": True, "void": v,
+                               "dq": ["A B"]} for v in (False, True)])
+    assert rec["overall"] == [1, 0]
+
+
+def test_later_read_markers_land_on_the_players_line():
+    from engine.crawl_events import add_dq_marks
+    c = {"matches": {"L1011847623": {"lines": [{"players_home": ["Matthew Adedeji"], "players_away": ["Shane Haley"]},
+                                               {"players_home": ["Oleksandr Shashkov", "Sheel Galliara"], "players_away": []}]}}}
+    add_dq_marks(c, 2026)
+    assert "marks" not in c["matches"]["L1011847623"]["lines"][0]
+    assert c["matches"]["L1011847623"]["lines"][1]["marks"] == {"Sheel Galliara": "DQ"}

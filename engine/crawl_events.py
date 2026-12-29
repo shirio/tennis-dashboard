@@ -201,6 +201,7 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
         fix_tri_level_lines(crawl)
         tag_mixed_playoffs(crawl)
         fill_roster_levels(crawl)
+        add_dq_marks(crawl, year)
     if _LOADED is not None:
         _LOADED[year] = crawl
     return crawl
@@ -561,3 +562,30 @@ def crawl_events(crawl: dict, pbn: dict, existing: list[R.CourtEvent] = ()
                                     division=_level(m, ln), winner_keys=list(w),
                                     loser_keys=list(l), score=ln["score"]))
     return out, keys
+
+
+def add_dq_marks(crawl: dict, year: int) -> None:
+    """Scorecard markers read after the crawl (data/dq_marks.json: year -> match key -> {name: marker}), put on the
+    lines those players played."""
+    f = ROOT / "data" / "dq_marks.json"
+    for key, marks in ((json.loads(f.read_text()) if f.exists() else {}).get(str(year)) or {}).items():
+        for ln in ((crawl.get("matches") or {}).get(key) or {}).get("lines") or []:
+            on = {n: marks[n] for n in (ln.get("players_home") or []) + (ln.get("players_away") or []) if n in marks}
+            if on:
+                ln["marks"] = {**(ln.get("marks") or {}), **on}
+
+
+def dq_names(line: dict) -> list[str]:
+    """Players TennisLink marks disqualified on a line, "(DQ)" or "(DQ)*"."""
+    marked = [n for n, k in (line.get("marks") or {}).items() if k.startswith("DQ")]
+    return list(dict.fromkeys([*(line.get("dq") or []), *marked]))
+
+
+def line_void(line: dict) -> bool:
+    """Whether a line's result doesn't stand, so it stays out of W-L. A plain "(DQ)" stands; "(DQ)*" and "*" gave
+    the match to the opponents (Shirin, 2026-12-28). An older line that only says who was disqualified, without
+    which marker, stays out until its scorecard is read again."""
+    marks = line.get("marks") or {}
+    if any(k.endswith("*") for k in marks.values()):
+        return True
+    return bool(line.get("dq")) and not any(n in marks for n in line["dq"])
