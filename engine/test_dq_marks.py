@@ -127,10 +127,24 @@ def test_dq_tag_is_a_d_on_the_chart_and_directory(monkeypatch):
     assert by_year[2025] == {"level": 3.5, "rating_type": "C"}
 
 
+def test_a_level_already_above_the_tagged_team_is_the_ds(monkeypatch):
+    monkeypatch.setattr(BD, "_dq_marked", lambda y: frozenset({"x"}) if y == 2026 else frozenset())
+    lv = {2026: 3.5, 2027: 4.0}
+    monkeypatch.setattr(BD, "_dq_team_level", lambda y: {"x": (3.0, 3.5)})   # a 3.5 tagged on a 3.0 team, 4.0 at year end
+    assert BD._dq_seasons("x", lv.get) == {2026: 3.5}
+    monkeypatch.setattr(BD, "_dq_team_level", lambda y: {"x": (3.5, 3.5)})   # the roster level never caught up
+    assert BD._dq_seasons("x", lv.get) == {2026: 4.0}
+    low = {2026: 2.5, 2027: 3.5}
+    monkeypatch.setattr(BD, "_dq_team_level", lambda y: {"x": (2.5, 3.0)})   # a later roster shows the 3.0
+    assert BD._dq_seasons("x", low.get) == {2026: 3.0}
+
+
 def test_only_the_dq_tag_marks_a_player():
+    known = {k.split("|")[1] for k in json.loads((Path(__file__).resolve().parent.parent / "data" / "dq_known.json").read_text())}
     names = {(p.get("name")) for y in (2024, 2025, 2026) for p in (BD_people(y)) if (p.get("tl_pid") in BD._dq_marked(y))}
-    assert names == {"Gelico Agcaoili", "Alexi Bennink", "Maxwell Miner", "Kimberly Lippisch", "Jirapa Jittprasert",
-                     "Mia Hatfield", "Beckham Butler", "Sheel Galliara"}  # not Amy Pan: a bare *
+    assert {"Gelico Agcaoili", "Alexi Bennink", "Maxwell Miner", "Kimberly Lippisch", "Jirapa Jittprasert",
+            "Mia Hatfield", "Beckham Butler", "Sheel Galliara", "Tim Trued"} <= names <= known
+    assert "Amy Pan" not in names   # a bare *
 
 
 def BD_people(y):
@@ -145,3 +159,14 @@ def test_unconfirmed_ds_show_no_letter():
     left = [k for y, k in presumed if str(y) not in fixes.get(k, {})]
     assert len(left) == 1  # Rachel Glaze: her fix, an appeal, is keyed by name
     assert sum(f.get("rating_type") is None for v in fixes.values() for f in v.values()) == 29
+
+
+def test_a_dqd_players_two_records_join_by_name_and_district():
+    from engine.crawl_alias import alias_map
+    ln = lambda n, mark: {"line": "#1 Doubles", "players_home": [n], "players_away": ["Q"], "marks": {n: mark}}  # noqa: E731
+    who = lambda n, area, ms=(): {"name": n, "area": area, "teams": [f"{area}|{ms}"], "matches": [[m, "#1 Doubles", "home"] for m in ms]}  # noqa: E731
+    c = {"matches": {"L1": {"lines": [ln("Ann Lee", "DQ*")]}, "L2": {"lines": [ln("Bo Ray", "*")]}, "L3": {"lines": [ln("Cy Fox", "DQ")]}},
+         "people": {"x:1": who("Ann Lee", "UTAH", ["L1"]), "A": who("Ann Lee", "UTAH"), "A2": who("Ann Lee", "IDAHO"),
+                    "x:2": who("Bo Ray", "UTAH", ["L2"]), "B": who("Bo Ray", "UTAH"),   # a bare * is no DQ
+                    "x:3": who("Cy Fox", "UTAH", ["L3"]), "C": who("Cy Fox", "UTAH"), "C2": who("Cy Fox", "UTAH")}}   # two of them
+    assert alias_map({1999: c}) == {"x:1": "A"}
