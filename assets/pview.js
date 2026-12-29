@@ -482,9 +482,9 @@
       // (on profiles this runs before site.js: site.js draws it from data-wc)
       if (mhref) sc = '<a class="scl" href="' + mhref + '">' + sc + '</a>';
       if (over) sc += '<span class="ovr">overturned</span>';
-      if (r.c != null && !wko && !r.dq && !r.nw) {
-        var wc = r.w ? r.c : 100 - r.c, muh = muHref(r);
-        sc += (muh ? '<a class="oddl" href="' + esc(muh) + '">' : '') + (window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, !!r.w) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (r.w ? 1 : 0) + '"></span>') + (muh ? '</a>' : '');
+      if (r.c != null && !wko && !r.nw) {
+        var won = !!(r.aw != null ? r.aw : r.w), wc = won ? r.c : 100 - r.c, muh = muHref(r);
+        sc += (muh ? '<a class="oddl" href="' + esc(muh) + '">' : '') + (window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, won, !!over) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (won ? 1 : 0) + (over ? '" data-wp="1' : '') + '"></span>') + (muh ? '</a>' : '');
       }
       // ratings in color: mixed purple, doubles pink or blue, singles ratings (r.sg, r.os) the same with a soft wash (Shirin, 2026-12-23)
       var qk = mixed ? 'q-x' : g === 'M' ? 'q-m' : 'q-w';

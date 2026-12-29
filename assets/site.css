@@ -2087,11 +2087,14 @@ table.pm td.c-sc .wfr { margin-top: 0; font-size: 12px; line-height: 15.6px; }
 table.pm td.c-sc .wfr .wf { line-height: 15.6px; vertical-align: baseline; }
 table.pm td.c-sc:not(:has(.wfr, .ovr)) { padding-bottom: calc(var(--rp) + 15.6px); }
 table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 17.6px); }
+/* "overturned" sits halfway between the score and the odds */
+table.pm .ovr:has(+ .wfr, + .oddl) { position: relative; top: -1.8px; }
 @media (max-width: 760px) {
   table.pm td.c-pt, table.pm td.c-op, table.pm td.c-sc { --rp: 6px; }
   table.pm td.c-sc { padding-top: 11px; }
   table.pm td.c-sc .scl { margin-bottom: 1.7px; }
   table.pm td.c-sc:not(:has(.wfr, .ovr)) { padding-bottom: calc(var(--rp) + 15.6px); }
+  table.pm .ovr:has(+ .wfr, + .oddl) { top: -2.7px; }
   table.pm .ovr { font-size: 10.5px; }  /* clear of the opponents' team name */
   table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 20.3px); }
 }

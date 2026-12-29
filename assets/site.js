@@ -203,7 +203,7 @@
   // profile rows are drawn by pview.js before this file loads: they leave the chance in data-wc for us to draw
   function fillWin(root) {
     Array.prototype.forEach.call((root || document).querySelectorAll('.wfr[data-wc]'), function (el) {
-      el.innerHTML = winTag(+el.getAttribute('data-wc'), el.getAttribute('data-wl') === '1');
+      el.innerHTML = winTag(+el.getAttribute('data-wc'), el.getAttribute('data-wl') === '1', el.getAttribute('data-wp') === '1');
       el.removeAttribute('data-wc');
     });
   }
@@ -2291,7 +2291,8 @@
       var dflt = !(l.h && l.h.length) || !(l.a && l.a.length);
       return '<div class="mt-side l' + (ow === Ls ? ' won' : '') + '"><span></span>' + ps(Ls) + '</div>' +
         '<div class="mt-mid">' + lnChip(l.l) + sets.map(function (s, i) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + tmSet(l, i, sets, esc(s)) + '</span>'; }).join('') +
-        (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dv ? muLink(l[Ls], l[Rs], winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls)) : '') + ovr(l) +
+        // the odds follow the official winner; an overturned line is no upset on court, so no bolt (Shirin's O1, 2026-12-28)
+        ovr(l) + (l.p != null && (ow === 'h' || ow === 'a') && !dflt ? muLink(l[Ls], l[Rs], winTag(ow === 'h' ? l.p : 100 - l.p, ow === Ls, flipped(l))) : '') +
         // the losing side retired (Shirin, 2026-12-14): "<team> retired" under the partial score, naming the team, not a player
         (l.rt && l.w ? '<em class="dfm">' + esc(sideName(D, m, l.w === 'h' ? 'a' : 'h', true)) + ' retired</em>' : '') + '</div>' +
         '<div class="mt-side r' + (ow === Rs ? ' won' : '') + '">' + ps(Rs) + '<span></span></div>';
