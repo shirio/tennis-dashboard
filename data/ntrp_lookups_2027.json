@@ -293,6 +293,27 @@
     "name": "Sebastian Espinas"
    },
    "candidates": []
+  },
+  "dolores lebron gallagher": {
+   "name": "Dolores Lebron-gallagher",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER|3.0 WOMEN- 40 & OVER/A|DTC #4"
+   ],
+   "searched_at": "2026-12-29T12:20",
+   "status": "found",
+   "pick": {
+    "name_raw": "Lebron-gallagher, Dolores",
+    "gender": "F",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "3.0",
+    "rating_date": "6/30/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=8ffNqom0OLi8%2flE7knm9%2bA%3d%3d&e=1",
+    "name": "Dolores Lebron-gallagher"
+   },
+   "candidates": []
   }
  },
  "id": {
