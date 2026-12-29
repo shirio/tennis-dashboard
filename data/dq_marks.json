@@ -1,5 +1,19 @@
 {
  "_about": "TennisLink scorecard markers read after the crawl: year -> match key -> {player: DQ | DQ* | *}. DQ = disqualified, result stands; DQ* = disqualified, match awarded to the opponents; * = match awarded to the opponents. A player read with no marker is left out.",
+ "2024": {
+  "L1010602503": {
+   "Gelico Agcaoili": "DQ*"
+  },
+  "L1010602517": {
+   "Gelico Agcaoili": "DQ*"
+  },
+  "L1010602529": {
+   "Gelico Agcaoili": "DQ*"
+  },
+  "L1010602535": {
+   "Gelico Agcaoili": "DQ*"
+  }
+ },
  "2026": {
   "L1011717655": {
    "Kimberly Lippisch": "DQ"
