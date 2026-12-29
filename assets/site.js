@@ -5,6 +5,10 @@
   // Sharks is still a work in progress: a handwritten "beta" (Shirin picked C3, 2026-12-21)
   'use strict';
   var ROOT = document.documentElement.getAttribute('data-root') || '';
+  // Home has one address, the bare folder, so a link shared from any visit gets the same preview: phones keep a saved
+  // title and icon for each address, and /index.html still showed the old ones (Shirin, 2026-12-29)
+  var HOME = ROOT || './';
+  if (/^http/.test(location.protocol) && /\/index\.html$/.test(location.pathname)) history.replaceState(history.state, '', location.pathname.slice(0, -10) + location.search + location.hash);
   var TM = window.TM = window.TM || {};
   var Q = new URLSearchParams(location.search);
   var SEAS = ['winter', 'spring', 'summer', 'fall'];
@@ -457,7 +461,7 @@
     var pg = document.body.getAttribute('data-page'), dir = location.pathname.slice(-(st.length + 15)) === st + '_directory.html';
     var p = new URLSearchParams((dir || pg === 'home' || pg === 'leagues') && ST === st ? location.search : '');
     p.set('st', st); p.set('area', a.toLowerCase());
-    location.href = (dir ? ROOT + st + '_directory.html' : ROOT + (pg === 'leagues' ? 'leagues.html' : 'index.html')) + '?' + p.toString();
+    location.href = (dir ? ROOT + st + '_directory.html' : pg === 'leagues' ? ROOT + 'leagues.html' : HOME) + '?' + p.toString();
   }
   function loadMaMap(cb) {
     if (window.TM_MAMAP) return cb();
@@ -662,7 +666,7 @@
         if (st && mapStates()[st] && MA_AREAS[st.toLowerCase()]) { loadMaMap(function () { show(st.toLowerCase()); }); return; }
         if (st && mapStates()[st]) {
           try { localStorage.setItem('tmState', st.toLowerCase()); } catch (err) {}
-          location.href = ROOT + 'index.html?st=' + st.toLowerCase();
+          location.href = HOME + '?st=' + st.toLowerCase();
         }
       });
     });
@@ -754,7 +758,7 @@
   // The page's one address for Google (rel=canonical): https, the keys that name the page in a fixed order, no
   // filters. Home, Leagues and Schedule keep only the state and NorCal area. Player, FAQ and Players pages carry
   // theirs in the HTML (engine/site_pages.py canonical_html), so they are left alone here.
-  var CANON = { home: ['index.html', []], leagues: ['leagues.html', []], schedule: ['schedule.html', []], explorer: ['explorer.html', []], matchups: ['matchups.html'], predictor: ['team-matchups.html'],
+  var CANON = { home: ['', []], leagues: ['leagues.html', []], schedule: ['schedule.html', []], explorer: ['explorer.html', []], matchups: ['matchups.html'], predictor: ['team-matchups.html'],
     league: ['league.html', ['y', 's', 'l']], team: ['team.html', ['y', 's', 't']], match: ['match.html', ['y', 's', 'm']], playoff: ['playoff.html', ['y', 's', 'c']] };
   function canonical(page, q) {
     var c = CANON[page], p = new URLSearchParams(), st = (q.get('st') || 'nv').toLowerCase(), ar = (q.get('area') || '').toLowerCase();
@@ -763,7 +767,7 @@
     if (c[1] && !c[1].length && (stAreas(st) || {})[ar.toUpperCase()]) p.set('area', ar);
     (c[1] || []).forEach(function (k) { p.set(k, q.get(k)); });
     var s = p.toString();
-    return 'https://tennismenace.app/' + (page === 'home' && !s ? '' : c[0]) + (s ? '?' + s : '');
+    return 'https://tennismenace.app/' + c[0] + (s ? '?' + s : '');
   }
   TM.canonical = canonical;
   function setCanonical(page) {
@@ -1302,7 +1306,7 @@
   }
   function stateItems(IX) {
     var sts = (window.TM_STATES || [[IX.state, IX.name]]).filter(function (s) { return secOf(s[0]) === secOf(IX.state); });
-    return sts.map(function (s) { return { label: s[1], href: ROOT + 'index.html?st=' + s[0].toLowerCase(), on: s[0] === IX.state }; });
+    return sts.map(function (s) { return { label: s[1], href: HOME + '?st=' + s[0].toLowerCase(), on: s[0] === IX.state }; });
   }
 
   function need(keys) {
@@ -1310,7 +1314,7 @@
     return Promise.all([load(ST + '/' + y + '-' + s), load(ST + '/index')]);
   }
   function main() { return document.getElementById('main'); }
-  function notFound(msg) { main().innerHTML = '<div class="wrap"><p class="mut">' + esc(msg || 'Nothing here yet.') + ' <a href="' + ROOT + 'index.html">Home</a></p></div>'; }
+  function notFound(msg) { main().innerHTML = '<div class="wrap"><p class="mut">' + esc(msg || 'Nothing here yet.') + ' <a href="' + HOME + '">Home</a></p></div>'; }
 
   // =====================================================================
   // League page
@@ -2703,7 +2707,7 @@
       // with follows, Bumped and Deadlines stack in one column at the right, so the follow cards get the width
       // (Shirin, 2026-12-09: one lone column of cards beside two side-by-side panels was "not great layout")
       (fol.length ? '<div class="hside">' + watch + '</div>' : watch) + '</section>' +
-      '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, 'index.html') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
+      '<section class="sec last"><div class="card">' + leagueFilters(IX, y, f, './') + seasonsBlock(IX, y, { filter: f }) + '</div></section>';
     wireSearch(document.querySelector('.hero-s'), IX);
     wireHomePanel(IX);
     homeSchedule();
@@ -3269,7 +3273,7 @@
       m.querySelectorAll('a[href*="st="]').forEach(function (a) { var x = /[?&]st=([a-z]{2})/i.exec(a.getAttribute('href')); if (x) have[x[1].toUpperCase()] = 1; });
       TM_STATES.forEach(function (s) {
         if (have[s[0]]) return;
-        var a = document.createElement('a'); a.href = ROOT + 'index.html?st=' + s[0].toLowerCase();
+        var a = document.createElement('a'); a.href = HOME + '?st=' + s[0].toLowerCase();
         a.innerHTML = '<span>' + esc(s[1]) + '</span>'; m.appendChild(a);
       });
     });

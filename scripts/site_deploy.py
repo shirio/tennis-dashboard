@@ -2,6 +2,7 @@
 
     python3 scripts/site_deploy.py plan <live commit or ""> <changed files on stdin>   -> none | quick | full
     python3 scripts/site_deploy.py quick <_site folder>
+    python3 scripts/site_deploy.py icons <_site folder>
     python3 scripts/site_deploy.py differing <_site folder> <"md5;path" lines on stdin>    -> paths that aren't in the list
 
 A full deploy rebuilds every page from the crawl data. Most changes don't need that: player pages link assets/ at
@@ -57,6 +58,7 @@ def quick(site: Path) -> None:
         if not f.name.endswith("_directory.html"):  # the committed directories are Nevada-only builds
             shutil.copy(f, site / f.name)
     shutil.copytree("assets", site / "assets", dirs_exist_ok=True)
+    root_icons(site)
     n = 0
     for f in site.glob("*_directory.html"):
         old = f.read_text(encoding="utf-8")
@@ -64,6 +66,17 @@ def quick(site: Path) -> None:
         n += new != old
         f.write_text(new, encoding="utf-8")
     print(f"quick deploy: {len(list(site.glob('*.html')))} root pages, {n} directories with new asset links")
+
+
+def root_icons(site: Path) -> None:
+    """/apple-touch-icon.png and /favicon.ico, where phones and link previews look when they don't read a page's own icon
+    links (Shirin, 2026-12-29). Made from assets/, so a new icon changes all of them."""
+    import shutil
+    import struct
+    shutil.copy("assets/apple-touch-icon.png", site / "apple-touch-icon.png")
+    png = Path("assets/favicon-32.png").read_bytes()
+    # an .ico holding the 32px PNG as it is
+    (site / "favicon.ico").write_bytes(struct.pack("<3H4B2H2I", 0, 1, 1, 32, 32, 0, 0, 1, 32, len(png), 22) + png)
 
 
 def differing(site: Path, listing) -> list[str]:
@@ -78,6 +91,8 @@ def differing(site: Path, listing) -> list[str]:
 if __name__ == "__main__":
     if sys.argv[1] == "plan":
         print(plan(sys.argv[2], [x.strip() for x in sys.stdin if x.strip()]))
+    elif sys.argv[1] == "icons":
+        root_icons(Path(sys.argv[2]))
     elif sys.argv[1] == "differing":
         sys.stdout.writelines(f"{x}\n" for x in differing(Path(sys.argv[2]), sys.stdin))
     else:

@@ -453,7 +453,7 @@
     Promise.all([TM.load(code + '/schedule'), TM.load(code + '/index').catch(function () { return null; })]).then(function (r) {
       IXD = r[1];
       var D = SCH[code];
-      if (!D) { document.getElementById('main').innerHTML = '<div class="wrap"><p class="mut">No schedule for this state yet. <a href="' + ROOT + 'index.html">Home</a></p></div>'; return; }
+      if (!D) { document.getElementById('main').innerHTML = '<div class="wrap"><p class="mut">No schedule for this state yet. <a href="' + (ROOT || './') + '">Home</a></p></div>'; return; }
       render(D);
     });
   }
