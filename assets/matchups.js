@@ -358,10 +358,11 @@
     if (cp != null) {
       // E1 (Shirin's pick, 2026-12-23): one slim strip per edge, its label in the middle and the favorite's side green.
       // Two players get singles and doubles apart, since a strong doubles player can be a weak singles one; pairs get
-      // doubles only. The label says these are odds (O1, Shirin's pick, 2026-12-28).
+      // doubles only. Fair betting odds sit beside each %, on its outer side, which says these are odds, so the label is just
+      // Singles or Doubles (A2, Shirin's pick, 2026-12-29).
       var strip = function (label, pc, notes) {
-        var h = function (v, i) { return '<div class="h' + (v > 50 ? ' win' : '') + '">' + v + '%' + (notes && notes[i] ? '<div class="nt">' + notes[i] + '</div>' : '') + '</div>'; };
-        return '<div class="ed">' + h(pc, 0) + h(100 - pc, 1) + '<span class="l">' + label + ' odds</span></div>';
+        var h = function (v, i) { var p = '<span>' + v + '%</span>', b = '<span class="bo">' + fairOdds(v) + '</span>'; return '<div class="h' + (v > 50 ? ' win' : '') + '"><div>' + (i ? p + b : b + p) + '</div>' + (notes && notes[i] ? '<div class="nt">' + notes[i] + '</div>' : '') + '</div>'; };
+        return '<div class="ed">' + h(pc, 0) + h(100 - pc, 1) + '<span class="l">' + label + '</span></div>';
       };
       var sg = '';
       if (!dbl && all.every(function (p) { return p[11] != null; })) {
@@ -422,6 +423,13 @@
     if (foc) { var q = document.getElementById('mq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} }
     if (TM.fitPins) TM.fitPins();
     fitScore(); fitNames();
+  }
+  // a win chance as fair betting odds: the favorite's minus is what you'd bet to win 100, the underdog's plus what 100
+  // would win, the same number since no sportsbook takes a cut. To the nearest 5, and 100 from 1,000 up.
+  function fairOdds(pc) {
+    if (pc === 50) return 'Even';
+    var hi = Math.max(pc, 100 - pc), n = 100 * hi / (100 - hi), step = n < 1000 ? 5 : 100;
+    return (pc > 50 ? '−' : '+') + (Math.round(n / step) * step).toLocaleString('en-US');
   }
   // a summary name that would wrap shows as initial + last name, so both sides stay level (Shirin's names rule)
   function fitNames() {
