@@ -527,7 +527,7 @@
       // under the pill, right-aligned to it, but never past either edge of the window
       var left = Math.min(r.right - pop.offsetWidth, W - 8 - pop.offsetWidth);
       pop.style.left = Math.max(8, left) + 'px';
-      function name(e) {
+      pop.addEventListener('mouseover', function (e) {
         var t = e.target.closest('[data-sec], [data-st], path[data-area]'), h = pop.querySelector('.mp-hov');
         pop.querySelectorAll('.hov').forEach(function (x) { x.classList.remove('hov'); });
         if (!t) { h.textContent = ''; return; }
@@ -547,8 +547,7 @@
           if (h.scrollWidth > h.clientWidth) h.textContent = kt + ' · ' + sl.split(', ').map(function (n) { return n.replace(/^(northern|southern) /, '').replace(/^.*$/, function (x) { return (n !== x ? n.charAt(0).toUpperCase() + '. ' : '') + (SEC_ABBR[x] || x); }); }).join(', ');
         }
         else h.textContent = st === 'WV' ? 'West Virginia · no USTA league players' : (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
-      }
-      pop.addEventListener('mouseover', name);
+      });
       pop.addEventListener('click', function (e) {
         e.stopPropagation();
         if (e.target.closest('.mp-back')) { show('sec'); return; }
@@ -556,7 +555,7 @@
         if (ta) { pickArea(ta.getAttribute('data-area')); return; }
         var t = e.target.closest('[data-sec], [data-st]'); if (!t) return;
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
-        name(e);  // a tap on a grey one says what it is
+        t.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));  // a tap on a grey one says what it is
         if (STATE_MAPS[k] && secHasData(k)) { show(k); return; }
         if (k === NC_SEC && secHasData(k)) { loadNcMap(function () { show('nc'); }); return; }
         if (k && secHasData(k)) {  // a section with one area (NorCal) goes straight to it
