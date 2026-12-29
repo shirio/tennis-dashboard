@@ -232,7 +232,18 @@ def compute_records(history: list[dict]) -> dict:
 def rec_years(code: str = STATE) -> list[int]:
     """Seasons the directory's Record column can switch to (Shirin, 2026-12-07): Nevada back to 2024 (its crawls
     start then), other states only the current season."""
-    return list(range(CRAWL_FIRST_YEAR, YEAR_FROM + 1)) if code.upper() == STATE else [YEAR_FROM]
+    from engine.crawl_events import crawl_dir
+    # a season after YEAR_FROM joins once the area's own results pull has played matches
+    later = [y for y in _later_seasons() if (crawl_dir(y) / f"{code.lower()}.json").exists()]
+    return (list(range(CRAWL_FIRST_YEAR, YEAR_FROM + 1)) if code.upper() == STATE else [YEAR_FROM]) + later
+
+
+@functools.lru_cache(maxsize=1)
+def _later_seasons() -> list[int]:
+    """Seasons under way after YEAR_FROM, the newest complete one: in January 2027's winter leagues have results
+    while the site's ratings lists, directory and Bump calls still sit on 2026 and the 2027 year-end list."""
+    from engine.crawl_events import seasons_since
+    return seasons_since(YEAR_FROM)
 
 
 def record_by_year(history: list[dict], years: list[int]) -> list | None:
@@ -2592,7 +2603,7 @@ def _nv_bumps(players: list[dict], links: dict, usta: list[dict]) -> tuple[dict,
 
 
 _CRAWL: dict = {}
-# crawl people seen only in an earlier season's crawl: {cpid: (year, person)}
+# crawl people not in YEAR_FROM's crawl: {cpid: (the newest other season they're in, person)}
 _PAST_PEOPLE: dict[str, tuple] = {}
 _LIST_PEOPLE: dict = {}  # TennisLink id -> person stub, for list-only pages (no crawled match)
 
@@ -2760,7 +2771,8 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
         # Earlier seasons' crawls add those years' matches to the same people
         # (TennisLink person ids are stable across years), so a page shows
         # every crawled season and the Year filter appears (Shirin, 2026-11-30).
-        for y in range(YEAR_FROM - 1, CRAWL_FIRST_YEAR - 1, -1):
+        # A season after YEAR_FROM goes first, so someone who sat out YEAR_FROM is placed by their newest season.
+        for y in _later_seasons() + list(range(YEAR_FROM - 1, CRAWL_FIRST_YEAR - 1, -1)):
             old_c = load_crawl(y)
             if not old_c:
                 continue
@@ -2782,10 +2794,15 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
                         _PAST_PEOPLE[cpid] = (y, old_c["people"][cpid])
                     continue
                 seen = {(r["mid"], r["line"]) for r in c_hist[cpid]}
-                c_hist[cpid] = [r for r in rows if (r["mid"], r["line"]) not in seen] + c_hist[cpid]
+                more = [r for r in rows if (r["mid"], r["line"]) not in seen]
+                c_hist[cpid] = c_hist[cpid] + more if y > YEAR_FROM else more + c_hist[cpid]  # oldest first
                 if cpid in o_tl:
                     c_tl[cpid] = {**o_tl[cpid], **(c_tl.get(cpid) or {})}
-        for cpid, p in person_player_keys(players, _CRAWL).items():
+        core = person_player_keys(players, _CRAWL)
+        for y in _later_seasons():  # core players who sat out YEAR_FROM and are back
+            core.update({c: p for c, p in person_player_keys(players, crawls[y]).items()
+                         if c not in core and c not in (_CRAWL.get("people") or {})})
+        for cpid, p in core.items():
             if p.get("state") == STATE and p.get("id") and cpid in c_hist:
                 # same-name people can map to one core player: keep the busiest
                 cur = core_of.get(p["id"])
@@ -3710,6 +3727,11 @@ def _player_areas(code: str) -> dict[str, str]:
     return out
 
 
+def _returning_people() -> list[tuple[str, dict]]:
+    """[(crawl id, person)] whose only recent matches are in a season after YEAR_FROM."""
+    return [(c, person) for c, (y, person) in _PAST_PEOPLE.items() if y > YEAR_FROM]
+
+
 def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: dict,
                     crawl_bumps: dict, wtn_tl: dict, pages: dict | None = None) -> list[list]:
     """Directory rows for a state other than Nevada (Shirin, 2026-12-02: every Intermountain state gets
@@ -3722,6 +3744,8 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
         k = person.get("tl_pid") or _par1(person.get("history_url"))
         if k:
             by_tl.setdefault(k, cpid)
+    for cpid, person in _returning_people():
+        by_tl.setdefault(person.get("tl_pid") or _par1(person.get("history_url")) or cpid, cpid)
     from engine.crawl_history import person_player_keys
     core = person_player_keys(players, _CRAWL) if _CRAWL else {}
     iy, it = DIR_YEARS.index(YEAR_FROM), DIR_YEARS.index(YEAR_TO)
@@ -3766,7 +3790,7 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
     newest year-end list fills its own year when the rosters left it blank."""
     from engine.crawl_events import load_crawl
     newest = _newest_lists()
-    crawls = {y: load_crawl(y) or {} for y in range(CRAWL_FIRST_YEAR, YEAR_FROM + 1)}
+    crawls = {y: load_crawl(y) or {} for y in [*range(CRAWL_FIRST_YEAR, YEAR_FROM + 1), *_later_seasons()]}
     nv = code.upper() == STATE
     areas = _areas_cached(code.upper())
     rows = []
@@ -3885,12 +3909,12 @@ _YTL: dict = {}  # crawl years with their line timelines (display and engine sca
 
 
 def _year_timelines(players: list[dict]):
-    """(years, display line timelines, engine line timelines) for the 2024-26 crawls."""
+    """(years, display line timelines, engine line timelines) for every crawled season."""
     from engine.crawl_events import load_crawl
     from engine.crawl_history import load_line_timelines
     if not _YTL:
         years, line_tl, line_tl_e = {}, {}, {}
-        for y in (2024, 2025, 2026):
+        for y in [*range(CRAWL_FIRST_YEAR, YEAR_FROM + 1), *_later_seasons()]:
             c = load_crawl(y)
             if not c:
                 continue
@@ -3998,6 +4022,9 @@ def build_directory() -> dict:
     _RAW_SHIQ = load_crawl_people(DATA_DIR)  # engine scale, for Sharks decisions
     crawl_shiq = display_crawl_people(_RAW_SHIQ)
     for cpid, person in (_CRAWL.get("people") or {}).items():
+        if person.get("history_url") and cpid in pid_page:
+            person_by_url.setdefault(person["history_url"], cpid)
+    for cpid, person in _returning_people():
         if person.get("history_url") and cpid in pid_page:
             person_by_url.setdefault(person["history_url"], cpid)
 
@@ -4194,7 +4221,7 @@ def build_directory() -> dict:
     player_page.SITE["matches"] = build_site.MATCH_LINKS
     player_page.SITE["match_states"] = build_site.MATCH_STATES
     player_page.SITE["team_states"] = build_site.TEAM_STATES
-    player_page.SITE["crawl_rec"] = _crawl_team_records(YEAR_FROM)
+    player_page.SITE["crawl_rec"] = {k: v for y in [YEAR_FROM, *_later_seasons()] for k, v in _crawl_team_records(y).items()}
     reg_by_page: dict = {}
     for cpid_, rows_ in build_site.REG_TEAMS.items():
         pg_ = pid_page.get(cpid_)

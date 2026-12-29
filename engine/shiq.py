@@ -328,7 +328,7 @@ def compute(players: list[dict], use_crawl: bool = True):
     events = R._collect_court_events(R._discover_standings_files(), pbn)
     baselines = V9.baselines_from_players(players)
     provisional: set[str] = set()
-    crawl = C.load_crawl() if use_crawl else None
+    crawl = C.load_rated_crawl() if use_crawl else None
     people = {}
     state = None
     if crawl:
