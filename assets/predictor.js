@@ -81,6 +81,7 @@
       (m.lines || []).forEach(function (l) {
         if (l.w !== 'h' && l.w !== 'a') return;
         PLAYED[tm.k + '|' + pairKey(l[side] || [])] = PLAYED[tm.k + '|' + l.l + '|' + pairKey(l[side] || [])] = 1;
+        if (l.dv) return;  // awarded to the opponents: in no one's own W–L
         (l[side] || []).forEach(function (pi) { var r = wl[pi] = wl[pi] || [0, 0]; r[l.w === side ? 0 : 1]++; });
       });
     });
