@@ -59,11 +59,15 @@ jobs:
             echo "R2 secrets/variable not set yet; skipping deploy."
           fi
 
+      # Always the newest main, not the commit that started this run: GitHub can start waiting runs out of order, and
+      # on Dec 28 an older one put an older version of the site back for an hour. A run left with nothing new
+      # finds no changes and uploads nothing.
       # Without the crawl data and the committed pages this takes seconds. A full deploy fetches data/ below;
       # players/ and sitedata/ are always built here, never taken from the repo.
       - uses: actions/checkout@v4
         if: steps.cfg.outputs.ok == 'true'
         with:
+          ref: main
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -102,7 +106,7 @@ jobs:
         env:
           MODE: ${{ steps.plan.outputs.mode }}
         run: |
-          mark() { printf '{"state": "%s", "sha": "%s"}\n' "$1" "$GITHUB_SHA" | rclone rcat "r2:$R2_BUCKET/_deploy/live.json" --header-upload "Cache-Control: no-store"; }
+          mark() { printf '{"state": "%s", "sha": "%s"}\n' "$1" "$(git rev-parse HEAD)" | rclone rcat "r2:$R2_BUCKET/_deploy/live.json" --header-upload "Cache-Control: no-store"; }
           mark uploading
           # Pages and data: cached up to 5 minutes. assets/ (site.css, site.js, pview.js) is linked from player
           # pages at stable URLs with no ?v= tag (root pages add a content hash), so a CSS/JS change rewrites only
