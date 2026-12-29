@@ -121,6 +121,15 @@
       'style="transform:rotate(' + (up ? 0 : 180) + 'deg)"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg>' + n + '</span>';
   }
   // sets from the player's side, one per line; sets she won on a win are green, sets she lost on a loss are red
+  // 1 = disqualified on this line, 2 = TennisLink gave the player's win to the opponents without a DQ (Shirin, 2026-12-28)
+  function dqWord(k) { return k ? ' <span class="dqt">(' + (k === 2 ? 'overturned' : 'DQ') + ')</span>' : ''; }
+  // every set in one color, for a line whose official winner the score alone can't show
+  function flat(s, played, won) {
+    return String(s).split(/\s+/).filter(Boolean).map(function (x) {
+      var p = x.split('-');
+      return '<span class="set ' + (won ? 'sw' : 'sl') + '">' + esc(p.length === 2 && !played ? p[1] + '-' + p[0] : x) + '</span>';
+    }).join('');
+  }
   function score(sc, won, timed) {
     var sets = String(sc || '').split(/\s+/).filter(Boolean);
     var nums = sets.map(function (x) { return /^\d+-\d+$/.test(x) ? x.split('-').map(Number) : null; });
@@ -431,7 +440,7 @@
           var p = person(s[0]), rt = s[1], d = rt ? s[2] : null, one = (sgl || [])[i];
           if (one) { rt = fx(one[0], 2); d = one[1] - one[0]; }
           return '<span class="pn">' + nameLink(p) +
-            (s[3] ? ' <span class="dqt">(DQ)</span>' : '') +
+            dqWord(s[3]) +
             rates((us || [])[i], rt, one, wko || d == null ? '' : delta(d)) + '</span>';
         }).join('');
       }
@@ -440,7 +449,7 @@
         return p.h ? '<a href="' + esc(p.h) + '">' + lab + '</a>' : lab;
       }
       // "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner
-      var meDq = r.md ? ' <span class="dqt">(DQ)</span>' : '';
+      var meDq = dqWord(r.md);
       // it always shows, rating and change only when known: a match newer than the last ratings run has neither
       // (Shirin, 2026-12-08); on a default, only the side that showed up gets it (2026-12-03)
       var me = (wko && r.o && !before && !meDq) ? '' : '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq +
@@ -454,11 +463,13 @@
       var sc = r.s ? score(r.s, !!r.w, r.tm) : '<em class="dfm">default</em>';
       // winner missing on the scorecard (NorCal area playoffs): the sets as printed, no win/loss color
       if (r.nw) sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { return '<span class="set">' + esc(x) + '</span>'; }).join('');
+      // awarded to the side that lost on court: the score stays as played, in the official winner's or loser's color
+      if (r.aw != null && r.aw !== r.w && r.s) sc = flat(r.s, r.w, r.aw);
       // the losing side retired (Shirin, 2026-12-14): the partial score keeps the win/loss color on every set so it's
       // clear who won, and a grey italic "retired" sits next to the TEAM that retired the line (the data doesn't say
       // which player stopped)
       if (r.rt) {
-        sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { var p = x.split('-'); return '<span class="set ' + (r.w ? 'sw' : 'sl') + '">' + esc(p.length === 2 && !r.w ? p[1] + '-' + p[0] : x) + '</span>'; }).join('');
+        sc = flat(r.s, r.w, r.aw != null ? r.aw : r.w);
         var retT = function (href, name) { return '<span class="tm tmr">' + (href ? '<a href="' + href + '">' + esc(name) + '</a>' : esc(name)) + ' <em class="dfm">retired</em></span>'; };
         if (r.w) optH = retT(oth, r.ot); else mytH = retT(mth, r.mt);
       }
@@ -474,7 +485,7 @@
       }
       // ratings in color: mixed purple, doubles pink or blue, singles ratings (r.sg, r.os) the same with a soft wash (Shirin, 2026-12-23)
       var qk = mixed ? 'q-x' : g === 'M' ? 'q-m' : 'q-w';
-      var cls = [post && 'post', r.dq && 'dq', wko && 'wko', qk].filter(Boolean).join(' ');
+      var cls = [post && 'post', wko && 'wko', qk].filter(Boolean).join(' ');
       var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g);
       if (lg === 'Tri-Level' && r.fn && r.fn.length > 1) {
         // a Tri-Level line shows the whole flight's range ("3.5–4.5", "6.0–8.0"), like the Leagues page
