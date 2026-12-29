@@ -107,9 +107,41 @@ def test_star_left_on_a_stored_name():
     assert awarded(ln) == "away" and star_names(ln) == ["Eve Helmer"] and ln["players_home"] == ["Eve Helmer"]
 
 
-def test_marker_makes_a_d_only_with_evidence():
+def test_marker_makes_the_season_a_d():
     from engine.build_site import dq_level
     assert dq_level("2.5", "YAa7uMdVGv/EZ0iTMFu98Q==", 2026) == "4.0d"  # Sheel: the fix, not his sign-up level
     assert dq_level("4.5c", "1crn658/ooncvLBRTNflug==", 2026) == "4.5d"  # Mia: USTA's mid-year C
-    assert dq_level("4.0", "FNWcAUU/D4ajgGZlHnpjzA==", 2024) == "4.0"  # Gelico: nothing says he was moved up
-    assert dq_level("4.0s", None, 2024) == "4.0s"
+    assert dq_level("4.0", "FNWcAUU/D4ajgGZlHnpjzA==", 2024) == "4.5d"  # Gelico: 4.5 on USTA's year-end list
+    assert dq_level("4.0s", None, 2024) == "4.0d"
+
+
+def test_dq_tag_is_a_d_on_the_chart_and_directory(monkeypatch):
+    monkeypatch.setattr(BD, "_dq_marked", lambda y: frozenset({"x"}) if y == 2024 else frozenset())
+    by_year = {y: {} for y in BD.DIR_YEARS}
+    by_year.update({2024: {"level": 3.0, "rating_type": "S"}, 2025: {"level": 3.5, "rating_type": "C"}})
+    lv, lt = [by_year[y].get("level") for y in BD.DIR_YEARS], [by_year[y].get("rating_type") for y in BD.DIR_YEARS]
+    BD._apply_id_overrides(by_year, "x")
+    BD._override_cells(lv, lt, "x")
+    j = BD.DIR_YEARS.index(2024)
+    assert (by_year[2024]["level"], by_year[2024]["rating_type"]) == (lv[j], lt[j]) == (3.5, "D")
+    assert by_year[2025] == {"level": 3.5, "rating_type": "C"}
+
+
+def test_only_the_dq_tag_marks_a_player():
+    names = {(p.get("name")) for y in (2024, 2025, 2026) for p in (BD_people(y)) if (p.get("tl_pid") in BD._dq_marked(y))}
+    assert names == {"Gelico Agcaoili", "Alexi Bennink", "Maxwell Miner", "Kimberly Lippisch", "Jirapa Jittprasert",
+                     "Mia Hatfield", "Beckham Butler", "Sheel Galliara"}  # not Amy Pan: a bare *
+
+
+def BD_people(y):
+    from engine.crawl_events import load_crawl
+    return ((load_crawl(y) or {}).get("people") or {}).values()
+
+
+def test_unconfirmed_ds_show_no_letter():
+    """The 29 Nevada seasons presumed a D from a roster rise alone (Shirin, 2026-12-28)."""
+    fixes = BD._overrides_by_id()
+    presumed = [(y, k) for y in (2022, 2023, 2024, 2025) for k, v in BD._tl_year_levels(y).items() if v.get("rating_type") == "D"]
+    left = [k for y, k in presumed if str(y) not in fixes.get(k, {})]
+    assert len(left) == 1  # Rachel Glaze: her fix, an appeal, is keyed by name
+    assert sum(f.get("rating_type") is None for v in fixes.values() for f in v.values()) == 29

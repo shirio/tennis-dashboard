@@ -1451,14 +1451,13 @@ def _playoff_done(c: dict, matches: dict) -> bool:
 
 
 def dq_level(text: str, tl_pid: str | None, year: int) -> str:
-    """The season's rating of a player TennisLink marks (DQ): the D in data/rating_overrides.json, else USTA's mid-year
-    "C" read as the D it is. Any other rating stays: a roster level is the one from sign-up, and a marker alone doesn't
-    say they were moved up, so match rows and the ratings chart agree."""
+    """The season's rating of a player TennisLink marks (DQ), always a D (Shirin, 2026-12-28): the one in
+    data/rating_overrides.json, else the season's level."""
     from engine.build_directory import _overrides_by_id
     o = (_overrides_by_id().get(tl_pid or "") or {}).get(str(year)) or {}
     if o.get("rating_type") == "D":
         return f"{float(o['level']):.1f}d"
-    return re.sub(r"c$", "d", str(text))
+    return re.sub(r"[A-Za-z]$", "", str(text)).strip() + "d"
 
 
 def _people_table(pids: set, crawl: dict, info: dict, year: int) -> dict:
