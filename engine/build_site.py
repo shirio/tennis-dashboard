@@ -1277,6 +1277,7 @@ def year_end_levels() -> dict:
                     if dm:
                         k = (unquote(q[0]), t)
                         dt = (int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
+                        _RATED.setdefault(k[0], set()).add((_rated_season(dt), dt, t))
                         _LEVEL_DATE[k] = min(_LEVEL_DATE.get(k, dt), dt)
         # looked-up levels of new roster players fill in only where no list has them
         for f in sorted(DATA_DIR.glob("tl_rosters_*_*.json")):
@@ -1291,8 +1292,31 @@ def year_end_levels() -> dict:
                         _YEAR_END[int(mm.group(1))].setdefault(unquote(q[0]), t)
                         dm = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", r.get("rating_date") or "")
                         if dm:
-                            _LEVEL_DATE.setdefault((unquote(q[0]), t), (int(dm.group(3)), int(dm.group(1)), int(dm.group(2))))
+                            dt = (int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
+                            _LEVEL_DATE.setdefault((unquote(q[0]), t), dt)
+                            _RATED.setdefault(unquote(q[0]), set()).add((_rated_season(dt), dt, t))
     return _YEAR_END
+
+
+_RATED: dict = {}  # TennisLink par1 -> {(first season it rates, date, "3.0c")}, every dated rating any list shows
+PAGE_YEARS: dict = {}  # TennisLink par1 -> {season: "3.0c"}, the ratings chart on that player's page
+
+
+def _rated_season(dt: tuple) -> int:
+    """The first season a rating counts for: a 12/31/2025 rating is the 2026 season's."""
+    return dt[0] + 1 if dt[1:] == (12, 31) else dt[0]
+
+
+def dated_letter(pid: str, level, year: int) -> str:
+    """The letter of a level a player held in season `year`, "" when no list says. TennisLink's lists show the rating
+    of the day they were read, so its date decides: Amy Pan's 4.0 C of 12/31/2025 says nothing about 2024, when her
+    roster only says 4.0 (Shirin, 2026-12-28)."""
+    year_end_levels()
+    held = [x for x in _RATED.get(pid) or () if x[0] <= year]
+    if not held or level is None:
+        return ""
+    t = max(held)[2]
+    return t[3:] if abs(float(t[:3]) - float(level)) < 0.01 else ""
 
 
 _LEVEL_DATE: dict = {}  # (TennisLink par1, "3.0c") -> earliest rating date any list shows for it
@@ -1332,15 +1356,25 @@ def season_level(person: dict, year: int) -> str:
         n = float(person.get("ntrp") or 0)
     except ValueError:
         n = 0
+    # the season the ratings chart on their page shows wins, and a letter only comes with a rating dated for that
+    # season or before (Shirin, 2026-12-28: Amy Pan)
+    pid = person.get("tl_pid") or _url_par1(person.get("history_url"))
+    if on_page := (PAGE_YEARS.get(pid) or {}).get(year):
+        return on_page
     if not lv:  # no rating on the list: the season's roster level (Shirin, 2026-12-09: Michele Kreuzberger)
         return roster_level(person)
-    if not (1.0 <= n <= 7.0) or abs(float(lv[:3]) - n) < 0.01:
-        return lv
     year_end_levels()
-    dt = _LEVEL_DATE.get((person.get("tl_pid") or "", lv))
+    dt = _LEVEL_DATE.get((pid, lv))
+    if not (1.0 <= n <= 7.0) or abs(float(lv[:3]) - n) < 0.01:
+        return lv if dt is None or _rated_season(dt) <= year else lv[:3] + dated_letter(pid, lv[:3], year)
     if dt is not None and dt < (year, 12, 31):
         return lv  # set during the year (a mid-year D or S): in effect for the season
-    return f"{n:.1f}"
+    return f"{n:.1f}" + dated_letter(pid, n, year)
+
+
+def _url_par1(url: str | None) -> str:
+    from urllib.parse import parse_qs, urlparse
+    return (parse_qs(urlparse(url or "").query).get("par1") or [""])[0]
 
 
 def roster_level(person: dict) -> str:
