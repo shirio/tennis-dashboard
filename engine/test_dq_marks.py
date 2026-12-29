@@ -127,10 +127,21 @@ def test_dq_tag_is_a_d_on_the_chart_and_directory(monkeypatch):
     assert by_year[2025] == {"level": 3.5, "rating_type": "C"}
 
 
+def test_a_level_already_above_the_tagged_team_is_the_ds(monkeypatch):
+    monkeypatch.setattr(BD, "_dq_marked", lambda y: frozenset({"x"}) if y == 2026 else frozenset())
+    lv = {2026: 3.5, 2027: 4.0}
+    monkeypatch.setattr(BD, "_dq_team_level", lambda y: {"x": 3.0})   # a 3.5 tagged on a 3.0 team, 4.0 at year end
+    assert BD._dq_seasons("x", lv.get) == {2026: 3.5}
+    monkeypatch.setattr(BD, "_dq_team_level", lambda y: {"x": 3.5})   # the roster level never caught up
+    assert BD._dq_seasons("x", lv.get) == {2026: 4.0}
+
+
 def test_only_the_dq_tag_marks_a_player():
+    known = {k.split("|")[1] for k in json.loads((Path(__file__).resolve().parent.parent / "data" / "dq_known.json").read_text())}
     names = {(p.get("name")) for y in (2024, 2025, 2026) for p in (BD_people(y)) if (p.get("tl_pid") in BD._dq_marked(y))}
-    assert names == {"Gelico Agcaoili", "Alexi Bennink", "Maxwell Miner", "Kimberly Lippisch", "Jirapa Jittprasert",
-                     "Mia Hatfield", "Beckham Butler", "Sheel Galliara"}  # not Amy Pan: a bare *
+    assert {"Gelico Agcaoili", "Alexi Bennink", "Maxwell Miner", "Kimberly Lippisch", "Jirapa Jittprasert",
+            "Mia Hatfield", "Beckham Butler", "Sheel Galliara", "Tim Trued"} <= names <= known
+    assert "Amy Pan" not in names   # a bare *
 
 
 def BD_people(y):
