@@ -42,7 +42,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from engine.crawl_history import _league_kind, norm_name
-from engine.midatlantic import AREA_NAMES as MA_AREA_NAMES, AREAS as MA_AREAS, is_local_playoff, is_regional, league_area, league_run, playoff_area
+from engine.midatlantic import AREA_CODES as MA_AREA_CODES, AREA_NAMES as MA_AREA_NAMES, AREAS as MA_AREAS, area_code as ma_area_code, is_local_playoff, is_regional, league_area, league_run, playoff_area
 
 OUT = Path("sitedata")
 # {crawl team id: [state, year, season, site team id, league id]}, filled by build_site
@@ -96,6 +96,30 @@ def flight_area(league: str, sub: str) -> str:
     if re.search(r"\bRENO\b", league or "", re.I):  # "2026 ADULT 40&Over - Reno"
         return "RT"
     return ""
+
+
+# states split into areas for the State pill's area picker: NorCal's (2026-12-17), then Virginia's and Maryland's,
+# whose leagues are each run by one area (Shirin, 2026-12-28). {state: {code: name}}; assets/site.js mirrors it.
+STATE_AREAS = {"SF": NC_AREAS, **MA_AREA_CODES}
+_MA_CODE_OF_NAME = {n: c for codes in MA_AREA_CODES.values() for c, n in codes.items()}
+
+
+def state_flight_area(state: str, league: str, sub: str) -> str:
+    """A flight's area code in a state with areas ("" for a section-wide or state-wide flight, and in other states)."""
+    if state == "SF":
+        return flight_area(league, sub)
+    if state in MA_AREA_CODES:
+        return ma_area_code(league)
+    return ""
+
+
+def champ_area_code(state: str, C: dict) -> str:
+    """The area code of an area playoff (NorCal's "SF - Finals" -> "SF"; Mid-Atlantic's "Richmond" -> "RI"), or ""."""
+    a = str(C.get("area") or "")
+    if state in MA_AREA_CODES:
+        return _MA_CODE_OF_NAME.get(a, "")
+    a = re.split(r"\s*-\s*", a)[0].strip()
+    return a if a in STATE_AREAS.get(state, {}) else ""
 # Section spellings in renamed team names (NorCal/Chen/..., PacificNorthwest/Tong/...)
 SECTION_ALIASES = {
     "PACIFICNORTHWEST": "Pacific NW", "PACIFICNW": "Pacific NW", "MOVALLEY": "Missouri Valley",
@@ -861,8 +885,8 @@ class SeasonBuilder:
                 for tid in ftids:
                     fm.update(self.team_mids(tid))
                 flights.append({"name": lab, "teams": ft, "mids": sorted(fm)})
-                if self.state in AREA_PLAYOFFS:
-                    flights[-1]["ar"] = flight_area(*fk)
+                if self.state in STATE_AREAS:
+                    flights[-1]["ar"] = state_flight_area(self.state, *fk)
                 all_mids |= fm
             if AREA_SECTION.get(self.state) == "Mid-Atlantic":  # an area's flights together: "Richmond Weekend A", "... B"
                 flights.sort(key=lambda f: f["name"])
@@ -1201,6 +1225,8 @@ class SeasonBuilder:
                     matches[x] = mo
                     cms.append(x)
                 champs[cid] = {"cid": cid, "lid": lid, "stage": stage, "where": where, **({"area": area} if area else {}),
+                               # the area picker's code for an area's own playoff (Shirin, 2026-12-28)
+                               **({"ac": ac} if (ac := champ_area_code(self.state, {"area": area})) else {}),
                                "from": min(dates, key=_dk), "to": max(dates, key=_dk),
                                "teams": tlist, "mids": cms, "name": first.get("name", "")}
                 out.setdefault(stage, cid)
@@ -2327,17 +2353,17 @@ class XpYear:
             if tid not in self.tix:
                 self.tix[tid] = len(self.T)
                 self.T.append([season, tid, t.get("sh") or t["n"], t["lid"]])
-        where, mar = {}, {}  # mar: NorCal area of the match's flight or area playoff ("" = section-wide)
+        where, mar = {}, {}  # mar: the area (NorCal, VA, MD) of the match's flight or area playoff ("" = section-wide)
         for v in lg.values():
             for f in v["flights"]:
                 for x in f["mids"]:
                     where[x] = (v["lid"], None)
                     mar[x] = f.get("ar") or ""
         for c in ch.values():
-            a = str(c.get("area") or "").split("-")[0].strip()
+            a = c.get("ac") or ""
             for x in c["mids"]:
                 where[x] = (c["lid"], c)
-                mar[x] = a if a in NC_AREAS else ""
+                mar[x] = a
         tag_area = any(mar.values())
         for mid, m in ma.items():
             if mid not in where:
@@ -2708,7 +2734,7 @@ def registration_schedule(sched: list, alias_tid: dict, teams: dict, year: int |
 
 
 def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
-    """{area: [teams, winner or None, status]} for a NorCal league. Section-wide flights ("ar" "") count under "".
+    """{area: [teams, winner or None, status]} for a league in a state with areas (NorCal, VA, MD). Section-wide flights ("ar" "") count under "".
     An area's winner is its Districts playoff winner once played, else its best flight finisher when complete."""
     out: dict = {}
     for f in lg["flights"]:
@@ -2719,7 +2745,7 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
             o[2] = lg["status"]
     for cid in (lg.get("champs") or {}).get("areas") or []:
         C = ch.get(cid) or {}
-        a = re.split(r"\s*-\s*", C.get("area") or "")[0]
+        a = C.get("ac") or ""
         if a not in out or not C.get("teams"):
             continue
         if not _playoff_done(C, ma):

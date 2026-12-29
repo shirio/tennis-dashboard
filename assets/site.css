@@ -1079,6 +1079,14 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .mp-s.nd, .mp-nd { fill: #8E978B; }
 .mp-nd { font-size: 11px; pointer-events: none; }
 .mp-t.mp-e { pointer-events: auto; cursor: default; }
+/* phones: the maps draw at under half size, so their type is set about twice as big to read at 13 to 14px (Shirin, 2026-12-28) */
+@media (max-width: 760px) {
+  .mp-t.mp-pt { font-size: 32px; cursor: pointer; }
+  .mp-st .mp-s { font-size: 22px; }
+  .mp-st circle.mp-a { r: 22px; }
+  .mp-nd { font-size: 19px; }
+  .mp-hov { font-size: 13px; }
+}
 /* a flight card keeps its Standings width while Schedule shows: the hidden standings still set the
    card's width, at no height (the schedule had shrunk the card to its title row) (Shirin, 2026-12-02) */
 .card [data-panel="st"][hidden] { display: block !important; height: 0; overflow: hidden; visibility: hidden; }
@@ -1724,6 +1732,25 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .nc-box { fill: none; stroke: #B4521F; stroke-opacity: .6; stroke-width: 1.3; pointer-events: none; }
 .nc-maps .mp-t.nc-t { font-size: 13px; font-weight: 500; fill: var(--ink); pointer-events: none; }
 .nc-maps .mp-t.nc-t.on { fill: #FFFFFF; font-weight: 600; }
+/* Virginia's and Maryland's area maps (Shirin's board pick Z2, 2026-12-28): the sections map's orange, names around the map
+   with thin lines, and a small button for the whole state */
+.mp-svg.ma-map { margin-top: 12px; overflow: visible; }
+.ma-n { fill: #E8ECE4; stroke: #FFFFFF; stroke-width: 1; }
+.ma-a { fill: url(#mag); stroke: #FFFFFF; stroke-width: 1.1; stroke-linejoin: round; cursor: pointer; }
+.ma-a.hov, .ma-a.on { fill: #B4521F; }
+.ma-l { cursor: pointer; }
+.ma-l rect { fill: transparent; }
+.ma-l path { fill: none; stroke: #9AA394; stroke-width: .9px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.ma-l text { fill: var(--ink); }
+.ma-l .ma-t { fill: #7A847B; }
+.ma-l.hov path, .ma-l.on path { stroke: #B4521F; }
+.ma-l.hov text { fill: var(--accent); }
+.ma-l.on text { font-weight: 600; }
+.ma-l.on .ma-t { font-weight: 400; }
+.ma-in { fill: #FFFFFF; font-weight: 500; pointer-events: none; }
+.ma-all { margin-left: auto; border: 0; border-radius: 999px; padding: 4px 12px; color: #FFFFFF; background: linear-gradient(135deg, #E39A4C, #B4521F);
+  font-family: inherit; font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.ma-all:hover { filter: brightness(1.06); }
 @media (min-width: 761px) {
   .nc-maps { flex-direction: row; align-items: center; }
   .nc-maps .mp-svg { flex: 1 1 0; min-width: 0; }
