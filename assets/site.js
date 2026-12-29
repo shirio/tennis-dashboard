@@ -477,26 +477,28 @@
     md: {
       d: { w: 444, h: 220, k: 1, x: 0, y: 0, fs: 8.1, t: { HO: [366, 48, 'start', 258, 58], HG: [100, 62, 'end', 163, 13], MO: [150, 104, 'end', 196, 82], PG: [162, 128, 'end', 240, 112], CH: [172, 152, 'end', 218, 148],
         SM: [196, 188, 'end', 264, 172], AA: [366, 70, 'start', 280, 86], CA: [366, 92, 'start', 278, 140] } },
-      p: { w: 343, h: 206, k: .74, x: 0, y: 36, fs: 13, t: { HG: [72, 9, 'middle', 115, 44], FR: [148, 9, 'middle', 146, 50], BA: [215, 9, 'middle', 200, 52], HF: [274, 9, 'middle', 223, 48], MO: [98, 102, 'end', 150, 96],
-        PG: [116, 130, 'end', 182, 119], CH: [116, 158, 'end', 168, 148], SM: [128, 186, 'end', 196, 168], HO: [260, 58, 'start', 187, 79], AA: [260, 86, 'start', 206, 98], CA: [260, 114, 'start', 206, 143] } } }
+      p: { w: 343, h: 232, k: .74, x: 0, y: 48, fs: 13, t: { HG: [72, 9, 'middle', 115, 56], FR: [148, 9, 'middle', 146, 62], BA: [215, 9, 'middle', 200, 64], HF: [280, 9, 'middle', 223, 60], MO: [102, 108, 'end', 150, 108],
+        PG: [116, 142, 'end', 182, 131], CH: [116, 176, 'end', 168, 160], SM: [128, 210, 'end', 196, 180], HO: [258, 68, 'start', 187, 91], AA: [258, 102, 'start', 206, 110], CA: [258, 136, 'start', 206, 155] } } }
   };
   var MA_IN = { LY: [-9, 0], HO: [-7, 0], BA: [-2, 6] };  // nudges that center a name inside its area
   // main towns under the names that aren't a city's (Shirin's board pick M1, 2026-12-28)
-  var MA_TOWN = { va: { NO: 'Arlington, Vienna', LO: 'Leesburg, Ashburn', SH: 'Winchester', HR: 'Virginia Beach', PE: 'Williamsburg' }, md: {} };
+  var MA_TOWN = { va: { NO: 'Arlington, Vienna', LO: 'Leesburg, Ashburn', SH: 'Winchester', HR: 'Virginia Beach', PE: 'Williamsburg' },
+    md: { MO: 'Bethesda, Potomac', PG: 'Bowie, Hyattsville', HO: 'Ellicott City', AA: 'Annapolis', HF: 'Bel Air', CA: 'Huntingtown', CH: 'La Plata, Waldorf', SM: 'Leonardtown' } };  // where most of each area's players live
   function maSvg(st) {
     var S = TM_MAMAP[st], m = S.main, cur = ST === st ? areaCur(st) : '', L = MA_LAY[st][window.matchMedia('(max-width: 760px)').matches ? 'p' : 'd'], fs = L.fs, sh = '', lb = '';
     sh = m.n.map(function (d) { return '<path class="ma-n" d="' + d + '"/>'; }).join('');
     Object.keys(m.a).forEach(function (a) {
-      var v = m.a[a], t = L.t[a], n = S.names[a], on = a === cur ? ' on' : '', at = ' data-area="' + a + '"';
+      var v = m.a[a], t = L.t[a], n = S.names[a], tw = MA_TOWN[st][a], on = a === cur ? ' on' : '', at = ' data-area="' + a + '"';
       sh += '<path class="ma-a' + on + '"' + at + ' d="' + v[0] + '"/>';
       if (!t) {
         var o = MA_IN[a] || [0, 0];
-        lb += '<text class="ma-in" font-size="' + fs + '" x="' + (v[1] + o[0]) + '" y="' + (v[2] + o[1] + fs * .35) + '" text-anchor="middle">' + esc(n) + '</text>';
+        lb += '<text class="ma-in" font-size="' + fs + '" x="' + (v[1] + o[0]) + '" y="' + (v[2] + o[1] + fs * (tw ? -.1 : .35)) + '" text-anchor="middle">' + esc(n) +
+          (tw ? '<tspan x="' + (v[1] + o[0]) + '" dy="1.15em" font-size="' + fs * .82 + '" font-weight="400">' + esc(tw) + '</tspan>' : '') + '</text>';
         return;
       }
-      var mid = t[2] === 'middle', end = t[2] === 'end', up = t[1] < L.y, tw = MA_TOWN[st][a], wd = Math.max(n.length * .58, tw ? tw.length * .44 : 0) * fs, x0 = mid ? t[0] - wd / 2 : end ? t[0] - wd : t[0], hh = L.k === 1 ? 16 : 28;
+      var mid = t[2] === 'middle', end = t[2] === 'end', up = t[1] < L.y, wd = Math.max(n.length * .58, tw ? tw.length * .44 : 0) * fs, x0 = mid ? t[0] - wd / 2 : end ? t[0] - wd : t[0], hh = L.k === 1 ? 16 : 28;
       lb += '<g class="ma-l' + on + '"' + at + '><rect x="' + (x0 - 4) + '" y="' + (t[1] - hh / 2) + '" width="' + (wd + 8) + '" height="' + (hh + (tw ? fs * .7 : 0)) + '"/>' +
-        '<path d="M' + (mid ? t[0] : t[0] + (end ? 1 : -1) * fs * .4) + ' ' + (mid ? t[1] + (up ? 9 : -10) : t[1]) + 'L' + t[3] + ' ' + t[4] + '"/>' +
+        '<path d="M' + (mid ? t[0] : t[0] + (end ? 1 : -1) * fs * .4) + ' ' + (mid ? t[1] + (up ? (tw ? 9 + fs * 1.1 : 9) : -10) : t[1]) + 'L' + t[3] + ' ' + t[4] + '"/>' +
         '<text font-size="' + fs + '" text-anchor="' + t[2] + '" x="' + t[0] + '" y="' + (t[1] + fs * .35) + '">' + esc(n) + '</text>' +
         (tw ? '<text class="ma-t" font-size="' + fs * (L.k === 1 ? .82 : .8) + '" text-anchor="' + t[2] + '" x="' + t[0] + '" y="' + (t[1] + fs * 1.47) + '">' + esc(tw) + '</text>' : '') + '</g>';
     });
