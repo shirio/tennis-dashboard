@@ -528,6 +528,69 @@
     "name": "Rohan Pandit"
    },
    "candidates": []
+  },
+  "andrew peterson": {
+   "name": "Andrew Peterson",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|2.5M|COTTONWOOD CLUB-CARTER"
+   ],
+   "searched_at": "2026-12-28T19:26",
+   "status": "found",
+   "pick": {
+    "name_raw": "Peterson, Andrew",
+    "gender": "M",
+    "city": "Cottonwood Heights",
+    "state": "UT",
+    "level": "2.5",
+    "rating_date": "12/25/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pDhx62BHyFzAAtwLL%2fTqbA%3d%3d&e=1",
+    "name": "Andrew Peterson"
+   },
+   "candidates": []
+  },
+  "tyler bench": {
+   "name": "Tyler Bench",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|2.5M|COTTONWOOD CLUB-CARTER"
+   ],
+   "searched_at": "2026-12-28T19:26",
+   "status": "found",
+   "pick": {
+    "name_raw": "Bench, Tyler",
+    "gender": "M",
+    "city": "Holladay",
+    "state": "UT",
+    "level": "2.5",
+    "rating_date": "12/25/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pDhx62BHyFxBkNABHKSkmA%3d%3d&e=1",
+    "name": "Tyler Bench"
+   },
+   "candidates": []
+  },
+  "carlos leon": {
+   "name": "Carlos Leon",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|2.5M|COTTONWOOD CLUB-CARTER"
+   ],
+   "searched_at": "2026-12-28T19:26",
+   "status": "found",
+   "pick": {
+    "name_raw": "Leon, Carlos",
+    "gender": "M",
+    "city": "Alpine",
+    "state": "UT",
+    "level": "2.5",
+    "rating_date": "12/24/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=5TnZqMVWQ%2bMVotqr65Qqtg%3d%3d&e=1",
+    "name": "Carlos Leon"
+   },
+   "candidates": []
   }
  },
  "sf": {
