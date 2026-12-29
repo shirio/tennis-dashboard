@@ -2092,7 +2092,7 @@ table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 17.6px); }
   table.pm td.c-sc { padding-top: 11px; }
   table.pm td.c-sc .scl { margin-bottom: 1.7px; }
   table.pm td.c-sc:not(:has(.wfr, .ovr)) { padding-bottom: calc(var(--rp) + 15.6px); }
-  table.pm .ovr { font-size: 10.5px; margin: 0 -10px 0 -18px; } /* clear of the opponents' team name */
+  table.pm .ovr { font-size: 10.5px; }  /* clear of the opponents' team name */
   table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 20.3px); }
 }
 /* a window too narrow for the full rows (site.js fitRows): Partner and Opponents share the squeeze, and a rating with its
