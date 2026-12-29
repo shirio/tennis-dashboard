@@ -936,7 +936,7 @@
     }
     rows.forEach(function (r, i) {
       if (opts.sepAfter != null && i === opts.sepAfter) h += '<span class="sep"></span>';
-      var cells = '<span class="pl">' + r.place + (opts.dot ? '.' : '') + '</span><span class="' + (r.me ? 'me ' : '') + (opts.wrap ? 'wrapn' : 'nw') + '">' + r.label + (r.tag ? ' ' + r.tag : '') + '</span>' + (hasTag ? (r.tag || '<span></span>') : '') + (pts ? '<span class="w w1 wp">' + r.st[6] + '</span>' : '') + stCells(r.st);
+      var cells = '<span class="pl">' + r.place + (opts.dot ? '.' : '') + '</span><span class="' + (r.me ? 'me ' : '') + (opts.wrap ? 'wrapn' : 'nw') + '">' + r.label + (r.tag ? ' ' + r.tag : '') + '</span>' + (hasTag ? (r.tag || '<span></span>') : '') + (pts ? '<span class="w w1 sg-pt">' + r.st[6] + '</span>' : '') + stCells(r.st);
       h += opts.rows ? '<div class="hr' + (r.href ? '" data-href="' + esc(r.href) : ' nolink') + '">' + cells + '</div>' : cells;
     });
     return (opts.wrap ? '<div>' : '<div class="scroll-x">') + '<div class="sg" style="grid-template-columns:' + cols + '">' + h + '</div></div>';
