@@ -62,3 +62,13 @@ def test_side_from_the_roster_when_the_header_gave_no_teams():
     c, a, b = _crawl()
     m = {**c["matches"]["L7"], "teams": ["|||", "|||"]}
     assert (S.side_of(m, a, ["Ann Lee", "Bo Ray"]), S.side_of(m, b, ["Cy Fox"]), S.side_of(m, b, ["No One"])) == (0, 1, None)
+
+
+def test_merging_a_sweep_and_listing_new_dqs():
+    from scripts.merge_dq_sweep import add_marks, tagged
+    marks = {"2026": {"L7": {"Ann Lee": "*"}}}
+    sweep = {"cards": {"2026": {"L7": {"marks": {"Ann Lee": "DQ*", "Sy Po": "SP"}}, "L8": {"marks": {}}}}}
+    assert add_marks(marks, sweep) == 1 and marks == {"2026": {"L7": {"Ann Lee": "DQ*"}}}
+    assert add_marks(marks, sweep) == 0
+    c, a, _ = _crawl({"Ann Lee": "DQ*", "Cy Fox": "*"})
+    assert tagged(c, 2026) == {"2026|Ann Lee|UTAH": {"teams": [a], "lines": 1, "awarded": 1}}   # a bare * is no DQ
