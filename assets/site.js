@@ -451,8 +451,12 @@
       part(M.main, function (a) { return !bay[a]; }, 'nc-main').replace('</svg>', '<rect class="nc-box" x="' + b[0] + '" y="' + b[1] + '" width="' + (b[2] - b[0]) + '" height="' + (b[3] - b[1]) + '" rx="3"/></svg>') + '</div>';
   }
   function mapStates() { var o = {}; (window.TM_STATES || [['NV', 'Nevada']]).forEach(function (s) { o[s[0]] = s[1]; }); return o; }
+  // phones: names at a size you can read (Shirin, 2026-12-28: "font too tiny"), so only the sections you can open are named,
+  // beside the map with a line to each, as on the area maps; tapping a grey section names it in the line under the title.
+  // [x, y, anchor, line from x, y, to x, y]
+  var SEC_PH = { 'Intermountain': [246, -20, 'middle', 246, -8, 246, 72], 'Northern California': [-4, 300, 'start', 52, 272, 82, 196], 'Mid-Atlantic': [846, 306, 'end', 748, 278, 652, 222] };
   function secSvg() {
-    var M = TM_MAPS, c = M.ca, sh = '', lb = '';
+    var M = TM_MAPS, c = M.ca, sh = '', lb = '', ph = window.matchMedia('(max-width: 760px)').matches;
     var defs = '<defs>' + MAP_GRAD + '<clipPath id="mpnc"><polygon points="0,0 400,0 400,' + c[2][1] + ' ' + c[2][0] + ',' + c[2][1] + ' ' + c[1][0] + ',' + c[1][1] + ' ' + c[0][0] + ',' + c[0][1] + ' 0,' + c[0][1] + '"/></clipPath>' +
       '<clipPath id="mpsc"><polygon points="0,' + c[0][1] + ' ' + c[0][0] + ',' + c[0][1] + ' ' + c[1][0] + ',' + c[1][1] + ' ' + c[2][0] + ',' + c[2][1] + ' 400,' + c[2][1] + ' 400,520 0,520"/></clipPath></defs>';
     Object.keys(M.sec).forEach(function (s) {
@@ -461,6 +465,12 @@
     });
     Object.keys(M.sec).forEach(function (s) {
       var x = M.sec[s].c[0], y = M.sec[s].c[1], on = secHasData(s);
+      if (ph) {
+        var P = on && (SEC_PH[s] || [x, y, 'middle']); if (!P) return;
+        lb += (P.length > 3 ? '<path d="M' + P[3] + ' ' + P[4] + 'L' + P[5] + ' ' + P[6] + '" stroke="#AEB8A8" stroke-width="2" fill="none"/>' : '') +
+          '<text class="mp-t mp-pt' + (P.length > 3 ? ' mp-e ond' : ' on') + '" data-sec="' + esc(s) + '" x="' + P[0] + '" y="' + P[1] + '" text-anchor="' + P[2] + '">' + esc(SEC_SHORT[s] || s) + '</text>';
+        return;
+      }
       if (M.east[s]) {
         var e = M.east[s];
         lb += '<path d="M' + (x + 8) + ' ' + y + 'L' + (e[0] - 6) + ' ' + (e[1] - 4) + '" stroke="#AEB8A8" stroke-width="1" fill="none"/><text class="mp-t mp-e' + (on ? ' ond' : '') + '" data-sec="' + esc(s) + '" x="' + e[0] + '" y="' + e[1] + '">' + esc(s) + '</text>';
@@ -477,8 +487,8 @@
       var nm = s, w = nm.split(' '), lines = nm.length < 12 ? [nm] : [w.slice(0, -1).join(' '), w[w.length - 1]];
       lb += '<text class="mp-t' + (on ? ' on' : '') + '" data-sec="' + esc(s) + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + lines.map(function (ln, i) { return '<tspan x="' + x + '" dy="' + (i ? '1.1em' : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
     });
-    lb += '<g class="mp-a nd" data-sec="Caribbean"><rect x="690" y="410" width="88" height="26" rx="8"/><text class="mp-t" x="734" y="427" text-anchor="middle">Caribbean</text></g>';
-    return '<svg class="mp-svg" viewBox="0 0 900 470" role="img" aria-label="USTA sections">' + defs + sh + lb + '</svg>';
+    if (!ph) lb += '<g class="mp-a nd" data-sec="Caribbean"><rect x="690" y="410" width="88" height="26" rx="8"/><text class="mp-t" x="734" y="427" text-anchor="middle">Caribbean</text></g>';
+    return '<svg class="mp-svg" viewBox="' + (ph ? '-6 -48 856 518' : '0 0 900 470') + '" role="img" aria-label="USTA sections">' + defs + sh + lb + '</svg>';
   }
   function stSvg(sec) {
     var m = STATE_MAPS[sec], S = TM_MAPS[m.key], have = mapStates(), cur = ST.toUpperCase(), sh = '', lb = '';
@@ -517,7 +527,7 @@
       // under the pill, right-aligned to it, but never past either edge of the window
       var left = Math.min(r.right - pop.offsetWidth, W - 8 - pop.offsetWidth);
       pop.style.left = Math.max(8, left) + 'px';
-      pop.addEventListener('mouseover', function (e) {
+      function name(e) {
         var t = e.target.closest('[data-sec], [data-st], path[data-area]'), h = pop.querySelector('.mp-hov');
         pop.querySelectorAll('.hov').forEach(function (x) { x.classList.remove('hov'); });
         if (!t) { h.textContent = ''; return; }
@@ -537,7 +547,8 @@
           if (h.scrollWidth > h.clientWidth) h.textContent = kt + ' · ' + sl.split(', ').map(function (n) { return n.replace(/^(northern|southern) /, '').replace(/^.*$/, function (x) { return (n !== x ? n.charAt(0).toUpperCase() + '. ' : '') + (SEC_ABBR[x] || x); }); }).join(', ');
         }
         else h.textContent = st === 'WV' ? 'West Virginia · no USTA league players' : (mapStates()[st] || st) + (mapStates()[st] ? '' : ' · no data yet');
-      });
+      }
+      pop.addEventListener('mouseover', name);
       pop.addEventListener('click', function (e) {
         e.stopPropagation();
         if (e.target.closest('.mp-back')) { show('sec'); return; }
@@ -545,6 +556,7 @@
         if (ta) { pickArea(ta.getAttribute('data-area')); return; }
         var t = e.target.closest('[data-sec], [data-st]'); if (!t) return;
         var k = t.getAttribute('data-sec'), st = t.getAttribute('data-st');
+        name(e);  // a tap on a grey one says what it is
         if (STATE_MAPS[k] && secHasData(k)) { show(k); return; }
         if (k === NC_SEC && secHasData(k)) { loadNcMap(function () { show('nc'); }); return; }
         if (k && secHasData(k)) {  // a section with one area (NorCal) goes straight to it
