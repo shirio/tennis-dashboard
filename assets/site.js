@@ -1888,7 +1888,7 @@
       var m = D.matches[x]; if (!m.r) return;
       var side = PO ? (m.hk === pok ? 'h' : 'a') : m.h === tid ? 'h' : 'a';
       m.lines.forEach(function (l) {
-        if (!l.w) return;
+        if (!l.w || l.dv) return;  // a line awarded to the opponents counts for no one's own W–L
         l[side].forEach(function (p) {
           var s = stats[p] || (stats[p] = { w: 0, l: 0, lines: {} });
           if (l.w === side) s.w++; else s.l++;

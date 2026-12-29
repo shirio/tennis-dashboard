@@ -64,3 +64,44 @@ def test_later_read_markers_land_on_the_players_line():
     add_dq_marks(c, 2026)
     assert "marks" not in c["matches"]["L1011847623"]["lines"][0]
     assert c["matches"]["L1011847623"]["lines"][1]["marks"] == {"Sheel Galliara": "DQ"}
+
+
+def _card(*lines, **kw):
+    return {"lines": [dict(line=l, players_home=h, players_away=a, score=s, winner=w, **({"marks": k} if k else {}))
+                      for l, h, a, s, w, k in lines], **kw}
+
+
+GELICO = _card(("#1 Doubles", ["DK", "AK"], ["AC", "GA"], "7-5 6-3", "away", {"GA": "DQ*"}),
+               ("#2 Doubles", ["DI", "MM"], ["LB", "ML"], "5-7 7-6 1-0", "away", None),
+               ("#3 Doubles", ["ZM", "MK"], ["JH", "YU"], "6-4 6-0", "home", None))
+MIA = _card(("#1 Singles", ["SS"], ["MH"], "6-1 6-4", "away", {"MH": "DQ*"}),
+            ("#2 Singles", ["CV"], ["ST"], "1-6 6-4 1-0", "home", None),
+            ("#1 Doubles", ["LR", "MP"], ["AZ", "BP"], "6-1 6-2", "away", None),
+            ("#2 Doubles", ["AM", "AR"], ["AP", "EA"], "6-1 7-6", "away", None),
+            ("#3 Doubles", ["NM", "CE"], ["TS", "HN"], "6-1 6-2", "away", None))
+
+
+def test_awarded_line_matches_the_scorecards_own_totals():
+    """1010602529 prints 2-1 and 68.52%; DTC #3 v DTC #1 (spring 2026) prints 2-3 and 41.25%."""
+    from engine.build_site import match_result, tie_totals
+    for m, res, pct in ((GELICO, (2, 1, "h"), 68.52), (MIA, (2, 3, "a"), 41.25)):
+        assert match_result(m) == res
+        _, _, h, a = tie_totals(m)
+        assert round(100 * h / (h + a), 2) == pct
+
+
+def test_plain_dq_and_unknown_marker_keep_the_played_result():
+    from engine.build_site import match_result
+    from engine.crawl_events import awarded
+    m = _card(("#1 Singles", ["A"], ["B"], "6-1 6-4", "away", {"B": "DQ"}))
+    assert match_result(m) == (0, 1, "a") and awarded(m["lines"][0]) is None
+    assert awarded({"players_home": ["A"], "players_away": ["B"], "dq": ["B"]}) is None
+    assert awarded({"players_home": ["A"], "players_away": ["B"], "marks": {"A": "*", "B": "DQ*"}}) == ""
+
+
+def test_star_left_on_a_stored_name():
+    from engine.crawl_events import add_dq_marks, awarded, star_names
+    c = {"matches": {"C1": _card(("#1 Singles", ["Eve Helmer - *"], ["B"], "6-1 6-4", "home", None))}}
+    add_dq_marks(c, 1999)
+    ln = c["matches"]["C1"]["lines"][0]
+    assert awarded(ln) == "away" and star_names(ln) == ["Eve Helmer"] and ln["players_home"] == ["Eve Helmer"]
