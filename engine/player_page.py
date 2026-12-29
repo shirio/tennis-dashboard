@@ -821,7 +821,8 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     from engine.home_place import city_state as _city_state
     city_state = _city_state(info, p)
     gword = {"F": "Woman", "M": "Man"}.get(info.get("gender") or "", "")  # unknown (mixed only, no list row): say nothing
-    sub = " · ".join(x for x in (city_state, gword) if x)
+    # where they play, in states split into areas: "Arlington, VA · NOVA", most teams first (Shirin, 2026-12-28)
+    sub = " · ".join(x for x in (city_state, ", ".join(info.get("areas") or []) or gword) if x)
     follow = json.dumps({"id": "p:" + p.get("id", ""), "type": "player", "page": info.get("page") or f'players/nv/{p.get("id", "")}.html',
                          "n": name, "pid": info.get("cpid")})
     # the follow star rides with the last word of the name, so it never wraps onto a line by itself
@@ -836,10 +837,11 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
     name_head, name_last = name[:_cut], name[_cut:]
     star = (f'<button class="star" type="button" data-follow="{_e(follow)}" aria-label="Follow: show on your homepage">'
             '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="#8E978B" stroke-width="1.4" stroke-linejoin="round"/></svg></button>')
+    area = f' data-area="{info["area"]}"' if info.get("area") else ""  # the State pill names it
     head = head_html(page_title(name, lvl, city_state), root, extra="\n" + canonical_html(page))
     # pview.js swaps each <i data-pv> slot for its part of the page, before site.js and player.js run
     return f"""{head}
-<body data-page="player" data-g="{g}">{header_html(root)}
+<body data-page="player" data-g="{g}"{area}>{header_html(root)}
 <main id="main">
 <section class="sec phd">
   <div class="who"><h1 class="t">{_e(name_head)}<span class="nmw">{_e(name_last)} {star}</span></h1><div class="sub">{_e(sub)}{lefty}</div><i data-pv="dh"></i></div><i data-pv="mh"></i>

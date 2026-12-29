@@ -25,6 +25,16 @@ AREAS = {
     "PENINSULA": ("VIRGINIA", "Peninsula"), "RICHMOND": ("VIRGINIA", "Richmond"), "ROANOKE": ("VIRGINIA", "Roanoke"),
     "SHENANDOAH": ("VIRGINIA", "Shenandoah"),
 }
+# the State pill's area picker for Virginia and Maryland, like NorCal's (Shirin, 2026-12-28). Codes are the site's
+# (?area=ri), names as AREAS shows them. Carroll and Talbot ran no 2026 leagues, so they are left out; DC is one area.
+AREA_CODES = {
+    "VA": {"NO": "NOVA", "LO": "Loudoun", "RI": "Richmond", "CV": "Charlottesville", "FB": "Fredericksburg",
+           "HR": "Hampton Roads", "PE": "Peninsula", "HB": "Harrisonburg", "SH": "Shenandoah", "LY": "Lynchburg",
+           "RO": "Roanoke"},
+    "MD": {"MO": "Montgomery", "PG": "Prince George's", "HO": "Howard", "AA": "Anne Arundel", "BA": "Baltimore",
+           "HF": "Harford", "FR": "Frederick", "HG": "Hagerstown", "CA": "Calvert", "CH": "Charles", "SM": "St. Mary's"},
+}
+_CODE_OF = {name: code for codes in AREA_CODES.values() for code, name in codes.items()}
 DISTRICT_OF = {k: v[0] for k, v in AREAS.items()}
 DISTRICTS = set(DISTRICT_OF.values())
 AREA_NAMES = {v[1] for v in AREAS.values()}
@@ -166,3 +176,8 @@ def _name_winners(crawl: dict) -> int:
 
 def is_regional(champ_name: str) -> bool:
     return "MID-ATLANTIC" in (champ_name or "").upper() and "REGIONAL CHAMPIONSHIP" in champ_name.upper()
+
+
+def area_code(league: str) -> str:
+    """The area picker's code for a Virginia or Maryland league or flight ("2026 RICHMOND Singles" -> "RI"), or ""."""
+    return _CODE_OF.get(league_area(league), "")

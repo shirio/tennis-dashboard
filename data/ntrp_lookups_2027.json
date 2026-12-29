@@ -528,6 +528,69 @@
     "name": "Rohan Pandit"
    },
    "candidates": []
+  },
+  "andrew peterson": {
+   "name": "Andrew Peterson",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|2.5M|COTTONWOOD CLUB-CARTER"
+   ],
+   "searched_at": "2026-12-28T19:26",
+   "status": "found",
+   "pick": {
+    "name_raw": "Peterson, Andrew",
+    "gender": "M",
+    "city": "Cottonwood Heights",
+    "state": "UT",
+    "level": "2.5",
+    "rating_date": "12/25/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pDhx62BHyFzAAtwLL%2fTqbA%3d%3d&e=1",
+    "name": "Andrew Peterson"
+   },
+   "candidates": []
+  },
+  "tyler bench": {
+   "name": "Tyler Bench",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|2.5M|COTTONWOOD CLUB-CARTER"
+   ],
+   "searched_at": "2026-12-28T19:26",
+   "status": "found",
+   "pick": {
+    "name_raw": "Bench, Tyler",
+    "gender": "M",
+    "city": "Holladay",
+    "state": "UT",
+    "level": "2.5",
+    "rating_date": "12/25/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pDhx62BHyFxBkNABHKSkmA%3d%3d&e=1",
+    "name": "Tyler Bench"
+   },
+   "candidates": []
+  },
+  "carlos leon": {
+   "name": "Carlos Leon",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|2.5M|COTTONWOOD CLUB-CARTER"
+   ],
+   "searched_at": "2026-12-28T19:26",
+   "status": "found",
+   "pick": {
+    "name_raw": "Leon, Carlos",
+    "gender": "M",
+    "city": "Alpine",
+    "state": "UT",
+    "level": "2.5",
+    "rating_date": "12/24/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=5TnZqMVWQ%2bMVotqr65Qqtg%3d%3d&e=1",
+    "name": "Carlos Leon"
+   },
+   "candidates": []
   }
  },
  "sf": {
@@ -10178,7 +10241,9 @@
    "name": "Hongtao Bao",
    "roster_ntrp": "3.5",
    "teams": [
-    "2027 MIXED 18 & OVER - SOUTH BAY|SB MIXED - 7.0|BAY CLUB SANTA CLARA 18MX7.0B"
+    "2027 ADULT 40 & OVER - SOUTH BAY|SB MEN - 4.0|BAY CLUB SANTA CLARA 40AM4.0A",
+    "2027 MIXED 18 & OVER - SOUTH BAY|SB MIXED - 7.0|BAY CLUB SANTA CLARA 18MX7.0B",
+    "2027 MIXED 18 & OVER - SOUTH BAY|SB MIXED - 8.0|BAY CLUB SANTA CLARA 18MX8.0B"
    ],
    "searched_at": "2026-12-25T15:32",
    "status": "found",
@@ -11813,6 +11878,111 @@
     "rating_type": "S",
     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=0ZUfEjmlTRa6CUtH9qAXiQ%3d%3d&e=1",
     "name": "Christina Lopez"
+   },
+   "candidates": []
+  },
+  "amanda jenkins": {
+   "name": "Amanda Jenkins",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 6.0|GOLDMAN TC 18MX6.0B"
+   ],
+   "searched_at": "2026-12-28T20:44",
+   "status": "found",
+   "pick": {
+    "name_raw": "Jenkins, Amanda",
+    "gender": "F",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "5/11/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=598htx3vbLxuFBiXLRnU0w%3d%3d&e=1",
+    "name": "Amanda Jenkins"
+   },
+   "candidates": []
+  },
+  "unn seo park": {
+   "name": "Unn Seo Park",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 6.0|GOLDMAN TC 18MX6.0B"
+   ],
+   "searched_at": "2026-12-28T20:44",
+   "status": "found",
+   "pick": {
+    "name_raw": "Park, Unn Seo",
+    "gender": "F",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/23/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=VjLUTdgTNKpbNlMGEfDCoA%3d%3d&e=1",
+    "name": "Unn Seo Park"
+   },
+   "candidates": []
+  },
+  "tyler will": {
+   "name": "Tyler Will",
+   "roster_ntrp": "4.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA MEN - 4.5|TIBURON PEN C 40AM4.5A"
+   ],
+   "searched_at": "2026-12-28T20:44",
+   "status": "found",
+   "pick": {
+    "name_raw": "Will, Tyler",
+    "gender": "M",
+    "city": "MILL VALLEY",
+    "state": "CA",
+    "level": "4.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Bbt0XBrNlKfanerSwgzQVQ%3d%3d&e=1",
+    "name": "Tyler Will"
+   },
+   "candidates": []
+  },
+  "victoria endsley": {
+   "name": "Victoria Endsley",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 ADULT 40 & OVER - EAST BAY|EB WOMEN - 3.5 - 1|WASHINGTON PK 40AW3.5A"
+   ],
+   "searched_at": "2026-12-28T20:44",
+   "status": "found",
+   "pick": {
+    "name_raw": "Endsley, Victoria",
+    "gender": "F",
+    "city": "Alameda",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/31/2023",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=DYFTVYu9eAXWYE6hAMjftw%3d%3d&e=1",
+    "name": "Victoria Endsley"
+   },
+   "candidates": []
+  },
+  "cesar donofrio": {
+   "name": "Cesar DOnofrio",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MID PENINSULA|MP MEN - 3.5|LADERA OAKS 40AM3.5A"
+   ],
+   "searched_at": "2026-12-28T20:44",
+   "status": "found",
+   "pick": {
+    "name_raw": "DOnofrio, Cesar",
+    "gender": "M",
+    "city": "Portola Valley",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=OK5%2fwaKCZexAr%2frrK82WSw%3d%3d&e=1",
+    "name": "Cesar DOnofrio"
    },
    "candidates": []
   }
