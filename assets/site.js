@@ -2488,6 +2488,8 @@
     // by the calendar, so a season a region doesn't play never brings back a year-old one
     return y ? all : all.filter(function (x) { return x.at > all[0].at - 4; });
   }
+  // an opened league's list is its top teams: a small trophy by each says so without a label row (Shirin's T3, 2026-12-28)
+  var TROPHY = '<svg class="tpi" width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="Top team"><path d="M4.5 1.5h7v4.2a3.5 3.5 0 0 1-7 0z" fill="#C9962E"/><path d="M4.5 2.8H2.2c0 2.4.9 3.6 2.6 3.9M11.5 2.8h2.3c0 2.4-.9 3.6-2.6 3.9" stroke="#C9962E" stroke-width="1.2" fill="none"/><path d="M7.3 9h1.4v2.6H7.3zM5 11.8h6v2H5z" fill="#B07F1F"/></svg>';
   function seasonsBlock(IX, year, opts) {
     setTimeout(fitSeasons, 0);
     opts = opts || {};
@@ -2511,7 +2513,7 @@
           var wins = ks.map(function (k) {
             var x = lg[k], w = x.win;
             return (t === 'Tri-Level' ? '<span class="lvs">' + triChips(x.level, dv, leagueUrl(y, s, k)) + '</span>' : lvChip(x.level, dv, leagueUrl(y, s, k))) +
-              '<span class="nw" style="overflow:hidden;text-overflow:ellipsis">' + (w ? '<a href="' + esc(teamUrl(y, s, w[0])) + '">' + esc(w[1] || '') + '</a>' + (w[2] && String(w[1] || '').indexOf('\u00b7') < 0 ? ' <span class="cap">' + esc(w[2]) + '</span>' : '') : '') + '</span>' +
+              '<span class="nw" style="overflow:hidden;text-overflow:ellipsis">' + (w ? TROPHY + '<a href="' + esc(teamUrl(y, s, w[0])) + '">' + esc(w[1] || '') + '</a>' + (w[2] && String(w[1] || '').indexOf('\u00b7') < 0 ? ' <span class="cap">' + esc(w[2]) + '</span>' : '') : '') + '</span>' +
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
