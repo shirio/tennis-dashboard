@@ -105,3 +105,11 @@ def test_star_left_on_a_stored_name():
     add_dq_marks(c, 1999)
     ln = c["matches"]["C1"]["lines"][0]
     assert awarded(ln) == "away" and star_names(ln) == ["Eve Helmer"] and ln["players_home"] == ["Eve Helmer"]
+
+
+def test_marker_makes_a_d_only_with_evidence():
+    from engine.build_site import dq_level
+    assert dq_level("2.5", "YAa7uMdVGv/EZ0iTMFu98Q==", 2026) == "4.0d"  # Sheel: the fix, not his sign-up level
+    assert dq_level("4.5c", "1crn658/ooncvLBRTNflug==", 2026) == "4.5d"  # Mia: USTA's mid-year C
+    assert dq_level("4.0", "FNWcAUU/D4ajgGZlHnpjzA==", 2024) == "4.0"  # Gelico: nothing says he was moved up
+    assert dq_level("4.0s", None, 2024) == "4.0s"

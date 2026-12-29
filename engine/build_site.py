@@ -1450,6 +1450,17 @@ def _playoff_done(c: dict, matches: dict) -> bool:
     return bool(dates) and max(dates) < _dt.date.today()
 
 
+def dq_level(text: str, tl_pid: str | None, year: int) -> str:
+    """The season's rating of a player TennisLink marks (DQ): the D in data/rating_overrides.json, else USTA's mid-year
+    "C" read as the D it is. Any other rating stays: a roster level is the one from sign-up, and a marker alone doesn't
+    say they were moved up, so match rows and the ratings chart agree."""
+    from engine.build_directory import _overrides_by_id
+    o = (_overrides_by_id().get(tl_pid or "") or {}).get(str(year)) or {}
+    if o.get("rating_type") == "D":
+        return f"{float(o['level']):.1f}d"
+    return re.sub(r"c$", "d", str(text))
+
+
 def _people_table(pids: set, crawl: dict, info: dict, year: int) -> dict:
     out = {}
     for pid in pids:
@@ -2892,7 +2903,7 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
             # she played that year (Shirin, 2026-12-08)
             for p in sb.dq_pids:
                 if p in people and people[p][2]:
-                    people[p][2] = re.sub(r"[A-Za-z]$", "", str(people[p][2])).strip() + "d"
+                    people[p][2] = dq_level(people[p][2], ((crawl.get("people") or {}).get(p) or {}).get("tl_pid"), year)
             for a in [p for p in people if p in ALIAS]:  # aliases show as the real person (their page and rating)
                 real = ALIAS[a]
                 people.setdefault(real, _people_table({real}, crawl, people_info, year)[real])
