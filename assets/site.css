@@ -1077,6 +1077,14 @@ g.mp-a { stroke: none; } g.mp-a rect { fill: #E8ECE4; } g.mp-a.hov rect { fill: 
 .mp-s.nd, .mp-nd { fill: #8E978B; }
 .mp-nd { font-size: 11px; pointer-events: none; }
 .mp-t.mp-e { pointer-events: auto; cursor: default; }
+/* phones: the maps draw at under half size, so their type is set about twice as big to read at 13 to 14px (Shirin, 2026-12-28) */
+@media (max-width: 760px) {
+  .mp-t.mp-pt { font-size: 32px; cursor: pointer; }
+  .mp-st .mp-s { font-size: 22px; }
+  .mp-st circle.mp-a { r: 22px; }
+  .mp-nd { font-size: 19px; }
+  .mp-hov { font-size: 13px; }
+}
 /* a flight card keeps its Standings width while Schedule shows: the hidden standings still set the
    card's width, at no height (the schedule had shrunk the card to its title row) (Shirin, 2026-12-02) */
 .card [data-panel="st"][hidden] { display: block !important; height: 0; overflow: hidden; visibility: hidden; }
