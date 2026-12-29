@@ -121,8 +121,12 @@
       'style="transform:rotate(' + (up ? 0 : 180) + 'deg)"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg>' + n + '</span>';
   }
   // sets from the player's side, one per line; sets she won on a win are green, sets she lost on a loss are red
-  // 1 = disqualified on this line, 2 = TennisLink gave the player's win to the opponents without a DQ (Shirin, 2026-12-28)
-  function dqWord(k) { return k ? ' <span class="dqt">(' + (k === 2 ? 'overturned' : 'DQ') + ')</span>' : ''; }
+  // 1 = disqualified on this line, 2 = TennisLink gave this player's line to the opponents without a DQ (Shirin, 2026-12-28)
+  // (said only where the official winner isn't who won on court)
+  function dqWord(k, r) {
+    var w = k === 1 ? 'DQ' : k === 2 && r.aw != null && r.aw !== r.w ? 'overturned' : '';
+    return w ? ' <span class="dqt">(' + w + ')</span>' : '';
+  }
   // every set in one color, for a line whose official winner the score alone can't show
   function flat(s, played, won) {
     return String(s).split(/\s+/).filter(Boolean).map(function (x) {
@@ -440,7 +444,7 @@
           var p = person(s[0]), rt = s[1], d = rt ? s[2] : null, one = (sgl || [])[i];
           if (one) { rt = fx(one[0], 2); d = one[1] - one[0]; }
           return '<span class="pn">' + nameLink(p) +
-            dqWord(s[3]) +
+            dqWord(s[3], r) +
             rates((us || [])[i], rt, one, wko || d == null ? '' : delta(d)) + '</span>';
         }).join('');
       }
@@ -449,7 +453,7 @@
         return p.h ? '<a href="' + esc(p.h) + '">' + lab + '</a>' : lab;
       }
       // "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner
-      var meDq = dqWord(r.md);
+      var meDq = dqWord(r.md ? 1 : r.ms ? 2 : 0, r);
       // it always shows, rating and change only when known: a match newer than the last ratings run has neither
       // (Shirin, 2026-12-08); on a default, only the side that showed up gets it (2026-12-03)
       var me = (wko && r.o && !before && !meDq) ? '' : '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq +
