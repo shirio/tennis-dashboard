@@ -796,8 +796,9 @@ class SeasonBuilder:
         o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
         if w and sides[0] and sides[1] and _retire.is_retired(ln.get("score"), m.get("league"), ln.get("status")):
             o["rt"] = 1  # the losing side retired: partial score (Shirin, 2026-12-14)
-        if w and sides[0] and sides[1] and _retire.is_timed(ln.get("score"), m.get("league"), ln.get("status")):
-            o["tm"] = 1  # time ran out: a clock beside the last set (Shirin, 2026-12-28)
+        tm = w and sides[0] and sides[1] and _retire.is_timed(ln.get("score"), m.get("league"), ln.get("status"))
+        if tm:
+            o["tm"] = tm  # time ran out: a clock beside that set, counted from the end (Shirin, 2026-12-28)
         if q:
             o["q"] = q
             hp = line_win_pct(sides[0], sides[1], q, ref, playoff=str(m.get("_id") or "").startswith("C"))
