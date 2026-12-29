@@ -917,12 +917,12 @@
   function stCells(r) {
     return '<span class="w w1">' + r[0] + '</span><span class="l">' + r[1] + '</span><span class="w w2">' + r[2] + '</span><span class="l">' + r[3] + '</span><span class="w w2">' + r[4] + '</span><span class="l">' + r[5] + '</span>';
   }
-  // rows: [{place, label (html), tag (html), st:[6], me}]
+  // rows: [{place, label (html), tag (html), st:[6, or 7 with the points a flight is ranked by], me}]
   function standings(rows, opts) {
     opts = opts || {};
     // the playoff tag sits right after the team name, not in a column of its own (Shirin, 2026-12-02)
-    var hasTag = false;
-    var cols = 'max-content ' + (opts.wrap ? 'minmax(0, 1fr)' : 'minmax(min-content, max-content)') + (hasTag ? ' max-content' : '') + ' repeat(6, max-content)';
+    var hasTag = false, pts = rows.some(function (r) { return r.st.length > 6; });
+    var cols = 'max-content ' + (opts.wrap ? 'minmax(0, 1fr)' : 'minmax(min-content, max-content)') + (hasTag ? ' max-content' : '') + (pts ? ' max-content' : '') + ' repeat(6, max-content)';
     var E = '<span></span><span></span>' + (hasTag ? '<span></span>' : '');
     // opts.title (playoff cards): title with where + dates tucked right under it, in the left columns beside the
     // link / Matches / W L header rows; team rows start below whichever side is taller (Shirin, 2026-12-02)
@@ -932,11 +932,11 @@
         (opts.more ? '<span class="stmore" style="grid-column:' + (hasTag ? 4 : 3) + ' / -1">' + opts.more + '</span>' : '<span style="grid-column:' + (hasTag ? 4 : 3) + ' / -1"></span>') +
         '<span class="gh"><span>Matches</span></span><span class="gh"><span>Lines</span></span><span class="gh"><span>Sets</span></span>' + stHeads(rows.map(function (r) { return r.st; }));
     } else {
-      h = E + '<span class="gh"><span>Matches</span></span><span class="gh"><span>Lines</span></span><span class="gh"><span>Sets</span></span>' + E + stHeads(rows.map(function (r) { return r.st; }));
+      h = E + (pts ? '<span class="gh gp"><span>Points</span></span>' : '') + '<span class="gh"><span>Matches</span></span><span class="gh"><span>Lines</span></span><span class="gh"><span>Sets</span></span>' + E + (pts ? '<span></span>' : '') + stHeads(rows.map(function (r) { return r.st; }));
     }
     rows.forEach(function (r, i) {
       if (opts.sepAfter != null && i === opts.sepAfter) h += '<span class="sep"></span>';
-      var cells = '<span class="pl">' + r.place + (opts.dot ? '.' : '') + '</span><span class="' + (r.me ? 'me ' : '') + (opts.wrap ? 'wrapn' : 'nw') + '">' + r.label + (r.tag ? ' ' + r.tag : '') + '</span>' + (hasTag ? (r.tag || '<span></span>') : '') + stCells(r.st);
+      var cells = '<span class="pl">' + r.place + (opts.dot ? '.' : '') + '</span><span class="' + (r.me ? 'me ' : '') + (opts.wrap ? 'wrapn' : 'nw') + '">' + r.label + (r.tag ? ' ' + r.tag : '') + '</span>' + (hasTag ? (r.tag || '<span></span>') : '') + (pts ? '<span class="w w1 wp">' + r.st[6] + '</span>' : '') + stCells(r.st);
       h += opts.rows ? '<div class="hr' + (r.href ? '" data-href="' + esc(r.href) : ' nolink') + '">' + cells + '</div>' : cells;
     });
     return (opts.wrap ? '<div>' : '<div class="scroll-x">') + '<div class="sg" style="grid-template-columns:' + cols + '">' + h + '</div></div>';
@@ -2420,6 +2420,8 @@
     else if (hw != null && !m.r && hw !== 50) mtag = winTag(hw > 50 ? hw : 100 - hw, (hw > 50 ? 'h' : 'a') === Ls, true);
     var lw = homeLeft ? r[0] : r[1], lr = homeLeft ? r[1] : r[0];
     var tb = m.tb ? '<span class="mt-sets">' + tieTwo(tieBy(m, homeLeft), m.r && m.r[2] === (homeLeft ? 'h' : 'a')) + '</span>' : '';
+    // TennisLink gave the whole match to one side: the lines under it add up differently
+    if (m.aw) tb = '<span class="mt-sets"><span class="ovr">overturned</span></span>';
     // the headline score sits over the set scores, team names reaching out left and right (Shirin, 2026-12-02)
     // headline (round 28, Shirin 2026-12-22): names one weight, the winner in the line cards' green wash; names wrap in
     // their own half; captains and the tie line share one row under them; score, tie line and chance centered

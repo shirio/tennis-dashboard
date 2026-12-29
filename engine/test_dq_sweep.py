@@ -92,3 +92,16 @@ def test_a_points_league_is_compared_on_lines_only():
     assert S.differing(c, a, v, [{"match_id": "7", "result": "2-1 Confirmed"}]) == []
     assert S.differing(c, a, v, [{"match_id": "7", "result": "1-2 Confirmed"}]) == [("L7", "1-2", "Won 2-1")]
     assert S.printed_records([["Team Name", "Something else"], ["Oaks", "1"]]) == {}
+
+
+def test_a_match_awarded_whole_is_recorded_and_the_rest_listed():
+    """HRCA-S Navy's four Daytime matches: TennisLink prints 0-3 while their scorecards still check lines they won."""
+    from scripts.merge_dq_sweep import add_awarded
+    m = {"teams": ["X|L|F|NAVY", "X|L|F|TEAL"], "district": "COLORADO", "league": "2026 X",
+         "lines": [{"line": f"#{i} Doubles", "winner": w, "score": "6-0 6-0"} for i, w in ((1, "away"), (2, "away"), (3, "home"))]}
+    u = lambda mk, t, p: {"year": 2026, "match": mk, "team": f"X|L|F|{t}", "printed": p, "ours": "?"}  # noqa: E731
+    awards = {}
+    left = add_awarded(awards, {"unexplained": [u("L1", "NAVY", "Lost 0-3"), u("L1", "TEAL", "Won 3-0"),
+                                                u("L2", "NAVY", "Lost 1-2"), u("L3", "NAVY", "Won 2-1")]},
+                       {2026: {"matches": {"L1": m, "L2": m, "L3": m}, "teams": {}}})
+    assert awards == {"2026": {"L1": "away"}} and len(left) == 1 and left[0].startswith("L3")

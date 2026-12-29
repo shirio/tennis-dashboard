@@ -2416,17 +2416,18 @@ def _mdy_key(s):
 def _crawl_team_records(year: int) -> dict[str, tuple[int, int]]:
     """{crawl team id: (wins, losses)} from the year's crawled team matches, for
     teams the site has no standings for (e.g. a team missing from a league's
-    standings page). A team match goes to the side that won more lines."""
-    from engine.crawl_events import load_crawl, standing_lines
+    standings page)."""
+    from engine.build_site import match_result
+    from engine.crawl_events import load_crawl
     rec: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for m in ((load_crawl(year) or {}).get("matches") or {}).values():
         teams = m.get("teams") or []
         if m.get("kind") == "champ" or len(teams) != 2:
             continue
-        won = [sum(1 for ln in standing_lines(m) if ln.get("winner") == side) for side in ("home", "away")]
-        if won[0] == won[1]:
+        won = match_result(m)[2]
+        if not won:
             continue
-        w = 0 if won[0] > won[1] else 1
+        w = "ha".index(won)
         rec[teams[w]][0] += 1
         rec[teams[1 - w]][1] += 1
     return {k: (v[0], v[1]) for k, v in rec.items()}

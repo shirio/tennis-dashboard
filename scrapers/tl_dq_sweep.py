@@ -342,9 +342,12 @@ class Sweep:
         return None
 
     def standings(self, y, c):
-        from engine.crawl_events import add_dq_marks
+        from engine import retire
+        from engine.crawl_events import add_awarded_matches, add_dq_marks
         crawl, fl = self.load(y, c)
         add_dq_marks(crawl, y)
+        add_awarded_matches(crawl, y)
+        retire.learn([crawl])
         off = 0
         for f, teams in fl.items():
             left = {t: v for t, v in teams.items() if v["matches"]}
