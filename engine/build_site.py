@@ -2738,6 +2738,21 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
     return out
 
 
+def clinched(flights: list[dict], ma: dict) -> str | None:
+    """The first-place team of a league still being played, once no match left can change it: more wins than any other
+    team could still reach (Shirin, 2026-12-28: fall's Mixed Tri has one match left and its winner is settled)."""
+    left = defaultdict(int)
+    for f in flights:
+        for mid in f["mids"]:
+            if not ma[mid].get("r"):
+                left[ma[mid].get("h")] += 1
+                left[ma[mid].get("a")] += 1
+    rows = sorted((r for f in flights for r in f["st"]), key=lambda r: -r[1])
+    if not rows or any(r[1] + left[r[0]] >= rows[0][1] for r in rows[1:]):
+        return None
+    return rows[0][0]
+
+
 def played_lines(year_crawls: dict) -> dict:
     """{pid: (sorted singles dates, sorted doubles dates)}: every played line that isn't mixed or a default."""
     from engine.crawl_history import _is_mixed
@@ -2988,6 +3003,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                         if best:
                             tt = tm[best[0]]
                             w = [best[0], tt["n"], tt.get("cap"), False]
+                    elif v["status"] == "progress" and (t0 := clinched(v["flights"], ma)):
+                        w = [t0, tm[t0]["n"], tm[t0].get("cap"), False]
                     summ[k] = {"tag": v["tag"], "div": v["div"], "level": v["level"], "n": v["n"],
                                "status": status, "win": w, "champs": v.get("champs") or {}}
                     if any(f.get("ar") for f in v["flights"]):  # NorCal: teams and winner per area

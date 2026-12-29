@@ -2403,13 +2403,14 @@
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
           // a tap on Wkday / Tri only opens the group: no full-name card over the rows below (Shirin, 2026-12-03)
-          // one level only, or any level still in progress: nothing to open (Shirin, 2026-12-04, "no expand until done");
+          // any level still undecided: nothing to open (Shirin, 2026-12-04, "no expand until done"). One-level leagues
+          // open like the rest (Shirin, 2026-12-28: 70+ and Tri), and a level counts once its first place can't change;
           // its chips already link to the leagues, the triangle's room stays so the
           // rows line up (Shirin, 2026-12-04)
-          if (ks.length === 1 || ks.some(function (k) { return lg[k].status !== 'complete'; })) return '<div class="lrow"><span class="tri" aria-hidden="true" style="visibility:hidden">' + TRI(false) + '</span><span class="tg" style="cursor:default"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
+          if (!ks.some(function (k) { return lg[k].win; }) || ks.some(function (k) { return lg[k].status !== 'complete' && !lg[k].win; })) return '<div class="lrow"><span class="tri" aria-hidden="true" style="visibility:hidden">' + TRI(false) + '</span><span class="tg" style="cursor:default"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span></div>';
           return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
-            '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
+            '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden><span class="lwh">top team</span>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
       }).join('');
