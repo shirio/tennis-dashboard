@@ -170,7 +170,12 @@
     var known = [];
     // k[3] = the computer's level for an appealed year: an appeal down moved them 0.5 below it, an appeal up 0.5 above
     (yrsIn || []).forEach(function (t) {
-      if (t[1] != null && (!cur || t[0] <= cur)) known.push([t[0], +t[1], String(t[2] || '').toLowerCase(), t[3] === 'd' ? +t[1] + 0.5 : (t[3] === 'u' ? +t[1] - 0.5 : null)]);
+      if (t[1] == null || (cur && t[0] > cur)) return;
+      // a mid-season DQ (t[4] = level and letter before it, and how far into the year it came): the rating they started
+      // the year with, then the D as its own dot in between (Shirin's board pick A, 2026-12-28)
+      var q = t[4];
+      if (q) known.push([t[0], +q[0], String(q[1] || '').toLowerCase(), null], [t[0], +t[1], String(t[2] || '').toLowerCase(), null, q[2]]);
+      else known.push([t[0], +t[1], String(t[2] || '').toLowerCase(), t[3] === 'd' ? +t[1] + 0.5 : (t[3] === 'u' ? +t[1] - 0.5 : null)]);
     });
     var est = null;
     if (bump && /^(up|lean_up|down|lean_down)$/.test(bump.call) && level != null) {
@@ -186,7 +191,16 @@
     var vals = known.map(function (k) { return k[1]; }).concat(known.filter(function (k) { return k[3] != null; }).map(function (k) { return k[3]; }), est != null ? [est] : []);
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = Math.max(hi - lo, 0.5);
     var top = 20, ph = 18, h = top + ph + 18, xs = {};
-    years.forEach(function (yy, i) { xs[yy] = 16 + i * (w - 32) / Math.max(1, years.length - 1); });
+    // a DQ's year is at least 68px wide, so its two labels never touch; as the last year on the chart it gets its own room
+    var gap = (w - 32) / Math.max(1, years.length - 1), wide = {}, xn = 16;
+    known.forEach(function (k) { if (k[4] != null) wide[k[0]] = 1; });
+    years.forEach(function (yy, i) { xs[yy] = xn; xn += i === years.length - 1 ? (wide[yy] ? 40 : 0) : wide[yy] ? Math.max(68, gap) : gap; });
+    if (Object.keys(wide).length) w = Math.max(w, Math.round(xn + 16));
+    function xk(k) {
+      if (k[4] == null) return xs[k[0]];
+      var a = xs[k[0]], b = xs[k[0] + 1];
+      return b == null ? a + 40 : Math.min(b - 32, Math.max(a + 32, a + k[4] * (b - a)));
+    }
     function yv(v) { return top + (hi - v) / span * ph; }
     function yinv(yy) { return hi - (yy - top) / ph * span; }
     function col(v) { return GBG[g][lvIx(v)][1]; }
@@ -210,24 +224,24 @@
       out.push('L' + fx(x1, 1) + ',' + fx(y1, 1));
       return out.join(' ');
     }
-    var last = known[known.length - 1], xFirst = xs[known[0][0]], xLast = xs[last[0]];
+    var last = known[known.length - 1], xFirst = xk(known[0]), xLast = xk(last);
     var d = 'M' + fx(xFirst, 1) + ',' + fx(yv(known[0][1]), 1);
-    for (var j = 1; j < known.length; j++) d += ' ' + step(xs[known[j - 1][0]], yv(known[j - 1][1]), xs[known[j][0]], yv(known[j][1]));
+    for (var j = 1; j < known.length; j++) d += ' ' + step(xk(known[j - 1]), yv(known[j - 1][1]), xk(known[j]), yv(known[j][1]));
     // unique per svg: the phone and desktop graphs share a page, and a gradient inside a hidden svg won't paint
     var gid = 'hg' + (++HN), xspan = Math.max(1e-6, xLast - xFirst);
-    var stops = known.map(function (k) { return '<stop offset="' + fx((xs[k[0]] - xFirst) / xspan, 2) + '" stop-color="' + col(k[1]) + '"/>'; }).join('');
+    var stops = known.map(function (k) { return '<stop offset="' + fx((xk(k) - xFirst) / xspan, 2) + '" stop-color="' + col(k[1]) + '"/>'; }).join('');
     var out = '<defs><linearGradient id="' + gid + '" x1="' + fx(xFirst, 1) + '" x2="' + fx(xLast, 1) + '" y1="0" y2="0" gradientUnits="userSpaceOnUse">' + stops + '</linearGradient></defs>';
     var stroke = known.length > 1 ? 'url(#' + gid + ')' : col(known[0][1]);
     out += '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
     if (est != null) {
-      var x0 = xs[last[0]], x1 = xs[years[years.length - 1]], c = est > last[1] ? '#1E7B3A' : '#A33A2E';
+      var x0 = xk(last), x1 = xs[years[years.length - 1]], c = est > last[1] ? '#1E7B3A' : '#A33A2E';
       out += '<path d="M' + fx(x0, 1) + ',' + fx(yv(last[1]), 1) + ' ' + step(x0, yv(last[1]), x1, yv(est)) + '" fill="none" stroke="' + c + '" ' +
         'stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>' +
         '<circle cx="' + fx(x1, 1) + '" cy="' + fx(yv(est), 1) + '" r="3" fill="' + c + '" stroke="#FFFFFF" stroke-width="1.5"/>' +
         '<text x="' + fx(x1, 1) + '" y="' + fx(yv(est) - 8, 1) + '" font-size="12" font-weight="500" text-anchor="middle" fill="' + c + '">' + fx(est, 1) + '</text>';
     }
     known.forEach(function (k) {
-      var x = xs[k[0]], yd = yv(k[1]), ly = yd;
+      var x = xk(k), yd = yv(k[1]), ly = yd;
       // appealed year: a faint dashed ring at the computer's level, dotted to the level after the appeal (option C, Shirin 2026-12-16)
       if (k[3] != null) {
         var yg = yv(k[3]), sg = yg < yd ? 1 : -1;
