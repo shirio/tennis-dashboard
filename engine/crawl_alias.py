@@ -12,6 +12,11 @@ person with a TennisLink id, the same name and a compatible gender who played
 on the same team (same captain + division for renamed STATE/CAPTAIN/DIVISION
 teams, punctuation ignored), in any crawled season. No hit, or several, stays
 as it is. A name-only match is never folded.
+
+A disqualified player often splits in two: rosters from before the DQ show the
+old level, the NTRP list the new one, and the two share no team. So an alias
+TennisLink tags (DQ) also joins the one person with an id, the same name and
+gender in the same district (_dq_aliases).
 """
 from __future__ import annotations
 
@@ -70,6 +75,7 @@ def alias_map(years: dict | None = None) -> dict:
                 if not (ga and gender.get(real) and gender.get(real) != ga) and sigs[pid] & sigs[real]]
         if len(hits) == 1:
             out[pid] = hits[0]
+    out.update(_dq_aliases(years, by_name, gender, out))
     out.update(_nickname_aliases(names, sigs, played, gender, out))
     if cache:
         _MAP = out
@@ -78,6 +84,32 @@ def alias_map(years: dict | None = None) -> dict:
             for pid, person in (years[y].get("people") or {}).items():
                 if pid in reals:
                     _REAL[pid] = person
+    return out
+
+
+def _dq_aliases(years: dict, by_name: dict, gender: dict, taken: dict) -> dict:
+    """{x: alias: real pid} for the aliases a scorecard tags (DQ), by name and district. None or several stays."""
+    from engine.crawl_events import dq_names, saved_dq_marks
+    out: dict = {}
+    for y, c in years.items():
+        saved, people, ms = saved_dq_marks(y), c.get("people") or {}, c.get("matches") or {}
+        for pid, person in people.items():
+            nk = _nkey(person.get("name") or "")
+            if not str(pid).startswith("x:") or pid in taken or nk not in by_name:
+                continue
+            tagged = any(
+                nk == _nkey(n) for mid, line, _ in person.get("matches") or []
+                for ln in (ms.get(mid) or {}).get("lines") or [] if ln.get("line") == line
+                for n in dq_names({**ln, "marks": {**(ln.get("marks") or {}), **{
+                    n: k for n, k in saved.get(mid, {}).items()
+                    if n in (ln.get("players_home") or []) + (ln.get("players_away") or [])}}}))
+            if not tagged:
+                continue
+            ga = gender.get(pid)
+            hits = [r for r in by_name[nk] if r in people and people[r].get("area") == person.get("area")
+                    and not (ga and gender.get(r) and gender.get(r) != ga)]
+            if len(hits) == 1:
+                out[pid] = hits[0]
     return out
 
 

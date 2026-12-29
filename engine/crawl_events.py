@@ -202,6 +202,7 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
         tag_mixed_playoffs(crawl)
         fill_roster_levels(crawl)
         add_dq_marks(crawl, year)
+        add_awarded_matches(crawl, year)
     if _LOADED is not None:
         _LOADED[year] = crawl
     return crawl
@@ -567,11 +568,26 @@ def crawl_events(crawl: dict, pbn: dict, existing: list[R.CourtEvent] = ()
 _STAR = re.compile(r"\s-\s*\*$")
 
 
+def saved_dq_marks(year: int) -> dict:
+    """{match key: {name: marker}} read after the crawl (data/dq_marks.json)."""
+    f = ROOT / "data" / "dq_marks.json"
+    return (json.loads(f.read_text()) if f.exists() else {}).get(str(year)) or {}
+
+
+def add_awarded_matches(crawl: dict, year: int) -> None:
+    """Matches TennisLink awarded whole to one side, whatever the lines say (data/awarded_matches.json: year -> match key
+    -> "home"/"away"). The scorecard keeps its checkmarks and carries no star; only its team score, the results list and the
+    standings show it."""
+    f = ROOT / "data" / "awarded_matches.json"
+    for key, side in (json.loads(f.read_text()).get(str(year), {}) if f.exists() else {}).items():
+        if key in crawl["matches"]:
+            crawl["matches"][key]["awarded"] = side
+
+
 def add_dq_marks(crawl: dict, year: int) -> None:
     """Scorecard markers read after the crawl (data/dq_marks.json: year -> match key -> {name: marker}), put on the
     lines those players played."""
-    f = ROOT / "data" / "dq_marks.json"
-    for key, marks in ((json.loads(f.read_text()) if f.exists() else {}).get(str(year)) or {}).items():
+    for key, marks in saved_dq_marks(year).items():
         for ln in ((crawl.get("matches") or {}).get(key) or {}).get("lines") or []:
             on = {n: marks[n] for n in (ln.get("players_home") or []) + (ln.get("players_away") or []) if n in marks}
             if on:
@@ -621,10 +637,10 @@ def awarded(line: dict) -> str | None:
 def standing_lines(m: dict) -> list[dict]:
     """A match's lines as TennisLink's team score counts them: an awarded line is a 6-0 6-0 win for the side it went
     to (its scorecards' lines won and game winning % both work out that way: matches 1010602529 and DTC #3 v DTC #1,
-    spring 2026). For team results, standings and tiebreaks only; ratings and the page's lines keep the played score."""
+    spring 2026). A match awarded whole counts every line that way (add_awarded_matches). For team results, standings and tiebreaks only; ratings and the page's lines keep the played score."""
     out = []
     for ln in m.get("lines") or []:
-        side = awarded(ln)
+        side = m.get("awarded") or awarded(ln)
         out.append(ln if side is None else
                    {**ln, "winner": side, "score": "6-0 6-0" if side else "", "status": "Completed"})
     return out

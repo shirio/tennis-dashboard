@@ -577,3 +577,16 @@ document.addEventListener('click', function (e) {
   card.classList.toggle(cls, on);
   b.textContent = on ? 'Show less' : b.dataset.n;
 });
+
+// Partners: "Q △" sorts by what each partner did for the rating: most gained, then most lost, then back to most
+// matches. A partner with no change stays last; the collapsed list keeps its length (Shirin, 2026-12-29)
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.pdh');
+  if (!b) return;
+  var rows = [].slice.call(b.parentNode.querySelectorAll('.hr')), shown = rows.filter(function (r) { return !r.classList.contains('xp'); }).length;
+  rows.forEach(function (r, i) { if (r._i == null) { r._i = i; var d = r.querySelector('.pd').getAttribute('data-d'); r._d = d == null ? null : +d; } });
+  var dir = !b.classList.contains('sorted') ? -1 : b.classList.contains('up') ? 0 : 1;
+  rows.sort(function (x, y) { return (dir && ((x._d == null) - (y._d == null) || dir * (x._d - y._d))) || x._i - y._i; });
+  rows.forEach(function (r, i) { r.classList.toggle('xp', i >= shown); b.parentNode.appendChild(r); });
+  b.classList.toggle('sorted', !!dir); b.classList.toggle('up', dir === 1);
+});

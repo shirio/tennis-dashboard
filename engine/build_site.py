@@ -355,8 +355,7 @@ def _stage(cf: dict) -> str:
 
 def _sets(line: dict, league=""):
     s = _retire.completed(line.get("score"), league, line.get("status"))
-    w = sum(a > b for a, b in s)
-    return w, len(s) - w
+    return sum(a > b for a, b in s), sum(b > a for a, b in s)  # a set the clock stopped level is nobody's
 
 
 def _games(line: dict, league=""):
@@ -366,15 +365,34 @@ def _games(line: dict, league=""):
 
 
 def _no1_doubles_breaks(m: dict) -> bool:
-    """Does the winner of No. 1 doubles take a match still level on sets and games? Nevada's league rules say so
-    for every league, and USTA Intermountain's for 40 & Over in every state (local, Districts, Sectionals).
-    Elsewhere it isn't known, so the match stays undecided."""
+    """Does the winner of No. 1 doubles take a match still level on sets and games? Every local league of ours: Nevada's
+    rules say so, USTA Intermountain's for 40 & Over, and TennisLink scored 13 of the 14 others level in 2026 that way
+    (Utah, Idaho, Colorado, Maryland, Virginia). At playoffs only Intermountain's rules are known to."""
     if m.get("kind") == "champ":
         return (m.get("level") or "").upper().startswith("USTA/INTERMOUNTAIN")
-    if (m.get("district") or "").upper() == "NEVADA":
-        return True
-    return ((m.get("section") or "").upper() == "USTA/INTERMOUNTAIN"
-            and bool(re.search(r"\b40\s*(&|AND)\s*OVER", (m.get("league") or "").upper())))
+    return ((m.get("district") or "").upper() == "NEVADA"
+            or (m.get("section") or "").upper() in ("USTA/INTERMOUNTAIN", "USTA/MID ATLANTIC"))
+
+
+def line_points(m: dict, ln: dict) -> int:
+    """What a line is worth in the team score. NorCal's four-line 40+ counts No. 1 doubles twice, so its matches end 3-2
+    and never level (TennisLink's printed results, all 1,870 of 2026; earlier years weren't checked)."""
+    return 2 if (_norcal_40(m) and len(m.get("lines") or []) == 4 and (ln.get("line") or "").startswith("#1 Doubles")) else 1
+
+
+def _norcal_40(m: dict) -> bool:
+    return ((m.get("district") or "").upper() == "NO. CALIFORNIA" and m.get("kind") != "champ"
+            and bool(re.match(r"20(2[6-9]|[3-9]\d) ADULT 40\s*&\s*OVER", (m.get("league") or "").upper())))
+
+
+def points_ranked(matches) -> bool:
+    """Is this flight ranked by points (what each line is worth, added up) and not by team wins? All of Washington D.C.,
+    Harford County 18+, and NorCal's four-line 40+, read off TennisLink's printed standings (2026-12-29)."""
+    ms = [m for m in matches if played(m) and m.get("kind") != "champ"]
+    return bool(ms) and all(
+        (m.get("district") or "").upper().startswith("WASHINGTON D.C.")
+        or "HARFORD ADULT 18 & OVER" in (m.get("league") or "").upper()
+        or (_norcal_40(m) and len(m["lines"]) == 4) for m in ms)
 
 
 def tie_totals(m: dict) -> list:
@@ -395,12 +413,12 @@ def played(m: dict) -> bool:
 
 
 def match_result(m: dict):
-    """(home lines, away lines, winner 'h'/'a'/None). A tied match goes to the team that lost fewer sets, then
+    """(home score, away score, winner 'h'/'a'/None): lines won, with NorCal 40+'s No. 1 doubles counted twice. A tied match goes to the team that lost fewer sets, then
     fewer games, then the winner of No. 1 doubles where the league uses it. (The rules put game winning % before
     No. 1 doubles, but in one match it is always level when games are.)"""
     lines = standing_lines(m)
-    h = sum(ln.get("winner") == "home" for ln in lines)
-    a = sum(ln.get("winner") == "away" for ln in lines)
+    h = sum(line_points(m, ln) for ln in lines if ln.get("winner") == "home")
+    a = sum(line_points(m, ln) for ln in lines if ln.get("winner") == "away")
     if h != a:
         return h, a, ("h" if h > a else "a")
     hs, as_, hg, ag = tie_totals(m)
@@ -421,8 +439,7 @@ def tally(matches: list[dict], side_key) -> dict:
         if not played(m):
             continue
         H, A = st[side_key(m, 0)], st[side_key(m, 1)]
-        h, a, w = match_result(m)
-        H[2] += h; H[3] += a; A[2] += a; A[3] += h
+        w = match_result(m)[2]
         if w == "h":
             H[0] += 1; A[1] += 1
         elif w == "a":
@@ -430,32 +447,54 @@ def tally(matches: list[dict], side_key) -> dict:
         for ln in standing_lines(m):
             sw, sl = _sets(ln, m.get("league"))
             if ln.get("winner") == "home":
+                H[2] += 1; A[3] += 1
                 H[4] += sw; H[5] += sl; A[4] += sl; A[5] += sw
             elif ln.get("winner") == "away":
+                A[2] += 1; H[3] += 1
                 A[4] += sw; A[5] += sl; H[4] += sl; H[5] += sw
+            else:  # defaulted by both: a line and two sets lost each, as TennisLink counts it
+                H[3] += 1; A[3] += 1
+                H[5] += 2; A[5] += 2
     return st
+
+
+def points(matches: list[dict], side_key) -> dict:
+    """{team key: points}: the team scores of its matches added up."""
+    out = defaultdict(int)
+    for m in matches:
+        if played(m):
+            h, a, _ = match_result(m)
+            out[side_key(m, 0)] += h
+            out[side_key(m, 1)] += a
+    return out
 
 
 def order(st: dict, keys=None, matches=(), side_key=None) -> list:
     """Standings order: most team wins, then USTA Reg. 2.03H(2): most individual matches (lines) won,
     head-to-head, fewest sets lost, fewest games lost, best game winning %. The first step that separates level
     teams does so, and any still level start again from the top. Head-to-head counts only when all the level teams
-    have played each other and one beat all the others.
+    have played each other and one beat all the others. Flights ranked by points start from those instead.
 
     Nevada's rulebook sets an order only for a 2-2 team match (7.04B), so its standings fall back to the national
     order; TennisLink's printed standings follow it in all 21 fall 2026 Nevada flights it was pulled for."""
     keys = list(keys if keys is not None else st)
     z = [0] * 6
+    pts = points(matches, side_key) if points_ranked(matches) else None
+    # TennisLink's NorCal tables skip head-to-head; every other section's use it (1,850 printed tables, 2026-12-29)
+    h2h = not any((m.get("district") or "").upper() == "NO. CALIFORNIA" and m.get("kind") != "champ" for m in matches)
     games = defaultdict(lambda: [0, 0])
+    missed = defaultdict(int)
     met = defaultdict(list)  # (team, opponent) -> [did team win?]
     for m in matches:
         if not played(m):
             continue
         h, a = side_key(m, 0), side_key(m, 1)
         _, _, hg, ag = tie_totals(m)
+        blank = 12 * sum(ln.get("winner") not in ("home", "away") for ln in standing_lines(m))  # defaulted by both
         for t, won, lost in ((h, hg, ag), (a, ag, hg)):
             games[t][0] += won
             games[t][1] += lost
+            missed[t] += blank
         w = match_result(m)[2]
         if w:
             met[h, a].append(w == "h")
@@ -472,8 +511,8 @@ def order(st: dict, keys=None, matches=(), side_key=None) -> list:
 
     row = lambda t: st.get(t) or z  # noqa: E731
     pct = lambda t: games[t][0] / (sum(games[t]) or 1)  # noqa: E731
-    before = [lambda t: -row(t)[0], lambda t: -row(t)[2]]
-    after = [lambda t: row(t)[5], lambda t: games[t][1], lambda t: -pct(t), lambda t: row(t)[1]]
+    before = [lambda t: -pts[t]] if pts is not None else [lambda t: -row(t)[0], lambda t: -row(t)[2]]
+    after = [lambda t: row(t)[5], lambda t: games[t][1] + missed[t], lambda t: -pct(t), lambda t: row(t)[1]]
 
     def split(group, step):
         by = defaultdict(list)
@@ -488,7 +527,7 @@ def order(st: dict, keys=None, matches=(), side_key=None) -> list:
             parts = split(group, step)
             if len(parts) > 1:
                 return [t for p in parts for t in rank(p)]
-        top = beat_all(group)
+        top = beat_all(group) if h2h else None
         if top is not None:
             return [top] + rank([t for t in group if t != top])
         for step in after:
@@ -862,6 +901,8 @@ class SeasonBuilder:
             o["r"] = [h, a, w]
             if h == a:
                 o["tb"] = tie_totals(m)
+            if m.get("awarded"):  # the whole match went to one side, whatever the lines say
+                o["aw"] = 1
         return o
 
     def build(self) -> dict:
@@ -918,6 +959,9 @@ class SeasonBuilder:
                 st.pop(None, None)
                 ordered = order(st, fl["teams"], fms, key)
                 fl["st"] = [[t] + st.get(t, [0] * 6) for t in ordered]
+                if points_ranked(fms):  # what these flights are ranked by, in a column of its own
+                    pts = points(fms, key)
+                    fl["st"] = [r + [pts[r[0]]] for r in fl["st"]]
                 fl["mids"] = sorted(fl["mids"], key=lambda x: (_dk(self.matches[x]["date"]), x))
             # unplayed matches dated well before the crawl's latest result were never played
             pending = sum(1 for mid in all_mids if not played(self.matches[mid])
