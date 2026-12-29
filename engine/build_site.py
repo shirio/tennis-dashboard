@@ -1350,14 +1350,15 @@ def season_level(person: dict, year: int) -> str:
     """The player's level for a year-`year` crawl's season (P[3]). A crawl's own "level" is the rating TennisLink
     showed when it was crawled, which for a past year is often a later one (Danika Johnson's 2025 Fall 2.5 rows
     showed her 12/31/2025 3.0c; Shirin, 2026-12-03). When that rating was set at or after year-end `year`
-    (or we can't date it) and the year's roster level differs, the roster level is the one in effect. A player with a page shows the season
-    their ratings chart shows, and a letter only ever comes with a rating dated for that season or before."""
+    (or we can't date it) and the year's roster level differs, the roster level (no letter) is the one in effect."""
     lv = _lvl_text(person.get("level"), None)
-    pid = person.get("tl_pid") or _url_par1(person.get("history_url"))
     try:
         n = float(person.get("ntrp") or 0)
     except ValueError:
         n = 0
+    # the season the ratings chart on their page shows wins, and a letter only comes with a rating dated for that
+    # season or before (Shirin, 2026-12-28: Amy Pan)
+    pid = person.get("tl_pid") or _url_par1(person.get("history_url"))
     if on_page := (PAGE_YEARS.get(pid) or {}).get(year):
         return on_page
     if not lv:  # no rating on the list: the season's roster level (Shirin, 2026-12-09: Michele Kreuzberger)
