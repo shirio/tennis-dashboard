@@ -363,7 +363,7 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
         r.append(sg)
         if sg is not None and dn < DIR_LINES:
             r[2] = None
-    if code.upper() == "SF":  # NorCal rows carry their areas for the area picker (Shirin, 2026-12-17)
+    if _areas_cached(code.upper()):  # NorCal, VA, MD rows carry their areas for the area picker (Shirin, 2026-12-17)
         rows = [r + [_AREA_ROW.get(id(src)) or ""] for r, src in zip(rows, src_rows)]
     ryears = rec_years(code)
     # Rows sorted by name, so the rows in the page are the first ones the default sort shows.
@@ -406,8 +406,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             sec[f"d{i}"] = "h"
     cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("qs", "shIQ"), ("mx", "mxQ"), ("wd", "WTN"), ("ws", "WTN"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
     # Record (W-L) sits in Win power, one plain right-aligned column; "All time" picker over "Record" (Shirin, 2026-12-07)
-    if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
-        cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
+    # the Bump group is always in the Columns menu, off by default; off-season (engine/season.py) it's only there for
+    # people who go looking (Shirin, 2026-12-28: "a hidden column, so it's still available to them")
+    cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
     sec.update({"q": "w", "qs": "w", "mx": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
                 "r": "w", "rp": "w",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
@@ -2587,8 +2588,18 @@ def _nv_bumps(players: list[dict], links: dict, usta: list[dict]) -> tuple[dict,
         from engine import ratings as R
     except ImportError:
         return {}, {}
-    level_by_id = {p["id"]: format_ntrp(usta[i].get("level"), usta[i].get("rating_type"))
-                   for i, p in links.items() if usta[i].get("level") is not None}
+    try:
+        from engine.bump import CURRENT_RATING_YEAR as by
+    except ImportError:
+        by = YEAR_FROM
+    # Bump starts from the level on the list of the year it forecasts (2027: the year-end 2026 list)
+    rows = usta if by == YEAR_FROM else _usta_rows(by)
+    by_par1 = {_par1(r.get("history_url")): r for r in rows if r.get("history_url")}
+    level_by_id = {}
+    for i, p in links.items():
+        r = usta[i] if rows is usta else by_par1.get(_par1(usta[i].get("history_url")))
+        if r and r.get("level") is not None:
+            level_by_id[p["id"]] = format_ntrp(r.get("level"), r.get("rating_type"))
     copies = []
     for p in players:
         q = dict(p)
@@ -3147,7 +3158,8 @@ def _region_movers(pages: dict, page_cpid: dict, info: dict) -> dict:
         if not cpid or not rec.get("usta"):
             continue
         by.setdefault(code, []).append((rec, None, v.get("hist") or [], cpid))
-    return {c: _home_movers(pp, _nc_areas_cached() if c == "SF" else None) for c, pp in by.items()}
+    from engine.build_site import STATE_AREAS
+    return {c: _home_movers(pp, _areas_cached(c) if c in STATE_AREAS else None) for c, pp in by.items()}
 
 
 def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
@@ -3240,7 +3252,7 @@ def _state_bumped(code: str, pid_page: dict) -> dict | None:
         if pg:
             page_of.setdefault(person.get("tl_pid") or _par1(person.get("history_url")) or cpid, pg)
     bumped = []
-    areas = _nc_areas() if code.upper() == "SF" else {}  # NorCal: each row's areas for the picker
+    areas = _areas_cached(code.upper())  # NorCal, VA, MD: each row's areas for the picker
     for k, r in new.items():
         o = old.get(k)
         if not o:
@@ -3372,8 +3384,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
             code = next((c for c, n in STATE_NAMES.items() if n.upper() == area.upper()), "NV" if area == "NEVADA" else "") \
                 or next((c for c, d in AREA_DISTRICT.items() if d == area.upper().replace("USTA/", "")), "")
             w = [usta, b.get("levels") or 1, _nc(v["p"]["name"]), rec["page"], b.get("margin") or 0, code]
-            # NorCal: the player's areas, so an area's Home lists its own (Shirin, 2026-12-17)
-            w.append(_nc_areas_cached().get(cpid, "") if code == "SF" else "")
+            # NorCal, VA, MD: the player's areas, so an area's Home lists its own (Shirin, 2026-12-17, 2026-12-28)
+            w.append(_areas_cached(code).get(cpid, ""))
             w.append("M" if i.get("gender") == "M" else "F")  # colors the level (Shirin, 2026-12-21)
             watch.append(w)
     watch.sort(key=lambda w: (-w[1], -float(w[0][:3]), -w[4]))
@@ -3529,16 +3541,19 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
                 home[c] = hp
     # rows: [level, steps, name, page, margin, gender] (+ areas for NorCal)
     watch_by = {c: [w[:5] + [w[7]] for w in watch if w[5] == c][:10] for c in codes}
-    if "SF" in watch_by:  # NorCal: each area's top 10 too, tagged with the player's areas
+    from engine.build_site import STATE_AREAS
+    for ac in STATE_AREAS:  # NorCal, VA, MD: each area's top 10 too, tagged with the player's areas
+        if ac not in watch_by:
+            continue
         seen: dict = {}
         keep = []
-        for i, w in enumerate(w for w in watch if w[5] == "SF"):
+        for i, w in enumerate(w for w in watch if w[5] == ac):
             ars = (w[6] if len(w) > 6 else "").split()
             if i < 10 or any(seen.get(a, 0) < 10 for a in ars):
                 keep.append(w[:5] + [w[7], " ".join(ars)])
             for a in ars:
                 seen[a] = seen.get(a, 0) + 1
-        watch_by["SF"] = keep
+        watch_by[ac] = keep
     if os.environ.get("SITE_ARGS_DUMP"):  # dev: rerun build_site alone from this dump
         import pickle
         Path(os.environ["SITE_ARGS_DUMP"]).write_bytes(pickle.dumps((codes, info, line_tl, watch_by, home)))
@@ -3671,35 +3686,43 @@ _AREA_ROW: dict[int, str] = {}  # id(NorCal directory row) -> the areas its play
 
 
 def _area_js(code: str) -> str:
-    """The directory's place name, and for NorCal its area filter: the area picked in the State pill (?area= or the
-    saved one) keeps only players who played there (Shirin, 2026-12-17: "show in all the area directories you
-    played in"). Rows end with their areas ("DN SA")."""
-    from engine.build_site import STATE_NAMES, NC_AREAS
+    """The directory's place name, and for a state with areas (NorCal, VA, MD) its area filter: the area picked in the
+    State pill (?area= or the saved one) keeps only players who played there (Shirin, 2026-12-17: "show in all the
+    area directories you played in"). Rows end with their areas ("DN SA"). NorCal saves its pick as tmArea, other
+    states as tmArea.<state> (assets/site.js areaKey)."""
+    from engine.build_site import STATE_NAMES, STATE_AREAS
     name = json.dumps(STATE_NAMES.get(code.upper(), code))
-    if code.upper() != "SF":
+    if code.upper() not in STATE_AREAS:
         return f"var PLACE = {name}; function areaOk() {{ return true; }}"
-    return (f"var NCAREAS = {json.dumps(NC_AREAS)};\n"
+    key = "tmArea" if code.upper() == "SF" else "tmArea." + code.lower()
+    return (f"var NCAREAS = {json.dumps(STATE_AREAS[code.upper()])};\n"
             "var NCA = (function() { var q = new URLSearchParams(location.search).get('area');\n"
-            "  if (q == null) { try { q = localStorage.getItem('tmArea'); } catch (e) {} }\n"
+            f"  if (q == null) {{ try {{ q = localStorage.getItem('{key}'); }} catch (e) {{}} }}\n"
             "  q = String(q || '').toUpperCase(); return NCAREAS[q] ? q : ''; })();\n"
             f"var PLACE = NCA ? NCAREAS[NCA] : {name};\n"
             "function areaOk(r) { return !NCA || (' ' + (r[r.length - 1] || '') + ' ').indexOf(' ' + NCA + ' ') >= 0; }\n"
             "ROWS = ROWS.filter(areaOk);")
 
 
-_NC_AREAS_MEMO: dict = {}
+_AREAS_MEMO: dict = {}
 
 
-def _nc_areas_cached() -> dict[str, str]:
-    if "a" not in _NC_AREAS_MEMO:
-        _NC_AREAS_MEMO["a"] = _nc_areas()
-    return _NC_AREAS_MEMO["a"]
+def _areas_cached(code: str) -> dict[str, str]:
+    """{crawl id or TennisLink id: "DN SA"} for a state with areas (NorCal, VA, MD); {} for any other."""
+    from engine.build_site import STATE_AREAS
+    if code not in STATE_AREAS:
+        return {}
+    if code not in _AREAS_MEMO:
+        _AREAS_MEMO[code] = _player_areas(code)
+    return _AREAS_MEMO[code]
 
 
-def _nc_areas() -> dict[str, str]:
-    """Each NorCal player's areas by crawl id and by TennisLink id, from the flights of their crawled teams: a player
-    shows in every area's directory they played in (Shirin, 2026-12-17). Section-wide flights name no area."""
-    from engine.build_site import flight_area, _subflight
+def _player_areas(code: str) -> dict[str, str]:
+    """Each player's areas in a state with areas, by crawl id and by TennisLink id, from the flights of their crawled
+    teams there: a player shows in every area's directory they played in (Shirin, 2026-12-17). Section-wide and
+    state-wide flights name no area."""
+    from engine.build_site import AREA_DISTRICT, STATE_NAMES, _subflight, state_flight_area
+    district = (AREA_DISTRICT.get(code) or STATE_NAMES[code]).upper()
     teams = _CRAWL.get("teams") or {}
     out = {}
     for cpid, person in (_CRAWL.get("people") or {}).items():
@@ -3709,10 +3732,10 @@ def _nc_areas() -> dict[str, str]:
         ars = set()
         for tid in tids:
             t = teams.get(tid) or {}
-            if t.get("district") != "NO. CALIFORNIA":
+            if (t.get("district") or "").split(" - ")[0].upper() != district:  # "VIRGINIA - RICHMOND"
                 continue
             fl = t.get("flight") or ""
-            a = flight_area(t.get("league") or "", _subflight(fl) or fl.split(" / ")[0])
+            a = state_flight_area(code, t.get("league") or "", _subflight(fl) or fl.split(" / ")[0])
             if a:
                 ars.add(a)
         if ars:
@@ -3721,6 +3744,41 @@ def _nc_areas() -> dict[str, str]:
             if k:
                 out.setdefault(k, out[cpid])
     return out
+
+
+_AREA_NAMES_MEMO: dict = {}
+
+
+def _player_area_names(cpid: str | None, page: str) -> tuple[list[str], str]:
+    """(every area a player's crawled teams played in, most teams first; the area's code when it is their only one and
+    in their own state, else ""). For the player page's city line, "Arlington, VA · NOVA", and its State pill (Shirin,
+    2026-12-28). Only for pages of states with areas and DC, whose players also play in Virginia and Maryland."""
+    from engine.build_site import AREA_DISTRICT, NC_AREAS, STATE_AREAS, _subflight, state_flight_area
+    from engine.midatlantic import league_area
+    code = page.split("/")[1].upper() if page.count("/") == 2 else ""
+    code = {"NORCAL": "SF"}.get(code, code)
+    if code not in STATE_AREAS and code != "DC":
+        return [], ""
+    if not _AREA_NAMES_MEMO:
+        nc = (AREA_DISTRICT.get("SF") or "").upper()
+        for tid, t in (_CRAWL.get("teams") or {}).items():
+            lg, fl = t.get("league") or "", t.get("flight") or ""
+            nm = league_area(lg)
+            if not nm and nc and (t.get("district") or "").split(" - ")[0].upper() == nc:
+                nm = NC_AREAS.get(state_flight_area("SF", lg, _subflight(fl) or fl.split(" / ")[0]), "")
+            _AREA_NAMES_MEMO[tid] = nm
+    tids = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("teams") or []
+    if isinstance(tids, str):
+        tids = json.loads(tids)
+    n: dict[str, int] = {}
+    for tid in tids:
+        if nm := _AREA_NAMES_MEMO.get(tid):
+            n[nm] = n.get(nm, 0) + 1
+    names = sorted(n, key=lambda a: (-n[a], a))
+    if code == "DC" and names == ["Washington DC"]:
+        return [], ""  # one area, and the city says it
+    own = {v: k for k, v in STATE_AREAS.get(code, {}).items()}
+    return names, own.get(names[0], "") if len(names) == 1 else ""
 
 
 def _returning_people() -> list[tuple[str, dict]]:
@@ -3745,7 +3803,7 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
     from engine.crawl_history import person_player_keys
     core = person_player_keys(players, _CRAWL) if _CRAWL else {}
     iy, it = DIR_YEARS.index(YEAR_FROM), DIR_YEARS.index(YEAR_TO)
-    areas = _nc_areas() if code.upper() == "SF" else {}
+    areas = _areas_cached(code.upper())
     rows = []
     for r in usta:
         k = _par1(r.get("history_url")) or ""
@@ -3789,7 +3847,7 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
     newest = _newest_lists()
     crawls = {y: load_crawl(y) or {} for y in [*range(CRAWL_FIRST_YEAR, YEAR_FROM + 1), *_later_seasons()]}
     nv = code.upper() == STATE
-    areas = _nc_areas() if code.upper() == "SF" else {}
+    areas = _areas_cached(code.upper())
     rows = []
     for cpid, pg in sorted(pid_page.items(), key=lambda x: x[1]):
         # NorCal's pages live in players/norcal/, not players/sf/ (Shirin, 2026-12-21: NorCal parity)
@@ -4104,8 +4162,14 @@ def build_directory() -> dict:
                 info["cur_year"] = YEAR_FROM if not placeholder else None
             # Once the next year-end list is out, the call it predicted is settled:
             # don't show it as a prediction on top of the new level.
-            info["bump"] = None if r27.get("level") is not None else bump
-            info["bump_settled"] = r27.get("level") is not None
+            # (a Bump that already forecasts the year after it, from the newest list's level, is never settled)
+            try:
+                from engine.bump import CURRENT_RATING_YEAR as _by
+            except ImportError:
+                _by = YEAR_FROM
+            settled = _by <= YEAR_FROM and r27.get("level") is not None
+            info["bump"] = None if settled else bump
+            info["bump_settled"] = settled
             info_by_id[page_id] = info
         by_year = {YEAR_FROM: r, YEAR_TO: r27}
         th = tr_hist.get(_nkey(r["name"])) or {}
@@ -4240,6 +4304,7 @@ def build_directory() -> dict:
             if not info.get("bump") and not info.get("bump_settled") and page_cpid.get(pid) in crawl_bumps:
                 info = dict(info, bump=crawl_bumps[page_cpid[pid]])
             info = dict(info, cpid=page_cpid.get(pid), page=_page_href(pid))
+            info["areas"], info["area"] = _player_area_names(info["cpid"], info["page"])
             hist = _with_shiq(v["p"], v["hist"], v["pit"])
             html = player_page.player_html(v["p"], info, hist, link_for, _site_team_name)
             Path(_page_href(pid)).write_text(html, encoding="utf-8")
