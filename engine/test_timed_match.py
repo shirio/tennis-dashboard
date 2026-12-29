@@ -19,6 +19,9 @@ def test_clock_only_when_time_cut_it_short():
     assert not retire.is_timed("7-5 3-3", "", "Completed")
     assert not retire.is_timed("7-5 3-3", "", "")  # not read yet: never guessed
     assert not retire.is_timed("", "", "Timed Match")
+    assert retire.is_timed("7-5 3-3", "", "Timed Match") == 1
+    assert retire.is_timed("5-7 4-1 1-0", "", "Timed Match") == 2  # the second set was cut short, then a match tiebreak
+    assert retire.is_timed("5-4 1-6 1-0", "", "Timed Match") == 3
     retire.ONE_SET.add("PRO")
     assert not retire.is_timed("6-4", "Pro", "Timed Match")
 

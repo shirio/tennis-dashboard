@@ -377,6 +377,8 @@ a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px;
 .lrow:has(> .lwin:not([hidden])) > .lvs { visibility: hidden; }
 .lrow .lvs a.lv.lvt { padding: 1px 6px; border-radius: 6px; }
 .lwin { grid-column: 2 / -1; margin-left: 4px; display: grid; grid-template-columns: max-content minmax(0,1fr) max-content; column-gap: 10px; row-gap: 6px; align-items: center; padding: 4px 0 8px; font-size: 14px; }
+.lwin .tpi { vertical-align: -1.5px; margin-right: 6px; }
+.lrow .lwin .lvs { margin-left: 0; }  /* Tri's range lines up with the other chips */
 .natl { padding: 1px 8px; border-radius: 999px; background: #FBE7B5; color: #7A4A00; font-size: 12px; font-weight: 600; }
 
 /* FAQ */

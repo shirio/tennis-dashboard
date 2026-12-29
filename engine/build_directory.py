@@ -155,6 +155,16 @@ def _tr_history() -> dict[str, dict[int, float]]:
     return out
 
 
+def _fill_letters(by_year: dict, tl_id: str | None) -> None:
+    """A roster-only season (level, no letter) takes the letter of the rating a list dates to that season or before."""
+    from engine.build_site import dated_letter
+    for y, v in by_year.items():
+        if v and v.get("level") is not None and not v.get("rating_type"):
+            t = dated_letter(tl_id or "", v["level"], y)
+            if t:
+                by_year[y] = dict(v, rating_type=t.upper())
+
+
 def _self_rate_after_gap(by_year: dict) -> None:
     """Mark a roster-only season (level, no letter) as S when the two seasons
     before it are blank and she played some season before those."""
@@ -3092,6 +3102,7 @@ def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str, first_year
                 if y > ry and v.get("level") is not None and not v.get("rating_type") \
                         and float(v["level"]) == float(nl["level"]):
                     by_year[y] = dict(v, rating_type=nl.get("rating_type"))
+    _fill_letters(by_year, tl_pid)
     _fill_manual(by_year, tl_pid)
     _self_rate_after_gap(by_year)
     played = sorted(y for y, v in by_year.items() if v.get("level") is not None)
@@ -3352,7 +3363,7 @@ _RAW_PLAYERS: dict = {}  # player id -> engine-scale record
 
 def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
-    from engine.build_site import build_site, _bump_brief, STATE_NAMES, _dkey as _bs_dkey
+    from engine.build_site import build_site, _bump_brief, STATE_NAMES, PAGE_YEARS, _dkey as _bs_dkey
     from engine.crawl_events import load_crawl, crawl_dir
     from engine.crawl_history import load_line_timelines
     info: dict[str, dict] = {}
@@ -3392,6 +3403,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
         if not cpid:
             continue
         i = info_by_id.get(pg) or v.get("info") or {}
+        # match rows show the season the player's ratings chart shows (Shirin, 2026-12-28: Amy Pan's 2024)
+        PAGE_YEARS[cpid] = {y: f"{float(l_):.1f}{(t_ or '').lower()}" for y, l_, t_ in i.get("years") or [] if l_ is not None}
         lvl = i.get("cur_level", i.get("level"))
         let = i.get("cur_type", i.get("rating_type")) or ""
         usta = f"{float(lvl):.1f}{let.lower()}" if lvl is not None else ""
@@ -4241,6 +4254,7 @@ def build_directory() -> dict:
             tl = _tl_year_levels(YEAR_FROM).get(_par1(r.get("history_url")))
             if tl:
                 by_year[YEAR_FROM] = dict(r, rating_type=None, **tl)
+        _fill_letters(by_year, _par1(r.get("history_url")))
         _fill_manual(by_year, _par1(r.get("history_url")))
         # Two blank seasons since she last played: the rating expired, so the
         # season she comes back in is a self-rate (Shirin: Darian McCauley 2025 = 3.0 S).

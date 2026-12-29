@@ -1191,8 +1191,8 @@
   function tieText(by, won) { return by[0] ? by[1] + ' ' + by[0] : 'D1 ' + (won ? 'win' : 'loss'); }
   // the number centers under the match score and the word hangs off to its right (Shirin, 2026-12-22)
   function tieTwo(by, leftWon) { return by[0] ? '<span class="tb"><span class="tbg" aria-hidden="true">' + by[0] + ' </span>' + by[1] + ' ' + by[0] + '</span>' : leftWon ? WC_L + ' D1 win' : 'D1 win ' + WC_R; }
-  // time ran out during the last set: a small clock beside it, drawn by .tmk (Shirin, 2026-12-28)
-  function tmSet(l, i, sets, h) { return l.tm && i === sets.length - 1 ? '<span class="tmk">' + h + '</span>' : h; }
+  // time ran out during a set (l.tm counts from the last): a small clock beside it, drawn by .tmk (Shirin, 2026-12-28)
+  function tmSet(l, i, sets, h) { return l.tm && i === sets.length - l.tm ? '<span class="tmk">' + h + '</span>' : h; }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
     // anywhere on the match's top row toggles its lines, gaps included (Shirin, 2026-12-02)
@@ -2488,6 +2488,8 @@
     // by the calendar, so a season a region doesn't play never brings back a year-old one
     return y ? all : all.filter(function (x) { return x.at > all[0].at - 4; });
   }
+  // an opened league's list is its top teams: a small trophy by each says so without a label row (Shirin's T3, 2026-12-28)
+  var TROPHY = '<svg class="tpi" width="13" height="13" viewBox="0 0 16 16" role="img" aria-label="Top team"><path d="M4.5 1.5h7v4.2a3.5 3.5 0 0 1-7 0z" fill="#C9962E"/><path d="M4.5 2.8H2.2c0 2.4.9 3.6 2.6 3.9M11.5 2.8h2.3c0 2.4-.9 3.6-2.6 3.9" stroke="#C9962E" stroke-width="1.2" fill="none"/><path d="M7.3 9h1.4v2.6H7.3zM5 11.8h6v2H5z" fill="#B07F1F"/></svg>';
   function seasonsBlock(IX, year, opts) {
     setTimeout(fitSeasons, 0);
     opts = opts || {};
@@ -2511,15 +2513,16 @@
           var wins = ks.map(function (k) {
             var x = lg[k], w = x.win;
             return (t === 'Tri-Level' ? '<span class="lvs">' + triChips(x.level, dv, leagueUrl(y, s, k)) + '</span>' : lvChip(x.level, dv, leagueUrl(y, s, k))) +
-              '<span class="nw" style="overflow:hidden;text-overflow:ellipsis">' + (w ? '<a href="' + esc(teamUrl(y, s, w[0])) + '">' + esc(w[1] || '') + '</a>' + (w[2] && String(w[1] || '').indexOf('\u00b7') < 0 ? ' <span class="cap">' + esc(w[2]) + '</span>' : '') : '') + '</span>' +
+              '<span class="nw" style="overflow:hidden;text-overflow:ellipsis">' + (w ? TROPHY + '<a href="' + esc(teamUrl(y, s, w[0])) + '">' + esc(w[1] || '') + '</a>' + (w[2] && String(w[1] || '').indexOf('\u00b7') < 0 ? ' <span class="cap">' + esc(w[2]) + '</span>' : '') : '') + '</span>' +
               (w && w[3] ? '<span class="natl">Nationals</span>' : '<span></span>');
           }).join('');
           var id = 'lr-' + y + s + dv + t.replace(/\W/g, '');
           // a tap on Wkday / Tri only opens the group: no full-name card over the rows below (Shirin, 2026-12-03)
-          // one level only, or any level still in progress: nothing to open (Shirin, 2026-12-04, "no expand until done");
+          // any level still undecided: nothing to open (Shirin, 2026-12-04, "no expand until done"). One-level leagues
+          // open like the rest (Shirin, 2026-12-28: 70+ and Tri), and a level counts once its first place can't change;
           // its chips already link to the leagues, the triangle's room stays so the
           // rows line up (Shirin, 2026-12-04)
-          if (ks.length === 1 || ks.some(function (k) { return lg[k].status !== 'complete'; })) return '<div class="lrow"><span class="tri" aria-hidden="true" style="visibility:hidden">' + TRI(false) + '</span><span class="tg" style="cursor:default"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
+          if (!ks.some(function (k) { return lg[k].win; }) || ks.some(function (k) { return lg[k].status !== 'complete' && !lg[k].win; })) return '<div class="lrow"><span class="tri" aria-hidden="true" style="visibility:hidden">' + TRI(false) + '</span><span class="tg" style="cursor:default"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span></div>';
           return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';

@@ -803,8 +803,9 @@ class SeasonBuilder:
         o = {"l": short, "h": sides[0], "a": sides[1], "s": ln.get("score", ""), "w": w}
         if w and sides[0] and sides[1] and _retire.is_retired(ln.get("score"), m.get("league"), ln.get("status")):
             o["rt"] = 1  # the losing side retired: partial score (Shirin, 2026-12-14)
-        if w and sides[0] and sides[1] and _retire.is_timed(ln.get("score"), m.get("league"), ln.get("status")):
-            o["tm"] = 1  # time ran out: a clock beside the last set (Shirin, 2026-12-28)
+        tm = w and sides[0] and sides[1] and _retire.is_timed(ln.get("score"), m.get("league"), ln.get("status"))
+        if tm:
+            o["tm"] = tm  # time ran out: a clock beside that set, counted from the end (Shirin, 2026-12-28)
         if q:
             o["q"] = q
             hp = line_win_pct(sides[0], sides[1], q, ref, playoff=str(m.get("_id") or "").startswith("C"))
@@ -1291,6 +1292,7 @@ def year_end_levels() -> dict:
                     if dm:
                         k = (unquote(q[0]), t)
                         dt = (int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
+                        _RATED.setdefault(k[0], set()).add((_rated_season(dt), dt, t))
                         _LEVEL_DATE[k] = min(_LEVEL_DATE.get(k, dt), dt)
         # looked-up levels of new roster players fill in only where no list has them
         for f in sorted(DATA_DIR.glob("tl_rosters_*_*.json")):
@@ -1305,8 +1307,31 @@ def year_end_levels() -> dict:
                         _YEAR_END[int(mm.group(1))].setdefault(unquote(q[0]), t)
                         dm = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", r.get("rating_date") or "")
                         if dm:
-                            _LEVEL_DATE.setdefault((unquote(q[0]), t), (int(dm.group(3)), int(dm.group(1)), int(dm.group(2))))
+                            dt = (int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
+                            _LEVEL_DATE.setdefault((unquote(q[0]), t), dt)
+                            _RATED.setdefault(unquote(q[0]), set()).add((_rated_season(dt), dt, t))
     return _YEAR_END
+
+
+_RATED: dict = {}  # TennisLink par1 -> {(first season it rates, date, "3.0c")}, every dated rating any list shows
+PAGE_YEARS: dict = {}  # TennisLink par1 -> {season: "3.0c"}, the ratings chart on that player's page
+
+
+def _rated_season(dt: tuple) -> int:
+    """The first season a rating counts for: a 12/31/2025 rating is the 2026 season's."""
+    return dt[0] + 1 if dt[1:] == (12, 31) else dt[0]
+
+
+def dated_letter(pid: str, level, year: int) -> str:
+    """The letter of a level a player held in season `year`, "" when no list says. TennisLink's lists show the rating
+    of the day they were read, so its date decides: Amy Pan's 4.0 C of 12/31/2025 says nothing about 2024, when her
+    roster only says 4.0 (Shirin, 2026-12-28)."""
+    year_end_levels()
+    held = [x for x in _RATED.get(pid) or () if x[0] <= year]
+    if not held or level is None:
+        return ""
+    t = max(held)[2]
+    return t[3:] if abs(float(t[:3]) - float(level)) < 0.01 else ""
 
 
 _LEVEL_DATE: dict = {}  # (TennisLink par1, "3.0c") -> earliest rating date any list shows for it
@@ -1368,15 +1393,25 @@ def season_level(person: dict, year: int) -> str:
         n = float(person.get("ntrp") or 0)
     except ValueError:
         n = 0
+    # the season the ratings chart on their page shows wins, and a letter only comes with a rating dated for that
+    # season or before (Shirin, 2026-12-28: Amy Pan)
+    pid = person.get("tl_pid") or _url_par1(person.get("history_url"))
+    if on_page := (PAGE_YEARS.get(pid) or {}).get(year):
+        return on_page
     if not lv:  # no rating on the list: the season's roster level (Shirin, 2026-12-09: Michele Kreuzberger)
         return roster_level(person)
-    if not (1.0 <= n <= 7.0) or abs(float(lv[:3]) - n) < 0.01:
-        return lv
     year_end_levels()
-    dt = _LEVEL_DATE.get((person.get("tl_pid") or "", lv))
+    dt = _LEVEL_DATE.get((pid, lv))
+    if not (1.0 <= n <= 7.0) or abs(float(lv[:3]) - n) < 0.01:
+        return lv if dt is None or _rated_season(dt) <= year else lv[:3] + dated_letter(pid, lv[:3], year)
     if dt is not None and dt < (year, 12, 31):
         return lv  # set during the year (a mid-year D or S): in effect for the season
-    return f"{n:.1f}"
+    return f"{n:.1f}" + dated_letter(pid, n, year)
+
+
+def _url_par1(url: str | None) -> str:
+    from urllib.parse import parse_qs, urlparse
+    return (parse_qs(urlparse(url or "").query).get("par1") or [""])[0]
 
 
 def roster_level(person: dict) -> str:
@@ -2784,6 +2819,7 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
     """{area: [teams, winner or None, status]} for a league in a state with areas (NorCal, VA, MD). Section-wide flights ("ar" "") count under "".
     An area's winner is its Districts playoff winner once played, else its best flight finisher when complete."""
     out: dict = {}
+    po = set()  # areas with a playoff still being played: no winner yet
     for f in lg["flights"]:
         a = f.get("ar") or ""
         o = out.setdefault(a, [0, None, "complete"])
@@ -2797,6 +2833,7 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
             continue
         if not _playoff_done(C, ma):
             out[a][2] = "progress"
+            po.add(a)
             continue
         r0 = C["teams"][0]
         tt = tm.get(r0.get("t") or "")
@@ -2808,7 +2845,32 @@ def _area_summary(lg: dict, ch: dict, ma: dict, tm: dict) -> dict:
                        key=lambda r: (r[1], -r[2]), default=None)
             if best and best[0] in tm:
                 o[1] = [best[0], tm[best[0]]["n"], tm[best[0]].get("cap"), False]
+        elif o[1] is None and lg["status"] == "progress" and a not in po:  # an area can be settled before the league is
+            t0 = clinched([f for f in lg["flights"] if (f.get("ar") or "") == a], ma)
+            if t0 in tm:
+                o[1] = [t0, tm[t0]["n"], tm[t0].get("cap"), False]
     return out
+
+
+def clinched(flights: list[dict], ma: dict) -> str | None:
+    """The first-place team of a league still being played, once no match left can change it (Shirin, 2026-12-28:
+    fall's Mixed Tri has one match left and its winner is settled). First place goes by most wins, then fewest losses,
+    like a finished league's, so a level record only counts while either team still has a match to play."""
+    left = defaultdict(int)
+    for f in flights:
+        for mid in f["mids"]:
+            if not ma[mid].get("r"):
+                left[ma[mid].get("h")] += 1
+                left[ma[mid].get("a")] += 1
+    top = max((f["st"][0] for f in flights if f["st"]), key=lambda r: (r[1], -r[2]), default=None)
+    if not top:
+        return None
+    worst = (top[1], -(top[2] + left[top[0]]))
+    for r in (r for f in flights for r in f["st"] if r[0] != top[0]):
+        best = (r[1] + left[r[0]], -r[2])
+        if best > worst or (best == worst and (left[r[0]] or left[top[0]])):
+            return None
+    return top[0]
 
 
 def played_lines(year_crawls: dict) -> dict:
@@ -3061,6 +3123,8 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
                         if best:
                             tt = tm[best[0]]
                             w = [best[0], tt["n"], tt.get("cap"), False]
+                    elif v["status"] == "progress" and (t0 := clinched(v["flights"], ma)):
+                        w = [t0, tm[t0]["n"], tm[t0].get("cap"), False]
                     summ[k] = {"tag": v["tag"], "div": v["div"], "level": v["level"], "n": v["n"],
                                "status": status, "win": w, "champs": v.get("champs") or {}}
                     if any(f.get("ar") for f in v["flights"]):  # NorCal: teams and winner per area
