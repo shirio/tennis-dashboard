@@ -302,8 +302,6 @@
   function person(i) { var p = D.pp[i] || ['']; return { n: p[0], h: p[1] || null }; }
   var SUFFIX = /^(jr|sr|ii|iii|iv|v|vi)\.?$/i;  // "Mercedes Renteria IV" -> M. Renteria (Shirin, 2026-12-04)
   function shortName(n) { var parts = n.split(/\s+/).filter(Boolean); while (parts.length > 2 && SUFFIX.test(parts[parts.length - 1])) parts.pop(); return parts.length > 1 ? parts[0].charAt(0) + '. ' + parts[parts.length - 1] : n; }
-  var TRI = '<svg width="9" height="8" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2L11 10H1Z" fill="none" ' +
-    'stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 
   function render() {
     var g = D.g, out = {};
@@ -349,7 +347,10 @@
     T = T.filter(function (x) { return !x.mx; }).concat(T.filter(function (x) { return x.mx; }));
     var nCur = T.filter(function (x) { return x.cur; }).length;
     var pTop = Math.max(TOPN, nCur);
-    function pdelta(e) { return !(e.w + e.l) ? '' : !e.c ? NO_COUNT : delta(e.d, 2); }
+    function pdelta(e) { return '<span class="pd"' + (e.w + e.l && e.c ? ' data-d="' + e.d + '"' : '') + '>' + (!(e.w + e.l) ? '' : !e.c ? NO_COUNT : delta(e.d, 2)) + '</span>'; }
+    // one title for shIQ and mxQ changes; a tap sorts by impact (player.js; Shirin, 2026-12-29)
+    var QD = '<button type="button" class="pdh" aria-label="Sort by rating change"><span class="hl">Q <svg width="9" height="8" viewBox="0 0 12 11" aria-hidden="true"><path d="M6 1.2L11 10H1Z" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span></button>';
     function tog(kind, n, shown, sp) { return n > shown ? (sp ? ' ' : '') + '<button type="button" class="seeall" data-x="' + kind + '" data-n="All ' + n + '">All ' + n + '</button>' : ''; }
     // desktop cards: this season's teams, best partners of all time; this season's rows keep only what the heading
     // doesn't say (Wkday), older rows say their season; "All N" opens every team and partner (Shirin, 2026-12-03)
@@ -393,12 +394,12 @@
       var p = person(e.p), href = p.h, pu = e.u || '', psq = e.q != null ? fx(e.q, 2) : '', ink = ratingInk(pu, e.g);
       var meta = (pu ? (ink ? '<span class="ru" style="color:' + ink + '">' + esc(pu) + '</span>' : esc(pu)) : '') + (psq ? (pu ? ' · ' : '') + psq : '');
       var label = '<span class="pn">' + (href ? '<a href="' + esc(href) + '">' + esc(p.n) + '</a>' : esc(p.n)) + (meta ? ' <span class="rt">' + meta + '</span>' : '') + '</span>';
-      prow += hr(label + '<span class="rv b">' + e.w + '–' + e.l + '</span><span class="pd">' + pdelta(e) + '</span>', href, i >= pTop ? 'xp' : '');
+      prow += hr(label + '<span class="rv b">' + e.w + '–' + e.l + '</span>' + pdelta(e), href, i >= pTop ? 'xp' : '');
       var lab = '<span class="fn">' + esc(p.n) + '</span><span class="sn">' + esc(shortName(p.n)) + '</span>';
       var nm = (href ? '<a href="' + esc(href) + '">' + lab + '</a>' : lab) + (pu ? ' <span class="rt"' + (ink ? ' style="color:' + ink + '"' : '') + '>' + esc(pu) + '</span>' : '');
-      mprow += hr('<span class="pn">' + nm + '</span><span class="pr">' + e.w + '–' + e.l + '</span><span class="pd">' + pdelta(e) + '</span>', href, i + 1 > pTop ? 'xp' : '');
+      mprow += hr('<span class="pn">' + nm + '</span><span class="pr">' + e.w + '–' + e.l + '</span>' + pdelta(e), href, i + 1 > pTop ? 'xp' : '');
     });
-    var partnersCard = prow ? '<div class="card pc-list"><div class="ct">Partners' + tog('p', D.P.length, pTop, 1) + '</div><div class="pg">' + prow + '</div></div>' : '';
+    var partnersCard = prow ? '<div class="card pc-list"><div class="pg"><div class="ct">Partners' + tog('p', D.P.length, pTop, 1) + '</div>' + QD + prow + '</div></div>' : '';
     out.dc = teamsCard + partnersCard;
     // phone: one Teams | Partners card; collapsed teams = this season's only (Shirin, 2026-12-02)
     var mtrows = T.map(function (x, i) {
@@ -413,7 +414,7 @@
     var tTitle = '<span class="hd"><span class="lc">' + esc(title(curSeason)) + ' teams</span><span class="le">' + esc(cy) + ' teams</span>' + tog('t', T.length, nCur) + '</span>';
     var mTeams = nCur > 0 ? '<div class="mtg">' + tTitle + mtrows + rgHead + rgRows() + '</div>'
       : RG.length ? '<div class="mtg"><span class="hd">Registering</span>' + rgRows() + '</div>' : '';
-    var pTitle = '<span class="hd">Partners' + tog('p', D.P.length, pTop) + '</span><span class="pdh"><span>sh<span class="iq">I</span>Q</span>' + TRI + '</span>';
+    var pTitle = '<span class="hd">Partners' + tog('p', D.P.length, pTop) + '</span>' + QD;
     var mParts = mprow ? '<div class="mpl">' + pTitle + mprow + '</div>' : '';
     out.mc = (mTeams || mParts) ? '<div class="card mtp' + (mTeams && mParts ? '' : ' one') + '">' + mTeams + (mTeams && mParts ? '<span class="mdiv"></span>' : '') + mParts + '</div>' : '';
 

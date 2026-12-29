@@ -33,7 +33,8 @@ def header_html(root: str = "", active: str = "", search: bool = True, states: l
     nav = "".join(f'<a href="{root}{href}"{" class=\"on\"" if key == active else ""}>{lab}</a>' for lab, href, key in NAV)
     # Section and State live in the top right of the top bar on every page (Shirin, 2026-12-02)
     states = states or [("NV", "Nevada")]
-    items = "".join(f'<a href="{root}index.html?st={c.lower()}"><span>{n}</span></a>' for c, n in states)
+    home = root or "./"  # Home's one address is the bare folder, never index.html (Shirin, 2026-12-29)
+    items = "".join(f'<a href="{home}?st={c.lower()}"><span>{n}</span></a>' for c, n in states)
     gold = (f'<span class="tm-gold"><span class="gpill">{section} {CHEV}</span>'
             f'<span class="gpill" data-menu="1" data-statename="1">{state_name} {CHEV}<span class="menu" hidden style="right:0;left:auto">{items}</span></span></span>')
     right = ""
@@ -44,7 +45,7 @@ def header_html(root: str = "", active: str = "", search: bool = True, states: l
     right += gold
     if search:  # phones: a magnifier at the end of the logo row opens the search over it (Shirin, 2026-12-02)
         right += f'<button type="button" class="tm-sbtn" aria-label="Search">{SEARCH_ICON}</button>'
-    return (f'<header class="tm-hdr"><a class="tm-logo" href="{root}index.html">{BALL.format(root=root)} <span class="tm-wm">Tennis Menace</span></a>'
+    return (f'<header class="tm-hdr"><a class="tm-logo" href="{home}">{BALL.format(root=root)} <span class="tm-wm">Tennis Menace</span></a>'
             f'<nav class="tm-nav">{nav}</nav>{right}</header>')
 
 

@@ -62,5 +62,6 @@ runs:
         mkdir -p _site
         cp ./*.html _site/
         cp -r assets _site/
+        python3 scripts/site_deploy.py icons _site
         mv players sitedata _site/
         du -sh _site; find _site -type f | wc -l

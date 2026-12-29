@@ -293,6 +293,27 @@
     "name": "Sebastian Espinas"
    },
    "candidates": []
+  },
+  "dolores lebron gallagher": {
+   "name": "Dolores Lebron-gallagher",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA ADULT LEAGUE 40 & OVER|3.0 WOMEN- 40 & OVER/A|DTC #4"
+   ],
+   "searched_at": "2026-12-29T12:20",
+   "status": "found",
+   "pick": {
+    "name_raw": "Lebron-gallagher, Dolores",
+    "gender": "F",
+    "city": "Las Vegas",
+    "state": "NV",
+    "level": "3.0",
+    "rating_date": "6/30/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=8ffNqom0OLi8%2flE7knm9%2bA%3d%3d&e=1",
+    "name": "Dolores Lebron-gallagher"
+   },
+   "candidates": []
   }
  },
  "id": {
@@ -440,6 +461,27 @@
     "rating_type": "C",
     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Bo%2fIT2bK1OiULcli7Z44Tg%3d%3d&e=1",
     "name": "Matt Dorcy"
+   },
+   "candidates": []
+  },
+  "dan rostrom": {
+   "name": "Dan Rostrom",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA MIXED 18 & OVER - IDAHO FALLS|MIXED 6.0 - MIXED 18 & OVER|TENNIS NERDS"
+   ],
+   "searched_at": "2026-12-29T12:24",
+   "status": "found",
+   "pick": {
+    "name_raw": "Rostrom, Dan",
+    "gender": "M",
+    "city": "SAINT ANTHONY",
+    "state": "ID",
+    "level": "3.0",
+    "rating_date": "12/31/2024",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=I4o0aw0jcaZAqah3QUxHUA%3d%3d&e=1",
+    "name": "Dan Rostrom"
    },
    "candidates": []
   }
@@ -591,6 +633,27 @@
     "name": "Carlos Leon"
    },
    "candidates": []
+  },
+  "rashan johnson": {
+   "name": "Rashan Johnson",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|2.5M|TSUJINO/CHRISTENSEN"
+   ],
+   "searched_at": "2026-12-29T12:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Johnson, Rashan",
+    "gender": "M",
+    "city": "Sandy",
+    "state": "UT",
+    "level": "2.5",
+    "rating_date": "8/24/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=475P8%2bepzCQycTN8IAlurA%3d%3d&e=1",
+    "name": "Rashan Johnson"
+   },
+   "candidates": []
   }
  },
  "sf": {
@@ -598,7 +661,8 @@
    "name": "Heather Meidinger",
    "roster_ntrp": "3.5",
    "teams": [
-    "2027 ADULT 40 & OVER DAYTIME - SAN FRANCISCO|SF WOMEN - 3.5|GOLDMAN TC 40AW3.5A-DT"
+    "2027 ADULT 40 & OVER DAYTIME - SAN FRANCISCO|SF WOMEN - 3.5|GOLDMAN TC 40AW3.5A-DT",
+    "2027 ADULT 40 & OVER - SAN FRANCISCO|SF WOMEN - 3.5|GLTF/LOWELL HS 40AW3.5B"
    ],
    "searched_at": "2026-12-25T15:32",
    "status": "found",
@@ -9608,7 +9672,8 @@
    "name": "Zhibo Dai",
    "roster_ntrp": "2.5",
    "teams": [
-    "2027 MIXED 18 & OVER - DIABLO SOUTH|DS MIXED - 6.0|MT EDEN T AND S CLUB/VETERANS MEM PK 18MX6.0A"
+    "2027 MIXED 18 & OVER - DIABLO SOUTH|DS MIXED - 6.0|MT EDEN T AND S CLUB/VETERANS MEM PK 18MX6.0A",
+    "2027 MIXED 18 & OVER - DIABLO SOUTH|DS MIXED - 6.0|PLEASANTON 18MX6.0A"
    ],
    "searched_at": "2026-12-25T15:32",
    "status": "found",
@@ -11983,6 +12048,134 @@
     "rating_type": "C",
     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=OK5%2fwaKCZexAr%2frrK82WSw%3d%3d&e=1",
     "name": "Cesar DOnofrio"
+   },
+   "candidates": []
+  },
+  "elisa gonzalez": {
+   "name": "Elisa Gonzalez",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - SAN FRANCISCO|SF WOMEN - 3.5|GOLDMAN TC 40AW3.5A"
+   ],
+   "searched_at": "2026-12-29T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Gonzalez, Elisa",
+    "gender": "F",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/25/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=koVm5i60ohSgq6VDocicCw%3d%3d&e=1",
+    "name": "Elisa Gonzalez"
+   },
+   "candidates": []
+  },
+  "michael housman": {
+   "name": "Michael Housman",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - UPPER PENINSULA|UP MEN - 3.5|PENINSULA GCC 40AM3.5A"
+   ],
+   "searched_at": "2026-12-29T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Housman, Michael",
+    "gender": "M",
+    "city": "Portola Valley",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/26/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Tk4H6oDuRhnSN3CVEPQndA%3d%3d&e=1",
+    "name": "Michael Housman"
+   },
+   "candidates": []
+  },
+  "ashley beriault": {
+   "name": "Ashley Beriault",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 ADULT 40 & OVER - UPPER PENINSULA|UP WOMEN - 3.0|PENINSULA GCC 40AW3.0A",
+    "2027 ADULT 40 & OVER - UPPER PENINSULA|UP WOMEN - 3.5|PENINSULA GCC 40AW3.5A"
+   ],
+   "searched_at": "2026-12-29T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Beriault, Ashley",
+    "gender": "F",
+    "city": "Burlingame",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/18/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=vjfgAPvv%2bnsBKPCv1ok7ng%3d%3d&e=1",
+    "name": "Ashley Beriault"
+   },
+   "candidates": []
+  },
+  "griffin stepanek": {
+   "name": "Griffin Stepanek",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 6.0|GOLDMAN TC 18MX6.0C"
+   ],
+   "searched_at": "2026-12-29T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Stepanek, Griffin",
+    "gender": "M",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "8/13/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=jeyL82swGqLoMqFLvf3L9w%3d%3d&e=1",
+    "name": "Griffin Stepanek"
+   },
+   "candidates": []
+  },
+  "leela khatri": {
+   "name": "Leela Khatri",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 7.0|GLTF/SAN FRAN ST U 18MX7.0A"
+   ],
+   "searched_at": "2026-12-29T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Khatri, Leela",
+    "gender": "F",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "A",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=d8JcAI4tAD5KnxjhC1mCwg%3d%3d&e=1",
+    "name": "Leela Khatri"
+   },
+   "candidates": []
+  },
+  "ivana marusic": {
+   "name": "Ivana Marusic",
+   "roster_ntrp": "4.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - LOWER PENINSULA|LP MIXED - 10.0|BAY CLUB COURTSIDE 18MX10.0A",
+    "2027 MIXED 18 & OVER - LOWER PENINSULA|LP MIXED - 9.0|BAY CLUB COURTSIDE 18MX9.0A"
+   ],
+   "searched_at": "2026-12-29T13:21",
+   "status": "found",
+   "pick": {
+    "name_raw": "Marusic, Ivana",
+    "gender": "F",
+    "city": "San Jose",
+    "state": "CA",
+    "level": "4.5",
+    "rating_date": "12/21/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=KsAo5FsYwmaJO1t0a2P8YA%3d%3d&e=1",
+    "name": "Ivana Marusic"
    },
    "candidates": []
   }

@@ -57,6 +57,13 @@ def test_canonical_addresses():
     assert "canonical_html(page)" in src
 
 
+def test_home_links_use_its_one_address():
+    """A phone keeps a saved preview per address, so index.html is never linked (Shirin, 2026-12-29)."""
+    from engine.site_pages import header_html
+    assert 'class="tm-logo" href="./"' in header_html() and "index.html" not in header_html()
+    assert 'class="tm-logo" href="../../"' in header_html("../../") and 'href="../../?st=nv"' in header_html("../../")
+
+
 def test_sitemap_leaves_out_pages_that_need_a_query(tmp_path):
     import importlib.util
     f = Path(__file__).parent.parent / "scripts" / "make_sitemap.py"
