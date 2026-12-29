@@ -72,3 +72,11 @@ def test_merging_a_sweep_and_listing_new_dqs():
     assert add_marks(marks, sweep) == 0
     c, a, _ = _crawl({"Ann Lee": "DQ*", "Cy Fox": "*"})
     assert tagged(c, 2026) == {"2026|Ann Lee|UTAH": {"teams": [a], "lines": 1, "awarded": 1}}   # a bare * is no DQ
+
+
+def test_an_open_tie_is_not_a_difference():
+    c, a, b = _crawl()
+    m = c["matches"]["L7"]
+    m["lines"] = m["lines"][1:]   # 1-1, level on sets and games: our rules name no winner in Utah
+    v = S.flights(c, "UTAH")["18+|3.0 WOMEN"][a]
+    assert S.differing(c, a, v, [{"match_id": "7", "result": "Won 1-1 Confirmed"}]) == []

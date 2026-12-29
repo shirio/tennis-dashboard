@@ -183,7 +183,8 @@ def differing(crawl, tid, v, rows):
         if not g or side is None or not any(ln.get("winner") for ln in m.get("lines") or []):
             continue   # not played, not pulled yet, or a double default
         p, ours = (g.group(1), int(g.group(2)), int(g.group(3))), our_result(m, side)
-        if p != ours:
+        # a 2-2 whose winner our tiebreak rules leave open (engine/build_site.py) is not a scorecard difference
+        if p != ours and not (not ours[0] and p[1:] == ours[1:]):
             out.append((mk, "{} {}-{}".format(*p), "{} {}-{}".format(*ours)))
     return out
 
