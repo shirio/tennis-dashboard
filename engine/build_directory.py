@@ -2875,6 +2875,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
                                     _area_first_year(area))
         if any(v.get("level") is not None for v in by_year.values()):
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
+            info["dq"] = _dq_steps(by_year)
             info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
         pages[pg] = {"p": p, "hist": c_hist[cpid], "pit": TimelinePit(c_tl.get(cpid)), "info": info}
         pid_page[cpid] = pg
@@ -2962,6 +2963,7 @@ def _plan_list_pages(db: list, pages: dict, pid_page: dict, newest: dict, shiq: 
                         by_year[ly] = {"level": lr["level"], "rating_type": lr.get("rating_type")}
                 if any(v.get("level") is not None for v in by_year.values()):
                     info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
+                    info["dq"] = _dq_steps(by_year)
                     info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
                 pages[pg] = {"p": p, "hist": [], "pit": TimelinePit(None), "info": info}
                 pid_page[k] = pg
@@ -2989,6 +2991,22 @@ def _fill_manual(by_year: dict, tl_id: str | None) -> None:
         y = int(ys)
         if y in by_year and (by_year[y] or {}).get("level") is None and lvl is not None:
             by_year[y] = {"level": str(lvl)}
+
+
+def _dq_steps(by_year: dict) -> dict[int, list]:
+    """{year: [level, letter, how far into the year]} for a season with a confirmed mid-season disqualification: the
+    rating before the D and when it came ("from" and "changed" in data/rating_overrides.json). The ratings chart shows
+    both, 2.5s then 3.0d (Shirin, 2026-12-28). Matches keep the D all year: it applies retroactively. A presumed D
+    without "from" gets no step, since some are appeals."""
+    out = {}
+    for y, v in by_year.items():
+        f = v.get("from") or {}
+        if v.get("rating_type") != "D" or f.get("level") is None:
+            continue
+        md = re.match(r"(\d{1,2})/(?:(\d{1,2})/)?\d{4}$", str(v.get("changed") or ""))
+        at = (int(md.group(1)) - 1 + (int(md.group(2)) / 31 if md.group(2) else .5)) / 12 if md else .5
+        out[y] = [float(f["level"]), f.get("rating_type") or "", round(at, 2)]
+    return out
 
 
 def _apply_id_overrides(by_year: dict, tl_id: str | None) -> None:
@@ -4184,6 +4202,7 @@ def build_directory() -> dict:
             appeals.append(_appeal_cell(a))
         if href:  # History card on the player page: the same levels as the year columns
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
+            info["dq"] = _dq_steps(by_year)
             # appeal direction per year: the level chart rings where the computer had them (Shirin, 2026-12-16, option C)
             info["ap"] = {y: ("u" if a[0] == "↑" else "d") for y, a in zip(DIR_YEARS, appeals) if a and a[0] in ("↑", "↓")}
         if href and appeals[DIR_YEARS.index(info.get("cur_year") or YEAR_FROM)]:
