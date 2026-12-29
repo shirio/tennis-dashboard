@@ -773,14 +773,14 @@ table.pm .nts { color: var(--label); }
 table.pm .rp > .rt.rs, .mc .rs, .mq.rs { background: var(--qw); border-radius: 4px; padding: 0 3px; margin: 0 -1px; }
 table.pm .pn .pd .rt, .mt-lines .p .pd .rt { color: var(--label); font-size: 11px; }
 
-/* disqualified lines, as on the original dashboard (Shirin, 2026-12-02): the whole line italic and dimmed,
-   "(DQ)" in red right after the disqualified player's name only */
+/* "(DQ)" in red right after the disqualified player's name; the line itself reads like any other, with the official
+   winner as the winner. "overturned" sits under the score, where the odds go, when that isn't who won on court
+   (Shirin, 2026-12-28) */
 .dqt { font-size: 10px; font-weight: 700; color: #b02a2a; font-style: normal; letter-spacing: .02em; white-space: nowrap; }
-table.pm tr.dq td { opacity: .5; font-style: italic; }
 /* a player disqualified off this team: same muted look on the roster row (Shirin, 2026-12-08) */
 .hr.dq { opacity: .5; }  /* one layer for the row: per-cell layers clipped the italic d on iPhone (Shirin, 2026-12-08) */
 .hr.dq > span { font-style: italic; padding-right: .12em; }
-.mt-lines .dq { opacity: .85; font-style: italic; }
+.ovr { display: block; margin: 0 -14px; text-align: center; font-size: 12px; line-height: 15.6px; font-weight: 500; font-style: normal; color: #8C2F26; white-space: nowrap; }
 
 table.pm .pn .rp { white-space: nowrap; }
 
@@ -2114,13 +2114,17 @@ table.pm td.c-sc .scl { display: flex; width: fit-content; margin: 0 auto -1px; 
 table.pm td.c-sc .oddl { line-height: 15.6px; padding: 1px 4px 5px; margin: -1px auto -5px; }
 table.pm td.c-sc .wfr { margin-top: 0; font-size: 12px; line-height: 15.6px; }
 table.pm td.c-sc .wfr .wf { line-height: 15.6px; vertical-align: baseline; }
-table.pm td.c-sc:not(:has(.wfr)) { padding-bottom: calc(var(--rp) + 15.6px); }
+table.pm td.c-sc:not(:has(.wfr, .ovr)) { padding-bottom: calc(var(--rp) + 15.6px); }
 table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 17.6px); }
+/* "overturned" sits halfway between the score and the odds */
+table.pm .ovr:has(+ .wfr, + .oddl) { position: relative; top: -1.8px; }
 @media (max-width: 760px) {
   table.pm td.c-pt, table.pm td.c-op, table.pm td.c-sc { --rp: 6px; }
   table.pm td.c-sc { padding-top: 11px; }
   table.pm td.c-sc .scl { margin-bottom: 1.7px; }
-  table.pm td.c-sc:not(:has(.wfr)) { padding-bottom: calc(var(--rp) + 15.6px); }
+  table.pm td.c-sc:not(:has(.wfr, .ovr)) { padding-bottom: calc(var(--rp) + 15.6px); }
+  table.pm .ovr:has(+ .wfr, + .oddl) { top: -2.7px; }
+  table.pm .ovr { font-size: 10.5px; }  /* clear of the opponents' team name */
   table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 20.3px); }
 }
 /* a window too narrow for the full rows (site.js fitRows): Partner and Opponents share the squeeze, and a rating with its

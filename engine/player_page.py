@@ -245,6 +245,13 @@ def _past_year_lines(rows: list[dict]) -> tuple[int, int]:
     return n[0], n[1]
 
 
+def _yr_row(info: dict, t: tuple) -> list:
+    """A season on the ratings chart: [year, level, letter], then the appeal's direction, then a mid-season
+    disqualification's [level before, letter before, how far into the year] (assets/pview.js histSvg)."""
+    ap, dq = (info.get("ap") or {}).get(t[0]), (info.get("dq") or {}).get(t[0])
+    return list(t) + ([ap, dq] if dq else [ap] if ap else [])
+
+
 def _past_year_mixed(rows: list[dict]) -> int:
     """Mixed lines played in the past year. The calendar year alone would drop everybody's mxQ in January."""
     since = (date.today() - timedelta(days=365)).timetuple()[:3]
@@ -758,7 +765,7 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
         cy, cur_season = ly, "fall"
     _cy = info.get("cur_year")
     pd = {"v": 1, "g": g, "nm": name, "ly": ly, "cs": [cy, cur_season], "cy": _cy,
-          "yrs": [list(t) + ([(info.get("ap") or {})[t[0]]] if t[0] in (info.get("ap") or {}) else []) for t in (info.get("years") or [])], "lv": float(lvl) if lvl is not None else None, "lt": letter or "",
+          "yrs": [_yr_row(info, t) for t in (info.get("years") or [])], "lv": float(lvl) if lvl is not None else None, "lt": letter or "",
           "bp": {k: bump[k] for k in ("call", "levels") if bump.get(k) is not None} if bump else None, "bv": 1 if bval else 0,
           "tt": tt, "pp": pp, "T": [z[3] for z in trows], **({"RT": rteams} if rteams else {}), "P": partners, "R": rows}
 
