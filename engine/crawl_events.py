@@ -567,11 +567,16 @@ def crawl_events(crawl: dict, pbn: dict, existing: list[R.CourtEvent] = ()
 _STAR = re.compile(r"\s-\s*\*$")
 
 
+def saved_dq_marks(year: int) -> dict:
+    """{match key: {name: marker}} read after the crawl (data/dq_marks.json)."""
+    f = ROOT / "data" / "dq_marks.json"
+    return (json.loads(f.read_text()) if f.exists() else {}).get(str(year)) or {}
+
+
 def add_dq_marks(crawl: dict, year: int) -> None:
     """Scorecard markers read after the crawl (data/dq_marks.json: year -> match key -> {name: marker}), put on the
     lines those players played."""
-    f = ROOT / "data" / "dq_marks.json"
-    for key, marks in ((json.loads(f.read_text()) if f.exists() else {}).get(str(year)) or {}).items():
+    for key, marks in saved_dq_marks(year).items():
         for ln in ((crawl.get("matches") or {}).get(key) or {}).get("lines") or []:
             on = {n: marks[n] for n in (ln.get("players_home") or []) + (ln.get("players_away") or []) if n in marks}
             if on:

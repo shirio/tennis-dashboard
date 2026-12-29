@@ -3033,9 +3033,10 @@ def _dq_marked(year: int) -> frozenset:
 
 
 @functools.lru_cache(maxsize=None)
-def _dq_team_level(year: int) -> dict[str, float]:
-    """{TennisLink id: the highest single-level flight the player was tagged (DQ) on that season}. Mixed, combo and
-    Tri-Level flights say nothing about one player's level, so they are left out."""
+def _dq_team_level(year: int) -> dict[str, tuple[float, float]]:
+    """{TennisLink id: (the highest single-level flight the player was tagged (DQ) on that season, their highest
+    level on any of that season's rosters)}. Mixed, combo and Tri-Level flights say nothing about one player's
+    level, so they are left out."""
     from engine.crawl_events import dq_names, load_crawl
     from engine.crawl_history import norm_name
     crawl, out = load_crawl(year) or {}, {}
@@ -3051,21 +3052,28 @@ def _dq_team_level(year: int) -> dict[str, float]:
             if len(lv) == 1 and not re.search(r"mixed|combo|tri-?level", f"{m.get('league')} {fl}", re.I) and any(
                     norm_name(p.get("name")) in map(norm_name, dq_names(ln))
                     for ln in m.get("lines") or [] if ln.get("line") == line):
-                out[pid] = max(out.get(pid, 0.0), float(lv[0]))
+                out[pid] = (max(out.get(pid, (0.0,))[0], float(lv[0])), 0.0)
+        if pid in out:
+            nm = norm_name(p.get("name"))
+            out[pid] = (out[pid][0], max((float(r["ntrp"]) for t in p.get("teams") or []
+                                          for r in ((crawl.get("teams") or {}).get(t) or {}).get("roster") or []
+                                          if r.get("ntrp") and norm_name(r.get("name")) == nm), default=0.0))
     return out
 
 
 def _dq_seasons(tl_id: str | None, level) -> dict[int, float]:
     """{year: level} for the seasons a (DQ) tag makes a D (Shirin, 2026-12-28: "When somebody gets the DQ tag, that
-    means they are a D"): the season's own level when it is already above the team they were tagged on, else the next
-    season's when that is higher, since they were moved up. level(year) gives a season's level or None."""
+    means they are a D"): the level a later roster, or else the season's own list, shows above the team they were
+    tagged on; failing both, the next season's when that is higher, since they were moved up. level(year) gives a
+    season's level or None."""
     out = {}
     for y in DIR_YEARS:
         if tl_id and y >= CRAWL_FIRST_YEAR and y <= YEAR_FROM and level(y) is not None and tl_id in _dq_marked(y):
             nxt = level(y + 1) if y + 1 in DIR_YEARS else None
             own = float(level(y))
-            moved = own > _dq_team_level(y).get(tl_id, 9.0)   # 3.5 on a 3.0 team: the DQ's level, whatever came next
-            out[y] = own if moved else max(own, float(nxt) if nxt is not None else 0.0)
+            team, roster = _dq_team_level(y).get(tl_id, (9.0, 0.0))
+            seen = roster if roster > team else own   # 3.5 on a 3.0 team: the DQ's level, whatever came next
+            out[y] = seen if seen > team else max(own, float(nxt) if nxt is not None else 0.0)
     return out
 
 
