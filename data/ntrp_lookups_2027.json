@@ -463,6 +463,27 @@
     "name": "Matt Dorcy"
    },
    "candidates": []
+  },
+  "dan rostrom": {
+   "name": "Dan Rostrom",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 USTA MIXED 18 & OVER - IDAHO FALLS|MIXED 6.0 - MIXED 18 & OVER|TENNIS NERDS"
+   ],
+   "searched_at": "2026-12-29T12:24",
+   "status": "found",
+   "pick": {
+    "name_raw": "Rostrom, Dan",
+    "gender": "M",
+    "city": "SAINT ANTHONY",
+    "state": "ID",
+    "level": "3.0",
+    "rating_date": "12/31/2024",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=I4o0aw0jcaZAqah3QUxHUA%3d%3d&e=1",
+    "name": "Dan Rostrom"
+   },
+   "candidates": []
   }
  },
  "ut": {
