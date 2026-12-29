@@ -633,6 +633,27 @@
     "name": "Carlos Leon"
    },
    "candidates": []
+  },
+  "rashan johnson": {
+   "name": "Rashan Johnson",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 UTA WINTER INDOOR (FRI/SAT)|2.5M|TSUJINO/CHRISTENSEN"
+   ],
+   "searched_at": "2026-12-29T12:31",
+   "status": "found",
+   "pick": {
+    "name_raw": "Johnson, Rashan",
+    "gender": "M",
+    "city": "Sandy",
+    "state": "UT",
+    "level": "2.5",
+    "rating_date": "8/24/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=475P8%2bepzCQycTN8IAlurA%3d%3d&e=1",
+    "name": "Rashan Johnson"
+   },
+   "candidates": []
   }
  },
  "sf": {
