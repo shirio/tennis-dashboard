@@ -1,0 +1,2110 @@
+{
+ "rosters": {},
+ "cards": {},
+ "standings": {
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|MEN 3.0 - ADULT 18-39 - DEN|BTA-IBM BLUE": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "TTA RED",
+     "4",
+     "6",
+     "178",
+     "0.00",
+     "2",
+     "12",
+     "6",
+     "24",
+     "14",
+     "178",
+     "178",
+     "114",
+     "53.28%"
+    ],
+    [
+     "MC GREEN",
+     "4",
+     "6",
+     "149",
+     "0.00",
+     "2",
+     "10",
+     "8",
+     "22",
+     "17",
+     "149",
+     "149",
+     "146",
+     "61.43%"
+    ],
+    [
+     "BTA-IBM BLUE",
+     "3",
+     "6",
+     "179",
+     "0.00",
+     "3",
+     "10",
+     "8",
+     "23",
+     "18",
+     "179",
+     "179",
+     "153",
+     "53.92%"
+    ],
+    [
+     "NJ SILVER",
+     "2",
+     "6",
+     "149",
+     "0.00",
+     "4",
+     "7",
+     "11",
+     "18",
+     "24",
+     "149",
+     "149",
+     "173",
+     "44.19%"
+    ],
+    [
+     "WP-C BLUE",
+     "2",
+     "6",
+     "119",
+     "0.00",
+     "4",
+     "6",
+     "12",
+     "14",
+     "28",
+     "119",
+     "119",
+     "188",
+     "40.34%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|MEN 3.5 - ADULT 18-39 - DEN|CR-MG YELLOW": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "NJ RED",
+     "5",
+     "6",
+     "194",
+     "0.00",
+     "1",
+     "14",
+     "4",
+     "29",
+     "11",
+     "194",
+     "194",
+     "116",
+     "61.07%"
+    ],
+    [
+     "LTC-D GOLD",
+     "3",
+     "6",
+     "165",
+     "0.00",
+     "3",
+     "10",
+     "8",
+     "23",
+     "20",
+     "165",
+     "165",
+     "164",
+     "54.10%"
+    ],
+    [
+     "GAC BLUE",
+     "3",
+     "6",
+     "133",
+     "0.00",
+     "3",
+     "7",
+     "11",
+     "16",
+     "23",
+     "133",
+     "133",
+     "166",
+     "48.21%"
+    ],
+    [
+     "CR-MG YELLOW",
+     "2",
+     "6",
+     "146",
+     "0.00",
+     "4",
+     "7",
+     "11",
+     "17",
+     "25",
+     "146",
+     "146",
+     "181",
+     "48.03%"
+    ],
+    [
+     "WP-G NAVY",
+     "1",
+     "6",
+     "114",
+     "0.00",
+     "5",
+     "4",
+     "14",
+     "12",
+     "30",
+     "114",
+     "114",
+     "197",
+     "38.13%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|MEN 3.5 - ADULT 18-39 - DEN|GAC BLUE": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "NJ RED",
+     "5",
+     "6",
+     "194",
+     "0.00",
+     "1",
+     "14",
+     "4",
+     "29",
+     "11",
+     "194",
+     "194",
+     "116",
+     "61.07%"
+    ],
+    [
+     "LTC-D GOLD",
+     "3",
+     "6",
+     "165",
+     "0.00",
+     "3",
+     "10",
+     "8",
+     "23",
+     "20",
+     "165",
+     "165",
+     "164",
+     "54.10%"
+    ],
+    [
+     "GAC BLUE",
+     "3",
+     "6",
+     "133",
+     "0.00",
+     "3",
+     "7",
+     "11",
+     "16",
+     "23",
+     "133",
+     "133",
+     "166",
+     "48.21%"
+    ],
+    [
+     "CR-MG YELLOW",
+     "2",
+     "6",
+     "146",
+     "0.00",
+     "4",
+     "7",
+     "11",
+     "17",
+     "25",
+     "146",
+     "146",
+     "181",
+     "48.03%"
+    ],
+    [
+     "WP-G NAVY",
+     "1",
+     "6",
+     "114",
+     "0.00",
+     "5",
+     "4",
+     "14",
+     "12",
+     "30",
+     "114",
+     "114",
+     "197",
+     "38.13%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|MEN 4.0 - ADULT 18-39 - DEN|BTA-C GOLD": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "MC YELLOW",
+     "6",
+     "7",
+     "223",
+     "0.00",
+     "1",
+     "15",
+     "6",
+     "32",
+     "17",
+     "223",
+     "223",
+     "155",
+     "56.21%"
+    ],
+    [
+     "NJ RED",
+     "6",
+     "7",
+     "220",
+     "0.00",
+     "1",
+     "15",
+     "6",
+     "31",
+     "13",
+     "220",
+     "220",
+     "141",
+     "59.60%"
+    ],
+    [
+     "BTA-C GOLD",
+     "3",
+     "7",
+     "198",
+     "0.00",
+     "4",
+     "10",
+     "11",
+     "21",
+     "23",
+     "198",
+     "198",
+     "191",
+     "47.67%"
+    ],
+    [
+     "CP GOLD",
+     "3",
+     "7",
+     "179",
+     "0.00",
+     "4",
+     "10",
+     "11",
+     "22",
+     "26",
+     "179",
+     "179",
+     "204",
+     "45.01%"
+    ],
+    [
+     "LTC-M NAVY",
+     "2",
+     "7",
+     "180",
+     "0.00",
+     "5",
+     "8",
+     "13",
+     "21",
+     "28",
+     "180",
+     "180",
+     "210",
+     "46.15%"
+    ],
+    [
+     "MC GREEN",
+     "1",
+     "7",
+     "121",
+     "0.00",
+     "6",
+     "5",
+     "16",
+     "13",
+     "33",
+     "121",
+     "121",
+     "220",
+     "44.98%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.0 - ADULT 18-39 - DEN|CHCC YELLOW": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "HV YELLOW",
+     "4",
+     "6",
+     "166",
+     "0.00",
+     "2",
+     "11",
+     "7",
+     "23",
+     "18",
+     "166",
+     "166",
+     "154",
+     "53.90%"
+    ],
+    [
+     "GR RED",
+     "4",
+     "6",
+     "142",
+     "0.00",
+     "2",
+     "10",
+     "8",
+     "21",
+     "16",
+     "142",
+     "142",
+     "140",
+     "50.39%"
+    ],
+    [
+     "WC TEAL",
+     "4",
+     "6",
+     "165",
+     "0.00",
+     "2",
+     "9",
+     "9",
+     "22",
+     "18",
+     "165",
+     "165",
+     "135",
+     "51.09%"
+    ],
+    [
+     "KC-CC TEAL",
+     "3",
+     "6",
+     "165",
+     "0.00",
+     "3",
+     "11",
+     "7",
+     "23",
+     "17",
+     "165",
+     "165",
+     "144",
+     "55.56%"
+    ],
+    [
+     "VCC TEAL",
+     "3",
+     "6",
+     "156",
+     "0.00",
+     "3",
+     "8",
+     "10",
+     "18",
+     "22",
+     "156",
+     "156",
+     "160",
+     "49.37%"
+    ],
+    [
+     "CHCC YELLOW",
+     "2",
+     "6",
+     "159",
+     "0.00",
+     "4",
+     "8",
+     "10",
+     "17",
+     "21",
+     "159",
+     "159",
+     "156",
+     "50.48%"
+    ],
+    [
+     "SS-G ORANGE",
+     "1",
+     "6",
+     "115",
+     "0.00",
+     "5",
+     "6",
+     "12",
+     "14",
+     "26",
+     "115",
+     "115",
+     "179",
+     "39.12%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.0 - ADULT 18-39 - DEN|DTC GREEN": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "MC YELLOW",
+     "6",
+     "7",
+     "222",
+     "0.00",
+     "1",
+     "15",
+     "6",
+     "33",
+     "19",
+     "222",
+     "222",
+     "179",
+     "53.98%"
+    ],
+    [
+     "DTC GREEN",
+     "6",
+     "7",
+     "200",
+     "0.00",
+     "1",
+     "14",
+     "7",
+     "28",
+     "18",
+     "200",
+     "200",
+     "172",
+     "53.76%"
+    ],
+    [
+     "WP-C TEAL",
+     "5",
+     "7",
+     "205",
+     "0.00",
+     "2",
+     "12",
+     "9",
+     "28",
+     "22",
+     "205",
+     "205",
+     "178",
+     "53.52%"
+    ],
+    [
+     "GPTC GREEN",
+     "3",
+     "7",
+     "202",
+     "0.00",
+     "4",
+     "12",
+     "9",
+     "29",
+     "20",
+     "202",
+     "202",
+     "174",
+     "55.49%"
+    ],
+    [
+     "GTC TEAL",
+     "3",
+     "7",
+     "183",
+     "0.00",
+     "4",
+     "9",
+     "12",
+     "22",
+     "27",
+     "183",
+     "183",
+     "197",
+     "48.16%"
+    ],
+    [
+     "NJ NAVY",
+     "2",
+     "7",
+     "149",
+     "0.00",
+     "5",
+     "7",
+     "14",
+     "15",
+     "31",
+     "149",
+     "149",
+     "220",
+     "44.74%"
+    ],
+    [
+     "WP-C PINK",
+     "2",
+     "7",
+     "175",
+     "0.00",
+     "5",
+     "7",
+     "14",
+     "19",
+     "30",
+     "175",
+     "175",
+     "209",
+     "43.39%"
+    ],
+    [
+     "LTC-M RED",
+     "0",
+     "7",
+     "135",
+     "0.00",
+     "7",
+     "5",
+     "16",
+     "15",
+     "34",
+     "135",
+     "135",
+     "214",
+     "44.85%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.0 - ADULT 18-39 - DEN|LTC-M RED": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "MC YELLOW",
+     "6",
+     "7",
+     "222",
+     "0.00",
+     "1",
+     "15",
+     "6",
+     "33",
+     "19",
+     "222",
+     "222",
+     "179",
+     "53.98%"
+    ],
+    [
+     "DTC GREEN",
+     "6",
+     "7",
+     "200",
+     "0.00",
+     "1",
+     "14",
+     "7",
+     "28",
+     "18",
+     "200",
+     "200",
+     "172",
+     "53.76%"
+    ],
+    [
+     "WP-C TEAL",
+     "5",
+     "7",
+     "205",
+     "0.00",
+     "2",
+     "12",
+     "9",
+     "28",
+     "22",
+     "205",
+     "205",
+     "178",
+     "53.52%"
+    ],
+    [
+     "GPTC GREEN",
+     "3",
+     "7",
+     "202",
+     "0.00",
+     "4",
+     "12",
+     "9",
+     "29",
+     "20",
+     "202",
+     "202",
+     "174",
+     "55.49%"
+    ],
+    [
+     "GTC TEAL",
+     "3",
+     "7",
+     "183",
+     "0.00",
+     "4",
+     "9",
+     "12",
+     "22",
+     "27",
+     "183",
+     "183",
+     "197",
+     "48.16%"
+    ],
+    [
+     "NJ NAVY",
+     "2",
+     "7",
+     "149",
+     "0.00",
+     "5",
+     "7",
+     "14",
+     "15",
+     "31",
+     "149",
+     "149",
+     "220",
+     "44.74%"
+    ],
+    [
+     "WP-C PINK",
+     "2",
+     "7",
+     "175",
+     "0.00",
+     "5",
+     "7",
+     "14",
+     "19",
+     "30",
+     "175",
+     "175",
+     "209",
+     "43.39%"
+    ],
+    [
+     "LTC-M RED",
+     "0",
+     "7",
+     "135",
+     "0.00",
+     "7",
+     "5",
+     "16",
+     "15",
+     "34",
+     "135",
+     "135",
+     "214",
+     "44.85%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.0 - ADULT 18-39 - DEN|NJ NAVY": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "MC YELLOW",
+     "6",
+     "7",
+     "222",
+     "0.00",
+     "1",
+     "15",
+     "6",
+     "33",
+     "19",
+     "222",
+     "222",
+     "179",
+     "53.98%"
+    ],
+    [
+     "DTC GREEN",
+     "6",
+     "7",
+     "200",
+     "0.00",
+     "1",
+     "14",
+     "7",
+     "28",
+     "18",
+     "200",
+     "200",
+     "172",
+     "53.76%"
+    ],
+    [
+     "WP-C TEAL",
+     "5",
+     "7",
+     "205",
+     "0.00",
+     "2",
+     "12",
+     "9",
+     "28",
+     "22",
+     "205",
+     "205",
+     "178",
+     "53.52%"
+    ],
+    [
+     "GPTC GREEN",
+     "3",
+     "7",
+     "202",
+     "0.00",
+     "4",
+     "12",
+     "9",
+     "29",
+     "20",
+     "202",
+     "202",
+     "174",
+     "55.49%"
+    ],
+    [
+     "GTC TEAL",
+     "3",
+     "7",
+     "183",
+     "0.00",
+     "4",
+     "9",
+     "12",
+     "22",
+     "27",
+     "183",
+     "183",
+     "197",
+     "48.16%"
+    ],
+    [
+     "NJ NAVY",
+     "2",
+     "7",
+     "149",
+     "0.00",
+     "5",
+     "7",
+     "14",
+     "15",
+     "31",
+     "149",
+     "149",
+     "220",
+     "44.74%"
+    ],
+    [
+     "WP-C PINK",
+     "2",
+     "7",
+     "175",
+     "0.00",
+     "5",
+     "7",
+     "14",
+     "19",
+     "30",
+     "175",
+     "175",
+     "209",
+     "43.39%"
+    ],
+    [
+     "LTC-M RED",
+     "0",
+     "7",
+     "135",
+     "0.00",
+     "7",
+     "5",
+     "16",
+     "15",
+     "34",
+     "135",
+     "135",
+     "214",
+     "44.85%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.5 - ADULT 18-39 - DEN|BP GREEN": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "CHCC RED",
+     "7",
+     "7",
+     "232",
+     "0.00",
+     "0",
+     "18",
+     "3",
+     "37",
+     "8",
+     "232",
+     "232",
+     "123",
+     "66.47%"
+    ],
+    [
+     "WP-G PINK",
+     "6",
+     "7",
+     "216",
+     "0.00",
+     "1",
+     "16",
+     "5",
+     "34",
+     "12",
+     "216",
+     "216",
+     "130",
+     "61.94%"
+    ],
+    [
+     "BP GREEN",
+     "4",
+     "7",
+     "170",
+     "0.00",
+     "3",
+     "11",
+     "10",
+     "22",
+     "24",
+     "170",
+     "170",
+     "182",
+     "48.30%"
+    ],
+    [
+     "SS-LGT RED",
+     "3",
+     "7",
+     "172",
+     "0.00",
+     "4",
+     "9",
+     "12",
+     "20",
+     "27",
+     "172",
+     "172",
+     "200",
+     "47.62%"
+    ],
+    [
+     "WP-C GREEN",
+     "1",
+     "7",
+     "146",
+     "0.00",
+     "6",
+     "6",
+     "15",
+     "15",
+     "31",
+     "146",
+     "146",
+     "208",
+     "40.61%"
+    ],
+    [
+     "SKY NAVY",
+     "0",
+     "7",
+     "137",
+     "0.00",
+     "7",
+     "3",
+     "18",
+     "11",
+     "37",
+     "137",
+     "137",
+     "230",
+     "37.33%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.5 - ADULT 18-39 - DEN|LEBTC BLUE": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "SS-LGT TEAL",
+     "6",
+     "6",
+     "206",
+     "0.00",
+     "0",
+     "16",
+     "2",
+     "33",
+     "5",
+     "206",
+     "206",
+     "84",
+     "69.78%"
+    ],
+    [
+     "WP-O TEAL",
+     "3",
+     "6",
+     "146",
+     "0.00",
+     "3",
+     "9",
+     "9",
+     "18",
+     "21",
+     "146",
+     "146",
+     "162",
+     "45.27%"
+    ],
+    [
+     "WP-G NAVY",
+     "2",
+     "6",
+     "147",
+     "0.00",
+     "4",
+     "7",
+     "11",
+     "17",
+     "22",
+     "147",
+     "147",
+     "159",
+     "50.00%"
+    ],
+    [
+     "LEBTC BLUE",
+     "1",
+     "6",
+     "100",
+     "0.00",
+     "5",
+     "4",
+     "14",
+     "9",
+     "29",
+     "100",
+     "100",
+     "194",
+     "35.46%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.5 - ADULT 18-39 - DEN|MC TEAL": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "MC TEAL",
+     "6",
+     "6",
+     "189",
+     "0.00",
+     "0",
+     "15",
+     "3",
+     "30",
+     "8",
+     "189",
+     "189",
+     "113",
+     "62.58%"
+    ],
+    [
+     "TTA BLUE",
+     "2",
+     "6",
+     "167",
+     "0.00",
+     "4",
+     "8",
+     "10",
+     "20",
+     "20",
+     "167",
+     "167",
+     "141",
+     "54.22%"
+    ],
+    [
+     "NJ RED",
+     "1",
+     "6",
+     "89",
+     "0.00",
+     "5",
+     "4",
+     "14",
+     "8",
+     "30",
+     "89",
+     "89",
+     "191",
+     "31.79%"
+    ]
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 4.0 - ADULT 18-39 - DEN|KC-CC PINK": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "LTA-P PURPLE",
+     "4",
+     "6",
+     "164",
+     "0.00",
+     "2",
+     "11",
+     "7",
+     "24",
+     "18",
+     "164",
+     "164",
+     "160",
+     "54.67%"
+    ],
+    [
+     "KC-CC PINK",
+     "4",
+     "6",
+     "176",
+     "0.00",
+     "2",
+     "10",
+     "8",
+     "21",
+     "19",
+     "176",
+     "176",
+     "174",
+     "48.52%"
+    ],
+    [
+     "LTC-M SILVER",
+     "1",
+     "6",
+     "170",
+     "0.00",
+     "5",
+     "6",
+     "12",
+     "18",
+     "26",
+     "170",
+     "170",
+     "176",
+     "47.31%"
+    ]
+   ]
+  },
+  "2026|MARYLAND|2026 PRINCE GEORGES ADULT 18-39|PRINCE GEORGES ADULT 18-39 6.0 WOMEN|LOVV": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    [
+     "* Calculation of game-winning percentage does not include defaulted matches."
+    ],
+    [
+     "Team Name",
+     "Wins*",
+     "Matches Played",
+     "Games Won",
+     "Points*",
+     "Losses",
+     "Indiv. Wins",
+     "Indiv. Losses",
+     "Sets Won",
+     "Sets Lost",
+     "Games Won",
+     "Games Won",
+     "Games Lost",
+     "* Games Won %"
+    ],
+    [
+     "Slice Queens",
+     "5",
+     "9",
+     "208",
+     "0.00",
+     "4",
+     "12",
+     "15",
+     "25",
+     "33",
+     "208",
+     "208",
+     "233",
+     "42.90%"
+    ],
+    [
+     "LoVV",
+     "4",
+     "9",
+     "233",
+     "0.00",
+     "5",
+     "15",
+     "12",
+     "33",
+     "25",
+     "233",
+     "233",
+     "208",
+     "57.10%"
+    ]
+   ]
+  }
+ },
+ "results": {
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|MEN 3.0 - ADULT 18-39 - DEN|BTA-IBM BLUE": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/8/2026",
+     "c1": "",
+     "opponent": "NJ SILVER",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011988020"
+    },
+    {
+     "date": "6/22/2026",
+     "c1": "",
+     "opponent": "TTA RED",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011988027"
+    },
+    {
+     "date": "6/12/2026",
+     "c1": "",
+     "opponent": "TTA RED",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011988042"
+    },
+    {
+     "date": "6/29/2026",
+     "c1": "",
+     "opponent": "WP-C BLUE",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1011988029"
+    },
+    {
+     "date": "6/15/2026",
+     "c1": "",
+     "opponent": "MC GREEN",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011988024"
+    },
+    {
+     "date": "7/13/2026",
+     "c1": "",
+     "opponent": "NJ SILVER",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011988035"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|MEN 3.5 - ADULT 18-39 - DEN|CR-MG YELLOW": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/2/2026",
+     "c1": "",
+     "opponent": "WP-G NAVY",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011999400"
+    },
+    {
+     "date": "6/23/2026",
+     "c1": "",
+     "opponent": "NJ RED",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1011999409"
+    },
+    {
+     "date": "6/9/2026",
+     "c1": "",
+     "opponent": "GAC BLUE",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011999404"
+    },
+    {
+     "date": "7/7/2026",
+     "c1": "",
+     "opponent": "WP-G NAVY",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1011999415"
+    },
+    {
+     "date": "6/16/2026",
+     "c1": "",
+     "opponent": "LTC-D GOLD",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011999407"
+    },
+    {
+     "date": "7/14/2026",
+     "c1": "",
+     "opponent": "GAC BLUE",
+     "result": "Double Default Confirmed",
+     "match_id": "1011999419"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|MEN 3.5 - ADULT 18-39 - DEN|GAC BLUE": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/2/2026",
+     "c1": "",
+     "opponent": "NJ RED",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011999401"
+    },
+    {
+     "date": "6/30/2026",
+     "c1": "",
+     "opponent": "LTC-D GOLD",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011999412"
+    },
+    {
+     "date": "6/9/2026",
+     "c1": "",
+     "opponent": "CR-MG YELLOW",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011999404"
+    },
+    {
+     "date": "7/7/2026",
+     "c1": "",
+     "opponent": "NJ RED",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1011999416"
+    },
+    {
+     "date": "6/16/2026",
+     "c1": "",
+     "opponent": "WP-G NAVY",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011999406"
+    },
+    {
+     "date": "7/14/2026",
+     "c1": "",
+     "opponent": "CR-MG YELLOW",
+     "result": "Double Default Confirmed",
+     "match_id": "1011999419"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|MEN 4.0 - ADULT 18-39 - DEN|BTA-C GOLD": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/3/2026",
+     "c1": "",
+     "opponent": "MC YELLOW",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011994681"
+    },
+    {
+     "date": "7/1/2026",
+     "c1": "",
+     "opponent": "LTC-M NAVY",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011994692"
+    },
+    {
+     "date": "6/10/2026",
+     "c1": "",
+     "opponent": "CP GOLD",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011994685"
+    },
+    {
+     "date": "7/8/2026",
+     "c1": "",
+     "opponent": "MC YELLOW",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1011994696"
+    },
+    {
+     "date": "6/17/2026",
+     "c1": "",
+     "opponent": "MC GREEN",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1011994688"
+    },
+    {
+     "date": "7/15/2026",
+     "c1": "",
+     "opponent": "CP GOLD",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011994700"
+    },
+    {
+     "date": "6/24/2026",
+     "c1": "",
+     "opponent": "NJ RED",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011994690"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.0 - ADULT 18-39 - DEN|CHCC YELLOW": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/8/2026",
+     "c1": "",
+     "opponent": "SS-G ORANGE",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011987630"
+    },
+    {
+     "date": "6/29/2026",
+     "c1": "",
+     "opponent": "HV YELLOW",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987644"
+    },
+    {
+     "date": "6/15/2026",
+     "c1": "",
+     "opponent": "WC TEAL",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011987635"
+    },
+    {
+     "date": "7/6/2026",
+     "c1": "",
+     "opponent": "VCC TEAL",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987647"
+    },
+    {
+     "date": "6/22/2026",
+     "c1": "",
+     "opponent": "GR RED",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987640"
+    },
+    {
+     "date": "7/13/2026",
+     "c1": "",
+     "opponent": "KC-CC TEAL",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987650"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.0 - ADULT 18-39 - DEN|DTC GREEN": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/1/2026",
+     "c1": "",
+     "opponent": "GPTC GREEN",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011987597"
+    },
+    {
+     "date": "6/29/2026",
+     "c1": "",
+     "opponent": "NJ NAVY",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011987616"
+    },
+    {
+     "date": "6/8/2026",
+     "c1": "",
+     "opponent": "WP-C TEAL",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011987602"
+    },
+    {
+     "date": "7/6/2026",
+     "c1": "",
+     "opponent": "GTC TEAL",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987619"
+    },
+    {
+     "date": "6/15/2026",
+     "c1": "",
+     "opponent": "LTC-M RED",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011987607"
+    },
+    {
+     "date": "7/13/2026",
+     "c1": "",
+     "opponent": "WP-C PINK",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1011987622"
+    },
+    {
+     "date": "6/22/2026",
+     "c1": "",
+     "opponent": "MC YELLOW",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011987612"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.0 - ADULT 18-39 - DEN|LTC-M RED": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/1/2026",
+     "c1": "",
+     "opponent": "GTC TEAL",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987600"
+    },
+    {
+     "date": "6/29/2026",
+     "c1": "",
+     "opponent": "GPTC GREEN",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1011987613"
+    },
+    {
+     "date": "6/8/2026",
+     "c1": "",
+     "opponent": "WP-C PINK",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987604"
+    },
+    {
+     "date": "7/6/2026",
+     "c1": "",
+     "opponent": "MC YELLOW",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987618"
+    },
+    {
+     "date": "6/15/2026",
+     "c1": "",
+     "opponent": "DTC GREEN",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987607"
+    },
+    {
+     "date": "7/13/2026",
+     "c1": "",
+     "opponent": "NJ NAVY",
+     "result": "Double Default Confirmed",
+     "match_id": "1011987623"
+    },
+    {
+     "date": "6/22/2026",
+     "c1": "",
+     "opponent": "WP-C TEAL",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987610"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.0 - ADULT 18-39 - DEN|NJ NAVY": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/1/2026",
+     "c1": "",
+     "opponent": "MC YELLOW",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987598"
+    },
+    {
+     "date": "6/29/2026",
+     "c1": "",
+     "opponent": "DTC GREEN",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987616"
+    },
+    {
+     "date": "6/8/2026",
+     "c1": "",
+     "opponent": "GPTC GREEN",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1011987601"
+    },
+    {
+     "date": "7/6/2026",
+     "c1": "",
+     "opponent": "WP-C TEAL",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011987620"
+    },
+    {
+     "date": "6/15/2026",
+     "c1": "",
+     "opponent": "GTC TEAL",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011987606"
+    },
+    {
+     "date": "7/13/2026",
+     "c1": "",
+     "opponent": "LTC-M RED",
+     "result": "Double Default Confirmed",
+     "match_id": "1011987623"
+    },
+    {
+     "date": "6/22/2026",
+     "c1": "",
+     "opponent": "WP-C PINK",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011987611"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.5 - ADULT 18-39 - DEN|BP GREEN": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/4/2026",
+     "c1": "",
+     "opponent": "CHCC RED",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1012006474"
+    },
+    {
+     "date": "7/2/2026",
+     "c1": "",
+     "opponent": "SS-LGT RED",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1012006486"
+    },
+    {
+     "date": "6/11/2026",
+     "c1": "",
+     "opponent": "SKY NAVY",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1012006477"
+    },
+    {
+     "date": "7/9/2026",
+     "c1": "",
+     "opponent": "CHCC RED",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1012006489"
+    },
+    {
+     "date": "6/18/2026",
+     "c1": "",
+     "opponent": "WP-C GREEN",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1012006480"
+    },
+    {
+     "date": "7/16/2026",
+     "c1": "",
+     "opponent": "SKY NAVY",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1012006492"
+    },
+    {
+     "date": "6/25/2026",
+     "c1": "",
+     "opponent": "WP-G PINK",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1012006483"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.5 - ADULT 18-39 - DEN|LEBTC BLUE": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/4/2026",
+     "c1": "",
+     "opponent": "WP-G NAVY",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1012006504"
+    },
+    {
+     "date": "6/25/2026",
+     "c1": "",
+     "opponent": "WP-G NAVY",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1012006510"
+    },
+    {
+     "date": "6/11/2026",
+     "c1": "",
+     "opponent": "WP-O TEAL",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1012006506"
+    },
+    {
+     "date": "7/2/2026",
+     "c1": "",
+     "opponent": "WP-O TEAL",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1012006512"
+    },
+    {
+     "date": "6/18/2026",
+     "c1": "",
+     "opponent": "SS-LGT TEAL",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1012006508"
+    },
+    {
+     "date": "7/9/2026",
+     "c1": "",
+     "opponent": "SS-LGT TEAL",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1012006514"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 3.5 - ADULT 18-39 - DEN|MC TEAL": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/11/2026",
+     "c1": "",
+     "opponent": "TTA BLUE",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1012006947"
+    },
+    {
+     "date": "6/19/2026",
+     "c1": "",
+     "opponent": "NJ RED",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1012006961"
+    },
+    {
+     "date": "6/12/2026",
+     "c1": "",
+     "opponent": "TTA BLUE",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1012006959"
+    },
+    {
+     "date": "7/2/2026",
+     "c1": "",
+     "opponent": "TTA BLUE",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1012006953"
+    },
+    {
+     "date": "6/18/2026",
+     "c1": "",
+     "opponent": "NJ RED",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1012006949"
+    },
+    {
+     "date": "7/9/2026",
+     "c1": "",
+     "opponent": "NJ RED",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1012006955"
+    }
+   ]
+  },
+  "2026|COLORADO|2026 CTA ADULT 18-39 - DEN|WOMEN 4.0 - ADULT 18-39 - DEN|KC-CC PINK": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/2/2026",
+     "c1": "",
+     "opponent": "LTC-M SILVER",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1011999382"
+    },
+    {
+     "date": "6/23/2026",
+     "c1": "",
+     "opponent": "LTC-M SILVER",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011999388"
+    },
+    {
+     "date": "6/9/2026",
+     "c1": "",
+     "opponent": "LTA-P PURPLE",
+     "result": "Lost 0-3 Confirmed",
+     "match_id": "1011999384"
+    },
+    {
+     "date": "6/30/2026",
+     "c1": "",
+     "opponent": "LTA-P PURPLE",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011999390"
+    },
+    {
+     "date": "6/12/2026",
+     "c1": "",
+     "opponent": "LTA-P PURPLE",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1011999396"
+    },
+    {
+     "date": "7/14/2026",
+     "c1": "",
+     "opponent": "LTC-M SILVER",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1011999394"
+    }
+   ]
+  },
+  "2026|MARYLAND|2026 PRINCE GEORGES ADULT 18-39|PRINCE GEORGES ADULT 18-39 6.0 WOMEN|LOVV": {
+   "read_at": "2026-12-29T13:22",
+   "rows": [
+    {
+     "date": "6/21/2026",
+     "c1": "",
+     "opponent": "Slice Queens",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1012018360"
+    },
+    {
+     "date": "8/15/2026",
+     "c1": "",
+     "opponent": "Slice Queens",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1012018367"
+    },
+    {
+     "date": "7/12/2026",
+     "c1": "",
+     "opponent": "Slice Queens",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1012018362"
+    },
+    {
+     "date": "8/21/2026",
+     "c1": "R",
+     "opponent": "Slice Queens",
+     "result": "Won 3-0 Confirmed",
+     "match_id": "1012028915"
+    },
+    {
+     "date": "7/19/2026",
+     "c1": "",
+     "opponent": "Slice Queens",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1012018363"
+    },
+    {
+     "date": "8/23/2026",
+     "c1": "R",
+     "opponent": "Slice Queens",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1012018366"
+    },
+    {
+     "date": "7/25/2026",
+     "c1": "R",
+     "opponent": "Slice Queens",
+     "result": "Won 2-1 Confirmed",
+     "match_id": "1012018364"
+    },
+    {
+     "date": "8/29/2026",
+     "c1": "R",
+     "opponent": "Slice Queens",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1012018361"
+    },
+    {
+     "date": "8/1/2026",
+     "c1": "R",
+     "opponent": "Slice Queens",
+     "result": "Lost 1-2 Confirmed",
+     "match_id": "1012018365"
+    }
+   ]
+  }
+ },
+ "teams_not_read": [],
+ "unexplained": [],
+ "failed": []
+}

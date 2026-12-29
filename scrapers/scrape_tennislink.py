@@ -567,7 +567,7 @@ def _parse_match_detail_page(page: Page) -> list[dict]:
                     const tds = Array.from(tr.querySelectorAll('td'));
                     if (tds.length < 7) continue;
                     const label = tds[0].innerText.trim();
-                    if (!/#\\d+ (Singles|Doubles)/.test(label)) continue;
+                    if (!/#\\d+ (Singles|Doubles)|(Singles|Doubles) #\\d+/.test(label)) continue;
                     let winner = '';
                     // NorCal playoff cards add a points column per side, so the
                     // home mark can sit in column 3: split at the "Vs." cell.
@@ -607,15 +607,21 @@ def _parse_match_detail_page(page: Page) -> list[dict]:
         text = text[:cutoff]
 
     # Split into line sections by pattern like "1# Singles", "#1 Singles"
-    line_sections = re.split(r'\n(?=(?:\d+#|#\d+)\s+(?:Singles|Doubles))', text)
+    # 18-39 leagues label lines by gender, type first: "Female Singles #1", "Mixed Doubles #1".
+    line_sections = re.split(r'\n(?=(?:\d+#|#\d+)\s+(?:Singles|Doubles)|(?:Female|Male|Mixed)\s+(?:Singles|Doubles)\s+#\d+)', text)
     court_idx = 0
     for section in line_sections:
         lm = re.match(r'^(?:(\d+)#|#(\d+))\s+(Singles|Doubles)', section.strip())
-        if not lm:
+        gm = None if lm else re.match(r'^(Female|Male|Mixed)\s+(Singles|Doubles)\s+#(\d+)', section.strip())
+        if not lm and not gm:
             continue
-        line_num = int(lm.group(1) or lm.group(2))
-        line_type = lm.group(3)
-        line_label = f"{line_num}# {line_type}"
+        if lm:
+            line_num = int(lm.group(1) or lm.group(2))
+            line_type = lm.group(3)
+            line_label = f"{line_num}# {line_type}"
+        else:  # "Female Singles #1" -> "1# Singles (Female)": still reads as S1 / a singles line downstream
+            line_num, line_type = int(gm.group(3)), gm.group(2)
+            line_label = f"{line_num}# {line_type} ({gm.group(1)})"
 
         # Extract player names and score from section
         section_body = section.strip()
