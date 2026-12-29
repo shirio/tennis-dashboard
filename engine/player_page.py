@@ -679,8 +679,9 @@ def player_html(p: dict, info: dict, history: list[dict], link_for, abbrev_team,
             x["s"] = r["score"]
             if not r.get("wko") and not r.get("no_win") and _retire.is_retired(r["score"], r.get("league_full"), r.get("status")):
                 x["rt"] = 1  # the losing side retired (Shirin, 2026-12-14)
-            if not r.get("wko") and not r.get("no_win") and _retire.is_timed(r["score"], r.get("league_full"), r.get("status")):
-                x["tm"] = 1  # time ran out: a clock beside the last set (Shirin, 2026-12-28)
+            tm = not r.get("wko") and not r.get("no_win") and _retire.is_timed(r["score"], r.get("league_full"), r.get("status"))
+            if tm:
+                x["tm"] = tm  # time ran out: a clock beside that set, counted from the end (Shirin, 2026-12-28)
         dqs = set(r.get("dq") or [])  # disqualified players: a DQ tag after the name (Shirin, 2026-12-02)
         if name in dqs:
             x["md"] = 1

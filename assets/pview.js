@@ -143,8 +143,8 @@
       var mine = flip ? n[1] : n[0], theirs = flip ? n[0] : n[1];
       var cls = won && mine > theirs ? ' sw' : (!won && mine < theirs ? ' sl' : '');
       var t = mine + '-' + theirs;
-      // time ran out during the last set: a small clock beside it (Shirin, 2026-12-28)
-      return '<span class="set' + cls + '">' + (timed && i === sets.length - 1 ? '<span class="tmk">' + t + '</span>' : t) + '</span>';
+      // time ran out during a set (counted from the last): a small clock beside it (Shirin, 2026-12-28)
+      return '<span class="set' + cls + '">' + (timed && i === sets.length - timed ? '<span class="tmk">' + t + '</span>' : t) + '</span>';
     }).join('');
   }
   function wl(p) { return p[0] + '–' + p[1]; }
