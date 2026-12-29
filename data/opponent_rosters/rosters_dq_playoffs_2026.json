@@ -1,0 +1,7051 @@
+{
+ "teams": {
+  "2026|RICHMOND/COYLE/40&OVER2.5W": {
+   "team_key": "2026|RICHMOND/COYLE/40&OVER2.5W",
+   "name": "Richmond/Coyle/40&Over2.5W",
+   "tl_match_id": "2026:C3166329",
+   "playoff_team": "RICHMOND - Coyle 2.5W",
+   "section": "USTA/MID ATLANTIC",
+   "championship": "2.5 Women",
+   "champ_level": "Regional",
+   "league_type": "Adult 40&Over / 2.5 / F",
+   "champ_start": "8/14/2026",
+   "facility": "Chestnut Oaks Recreation Association",
+   "captains": [
+    "Jenna Coyle"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Jenna Coyle",
+     "level": "2.5"
+    },
+    {
+     "name": "Jamie Borel",
+     "level": "2.5"
+    },
+    {
+     "name": "Meredith Nystrom",
+     "level": "2.5"
+    },
+    {
+     "name": "Alana Jiwa",
+     "level": "2.5"
+    },
+    {
+     "name": "Lisa Rodgers",
+     "level": "2.5"
+    },
+    {
+     "name": "Leah Johnson",
+     "level": "2.5"
+    },
+    {
+     "name": "Angela Prado",
+     "level": "2.5"
+    },
+    {
+     "name": "Nichole Sands",
+     "level": "2.5"
+    },
+    {
+     "name": "Janet Vicario",
+     "level": "2.5"
+    },
+    {
+     "name": "Rachel Kelly",
+     "level": "2.5"
+    },
+    {
+     "name": "Cheryl Boggs",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|MT/SPOSITO/TRILEVEL/3.5/4.0/4.5W": {
+   "team_key": "2026|MT/SPOSITO/TRILEVEL/3.5/4.0/4.5W",
+   "name": "MT/SPOSITO/TRILEVEL/3.5/4.0/4.5W",
+   "tl_match_id": "2026:C3183645",
+   "playoff_team": "MT/SPOSITO/TRILEVEL/3.5/4.0/4.5W",
+   "section": "USTA/INTERMOUNTAIN",
+   "championship": "18 & OVER TRI-LEVEL 3.5/4.0/4.5W",
+   "champ_level": "Section",
+   "league_type": "Tri-Level 18&Over / 4.5 / F",
+   "champ_start": "11/13/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Joanne Sposito"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.5",
+   "roster": [
+    {
+     "name": "Mariah Mandt",
+     "level": ""
+    },
+    {
+     "name": "Elizabeth Lund",
+     "level": ""
+    },
+    {
+     "name": "Joanne Sposito",
+     "level": ""
+    },
+    {
+     "name": "Colleen Green",
+     "level": ""
+    },
+    {
+     "name": "Julia Haggerty",
+     "level": ""
+    },
+    {
+     "name": "Tina Ovnic",
+     "level": ""
+    },
+    {
+     "name": "Mary Wagner",
+     "level": ""
+    },
+    {
+     "name": "Jennifer Poetzl",
+     "level": ""
+    },
+    {
+     "name": "Suzanne Taylor",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|MONTANA/BACH/40&OVER4.0W": {
+   "team_key": "2026|MONTANA/BACH/40&OVER4.0W",
+   "name": "Montana/Bach/40&Over4.0W",
+   "tl_match_id": "2026:C3171552",
+   "playoff_team": "Montana/Bach/40&Over4.0W",
+   "section": "USTA/INTERMOUNTAIN",
+   "championship": "40 & Over Adult 4.0W",
+   "champ_level": "Section",
+   "league_type": "Adult 40&Over / 4.0 / F",
+   "champ_start": "9/11/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Sarah Bach"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.0",
+   "roster": [
+    {
+     "name": "Sarah Bach",
+     "level": "4.0"
+    },
+    {
+     "name": "Elizabeth Lund",
+     "level": "4.0"
+    },
+    {
+     "name": "Traci Huber",
+     "level": "4.0"
+    },
+    {
+     "name": "Jennifer Poetzl",
+     "level": "4.0"
+    },
+    {
+     "name": "Anna Collins",
+     "level": "4.0"
+    },
+    {
+     "name": "Melanie Mudge",
+     "level": "4.0"
+    },
+    {
+     "name": "Lisa Brown",
+     "level": "4.0"
+    },
+    {
+     "name": "Danielle Smith",
+     "level": "4.0"
+    },
+    {
+     "name": "Cassie Springer",
+     "level": "4.0"
+    },
+    {
+     "name": "Ann Waters",
+     "level": "4.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|MONTANA/DEMARAY/MIXED18&OVER8.0": {
+   "team_key": "2026|MONTANA/DEMARAY/MIXED18&OVER8.0",
+   "name": "Montana/Demaray/Mixed18&Over8.0",
+   "tl_match_id": "2026:C3152028",
+   "playoff_team": "Montana/Demaray/Mixed18&Over8.0",
+   "section": "USTA/INTERMOUNTAIN",
+   "championship": "18 & Over Mixed 8.0",
+   "champ_level": "Section",
+   "league_type": "Mixed 18&Over / 8.0 / X",
+   "champ_start": "7/10/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Hazel Demaray"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "8.0",
+   "roster": [
+    {
+     "name": "Hazel Demaray",
+     "level": ""
+    },
+    {
+     "name": "Jimmy Vroman",
+     "level": ""
+    },
+    {
+     "name": "Daniel Plowman",
+     "level": ""
+    },
+    {
+     "name": "Jennifer Poetzl",
+     "level": ""
+    },
+    {
+     "name": "Sarah Bach",
+     "level": ""
+    },
+    {
+     "name": "Josh Stimac",
+     "level": ""
+    },
+    {
+     "name": "Becky Abrams",
+     "level": ""
+    },
+    {
+     "name": "Ryan Schreiber",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SPORTS MALL BASELINE BABES": {
+   "team_key": "2026|SPORTS MALL BASELINE BABES",
+   "name": "Sports Mall Baseline Babes",
+   "tl_match_id": "2026:C3149951",
+   "playoff_team": "Sports Mall Baseline Babes",
+   "section": "",
+   "championship": "3.5W",
+   "champ_level": "District",
+   "league_type": "Adult 18&Over / 3.5 / F",
+   "champ_start": "6/18/2026",
+   "facility": "Sports Mall",
+   "captains": [
+    "Lexi Farr",
+    "Brenda Green"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Lexi Farr",
+     "level": "3.5"
+    },
+    {
+     "name": "Brenda Green",
+     "level": "3.5"
+    },
+    {
+     "name": "Tori Locke",
+     "level": "3.5"
+    },
+    {
+     "name": "Julie Labrum",
+     "level": "3.5"
+    },
+    {
+     "name": "Tiffany Renfro",
+     "level": "3.5"
+    },
+    {
+     "name": "Michelle Edwards",
+     "level": "3.5"
+    },
+    {
+     "name": "Kelly Wilcox",
+     "level": "3.5"
+    },
+    {
+     "name": "Nicole Reese",
+     "level": "3.5"
+    },
+    {
+     "name": "Jamie Harris",
+     "level": "3.5"
+    },
+    {
+     "name": "Karen Wilson",
+     "level": "3.5"
+    },
+    {
+     "name": "Kate Stalsberg",
+     "level": "3.5"
+    },
+    {
+     "name": "Bethany Bodily",
+     "level": "3.5"
+    },
+    {
+     "name": "Emily Kelly",
+     "level": "3.5"
+    },
+    {
+     "name": "Kristy Olsen",
+     "level": "3.5"
+    },
+    {
+     "name": "Julie Black",
+     "level": "3.5"
+    },
+    {
+     "name": "Tatum Smith",
+     "level": "3.5"
+    },
+    {
+     "name": "Alycia Anthony",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SPORTS MALL-GREEN/WILCOX": {
+   "team_key": "2026|SPORTS MALL-GREEN/WILCOX",
+   "name": "Sports Mall-Green/Wilcox",
+   "tl_match_id": "2026:C3178938",
+   "playoff_team": "Sports Mall-Green/Wilcox",
+   "section": "",
+   "championship": "3.5W",
+   "champ_level": "Flight",
+   "league_type": "Adult Other / 3.5 / F",
+   "champ_start": "10/13/2026",
+   "facility": "Sports Mall",
+   "captains": [
+    "Brenda Green",
+    "Kelly Wilcox"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Kelly Wilcox",
+     "level": "3.5"
+    },
+    {
+     "name": "Brenda Green",
+     "level": "3.5"
+    },
+    {
+     "name": "Alycia Anthony",
+     "level": "3.5"
+    },
+    {
+     "name": "Michelle Lynn Maxfield",
+     "level": "3.5"
+    },
+    {
+     "name": "Tori Locke",
+     "level": "3.5"
+    },
+    {
+     "name": "Jamie Harris",
+     "level": "3.5"
+    },
+    {
+     "name": "Kate Stalsberg",
+     "level": "3.5"
+    },
+    {
+     "name": "Nicole Reese",
+     "level": "3.5"
+    },
+    {
+     "name": "Michelle Edwards",
+     "level": "3.5"
+    },
+    {
+     "name": "Julie Labrum",
+     "level": "3.5"
+    },
+    {
+     "name": "Tiffany Renfro",
+     "level": "3.5"
+    },
+    {
+     "name": "Tatum Smith",
+     "level": "3.5"
+    },
+    {
+     "name": "Bethany Bodily",
+     "level": "3.5"
+    },
+    {
+     "name": "Emily Kelly",
+     "level": "3.5"
+    },
+    {
+     "name": "Lexi Farr",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SPORTS MALL-FARR/GREEN": {
+   "team_key": "2026|SPORTS MALL-FARR/GREEN",
+   "name": "Sports Mall-Farr/Green",
+   "tl_match_id": "2026:C3132552",
+   "playoff_team": "Sports Mall-Farr/Green",
+   "section": "",
+   "championship": "3.5W First Round Flight Playoffs",
+   "champ_level": "Flight",
+   "league_type": "Adult Other / 3.5 / F",
+   "champ_start": "3/24/2026",
+   "facility": "Sports Mall",
+   "captains": [
+    "Lexi Farr",
+    "Brenda Green"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Brenda Green",
+     "level": "3.5"
+    },
+    {
+     "name": "Kate Stalsberg",
+     "level": "3.5"
+    },
+    {
+     "name": "Karen Wilson",
+     "level": "3.5"
+    },
+    {
+     "name": "Kelly Wilcox",
+     "level": "3.5"
+    },
+    {
+     "name": "Nicole Reese",
+     "level": "3.5"
+    },
+    {
+     "name": "Jamie Harris",
+     "level": "3.5"
+    },
+    {
+     "name": "Tori Locke",
+     "level": "3.5"
+    },
+    {
+     "name": "Julie Labrum",
+     "level": "3.5"
+    },
+    {
+     "name": "Kristy Olsen",
+     "level": "3.5"
+    },
+    {
+     "name": "Michelle Edwards",
+     "level": "3.5"
+    },
+    {
+     "name": "Tiffany Renfro",
+     "level": "3.5"
+    },
+    {
+     "name": "Bethany Bodily",
+     "level": "3.5"
+    },
+    {
+     "name": "Lexi Farr",
+     "level": "3.5"
+    },
+    {
+     "name": "Emily Kelly",
+     "level": "3.5"
+    },
+    {
+     "name": "Julie Black",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|IDAHO/PERRY/40&OVER4.5M": {
+   "team_key": "2026|IDAHO/PERRY/40&OVER4.5M",
+   "name": "Idaho/Perry/40&Over4.5M",
+   "tl_match_id": "2026:C3171568",
+   "playoff_team": "Idaho/Perry/40&Over4.5M",
+   "section": "USTA/INTERMOUNTAIN",
+   "championship": "40 & Over Adult 4.5M",
+   "champ_level": "Section",
+   "league_type": "Adult 40&Over / 4.5 / M",
+   "champ_start": "9/11/2026",
+   "facility": "Fort Boise",
+   "captains": [
+    "John Perry"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.5",
+   "roster": [
+    {
+     "name": "John Perry",
+     "level": "4.5"
+    },
+    {
+     "name": "Adam Martin",
+     "level": "4.5"
+    },
+    {
+     "name": "Mike O'Toole",
+     "level": "4.5"
+    },
+    {
+     "name": "Stephen Dial",
+     "level": "4.5"
+    },
+    {
+     "name": "Mark Mallory",
+     "level": "4.5"
+    },
+    {
+     "name": "Mike Kirby",
+     "level": "4.5"
+    },
+    {
+     "name": "Kevin Jay",
+     "level": "4.5"
+    },
+    {
+     "name": "Kelly Bokn",
+     "level": "4.5"
+    },
+    {
+     "name": "Christian Questad",
+     "level": "4.5"
+    },
+    {
+     "name": "Chad Vaughn",
+     "level": "4.5"
+    },
+    {
+     "name": "Justin Walker",
+     "level": "4.5"
+    },
+    {
+     "name": "Chris Walser",
+     "level": "4.5"
+    },
+    {
+     "name": "Damon Dennett",
+     "level": "4.5"
+    },
+    {
+     "name": "Mario Gomez",
+     "level": "4.5"
+    },
+    {
+     "name": "Mark Graham",
+     "level": "4.5"
+    },
+    {
+     "name": "Brian Johnson",
+     "level": "4.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|WASHINGTON DC/MCCANN/18&OVER5.0W": {
+   "team_key": "2026|WASHINGTON DC/MCCANN/18&OVER5.0W",
+   "name": "Washington DC/McCann/18&Over5.0W",
+   "tl_match_id": "2026:C3163344",
+   "playoff_team": "D.C. - McCann 5.0W",
+   "section": "USTA/MID ATLANTIC",
+   "championship": "5.0 Women",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 5.0 / F",
+   "champ_start": "8/7/2026",
+   "facility": "Southeast Tennis and Learning Center DPR",
+   "captains": [
+    "Elizabeth McCann"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "5.0",
+   "roster": [
+    {
+     "name": "Andrea Rice",
+     "level": "5.0"
+    },
+    {
+     "name": "Cecile Hult",
+     "level": "5.0"
+    },
+    {
+     "name": "Shelagh Meehan",
+     "level": "5.0"
+    },
+    {
+     "name": "Lorena Valente",
+     "level": "5.0"
+    },
+    {
+     "name": "Erika Trost",
+     "level": "5.0"
+    },
+    {
+     "name": "Shayna Ginster",
+     "level": "5.0"
+    },
+    {
+     "name": "Marharita-Sophia Tavpash",
+     "level": "5.0"
+    },
+    {
+     "name": "Ekaterina Potapova",
+     "level": "5.0"
+    },
+    {
+     "name": "Leanne Mos",
+     "level": "5.0"
+    },
+    {
+     "name": "Eve Helmer",
+     "level": "5.0"
+    },
+    {
+     "name": "Delphine Owen",
+     "level": "5.0"
+    },
+    {
+     "name": "Christen Harsha",
+     "level": "5.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|HOWARD/FELDMAN/MIXED40&OVER9.0": {
+   "team_key": "2026|HOWARD/FELDMAN/MIXED40&OVER9.0",
+   "name": "Howard/Feldman/Mixed40&Over9.0",
+   "tl_match_id": "2026:C3175739",
+   "playoff_team": "HOWARD - Feldman 9.0X",
+   "section": "USTA/MID ATLANTIC",
+   "championship": "Mixed 9.0",
+   "champ_level": "Section",
+   "league_type": "Mixed 40&Over / 9.0 / X",
+   "champ_start": "9/25/2026",
+   "facility": "Owen Brown Tennis Club - Columbia Association",
+   "captains": [
+    "Simone Feldman"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "9.0",
+   "roster": [
+    {
+     "name": "Simone Feldman",
+     "level": ""
+    },
+    {
+     "name": "Harris Rosenblatt",
+     "level": ""
+    },
+    {
+     "name": "Joshua Zoltek",
+     "level": ""
+    },
+    {
+     "name": "Leonard Tetteh",
+     "level": ""
+    },
+    {
+     "name": "Alison Bailey",
+     "level": ""
+    },
+    {
+     "name": "Eboni Lance",
+     "level": ""
+    },
+    {
+     "name": "Maureen Kolb",
+     "level": ""
+    },
+    {
+     "name": "Michelle Yospa",
+     "level": ""
+    },
+    {
+     "name": "Matthew Geppi",
+     "level": ""
+    },
+    {
+     "name": "Mehrban Iranshad",
+     "level": ""
+    },
+    {
+     "name": "Eve Helmer",
+     "level": ""
+    },
+    {
+     "name": "Kasey Kinney",
+     "level": ""
+    },
+    {
+     "name": "Luis Lozano",
+     "level": ""
+    },
+    {
+     "name": "Geoffrey Montgomery",
+     "level": ""
+    },
+    {
+     "name": "Gregory Selby",
+     "level": ""
+    },
+    {
+     "name": "Gregory Rabinovich",
+     "level": ""
+    },
+    {
+     "name": "Inese Williamson",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|CCV AVERY": {
+   "team_key": "2026|CCV AVERY",
+   "name": "CCV AVERY",
+   "tl_match_id": "2026:C3173606",
+   "playoff_team": "CCV AVERY",
+   "section": "",
+   "championship": "2026 Richmond Tri-Level Weeknight 4.0, 3.5, 3.0 Women",
+   "champ_level": "Area",
+   "league_type": "Tri-Level 18&Over / 4.0 / F",
+   "champ_start": "9/14/2026",
+   "facility": "Country Club of Virginia",
+   "captains": [
+    "Alison Avery"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.0",
+   "roster": [
+    {
+     "name": "Alison Avery",
+     "level": ""
+    },
+    {
+     "name": "Abigail Fishero",
+     "level": ""
+    },
+    {
+     "name": "Melissa Mauck",
+     "level": ""
+    },
+    {
+     "name": "Berkeley Martin",
+     "level": ""
+    },
+    {
+     "name": "Elizabeth Crowley",
+     "level": ""
+    },
+    {
+     "name": "Ericka Zeballos",
+     "level": ""
+    },
+    {
+     "name": "Catherine Benevento",
+     "level": ""
+    },
+    {
+     "name": "Ann Kamps Taliaferro",
+     "level": ""
+    },
+    {
+     "name": "Peanut Kempe",
+     "level": ""
+    },
+    {
+     "name": "Alden McDaniel",
+     "level": ""
+    },
+    {
+     "name": "Christina Bier",
+     "level": ""
+    },
+    {
+     "name": "Berkeley McQuiddy",
+     "level": ""
+    },
+    {
+     "name": "Hayes Blackburn",
+     "level": ""
+    },
+    {
+     "name": "Anne Taylor Schaaf",
+     "level": ""
+    },
+    {
+     "name": "Pearson French",
+     "level": ""
+    },
+    {
+     "name": "Cary Campbell-Knight",
+     "level": ""
+    },
+    {
+     "name": "Alexandra Huffman",
+     "level": ""
+    },
+    {
+     "name": "Megan Hodges",
+     "level": ""
+    },
+    {
+     "name": "Mary Desch",
+     "level": ""
+    },
+    {
+     "name": "Amanda Galanti",
+     "level": ""
+    },
+    {
+     "name": "Allison Purcell",
+     "level": ""
+    },
+    {
+     "name": "Kirsti Goodwin",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|FREMONT TC 40AM4.5A": {
+   "team_key": "2026|FREMONT TC 40AM4.5A",
+   "name": "FREMONT TC 40AM4.5A",
+   "tl_match_id": "2026:C3133427",
+   "playoff_team": "FREMONT TC 40AM4.5A",
+   "section": "",
+   "championship": "DS",
+   "champ_level": "Area",
+   "league_type": "Adult 40&Over / 4.5 / M",
+   "champ_start": "3/16/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Jayesh Shah"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.5",
+   "roster": [
+    {
+     "name": "Ashwin Seshadri Kalathur",
+     "level": "4.5"
+    },
+    {
+     "name": "Jason Kuo",
+     "level": "4.5"
+    },
+    {
+     "name": "Jayesh Shah",
+     "level": "4.5"
+    },
+    {
+     "name": "Imran Allana",
+     "level": "4.5"
+    },
+    {
+     "name": "Vijay Sundaresan",
+     "level": "4.5"
+    },
+    {
+     "name": "Jim Cushing",
+     "level": "4.5"
+    },
+    {
+     "name": "Herve Alexanian",
+     "level": "4.5"
+    },
+    {
+     "name": "Sang Gyum Kim",
+     "level": "4.5"
+    },
+    {
+     "name": "Jason Tsui",
+     "level": "4.5"
+    },
+    {
+     "name": "Roshan Vasudev",
+     "level": "4.5"
+    },
+    {
+     "name": "Neeraj Sharma",
+     "level": "4.5"
+    },
+    {
+     "name": "Roman Olmos",
+     "level": "4.5"
+    },
+    {
+     "name": "Attila Gosi",
+     "level": "4.5"
+    },
+    {
+     "name": "Marco Kraus",
+     "level": "4.5"
+    },
+    {
+     "name": "Chandrasekar Sankaranarayanan",
+     "level": "4.5"
+    },
+    {
+     "name": "Cyril MacAsero",
+     "level": "4.5"
+    },
+    {
+     "name": "Soham Mookerjea",
+     "level": "4.5"
+    },
+    {
+     "name": "Scott Howard",
+     "level": "4.5"
+    },
+    {
+     "name": "Vikram Venkataraghavan",
+     "level": "4.5"
+    },
+    {
+     "name": "Anindya Banerjee",
+     "level": "4.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|ALMADEN SR 18MX8.0A": {
+   "team_key": "2026|ALMADEN SR 18MX8.0A",
+   "name": "ALMADEN SR 18MX8.0A",
+   "tl_match_id": "2026:C3132691",
+   "playoff_team": "ALMADEN SR 18MX8.0A",
+   "section": "",
+   "championship": "LP",
+   "champ_level": "Area",
+   "league_type": "Mixed 18&Over / 8.0 / X",
+   "champ_start": "3/26/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Melynda Davenport"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "8.0",
+   "roster": [
+    {
+     "name": "Ashwin Seshadri Kalathur",
+     "level": ""
+    },
+    {
+     "name": "Rini Sidartawan-Lie",
+     "level": ""
+    },
+    {
+     "name": "Louise Peter",
+     "level": ""
+    },
+    {
+     "name": "Herve Alexanian",
+     "level": ""
+    },
+    {
+     "name": "Seyoung Ahn",
+     "level": ""
+    },
+    {
+     "name": "Lynn Case",
+     "level": ""
+    },
+    {
+     "name": "Scott Howard",
+     "level": ""
+    },
+    {
+     "name": "Paul Voan",
+     "level": ""
+    },
+    {
+     "name": "Esther Chung",
+     "level": ""
+    },
+    {
+     "name": "Jason Castillo",
+     "level": ""
+    },
+    {
+     "name": "Mark Ryan",
+     "level": ""
+    },
+    {
+     "name": "Mandy Smith",
+     "level": ""
+    },
+    {
+     "name": "Chris Smith",
+     "level": ""
+    },
+    {
+     "name": "Melynda Davenport",
+     "level": ""
+    },
+    {
+     "name": "Shaunak Kashyap",
+     "level": ""
+    },
+    {
+     "name": "Sang Gyum Kim",
+     "level": ""
+    },
+    {
+     "name": "Julie Boncher",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|MORAGA CC 18AW2.5+A-DT": {
+   "team_key": "2026|MORAGA CC 18AW2.5+A-DT",
+   "name": "MORAGA CC 18AW2.5+A-DT",
+   "tl_match_id": "2026:C3151441",
+   "playoff_team": "MORAGA CC 18AW2.5+A-DT",
+   "section": "",
+   "championship": "DN",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 2.5 / F",
+   "champ_start": "6/22/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Erin Garfin"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Mia May",
+     "level": "2.5"
+    },
+    {
+     "name": "Amy Loos",
+     "level": "2.5"
+    },
+    {
+     "name": "Margy Bailey",
+     "level": "2.5"
+    },
+    {
+     "name": "Megan Appelblom",
+     "level": "2.5"
+    },
+    {
+     "name": "Dominique Mickelson",
+     "level": "2.5"
+    },
+    {
+     "name": "Blaire Stokes",
+     "level": "2.5"
+    },
+    {
+     "name": "Meghan Basso",
+     "level": "2.5"
+    },
+    {
+     "name": "Sara Moore",
+     "level": "2.5"
+    },
+    {
+     "name": "Bethany Peterson",
+     "level": "2.5"
+    },
+    {
+     "name": "Erin Garfin",
+     "level": "2.5"
+    },
+    {
+     "name": "Jin Sun Park",
+     "level": "2.5"
+    },
+    {
+     "name": "Liping Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Meghan Donnelly",
+     "level": "2.5"
+    },
+    {
+     "name": "Megan Buckley",
+     "level": "2.5"
+    },
+    {
+     "name": "Sondra Cleghorn",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|MORAGA CC 40AW2.5A": {
+   "team_key": "2026|MORAGA CC 40AW2.5A",
+   "name": "MORAGA CC 40AW2.5A",
+   "tl_match_id": "2026:C3133483",
+   "playoff_team": "MORAGA CC 40AW2.5A",
+   "section": "",
+   "championship": "DN",
+   "champ_level": "Area",
+   "league_type": "Adult 40&Over / 2.5 / F",
+   "champ_start": "3/16/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Elizabeth C Papay"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Courtney Pickering",
+     "level": "2.5"
+    },
+    {
+     "name": "Jessica Yau",
+     "level": "2.5"
+    },
+    {
+     "name": "Marisella Carranza",
+     "level": "2.5"
+    },
+    {
+     "name": "Bethany Peterson",
+     "level": "2.5"
+    },
+    {
+     "name": "Kristen Williams",
+     "level": "2.5"
+    },
+    {
+     "name": "Sara Moore",
+     "level": "2.5"
+    },
+    {
+     "name": "Elizabeth C Papay",
+     "level": "2.5"
+    },
+    {
+     "name": "Perrisa Joorabchi",
+     "level": "2.5"
+    },
+    {
+     "name": "Megan Appelblom",
+     "level": "2.5"
+    },
+    {
+     "name": "Liping Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Maureen Mccuaig",
+     "level": "2.5"
+    },
+    {
+     "name": "Kimberly McGuire",
+     "level": "2.5"
+    },
+    {
+     "name": "Sara Munday",
+     "level": "2.5"
+    },
+    {
+     "name": "Jennifer Crist",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|WALLENBERG PK 18AM3.0A": {
+   "team_key": "2026|WALLENBERG PK 18AM3.0A",
+   "name": "WALLENBERG PK 18AM3.0A",
+   "tl_match_id": "2026:C3151804",
+   "playoff_team": "WALLENBERG PK 18AM3.0A",
+   "section": "",
+   "championship": "LP",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 3.0 / M",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Bill Wei"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.0",
+   "roster": [
+    {
+     "name": "Chang Lee",
+     "level": "3.0"
+    },
+    {
+     "name": "Muzi Li",
+     "level": "3.0"
+    },
+    {
+     "name": "Zihao Zhou",
+     "level": "3.0"
+    },
+    {
+     "name": "Rickon Zhang",
+     "level": "3.0"
+    },
+    {
+     "name": "Chuanxi Zhang",
+     "level": "3.0"
+    },
+    {
+     "name": "Weixuan Sun",
+     "level": "3.0"
+    },
+    {
+     "name": "Yi Luo",
+     "level": "3.0"
+    },
+    {
+     "name": "Jack Hirschman",
+     "level": "3.0"
+    },
+    {
+     "name": "Billy Phan",
+     "level": "3.0"
+    },
+    {
+     "name": "Dean Biskup",
+     "level": "3.0"
+    },
+    {
+     "name": "Gabriel Delich",
+     "level": "3.0"
+    },
+    {
+     "name": "Kyungjune Son",
+     "level": "3.0"
+    },
+    {
+     "name": "Yuning Xia",
+     "level": "3.0"
+    },
+    {
+     "name": "Akshay Vaidya",
+     "level": "3.0"
+    },
+    {
+     "name": "Jiangshan Huang",
+     "level": "3.0"
+    },
+    {
+     "name": "Dongjoon Kim",
+     "level": "3.0"
+    },
+    {
+     "name": "Tung-ling Li",
+     "level": "3.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SANTA CLARA TC/SANTA CLARA TENNIS C 18MX6.0A": {
+   "team_key": "2026|SANTA CLARA TC/SANTA CLARA TENNIS C 18MX6.0A",
+   "name": "SANTA CLARA TC/SANTA CLARA TENNIS C 18MX6.0A",
+   "tl_match_id": "2026:C3132637",
+   "playoff_team": "SANTA CLARA TC/SANTA CLARA TENNIS C 18MX6.0A",
+   "section": "",
+   "championship": "SB",
+   "champ_level": "Area",
+   "league_type": "Mixed 18&Over / 6.0 / X",
+   "champ_start": "3/26/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Yuchen Zhang"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "6.0",
+   "roster": [
+    {
+     "name": "Xin Zhao",
+     "level": ""
+    },
+    {
+     "name": "Ivy Ling",
+     "level": ""
+    },
+    {
+     "name": "Allison Gomez",
+     "level": ""
+    },
+    {
+     "name": "Kyle Zhang",
+     "level": ""
+    },
+    {
+     "name": "Keira Li",
+     "level": ""
+    },
+    {
+     "name": "Ryan Lau",
+     "level": ""
+    },
+    {
+     "name": "Jessika Wu",
+     "level": ""
+    },
+    {
+     "name": "Rickon Zhang",
+     "level": ""
+    },
+    {
+     "name": "Jia Chen",
+     "level": ""
+    },
+    {
+     "name": "Kenneth Zeng",
+     "level": ""
+    },
+    {
+     "name": "He Lu",
+     "level": ""
+    },
+    {
+     "name": "Daniel Svensson",
+     "level": ""
+    },
+    {
+     "name": "Angela Huang",
+     "level": ""
+    },
+    {
+     "name": "Chao Zhou",
+     "level": ""
+    },
+    {
+     "name": "Yang Yang",
+     "level": ""
+    },
+    {
+     "name": "Xiaoxiang Wang",
+     "level": ""
+    },
+    {
+     "name": "Guanglong Huang",
+     "level": ""
+    },
+    {
+     "name": "Xiaoer Hu",
+     "level": ""
+    },
+    {
+     "name": "Haoxing Bai",
+     "level": ""
+    },
+    {
+     "name": "Yuchen Zhang",
+     "level": ""
+    },
+    {
+     "name": "Winston Zuo-Yu",
+     "level": ""
+    },
+    {
+     "name": "Muro Kaku",
+     "level": ""
+    },
+    {
+     "name": "Wenqiao Zhang",
+     "level": ""
+    }
+   ],
+   "matched": 3,
+   "wanted": 3
+  },
+  "2026|ROLLING HILLS 18AW3.0A": {
+   "team_key": "2026|ROLLING HILLS 18AW3.0A",
+   "name": "ROLLING HILLS 18AW3.0A",
+   "tl_match_id": "2026:C3152490",
+   "playoff_team": "ROLLING HILLS 18AW3.0A",
+   "section": "",
+   "championship": "MA - Flight 2",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 3.0 / F",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Carly Daniels"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.0",
+   "roster": [
+    {
+     "name": "Alice Chambers",
+     "level": "3.0"
+    },
+    {
+     "name": "Akta Adani",
+     "level": "3.0"
+    },
+    {
+     "name": "Francesca Devaney",
+     "level": "3.0"
+    },
+    {
+     "name": "DARCY JEWETT",
+     "level": "3.0"
+    },
+    {
+     "name": "Shawn Souza",
+     "level": "3.0"
+    },
+    {
+     "name": "Lauren Levy",
+     "level": "3.0"
+    },
+    {
+     "name": "Colette Perachiotti",
+     "level": "3.0"
+    },
+    {
+     "name": "Roberta Marcos",
+     "level": "3.0"
+    },
+    {
+     "name": "Charlene Cun Hegarty",
+     "level": "3.0"
+    },
+    {
+     "name": "Kathleen Cohen",
+     "level": "3.0"
+    },
+    {
+     "name": "Stephanie Iezza",
+     "level": "3.0"
+    },
+    {
+     "name": "Cristin More",
+     "level": "3.0"
+    },
+    {
+     "name": "Cara Bingham",
+     "level": "3.0"
+    },
+    {
+     "name": "Virginia Cao Janos",
+     "level": "3.0"
+    },
+    {
+     "name": "Danielle Tully",
+     "level": "3.0"
+    },
+    {
+     "name": "Joanne Hernon",
+     "level": "3.0"
+    },
+    {
+     "name": "Tanya Betancur",
+     "level": "3.0"
+    },
+    {
+     "name": "Elizabeth Kao",
+     "level": "3.0"
+    },
+    {
+     "name": "Jennifer Hamm",
+     "level": "3.0"
+    },
+    {
+     "name": "Amanda Squiassi Coffin",
+     "level": "3.0"
+    },
+    {
+     "name": "Julie Jacobson",
+     "level": "3.0"
+    },
+    {
+     "name": "Carly Daniels",
+     "level": "3.0"
+    },
+    {
+     "name": "Anne Biasi",
+     "level": "3.0"
+    },
+    {
+     "name": "Caeti Capurro",
+     "level": "3.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|FREMONT TC 18MX7.0A": {
+   "team_key": "2026|FREMONT TC 18MX7.0A",
+   "name": "FREMONT TC 18MX7.0A",
+   "tl_match_id": "2026:C3132648",
+   "playoff_team": "FREMONT TC 18MX7.0A",
+   "section": "",
+   "championship": "DS",
+   "champ_level": "Area",
+   "league_type": "Mixed 18&Over / 7.0 / X",
+   "champ_start": "3/26/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Prathap Kudupu"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "7.0",
+   "roster": [
+    {
+     "name": "XINGXIN ZHOU",
+     "level": ""
+    },
+    {
+     "name": "Sekar Mokachandra",
+     "level": ""
+    },
+    {
+     "name": "Jiexin Huang",
+     "level": ""
+    },
+    {
+     "name": "Nand Jha",
+     "level": ""
+    },
+    {
+     "name": "Christine Start",
+     "level": ""
+    },
+    {
+     "name": "Kulvinder Singh",
+     "level": ""
+    },
+    {
+     "name": "Ann Kerdchonphet",
+     "level": ""
+    },
+    {
+     "name": "Prabal Chakraborty",
+     "level": ""
+    },
+    {
+     "name": "Madhumita Datta",
+     "level": ""
+    },
+    {
+     "name": "Prathap Kudupu",
+     "level": ""
+    },
+    {
+     "name": "Arun Ramani",
+     "level": ""
+    },
+    {
+     "name": "Gaurav Anand",
+     "level": ""
+    },
+    {
+     "name": "Mhavz Malado",
+     "level": ""
+    },
+    {
+     "name": "Stanimira Ivanova Neykova Kendeva",
+     "level": ""
+    },
+    {
+     "name": "Vikas Shah",
+     "level": ""
+    },
+    {
+     "name": "Jayashri Viswanathan",
+     "level": ""
+    },
+    {
+     "name": "Bowyee Gong",
+     "level": ""
+    },
+    {
+     "name": "Swina Sapkota",
+     "level": ""
+    },
+    {
+     "name": "Balachandra Rangaswamy",
+     "level": ""
+    },
+    {
+     "name": "Ella Hurd",
+     "level": ""
+    },
+    {
+     "name": "Jing Zhao",
+     "level": ""
+    },
+    {
+     "name": "Nathaniel Tumaneng",
+     "level": ""
+    },
+    {
+     "name": "Elise D Harvey",
+     "level": ""
+    },
+    {
+     "name": "Aditi Sinha",
+     "level": ""
+    },
+    {
+     "name": "Amit Agarwal",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SUNNYVALE MTC 18MX6.0F": {
+   "team_key": "2026|SUNNYVALE MTC 18MX6.0F",
+   "name": "SUNNYVALE MTC 18MX6.0F",
+   "tl_match_id": "2026:C3132637",
+   "playoff_team": "SUNNYVALE MTC 18MX6.0F",
+   "section": "",
+   "championship": "SB",
+   "champ_level": "Area",
+   "league_type": "Mixed 18&Over / 6.0 / X",
+   "champ_start": "3/26/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Xueying Shen"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "6.0",
+   "roster": [
+    {
+     "name": "Ning Li",
+     "level": ""
+    },
+    {
+     "name": "Xuan Cui",
+     "level": ""
+    },
+    {
+     "name": "Haiting Diao",
+     "level": ""
+    },
+    {
+     "name": "Tingshu Lu",
+     "level": ""
+    },
+    {
+     "name": "Jingyao Yu",
+     "level": ""
+    },
+    {
+     "name": "Jing Zhao",
+     "level": ""
+    },
+    {
+     "name": "Shuyuan Xu",
+     "level": ""
+    },
+    {
+     "name": "Xinda Zhou",
+     "level": ""
+    },
+    {
+     "name": "Fan Weng",
+     "level": ""
+    },
+    {
+     "name": "Yunwen Wang",
+     "level": ""
+    },
+    {
+     "name": "Melody Wang",
+     "level": ""
+    },
+    {
+     "name": "Yaowei Guo",
+     "level": ""
+    },
+    {
+     "name": "Xueying Shen",
+     "level": ""
+    },
+    {
+     "name": "Chuanxi Zhang",
+     "level": ""
+    },
+    {
+     "name": "David Li",
+     "level": ""
+    },
+    {
+     "name": "Xiwen Zhao",
+     "level": ""
+    },
+    {
+     "name": "David Brenes",
+     "level": ""
+    },
+    {
+     "name": "Anni Wang",
+     "level": ""
+    },
+    {
+     "name": "Yangjun Sheng",
+     "level": ""
+    },
+    {
+     "name": "Yihui Wu",
+     "level": ""
+    },
+    {
+     "name": "Zehao Qin",
+     "level": ""
+    },
+    {
+     "name": "Dean Biskup",
+     "level": ""
+    },
+    {
+     "name": "Gwendolyn Chee",
+     "level": ""
+    },
+    {
+     "name": "Han Zhang",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|ALPINE HILLS 18AW2.5A": {
+   "team_key": "2026|ALPINE HILLS 18AW2.5A",
+   "name": "ALPINE HILLS 18AW2.5A",
+   "tl_match_id": "2026:C3152465",
+   "playoff_team": "ALPINE HILLS 18AW2.5A",
+   "section": "",
+   "championship": "MP",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 2.5 / F",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Patricia Law"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Jenece Guglielmo",
+     "level": "2.5"
+    },
+    {
+     "name": "Marjel Scheuer",
+     "level": "2.5"
+    },
+    {
+     "name": "Jodie Antypas",
+     "level": "2.5"
+    },
+    {
+     "name": "Julie Harding",
+     "level": "2.5"
+    },
+    {
+     "name": "Wendi Karam",
+     "level": "2.5"
+    },
+    {
+     "name": "Maria Matsumoto",
+     "level": "2.5"
+    },
+    {
+     "name": "Alexandra Wrigley",
+     "level": "2.5"
+    },
+    {
+     "name": "Denby Sellers",
+     "level": "2.5"
+    },
+    {
+     "name": "Patricia Law",
+     "level": "2.5"
+    },
+    {
+     "name": "Elizabeth Furukawa",
+     "level": "2.5"
+    },
+    {
+     "name": "Sallie DeGolia",
+     "level": "2.5"
+    },
+    {
+     "name": "Kristin Brew",
+     "level": "2.5"
+    },
+    {
+     "name": "Meghan Clark",
+     "level": "2.5"
+    },
+    {
+     "name": "Alana Achterkirchen",
+     "level": "2.5"
+    },
+    {
+     "name": "Patricia Bors",
+     "level": "2.5"
+    },
+    {
+     "name": "Emily Tsai",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SUNNYVALE MTC 18AW3.5A": {
+   "team_key": "2026|SUNNYVALE MTC 18AW3.5A",
+   "name": "SUNNYVALE MTC 18AW3.5A",
+   "tl_match_id": "2026:C3152529",
+   "playoff_team": "SUNNYVALE MTC 18AW3.5A",
+   "section": "",
+   "championship": "SB",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 3.5 / F",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Xueying Shen"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Xinyi Liu",
+     "level": "3.5"
+    },
+    {
+     "name": "Ivy Ling",
+     "level": "3.5"
+    },
+    {
+     "name": "Jessica Kong",
+     "level": "3.5"
+    },
+    {
+     "name": "Gwendolyn Chee",
+     "level": "3.5"
+    },
+    {
+     "name": "Yan Yin",
+     "level": "3.5"
+    },
+    {
+     "name": "Yueyou Liu",
+     "level": "3.5"
+    },
+    {
+     "name": "Yi Zhang",
+     "level": "3.5"
+    },
+    {
+     "name": "Chang Geng",
+     "level": "3.5"
+    },
+    {
+     "name": "Isabella Xu",
+     "level": "3.5"
+    },
+    {
+     "name": "Xingfan Jia",
+     "level": "3.5"
+    },
+    {
+     "name": "You Li",
+     "level": "3.5"
+    },
+    {
+     "name": "Zongyue Zhang",
+     "level": "3.5"
+    },
+    {
+     "name": "Jiamin Chen",
+     "level": "3.5"
+    },
+    {
+     "name": "Xiaoxiang Wang",
+     "level": "3.5"
+    },
+    {
+     "name": "Yuling Liu",
+     "level": "3.5"
+    },
+    {
+     "name": "Jingyao Yu",
+     "level": "3.5"
+    },
+    {
+     "name": "Nanxi Li",
+     "level": "3.5"
+    },
+    {
+     "name": "Mengjiao Zhang",
+     "level": "3.5"
+    },
+    {
+     "name": "Xiaoqi Chai",
+     "level": "3.5"
+    },
+    {
+     "name": "Yang Yang",
+     "level": "3.5"
+    },
+    {
+     "name": "Anni Wang",
+     "level": "3.5"
+    },
+    {
+     "name": "Lingqin Yang",
+     "level": "3.5"
+    },
+    {
+     "name": "Jiu Jung",
+     "level": "3.5"
+    },
+    {
+     "name": "Xueying Shen",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|UNIVERSITY CLUB PA 40AM4.5A": {
+   "team_key": "2026|UNIVERSITY CLUB PA 40AM4.5A",
+   "name": "UNIVERSITY CLUB PA 40AM4.5A",
+   "tl_match_id": "2026:C3133436",
+   "playoff_team": "UNIVERSITY CLUB PA 40AM4.5A",
+   "section": "",
+   "championship": "MP",
+   "champ_level": "Area",
+   "league_type": "Adult 40&Over / 4.5 / M",
+   "champ_start": "3/16/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Mitch Hu"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.5",
+   "roster": [
+    {
+     "name": "Shanghai Wang",
+     "level": "4.5"
+    },
+    {
+     "name": "Ying Cai",
+     "level": "4.5"
+    },
+    {
+     "name": "Ramu Arunachalam",
+     "level": "4.5"
+    },
+    {
+     "name": "Paul Liu",
+     "level": "4.5"
+    },
+    {
+     "name": "Jason Kuo",
+     "level": "4.5"
+    },
+    {
+     "name": "Nicolas Bateman",
+     "level": "4.5"
+    },
+    {
+     "name": "Guibin Tian",
+     "level": "4.5"
+    },
+    {
+     "name": "Steven Kim",
+     "level": "4.5"
+    },
+    {
+     "name": "Mark Liu",
+     "level": "4.5"
+    },
+    {
+     "name": "Mark Dinh",
+     "level": "4.5"
+    },
+    {
+     "name": "Tom Brehme",
+     "level": "4.5"
+    },
+    {
+     "name": "Randy Becker",
+     "level": "4.5"
+    },
+    {
+     "name": "Andy King",
+     "level": "4.5"
+    },
+    {
+     "name": "Jeff Klapper",
+     "level": "4.5"
+    },
+    {
+     "name": "Jason Matlof",
+     "level": "4.5"
+    },
+    {
+     "name": "Ye Guan",
+     "level": "4.5"
+    },
+    {
+     "name": "Tyler Nielson",
+     "level": "4.5"
+    },
+    {
+     "name": "Mitch Hu",
+     "level": "4.5"
+    },
+    {
+     "name": "Yi Ding",
+     "level": "4.5"
+    },
+    {
+     "name": "Regan Poston",
+     "level": "4.5"
+    },
+    {
+     "name": "Reuben Chen",
+     "level": "4.5"
+    },
+    {
+     "name": "Eric Tsai",
+     "level": "4.5"
+    },
+    {
+     "name": "John Sullivan",
+     "level": "4.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|GOLD RIVER RC 18AM4.0B": {
+   "team_key": "2026|GOLD RIVER RC 18AM4.0B",
+   "name": "GOLD RIVER RC 18AM4.0B",
+   "tl_match_id": "2026:C3151885",
+   "playoff_team": "GOLD RIVER RC 18AM4.0B",
+   "section": "",
+   "championship": "SA - Flight 2",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 4.0 / M",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Aaron Capan"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.0",
+   "roster": [
+    {
+     "name": "Amare Siebenhaar",
+     "level": "4.0"
+    },
+    {
+     "name": "Kavash Sharma",
+     "level": "4.0"
+    },
+    {
+     "name": "Nathan Wieler",
+     "level": "4.0"
+    },
+    {
+     "name": "Fred Parenzin",
+     "level": "4.0"
+    },
+    {
+     "name": "Tim Hachmeister",
+     "level": "4.0"
+    },
+    {
+     "name": "Chris Adams",
+     "level": "4.0"
+    },
+    {
+     "name": "Nickolaus Sackett",
+     "level": "4.0"
+    },
+    {
+     "name": "Alex Mcintosh",
+     "level": "4.0"
+    },
+    {
+     "name": "Matthew Eldridge",
+     "level": "4.0"
+    },
+    {
+     "name": "Blake Mori",
+     "level": "4.0"
+    },
+    {
+     "name": "Rohan Jacob-Rao",
+     "level": "4.0"
+    },
+    {
+     "name": "Chris Sampo",
+     "level": "4.0"
+    },
+    {
+     "name": "Steven Aube",
+     "level": "4.0"
+    },
+    {
+     "name": "David Stammerjohan",
+     "level": "4.0"
+    },
+    {
+     "name": "Aaron Capan",
+     "level": "4.0"
+    },
+    {
+     "name": "Artur Gainullin",
+     "level": "4.0"
+    },
+    {
+     "name": "Josef Tamory",
+     "level": "4.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|FREMONT TC 18MX6.0A": {
+   "team_key": "2026|FREMONT TC 18MX6.0A",
+   "name": "FREMONT TC 18MX6.0A",
+   "tl_match_id": "2026:C3132625",
+   "playoff_team": "FREMONT TC 18MX6.0A",
+   "section": "",
+   "championship": "DS",
+   "champ_level": "Area",
+   "league_type": "Mixed 18&Over / 6.0 / X",
+   "champ_start": "3/26/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Prathap Kudupu"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "6.0",
+   "roster": [
+    {
+     "name": "Kshama Pandit",
+     "level": ""
+    },
+    {
+     "name": "Amit Agarwal",
+     "level": ""
+    },
+    {
+     "name": "Arun Ramani",
+     "level": ""
+    },
+    {
+     "name": "Elise D Harvey",
+     "level": ""
+    },
+    {
+     "name": "Manoj Selukar",
+     "level": ""
+    },
+    {
+     "name": "Hien Nguyen",
+     "level": ""
+    },
+    {
+     "name": "Laura Howard",
+     "level": ""
+    },
+    {
+     "name": "Gaurav Anand",
+     "level": ""
+    },
+    {
+     "name": "Jiexin Huang",
+     "level": ""
+    },
+    {
+     "name": "Harshal Kulkarni",
+     "level": ""
+    },
+    {
+     "name": "Xia Li",
+     "level": ""
+    },
+    {
+     "name": "Melanie Cazenas",
+     "level": ""
+    },
+    {
+     "name": "Prathap Kudupu",
+     "level": ""
+    },
+    {
+     "name": "Christine Start",
+     "level": ""
+    },
+    {
+     "name": "Wenqiao Zhang",
+     "level": ""
+    },
+    {
+     "name": "Ann Kerdchonphet",
+     "level": ""
+    },
+    {
+     "name": "Emma Lu",
+     "level": ""
+    },
+    {
+     "name": "Yaowei Guo",
+     "level": ""
+    },
+    {
+     "name": "Alexandra Sycamore",
+     "level": ""
+    },
+    {
+     "name": "Padmakiran K S",
+     "level": ""
+    },
+    {
+     "name": "Tianyi Wang",
+     "level": ""
+    },
+    {
+     "name": "Bin Li",
+     "level": ""
+    },
+    {
+     "name": "Nikhil Agashe",
+     "level": ""
+    },
+    {
+     "name": "David Lu",
+     "level": ""
+    },
+    {
+     "name": "Nivas Umapathy",
+     "level": ""
+    },
+    {
+     "name": "Kulvinder Singh",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SAN CARLOS TC/ARGUELLO PK 18AW3.0A": {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 18AW3.0A",
+   "name": "SAN CARLOS TC/ARGUELLO PK 18AW3.0A",
+   "tl_match_id": "2026:C3152501",
+   "playoff_team": "SAN CARLOS TC/ARGUELLO PK 18AW3.0A",
+   "section": "",
+   "championship": "UP",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 3.0 / F",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Yuchen Zhang"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.0",
+   "roster": [
+    {
+     "name": "Haiting Diao",
+     "level": "3.0"
+    },
+    {
+     "name": "Seojin Park",
+     "level": "3.0"
+    },
+    {
+     "name": "Xiwen Zhao",
+     "level": "3.0"
+    },
+    {
+     "name": "Keira Li",
+     "level": "3.0"
+    },
+    {
+     "name": "Yan Feng",
+     "level": "3.0"
+    },
+    {
+     "name": "Xiaoxiang Wang",
+     "level": "3.0"
+    },
+    {
+     "name": "Yingting Mou",
+     "level": "3.0"
+    },
+    {
+     "name": "Yi Zhong",
+     "level": "3.0"
+    },
+    {
+     "name": "Haiya Ye",
+     "level": "3.0"
+    },
+    {
+     "name": "Xiaodan Kang",
+     "level": "3.0"
+    },
+    {
+     "name": "Lacy Zhu",
+     "level": "3.0"
+    },
+    {
+     "name": "Yaowei Guo",
+     "level": "3.0"
+    },
+    {
+     "name": "Jessika Wu",
+     "level": "3.0"
+    },
+    {
+     "name": "Hsing-Hsien Wang",
+     "level": "3.0"
+    },
+    {
+     "name": "Yang Yang",
+     "level": "3.0"
+    },
+    {
+     "name": "Jia Chen",
+     "level": "3.0"
+    },
+    {
+     "name": "Yuchen Zhang",
+     "level": "3.0"
+    },
+    {
+     "name": "Xiaoer Hu",
+     "level": "3.0"
+    },
+    {
+     "name": "Xueying Shen",
+     "level": "3.0"
+    },
+    {
+     "name": "Juyeon Kim",
+     "level": "3.0"
+    },
+    {
+     "name": "You Li",
+     "level": "3.0"
+    },
+    {
+     "name": "Yan Yin",
+     "level": "3.0"
+    },
+    {
+     "name": "Yibin Tang",
+     "level": "3.0"
+    },
+    {
+     "name": "Keryun Dukellis",
+     "level": "3.0"
+    },
+    {
+     "name": "Jiamin Chen",
+     "level": "3.0"
+    },
+    {
+     "name": "Selina Lin",
+     "level": "3.0"
+    },
+    {
+     "name": "Ann Kerdchonphet",
+     "level": "3.0"
+    },
+    {
+     "name": "Eva Wu",
+     "level": "3.0"
+    },
+    {
+     "name": "Zhen Liu",
+     "level": "3.0"
+    },
+    {
+     "name": "Chanchan Du",
+     "level": "3.0"
+    },
+    {
+     "name": "Mei Zhou",
+     "level": "3.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SANTA CLARA TC/SANTA CLARA TENNIS C 18AW2.5A": {
+   "team_key": "2026|SANTA CLARA TC/SANTA CLARA TENNIS C 18AW2.5A",
+   "name": "SANTA CLARA TC/SANTA CLARA TENNIS C 18AW2.5A",
+   "tl_match_id": "2026:C3152468",
+   "playoff_team": "SANTA CLARA TC/SANTA CLARA TENNIS C 18AW2.5A",
+   "section": "",
+   "championship": "SB",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 2.5 / F",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Yuchen Zhang"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Yang Xu",
+     "level": "2.5"
+    },
+    {
+     "name": "Yaowei Guo",
+     "level": "2.5"
+    },
+    {
+     "name": "Camila Feng",
+     "level": "2.5"
+    },
+    {
+     "name": "Yingting Mou",
+     "level": "2.5"
+    },
+    {
+     "name": "Jing Xia",
+     "level": "2.5"
+    },
+    {
+     "name": "Anh Nguyen",
+     "level": "2.5"
+    },
+    {
+     "name": "Han Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Xiyue Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Wenqiao Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Xia Li",
+     "level": "2.5"
+    },
+    {
+     "name": "Yunwen Wang",
+     "level": "2.5"
+    },
+    {
+     "name": "Zhuowan Li",
+     "level": "2.5"
+    },
+    {
+     "name": "Haiting Diao",
+     "level": "2.5"
+    },
+    {
+     "name": "Ellie Yu",
+     "level": "2.5"
+    },
+    {
+     "name": "Huanxin Ding",
+     "level": "2.5"
+    },
+    {
+     "name": "Xiaoer Hu",
+     "level": "2.5"
+    },
+    {
+     "name": "Yuchen Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Songyi Han",
+     "level": "2.5"
+    },
+    {
+     "name": "Hien Nguyen",
+     "level": "2.5"
+    },
+    {
+     "name": "Kaylee Zhang",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|RIO DEL ORO 18AM3.0A": {
+   "team_key": "2026|RIO DEL ORO 18AM3.0A",
+   "name": "RIO DEL ORO 18AM3.0A",
+   "tl_match_id": "2026:C3151808",
+   "playoff_team": "RIO DEL ORO 18AM3.0A",
+   "section": "",
+   "championship": "SA",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 3.0 / M",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Jeff Ingham"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.0",
+   "roster": [
+    {
+     "name": "Kent Craney",
+     "level": "3.0"
+    },
+    {
+     "name": "Carl Jones",
+     "level": "3.0"
+    },
+    {
+     "name": "David Tait",
+     "level": "3.0"
+    },
+    {
+     "name": "Samuel Heng",
+     "level": "3.0"
+    },
+    {
+     "name": "James Corless",
+     "level": "3.0"
+    },
+    {
+     "name": "James Fazzio",
+     "level": "3.0"
+    },
+    {
+     "name": "David Boyers",
+     "level": "3.0"
+    },
+    {
+     "name": "Adam Little",
+     "level": "3.0"
+    },
+    {
+     "name": "David Beecroft",
+     "level": "3.0"
+    },
+    {
+     "name": "Greg Wright",
+     "level": "3.0"
+    },
+    {
+     "name": "Brion Maciel",
+     "level": "3.0"
+    },
+    {
+     "name": "Jason Miller",
+     "level": "3.0"
+    },
+    {
+     "name": "Paul Ciccarelli",
+     "level": "3.0"
+    },
+    {
+     "name": "Jeff Ingham",
+     "level": "3.0"
+    },
+    {
+     "name": "Jonathan Tran",
+     "level": "3.0"
+    },
+    {
+     "name": "Alan Le",
+     "level": "3.0"
+    },
+    {
+     "name": "Don Moulds",
+     "level": "3.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|UNIVERSITY CLUB PA 18AW3.5A-DT": {
+   "team_key": "2026|UNIVERSITY CLUB PA 18AW3.5A-DT",
+   "name": "UNIVERSITY CLUB PA 18AW3.5A-DT",
+   "tl_match_id": "2026:C3151467",
+   "playoff_team": "UNIVERSITY CLUB PA 18AW3.5A-DT",
+   "section": "",
+   "championship": "MP",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 3.5 / F",
+   "champ_start": "6/22/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Jennifer Walker"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Sanjukta Mathur",
+     "level": "3.5"
+    },
+    {
+     "name": "Susan Stark",
+     "level": "3.5"
+    },
+    {
+     "name": "Amanda Ross",
+     "level": "3.5"
+    },
+    {
+     "name": "Kerry Loftus",
+     "level": "3.5"
+    },
+    {
+     "name": "Loren Gordon",
+     "level": "3.5"
+    },
+    {
+     "name": "Elizabeth Brackenbury",
+     "level": "3.5"
+    },
+    {
+     "name": "Karelle Celestin",
+     "level": "3.5"
+    },
+    {
+     "name": "Kelley Corley",
+     "level": "3.5"
+    },
+    {
+     "name": "Christina Semba",
+     "level": "3.5"
+    },
+    {
+     "name": "Amy McCarter",
+     "level": "3.5"
+    },
+    {
+     "name": "Sophia Lawrence",
+     "level": "3.5"
+    },
+    {
+     "name": "Kyung-Le Han",
+     "level": "3.5"
+    },
+    {
+     "name": "Dana Guillet",
+     "level": "3.5"
+    },
+    {
+     "name": "Julie Arnheim",
+     "level": "3.5"
+    },
+    {
+     "name": "Elizabeth Olson",
+     "level": "3.5"
+    },
+    {
+     "name": "Brette Hudacek",
+     "level": "3.5"
+    },
+    {
+     "name": "Kate Pollock",
+     "level": "3.5"
+    },
+    {
+     "name": "Jennifer Walker",
+     "level": "3.5"
+    },
+    {
+     "name": "Lauren Goody",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|UNIVERSITY CLUB PA 40AW3.5A": {
+   "team_key": "2026|UNIVERSITY CLUB PA 40AW3.5A",
+   "name": "UNIVERSITY CLUB PA 40AW3.5A",
+   "tl_match_id": "2026:C3133553",
+   "playoff_team": "UNIVERSITY CLUB PA 40AW3.5A",
+   "section": "",
+   "championship": "MP",
+   "champ_level": "Area",
+   "league_type": "Adult 40&Over / 3.5 / F",
+   "champ_start": "3/16/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Susan Stark"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Elizabeth Olson",
+     "level": "3.5"
+    },
+    {
+     "name": "Amy McCarter",
+     "level": "3.5"
+    },
+    {
+     "name": "Brette Hudacek",
+     "level": "3.5"
+    },
+    {
+     "name": "Christina Semba",
+     "level": "3.5"
+    },
+    {
+     "name": "Loren Gordon",
+     "level": "3.5"
+    },
+    {
+     "name": "Amanda Ross",
+     "level": "3.5"
+    },
+    {
+     "name": "Susan Stark",
+     "level": "3.5"
+    },
+    {
+     "name": "Julie Arnheim",
+     "level": "3.5"
+    },
+    {
+     "name": "Karelle Celestin",
+     "level": "3.5"
+    },
+    {
+     "name": "Lauren Goody",
+     "level": "3.5"
+    },
+    {
+     "name": "Kerry Loftus",
+     "level": "3.5"
+    },
+    {
+     "name": "Jennifer Walker",
+     "level": "3.5"
+    },
+    {
+     "name": "Dana Guillet",
+     "level": "3.5"
+    },
+    {
+     "name": "Kelley Corley",
+     "level": "3.5"
+    },
+    {
+     "name": "Kate Pollock",
+     "level": "3.5"
+    },
+    {
+     "name": "Dara Knoblock",
+     "level": "3.5"
+    },
+    {
+     "name": "Michele Wang",
+     "level": "3.5"
+    },
+    {
+     "name": "Elizabeth Brackenbury",
+     "level": "3.5"
+    },
+    {
+     "name": "Tina Boussard",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|CUESTA TC 40AW2.5+A-DT": {
+   "team_key": "2026|CUESTA TC 40AW2.5+A-DT",
+   "name": "CUESTA TC 40AW2.5+A-DT",
+   "tl_match_id": "2026:C3132379",
+   "playoff_team": "CUESTA TC 40AW2.5+A-DT",
+   "section": "",
+   "championship": "MP",
+   "champ_level": "Area",
+   "league_type": "Adult 40&Over / 2.5 / F",
+   "champ_start": "3/16/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Dimitra Papachristou"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Stella Blanck",
+     "level": "2.5"
+    },
+    {
+     "name": "Elena Mitschkowetz",
+     "level": "2.5"
+    },
+    {
+     "name": "Paola Mazzocchi",
+     "level": "2.5"
+    },
+    {
+     "name": "Shilpi Bhargava",
+     "level": "2.5"
+    },
+    {
+     "name": "Isabel Stroecker",
+     "level": "2.5"
+    },
+    {
+     "name": "Christine Niebuhr",
+     "level": "2.5"
+    },
+    {
+     "name": "Demetra Metaxas",
+     "level": "2.5"
+    },
+    {
+     "name": "Linda Daniel",
+     "level": "2.5"
+    },
+    {
+     "name": "Laura Ip",
+     "level": "2.5"
+    },
+    {
+     "name": "Dimitra Papachristou",
+     "level": "2.5"
+    },
+    {
+     "name": "Desislava Hartisch",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SAN CARLOS TC/ARGUELLO PK 18AM3.5A": {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 18AM3.5A",
+   "name": "SAN CARLOS TC/ARGUELLO PK 18AM3.5A",
+   "tl_match_id": "2026:C3151854",
+   "playoff_team": "SAN CARLOS TC/ARGUELLO PK 18AM3.5A",
+   "section": "",
+   "championship": "UP",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 3.5 / M",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "James Czaja"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Marcos Pearson",
+     "level": "3.5"
+    },
+    {
+     "name": "Andrew Neff",
+     "level": "3.5"
+    },
+    {
+     "name": "Bimal Shah",
+     "level": "3.5"
+    },
+    {
+     "name": "Zhikai Zhu",
+     "level": "3.5"
+    },
+    {
+     "name": "Vatsal Oza",
+     "level": "3.5"
+    },
+    {
+     "name": "Manish Kothari",
+     "level": "3.5"
+    },
+    {
+     "name": "Amro Younes",
+     "level": "3.5"
+    },
+    {
+     "name": "John Wynn",
+     "level": "3.5"
+    },
+    {
+     "name": "Hyung Yang",
+     "level": "3.5"
+    },
+    {
+     "name": "Alex Terry",
+     "level": "3.5"
+    },
+    {
+     "name": "Chris Thom",
+     "level": "3.5"
+    },
+    {
+     "name": "Gabriel Ho",
+     "level": "3.5"
+    },
+    {
+     "name": "Paulo Dutra",
+     "level": "3.5"
+    },
+    {
+     "name": "Alvaro Waissbluth",
+     "level": "3.5"
+    },
+    {
+     "name": "Siping Ji",
+     "level": "3.5"
+    },
+    {
+     "name": "Walter Hu",
+     "level": "3.5"
+    },
+    {
+     "name": "James Czaja",
+     "level": "3.5"
+    },
+    {
+     "name": "Bo Aye",
+     "level": "3.5"
+    },
+    {
+     "name": "Nhan Nguyen",
+     "level": "3.5"
+    },
+    {
+     "name": "Randy Seid",
+     "level": "3.5"
+    },
+    {
+     "name": "David Guldmann",
+     "level": "3.5"
+    },
+    {
+     "name": "Karan Kohli",
+     "level": "3.5"
+    },
+    {
+     "name": "George Ehrman",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SAN CARLOS TC/ARGUELLO PK 40MX6.0A": {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 40MX6.0A",
+   "name": "SAN CARLOS TC/ARGUELLO PK 40MX6.0A",
+   "tl_match_id": "2026:C3167545",
+   "playoff_team": "SAN CARLOS TC/ARGUELLO PK 40MX6.0A",
+   "section": "",
+   "championship": "UP",
+   "champ_level": "Area",
+   "league_type": "Mixed 40&Over / 6.0 / X",
+   "champ_start": "8/20/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Phuong Nguyen"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "6.0",
+   "roster": [
+    {
+     "name": "Manjiri Patil",
+     "level": ""
+    },
+    {
+     "name": "Alan Ren",
+     "level": ""
+    },
+    {
+     "name": "Kristine Rizzo",
+     "level": ""
+    },
+    {
+     "name": "Allison Gomez",
+     "level": ""
+    },
+    {
+     "name": "Camila Feng",
+     "level": ""
+    },
+    {
+     "name": "Manish Kothari",
+     "level": ""
+    },
+    {
+     "name": "Sam Mateosian",
+     "level": ""
+    },
+    {
+     "name": "Marcos Pearson",
+     "level": ""
+    },
+    {
+     "name": "Steven Carbullido",
+     "level": ""
+    },
+    {
+     "name": "Surabhi Agrawal",
+     "level": ""
+    },
+    {
+     "name": "Gary Kawakita",
+     "level": ""
+    },
+    {
+     "name": "Phuong Nguyen",
+     "level": ""
+    },
+    {
+     "name": "Amy An",
+     "level": ""
+    },
+    {
+     "name": "Chris Thom",
+     "level": ""
+    },
+    {
+     "name": "James Czaja",
+     "level": ""
+    },
+    {
+     "name": "Nathan Czubaj",
+     "level": ""
+    },
+    {
+     "name": "Victoria Vanina",
+     "level": ""
+    },
+    {
+     "name": "Dennis Louie",
+     "level": ""
+    },
+    {
+     "name": "Paulo Dutra",
+     "level": ""
+    },
+    {
+     "name": "Stephanie Patterson",
+     "level": ""
+    },
+    {
+     "name": "Lauren Nicolaisen",
+     "level": ""
+    },
+    {
+     "name": "Anre Paiva",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SAN CARLOS TC/ARGUELLO PK 55MX7.0B": {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 55MX7.0B",
+   "name": "SAN CARLOS TC/ARGUELLO PK 55MX7.0B",
+   "tl_match_id": "2026:C3187354",
+   "playoff_team": "SAN CARLOS TC/ARGUELLO PK 55MX7.0B",
+   "section": "",
+   "championship": "UP",
+   "champ_level": "Area",
+   "league_type": "Mixed 55&Over / 7.0 / X",
+   "champ_start": "11/5/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Laureen Cortez"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "7.0",
+   "roster": [
+    {
+     "name": "Joces Lyons",
+     "level": ""
+    },
+    {
+     "name": "Gabriel Petlin",
+     "level": ""
+    },
+    {
+     "name": "Lorna Lisbonne",
+     "level": ""
+    },
+    {
+     "name": "Fang Cai",
+     "level": ""
+    },
+    {
+     "name": "John Shapiro",
+     "level": ""
+    },
+    {
+     "name": "Tammy Mason",
+     "level": ""
+    },
+    {
+     "name": "Rosa Lopez",
+     "level": ""
+    },
+    {
+     "name": "Jaime Mok",
+     "level": ""
+    },
+    {
+     "name": "Joseph Stampleman",
+     "level": ""
+    },
+    {
+     "name": "Manish Kothari",
+     "level": ""
+    },
+    {
+     "name": "David Koss",
+     "level": ""
+    },
+    {
+     "name": "John Wynn",
+     "level": ""
+    },
+    {
+     "name": "Lisa Dunlevie",
+     "level": ""
+    },
+    {
+     "name": "Claudia Dotson San Vicente",
+     "level": ""
+    },
+    {
+     "name": "Andrew Neff",
+     "level": ""
+    },
+    {
+     "name": "John Geer",
+     "level": ""
+    },
+    {
+     "name": "Kevin Doohan",
+     "level": ""
+    },
+    {
+     "name": "Noriko Sekikawa",
+     "level": ""
+    },
+    {
+     "name": "Ieda Garcia",
+     "level": ""
+    },
+    {
+     "name": "Wendy Ashton",
+     "level": ""
+    },
+    {
+     "name": "Viola Ng",
+     "level": ""
+    },
+    {
+     "name": "Leslie Doohan",
+     "level": ""
+    },
+    {
+     "name": "Laureen Cortez",
+     "level": ""
+    },
+    {
+     "name": "Tommy Vargas",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|GOLDMAN TC 18MX8.0A": {
+   "team_key": "2026|GOLDMAN TC 18MX8.0A",
+   "name": "GOLDMAN TC 18MX8.0A",
+   "tl_match_id": "2026:C3132714",
+   "playoff_team": "GOLDMAN TC 18MX8.0A",
+   "section": "",
+   "championship": "SF",
+   "champ_level": "Area",
+   "league_type": "Mixed 18&Over / 8.0 / X",
+   "champ_start": "3/26/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Lindsey Maule"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "8.0",
+   "roster": [
+    {
+     "name": "Erin Bhan",
+     "level": ""
+    },
+    {
+     "name": "Lily Kot",
+     "level": ""
+    },
+    {
+     "name": "Pranav Krishnan",
+     "level": ""
+    },
+    {
+     "name": "Nathaniel Green",
+     "level": ""
+    },
+    {
+     "name": "Kurt Tsuo",
+     "level": ""
+    },
+    {
+     "name": "Zoe Holderness",
+     "level": ""
+    },
+    {
+     "name": "Helena Gao",
+     "level": ""
+    },
+    {
+     "name": "Lance Zhou",
+     "level": ""
+    },
+    {
+     "name": "Matt Gilbert",
+     "level": ""
+    },
+    {
+     "name": "Kevin Wang",
+     "level": ""
+    },
+    {
+     "name": "Lindsey Maule",
+     "level": ""
+    },
+    {
+     "name": "Emily Vainberg",
+     "level": ""
+    },
+    {
+     "name": "Brandon Han",
+     "level": ""
+    },
+    {
+     "name": "Aurora Bellone",
+     "level": ""
+    },
+    {
+     "name": "James Winter",
+     "level": ""
+    },
+    {
+     "name": "ANDREY VOLYNETS",
+     "level": ""
+    },
+    {
+     "name": "Emily Holderness",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|GOLDMAN TC 18AW4.5A": {
+   "team_key": "2026|GOLDMAN TC 18AW4.5A",
+   "name": "GOLDMAN TC 18AW4.5A",
+   "tl_match_id": "2026:C3152581",
+   "playoff_team": "GOLDMAN TC 18AW4.5A",
+   "section": "",
+   "championship": "SF",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 4.5 / F",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Amy Jiang"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.5",
+   "roster": [
+    {
+     "name": "Maggie Satchwell",
+     "level": "4.5"
+    },
+    {
+     "name": "Julia Parker",
+     "level": "4.5"
+    },
+    {
+     "name": "Tia Lee",
+     "level": "4.5"
+    },
+    {
+     "name": "Alicia Li",
+     "level": "4.5"
+    },
+    {
+     "name": "Amy Jiang",
+     "level": "4.5"
+    },
+    {
+     "name": "Shelli Skinner",
+     "level": "4.5"
+    },
+    {
+     "name": "Katrina Jessoe",
+     "level": "4.5"
+    },
+    {
+     "name": "Nancy Liu",
+     "level": "4.5"
+    },
+    {
+     "name": "Mary Jane McCaghren",
+     "level": "4.5"
+    },
+    {
+     "name": "Julia Zhuang",
+     "level": "4.5"
+    },
+    {
+     "name": "Rina Matsumoto",
+     "level": "4.5"
+    },
+    {
+     "name": "Mia Lee",
+     "level": "4.5"
+    },
+    {
+     "name": "Lilian Kim",
+     "level": "4.5"
+    },
+    {
+     "name": "Amy Juang",
+     "level": "4.5"
+    },
+    {
+     "name": "Olivia Sun",
+     "level": "4.5"
+    },
+    {
+     "name": "Kristen Lee",
+     "level": "4.5"
+    },
+    {
+     "name": "Clarissa Binkley",
+     "level": "4.5"
+    },
+    {
+     "name": "Lily Kot",
+     "level": "4.5"
+    },
+    {
+     "name": "Rupika Pendyala",
+     "level": "4.5"
+    },
+    {
+     "name": "Emily Vainberg",
+     "level": "4.5"
+    },
+    {
+     "name": "Jacqueline Tsai",
+     "level": "4.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|BRAMHALL PK 18MX6.0B": {
+   "team_key": "2026|BRAMHALL PK 18MX6.0B",
+   "name": "BRAMHALL PK 18MX6.0B",
+   "tl_match_id": "2026:C3132632",
+   "playoff_team": "BRAMHALL PK 18MX6.0B",
+   "section": "",
+   "championship": "LP",
+   "champ_level": "Area",
+   "league_type": "Mixed 18&Over / 6.0 / X",
+   "champ_start": "3/26/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Chuanxi Zhang"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "6.0",
+   "roster": [
+    {
+     "name": "Ning Li",
+     "level": ""
+    },
+    {
+     "name": "Han Zhang",
+     "level": ""
+    },
+    {
+     "name": "Ivy Ling",
+     "level": ""
+    },
+    {
+     "name": "Tingshu Lu",
+     "level": ""
+    },
+    {
+     "name": "Jingyao Yu",
+     "level": ""
+    },
+    {
+     "name": "Yu Sun",
+     "level": ""
+    },
+    {
+     "name": "Shanshan Chen",
+     "level": ""
+    },
+    {
+     "name": "Jing Zhao",
+     "level": ""
+    },
+    {
+     "name": "Yunwen Wang",
+     "level": ""
+    },
+    {
+     "name": "Melody Wang",
+     "level": ""
+    },
+    {
+     "name": "Yaowei Guo",
+     "level": ""
+    },
+    {
+     "name": "Chuanxi Zhang",
+     "level": ""
+    },
+    {
+     "name": "Jiacheng Wang",
+     "level": ""
+    },
+    {
+     "name": "Shi Dong",
+     "level": ""
+    },
+    {
+     "name": "Xinyi Liu",
+     "level": ""
+    },
+    {
+     "name": "Nanxi Li",
+     "level": ""
+    },
+    {
+     "name": "Muzi Li",
+     "level": ""
+    },
+    {
+     "name": "Jiangshan Huang",
+     "level": ""
+    },
+    {
+     "name": "Yan Yin",
+     "level": ""
+    },
+    {
+     "name": "Vatsav Sethupathi",
+     "level": ""
+    },
+    {
+     "name": "Yangjun Sheng",
+     "level": ""
+    },
+    {
+     "name": "Dean Biskup",
+     "level": ""
+    },
+    {
+     "name": "CHIH WEI YANG",
+     "level": ""
+    },
+    {
+     "name": "Zehao Qin",
+     "level": ""
+    },
+    {
+     "name": "Xueying Shen",
+     "level": ""
+    },
+    {
+     "name": "Jingfan Sun",
+     "level": ""
+    },
+    {
+     "name": "Kaining Mao",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|GOLDMAN TC 18AM4.0A": {
+   "team_key": "2026|GOLDMAN TC 18AM4.0A",
+   "name": "GOLDMAN TC 18AM4.0A",
+   "tl_match_id": "2026:C3151895",
+   "playoff_team": "GOLDMAN TC 18AM4.0A",
+   "section": "",
+   "championship": "SF - Flight 2",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 4.0 / M",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Matt Gilbert"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.0",
+   "roster": [
+    {
+     "name": "Brandon Han",
+     "level": "4.0"
+    },
+    {
+     "name": "Max Orland",
+     "level": "4.0"
+    },
+    {
+     "name": "Kurt Tsuo",
+     "level": "4.0"
+    },
+    {
+     "name": "Sam Ko",
+     "level": "4.0"
+    },
+    {
+     "name": "Bhargav Avasarala",
+     "level": "4.0"
+    },
+    {
+     "name": "Benjamin Bach",
+     "level": "4.0"
+    },
+    {
+     "name": "Aloysius Lai",
+     "level": "4.0"
+    },
+    {
+     "name": "James Winter",
+     "level": "4.0"
+    },
+    {
+     "name": "Matt Gilbert",
+     "level": "4.0"
+    },
+    {
+     "name": "Pranav Krishnan",
+     "level": "4.0"
+    },
+    {
+     "name": "Nathaniel Green",
+     "level": "4.0"
+    },
+    {
+     "name": "Lucas Florence",
+     "level": "4.0"
+    },
+    {
+     "name": "Bryan Nie",
+     "level": "4.0"
+    },
+    {
+     "name": "Calvin Fong",
+     "level": "4.0"
+    },
+    {
+     "name": "Henry Ly",
+     "level": "4.0"
+    },
+    {
+     "name": "Kian Talai",
+     "level": "4.0"
+    },
+    {
+     "name": "Ted Zhu",
+     "level": "4.0"
+    },
+    {
+     "name": "Jimmy Teo",
+     "level": "4.0"
+    },
+    {
+     "name": "Benjamin Goldblatt",
+     "level": "4.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|CROW CANYON CC 18AW3.0A": {
+   "team_key": "2026|CROW CANYON CC 18AW3.0A",
+   "name": "CROW CANYON CC 18AW3.0A",
+   "tl_match_id": "2026:C3152477",
+   "playoff_team": "CROW CANYON CC 18AW3.0A",
+   "section": "",
+   "championship": "DS",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 3.0 / F",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Jackelyne Ferreira"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.0",
+   "roster": [
+    {
+     "name": "Chesica Hall",
+     "level": "3.0"
+    },
+    {
+     "name": "Donna Sbarra",
+     "level": "3.0"
+    },
+    {
+     "name": "Elise Polansky",
+     "level": "3.0"
+    },
+    {
+     "name": "Myla Bush",
+     "level": "3.0"
+    },
+    {
+     "name": "Vivian Velasquez",
+     "level": "3.0"
+    },
+    {
+     "name": "Karistha Samuelson",
+     "level": "3.0"
+    },
+    {
+     "name": "Kelly Kaplan",
+     "level": "3.0"
+    },
+    {
+     "name": "Linda Wu",
+     "level": "3.0"
+    },
+    {
+     "name": "Tine Ankersen",
+     "level": "3.0"
+    },
+    {
+     "name": "Lisa San Vicente",
+     "level": "3.0"
+    },
+    {
+     "name": "Liz Mooring",
+     "level": "3.0"
+    },
+    {
+     "name": "Barbara Beckley",
+     "level": "3.0"
+    },
+    {
+     "name": "Naghmeh Nouri",
+     "level": "3.0"
+    },
+    {
+     "name": "GLORYA SMITH",
+     "level": "3.0"
+    },
+    {
+     "name": "Rose Toy",
+     "level": "3.0"
+    },
+    {
+     "name": "Fida Musallam",
+     "level": "3.0"
+    },
+    {
+     "name": "Yvonne Deir",
+     "level": "3.0"
+    },
+    {
+     "name": "Cheryl Moore",
+     "level": "3.0"
+    },
+    {
+     "name": "Colleen McClure",
+     "level": "3.0"
+    },
+    {
+     "name": "Jackelyne Ferreira",
+     "level": "3.0"
+    },
+    {
+     "name": "Jeannie Simpelo",
+     "level": "3.0"
+    },
+    {
+     "name": "Yuanyuan Lu",
+     "level": "3.0"
+    },
+    {
+     "name": "Lauren Wallace",
+     "level": "3.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SUNNYVALE MTC 18MX6.0C": {
+   "team_key": "2026|SUNNYVALE MTC 18MX6.0C",
+   "name": "SUNNYVALE MTC 18MX6.0C",
+   "tl_match_id": "2026:C3132636",
+   "playoff_team": "SUNNYVALE MTC 18MX6.0C",
+   "section": "",
+   "championship": "SB",
+   "champ_level": "Area",
+   "league_type": "Mixed 18&Over / 6.0 / X",
+   "champ_start": "3/26/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Yuqi Huang"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "6.0",
+   "roster": [
+    {
+     "name": "Wudi Zhou",
+     "level": ""
+    },
+    {
+     "name": "Haoting Chen",
+     "level": ""
+    },
+    {
+     "name": "Chengcheng Xu",
+     "level": ""
+    },
+    {
+     "name": "Yu Sun",
+     "level": ""
+    },
+    {
+     "name": "Ko-Yun Chen",
+     "level": ""
+    },
+    {
+     "name": "Shi Dong",
+     "level": ""
+    },
+    {
+     "name": "Yuqi Huang",
+     "level": ""
+    },
+    {
+     "name": "Chanchan Du",
+     "level": ""
+    },
+    {
+     "name": "Chen Wang",
+     "level": ""
+    },
+    {
+     "name": "Eric Tifa",
+     "level": ""
+    },
+    {
+     "name": "Adrian Zhong",
+     "level": ""
+    },
+    {
+     "name": "Runa Koizumi",
+     "level": ""
+    },
+    {
+     "name": "Yingting Mou",
+     "level": ""
+    },
+    {
+     "name": "HAOTIAN YANG",
+     "level": ""
+    },
+    {
+     "name": "Yan Yin",
+     "level": ""
+    },
+    {
+     "name": "Camila Feng",
+     "level": ""
+    },
+    {
+     "name": "Shengchen Liu",
+     "level": ""
+    },
+    {
+     "name": "Zhouyang Li",
+     "level": ""
+    },
+    {
+     "name": "JIANWEI GONG",
+     "level": ""
+    },
+    {
+     "name": "Mu Jiun Shie",
+     "level": ""
+    },
+    {
+     "name": "Shan Sun",
+     "level": ""
+    },
+    {
+     "name": "Jo Zhang",
+     "level": ""
+    },
+    {
+     "name": "Lulu Zhu",
+     "level": ""
+    },
+    {
+     "name": "Qin Zeng",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|CLOVIS TC/CLOVIS NORTH HS 18AM4.5A": {
+   "team_key": "2026|CLOVIS TC/CLOVIS NORTH HS 18AM4.5A",
+   "name": "CLOVIS TC/CLOVIS NORTH HS 18AM4.5A",
+   "tl_match_id": "2026:C3151555",
+   "playoff_team": "CLOVIS TC/CLOVIS NORTH HS 18AM4.5A",
+   "section": "",
+   "championship": "FA",
+   "champ_level": "Area",
+   "league_type": "Adult 18&Over / 4.5 / M",
+   "champ_start": "6/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Raul Arellano"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.5",
+   "roster": [
+    {
+     "name": "Randal Kwan",
+     "level": "4.5"
+    },
+    {
+     "name": "Kienan Clewis",
+     "level": "4.5"
+    },
+    {
+     "name": "Jon Kubar",
+     "level": "4.5"
+    },
+    {
+     "name": "Isaias Arroyo",
+     "level": "4.5"
+    },
+    {
+     "name": "Matthew Coelho",
+     "level": "4.5"
+    },
+    {
+     "name": "Joseph Duong",
+     "level": "4.5"
+    },
+    {
+     "name": "William Contente",
+     "level": "4.5"
+    },
+    {
+     "name": "David Cortina",
+     "level": "4.5"
+    },
+    {
+     "name": "Cy Hiyane",
+     "level": "4.5"
+    },
+    {
+     "name": "Mateo Vargas",
+     "level": "4.5"
+    },
+    {
+     "name": "Raul Arellano",
+     "level": "4.5"
+    },
+    {
+     "name": "Severino Lozano",
+     "level": "4.5"
+    },
+    {
+     "name": "Frank Apecechea",
+     "level": "4.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|WASHINGTON PK 40MX7.0A": {
+   "team_key": "2026|WASHINGTON PK 40MX7.0A",
+   "name": "WASHINGTON PK 40MX7.0A",
+   "tl_match_id": "2026:C3167958",
+   "playoff_team": "WASHINGTON PK 40MX7.0A",
+   "section": "",
+   "championship": "EB",
+   "champ_level": "Area",
+   "league_type": "Mixed 40&Over / 7.0 / X",
+   "champ_start": "8/20/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Kristin Fairfield"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "7.0",
+   "roster": [
+    {
+     "name": "James Duff",
+     "level": ""
+    },
+    {
+     "name": "Janie McCauley",
+     "level": ""
+    },
+    {
+     "name": "Valerie Wong",
+     "level": ""
+    },
+    {
+     "name": "Vicki Wong",
+     "level": ""
+    },
+    {
+     "name": "Javier Avellan",
+     "level": ""
+    },
+    {
+     "name": "Lanny Fox",
+     "level": ""
+    },
+    {
+     "name": "Minh Cannon",
+     "level": ""
+    },
+    {
+     "name": "Amy Kim",
+     "level": ""
+    },
+    {
+     "name": "Awais Zubair",
+     "level": ""
+    },
+    {
+     "name": "Ashley Pellouchoud",
+     "level": ""
+    },
+    {
+     "name": "Kristin Fairfield",
+     "level": ""
+    },
+    {
+     "name": "Sean Casey",
+     "level": ""
+    },
+    {
+     "name": "Benjamin Nathan",
+     "level": ""
+    },
+    {
+     "name": "Natalia Kermode",
+     "level": ""
+    },
+    {
+     "name": "Robyn Schleifman",
+     "level": ""
+    },
+    {
+     "name": "Woody Walters",
+     "level": ""
+    },
+    {
+     "name": "Marilyn Pellouchoud",
+     "level": ""
+    },
+    {
+     "name": "Cindy Mark",
+     "level": ""
+    },
+    {
+     "name": "Danny Galas",
+     "level": ""
+    },
+    {
+     "name": "August Varlack",
+     "level": ""
+    },
+    {
+     "name": "Samuel Valeriano",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|RICHMOND/KAUFMANN/18&OVER2.5W": {
+   "team_key": "2026|RICHMOND/KAUFMANN/18&OVER2.5W",
+   "name": "Richmond/Kaufmann/18&Over2.5W",
+   "tl_match_id": "2026:C3156006",
+   "playoff_team": "RICHMOND - Kaufmann 2.5W",
+   "section": "USTA/MID ATLANTIC",
+   "championship": "2.5 Women",
+   "champ_level": "Regional",
+   "league_type": "Adult 18&Over / 2.5 / F",
+   "champ_start": "7/10/2026",
+   "facility": "Kanawha Recreation Association",
+   "captains": [
+    "Stacey Hill",
+    "Virginia Kaufmann"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Stacey Hill",
+     "level": "2.5"
+    },
+    {
+     "name": "Morgan Mazza",
+     "level": "2.5"
+    },
+    {
+     "name": "Kate Garitz",
+     "level": "2.5"
+    },
+    {
+     "name": "Anna Hatfield",
+     "level": "2.5"
+    },
+    {
+     "name": "Virginia Kaufmann",
+     "level": "2.5"
+    },
+    {
+     "name": "Tiffany Clarke",
+     "level": "2.5"
+    },
+    {
+     "name": "Luiza Bretas",
+     "level": "2.5"
+    },
+    {
+     "name": "Ann Brown",
+     "level": "2.5"
+    },
+    {
+     "name": "Melissa Wood",
+     "level": "2.5"
+    },
+    {
+     "name": "Katie Smith",
+     "level": "2.5"
+    },
+    {
+     "name": "Nicole Bridge",
+     "level": "2.5"
+    },
+    {
+     "name": "Elizabeth Saunders",
+     "level": "2.5"
+    },
+    {
+     "name": "Laura Sumner",
+     "level": "2.5"
+    },
+    {
+     "name": "Emily Hovis",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|LTFCS DESQUITADO": {
+   "team_key": "2026|LTFCS DESQUITADO",
+   "name": "LTFCS DESQUITADO",
+   "tl_match_id": "2026:C3150575",
+   "playoff_team": "LTFCS DESQUITADO",
+   "section": "USTA/INTERMOUNTAIN",
+   "district": "COLORADO",
+   "championship": "M 4.5 / FLIGHT B",
+   "champ_level": "District",
+   "league_type": "Adult 18&Over / 4.5 / M",
+   "champ_start": "6/19/2026",
+   "facility": "Life Time Fitness - Colorado Springs",
+   "captains": [
+    "Denton Desquitado"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.5",
+   "roster": [
+    {
+     "name": "Denton Desquitado",
+     "level": "4.5"
+    },
+    {
+     "name": "Sean Daniel",
+     "level": "4.5"
+    },
+    {
+     "name": "Frank Backes",
+     "level": "4.5"
+    },
+    {
+     "name": "Jordan Hall",
+     "level": "4.5"
+    },
+    {
+     "name": "Pat Pottger",
+     "level": "4.5"
+    },
+    {
+     "name": "Mike Peterson",
+     "level": "4.5"
+    },
+    {
+     "name": "Jason Bisanti",
+     "level": "4.5"
+    },
+    {
+     "name": "Chris Enterman",
+     "level": "4.5"
+    },
+    {
+     "name": "Lyubomir Lyubenov",
+     "level": "4.5"
+    },
+    {
+     "name": "Noah Elliott",
+     "level": "4.5"
+    },
+    {
+     "name": "Justin Son",
+     "level": "4.5"
+    },
+    {
+     "name": "Jae Kim",
+     "level": "4.5"
+    },
+    {
+     "name": "Michael Tanner",
+     "level": "4.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|RRTC TEAL": {
+   "team_key": "2026|RRTC TEAL",
+   "name": "RRTC TEAL",
+   "tl_match_id": "2026:C3150594",
+   "playoff_team": "RRTC TEAL",
+   "section": "USTA/INTERMOUNTAIN",
+   "district": "COLORADO",
+   "championship": "W 2.5 / FLIGHT C",
+   "champ_level": "District",
+   "league_type": "Adult 18&Over / 2.5 / F",
+   "champ_start": "6/19/2026",
+   "facility": "Randy Ross Tennis Center",
+   "captains": [
+    "Ilnara Naoumov"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Grace Blazado",
+     "level": "2.5"
+    },
+    {
+     "name": "Manuela Seewald",
+     "level": "2.5"
+    },
+    {
+     "name": "Lisa Rowe",
+     "level": "2.5"
+    },
+    {
+     "name": "Ilnara Naoumov",
+     "level": "2.5"
+    },
+    {
+     "name": "Ying Li",
+     "level": "2.5"
+    },
+    {
+     "name": "Kim Campbell",
+     "level": "2.5"
+    },
+    {
+     "name": "Beth Hoffman",
+     "level": "2.5"
+    },
+    {
+     "name": "Yanling He",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|RICHMOND/NORFLEET/40&OVER3.5W": {
+   "team_key": "2026|RICHMOND/NORFLEET/40&OVER3.5W",
+   "name": "Richmond/Norfleet/40&Over3.5W",
+   "tl_match_id": "2026:C3166391",
+   "playoff_team": "RICHMOND - Norfleet 3.5W",
+   "section": "USTA/MID ATLANTIC",
+   "district": "",
+   "championship": "3.5 Women / Flight A",
+   "champ_level": "Regional",
+   "league_type": "Adult 40&Over / 3.5 / F",
+   "champ_start": "8/14/2026",
+   "facility": "Country Club of Virginia",
+   "captains": [
+    "Jenny Norfleet"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Jenny Norfleet",
+     "level": "3.5"
+    },
+    {
+     "name": "Kristin Mullins",
+     "level": "3.5"
+    },
+    {
+     "name": "Elizabeth Carr",
+     "level": "3.5"
+    },
+    {
+     "name": "Laura West Hatcher",
+     "level": "3.5"
+    },
+    {
+     "name": "Karen Gilmore",
+     "level": "3.5"
+    },
+    {
+     "name": "Robin Reifsnider",
+     "level": "3.5"
+    },
+    {
+     "name": "Genevieve McGroarty",
+     "level": "3.5"
+    },
+    {
+     "name": "Lia Mooney",
+     "level": "3.5"
+    },
+    {
+     "name": "Abigail Fishero",
+     "level": "3.5"
+    },
+    {
+     "name": "Kirsti Goodwin",
+     "level": "3.5"
+    },
+    {
+     "name": "Kirsten Boyd",
+     "level": "3.5"
+    },
+    {
+     "name": "Shula Good",
+     "level": "3.5"
+    },
+    {
+     "name": "Emily Gottwald",
+     "level": "3.5"
+    },
+    {
+     "name": "Melissa Mauck",
+     "level": "3.5"
+    },
+    {
+     "name": "Alston Daigh",
+     "level": "3.5"
+    },
+    {
+     "name": "Anne Robertson Starke",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|RICHMOND/HENRY/MIXED18&OVER7.0": {
+   "team_key": "2026|RICHMOND/HENRY/MIXED18&OVER7.0",
+   "name": "Richmond/Henry/Mixed18&Over7.0",
+   "tl_match_id": "2026:C3151504",
+   "playoff_team": "RICHMOND - Henry 7.0",
+   "section": "USTA/MID ATLANTIC",
+   "district": "",
+   "championship": "Mixed 7.0 / Flight A",
+   "champ_level": "Section",
+   "league_type": "Mixed 18&Over / 7.0 / X",
+   "champ_start": "6/19/2026",
+   "facility": "Country Club of Virginia",
+   "captains": [
+    "Jonathan Henry",
+    "Chris Price"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "7.0",
+   "roster": [
+    {
+     "name": "Jonathan Henry",
+     "level": ""
+    },
+    {
+     "name": "Emily Gottwald",
+     "level": ""
+    },
+    {
+     "name": "Adam Baker",
+     "level": ""
+    },
+    {
+     "name": "Elizabeth Carr",
+     "level": ""
+    },
+    {
+     "name": "Cary Campbell-Knight",
+     "level": ""
+    },
+    {
+     "name": "Dan Mason",
+     "level": ""
+    },
+    {
+     "name": "Ginnie Price",
+     "level": ""
+    },
+    {
+     "name": "Genevieve McGroarty",
+     "level": ""
+    },
+    {
+     "name": "Julie Shudtz",
+     "level": ""
+    },
+    {
+     "name": "Chris Price",
+     "level": ""
+    },
+    {
+     "name": "Alexandra Huffman",
+     "level": ""
+    },
+    {
+     "name": "Whitson Huffman",
+     "level": ""
+    },
+    {
+     "name": "Joseph Parker",
+     "level": ""
+    },
+    {
+     "name": "Ericka Zeballos",
+     "level": ""
+    },
+    {
+     "name": "Megan Hodges",
+     "level": ""
+    },
+    {
+     "name": "Lizzy Marchant",
+     "level": ""
+    },
+    {
+     "name": "Nathan Knight",
+     "level": ""
+    },
+    {
+     "name": "Alvaro Zeballos",
+     "level": ""
+    },
+    {
+     "name": "Jason Butler",
+     "level": ""
+    },
+    {
+     "name": "Andrew Shiembob",
+     "level": ""
+    }
+   ],
+   "matched": 2,
+   "wanted": 2
+  },
+  "2026|ANNE ARUNDEL/CHANEY/MIXED18&OVER9.0": {
+   "team_key": "2026|ANNE ARUNDEL/CHANEY/MIXED18&OVER9.0",
+   "name": "Anne Arundel/Chaney/Mixed18&Over9.0",
+   "tl_match_id": "2026:C3151539",
+   "playoff_team": "ANNE ARUNDEL - Chaney 9.0",
+   "section": "USTA/MID ATLANTIC",
+   "district": "",
+   "championship": "Mixed 9.0 / Flight B",
+   "champ_level": "Section",
+   "league_type": "Mixed 18&Over / 9.0 / X",
+   "champ_start": "6/19/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Alan Chaney",
+    "Eve Helmer"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "9.0",
+   "roster": [
+    {
+     "name": "Alan Chaney",
+     "level": ""
+    },
+    {
+     "name": "Christen Harsha",
+     "level": ""
+    },
+    {
+     "name": "Eve Helmer",
+     "level": ""
+    },
+    {
+     "name": "Alison Bailey",
+     "level": ""
+    },
+    {
+     "name": "Angel Batkins",
+     "level": ""
+    },
+    {
+     "name": "Joshua Zoltek",
+     "level": ""
+    },
+    {
+     "name": "Abid Ghori",
+     "level": ""
+    },
+    {
+     "name": "Justin Cady",
+     "level": ""
+    },
+    {
+     "name": "Carolina Villegas",
+     "level": ""
+    },
+    {
+     "name": "David Castillo",
+     "level": ""
+    },
+    {
+     "name": "Luis Lozano",
+     "level": ""
+    },
+    {
+     "name": "Simone Feldman",
+     "level": ""
+    },
+    {
+     "name": "Leonard Tetteh",
+     "level": ""
+    },
+    {
+     "name": "Chrystine Tadler",
+     "level": ""
+    },
+    {
+     "name": "Edward Harding",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|RICHMOND/AVERY/TRILEVEL4.0/3.5/3.0W": {
+   "team_key": "2026|RICHMOND/AVERY/TRILEVEL4.0/3.5/3.0W",
+   "name": "Richmond/Avery/TriLevel4.0/3.5/3.0W",
+   "tl_match_id": "2026:C3180599",
+   "playoff_team": "RICHMOND - Avery 4.0,3.5,3.0W",
+   "section": "USTA/MID ATLANTIC",
+   "district": "",
+   "championship": "4.0,3.5,3.0 Women / Flight B",
+   "champ_level": "Section",
+   "league_type": "Tri-Level 18&Over / 4.0 / F",
+   "champ_start": "10/16/2026",
+   "facility": "Country Club of Virginia",
+   "captains": [
+    "Alison Avery"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.0",
+   "roster": [
+    {
+     "name": "Alison Avery",
+     "level": ""
+    },
+    {
+     "name": "Abigail Fishero",
+     "level": ""
+    },
+    {
+     "name": "Melissa Mauck",
+     "level": ""
+    },
+    {
+     "name": "Berkeley Martin",
+     "level": ""
+    },
+    {
+     "name": "Elizabeth Crowley",
+     "level": ""
+    },
+    {
+     "name": "Ericka Zeballos",
+     "level": ""
+    },
+    {
+     "name": "Catherine Benevento",
+     "level": ""
+    },
+    {
+     "name": "Ann Kamps Taliaferro",
+     "level": ""
+    },
+    {
+     "name": "Peanut Kempe",
+     "level": ""
+    },
+    {
+     "name": "Alden McDaniel",
+     "level": ""
+    },
+    {
+     "name": "Christina Bier",
+     "level": ""
+    },
+    {
+     "name": "Berkeley McQuiddy",
+     "level": ""
+    },
+    {
+     "name": "Hayes Blackburn",
+     "level": ""
+    },
+    {
+     "name": "Anne Taylor Schaaf",
+     "level": ""
+    },
+    {
+     "name": "Pearson French",
+     "level": ""
+    },
+    {
+     "name": "Cary Campbell-Knight",
+     "level": ""
+    },
+    {
+     "name": "Alexandra Huffman",
+     "level": ""
+    },
+    {
+     "name": "Megan Hodges",
+     "level": ""
+    },
+    {
+     "name": "Mary Desch",
+     "level": ""
+    },
+    {
+     "name": "Amanda Galanti",
+     "level": ""
+    },
+    {
+     "name": "Allison Purcell",
+     "level": ""
+    },
+    {
+     "name": "Kirsti Goodwin",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|RICHMOND/AVERY/40&OVER4.0W": {
+   "team_key": "2026|RICHMOND/AVERY/40&OVER4.0W",
+   "name": "Richmond/Avery/40&Over4.0W",
+   "tl_match_id": "2026:C3166418",
+   "playoff_team": "RICHMOND - Avery 4.0W",
+   "section": "USTA/MID ATLANTIC",
+   "district": "",
+   "championship": "4.0 Women / Flight A",
+   "champ_level": "Regional",
+   "league_type": "Adult 40&Over / 4.0 / F",
+   "champ_start": "8/14/2026",
+   "facility": "University of Richmond Tennis Courts",
+   "captains": [
+    "Alison Avery"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.0",
+   "roster": [
+    {
+     "name": "Alison Avery",
+     "level": "4.0"
+    },
+    {
+     "name": "Crystal Gibson",
+     "level": "4.0"
+    },
+    {
+     "name": "Kelly Stalls",
+     "level": "4.0"
+    },
+    {
+     "name": "Courtney Harper",
+     "level": "4.0"
+    },
+    {
+     "name": "Abigail Dryden",
+     "level": "4.0"
+    },
+    {
+     "name": "Sonya Carman",
+     "level": "4.0"
+    },
+    {
+     "name": "Jennifer Smith",
+     "level": "4.0"
+    },
+    {
+     "name": "Michelle Holmes",
+     "level": "4.0"
+    },
+    {
+     "name": "Megan Hodges",
+     "level": "4.0"
+    },
+    {
+     "name": "Catherine Benevento",
+     "level": "4.0"
+    },
+    {
+     "name": "Anne Elles",
+     "level": "4.0"
+    },
+    {
+     "name": "Jennifer Owens",
+     "level": "4.0"
+    },
+    {
+     "name": "Susan Powell",
+     "level": "4.0"
+    },
+    {
+     "name": "Amanda Galanti",
+     "level": "4.0"
+    },
+    {
+     "name": "Jeanine Wisor",
+     "level": "4.0"
+    },
+    {
+     "name": "Lindsay Bazydlo",
+     "level": "4.0"
+    },
+    {
+     "name": "Robin Tyler",
+     "level": "4.0"
+    },
+    {
+     "name": "Emily Gottwald",
+     "level": "4.0"
+    },
+    {
+     "name": "Kathy Denunzio",
+     "level": "4.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|NOVA/SHARMA/18&OVER3.5M": {
+   "team_key": "2026|NOVA/SHARMA/18&OVER3.5M",
+   "name": "NOVA/Sharma/18&Over3.5M",
+   "tl_match_id": "2026:C3156029",
+   "playoff_team": "NOVA - Sharma 3.5M",
+   "section": "USTA/MID ATLANTIC",
+   "district": "",
+   "championship": "3.5 Men / Flight B",
+   "champ_level": "Regional",
+   "league_type": "Adult 18&Over / 3.5 / M",
+   "champ_start": "7/10/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Rahul Sharma"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Siva Jagadeesan",
+     "level": "3.5"
+    },
+    {
+     "name": "Jeffrey Mai",
+     "level": "3.5"
+    },
+    {
+     "name": "Ismael Sere",
+     "level": "3.5"
+    },
+    {
+     "name": "Kabiltan Kalaichelvan",
+     "level": "3.5"
+    },
+    {
+     "name": "Robert Ichiyama",
+     "level": "3.5"
+    },
+    {
+     "name": "Sean Klinge",
+     "level": "3.5"
+    },
+    {
+     "name": "Justin Klinge",
+     "level": "3.5"
+    },
+    {
+     "name": "Amilcar Gomez",
+     "level": "3.5"
+    },
+    {
+     "name": "Michael Gilbert",
+     "level": "3.5"
+    },
+    {
+     "name": "Rahul Sharma",
+     "level": "3.5"
+    },
+    {
+     "name": "James Ruffin",
+     "level": "3.5"
+    },
+    {
+     "name": "Sean Quan",
+     "level": "3.5"
+    },
+    {
+     "name": "Scott Hataway",
+     "level": "3.5"
+    },
+    {
+     "name": "Faizan Mumtaz",
+     "level": "3.5"
+    },
+    {
+     "name": "Scott Johnson",
+     "level": "3.5"
+    },
+    {
+     "name": "Seung Wan Paik",
+     "level": "3.5"
+    },
+    {
+     "name": "Nicolas Duarte",
+     "level": "3.5"
+    },
+    {
+     "name": "Justin Hill",
+     "level": "3.5"
+    },
+    {
+     "name": "Ted Breinig",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|ALMADEN SR 18AM4.5A": {
+   "team_key": "2026|ALMADEN SR 18AM4.5A",
+   "name": "ALMADEN SR 18AM4.5A",
+   "tl_match_id": "2026:C3159213",
+   "playoff_team": "ALMADEN SR 18AM4.5A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Men's 4.5 / Finals",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 4.5 / M",
+   "champ_start": "8/7/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Ashwin Seshadri Kalathur"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.5",
+   "roster": [
+    {
+     "name": "Eric Xu",
+     "level": "4.5"
+    },
+    {
+     "name": "Karan Bakhshi",
+     "level": "4.5"
+    },
+    {
+     "name": "Vikram Venkataraghavan",
+     "level": "4.5"
+    },
+    {
+     "name": "Nicholas Saquilayan",
+     "level": "4.5"
+    },
+    {
+     "name": "Anurag Chaudhary",
+     "level": "4.5"
+    },
+    {
+     "name": "Matt Lin",
+     "level": "4.5"
+    },
+    {
+     "name": "Jim Cushing",
+     "level": "4.5"
+    },
+    {
+     "name": "Keenaj Mahendra Mevada",
+     "level": "4.5"
+    },
+    {
+     "name": "Marco Kraus",
+     "level": "4.5"
+    },
+    {
+     "name": "Gene Huang",
+     "level": "4.5"
+    },
+    {
+     "name": "Sang Gyum Kim",
+     "level": "4.5"
+    },
+    {
+     "name": "Brent Hermsmeier",
+     "level": "4.5"
+    },
+    {
+     "name": "Ashwin Seshadri Kalathur",
+     "level": "4.5"
+    },
+    {
+     "name": "Jaidev Singh Chadha",
+     "level": "4.5"
+    },
+    {
+     "name": "Imran Allana",
+     "level": "4.5"
+    },
+    {
+     "name": "Brandon Kim",
+     "level": "4.5"
+    },
+    {
+     "name": "Soham Mookerjea",
+     "level": "4.5"
+    },
+    {
+     "name": "Jay Patel",
+     "level": "4.5"
+    },
+    {
+     "name": "Herve Alexanian",
+     "level": "4.5"
+    },
+    {
+     "name": "Attila Gosi",
+     "level": "4.5"
+    },
+    {
+     "name": "Nikita Jablonsky",
+     "level": "4.5"
+    },
+    {
+     "name": "Roman Olmos",
+     "level": "4.5"
+    },
+    {
+     "name": "Michael Liu",
+     "level": "4.5"
+    },
+    {
+     "name": "Scott Howard",
+     "level": "4.5"
+    },
+    {
+     "name": "Dillon Lam",
+     "level": "4.5"
+    },
+    {
+     "name": "Hanson Hermsmeier",
+     "level": "4.5"
+    },
+    {
+     "name": "Michael Shin",
+     "level": "4.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|NORCAL/ALLANA/40&OVER4.5M": {
+   "team_key": "2026|NORCAL/ALLANA/40&OVER4.5M",
+   "name": "NorCal/Allana/40&Over4.5M",
+   "tl_match_id": "2026:C3137973",
+   "playoff_team": "NorCal/Allana/40&Over4.5M",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "M 4.5 / Flight 3",
+   "champ_level": "Section",
+   "league_type": "Adult 40&Over / 4.5 / M",
+   "champ_start": "5/8/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Jayesh Shah"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.5",
+   "roster": [
+    {
+     "name": "Ashwin Seshadri Kalathur",
+     "level": "4.5"
+    },
+    {
+     "name": "Jason Kuo",
+     "level": "4.5"
+    },
+    {
+     "name": "Jayesh Shah",
+     "level": "4.5"
+    },
+    {
+     "name": "Imran Allana",
+     "level": "4.5"
+    },
+    {
+     "name": "Vijay Sundaresan",
+     "level": "4.5"
+    },
+    {
+     "name": "Jim Cushing",
+     "level": "4.5"
+    },
+    {
+     "name": "Herve Alexanian",
+     "level": "4.5"
+    },
+    {
+     "name": "Sang Gyum Kim",
+     "level": "4.5"
+    },
+    {
+     "name": "Jason Tsui",
+     "level": "4.5"
+    },
+    {
+     "name": "Roshan Vasudev",
+     "level": "4.5"
+    },
+    {
+     "name": "Neeraj Sharma",
+     "level": "4.5"
+    },
+    {
+     "name": "Roman Olmos",
+     "level": "4.5"
+    },
+    {
+     "name": "Attila Gosi",
+     "level": "4.5"
+    },
+    {
+     "name": "Marco Kraus",
+     "level": "4.5"
+    },
+    {
+     "name": "Chandrasekar Sankaranarayanan",
+     "level": "4.5"
+    },
+    {
+     "name": "Cyril MacAsero",
+     "level": "4.5"
+    },
+    {
+     "name": "Soham Mookerjea",
+     "level": "4.5"
+    },
+    {
+     "name": "Scott Howard",
+     "level": "4.5"
+    },
+    {
+     "name": "Vikram Venkataraghavan",
+     "level": "4.5"
+    },
+    {
+     "name": "Anindya Banerjee",
+     "level": "4.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|NGO MANS LANDERS!/NGO/SAN JOSE": {
+   "team_key": "2026|NGO MANS LANDERS!/NGO/SAN JOSE",
+   "name": "Ngo Mans Landers!/Ngo/San Jose",
+   "tl_match_id": "2026:C3137090",
+   "playoff_team": "Ngo Mans Landers!/Ngo/San Jose",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Men 5.0/4.5/4.0 / Semifinal/Final",
+   "champ_level": "Section",
+   "league_type": "Tri-Level 18&Over / 5.0 / M",
+   "champ_start": "4/19/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Andrew Ngo"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "5.0",
+   "roster": [
+    {
+     "name": "Chuong Truong",
+     "level": ""
+    },
+    {
+     "name": "Paul Shin",
+     "level": ""
+    },
+    {
+     "name": "Michael Shin",
+     "level": ""
+    },
+    {
+     "name": "Ashwin Seshadri Kalathur",
+     "level": ""
+    },
+    {
+     "name": "Ryan Sablan",
+     "level": ""
+    },
+    {
+     "name": "Jim Cushing",
+     "level": ""
+    },
+    {
+     "name": "Darrin Cohen",
+     "level": ""
+    },
+    {
+     "name": "Anurag Chaudhary",
+     "level": ""
+    },
+    {
+     "name": "Jaidev Singh Chadha",
+     "level": ""
+    },
+    {
+     "name": "Benjamin Brown",
+     "level": ""
+    },
+    {
+     "name": "Stephen Noel",
+     "level": ""
+    },
+    {
+     "name": "An-Vincent Nguyen",
+     "level": ""
+    },
+    {
+     "name": "Andrew Ngo",
+     "level": ""
+    },
+    {
+     "name": "Daniel Harris",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SUNNYVALE MTC 18MX6.0D": {
+   "team_key": "2026|SUNNYVALE MTC 18MX6.0D",
+   "name": "SUNNYVALE MTC 18MX6.0D",
+   "tl_match_id": "2026:C3135455",
+   "playoff_team": "SUNNYVALE MTC 18MX6.0D",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Mixed 6.0 / Flight 2",
+   "champ_level": "Section",
+   "league_type": "Mixed 18&Over / 6.0 / X",
+   "champ_start": "4/24/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Hanshan Ye"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "6.0",
+   "roster": [
+    {
+     "name": "Shiv Rajora",
+     "level": ""
+    },
+    {
+     "name": "Maggie Zhou",
+     "level": ""
+    },
+    {
+     "name": "Frances Wu",
+     "level": ""
+    },
+    {
+     "name": "Hanshan Ye",
+     "level": ""
+    },
+    {
+     "name": "Lacy Zhu",
+     "level": ""
+    },
+    {
+     "name": "Jack Hirschman",
+     "level": ""
+    },
+    {
+     "name": "Gary Chen",
+     "level": ""
+    },
+    {
+     "name": "Laxman Subramanian",
+     "level": ""
+    },
+    {
+     "name": "Xiaocen Shan",
+     "level": ""
+    },
+    {
+     "name": "Johnny Zhang",
+     "level": ""
+    },
+    {
+     "name": "Jingwei Xu",
+     "level": ""
+    },
+    {
+     "name": "Weiwei Meng",
+     "level": ""
+    },
+    {
+     "name": "Bill Wei",
+     "level": ""
+    },
+    {
+     "name": "Chris Gao",
+     "level": ""
+    },
+    {
+     "name": "Tiancong Zhou",
+     "level": ""
+    },
+    {
+     "name": "Jia He",
+     "level": ""
+    },
+    {
+     "name": "John Lam",
+     "level": ""
+    },
+    {
+     "name": "Stacey Wang",
+     "level": ""
+    },
+    {
+     "name": "Chang Lee",
+     "level": ""
+    },
+    {
+     "name": "Xinyi Liu",
+     "level": ""
+    },
+    {
+     "name": "Zinan Hu",
+     "level": ""
+    },
+    {
+     "name": "Richard Zhao",
+     "level": ""
+    },
+    {
+     "name": "Tung-ling Li",
+     "level": ""
+    },
+    {
+     "name": "Cinyi Mao",
+     "level": ""
+    },
+    {
+     "name": "Junpeng Yao",
+     "level": ""
+    },
+    {
+     "name": "Jane Dong",
+     "level": ""
+    }
+   ],
+   "matched": 2,
+   "wanted": 2
+  },
+  "2026|NORCAL/ZHANG/18&OVER2.5W": {
+   "team_key": "2026|NORCAL/ZHANG/18&OVER2.5W",
+   "name": "NorCal/Zhang/18&Over2.5W",
+   "tl_match_id": "2026:C3167392",
+   "playoff_team": "NorCal/Zhang/18&Over2.5W",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Women's 2.5 / Flight 3",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 2.5 / F",
+   "champ_start": "8/14/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Yuchen Zhang"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Yang Xu",
+     "level": "2.5"
+    },
+    {
+     "name": "Yaowei Guo",
+     "level": "2.5"
+    },
+    {
+     "name": "Camila Feng",
+     "level": "2.5"
+    },
+    {
+     "name": "Yingting Mou",
+     "level": "2.5"
+    },
+    {
+     "name": "Jing Xia",
+     "level": "2.5"
+    },
+    {
+     "name": "Anh Nguyen",
+     "level": "2.5"
+    },
+    {
+     "name": "Han Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Xiyue Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Wenqiao Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Xia Li",
+     "level": "2.5"
+    },
+    {
+     "name": "Yunwen Wang",
+     "level": "2.5"
+    },
+    {
+     "name": "Zhuowan Li",
+     "level": "2.5"
+    },
+    {
+     "name": "Haiting Diao",
+     "level": "2.5"
+    },
+    {
+     "name": "Ellie Yu",
+     "level": "2.5"
+    },
+    {
+     "name": "Huanxin Ding",
+     "level": "2.5"
+    },
+    {
+     "name": "Xiaoer Hu",
+     "level": "2.5"
+    },
+    {
+     "name": "Yuchen Zhang",
+     "level": "2.5"
+    },
+    {
+     "name": "Songyi Han",
+     "level": "2.5"
+    },
+    {
+     "name": "Hien Nguyen",
+     "level": "2.5"
+    },
+    {
+     "name": "Kaylee Zhang",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|NORCAL/ZHANG/18&OVER6.0XD": {
+   "team_key": "2026|NORCAL/ZHANG/18&OVER6.0XD",
+   "name": "NorCal/Zhang/18&Over6.0XD",
+   "tl_match_id": "2026:C3135461",
+   "playoff_team": "NorCal/Zhang/18&Over6.0XD",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Mixed 6.0 / Flight 3",
+   "champ_level": "Section",
+   "league_type": "Mixed 18&Over / 6.0 / X",
+   "champ_start": "4/24/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Yuchen Zhang"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "6.0",
+   "roster": [
+    {
+     "name": "Xin Zhao",
+     "level": ""
+    },
+    {
+     "name": "Ivy Ling",
+     "level": ""
+    },
+    {
+     "name": "Allison Gomez",
+     "level": ""
+    },
+    {
+     "name": "Kyle Zhang",
+     "level": ""
+    },
+    {
+     "name": "Keira Li",
+     "level": ""
+    },
+    {
+     "name": "Ryan Lau",
+     "level": ""
+    },
+    {
+     "name": "Jessika Wu",
+     "level": ""
+    },
+    {
+     "name": "Rickon Zhang",
+     "level": ""
+    },
+    {
+     "name": "Jia Chen",
+     "level": ""
+    },
+    {
+     "name": "Kenneth Zeng",
+     "level": ""
+    },
+    {
+     "name": "He Lu",
+     "level": ""
+    },
+    {
+     "name": "Daniel Svensson",
+     "level": ""
+    },
+    {
+     "name": "Angela Huang",
+     "level": ""
+    },
+    {
+     "name": "Chao Zhou",
+     "level": ""
+    },
+    {
+     "name": "Yang Yang",
+     "level": ""
+    },
+    {
+     "name": "Xiaoxiang Wang",
+     "level": ""
+    },
+    {
+     "name": "Guanglong Huang",
+     "level": ""
+    },
+    {
+     "name": "Xiaoer Hu",
+     "level": ""
+    },
+    {
+     "name": "Haoxing Bai",
+     "level": ""
+    },
+    {
+     "name": "Yuchen Zhang",
+     "level": ""
+    },
+    {
+     "name": "Winston Zuo-Yu",
+     "level": ""
+    },
+    {
+     "name": "Muro Kaku",
+     "level": ""
+    },
+    {
+     "name": "Wenqiao Zhang",
+     "level": ""
+    }
+   ],
+   "matched": 3,
+   "wanted": 3
+  },
+  "2026|CUESTA TC 18MX7.0B": {
+   "team_key": "2026|CUESTA TC 18MX7.0B",
+   "name": "CUESTA TC 18MX7.0B",
+   "tl_match_id": "2026:C3135470",
+   "playoff_team": "CUESTA TC 18MX7.0B",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Mixed 7.0 / Flight 2",
+   "champ_level": "Section",
+   "league_type": "Mixed 18&Over / 7.0 / X",
+   "champ_start": "4/24/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Kristine Yuen"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "7.0",
+   "roster": [
+    {
+     "name": "BALAJI LENIN",
+     "level": ""
+    },
+    {
+     "name": "Hanshan Ye",
+     "level": ""
+    },
+    {
+     "name": "Sanjiv Pandey",
+     "level": ""
+    },
+    {
+     "name": "Jiyoun Noh",
+     "level": ""
+    },
+    {
+     "name": "Yejoo Eun",
+     "level": ""
+    },
+    {
+     "name": "Jason Wong",
+     "level": ""
+    },
+    {
+     "name": "Rickon Zhang",
+     "level": ""
+    },
+    {
+     "name": "Chirag Mehta",
+     "level": ""
+    },
+    {
+     "name": "Jessica Kong",
+     "level": ""
+    },
+    {
+     "name": "Dylan Verstandig",
+     "level": ""
+    },
+    {
+     "name": "Yue Wu",
+     "level": ""
+    },
+    {
+     "name": "Jason Feng",
+     "level": ""
+    },
+    {
+     "name": "Madeleine Clark",
+     "level": ""
+    },
+    {
+     "name": "Eugene Priadka",
+     "level": ""
+    },
+    {
+     "name": "Jill Nagahara-Evans",
+     "level": ""
+    },
+    {
+     "name": "Kristine Yuen",
+     "level": ""
+    },
+    {
+     "name": "Viviane Bahia",
+     "level": ""
+    },
+    {
+     "name": "Michelle Nicholson",
+     "level": ""
+    },
+    {
+     "name": "Kim Hoang",
+     "level": ""
+    },
+    {
+     "name": "Akhil Hazari",
+     "level": ""
+    },
+    {
+     "name": "Bill Wei",
+     "level": ""
+    },
+    {
+     "name": "Ojas Govardhan",
+     "level": ""
+    },
+    {
+     "name": "Aline Lima",
+     "level": ""
+    },
+    {
+     "name": "Jingwei Xu",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|PLEASANT HILL/PLEASANT HILL MIDDLE 18AW3.0A": {
+   "team_key": "2026|PLEASANT HILL/PLEASANT HILL MIDDLE 18AW3.0A",
+   "name": "PLEASANT HILL/PLEASANT HILL MIDDLE 18AW3.0A",
+   "tl_match_id": "2026:C3159261",
+   "playoff_team": "PLEASANT HILL/PLEASANT HILL MIDDLE 18AW3.0A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Women's 3.0 / Flight 4",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 3.0 / F",
+   "champ_start": "8/7/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Olga Keselman"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.0",
+   "roster": [
+    {
+     "name": "Elaine Marshall",
+     "level": "3.0"
+    },
+    {
+     "name": "Sarah Roufa",
+     "level": "3.0"
+    },
+    {
+     "name": "Florita Labrador",
+     "level": "3.0"
+    },
+    {
+     "name": "Lourdes Alano",
+     "level": "3.0"
+    },
+    {
+     "name": "Elise D Harvey",
+     "level": "3.0"
+    },
+    {
+     "name": "Yi Liu",
+     "level": "3.0"
+    },
+    {
+     "name": "Nellie Hill",
+     "level": "3.0"
+    },
+    {
+     "name": "Mina Chang",
+     "level": "3.0"
+    },
+    {
+     "name": "Laura Howard",
+     "level": "3.0"
+    },
+    {
+     "name": "Patty Ly",
+     "level": "3.0"
+    },
+    {
+     "name": "Amy Chen",
+     "level": "3.0"
+    },
+    {
+     "name": "Volha Pasko",
+     "level": "3.0"
+    },
+    {
+     "name": "Sophie Tang",
+     "level": "3.0"
+    },
+    {
+     "name": "Cindy Choi",
+     "level": "3.0"
+    },
+    {
+     "name": "Yan Hu",
+     "level": "3.0"
+    },
+    {
+     "name": "Michelle Cabrera",
+     "level": "3.0"
+    },
+    {
+     "name": "Fedwa Booth",
+     "level": "3.0"
+    },
+    {
+     "name": "Claire Taniguchi",
+     "level": "3.0"
+    },
+    {
+     "name": "Eileen Perry",
+     "level": "3.0"
+    },
+    {
+     "name": "Galina Kovaleva",
+     "level": "3.0"
+    },
+    {
+     "name": "Olga Keselman",
+     "level": "3.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|CUESTA TC 18AW2.5+A-DT": {
+   "team_key": "2026|CUESTA TC 18AW2.5+A-DT",
+   "name": "CUESTA TC 18AW2.5+A-DT",
+   "tl_match_id": "2026:C3156873",
+   "playoff_team": "CUESTA TC 18AW2.5+A-DT",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Women's 2.5+ Daytime / Flight 2",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 2.5 / F",
+   "champ_start": "8/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Dimitra Papachristou"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Kate Smirnov",
+     "level": "2.5"
+    },
+    {
+     "name": "Hien Nguyen",
+     "level": "2.5"
+    },
+    {
+     "name": "Marina Nisman",
+     "level": "2.5"
+    },
+    {
+     "name": "Desislava Hartisch",
+     "level": "2.5"
+    },
+    {
+     "name": "Stella Blanck",
+     "level": "2.5"
+    },
+    {
+     "name": "Laura Ip",
+     "level": "2.5"
+    },
+    {
+     "name": "Shilpi Bhargava",
+     "level": "2.5"
+    },
+    {
+     "name": "Elena Mitschkowetz",
+     "level": "2.5"
+    },
+    {
+     "name": "Linda Daniel",
+     "level": "2.5"
+    },
+    {
+     "name": "Christine Niebuhr",
+     "level": "2.5"
+    },
+    {
+     "name": "Demetra Metaxas",
+     "level": "2.5"
+    },
+    {
+     "name": "Isabel Stroecker",
+     "level": "2.5"
+    },
+    {
+     "name": "Dimitra Papachristou",
+     "level": "2.5"
+    },
+    {
+     "name": "Christine Harman",
+     "level": "2.5"
+    },
+    {
+     "name": "Maria Ivanova",
+     "level": "2.5"
+    },
+    {
+     "name": "Yaowei Guo",
+     "level": "2.5"
+    },
+    {
+     "name": "Christine Scarpace",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|BAY CLUB COURTSIDE 18AW3.5B-DT": {
+   "team_key": "2026|BAY CLUB COURTSIDE 18AW3.5B-DT",
+   "name": "BAY CLUB COURTSIDE 18AW3.5B-DT",
+   "tl_match_id": "2026:C3156878",
+   "playoff_team": "BAY CLUB COURTSIDE 18AW3.5B-DT",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Women's 3.5 Daytime / Flight 1",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 3.5 / F",
+   "champ_start": "8/25/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Ginni Dhindsa"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Christine Fronczak",
+     "level": "3.5"
+    },
+    {
+     "name": "Kay Yonemoto",
+     "level": "3.5"
+    },
+    {
+     "name": "Carol Giraudo",
+     "level": "3.5"
+    },
+    {
+     "name": "Hang O'Neill",
+     "level": "3.5"
+    },
+    {
+     "name": "Sehwa An",
+     "level": "3.5"
+    },
+    {
+     "name": "Susan Edwards",
+     "level": "3.5"
+    },
+    {
+     "name": "Quynh Luu",
+     "level": "3.5"
+    },
+    {
+     "name": "Christine Defilippo",
+     "level": "3.5"
+    },
+    {
+     "name": "Ginni Dhindsa",
+     "level": "3.5"
+    },
+    {
+     "name": "Nelly Eunhee Park",
+     "level": "3.5"
+    },
+    {
+     "name": "Julia Martino",
+     "level": "3.5"
+    },
+    {
+     "name": "Kerry Rothschild",
+     "level": "3.5"
+    },
+    {
+     "name": "Karen Kitagawa",
+     "level": "3.5"
+    },
+    {
+     "name": "Denise Hall",
+     "level": "3.5"
+    },
+    {
+     "name": "Catharine Hershey-Lin",
+     "level": "3.5"
+    },
+    {
+     "name": "Terri E Morrison",
+     "level": "3.5"
+    },
+    {
+     "name": "Carolyn Booker",
+     "level": "3.5"
+    },
+    {
+     "name": "Elaine Roe",
+     "level": "3.5"
+    },
+    {
+     "name": "Yaowei Guo",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|MARIN TC 40AM3.5A": {
+   "team_key": "2026|MARIN TC 40AM3.5A",
+   "name": "MARIN TC 40AM3.5A",
+   "tl_match_id": "2026:C3133356",
+   "playoff_team": "MARIN TC 40AM3.5A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "NO. CALIFORNIA",
+   "championship": "MA / MA - 1",
+   "champ_level": "Area",
+   "league_type": "Adult 40&Over / 3.5 / M",
+   "champ_start": "3/16/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Jeff Loebbaka"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Jeff Loebbaka",
+     "level": "3.5"
+    },
+    {
+     "name": "Ryan Brown",
+     "level": "3.5"
+    },
+    {
+     "name": "James Busterud",
+     "level": "3.5"
+    },
+    {
+     "name": "Nick Stiritz",
+     "level": "3.5"
+    },
+    {
+     "name": "John Millar",
+     "level": "3.5"
+    },
+    {
+     "name": "Rob Cochran",
+     "level": "3.5"
+    },
+    {
+     "name": "Tassos Papadimos",
+     "level": "3.5"
+    },
+    {
+     "name": "Stacy Nimmo",
+     "level": "3.5"
+    },
+    {
+     "name": "Elliott Magnuson",
+     "level": "3.5"
+    },
+    {
+     "name": "David Shepard",
+     "level": "3.5"
+    },
+    {
+     "name": "Igor Scherba",
+     "level": "3.5"
+    },
+    {
+     "name": "Chris Cooper",
+     "level": "3.5"
+    },
+    {
+     "name": "Matthew Core",
+     "level": "3.5"
+    },
+    {
+     "name": "Greg Friedman",
+     "level": "3.5"
+    },
+    {
+     "name": "Kevin Jones",
+     "level": "3.5"
+    },
+    {
+     "name": "David Hirschkop",
+     "level": "3.5"
+    },
+    {
+     "name": "Steve Juliani",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|MARIN TC 40AM4.0A": {
+   "team_key": "2026|MARIN TC 40AM4.0A",
+   "name": "MARIN TC 40AM4.0A",
+   "tl_match_id": "2026:C3133406",
+   "playoff_team": "MARIN TC 40AM4.0A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "NO. CALIFORNIA",
+   "championship": "MA / MA - 1",
+   "champ_level": "Area",
+   "league_type": "Adult 40&Over / 4.0 / M",
+   "champ_start": "3/16/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Robert Ahearn"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.0",
+   "roster": [
+    {
+     "name": "Thomas Chang",
+     "level": "4.0"
+    },
+    {
+     "name": "Michael Graziano",
+     "level": "4.0"
+    },
+    {
+     "name": "Michael Lustenberger",
+     "level": "4.0"
+    },
+    {
+     "name": "Jeffrey Heely",
+     "level": "4.0"
+    },
+    {
+     "name": "Jonathan Parker",
+     "level": "4.0"
+    },
+    {
+     "name": "Gary Russillo",
+     "level": "4.0"
+    },
+    {
+     "name": "Robert Ahearn",
+     "level": "4.0"
+    },
+    {
+     "name": "Michael Franklin",
+     "level": "4.0"
+    },
+    {
+     "name": "Chris Cooper",
+     "level": "4.0"
+    },
+    {
+     "name": "Steve Juliani",
+     "level": "4.0"
+    },
+    {
+     "name": "Gary Lenoff",
+     "level": "4.0"
+    },
+    {
+     "name": "Nick Stiritz",
+     "level": "4.0"
+    },
+    {
+     "name": "Jason Holmes",
+     "level": "4.0"
+    },
+    {
+     "name": "David Bell",
+     "level": "4.0"
+    },
+    {
+     "name": "Matthew Littrell",
+     "level": "4.0"
+    },
+    {
+     "name": "Craig Allison",
+     "level": "4.0"
+    },
+    {
+     "name": "Laurence MacKler",
+     "level": "4.0"
+    },
+    {
+     "name": "David Levy",
+     "level": "4.0"
+    },
+    {
+     "name": "Carnet Williams",
+     "level": "4.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|BRAMHALL PK 18AW3.0A": {
+   "team_key": "2026|BRAMHALL PK 18AW3.0A",
+   "name": "BRAMHALL PK 18AW3.0A",
+   "tl_match_id": "2026:C3159256",
+   "playoff_team": "BRAMHALL PK 18AW3.0A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Women's 3.0 / Flight 3",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 3.0 / F",
+   "champ_start": "8/7/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Xueying Shen"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.0",
+   "roster": [
+    {
+     "name": "Xinyi Liu",
+     "level": "3.0"
+    },
+    {
+     "name": "Keira Li",
+     "level": "3.0"
+    },
+    {
+     "name": "Xiaoxiang Wang",
+     "level": "3.0"
+    },
+    {
+     "name": "Haiya Ye",
+     "level": "3.0"
+    },
+    {
+     "name": "Yan Yin",
+     "level": "3.0"
+    },
+    {
+     "name": "Melody Wang",
+     "level": "3.0"
+    },
+    {
+     "name": "Shanshan Xie",
+     "level": "3.0"
+    },
+    {
+     "name": "Xiwen Zhao",
+     "level": "3.0"
+    },
+    {
+     "name": "Xiyue Zhang",
+     "level": "3.0"
+    },
+    {
+     "name": "Shan Sun",
+     "level": "3.0"
+    },
+    {
+     "name": "Yunwen Wang",
+     "level": "3.0"
+    },
+    {
+     "name": "Haiting Diao",
+     "level": "3.0"
+    },
+    {
+     "name": "Louise Huang",
+     "level": "3.0"
+    },
+    {
+     "name": "Jing Zhao",
+     "level": "3.0"
+    },
+    {
+     "name": "Jingyao Yu",
+     "level": "3.0"
+    },
+    {
+     "name": "Nanxi Li",
+     "level": "3.0"
+    },
+    {
+     "name": "Yang Yang",
+     "level": "3.0"
+    },
+    {
+     "name": "Eva Wu",
+     "level": "3.0"
+    },
+    {
+     "name": "Yingting Mou",
+     "level": "3.0"
+    },
+    {
+     "name": "Anni Wang",
+     "level": "3.0"
+    },
+    {
+     "name": "Siyu Chen",
+     "level": "3.0"
+    },
+    {
+     "name": "You Li",
+     "level": "3.0"
+    },
+    {
+     "name": "Jingyi Mu",
+     "level": "3.0"
+    },
+    {
+     "name": "Manqin Zhong",
+     "level": "3.0"
+    },
+    {
+     "name": "Xueying Shen",
+     "level": "3.0"
+    }
+   ],
+   "matched": 2,
+   "wanted": 2
+  },
+  "2026|SIERRA SPORT 18MX7.0A": {
+   "team_key": "2026|SIERRA SPORT 18MX7.0A",
+   "name": "SIERRA SPORT 18MX7.0A",
+   "tl_match_id": "2026:C3138821",
+   "playoff_team": "SIERRA SPORT 18MX7.0A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Mixed 7.0 / Flight 3",
+   "champ_level": "Section",
+   "league_type": "Mixed 18&Over / 7.0 / X",
+   "champ_start": "4/24/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Craig Diener"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "7.0",
+   "roster": [
+    {
+     "name": "Stefan Haener",
+     "level": ""
+    },
+    {
+     "name": "Christopher Earley",
+     "level": ""
+    },
+    {
+     "name": "MARIA RODRIGUEZ",
+     "level": ""
+    },
+    {
+     "name": "Brian Chin",
+     "level": ""
+    },
+    {
+     "name": "Paola C Caraker",
+     "level": ""
+    },
+    {
+     "name": "Belinda McMillan Haener",
+     "level": ""
+    },
+    {
+     "name": "Cristhian Nagel",
+     "level": ""
+    },
+    {
+     "name": "Stephanie Bettin",
+     "level": ""
+    },
+    {
+     "name": "Craig Diener",
+     "level": ""
+    },
+    {
+     "name": "Corbin Bennett",
+     "level": ""
+    },
+    {
+     "name": "Piper Gilgen",
+     "level": ""
+    },
+    {
+     "name": "Whitney Witrado",
+     "level": ""
+    },
+    {
+     "name": "Jamille Tiu",
+     "level": ""
+    },
+    {
+     "name": "AIMEE DIENER",
+     "level": ""
+    },
+    {
+     "name": "Janine Emerzian",
+     "level": ""
+    },
+    {
+     "name": "Cesar Vazquez",
+     "level": ""
+    },
+    {
+     "name": "Carolina Simunovic",
+     "level": ""
+    },
+    {
+     "name": "Caine Christensen",
+     "level": ""
+    },
+    {
+     "name": "Jerry Phanthamany",
+     "level": ""
+    },
+    {
+     "name": "Alfredo Garcia",
+     "level": ""
+    },
+    {
+     "name": "Diane Richards",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|MITCHELL PK 18AM4.0A": {
+   "team_key": "2026|MITCHELL PK 18AM4.0A",
+   "name": "MITCHELL PK 18AM4.0A",
+   "tl_match_id": "2026:C3167416",
+   "playoff_team": "MITCHELL PK 18AM4.0A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Men's 4.0 / Flight 2",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 4.0 / M",
+   "champ_start": "8/14/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Bill Wei"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.0",
+   "roster": [
+    {
+     "name": "Wei Jing",
+     "level": "4.0"
+    },
+    {
+     "name": "Gary Chen",
+     "level": "4.0"
+    },
+    {
+     "name": "Winston Zuo-Yu",
+     "level": "4.0"
+    },
+    {
+     "name": "Venkat Gajulapalli",
+     "level": "4.0"
+    },
+    {
+     "name": "Shuchun Zhao",
+     "level": "4.0"
+    },
+    {
+     "name": "Joon Han",
+     "level": "4.0"
+    },
+    {
+     "name": "Cibi Pari",
+     "level": "4.0"
+    },
+    {
+     "name": "Allen Zhou",
+     "level": "4.0"
+    },
+    {
+     "name": "Bill Wei",
+     "level": "4.0"
+    },
+    {
+     "name": "Vikas Shah",
+     "level": "4.0"
+    },
+    {
+     "name": "Sudipta Biswas",
+     "level": "4.0"
+    },
+    {
+     "name": "Raj Talluri",
+     "level": "4.0"
+    },
+    {
+     "name": "Robert Chien",
+     "level": "4.0"
+    },
+    {
+     "name": "Bin Feng",
+     "level": "4.0"
+    },
+    {
+     "name": "Kaining Mao",
+     "level": "4.0"
+    },
+    {
+     "name": "Ryan Lau",
+     "level": "4.0"
+    },
+    {
+     "name": "Nikhil Prakash",
+     "level": "4.0"
+    },
+    {
+     "name": "Sanjiv Pandey",
+     "level": "4.0"
+    },
+    {
+     "name": "Edison Zhou",
+     "level": "4.0"
+    },
+    {
+     "name": "Ishan Singh",
+     "level": "4.0"
+    },
+    {
+     "name": "BALAJI LENIN",
+     "level": "4.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SAN CARLOS TC/CARLMONT HS 18MX6.0A": {
+   "team_key": "2026|SAN CARLOS TC/CARLMONT HS 18MX6.0A",
+   "name": "SAN CARLOS TC/CARLMONT HS 18MX6.0A",
+   "tl_match_id": "2026:C3135458",
+   "playoff_team": "SAN CARLOS TC/CARLMONT HS 18MX6.0A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Mixed 6.0 / Flight 3",
+   "champ_level": "Section",
+   "league_type": "Mixed 18&Over / 6.0 / X",
+   "champ_start": "4/24/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Dennis Louie"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "6.0",
+   "roster": [
+    {
+     "name": "Jenna Lowenstein",
+     "level": ""
+    },
+    {
+     "name": "Elena Tuck",
+     "level": ""
+    },
+    {
+     "name": "Manish Kothari",
+     "level": ""
+    },
+    {
+     "name": "Tommy Vargas",
+     "level": ""
+    },
+    {
+     "name": "Lauren Nicolaisen",
+     "level": ""
+    },
+    {
+     "name": "Chris Thom",
+     "level": ""
+    },
+    {
+     "name": "Gary Kawakita",
+     "level": ""
+    },
+    {
+     "name": "Steven Carbullido",
+     "level": ""
+    },
+    {
+     "name": "Marcos Pearson",
+     "level": ""
+    },
+    {
+     "name": "Victoria Vanina",
+     "level": ""
+    },
+    {
+     "name": "James Czaja",
+     "level": ""
+    },
+    {
+     "name": "Stephanie Patterson",
+     "level": ""
+    },
+    {
+     "name": "Surabhi Agrawal",
+     "level": ""
+    },
+    {
+     "name": "Dennis Louie",
+     "level": ""
+    },
+    {
+     "name": "KRASIMIR BAYDANOV",
+     "level": ""
+    },
+    {
+     "name": "Hemali Shah",
+     "level": ""
+    },
+    {
+     "name": "Bimal Shah",
+     "level": ""
+    },
+    {
+     "name": "Manjiri Patil",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SAN CARLOS TC/ARGUELLO PK 18AM3.5B": {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 18AM3.5B",
+   "name": "SAN CARLOS TC/ARGUELLO PK 18AM3.5B",
+   "tl_match_id": "2026:C3159153",
+   "playoff_team": "SAN CARLOS TC/ARGUELLO PK 18AM3.5B",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Men's 3.5 / Flight 2",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 3.5 / M",
+   "champ_start": "8/14/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Wei-Sheng Lai"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.5",
+   "roster": [
+    {
+     "name": "Abhijeeth Erra",
+     "level": "3.5"
+    },
+    {
+     "name": "Zuyue Fu",
+     "level": "3.5"
+    },
+    {
+     "name": "Bernard Zhao",
+     "level": "3.5"
+    },
+    {
+     "name": "Jacques Fayet-Faber",
+     "level": "3.5"
+    },
+    {
+     "name": "Jophil Nayve",
+     "level": "3.5"
+    },
+    {
+     "name": "Austin McEver",
+     "level": "3.5"
+    },
+    {
+     "name": "Emanuel Rew",
+     "level": "3.5"
+    },
+    {
+     "name": "Nicholas Zhao",
+     "level": "3.5"
+    },
+    {
+     "name": "Shantanu Mukherjee",
+     "level": "3.5"
+    },
+    {
+     "name": "Shiv Rajora",
+     "level": "3.5"
+    },
+    {
+     "name": "Chin-Jen Ku",
+     "level": "3.5"
+    },
+    {
+     "name": "Yu Han",
+     "level": "3.5"
+    },
+    {
+     "name": "Aj Jain",
+     "level": "3.5"
+    },
+    {
+     "name": "Vu Ha",
+     "level": "3.5"
+    },
+    {
+     "name": "Jong-Chyi Su",
+     "level": "3.5"
+    },
+    {
+     "name": "Shuo Liu",
+     "level": "3.5"
+    },
+    {
+     "name": "Wei-Sheng Lai",
+     "level": "3.5"
+    },
+    {
+     "name": "Ran Chen",
+     "level": "3.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|BROADSTONE RC 18AW2.5A": {
+   "team_key": "2026|BROADSTONE RC 18AW2.5A",
+   "name": "BROADSTONE RC 18AW2.5A",
+   "tl_match_id": "2026:C3161001",
+   "playoff_team": "BROADSTONE RC 18AW2.5A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Women's 2.5 / Flight 1",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 2.5 / F",
+   "champ_start": "8/14/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Linda Hayman"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Linda Stitt",
+     "level": "2.5"
+    },
+    {
+     "name": "Bethany Hendricks",
+     "level": "2.5"
+    },
+    {
+     "name": "Linda Sinnwell",
+     "level": "2.5"
+    },
+    {
+     "name": "Amy Collier",
+     "level": "2.5"
+    },
+    {
+     "name": "Page Sorensen",
+     "level": "2.5"
+    },
+    {
+     "name": "Desiree Becker",
+     "level": "2.5"
+    },
+    {
+     "name": "Amanda Hoskins",
+     "level": "2.5"
+    },
+    {
+     "name": "Charla George",
+     "level": "2.5"
+    },
+    {
+     "name": "Lisa Reese",
+     "level": "2.5"
+    },
+    {
+     "name": "Linda Wreford",
+     "level": "2.5"
+    },
+    {
+     "name": "Amy Weller",
+     "level": "2.5"
+    },
+    {
+     "name": "Carina Hollanda",
+     "level": "2.5"
+    },
+    {
+     "name": "Xiaoling Li",
+     "level": "2.5"
+    },
+    {
+     "name": "Lynne Attar",
+     "level": "2.5"
+    },
+    {
+     "name": "Lisa Haas",
+     "level": "2.5"
+    },
+    {
+     "name": "Linda Hayman",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|FOLD PIZZA/ARNDT/SF": {
+   "team_key": "2026|FOLD PIZZA/ARNDT/SF",
+   "name": "Fold Pizza/Arndt/SF",
+   "tl_match_id": "2026:C3137095",
+   "playoff_team": "Fold Pizza/Arndt/SF",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Men 5.0/4.5/4.0 / Semifinal/Final",
+   "champ_level": "Section",
+   "league_type": "Tri-Level 18&Over / 5.0 / M",
+   "champ_start": "4/19/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Henry Arndt"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "5.0",
+   "roster": [
+    {
+     "name": "Prashant Madabhushi",
+     "level": ""
+    },
+    {
+     "name": "Cody Lin",
+     "level": ""
+    },
+    {
+     "name": "Erik Lee",
+     "level": ""
+    },
+    {
+     "name": "Clark Wininger",
+     "level": ""
+    },
+    {
+     "name": "Eric Temkin",
+     "level": ""
+    },
+    {
+     "name": "Sharan Shodhan",
+     "level": ""
+    },
+    {
+     "name": "John Hsu",
+     "level": ""
+    },
+    {
+     "name": "Dominic D'Costa",
+     "level": ""
+    },
+    {
+     "name": "Nicklas Chen Schmidt",
+     "level": ""
+    },
+    {
+     "name": "Wesley Chen",
+     "level": ""
+    },
+    {
+     "name": "Kaisen Chen",
+     "level": ""
+    },
+    {
+     "name": "Henry Arndt",
+     "level": ""
+    },
+    {
+     "name": "Maximo Agoglia",
+     "level": ""
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|SUNNYVALE MTC 18AW2.5A": {
+   "team_key": "2026|SUNNYVALE MTC 18AW2.5A",
+   "name": "SUNNYVALE MTC 18AW2.5A",
+   "tl_match_id": "2026:C3161006",
+   "playoff_team": "SUNNYVALE MTC 18AW2.5A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "",
+   "championship": "Women's 2.5 / Flight 2",
+   "champ_level": "Section",
+   "league_type": "Adult 18&Over / 2.5 / F",
+   "champ_start": "8/14/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "Frances Wu"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "2.5",
+   "roster": [
+    {
+     "name": "Yubing Si",
+     "level": "2.5"
+    },
+    {
+     "name": "Cassie Wang",
+     "level": "2.5"
+    },
+    {
+     "name": "Anqi Lin",
+     "level": "2.5"
+    },
+    {
+     "name": "Yongxi Pan",
+     "level": "2.5"
+    },
+    {
+     "name": "Jingyi Mu",
+     "level": "2.5"
+    },
+    {
+     "name": "Yue Wu",
+     "level": "2.5"
+    },
+    {
+     "name": "Weiping Diao",
+     "level": "2.5"
+    },
+    {
+     "name": "Melody Wang",
+     "level": "2.5"
+    },
+    {
+     "name": "Shanshan Xie",
+     "level": "2.5"
+    },
+    {
+     "name": "Weiwei Meng",
+     "level": "2.5"
+    },
+    {
+     "name": "Maggie Zhou",
+     "level": "2.5"
+    },
+    {
+     "name": "Jia He",
+     "level": "2.5"
+    },
+    {
+     "name": "Tianling Hou",
+     "level": "2.5"
+    },
+    {
+     "name": "Zinan Hu",
+     "level": "2.5"
+    },
+    {
+     "name": "Frances Wu",
+     "level": "2.5"
+    },
+    {
+     "name": "Millie Feng",
+     "level": "2.5"
+    },
+    {
+     "name": "Manqin Zhong",
+     "level": "2.5"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|MISSION HILLS 40AM4.0A": {
+   "team_key": "2026|MISSION HILLS 40AM4.0A",
+   "name": "MISSION HILLS 40AM4.0A",
+   "tl_match_id": "2026:C3133388",
+   "playoff_team": "MISSION HILLS 40AM4.0A",
+   "section": "USTA/NO. CALIFORNIA",
+   "district": "NO. CALIFORNIA",
+   "championship": "DS / DS - 1",
+   "champ_level": "Area",
+   "league_type": "Adult 40&Over / 4.0 / M",
+   "champ_start": "3/16/2026",
+   "facility": "Captain Name",
+   "captains": [
+    "John Chen"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "4.0",
+   "roster": [
+    {
+     "name": "Chris Feng",
+     "level": "4.0"
+    },
+    {
+     "name": "Andrew Huang",
+     "level": "4.0"
+    },
+    {
+     "name": "Andrew Lu",
+     "level": "4.0"
+    },
+    {
+     "name": "Shang Liu",
+     "level": "4.0"
+    },
+    {
+     "name": "Krishna Kuchibhotla",
+     "level": "4.0"
+    },
+    {
+     "name": "Sekar Mokachandra",
+     "level": "4.0"
+    },
+    {
+     "name": "Brian Anderson",
+     "level": "4.0"
+    },
+    {
+     "name": "Shankar Ramaiah",
+     "level": "4.0"
+    },
+    {
+     "name": "Kiron Valluri",
+     "level": "4.0"
+    },
+    {
+     "name": "Balaji Krishnan",
+     "level": "4.0"
+    },
+    {
+     "name": "Satya Chillara",
+     "level": "4.0"
+    },
+    {
+     "name": "John Chen",
+     "level": "4.0"
+    },
+    {
+     "name": "Chandra Narayanan",
+     "level": "4.0"
+    },
+    {
+     "name": "Ryan Low",
+     "level": "4.0"
+    },
+    {
+     "name": "Balachandra Rangaswamy",
+     "level": "4.0"
+    },
+    {
+     "name": "Walt Jefferson",
+     "level": "4.0"
+    },
+    {
+     "name": "Tao Zhang",
+     "level": "4.0"
+    },
+    {
+     "name": "Raghunandan Krishnan",
+     "level": "4.0"
+    },
+    {
+     "name": "Vikas Sharma",
+     "level": "4.0"
+    },
+    {
+     "name": "Nathaniel Tumaneng",
+     "level": "4.0"
+    },
+    {
+     "name": "Danny Miranda",
+     "level": "4.0"
+    },
+    {
+     "name": "Karthi Mohan",
+     "level": "4.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  },
+  "2026|CHARLOTTESVILLE/KASTENDIKE/18&OVER3.0W": {
+   "team_key": "2026|CHARLOTTESVILLE/KASTENDIKE/18&OVER3.0W",
+   "name": "Charlottesville/Kastendike/18&Over3.0W",
+   "tl_match_id": "2026:C3157858",
+   "playoff_team": "CHARLOTTESVILLE - Kastendike 3.0W",
+   "section": "USTA/MID ATLANTIC",
+   "district": "",
+   "championship": "3.0 Women / Flight C",
+   "champ_level": "Regional",
+   "league_type": "Adult 18&Over / 3.0 / F",
+   "champ_start": "7/17/2026",
+   "facility": "Boar's Head Sports Club",
+   "captains": [
+    "Lindy Kastendike",
+    "Lauren Dunn"
+   ],
+   "level_source": "team NTRP from the Player Roster tab (no per-player level there); blank on mixed, tri-level and combo teams",
+   "team_ntrp": "3.0",
+   "roster": [
+    {
+     "name": "Lindy Kastendike",
+     "level": "3.0"
+    },
+    {
+     "name": "Lauren Dunn",
+     "level": "3.0"
+    },
+    {
+     "name": "Akanksha Meyer",
+     "level": "3.0"
+    },
+    {
+     "name": "Leigh Rinckel",
+     "level": "3.0"
+    },
+    {
+     "name": "Jennifer Farmer",
+     "level": "3.0"
+    },
+    {
+     "name": "Brandy Bridges",
+     "level": "3.0"
+    },
+    {
+     "name": "Jill Lerner",
+     "level": "3.0"
+    },
+    {
+     "name": "Diana Whitten",
+     "level": "3.0"
+    },
+    {
+     "name": "Carleen Kupcis",
+     "level": "3.0"
+    },
+    {
+     "name": "Abbie Oliver",
+     "level": "3.0"
+    },
+    {
+     "name": "Monica Prichard",
+     "level": "3.0"
+    },
+    {
+     "name": "Maritza Johnson",
+     "level": "3.0"
+    },
+    {
+     "name": "Emilyann Steinbach",
+     "level": "3.0"
+    },
+    {
+     "name": "Gwenedd Murray",
+     "level": "3.0"
+    },
+    {
+     "name": "Esther Cho",
+     "level": "3.0"
+    },
+    {
+     "name": "Silvia Blemker",
+     "level": "3.0"
+    },
+    {
+     "name": "Chandler Steinbrugge",
+     "level": "3.0"
+    }
+   ],
+   "matched": 1,
+   "wanted": 1
+  }
+ },
+ "failed": {}
+}

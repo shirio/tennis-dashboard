@@ -1,0 +1,818 @@
+{
+ "note": "2026 playoff teams of the 103 (DQ) players outside Nevada, for their roster levels",
+ "teams": [
+  {
+   "team_key": "2026|RICHMOND/COYLE/40&OVER2.5W",
+   "name": "Richmond/Coyle/40&Over2.5W",
+   "matches": [
+    "2026:C3166329",
+    "2026:C3166331"
+   ],
+   "players": [
+    "Meredith Nystrom"
+   ]
+  },
+  {
+   "team_key": "2026|MT/SPOSITO/TRILEVEL/3.5/4.0/4.5W",
+   "name": "MT/SPOSITO/TRILEVEL/3.5/4.0/4.5W",
+   "matches": [
+    "2026:C3183645",
+    "2026:C3183652",
+    "2026:C3183654",
+    "2026:C3183649",
+    "2026:C3183656"
+   ],
+   "players": [
+    "Jennifer Poetzl"
+   ]
+  },
+  {
+   "team_key": "2026|MONTANA/BACH/40&OVER4.0W",
+   "name": "Montana/Bach/40&Over4.0W",
+   "matches": [
+    "2026:C3171552",
+    "2026:C3171549"
+   ],
+   "players": [
+    "Jennifer Poetzl"
+   ]
+  },
+  {
+   "team_key": "2026|MONTANA/DEMARAY/MIXED18&OVER8.0",
+   "name": "Montana/Demaray/Mixed18&Over8.0",
+   "matches": [
+    "2026:C3152028",
+    "2026:C3152021",
+    "2026:C3152026"
+   ],
+   "players": [
+    "Jennifer Poetzl"
+   ]
+  },
+  {
+   "team_key": "2026|LTFCS DESQUITADO",
+   "name": "LTFCS DESQUITADO",
+   "matches": [
+    "2026:C3150575",
+    "2026:C3150577",
+    "2026:C3150578"
+   ],
+   "players": [
+    "Justin Son"
+   ]
+  },
+  {
+   "team_key": "2026|RRTC TEAL",
+   "name": "RRTC TEAL",
+   "matches": [
+    "2026:C3150594",
+    "2026:C3148071"
+   ],
+   "players": [
+    "Grace Blazado"
+   ]
+  },
+  {
+   "team_key": "2026|SPORTS MALL BASELINE BABES",
+   "name": "Sports Mall Baseline Babes",
+   "matches": [
+    "2026:C3149951",
+    "2026:C3149954",
+    "2026:C3149957",
+    "2026:C3149960",
+    "2026:C3148037"
+   ],
+   "players": [
+    "Kelly Wilcox"
+   ]
+  },
+  {
+   "team_key": "2026|SPORTS MALL-GREEN/WILCOX",
+   "name": "Sports Mall-Green/Wilcox",
+   "matches": [
+    "2026:C3178938",
+    "2026:C3178940",
+    "2026:C3178941"
+   ],
+   "players": [
+    "Kelly Wilcox"
+   ]
+  },
+  {
+   "team_key": "2026|SPORTS MALL-FARR/GREEN",
+   "name": "Sports Mall-Farr/Green",
+   "matches": [
+    "2026:C3132552"
+   ],
+   "players": [
+    "Kelly Wilcox"
+   ]
+  },
+  {
+   "team_key": "2026|IDAHO/PERRY/40&OVER4.5M",
+   "name": "Idaho/Perry/40&Over4.5M",
+   "matches": [
+    "2026:C3171568",
+    "2026:C3171565"
+   ],
+   "players": [
+    "Damon Dennett"
+   ]
+  },
+  {
+   "team_key": "2026|RICHMOND/NORFLEET/40&OVER3.5W",
+   "name": "Richmond/Norfleet/40&Over3.5W",
+   "matches": [
+    "2026:C3166391",
+    "2026:C3166388",
+    "2026:C3166382",
+    "2026:C3166393"
+   ],
+   "players": [
+    "Genevieve McGroarty"
+   ]
+  },
+  {
+   "team_key": "2026|RICHMOND/HENRY/MIXED18&OVER7.0",
+   "name": "Richmond/Henry/Mixed18&Over7.0",
+   "matches": [
+    "2026:C3151504",
+    "2026:C3151506"
+   ],
+   "players": [
+    "Genevieve McGroarty",
+    "Megan Hodges"
+   ]
+  },
+  {
+   "team_key": "2026|ANNE ARUNDEL/CHANEY/MIXED18&OVER9.0",
+   "name": "Anne Arundel/Chaney/Mixed18&Over9.0",
+   "matches": [
+    "2026:C3151539",
+    "2026:C3151537"
+   ],
+   "players": [
+    "Eve Helmer"
+   ]
+  },
+  {
+   "team_key": "2026|WASHINGTON DC/MCCANN/18&OVER5.0W",
+   "name": "Washington DC/McCann/18&Over5.0W",
+   "matches": [
+    "2026:C3163344"
+   ],
+   "players": [
+    "Eve Helmer"
+   ]
+  },
+  {
+   "team_key": "2026|HOWARD/FELDMAN/MIXED40&OVER9.0",
+   "name": "Howard/Feldman/Mixed40&Over9.0",
+   "matches": [
+    "2026:C3175739",
+    "2026:C3175741"
+   ],
+   "players": [
+    "Eve Helmer"
+   ]
+  },
+  {
+   "team_key": "2026|RICHMOND/AVERY/TRILEVEL4.0/3.5/3.0W",
+   "name": "Richmond/Avery/TriLevel4.0/3.5/3.0W",
+   "matches": [
+    "2026:C3180599",
+    "2026:C3180601",
+    "2026:C3180610",
+    "2026:C3180619",
+    "2026:C3180620"
+   ],
+   "players": [
+    "Megan Hodges"
+   ]
+  },
+  {
+   "team_key": "2026|RICHMOND/AVERY/40&OVER4.0W",
+   "name": "Richmond/Avery/40&Over4.0W",
+   "matches": [
+    "2026:C3166418"
+   ],
+   "players": [
+    "Megan Hodges"
+   ]
+  },
+  {
+   "team_key": "2026|CCV AVERY",
+   "name": "CCV AVERY",
+   "matches": [
+    "2026:C3173606"
+   ],
+   "players": [
+    "Megan Hodges"
+   ]
+  },
+  {
+   "team_key": "2026|NOVA/SHARMA/18&OVER3.5M",
+   "name": "NOVA/Sharma/18&Over3.5M",
+   "matches": [
+    "2026:C3156029",
+    "2026:C3156031",
+    "2026:C3156026"
+   ],
+   "players": [
+    "Nicolas Duarte"
+   ]
+  },
+  {
+   "team_key": "2026|ALMADEN SR 18AM4.5A",
+   "name": "ALMADEN SR 18AM4.5A",
+   "matches": [
+    "2026:C3159213",
+    "2026:C3159216",
+    "2026:C3167407",
+    "2026:C3151909"
+   ],
+   "players": [
+    "Ashwin Seshadri Kalathur"
+   ]
+  },
+  {
+   "team_key": "2026|NORCAL/ALLANA/40&OVER4.5M",
+   "name": "NorCal/Allana/40&Over4.5M",
+   "matches": [
+    "2026:C3137973",
+    "2026:C3137977",
+    "2026:C3137975",
+    "2026:C3142141",
+    "2026:C3142142"
+   ],
+   "players": [
+    "Ashwin Seshadri Kalathur"
+   ]
+  },
+  {
+   "team_key": "2026|NGO MANS LANDERS!/NGO/SAN JOSE",
+   "name": "Ngo Mans Landers!/Ngo/San Jose",
+   "matches": [
+    "2026:C3137090",
+    "2026:C3137091"
+   ],
+   "players": [
+    "Ashwin Seshadri Kalathur"
+   ]
+  },
+  {
+   "team_key": "2026|FREMONT TC 40AM4.5A",
+   "name": "FREMONT TC 40AM4.5A",
+   "matches": [
+    "2026:C3133427",
+    "2026:C3133429"
+   ],
+   "players": [
+    "Ashwin Seshadri Kalathur"
+   ]
+  },
+  {
+   "team_key": "2026|ALMADEN SR 18MX8.0A",
+   "name": "ALMADEN SR 18MX8.0A",
+   "matches": [
+    "2026:C3132691"
+   ],
+   "players": [
+    "Ashwin Seshadri Kalathur"
+   ]
+  },
+  {
+   "team_key": "2026|MORAGA CC 18AW2.5+A-DT",
+   "name": "MORAGA CC 18AW2.5+A-DT",
+   "matches": [
+    "2026:C3151441"
+   ],
+   "players": [
+    "Bethany Peterson"
+   ]
+  },
+  {
+   "team_key": "2026|MORAGA CC 40AW2.5A",
+   "name": "MORAGA CC 40AW2.5A",
+   "matches": [
+    "2026:C3133483"
+   ],
+   "players": [
+    "Bethany Peterson"
+   ]
+  },
+  {
+   "team_key": "2026|SUNNYVALE MTC 18MX6.0D",
+   "name": "SUNNYVALE MTC 18MX6.0D",
+   "matches": [
+    "2026:C3135455",
+    "2026:C3135452",
+    "2026:C3138786",
+    "2026:C3132636"
+   ],
+   "players": [
+    "Tung-ling Li",
+    "Weiwei Meng"
+   ]
+  },
+  {
+   "team_key": "2026|WALLENBERG PK 18AM3.0A",
+   "name": "WALLENBERG PK 18AM3.0A",
+   "matches": [
+    "2026:C3151804"
+   ],
+   "players": [
+    "Tung-ling Li"
+   ]
+  },
+  {
+   "team_key": "2026|NORCAL/ZHANG/18&OVER2.5W",
+   "name": "NorCal/Zhang/18&Over2.5W",
+   "matches": [
+    "2026:C3167392",
+    "2026:C3161009"
+   ],
+   "players": [
+    "Xiaoer Hu"
+   ]
+  },
+  {
+   "team_key": "2026|NORCAL/ZHANG/18&OVER6.0XD",
+   "name": "NorCal/Zhang/18&Over6.0XD",
+   "matches": [
+    "2026:C3135461",
+    "2026:C3135459",
+    "2026:C3135462",
+    "2026:C3184775",
+    "2026:C3138784",
+    "2026:C3138786"
+   ],
+   "players": [
+    "Xiaoer Hu",
+    "Rickon Zhang",
+    "Ryan Lau"
+   ]
+  },
+  {
+   "team_key": "2026|SANTA CLARA TC/SANTA CLARA TENNIS C 18MX6.0A",
+   "name": "SANTA CLARA TC/SANTA CLARA TENNIS C 18MX6.0A",
+   "matches": [
+    "2026:C3132637",
+    "2026:C3132638"
+   ],
+   "players": [
+    "Xiaoer Hu",
+    "Rickon Zhang",
+    "Ryan Lau"
+   ]
+  },
+  {
+   "team_key": "2026|CUESTA TC 18MX7.0B",
+   "name": "CUESTA TC 18MX7.0B",
+   "matches": [
+    "2026:C3135470"
+   ],
+   "players": [
+    "Rickon Zhang"
+   ]
+  },
+  {
+   "team_key": "2026|ROLLING HILLS 18AW3.0A",
+   "name": "ROLLING HILLS 18AW3.0A",
+   "matches": [
+    "2026:C3152490"
+   ],
+   "players": [
+    "Virginia Cao Janos"
+   ]
+  },
+  {
+   "team_key": "2026|PLEASANT HILL/PLEASANT HILL MIDDLE 18AW3.0A",
+   "name": "PLEASANT HILL/PLEASANT HILL MIDDLE 18AW3.0A",
+   "matches": [
+    "2026:C3159261",
+    "2026:C3159264"
+   ],
+   "players": [
+    "Yi Liu"
+   ]
+  },
+  {
+   "team_key": "2026|FREMONT TC 18MX7.0A",
+   "name": "FREMONT TC 18MX7.0A",
+   "matches": [
+    "2026:C3132648"
+   ],
+   "players": [
+    "Jing Zhao"
+   ]
+  },
+  {
+   "team_key": "2026|SUNNYVALE MTC 18MX6.0F",
+   "name": "SUNNYVALE MTC 18MX6.0F",
+   "matches": [
+    "2026:C3132637"
+   ],
+   "players": [
+    "Jing Zhao"
+   ]
+  },
+  {
+   "team_key": "2026|ALPINE HILLS 18AW2.5A",
+   "name": "ALPINE HILLS 18AW2.5A",
+   "matches": [
+    "2026:C3152465"
+   ],
+   "players": [
+    "Jodie Antypas"
+   ]
+  },
+  {
+   "team_key": "2026|SUNNYVALE MTC 18AW3.5A",
+   "name": "SUNNYVALE MTC 18AW3.5A",
+   "matches": [
+    "2026:C3152529"
+   ],
+   "players": [
+    "Ivy Ling"
+   ]
+  },
+  {
+   "team_key": "2026|UNIVERSITY CLUB PA 40AM4.5A",
+   "name": "UNIVERSITY CLUB PA 40AM4.5A",
+   "matches": [
+    "2026:C3133436"
+   ],
+   "players": [
+    "Mitch Hu"
+   ]
+  },
+  {
+   "team_key": "2026|GOLD RIVER RC 18AM4.0B",
+   "name": "GOLD RIVER RC 18AM4.0B",
+   "matches": [
+    "2026:C3151885"
+   ],
+   "players": [
+    "Tim Hachmeister"
+   ]
+  },
+  {
+   "team_key": "2026|CUESTA TC 18AW2.5+A-DT",
+   "name": "CUESTA TC 18AW2.5+A-DT",
+   "matches": [
+    "2026:C3156873",
+    "2026:C3156876",
+    "2026:C3151449"
+   ],
+   "players": [
+    "Yaowei Guo"
+   ]
+  },
+  {
+   "team_key": "2026|FREMONT TC 18MX6.0A",
+   "name": "FREMONT TC 18MX6.0A",
+   "matches": [
+    "2026:C3132625",
+    "2026:C3132627"
+   ],
+   "players": [
+    "Yaowei Guo"
+   ]
+  },
+  {
+   "team_key": "2026|BAY CLUB COURTSIDE 18AW3.5B-DT",
+   "name": "BAY CLUB COURTSIDE 18AW3.5B-DT",
+   "matches": [
+    "2026:C3156878"
+   ],
+   "players": [
+    "Yaowei Guo"
+   ]
+  },
+  {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 18AW3.0A",
+   "name": "SAN CARLOS TC/ARGUELLO PK 18AW3.0A",
+   "matches": [
+    "2026:C3152501"
+   ],
+   "players": [
+    "Yaowei Guo"
+   ]
+  },
+  {
+   "team_key": "2026|SANTA CLARA TC/SANTA CLARA TENNIS C 18AW2.5A",
+   "name": "SANTA CLARA TC/SANTA CLARA TENNIS C 18AW2.5A",
+   "matches": [
+    "2026:C3152468"
+   ],
+   "players": [
+    "Anh Nguyen"
+   ]
+  },
+  {
+   "team_key": "2026|MARIN TC 40AM3.5A",
+   "name": "MARIN TC 40AM3.5A",
+   "matches": [
+    "2026:C3133356"
+   ],
+   "players": [
+    "Nick Stiritz"
+   ]
+  },
+  {
+   "team_key": "2026|MARIN TC 40AM4.0A",
+   "name": "MARIN TC 40AM4.0A",
+   "matches": [
+    "2026:C3133406"
+   ],
+   "players": [
+    "Nick Stiritz"
+   ]
+  },
+  {
+   "team_key": "2026|BRAMHALL PK 18AW3.0A",
+   "name": "BRAMHALL PK 18AW3.0A",
+   "matches": [
+    "2026:C3159256",
+    "2026:C3159259",
+    "2026:C3152486"
+   ],
+   "players": [
+    "Xiyue Zhang",
+    "Yingting Mou"
+   ]
+  },
+  {
+   "team_key": "2026|RIO DEL ORO 18AM3.0A",
+   "name": "RIO DEL ORO 18AM3.0A",
+   "matches": [
+    "2026:C3151808"
+   ],
+   "players": [
+    "Adam Little"
+   ]
+  },
+  {
+   "team_key": "2026|SIERRA SPORT 18MX7.0A",
+   "name": "SIERRA SPORT 18MX7.0A",
+   "matches": [
+    "2026:C3138821",
+    "2026:C3135476",
+    "2026:C3135480",
+    "2026:C3135478"
+   ],
+   "players": [
+    "Cristhian Nagel"
+   ]
+  },
+  {
+   "team_key": "2026|UNIVERSITY CLUB PA 18AW3.5A-DT",
+   "name": "UNIVERSITY CLUB PA 18AW3.5A-DT",
+   "matches": [
+    "2026:C3151467"
+   ],
+   "players": [
+    "Elizabeth Brackenbury"
+   ]
+  },
+  {
+   "team_key": "2026|UNIVERSITY CLUB PA 40AW3.5A",
+   "name": "UNIVERSITY CLUB PA 40AW3.5A",
+   "matches": [
+    "2026:C3133553"
+   ],
+   "players": [
+    "Elizabeth Brackenbury"
+   ]
+  },
+  {
+   "team_key": "2026|MITCHELL PK 18AM4.0A",
+   "name": "MITCHELL PK 18AM4.0A",
+   "matches": [
+    "2026:C3167416",
+    "2026:C3167414",
+    "2026:C3159176",
+    "2026:C3159180",
+    "2026:C3151876",
+    "2026:C3151878"
+   ],
+   "players": [
+    "Ryan Lau"
+   ]
+  },
+  {
+   "team_key": "2026|CUESTA TC 40AW2.5+A-DT",
+   "name": "CUESTA TC 40AW2.5+A-DT",
+   "matches": [
+    "2026:C3132379",
+    "2026:C3132381"
+   ],
+   "players": [
+    "Desislava Hartisch"
+   ]
+  },
+  {
+   "team_key": "2026|SAN CARLOS TC/CARLMONT HS 18MX6.0A",
+   "name": "SAN CARLOS TC/CARLMONT HS 18MX6.0A",
+   "matches": [
+    "2026:C3135458",
+    "2026:C3135462",
+    "2026:C3133286"
+   ],
+   "players": [
+    "Manish Kothari"
+   ]
+  },
+  {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 18AM3.5A",
+   "name": "SAN CARLOS TC/ARGUELLO PK 18AM3.5A",
+   "matches": [
+    "2026:C3151854"
+   ],
+   "players": [
+    "Manish Kothari"
+   ]
+  },
+  {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 40MX6.0A",
+   "name": "SAN CARLOS TC/ARGUELLO PK 40MX6.0A",
+   "matches": [
+    "2026:C3167545",
+    "2026:C3170134"
+   ],
+   "players": [
+    "Manish Kothari"
+   ]
+  },
+  {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 55MX7.0B",
+   "name": "SAN CARLOS TC/ARGUELLO PK 55MX7.0B",
+   "matches": [
+    "2026:C3187354"
+   ],
+   "players": [
+    "Manish Kothari"
+   ]
+  },
+  {
+   "team_key": "2026|SAN CARLOS TC/ARGUELLO PK 18AM3.5B",
+   "name": "SAN CARLOS TC/ARGUELLO PK 18AM3.5B",
+   "matches": [
+    "2026:C3159153",
+    "2026:C3159154"
+   ],
+   "players": [
+    "Zuyue Fu"
+   ]
+  },
+  {
+   "team_key": "2026|GOLDMAN TC 18MX8.0A",
+   "name": "GOLDMAN TC 18MX8.0A",
+   "matches": [
+    "2026:C3132714",
+    "2026:C3132715"
+   ],
+   "players": [
+    "Lily Kot"
+   ]
+  },
+  {
+   "team_key": "2026|GOLDMAN TC 18AW4.5A",
+   "name": "GOLDMAN TC 18AW4.5A",
+   "matches": [
+    "2026:C3152581"
+   ],
+   "players": [
+    "Lily Kot"
+   ]
+  },
+  {
+   "team_key": "2026|BRAMHALL PK 18MX6.0B",
+   "name": "BRAMHALL PK 18MX6.0B",
+   "matches": [
+    "2026:C3132632",
+    "2026:C3132633"
+   ],
+   "players": [
+    "Han Zhang"
+   ]
+  },
+  {
+   "team_key": "2026|GOLDMAN TC 18AM4.0A",
+   "name": "GOLDMAN TC 18AM4.0A",
+   "matches": [
+    "2026:C3151895"
+   ],
+   "players": [
+    "Bryan Nie"
+   ]
+  },
+  {
+   "team_key": "2026|BROADSTONE RC 18AW2.5A",
+   "name": "BROADSTONE RC 18AW2.5A",
+   "matches": [
+    "2026:C3161001"
+   ],
+   "players": [
+    "Amy Collier"
+   ]
+  },
+  {
+   "team_key": "2026|FOLD PIZZA/ARNDT/SF",
+   "name": "Fold Pizza/Arndt/SF",
+   "matches": [
+    "2026:C3137095"
+   ],
+   "players": [
+    "Cody Lin"
+   ]
+  },
+  {
+   "team_key": "2026|CROW CANYON CC 18AW3.0A",
+   "name": "CROW CANYON CC 18AW3.0A",
+   "matches": [
+    "2026:C3152477"
+   ],
+   "players": [
+    "Lauren Wallace"
+   ]
+  },
+  {
+   "team_key": "2026|SUNNYVALE MTC 18AW2.5A",
+   "name": "SUNNYVALE MTC 18AW2.5A",
+   "matches": [
+    "2026:C3161006",
+    "2026:C3152469"
+   ],
+   "players": [
+    "Weiwei Meng"
+   ]
+  },
+  {
+   "team_key": "2026|SUNNYVALE MTC 18MX6.0C",
+   "name": "SUNNYVALE MTC 18MX6.0C",
+   "matches": [
+    "2026:C3132636"
+   ],
+   "players": [
+    "Yingting Mou"
+   ]
+  },
+  {
+   "team_key": "2026|CLOVIS TC/CLOVIS NORTH HS 18AM4.5A",
+   "name": "CLOVIS TC/CLOVIS NORTH HS 18AM4.5A",
+   "matches": [
+    "2026:C3151555"
+   ],
+   "players": [
+    "Mateo Vargas"
+   ]
+  },
+  {
+   "team_key": "2026|WASHINGTON PK 40MX7.0A",
+   "name": "WASHINGTON PK 40MX7.0A",
+   "matches": [
+    "2026:C3167958",
+    "2026:C3167960"
+   ],
+   "players": [
+    "James Duff"
+   ]
+  },
+  {
+   "team_key": "2026|MISSION HILLS 40AM4.0A",
+   "name": "MISSION HILLS 40AM4.0A",
+   "matches": [
+    "2026:C3133388"
+   ],
+   "players": [
+    "Chris Feng"
+   ]
+  },
+  {
+   "team_key": "2026|RICHMOND/KAUFMANN/18&OVER2.5W",
+   "name": "Richmond/Kaufmann/18&Over2.5W",
+   "matches": [
+    "2026:C3156006",
+    "2026:C3156009",
+    "2026:C3156000"
+   ],
+   "players": [
+    "Morgan Mazza"
+   ]
+  },
+  {
+   "team_key": "2026|CHARLOTTESVILLE/KASTENDIKE/18&OVER3.0W",
+   "name": "Charlottesville/Kastendike/18&Over3.0W",
+   "matches": [
+    "2026:C3157858",
+    "2026:C3157861",
+    "2026:C3157863"
+   ],
+   "players": [
+    "Emilyann Steinbach"
+   ]
+  }
+ ]
+}
