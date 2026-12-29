@@ -1732,9 +1732,11 @@ img.lefty { display: inline-block; height: .95em; width: auto; margin-left: .2em
 .ma-l rect { fill: transparent; }
 .ma-l path { fill: none; stroke: #9AA394; stroke-width: .9px; vector-effect: non-scaling-stroke; pointer-events: none; }
 .ma-l text { fill: var(--ink); }
+.ma-l .ma-t { fill: #7A847B; }
 .ma-l.hov path, .ma-l.on path { stroke: #B4521F; }
 .ma-l.hov text { fill: var(--accent); }
 .ma-l.on text { font-weight: 600; }
+.ma-l.on .ma-t { font-weight: 400; }
 .ma-in { fill: #FFFFFF; font-weight: 500; pointer-events: none; }
 .ma-all { margin-left: auto; border: 0; border-radius: 999px; padding: 4px 12px; color: #FFFFFF; background: linear-gradient(135deg, #E39A4C, #B4521F);
   font-family: inherit; font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; cursor: pointer; }

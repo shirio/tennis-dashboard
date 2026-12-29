@@ -3727,6 +3727,41 @@ def _player_areas(code: str) -> dict[str, str]:
     return out
 
 
+_AREA_NAMES_MEMO: dict = {}
+
+
+def _player_area_names(cpid: str | None, page: str) -> tuple[list[str], str]:
+    """(every area a player's crawled teams played in, most teams first; the area's code when it is their only one and
+    in their own state, else ""). For the player page's city line, "Arlington, VA · NOVA", and its State pill (Shirin,
+    2026-12-28). Only for pages of states with areas and DC, whose players also play in Virginia and Maryland."""
+    from engine.build_site import AREA_DISTRICT, NC_AREAS, STATE_AREAS, _subflight, state_flight_area
+    from engine.midatlantic import league_area
+    code = page.split("/")[1].upper() if page.count("/") == 2 else ""
+    code = {"NORCAL": "SF"}.get(code, code)
+    if code not in STATE_AREAS and code != "DC":
+        return [], ""
+    if not _AREA_NAMES_MEMO:
+        nc = (AREA_DISTRICT.get("SF") or "").upper()
+        for tid, t in (_CRAWL.get("teams") or {}).items():
+            lg, fl = t.get("league") or "", t.get("flight") or ""
+            nm = league_area(lg)
+            if not nm and nc and (t.get("district") or "").split(" - ")[0].upper() == nc:
+                nm = NC_AREAS.get(state_flight_area("SF", lg, _subflight(fl) or fl.split(" / ")[0]), "")
+            _AREA_NAMES_MEMO[tid] = nm
+    tids = ((_CRAWL.get("people") or {}).get(cpid) or {}).get("teams") or []
+    if isinstance(tids, str):
+        tids = json.loads(tids)
+    n: dict[str, int] = {}
+    for tid in tids:
+        if nm := _AREA_NAMES_MEMO.get(tid):
+            n[nm] = n.get(nm, 0) + 1
+    names = sorted(n, key=lambda a: (-n[a], a))
+    if code == "DC" and names == ["Washington DC"]:
+        return [], ""  # one area, and the city says it
+    own = {v: k for k, v in STATE_AREAS.get(code, {}).items()}
+    return names, own.get(names[0], "") if len(names) == 1 else ""
+
+
 def _returning_people() -> list[tuple[str, dict]]:
     """[(crawl id, person)] whose only recent matches are in a season after YEAR_FROM."""
     return [(c, person) for c, (y, person) in _PAST_PEOPLE.items() if y > YEAR_FROM]
@@ -4243,6 +4278,7 @@ def build_directory() -> dict:
             if not info.get("bump") and not info.get("bump_settled") and page_cpid.get(pid) in crawl_bumps:
                 info = dict(info, bump=crawl_bumps[page_cpid[pid]])
             info = dict(info, cpid=page_cpid.get(pid), page=_page_href(pid))
+            info["areas"], info["area"] = _player_area_names(info["cpid"], info["page"])
             hist = _with_shiq(v["p"], v["hist"], v["pit"])
             html = player_page.player_html(v["p"], info, hist, link_for, _site_team_name)
             Path(_page_href(pid)).write_text(html, encoding="utf-8")

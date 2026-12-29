@@ -48,3 +48,24 @@ def test_site_js_and_map_match():
         assert set(data[st]["counties"]) == set(codes)
         assert mp[st.lower()]["names"] == codes
         assert set(mp[st.lower()]["main"]["a"]) == set(codes)
+
+
+def test_player_area_names(monkeypatch):
+    from engine import build_directory as bd
+    t = lambda lg, d="VIRGINIA", fl="A": {"league": lg, "district": d, "flight": fl}
+    teams = {"1": t("2026 NOVA Adult 18 & Over"), "2": t("2026 NOVA Singles"), "3": t("2026 Fredericksburg Adult 40 & Over"),
+             "4": t("2026 Washington D.C. Singles", "WASHINGTON D.C."), "5": t("2026 Mid-Atlantic Tri-Level"),
+             "6": t("2026 ADULT 18&Over", "NO. CALIFORNIA", "Women's 4.0 - SF - 1")}
+    people = {"a": {"teams": ["1", "2"]}, "b": {"teams": ["3", "1", "2"]}, "c": {"teams": ["4"]}, "d": {"teams": ["5"]}, "e": {"teams": ["6"]}}
+    monkeypatch.setattr(bd, "_CRAWL", {"teams": teams, "people": people})
+    monkeypatch.setattr(bd, "_AREA_NAMES_MEMO", {})
+    f = bd._player_area_names
+    assert f("a", "players/va/x.html") == (["NOVA"], "NO")
+    assert f("b", "players/va/x.html") == (["NOVA", "Fredericksburg"], "")
+    assert f("a", "players/md/x.html") == (["NOVA"], "")  # the pill stays Maryland
+    assert f("c", "players/dc/x.html") == ([], "")
+    assert f("a", "players/dc/x.html") == (["NOVA"], "")
+    assert f("d", "players/va/x.html") == ([], "")
+    assert f("e", "players/norcal/x.html") == (["San Francisco"], "SF")
+    assert f("a", "players/nv/x.html") == ([], "")
+    assert f(None, "players/va/x.html") == ([], "")
