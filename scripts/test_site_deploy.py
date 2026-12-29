@@ -46,6 +46,8 @@ def test_quick_swaps_asset_links_in_the_live_directories(tmp_path, monkeypatch):
     (site / "sitedata").mkdir(parents=True)
     (work / "assets" / "site.js").write_text("new js")
     (work / "assets" / "site.css").write_text("new css")
+    (work / "assets" / "apple-touch-icon.png").write_bytes(b"touch")
+    (work / "assets" / "favicon-32.png").write_bytes(b"png32")
     (work / "nv_directory.html").write_text("committed Nevada-only copy")
     (work / "data" / "schedule").mkdir(parents=True)
     (site / "sitedata" / "states.js").write_text('window.TM_STATES=[["NV", "Nevada"], ["UT", "Utah"]];\n')
@@ -58,6 +60,9 @@ def test_quick_swaps_asset_links_in_the_live_directories(tmp_path, monkeypatch):
     assert v in (site / "index.html").read_text() and json.dumps(["UT", "Utah"]) in (site / "index.html").read_text()
     assert (site / "assets" / "site.js").read_text() == "new js"
     assert (site / "faq.html").exists()
+    assert (site / "apple-touch-icon.png").read_bytes() == b"touch"
+    ico = (site / "favicon.ico").read_bytes()
+    assert ico[:4] == b"\0\0\1\0" and ico[22:] == b"png32"
 
 
 def test_differing_lists_new_and_changed_files(tmp_path):
