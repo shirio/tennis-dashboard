@@ -3,7 +3,7 @@
 scrapers/tl_dq_sweep.py
 Find every Nevada player TennisLink marks disqualified, 2024 on.
 
-1. Rosters: the Player Roster report opened from any match lists its flight's
+1. Rosters: the Player Roster tab of any match page lists its flight's
    teams, with "(DQ)" after a disqualified player's name. One match per flight,
    then one for any team the pages so far didn't show.
 2. Scorecards: every match a marked player played for that team, and in that
@@ -33,6 +33,9 @@ import scrapers.scrape_tl_teams as stt  # noqa: E402
 
 YEARS = (2024, 2025, 2026)
 KNOWN = [(2026, "L1011717655", "Kimberly Lippisch"), (2024, "L1010602529", "Gelico Agcaoili")]
+# TennisLink's team result differs from ours and no marker is saved: read the card
+EXTRA = [(2026, "L1011772864")]
+ROSTER_TAB = "#ctl00_mainContent_lnkPlayerRosterForMatch"
 CHECK_FAILED = 4
 _DQ = re.compile(r"\s*-?\s*\(DQ\)\s*\*?\s*$", re.I)
 # rows of innermost tables with exactly a name and a player number
@@ -87,10 +90,12 @@ def totals(txt):
     return wins, [float(x) for x in re.findall(r"\)\s*([\d.]+)\s*%", t)][:2]
 
 
-def open_rows(page, mk):
-    stt.goto(page, f"{stt.SS_URL}?t=R-17&search={mk[1:]}&app=player")
+def open_rows(page, y, mk):
+    """The Player Roster tab of a match page. The tabs are postbacks with no address of their own."""
+    stt.goto(page, f"{stt.SS_URL}?t=7&par1={mk[1:]}&par2={y}&par3=0")
     stt._check_blocked(page)
-    for _ in range(6):
+    stt.click(page, ROSTER_TAB)
+    for _ in range(10):
         rows = page.evaluate(J_ROWS)
         if rows:
             return rows
@@ -108,7 +113,7 @@ def sweep(page, out_p):
     def read(y, f, mk):
         key = f"{y}|{mk}"
         if key not in rosters:
-            names, dq = roster_names(open_rows(page, mk))
+            names, dq = roster_names(open_rows(page, y, mk))
             teams = covered({k: t["roster"] for k, t in fl[y][f].items()}, names)
             rosters[key] = {"flight": f, "players": len(names), "teams": teams, "dq": dq}
             save()
@@ -148,7 +153,7 @@ def sweep(page, out_p):
     res["teams_not_read"] = missed
     save()
 
-    todo = {}
+    todo = {k: 1 for k in EXTRA}
     for key, r in list(rosters.items()):
         y = int(key.split("|")[0])
         for name in r["dq"]:
