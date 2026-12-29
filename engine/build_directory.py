@@ -406,8 +406,9 @@ def _directory_html(rows: list[list], placeholder: bool, n_linked: int, code: st
             sec[f"d{i}"] = "h"
     cols += [("p1b", ""), ("g2", ""), ("p2a", ""), ("q", "shIQ"), ("qs", "shIQ"), ("mx", "mxQ"), ("wd", "WTN"), ("ws", "WTN"), ("r", "W–L"), ("rp", "Win %"), ("p2b", "")]
     # Record (W-L) sits in Win power, one plain right-aligned column; "All time" picker over "Record" (Shirin, 2026-12-07)
-    if bump_season():  # forecasts only Jul-Nov (engine/season.py); off-season the Bump group is gone
-        cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
+    # the Bump group is always in the Columns menu, off by default; off-season (engine/season.py) it's only there for
+    # people who go looking (Shirin, 2026-12-28: "a hidden column, so it's still available to them")
+    cols += [("g3", ""), ("p3a", ""), ("b", "Forecast"), ("e", "EoY"), ("p3b", "")]
     sec.update({"q": "w", "qs": "w", "mx": "w", "ws": "w", "wd": "w", "b": "b", "e": "b", "g1": "g1", "g2": "g2", "g3": "g3",
                 "r": "w", "rp": "w",
                 "p1a": "h", "p1b": "h", "p2a": "w", "p2b": "w", "p3a": "b", "p3b": "b",
