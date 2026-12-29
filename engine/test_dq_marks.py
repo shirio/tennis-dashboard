@@ -35,3 +35,11 @@ def test_id_fix_reaches_directory_cells():
     BD._override_cells(lv, lt, "YAa7uMdVGv/EZ0iTMFu98Q==")
     assert (lv[j], lt[j]) == (4.0, "D")
     json.loads(Path("data/rating_overrides.json").read_text())
+
+
+def test_check_dq_reads_one_players_marker():
+    from scrapers.tl_check_dq import find_player
+    lines = [{"players_home": "Alexandra Matthews / Kimberly  Lippisch - (DQ)", "players_away": "Ann Lee / Bea Fox"}]
+    assert find_player(lines, "Kimberly Lippisch") == ("DQ", "Kimberly  Lippisch - (DQ)")
+    assert find_player(lines, "Ann Lee") == ("", "Ann Lee")
+    assert find_player(lines, "Nobody Here") is None
