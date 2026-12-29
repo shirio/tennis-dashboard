@@ -2980,6 +2980,14 @@ def _fill_manual(by_year: dict, tl_id: str | None) -> None:
             by_year[y] = {"level": str(lvl)}
 
 
+def _override_cells(lv: list, lt: list, tl_id: str | None) -> None:
+    """The same id-keyed fixes on a directory row's level and letter lists, so it matches the player page."""
+    for ys, fix in (_overrides_by_id().get(tl_id) or {}).items():
+        if int(ys) in DIR_YEARS:
+            j = DIR_YEARS.index(int(ys))
+            lv[j], lt[j] = fix.get("level"), fix.get("rating_type")
+
+
 def _apply_id_overrides(by_year: dict, tl_id: str | None) -> None:
     for ys, fix in (_overrides_by_id().get(tl_id) or {}).items():
         if int(ys) in by_year:
@@ -3755,6 +3763,7 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
             if ros:
                 lv[iy], lt[iy] = ros["level"], ros.get("rating_type")
         lv[it], lt[it] = r27.get("level"), r27.get("rating_type")
+        _override_cells(lv, lt, k)
         bump = None if r27.get("level") is not None else (crawl_bumps.get(cpid) if cpid else None)
         w = wtn_tl.get(k)
         rows.append([_nc(r["name"]), r.get("gender"), round(float(sq), 4) if sq is not None else None,
