@@ -18,3 +18,12 @@ def test_yr_row():
     assert _yr_row(info, (2024, 3.0, "C")) == [2024, 3.0, "C"]
     assert _yr_row(info, (2025, 3.0, "A")) == [2025, 3.0, "A", "d"]
     assert _yr_row(info, (2026, 3.0, "D")) == [2026, 3.0, "D", None, [2.5, "S", 0.25]]
+
+
+def test_matches_show_the_d_all_year(monkeypatch):
+    from engine import build_site as bs
+    monkeypatch.setattr(bs, "_dq_fixes", lambda: {("a/b==", 2026): "4.0d"})
+    p = {"level": "2.5", "ntrp": "2.5", "history_url": "https://x/y.aspx?t=T-0&par1=a%2fb%3d%3d&e=1"}
+    assert bs.season_level(p, 2026) == "4.0d"
+    assert bs.season_level({"level": "2.5", "ntrp": "2.5", "tl_pid": "a/b=="}, 2026) == "4.0d"
+    assert bs.season_level(p, 2025) != "4.0d"

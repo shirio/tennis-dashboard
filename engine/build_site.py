@@ -38,6 +38,7 @@ import math
 import os
 import pickle
 import re
+import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -1296,11 +1297,33 @@ def roster_lookups(year: int) -> dict:
     return _LOOKUPS[year]
 
 
+@functools.lru_cache(maxsize=1)
+def _dq_fixes() -> dict:
+    """Confirmed mid-season disqualifications in data/rating_overrides.json: {(TennisLink id, year): "4.0d"}."""
+    f = DATA_DIR / "rating_overrides.json"
+    by_id = (json.loads(f.read_text()) if f.exists() else {}).get("_by_id") or {}
+    return {(k, int(y)): f'{float(fix["level"]):.1f}d' for k, ys in by_id.items() for y, fix in ys.items()
+            if fix.get("rating_type") == "D" and fix.get("from")}
+
+
+def _dq_level(person: dict, year: int) -> str:
+    """A disqualified player's D for that season, or "". It applies to the whole year, so matches before it came show it
+    too (Shirin, 2026-12-28: a 2.5 roster that became a 4.0 D shows 4.0d in spring too)."""
+    if not _dq_fixes():
+        return ""
+    k = person.get("tl_pid")
+    if not k and (m := re.search(r"[?&]par1=([^&]+)", person.get("history_url") or "")):
+        k = urllib.parse.unquote(m.group(1))
+    return _dq_fixes().get((k, year), "")
+
+
 def season_level(person: dict, year: int) -> str:
     """The player's level for a year-`year` crawl's season (P[3]). A crawl's own "level" is the rating TennisLink
     showed when it was crawled, which for a past year is often a later one (Danika Johnson's 2025 Fall 2.5 rows
     showed her 12/31/2025 3.0c; Shirin, 2026-12-03). When that rating was set at or after year-end `year`
     (or we can't date it) and the year's roster level differs, the roster level (no letter) is the one in effect."""
+    if dq := _dq_level(person, year):
+        return dq
     lv = _lvl_text(person.get("level"), None)
     try:
         n = float(person.get("ntrp") or 0)
