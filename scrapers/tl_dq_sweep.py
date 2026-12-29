@@ -338,7 +338,7 @@ class Sweep:
                 if crawl["teams"][t]["name"].upper() in recs:
                     continue
                 rows = self.printed(y, crawl, t, "standings")
-                if rows is None and crawl["teams"][t].get("url") and tried < 12:
+                if rows is None and crawl["teams"][t].get("url") and tried < (12 if recs else 2):
                     tried += 1
                     self.team_page(y, t, crawl["teams"][t]["url"])
                     rows = self.printed(y, crawl, t, "standings")
