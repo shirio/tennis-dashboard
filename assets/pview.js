@@ -121,12 +121,9 @@
       'style="transform:rotate(' + (up ? 0 : 180) + 'deg)"><path d="M4 0.5L7.5 6.5H0.5Z" fill="currentColor"/></svg>' + n + '</span>';
   }
   // sets from the player's side, one per line; sets she won on a win are green, sets she lost on a loss are red
-  // 1 = disqualified on this line, 2 = TennisLink gave this player's line to the opponents without a DQ (Shirin, 2026-12-28)
-  // (said only where the official winner isn't who won on court)
-  function dqWord(k, r) {
-    var w = k === 1 ? 'DQ' : k === 2 && r.aw != null && r.aw !== r.w ? 'overturned' : '';
-    return w ? ' <span class="dqt">(' + w + ')</span>' : '';
-  }
+  // 1 = disqualified on this line. A 2 (TennisLink gave the line to the opponents without a DQ) gets no label by the
+  // name: "overturned" under the score says it (Shirin, 2026-12-28)
+  function dqWord(k) { return k === 1 ? ' <span class="dqt">(DQ)</span>' : ''; }
   // every set in one color, for a line whose official winner the score alone can't show
   function flat(s, played, won) {
     return String(s).split(/\s+/).filter(Boolean).map(function (x) {
@@ -444,7 +441,7 @@
           var p = person(s[0]), rt = s[1], d = rt ? s[2] : null, one = (sgl || [])[i];
           if (one) { rt = fx(one[0], 2); d = one[1] - one[0]; }
           return '<span class="pn">' + nameLink(p) +
-            dqWord(s[3], r) +
+            dqWord(s[3]) +
             rates((us || [])[i], rt, one, wko || d == null ? '' : delta(d)) + '</span>';
         }).join('');
       }
@@ -453,7 +450,7 @@
         return p.h ? '<a href="' + esc(p.h) + '">' + lab + '</a>' : lab;
       }
       // "me line" (Shirin, 2026-12-02): the player's own going-in shIQ and change sit above the partner
-      var meDq = dqWord(r.md ? 1 : r.ms ? 2 : 0, r);
+      var meDq = dqWord(r.md);
       // it always shows, rating and change only when known: a match newer than the last ratings run has neither
       // (Shirin, 2026-12-08); on a default, only the side that showed up gets it (2026-12-03)
       var me = (wko && r.o && !before && !meDq) ? '' : '<span class="pn me"><span class="mel">' + meLab + '</span>' + meDq +
@@ -468,7 +465,8 @@
       // winner missing on the scorecard (NorCal area playoffs): the sets as printed, no win/loss color
       if (r.nw) sc = String(r.s).split(/\s+/).filter(Boolean).map(function (x) { return '<span class="set">' + esc(x) + '</span>'; }).join('');
       // awarded to the side that lost on court: the score stays as played, in the official winner's or loser's color
-      if (r.aw != null && r.aw !== r.w && r.s) sc = flat(r.s, r.w, r.aw);
+      var over = r.aw != null && r.aw !== r.w && r.s;
+      if (over) sc = flat(r.s, r.w, r.aw);
       // the losing side retired (Shirin, 2026-12-14): the partial score keeps the win/loss color on every set so it's
       // clear who won, and a grey italic "retired" sits next to the TEAM that retired the line (the data doesn't say
       // which player stopped)
@@ -483,6 +481,7 @@
       // this side's chance going in, arrow toward the winner (Shirin's W1, 2026-12-19)
       // (on profiles this runs before site.js: site.js draws it from data-wc)
       if (mhref) sc = '<a class="scl" href="' + mhref + '">' + sc + '</a>';
+      if (over) sc += '<span class="ovr">overturned</span>';
       if (r.c != null && !wko && !r.dq && !r.nw) {
         var wc = r.w ? r.c : 100 - r.c, muh = muHref(r);
         sc += (muh ? '<a class="oddl" href="' + esc(muh) + '">' : '') + (window.TM && TM.winTag ? '<span class="wfr">' + TM.winTag(wc, !!r.w) + '</span>' : '<span class="wfr" data-wc="' + wc + '" data-wl="' + (r.w ? 1 : 0) + '"></span>') + (muh ? '</a>' : '');

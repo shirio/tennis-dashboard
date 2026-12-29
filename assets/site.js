@@ -696,12 +696,14 @@
   }
   // the full name, carrying its initial + last for fitLines (Shirin, 2026-12-21: full names when they fit)
   // who officially won a line: the side TennisLink awarded it to, else whoever won on court. The score stays as
-  // played; "(DQ)" or "(overturned)" after the player's name says why the two differ (Shirin, 2026-12-28)
+  // played, with "overturned" under it when the two differ; "(DQ)" goes only by a disqualified player's name (Shirin,
+  // 2026-12-28)
   function offW(l) { return l.aw || l.w; }
   function dqMark(l, p) {
-    var on = function (x) { return x && x.indexOf && x.indexOf(p) >= 0; };
-    return on(l.dq) ? ' <span class="dqt">(DQ)</span>' : on(l.st) && l.aw && l.aw !== l.w ? ' <span class="dqt">(overturned)</span>' : '';
+    return l.dq && l.dq.indexOf && l.dq.indexOf(p) >= 0 ? ' <span class="dqt">(DQ)</span>' : '';
   }
+  function flipped(l) { return !!(l.aw && l.w && l.aw !== l.w); }
+  function ovr(l) { return flipped(l) ? '<span class="ovr">overturned</span>' : ''; }
   function plinkFit(D, ref) {
     var p = person(D, ref), sh = initials(p.n), d = sh !== p.n ? ' data-sh="' + esc(sh) + '"' : '';
     return p.page ? '<a href="' + esc(ROOT + p.page) + '" class="nw"' + d + '>' + esc(p.n) + '</a>' : '<span class="nw"' + d + '>' + esc(p.n) + '</span>';
@@ -1050,7 +1052,7 @@
         // a defaulted line says "default" on the empty side, with its score in grey italics, like the match page (Shirin, 2026-12-22)
         var none = '<em class="dfm">default</em>', dflt = !l.h.length || !l.a.length;
         return lnChip(l.l) + '<span class="side r' + (offW(l) === 'h' ? ' won' : '') + '">' + (l.h.map(function (x) { return plinkFit(D, x) + dqMark(l, x); }).join('') || none) + '</span>' +
-          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x, i, all) { return '<span class="st' + (dflt ? ' set dset' : '') + '">' + tmSet(l, i, all, esc(x)) + '</span>'; }).join('') : '—') + '</span><span class="side l' + (offW(l) === 'a' ? ' won' : '') + '">' + (l.a.map(function (x) { return plinkFit(D, x) + dqMark(l, x); }).join('') || none) + '</span>';
+          '<span class="sc" style="color:#3F4A40">' + (sc ? String(sc).split(/\s+/).map(function (x, i, all) { return '<span class="st' + (dflt ? ' set dset' : '') + '">' + tmSet(l, i, all, esc(x)) + '</span>'; }).join('') : '—') + ovr(l) + '</span><span class="side l' + (offW(l) === 'a' ? ' won' : '') + '">' + (l.a.map(function (x) { return plinkFit(D, x) + dqMark(l, x); }).join('') || none) + '</span>';
       }).join('');
       // start times get their own column on the left, by the date (Shirin, 2026-12-21); the center stays for the score
       out += '<div class="mx' + (up ? ' up' : '') + '" data-m="' + esc(mid) + '"><div class="mx-row"' + (up ? '' : ' role="button" tabindex="0"') + '>' + (tms ? '<span class="tm0">' + (opts.dateCol ? esc(md(m.d)) : shared(m.d) ? '' : mTimeH(m)) + '</span>' : '') +
@@ -2289,7 +2291,7 @@
       var dflt = !(l.h && l.h.length) || !(l.a && l.a.length);
       return '<div class="mt-side l' + (ow === Ls ? ' won' : '') + '"><span></span>' + ps(Ls) + '</div>' +
         '<div class="mt-mid">' + lnChip(l.l) + sets.map(function (s, i) { return '<span class="set' + (dflt ? ' dset' : '') + '">' + tmSet(l, i, sets, esc(s)) + '</span>'; }).join('') +
-        (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dv ? muLink(l[Ls], l[Rs], winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls)) : '') +
+        (l.p != null && (l.w === 'h' || l.w === 'a') && !dflt && !l.dv ? muLink(l[Ls], l[Rs], winTag(l.w === 'h' ? l.p : 100 - l.p, l.w === Ls)) : '') + ovr(l) +
         // the losing side retired (Shirin, 2026-12-14): "<team> retired" under the partial score, naming the team, not a player
         (l.rt && l.w ? '<em class="dfm">' + esc(sideName(D, m, l.w === 'h' ? 'a' : 'h', true)) + ' retired</em>' : '') + '</div>' +
         '<div class="mt-side r' + (ow === Rs ? ' won' : '') + '">' + ps(Rs) + '<span></span></div>';
@@ -2879,7 +2881,7 @@
     // Tri-Level shows its range ("3.5–4.5": the range says Tri, no word needed, Shirin 2026-12-03); a combo flight (7.0/8.0) keeps its combined label
     function fcLevel(lvl, div, href) { return String(lvl).split('/').length === 2 ? lvChip(lvl, div, href) : triChips(lvl, div, href); }
     var ms = rows.slice(0, 2).map(function (r) {
-      var ln = r.ln, mine = ln[r.side], opp = ln[r.side === 'h' ? 'a' : 'h'], won = offW(ln) === r.side, flat = ln.rt || (ln.aw && ln.aw !== ln.w);
+      var ln = r.ln, mine = ln[r.side], opp = ln[r.side === 'h' ? 'a' : 'h'], won = offW(ln) === r.side, flat = ln.rt || flipped(ln);
       var sets = String(ln.s || '').split(/\s+/).filter(Boolean).map(function (x) {
         var q = x.split('-'); if (q.length !== 2) return x;
         var wf = ln.w === 'a' ? [q[1], q[0]] : q, mineFirst = r.side === 'h' ? wf : [wf[1], wf[0]];
@@ -2903,7 +2905,7 @@
       // stage under them (Shirin, 2026-12-10: "8.0 D3 / Sectionals")
       var stg = /-(districts|sectionals|nationals)$/.exec(String(r.m.x || ''));
       stg = stg ? stg[1].charAt(0).toUpperCase() + stg[1].slice(1) : '';
-      return '<div class="frow' + (stg ? ' post' : '') + '" data-href="' + esc(mUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + '</span><span class="who">' +
+      return '<div class="frow' + (stg ? ' post' : '') + '" data-href="' + esc(mUrl(r.D.year, r.D.season, r.mid)) + '"><span class="fdt"><span class="mut dt">' + md(r.m.d) + '</span>' + dl + '</span><span class="fsets">' + sets + ovr(ln) + '</span><span class="who">' +
         partner.map(function (x) { return rate(r.D, x, div, qq, ln); }).join('') + (ln.rt && !won ? '<em class="dfm">' + esc(sideName(r.D, r.m, r.side, true)) + ' retired</em>' : '') +
         '<span class="lab fvs">vs</span>' + (opp.length ? opp.map(function (x) { return rate(r.D, x, div, qq, ln); }).join('') : '<em class="dfm">default</em>') + (ln.rt && won ? '<em class="dfm">' + esc(sideName(r.D, r.m, r.side === 'h' ? 'a' : 'h', true)) + ' retired</em>' : '') + '</span>' +
         (stg ? '<span class="fch fpo"><span class="fpr">' + (lvl ? fcLevel(lvl, div, lhref) : '') + (ln.l ? lnChip(ln.l) : '') + '</span><span class="fstg">' + stg + '</span></span></div>'
