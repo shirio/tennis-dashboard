@@ -498,8 +498,8 @@
       // DC's real outline is too small to tap or label, so it is a circle where DC sits
       sh += a === 'DC' ? '<circle class="mp-a' + cls + '" data-st="DC" cx="' + x + '" cy="' + y + '" r="19"/>'
         : '<path class="mp-a' + cls + '" data-st="' + a + '" d="' + S[a].d + '"/>';
-      lb += '<text class="mp-s' + cls + '" data-st="' + a + '" x="' + x + '" y="' + (y + 5) + '" text-anchor="middle">' + a + '</text>';
-      if (!have[a] && a !== 'WV') lb += '<text class="mp-nd" x="' + x + '" y="' + (y + 21) + '" text-anchor="middle">no data yet</text>';
+      lb += '<text class="mp-s' + cls + '" data-st="' + a + '" x="' + x + '" y="' + y + '" dy=".36em" text-anchor="middle">' + a + '</text>';
+      if (!have[a] && a !== 'WV') lb += '<text class="mp-nd" x="' + x + '" y="' + (y + 8) + '" dy="1.15em" text-anchor="middle">no data yet</text>';
     });
     return '<svg class="mp-svg mp-st" viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="' + sec + ' states"><defs>' + MAP_GRAD + '</defs>' + sh + lb + '</svg>';
   }
