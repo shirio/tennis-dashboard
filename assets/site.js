@@ -2523,7 +2523,7 @@
           if (!ks.some(function (k) { return lg[k].win; }) || ks.some(function (k) { return lg[k].status !== 'complete' && !lg[k].win; })) return '<div class="lrow"><span class="tri" aria-hidden="true" style="visibility:hidden">' + TRI(false) + '</span><span class="tg" style="cursor:default"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
             '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span></div>';
           return '<div class="lrow"><button class="tri" type="button" data-open="' + id + '" aria-label="Show winners">' + TRI(false) + '</button><span class="tg" data-open="' + id + '"' + ({ Weekday: 1, 'Tri-Level': 1 }[t] ? ' aria-label="' + esc(t) + '"' : '') + '>' + (t === 'Weekday' ? '<span class="wkf">Weekday</span><span class="wks">Wkday</span>' : esc({ 'Tri-Level': 'Tri' }[t] || t)) + '</span>' +
-            '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden><span class="lwh">top team</span>' + wins + '</div></div>';
+            '<span class="lvs' + (t === 'Tri-Level' ? ' lvtri' : '') + '">' + chips + '</span><span class="cnt">' + n + '</span><div class="lwin" id="' + id + '" hidden>' + wins + '</div></div>';
         }).join('');
         return '<div class="dcard"><div class="dh"><span>' + DIVN[dv] + (dv === 'X' ? ' <span style="color:#6E4BB0">⚥</span>' : '') + '</span><span class="xs mut">teams</span></div>' + rows + '</div>';
       }).join('');
