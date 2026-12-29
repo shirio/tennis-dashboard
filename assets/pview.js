@@ -431,7 +431,7 @@
           var p = person(s[0]), rt = s[1], d = rt ? s[2] : null, one = (sgl || [])[i];
           if (one) { rt = fx(one[0], 2); d = one[1] - one[0]; }
           return '<span class="pn">' + nameLink(p) +
-            (s[3] ? ' <span class="dqt">(DQ)</span>' : '') +
+            (s[3] === 1 ? ' <span class="dqt">(DQ)</span>' : '') +
             rates((us || [])[i], rt, one, wko || d == null ? '' : delta(d)) + '</span>';
         }).join('');
       }

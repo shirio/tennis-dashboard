@@ -487,12 +487,29 @@ _FIX_LINE_LABELS = r"""() => {
 _NOT_A_NAME = re.compile(r"tie[- ]?break|scoring format|^\s*(rd|nd|st|th)\b|pro set|match tb"
                          r"|^note\b|^timed match|^tie$|^\(dq\)|^\*\s*-|awarded to|disqualified|^\(sp\)|was suspended|^dbl\.? default", re.I)
 _DQ_SUFFIX = re.compile(r"\s*-\s*\((DQ|SP)\)\*?\s*$", re.I)  # disqualified / suspended
+# Every marker TennisLink prints after a name on a scorecard (its footnotes):
+#   "- (DQ)"   disqualified on this team; the result stands
+#   "- (DQ)*"  disqualified, and the match awarded to the opponents in the standings
+#   "- *"      the match awarded to the opponents in the standings
+_MARK = re.compile(r"\s*-\s*(\((?:DQ|SP)\)\*?|\*)\s*$", re.I)
+
+
+def _marks(*sides) -> dict[str, str]:
+    """{name: "DQ" | "DQ*" | "*" | "SP" | "SP*"} for the marked players among raw names (strings or lists)."""
+    out = {}
+    for s in sides:
+        for p in s.split("/") if isinstance(s, str) else (s or []):
+            m = _MARK.search(p)
+            name = _MARK.sub("", p).strip() if m else ""
+            if name and not _NOT_A_NAME.search(name):
+                out[name] = re.sub(r"[()]", "", m.group(1)).upper()
+    return out
 
 
 def _names(s: str) -> list[str]:
     out = []
     for p in (s or "").split("/"):
-        p = _DQ_SUFFIX.sub("", p).strip()
+        p = _MARK.sub("", p).strip()
         if p and not _NOT_A_NAME.search(p):
             out.append(p)
     return out
@@ -536,6 +553,9 @@ def clean_store(d: dict) -> None:
         areas = ([norm_area(m.get("district", ""))] * 2 if m["kind"] == "league" else
                  [champ_area(n, m.get("level", "")) for n in (m["home"], m["away"])])
         for ln in m["lines"]:
+            marks = _marks(ln["players_home"], ln["players_away"])
+            if marks:
+                ln["marks"] = {**(ln.get("marks") or {}), **marks}
             dq = []
             for side in ("home", "away"):
                 raw = ln[f"players_{side}"]
@@ -570,6 +590,9 @@ def fetch_match(page, d, mkey, q) -> None:
                       "players_away": _names(ln["players_away"]),
                       "score": ln["score"], "winner": ln["result"]})
         st = (ln.get("status") or "").strip()
+        marks = _marks(ln["players_home"], ln["players_away"])
+        if marks:
+            lines[-1]["marks"] = marks
         if st:
             lines[-1]["status"] = st.title() if st.islower() or st.isupper() else st
         if lvl:

@@ -1,0 +1,60 @@
+[
+ {
+  "year": 2024,
+  "name": "Gelico Agcaoili",
+  "tl_pid": "FNWcAUU/D4ajgGZlHnpjzA==",
+  "teams": [
+   {
+    "team": "2024 ITA MIXED LEAGUE|MIXED 7.5|DTC #2",
+    "level": "4.0",
+    "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00530506D04786C5F46BFA19282F7E5D&par2=2024&par3=0",
+    "match_ids": [
+     "1010602503"
+    ]
+   },
+   {
+    "team": "2024 ITA MIXED LEAGUE|MIXED 7.5|DTC #2",
+    "level": "4.0",
+    "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00530506D04786C5F46BFA19282F7E5D&par2=2024&par3=0",
+    "match_ids": [
+     "1010602517"
+    ]
+   },
+   {
+    "team": "2024 ITA MIXED LEAGUE|MIXED 7.5|DTC #2",
+    "level": "4.0",
+    "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00530506D04786C5F46BFA19282F7E5D&par2=2024&par3=0",
+    "match_ids": [
+     "1010602529"
+    ]
+   },
+   {
+    "team": "2024 ITA MIXED LEAGUE|MIXED 7.5|DTC #2",
+    "level": "4.0",
+    "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB00530506D04786C5F46BFA19282F7E5D&par2=2024&par3=0",
+    "match_ids": [
+     "1010602535"
+    ]
+   }
+  ]
+ },
+ {
+  "year": 2022,
+  "name": "Brigitte Fallon",
+  "tl_pid": "Cc3nQsA8br8u8U1QBACR2A==",
+  "teams": [
+   {
+    "team": "2022 USTA ADULT LEAGUE 18 & OVER|2.5 WOMEN - 18 & OVER|RED ROCK CC",
+    "level": "3.0",
+    "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0095051E901008B9882B4A09382F4E8D2C83E2A1&par2=2022&par3=0",
+    "match_ids": []
+   },
+   {
+    "team": "2022 USTA ADULT LEAGUE 18 & OVER|3.0 WOMEN- 18 & OVER/B|NV/DONALDSON/ADULT 18 & OVER W3.0",
+    "level": "3.0",
+    "url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=3&par1=DB0014ADB8E0C3DDB5D40B7A39D81F4E3D2C&par2=2022&par3=0",
+    "match_ids": []
+   }
+  ]
+ }
+]

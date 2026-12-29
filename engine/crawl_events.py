@@ -201,6 +201,7 @@ def load_crawl(year: int = 2026) -> Optional[dict]:
         fix_tri_level_lines(crawl)
         tag_mixed_playoffs(crawl)
         fill_roster_levels(crawl)
+        add_dq_marks(crawl, year)
     if _LOADED is not None:
         _LOADED[year] = crawl
     return crawl
@@ -561,3 +562,69 @@ def crawl_events(crawl: dict, pbn: dict, existing: list[R.CourtEvent] = ()
                                     division=_level(m, ln), winner_keys=list(w),
                                     loser_keys=list(l), score=ln["score"]))
     return out, keys
+
+
+_STAR = re.compile(r"\s-\s*\*$")
+
+
+def add_dq_marks(crawl: dict, year: int) -> None:
+    """Scorecard markers read after the crawl (data/dq_marks.json: year -> match key -> {name: marker}), put on the
+    lines those players played."""
+    f = ROOT / "data" / "dq_marks.json"
+    for key, marks in ((json.loads(f.read_text()) if f.exists() else {}).get(str(year)) or {}).items():
+        for ln in ((crawl.get("matches") or {}).get(key) or {}).get("lines") or []:
+            on = {n: marks[n] for n in (ln.get("players_home") or []) + (ln.get("players_away") or []) if n in marks}
+            if on:
+                ln["marks"] = {**(ln.get("marks") or {}), **on}
+    # a "*" still on a name ("Eve Helmer - *"), stored before crawls kept markers apart
+    for m in (crawl.get("matches") or {}).values():
+        for ln in m.get("lines") or []:
+            for k in ("players_home", "players_away"):
+                star = [n for n in ln.get(k) or [] if _STAR.search(n)]
+                if star:
+                    ln["marks"] = {**{_STAR.sub("", n): "*" for n in star}, **(ln.get("marks") or {})}
+                    ln[k] = [_STAR.sub("", n) for n in ln[k]]
+    for p in (crawl.get("people") or {}).values():
+        if _STAR.search(p.get("name") or ""):
+            p["name"] = _STAR.sub("", p["name"])
+
+
+def dq_names(line: dict) -> list[str]:
+    """Players TennisLink marks disqualified on a line, "(DQ)" or "(DQ)*"."""
+    marked = [n for n, k in (line.get("marks") or {}).items() if k.startswith("DQ")]
+    return list(dict.fromkeys([*(line.get("dq") or []), *marked]))
+
+
+def star_names(line: dict) -> list[str]:
+    """Players with a bare "*": their line was awarded to the opponents, but they weren't disqualified."""
+    return [n for n, k in (line.get("marks") or {}).items() if k == "*"]
+
+
+def line_void(line: dict) -> bool:
+    """Whether a line's result doesn't stand, so it stays out of W-L. A plain "(DQ)" stands; "(DQ)*" and "*" gave
+    the match to the opponents (Shirin, 2026-12-28). An older line that only says who was disqualified, without
+    which marker, stays out until its scorecard is read again."""
+    marks = line.get("marks") or {}
+    if any(k.endswith("*") for k in marks.values()):
+        return True
+    return bool(line.get("dq")) and not any(n in marks for n in line["dq"])
+
+
+def awarded(line: dict) -> str | None:
+    """The side ("home" / "away") TennisLink awarded a line to: the opponents of the player marked "(DQ)*" or "*",
+    whoever won on court. "" when both sides are marked, None when no one is."""
+    marks = line.get("marks") or {}
+    h, a = (any(marks.get(n, "").endswith("*") for n in line.get(k) or []) for k in ("players_home", "players_away"))
+    return None if not (h or a) else "" if h and a else "away" if h else "home"
+
+
+def standing_lines(m: dict) -> list[dict]:
+    """A match's lines as TennisLink's team score counts them: an awarded line is a 6-0 6-0 win for the side it went
+    to (its scorecards' lines won and game winning % both work out that way: matches 1010602529 and DTC #3 v DTC #1,
+    spring 2026). For team results, standings and tiebreaks only; ratings and the page's lines keep the played score."""
+    out = []
+    for ln in m.get("lines") or []:
+        side = awarded(ln)
+        out.append(ln if side is None else
+                   {**ln, "winner": side, "score": "6-0 6-0" if side else "", "status": "Completed"})
+    return out

@@ -1,0 +1,147 @@
+"""TennisLink's scorecard markers after a name are kept, and kept apart (Shirin, 2026-12-28)."""
+import json
+from pathlib import Path
+
+from engine import build_directory as BD
+from scrapers import scrape_tl_teams as T
+
+
+def test_three_markers_kept_apart():
+    assert T._marks("Oleksandr Shashkov / Sheel Galliara - (DQ)", "Ann Lee - (DQ)* / Bea Fox - *") == {
+        "Sheel Galliara": "DQ", "Ann Lee": "DQ*", "Bea Fox": "*"}
+    assert T._names("Sheel Galliara - (DQ) / Bea Fox - *") == ["Sheel Galliara", "Bea Fox"]
+
+
+def test_footnotes_and_plain_names_are_not_marks():
+    assert T._marks("(DQ) - This player has been disqualified on this team / * - Match awarded to opposing team",
+                    "Mary-Ann Lee / Yufuri (Amy) Naruse") == {}
+
+
+def test_clean_store_keeps_saved_marks():
+    ln = {"line": "#1 Doubles", "players_home": ["A B", "C D"], "players_away": ["E F - *", "G H"],
+          "winner": "home", "score": "", "marks": {"A B": "DQ"}}
+    d = {"teams": {}, "matches": {"L1": {"kind": "league", "date": "6/14/2026", "home": "X", "away": "Y",
+                                         "teams": ["X", "Y"], "lines": [ln]}}}
+    T.clean_store(d)
+    T.clean_store(d)
+    assert ln["marks"] == {"A B": "DQ", "E F": "*"} and ln["players_away"] == ["E F", "G H"]
+    assert "dq" not in ln
+
+
+def test_id_fix_reaches_directory_cells():
+    lv, lt = [None] * len(BD.DIR_YEARS), [None] * len(BD.DIR_YEARS)
+    j = BD.DIR_YEARS.index(2026)
+    lv[j] = "2.5"
+    BD._override_cells(lv, lt, "YAa7uMdVGv/EZ0iTMFu98Q==")
+    assert (lv[j], lt[j]) == (4.0, "D")
+    json.loads(Path("data/rating_overrides.json").read_text())
+
+
+def test_check_dq_reads_one_players_marker():
+    from scrapers.tl_check_dq import find_player
+    lines = [{"players_home": "Alexandra Matthews / Kimberly  Lippisch - (DQ)", "players_away": "Ann Lee / Bea Fox"}]
+    assert find_player(lines, "Kimberly Lippisch") == ("DQ", "Kimberly  Lippisch - (DQ)")
+    assert find_player(lines, "Ann Lee") == ("", "Ann Lee")
+    assert find_player(lines, "Nobody Here") is None
+
+
+def test_plain_dq_counts_and_star_does_not():
+    from engine.crawl_events import dq_names, line_void
+    assert (dq_names({"marks": {"A B": "DQ"}}), line_void({"marks": {"A B": "DQ"}})) == (["A B"], False)
+    assert (dq_names({"marks": {"A B": "DQ*"}}), line_void({"marks": {"A B": "DQ*"}})) == (["A B"], True)
+    assert (dq_names({"marks": {"A B": "*"}}), line_void({"marks": {"A B": "*"}})) == ([], True)
+    assert line_void({"dq": ["A B"]}) and not line_void({"dq": ["A B"], "marks": {"A B": "DQ"}})
+    assert not line_void({})
+    rec = BD.compute_records([{"date": "6/14/2026", "div": "3.0", "line": "2# Doubles", "won": True, "void": v,
+                               "dq": ["A B"]} for v in (False, True)])
+    assert rec["overall"] == [1, 0]
+
+
+def test_later_read_markers_land_on_the_players_line():
+    from engine.crawl_events import add_dq_marks
+    c = {"matches": {"L1011847623": {"lines": [{"players_home": ["Matthew Adedeji"], "players_away": ["Shane Haley"]},
+                                               {"players_home": ["Oleksandr Shashkov", "Sheel Galliara"], "players_away": []}]}}}
+    add_dq_marks(c, 2026)
+    assert "marks" not in c["matches"]["L1011847623"]["lines"][0]
+    assert c["matches"]["L1011847623"]["lines"][1]["marks"] == {"Sheel Galliara": "DQ"}
+
+
+def _card(*lines, **kw):
+    return {"lines": [dict(line=l, players_home=h, players_away=a, score=s, winner=w, **({"marks": k} if k else {}))
+                      for l, h, a, s, w, k in lines], **kw}
+
+
+GELICO = _card(("#1 Doubles", ["DK", "AK"], ["AC", "GA"], "7-5 6-3", "away", {"GA": "DQ*"}),
+               ("#2 Doubles", ["DI", "MM"], ["LB", "ML"], "5-7 7-6 1-0", "away", None),
+               ("#3 Doubles", ["ZM", "MK"], ["JH", "YU"], "6-4 6-0", "home", None))
+MIA = _card(("#1 Singles", ["SS"], ["MH"], "6-1 6-4", "away", {"MH": "DQ*"}),
+            ("#2 Singles", ["CV"], ["ST"], "1-6 6-4 1-0", "home", None),
+            ("#1 Doubles", ["LR", "MP"], ["AZ", "BP"], "6-1 6-2", "away", None),
+            ("#2 Doubles", ["AM", "AR"], ["AP", "EA"], "6-1 7-6", "away", None),
+            ("#3 Doubles", ["NM", "CE"], ["TS", "HN"], "6-1 6-2", "away", None))
+
+
+def test_awarded_line_matches_the_scorecards_own_totals():
+    """1010602529 prints 2-1 and 68.52%; DTC #3 v DTC #1 (spring 2026) prints 2-3 and 41.25%."""
+    from engine.build_site import match_result, tie_totals
+    for m, res, pct in ((GELICO, (2, 1, "h"), 68.52), (MIA, (2, 3, "a"), 41.25)):
+        assert match_result(m) == res
+        _, _, h, a = tie_totals(m)
+        assert round(100 * h / (h + a), 2) == pct
+
+
+def test_plain_dq_and_unknown_marker_keep_the_played_result():
+    from engine.build_site import match_result
+    from engine.crawl_events import awarded
+    m = _card(("#1 Singles", ["A"], ["B"], "6-1 6-4", "away", {"B": "DQ"}))
+    assert match_result(m) == (0, 1, "a") and awarded(m["lines"][0]) is None
+    assert awarded({"players_home": ["A"], "players_away": ["B"], "dq": ["B"]}) is None
+    assert awarded({"players_home": ["A"], "players_away": ["B"], "marks": {"A": "*", "B": "DQ*"}}) == ""
+
+
+def test_star_left_on_a_stored_name():
+    from engine.crawl_events import add_dq_marks, awarded, star_names
+    c = {"matches": {"C1": _card(("#1 Singles", ["Eve Helmer - *"], ["B"], "6-1 6-4", "home", None))}}
+    add_dq_marks(c, 1999)
+    ln = c["matches"]["C1"]["lines"][0]
+    assert awarded(ln) == "away" and star_names(ln) == ["Eve Helmer"] and ln["players_home"] == ["Eve Helmer"]
+
+
+def test_marker_makes_the_season_a_d():
+    from engine.build_site import dq_level
+    assert dq_level("2.5", "YAa7uMdVGv/EZ0iTMFu98Q==", 2026) == "4.0d"  # Sheel: the fix, not his sign-up level
+    assert dq_level("4.5c", "1crn658/ooncvLBRTNflug==", 2026) == "4.5d"  # Mia: USTA's mid-year C
+    assert dq_level("4.0", "FNWcAUU/D4ajgGZlHnpjzA==", 2024) == "4.5d"  # Gelico: 4.5 on USTA's year-end list
+    assert dq_level("4.0s", None, 2024) == "4.0d"
+
+
+def test_dq_tag_is_a_d_on_the_chart_and_directory(monkeypatch):
+    monkeypatch.setattr(BD, "_dq_marked", lambda y: frozenset({"x"}) if y == 2024 else frozenset())
+    by_year = {y: {} for y in BD.DIR_YEARS}
+    by_year.update({2024: {"level": 3.0, "rating_type": "S"}, 2025: {"level": 3.5, "rating_type": "C"}})
+    lv, lt = [by_year[y].get("level") for y in BD.DIR_YEARS], [by_year[y].get("rating_type") for y in BD.DIR_YEARS]
+    BD._apply_id_overrides(by_year, "x")
+    BD._override_cells(lv, lt, "x")
+    j = BD.DIR_YEARS.index(2024)
+    assert (by_year[2024]["level"], by_year[2024]["rating_type"]) == (lv[j], lt[j]) == (3.5, "D")
+    assert by_year[2025] == {"level": 3.5, "rating_type": "C"}
+
+
+def test_only_the_dq_tag_marks_a_player():
+    names = {(p.get("name")) for y in (2024, 2025, 2026) for p in (BD_people(y)) if (p.get("tl_pid") in BD._dq_marked(y))}
+    assert names == {"Gelico Agcaoili", "Alexi Bennink", "Maxwell Miner", "Kimberly Lippisch", "Jirapa Jittprasert",
+                     "Mia Hatfield", "Beckham Butler", "Sheel Galliara"}  # not Amy Pan: a bare *
+
+
+def BD_people(y):
+    from engine.crawl_events import load_crawl
+    return ((load_crawl(y) or {}).get("people") or {}).values()
+
+
+def test_unconfirmed_ds_show_no_letter():
+    """The 29 Nevada seasons presumed a D from a roster rise alone (Shirin, 2026-12-28)."""
+    fixes = BD._overrides_by_id()
+    presumed = [(y, k) for y in (2022, 2023, 2024, 2025) for k, v in BD._tl_year_levels(y).items() if v.get("rating_type") == "D"]
+    left = [k for y, k in presumed if str(y) not in fixes.get(k, {})]
+    assert len(left) == 1  # Rachel Glaze: her fix, an appeal, is keyed by name
+    assert sum(f.get("rating_type") is None for v in fixes.values() for f in v.values()) == 29
