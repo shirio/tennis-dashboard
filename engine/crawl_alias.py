@@ -16,7 +16,9 @@ as it is. A name-only match is never folded.
 A disqualified player often splits in two: rosters from before the DQ show the
 old level, the NTRP list the new one, and the two share no team. So an alias
 TennisLink tags (DQ) also joins the one person with an id, the same name and
-gender in the same district (_dq_aliases).
+gender in the same district (_dq_aliases). The other way round too: when the tag is on the person with an id, an
+untagged alias one or two levels up is their later roster (Parker Holland, 3.5 tagged (DQ), then 4.0 on a combo
+team).
 """
 from __future__ import annotations
 
@@ -88,29 +90,41 @@ def alias_map(years: dict | None = None) -> dict:
 
 
 def _dq_aliases(years: dict, by_name: dict, gender: dict, taken: dict) -> dict:
-    """{x: alias: real pid} for the aliases a scorecard tags (DQ), by name and district. None or several stays."""
+    """{x: alias: real pid} by name and district, for a season's aliases a scorecard tags (DQ), and for untagged ones
+    half a level or a level above a real player it tags. None or several stays."""
     from engine.crawl_events import dq_names, saved_dq_marks
     out: dict = {}
     for y, c in years.items():
         saved, people, ms = saved_dq_marks(y), c.get("people") or {}, c.get("matches") or {}
-        for pid, person in people.items():
+
+        def tagged(person: dict) -> bool:
             nk = _nkey(person.get("name") or "")
-            if not str(pid).startswith("x:") or pid in taken or nk not in by_name:
-                continue
-            tagged = any(
+            return any(
                 nk == _nkey(n) for mid, line, _ in person.get("matches") or []
                 for ln in (ms.get(mid) or {}).get("lines") or [] if ln.get("line") == line
                 for n in dq_names({**ln, "marks": {**(ln.get("marks") or {}), **{
                     n: k for n, k in saved.get(mid, {}).items()
                     if n in (ln.get("players_home") or []) + (ln.get("players_away") or [])}}}))
-            if not tagged:
+
+        for pid, person in people.items():
+            nk = _nkey(person.get("name") or "")
+            if not str(pid).startswith("x:") or pid in taken or nk not in by_name:
                 continue
             ga = gender.get(pid)
             hits = [r for r in by_name[nk] if r in people and people[r].get("area") == person.get("area")
                     and not (ga and gender.get(r) and gender.get(r) != ga)]
-            if len(hits) == 1:
+            if len(hits) == 1 and (tagged(person) or (
+                    _moved_up(people[hits[0]], person) and tagged(people[hits[0]]))):
                 out[pid] = hits[0]
     return out
+
+
+def _moved_up(before: dict, after: dict) -> bool:
+    """The second record's roster level is half a level or a level above the first's."""
+    try:
+        return 0 < float(after.get("ntrp")) - float(before.get("ntrp")) <= 1
+    except (TypeError, ValueError):
+        return False
 
 
 # common short forms that aren't a prefix of the full first name (a prefix like Dani/Danielle needs no entry)

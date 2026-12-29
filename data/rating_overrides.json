@@ -1,5 +1,37 @@
 {
- "_about": "Manual rating fixes from Shirin. Keyed by player name, then season year. Applied on top of the USTA lists and TennisRecord rosters. Name keys apply to Nevada players only; for anyone else use _by_id (TennisLink id -> season year -> fix). A disqualification keeps the rating before it in \"from\" and when it changed in \"changed\" (m/yyyy or m/d/yyyy).",
+ "_about": "Manual rating fixes from Shirin. Keyed by player name, then season year. Applied on top of the USTA lists and TennisRecord rosters. Name keys apply to Nevada players only; for anyone else use _by_id (TennisLink id -> season year -> fix). A disqualification keeps the rating before it in \"from\" and when it changed in \"changed\" (m/yyyy or m/d/yyyy). _dq_not_rating: TennisLink id -> season year -> why, for a (DQ) that wasn't about the player's rating; the marker stays on the match and the season's rating is left alone.",
+ "_dq_not_rating": {
+  "s0ycixPJPJw8r829Saib3A==": {
+   "2026": "Kelly Wilcox (Utah): on two 18+ AM 4.0 teams at once, (DQ)* on the second; 3.5 C all year (checked by Shirin)"
+  },
+  "BWtdQlPXrqgfbaWf6X9cJw==": {
+   "2026": "Dan Murray (Utah): 3.0 C on USTA's list all year, marked on a 4.0 team (checked by Shirin)"
+  },
+  "FSJNr3iIYqTlDznt3lSbhA==": {
+   "2026": "Mitch Hu (NorCal): 4.5 all year and at year-end, later matches at 4.5 (checked by Shirin)"
+  },
+  "Wp5/VoiVln+AsSxvK9lHoA==": {
+   "2026": "Katie Gerecke (Virginia): 4.0 all year and at year-end, later 4.0 matches with no marker (checked by Shirin)"
+  },
+  "E8nj2HL9CeNpZWYm3NasqQ==": {
+   "2026": "Laura Strickler (Virginia): 4.0 all year and at year-end, later 4.0 matches with no marker (checked by Shirin)"
+  },
+  "VYnIPgBZpws9Cm5A5mMO7g==": {
+   "2026": "Megan Hodges (Virginia): 4.0 all year and at year-end, later 4.0 matches with no marker (checked by Shirin)"
+  },
+  "ST9Snrnp2Bpzih18eKGthw==": {
+   "2026": "Anh Nguyen (Virginia): a 3.0 marked on a 3.5 team, later 3.5 matches with no marker (checked by Shirin)"
+  },
+  "m3rXRX/QQohKIHFnwrS2Ew==": {
+   "2026": "Erin Prentice (Virginia): a 2.5 marked on a 3.5 team, later 3.0 matches with no marker (checked by Shirin)"
+  },
+  "pesZq6M6xDxJ2QQ2A7p9Ww==": {
+   "2026": "Lihang Ren (Virginia): 3.0 all year and at year-end (checked by Shirin)"
+  },
+  "oE7m47KgdiwmyiLc8pM72Q==": {
+   "2026": "Meredith Nystrom (Virginia): marked on the weekday 18+ 2.5 team only; 2.5 on every other roster, including teams that started after the last marker (checked by Shirin)"
+  }
+ },
  "_by_id": {
   "YAa7uMdVGv/EZ0iTMFu98Q==": {
    "2026": {
@@ -311,6 +343,38 @@
      "rating_type": "S"
     },
     "why": "Michael Gleason (Nevada): (DQ) on his 3.0 40+ team's roster page; 3.0 on a 2022 roster, 3.5 on the other 2023 rosters. The date isn't known, and the S is inferred: 2022 is his first season in our data"
+   }
+  },
+  "98sqmK9OWIYf5TwADf4WrA==": {
+   "2026": {
+    "level": 4.0,
+    "rating_type": "D",
+    "from": {
+     "level": 3.5,
+     "rating_type": "S"
+    },
+    "changed": "5/2026",
+    "why": "Parker Holland (NorCal): (DQ)* on all five 18+ 3.5 scorecards, 4.0 on the fall Combo roster (checked by Shirin); the S and May, the last marked match, are inferred"
+   }
+  },
+  "ofBec7JWvJSYw+Ebg7AbVA==": {
+   "2026": {
+    "level": 3.5,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "8/2026",
+    "why": "Amy Collier (NorCal): (DQ) on the 18+ 2.5 team, no later matches, 3.5 at year-end (checked by Shirin); August, the last marked match, is inferred"
+   }
+  },
+  "BWtdQlPXrqgfbaWf6X9cJw==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "C",
+    "rating_date": "12/31/2025",
+    "why": "Dan Murray (Utah): 3.0 C on USTA's 2026 list and three of four rosters; a 4.0 on the fourth had made it look like a D"
    }
   }
  },
