@@ -1848,16 +1848,15 @@ table.pm td.c-sc .oddl { display: block; width: fit-content; margin: 0 auto; pad
 /* singles and doubles share one card, still green on each favorite's side (Shirin's pick A, 2026-12-24) */
 .mu-ch { display: flex; flex-direction: column; margin: 12px 0 0; border-radius: 14px; overflow: hidden; background: linear-gradient(170deg, #FFFFFF, #F6F1E8); box-shadow: 0 1px 2px rgba(60,40,20,.10), 0 0 0 1px rgba(60,40,20,.05); }
 .mu-ch + .mu-sb2 { margin-top: 10px; }
-.mu-ch .ed { display: grid; grid-template-columns: 1fr 1fr; position: relative; min-height: 38px; }
-.mu-ch .h { display: flex; flex-direction: column; justify-content: center; padding: 4px 8px; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-align: center; }
-.mu-ch .h > div:first-child { display: flex; justify-content: center; align-items: baseline; gap: 9px; white-space: nowrap; }
-.mu-ch .bo { font-size: 14px; font-weight: 400; }  /* fair betting odds beside the % (A2, Shirin's pick, 2026-12-29) */
-.mu-ch .h:first-child { padding-right: 44px; }
-.mu-ch .h:nth-child(2) { padding-left: 44px; }
+.mu-ch .ed { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); position: relative; }
+.mu-ch .h { padding: 7px 2px 8px; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-align: center; }
+/* fair betting odds and the spread under the %, so the label sits level with the % (S4, Shirin's pick, 2026-12-29) */
+.mu-ch .bo { display: flex; justify-content: center; gap: 11px; font-size: 13px; line-height: 17px; font-weight: 400; white-space: nowrap; }
+.mu-ch .bo small { font-size: 11px; }
 .mu-ch .h.win { background: linear-gradient(180deg, #EDF7EF, #E0F0E4); color: #1E7B3A; }
-.mu-ch .l { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 13px; color: var(--muted); }
+.mu-ch .l { position: absolute; left: 50%; top: 18px; transform: translate(-50%, -50%); font-size: 13px; color: var(--muted); }
 .mu-ch .nt { font-size: 12px; line-height: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
-@media (max-width: 380px) { .mu-ch .h:first-child { padding-left: 2px; } .mu-ch .h:nth-child(2) { padding-right: 2px; } .mu-ch .l { font-size: 12px; } }
+@media (max-width: 380px) { .mu-ch .l { font-size: 12px; } }
 
 /* Predictor (Shirin's round 4, 2026-12-19): team dropdowns in a scoreboard band with expected lines, each line a soft
    row card of white player dropdowns with the line chip and W1 chance between them */

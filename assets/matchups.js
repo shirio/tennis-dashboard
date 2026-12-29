@@ -358,10 +358,14 @@
     if (cp != null) {
       // E1 (Shirin's pick, 2026-12-23): one slim strip per edge, its label in the middle and the favorite's side green.
       // Two players get singles and doubles apart, since a strong doubles player can be a weak singles one; pairs get
-      // doubles only. Fair betting odds sit beside each %, on its outer side, which says these are odds, so the label is just
-      // Singles or Doubles (A2, Shirin's pick, 2026-12-29).
+      // doubles only. Under each % are its fair betting odds and the spread in games, which say these are odds, so the
+      // label is just Singles or Doubles (S4, Shirin's pick, 2026-12-29).
       var strip = function (label, pc, notes) {
-        var h = function (v, i) { var p = '<span>' + v + '%</span>', b = '<span class="bo">' + fairOdds(v) + '</span>'; return '<div class="h' + (v > 50 ? ' win' : '') + '"><div>' + (i ? p + b : b + p) + '</div>' + (notes && notes[i] ? '<div class="nt">' + notes[i] + '</div>' : '') + '</div>'; };
+        var h = function (v, i) {
+          var sp = spread(v, label === 'Singles');
+          return '<div class="h' + (v > 50 ? ' win' : '') + '"><div>' + v + '%</div><div class="bo"><span>' + fairOdds(v) + '</span>' + (sp ? '<span>' + sp + ' <small>games</small></span>' : '') + '</div>' +
+            (notes && notes[i] ? '<div class="nt">' + notes[i] + '</div>' : '') + '</div>';
+        };
         return '<div class="ed">' + h(pc, 0) + h(100 - pc, 1) + '<span class="l">' + label + '</span></div>';
       };
       var sg = '';
@@ -430,6 +434,14 @@
     if (pc === 50) return 'Even';
     var hi = Math.max(pc, 100 - pc), n = 100 * hi / (100 - hi), step = n < 1000 ? 5 : 100;
     return (pc > 50 ? '−' : '+') + (Math.round(n / step) * step).toLocaleString('en-US');
+  }
+  // the spread in games: what the favorite wins by about half the time, in half games so nobody lands on it. From the
+  // scores of 219,000 lines played in 2026 (a match tiebreak counts as one game): the favorite's win % where each next
+  // half-game step starts, .5 games first. Mixed follows doubles.
+  var SPREAD = { s: [51, 55, 59, 62, 66, 71, 78, 84, 89, 93, 96], d: [51, 56, 60, 65, 70, 76, 83, 89, 93, 97] };
+  function spread(pc, singles) {
+    var hi = Math.max(pc, 100 - pc), n = SPREAD[singles ? 's' : 'd'].filter(function (x) { return hi >= x; }).length;
+    return n ? (pc > 50 ? '−' : '+') + (n - 0.5).toFixed(1) : '';
   }
   // a summary name that would wrap shows as initial + last name, so both sides stay level (Shirin's names rule)
   function fitNames() {
