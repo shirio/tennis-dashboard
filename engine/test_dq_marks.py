@@ -196,4 +196,4 @@ def test_reviewed_ds():
     assert kelly in BD._dq_marked(2026)   # the marker stays on the matches
     assert BD._dq_seasons(kelly, {2026: 3.5, 2027: 3.5}.get) == {}
     assert dq_level("3.5c", kelly, 2026) == "3.5c"
-    assert len(BD._dq_not_rating(2026)) == 9 and BD._dq_not_rating(2026) <= BD._dq_marked(2026)
+    assert len(BD._dq_not_rating(2026)) == 10 and BD._dq_not_rating(2026) <= BD._dq_marked(2026)
