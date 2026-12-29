@@ -1191,8 +1191,8 @@
   function tieText(by, won) { return by[0] ? by[1] + ' ' + by[0] : 'D1 ' + (won ? 'win' : 'loss'); }
   // the number centers under the match score and the word hangs off to its right (Shirin, 2026-12-22)
   function tieTwo(by, leftWon) { return by[0] ? '<span class="tb"><span class="tbg" aria-hidden="true">' + by[0] + ' </span>' + by[1] + ' ' + by[0] + '</span>' : leftWon ? WC_L + ' D1 win' : 'D1 win ' + WC_R; }
-  // time ran out during the last set: a small clock beside it, drawn by .tmk (Shirin, 2026-12-28)
-  function tmSet(l, i, sets, h) { return l.tm && i === sets.length - 1 ? '<span class="tmk">' + h + '</span>' : h; }
+  // time ran out during a set (l.tm counts from the last): a small clock beside it, drawn by .tmk (Shirin, 2026-12-28)
+  function tmSet(l, i, sets, h) { return l.tm && i === sets.length - l.tm ? '<span class="tmk">' + h + '</span>' : h; }
   function flip(s) { return String(s || '').split(/\s+/).map(function (x) { var p = x.split('-'); return p.length === 2 ? p[1] + '-' + p[0] : x; }).join(' '); }
   document.addEventListener('click', function (e) {
     // anywhere on the match's top row toggles its lines, gaps included (Shirin, 2026-12-02)

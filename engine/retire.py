@@ -64,9 +64,17 @@ def _finished(s, league=""):
 
 
 def is_timed(score, league="", status=""):
-    """The clock ended the line before the score did (Shirin, 2026-12-28). A timed match that was played out isn't marked."""
+    """Which set the clock cut short, counted from the end (1 = the last), or 0 (Shirin, 2026-12-28). A timed match that
+    was played out isn't marked. A set cut short can still be followed by a match tiebreak ("5-7 4-1 1-0" is 2)."""
     s = _sets(score)
-    return bool(s) and _timed_status(status) and not _finished(s, league)
+    if not s or not _timed_status(status):
+        return 0
+    if len(s) == 1:
+        return 0 if _finished(s, league) else 1
+    for back, st in enumerate(reversed(s), 1):
+        if not _done(*st):
+            return back
+    return 0 if _finished(s, league) else 1
 
 
 def is_retired(score, league="", status=""):
