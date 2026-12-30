@@ -27,3 +27,32 @@ def test_matches_show_the_d_all_year(monkeypatch):
     assert bs.season_level(p, 2026) == "4.0d"
     assert bs.season_level({"level": "2.5", "ntrp": "2.5", "tl_pid": "a/b=="}, 2026) == "4.0d"
     assert bs.season_level(p, 2025) != "4.0d"
+
+
+def test_mid_year_appeals_and_self_rates_step(monkeypatch):
+    """Shirin, 2026-12-30: an A or S that came after matches at another level that year shows both on the chart."""
+    from engine import build_directory as BD, crawl_events as C
+    y = BD.YEAR_FROM
+
+    def steps(letter, date, rows):
+        crawl = {"people": {"p": {"name": "A B", "tl_pid": "x", "matches": [[str(i), "#1 Doubles", "home"] for i in range(len(rows))]}},
+                 "teams": {f"t{i}": {"name": f"T{i}", "roster": [{"name": "A B", "ntrp": lv}]} for i, (_, lv) in enumerate(rows)},
+                 "matches": {str(i): {"date": f"{d}/{y}", "home": f"T{i}", "teams": [f"t{i}"]} for i, (d, _) in enumerate(rows)}}
+        monkeypatch.setattr(C, "load_crawl", lambda year: crawl)
+        monkeypatch.setattr(BD, "_load", lambda f, d: [{"rating_type": letter, "level": "3.0", "rating_date": date,
+                                                        "history_url": "z?par1=x"}] if "ntrp_nv" in str(f) else d)
+        BD._as_steps.cache_clear()
+        return BD._as_steps(y).get("x")
+    prior = f"12/31/{y - 1}"
+    assert steps("A", prior, [("4/10", "2.5"), ("7/1", "3")]) == [2.5, "", 0.5, 3.0, "A"]   # first match at 3.0
+    assert steps("S", f"6/16/{y}", [("4/10", "2.5")]) == [2.5, "", 0.46, 3.0, "S"]           # the rating's own date
+    assert steps("A", prior, [("4/10", "2.5")]) == [2.5, "", 0.28, 3.0, "A"]                 # appealed after the last match
+    assert steps("S", f"2/22/{y}", [("4/10", "3.5")]) is None                                # re-rated before playing
+    assert steps("S", prior, [("4/10", "3"), ("5/1", "2.5")]) is None                        # already at 3.0
+    assert steps("A", prior, [("4/10", "3")]) is None
+    BD._as_steps.cache_clear()
+    monkeypatch.setattr(BD, "_overrides_by_id", lambda: {})
+    monkeypatch.setattr(BD, "_as_steps", lambda year: {"x": [2.5, "", 0.5, 3.0, "A"]})
+    assert BD._mid_steps({y: {"level": 2.5}}, "x") == {y: [2.5, "", 0.5, 3.0, "A"]}
+    assert BD._mid_steps({y: {"level": 3.0, "rating_type": "D"}}, "x") == {}
+    assert _yr_row({"ap": {y: "u"}, "dq": {y: [2.5, "", 0.5, 3.0, "A"]}}, (y, 2.5, None)) == [y, 3.0, "A", None, [2.5, "", 0.5]]
