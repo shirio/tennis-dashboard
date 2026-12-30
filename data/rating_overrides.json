@@ -36,6 +36,9 @@
   },
   "vRgrlCrtwDAZ6bV01uRXrA==": {
    "2026": "Sanjukta Mathur (NorCal): 3.0 S in 2025, then 3.0 S and 3.5 S in 2026 (confirmed by Shirin), so her (DQ) on the 40+ 3.0 team didn't make a D"
+  },
+  "5qQ+EGnJoJm34CKs5YckGg==": {
+   "2026": "Nicole Otta (NorCal): 2.5 S, then 3.0 S in 2026 (Shirin), so her (DQ) on the 18+ 2.5 team didn't make a D"
   }
  },
  "_by_id": {
@@ -489,6 +492,18 @@
     },
     "changed": "2/22/2026",
     "why": "Sanjukta Mathur (NorCal): 3.0 S in 2025, then 3.0 S and 3.5 S in 2026 (confirmed by Shirin), so her (DQ) on the 40+ 3.0 team didn't make a D; the date, the last marked match, is inferred"
+   }
+  },
+  "5qQ+EGnJoJm34CKs5YckGg==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "S",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "6/14/2026",
+    "why": "Nicole Otta (NorCal): 2.5 S, then 3.0 S in 2026 (Shirin), so her (DQ) on the 18+ 2.5 team didn't make a D; the date, the last marked match, is inferred"
    }
   }
  },
