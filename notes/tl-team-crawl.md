@@ -87,9 +87,12 @@ fall teams. 187 have a captain; the 3 without one are holding teams.
 
 ## Mixed teams (Dec 2026)
 
-The crawl skips Mixed teams by default. `scrape_tl_teams.py --mixed` (or `TL_MIXED=1` for
-`scripts/run_full_tl_crawl.sh`) crawls only the players' Mixed teams, with its own progress list
-(`_progress.players_done_mixed`); their team ids are added to `player_teams`, not swapped in.
+Mixed teams are crawled with the others by default (Shirin, Dec 29 2026). Each player has two
+progress lists, `_progress.players_done` (non-Mixed) and `_progress.players_done_mixed`, so a normal
+run also picks up the Mixed teams of players crawled before this change. `--mixed` (`TL_MIXED=1`)
+crawls only the Mixed teams; `--no-mixed` (`TL_MIXED=0`) only the others. A one-kind run adds its
+team ids to `player_teams` instead of replacing them. resolve_tl_players.py reads Mixed teams on
+player pages too.
 Nevada mixed: `TL_MIXED=1 scripts/run_full_tl_crawl.sh "F 2026" "M 2026" "F 2025" "M 2025" "F 2024" "M 2024"`.
 
 ## One page per subflight (for weekly updates)

@@ -307,7 +307,7 @@ def fetch_candidate_teams(rows: list[dict], cache: dict) -> None:
                 _check_blocked(page)
                 teams = [team_id(x["district"], x["league"], x["flight"], x["team"])
                          for x in player_team_rows(page)
-                         if x["year"] == YEAR and not is_mixed(x["league"], x["flight"])]
+                         if x["year"] == YEAR]   # Mixed included (Dec 29 2026)
                 cache[r["history_url"]] = teams
                 print(f"  [{i}/{len(rows)}] {r['name']} ({r.get('city')}): {len(teams)} teams", flush=True)
             except RuntimeError:
