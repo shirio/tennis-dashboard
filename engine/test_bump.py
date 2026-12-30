@@ -340,5 +340,15 @@ class AutoRatingYearTest(unittest.TestCase):
         self.assertEqual(bump.rating_year_window(2026), bump.RATING_YEAR_WINDOWS[2026])
 
 
+class MarkedLineTest(unittest.TestCase):
+    def test_marked_lines_skip_bump(self):
+        m = {"lines": [{"line": "#1 Singles", "marks": {"A": "DQ"}}, {"line": "#2 Singles", "marks": {"B": "*"}},
+                       {"line": "#1 Doubles"}, {"line": "#2 Doubles", "dq": ["C"]}]}
+        self.assertTrue(bump._marked(m, "#1 Singles"))
+        self.assertTrue(bump._marked(m, "#2 Singles"))
+        self.assertFalse(bump._marked(m, "#1 Doubles"))
+        self.assertTrue(bump._marked(m, "#2 Doubles"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -586,6 +586,18 @@ def is_home_crawl_key(k: str) -> bool:
     return k.startswith("tl::") and home_area(k) is not None
 
 
+SKIP_MARKED_LINES = True   # leave out lines TennisLink marks (DQ), (DQ)* or * (Shirin, 2026-12-30)
+
+
+def _marked(m: dict, label: str) -> bool:
+    """Whether the line ``label`` of crawl match ``m`` carries a TennisLink marker: "(DQ)", "(DQ)*" or a bare "*".
+    USTA leaves those out of year-end ratings (Shirin, 2026-12-30). shIQ keeps them, at the played score."""
+    for ln in m.get("lines") or []:
+        if ln.get("line") == label and (ln.get("marks") or ln.get("dq")):
+            return True
+    return False
+
+
 def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_YEAR):
     """(events, starts, letters, playoffs) for the year-end fit: standings
     data plus the TennisLink team crawl, filtered to matches USTA counts."""
@@ -603,7 +615,8 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
         # the whole match the way shIQ does, not just the league name
         events += [e for e in extra
                    if counts_toward_year_end(e.date, matches[e.match_id].get("league", ""), year)
-                   and not C.is_mixed(matches[e.match_id])]
+                   and not C.is_mixed(matches[e.match_id])
+                   and not (SKIP_MARKED_LINES and _marked(matches[e.match_id], e.line_label))]
         playoffs |= {mid for mid, m in matches.items() if m.get("kind") == "champ"}
         for pid, k in keys.items():
             person = crawl["people"][pid]
@@ -633,6 +646,8 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
         pm = prev.get("matches", {})
         for e in extra:
             if not counts_toward_year_end(e.date, pm[e.match_id].get("league", ""), year) or C.is_mixed(pm[e.match_id]):
+                continue
+            if SKIP_MARKED_LINES and _marked(pm[e.match_id], e.line_label):
                 continue
             e.winner_keys = [key_map.get(x, x) for x in e.winner_keys]
             e.loser_keys = [key_map.get(x, x) for x in e.loser_keys]
