@@ -3362,11 +3362,17 @@ def write_moved(people_info: dict) -> None:
     """sitedata/moved.js: {crawl alias id: [page, id, name]} of every alias joined to a real player, so a follow saved
     on the alias's old page carries over to the real one (Shirin, 2026-12-29: John Shook had two pages)."""
     from engine import crawl_alias
+    from engine.normalize import _nkey
     out = {}
     for old, real in sorted(crawl_alias.alias_map().items()):
         v = people_info.get(real) or {}
         if v.get("page"):
             out[old] = [v["page"], real, name_case(v.get("name"))]
+    # a page that went away can free a "-2" address for a namesake, so the players sharing those names are here too
+    shared = {_nkey(row[2]) for row in out.values()}
+    for pid, v in people_info.items():
+        if v.get("page") and not str(pid).startswith("x:") and _nkey(v.get("name") or "") in shared:
+            out[pid] = [v["page"], pid, name_case(v.get("name"))]
     (OUT / "moved.js").write_text("TM.moved(" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ");\n",
                                   encoding="utf-8")
 
