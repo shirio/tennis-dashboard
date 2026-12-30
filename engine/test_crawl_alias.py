@@ -111,3 +111,49 @@ def test_own_page_teams_carry_to_their_playoffs():
     club, playoff = "UTAH|2026 ADULT|3.5M|UT/LEE/18&OVER3.5M", "CHAMP|18 & Over|9/6/2026|UTAH/LEE/18&OVER3.5M"
     people = {"x:p": {"name": "Pat Lee", "teams": [playoff]}, "R1=": {"name": "Pat Lee", "teams": [T2]}}
     assert _own_page_map(people, {URL: [T2, club]}) == {"x:p": "R1="}
+
+
+CLUB = "COLORADO|2024 USTA MIXED 18 & OVER - DEN|MIXED 9.0 - 18 & OVER|TTA BLUE"
+SECT = "CHAMP|18 & Over Mixed 9.0|7/12/2024|INTERMOUNTAIN/LE/18&OVER9.0XD"
+
+
+def _playoff(monkeypatch, pages, names=("Al Poe", "Bo Roe", "Cy Coe")):
+    monkeypatch.setattr(A, "_PAGES", {f"R{i}": {"name": n, "teams": {"2024": pages[i]}} for i, n in enumerate(names)})
+    monkeypatch.setattr(A, "_genders", lambda years: {})
+    people = {f"x:{i}": {"name": n, "teams": [], "matches": [["m", "#1 Doubles", "home"]]} for i, n in enumerate(names)}
+    people |= {f"R{i}": {"name": n, "teams": []} for i, n in enumerate(names)}
+    match = {"teams": [SECT, "CHAMP|18 & Over Mixed 9.0|7/12/2024|UTAH/RAY/18&OVER9.0"]}
+    return A.alias_map({2024: {"people": people, "matches": {"m": match}}})
+
+
+def test_playoff_team_joins_through_the_club_team_its_players_share(monkeypatch):
+    assert _playoff(monkeypatch, [[CLUB], [CLUB], [CLUB]]) == {"x:0": "R0", "x:1": "R1", "x:2": "R2"}
+
+
+def test_playoff_team_needs_three_players_on_one_club_team(monkeypatch):
+    assert _playoff(monkeypatch, [[CLUB], [CLUB], [CLUB.replace("9.0", "8.0")]]) == {}
+
+
+def test_playoff_team_joins_on_captain_and_division(monkeypatch):
+    own = "NEVADA|2024 USTA MIXED LEAGUE 18 & OVER|MIXED 9.0- 18 & OVER|NV/LE/MIXED18&OVER/ALT"
+    assert _playoff(monkeypatch, [[own], [own.replace("9.0", "8.0")], []]) == {"x:0": "R0"}
+
+
+def test_match_side_counts_as_a_team(monkeypatch):
+    monkeypatch.setattr(A, "_PAGES", {"R1": {"name": "Pat Lee", "teams": {"2026": [T2]}}})
+    monkeypatch.setattr(A, "_genders", lambda years: {})
+    people = {"x:a": {"name": "Pat Lee", "teams": [], "matches": [["m", "#1 Doubles", "away"]]},
+              "R1": {"name": "Pat Lee", "teams": []}}
+    assert A.alias_map({2026: {"people": people, "matches": {"m": {"teams": [T1, T2]}}}}) == {"x:a": "R1"}
+    assert A.alias_map({2026: {"people": people, "matches": {"m": {"teams": [T2, T1]}}}}) == {}
+
+
+def test_playoff_team_joins_on_its_own_name(monkeypatch):
+    named = "COLORADO|2024 TWILIGHT|5.0|LE - 18&OVER 9.0"
+    assert _playoff(monkeypatch, [[named.replace("LE - ", "INTERMOUNTAIN/LE/").replace("5.0", "4.0") + "XD"], [named], []]
+                    ) == {"x:0": "R0"}
+
+
+def test_friends_other_team_does_not_blur_the_club_team(monkeypatch):
+    fall = "COLORADO|2024 FALL MIXED|MIXED 9.0|TTA FALL"
+    assert len(_playoff(monkeypatch, [[CLUB, fall], [CLUB, fall], [CLUB, fall]])) == 3
