@@ -3058,11 +3058,11 @@ def _dq_steps(by_year: dict) -> dict[int, list]:
     """{year: [level, letter, how far into the year]} for a season with a confirmed mid-season disqualification: the
     rating before the D and when it came ("from" and "changed" in data/rating_overrides.json). The ratings chart shows
     both, 2.5s then 3.0d (Shirin, 2026-12-28). Matches keep the D all year: it applies retroactively. A presumed D
-    without "from" gets no step, since some are appeals."""
+    without "from" gets no step, since some are appeals. A fix can give an S or A a "from" too."""
     out = {}
     for y, v in by_year.items():
         f = v.get("from") or {}
-        if v.get("rating_type") != "D" or f.get("level") is None:
+        if v.get("rating_type") not in ("D", "S", "A") or f.get("level") is None:
             continue
         md = re.match(r"(\d{1,2})/(?:(\d{1,2})/)?\d{4}$", str(v.get("changed") or ""))
         at = (int(md.group(1)) - 1 + (int(md.group(2)) / 31 if md.group(2) else .5)) / 12 if md else .5
