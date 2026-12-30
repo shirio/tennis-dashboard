@@ -3,12 +3,13 @@
 scrapers/scrape_tl_teams.py
 Team-first TennisLink crawl of 2026 match results.
 
-Instead of crawling every player's history, crawl each 2026 non-Mixed team once (--mixed: only the Mixed teams)
+Instead of crawling every player's history, crawl each 2026 team once, Mixed included (--mixed: only the Mixed
+teams, --no-mixed: only the others)
 and share its matches with everyone who played in them.
 
   Step A  For each of our NV players (players/nv/*.html), open their TennisLink
           player page and read "2026 Teams this member is registered on".
-          Skip Mixed. Dedupe teams by district|league|flight|team name
+          Mixed included (Shirin, Dec 29 2026). Dedupe teams by district|league|flight|team name
           (TennisLink's own team ids in links are re-encrypted on every visit,
           so they can't be used as keys).
   Step B  Each new team is opened once (by clicking it on the player page):
@@ -112,7 +113,9 @@ def team_id(district, league, flight, name) -> str:
                      strip_subflight(flight).upper(), name.strip().upper()])
 
 
-MIXED = os.environ.get("TL_MIXED") == "1"   # --mixed: crawl only the Mixed teams
+# Mixed teams are crawled with the others by default (Shirin, Dec 29 2026: "We fully support them now").
+# TL_MIXED=1 / --mixed: only the Mixed teams; TL_MIXED=0 / --no-mixed: only the others.
+MIXED = {"1": "only", "0": "none"}.get(os.environ.get("TL_MIXED", ""), "all")
 
 
 def is_mixed(league: str, flight: str) -> bool:
@@ -676,9 +679,16 @@ def run(page, players: list[dict], fetch_matches: bool = True) -> dict:
     d = load_store()
     prog = d["_progress"]
     n_new_teams = 0
-    done = prog.setdefault("players_done_mixed", []) if MIXED else prog["players_done"]
+    # two progress lists: the non-Mixed teams (players_done) and the Mixed ones (players_done_mixed),
+    # so a player crawled before Mixed was supported still gets their Mixed teams on the next run
+    done_n, done_m = prog["players_done"], prog.setdefault("players_done_mixed", [])
     for i, pl in enumerate(players, 1):
-        if pl["id"] in done:
+        want = set()
+        if MIXED != "only" and pl["id"] not in done_n:
+            want.add(False)
+        if MIXED != "none" and pl["id"] not in done_m:
+            want.add(True)
+        if not want:
             continue
         t0 = time.time()
         try:
@@ -692,10 +702,12 @@ def run(page, players: list[dict], fetch_matches: bool = True) -> dict:
         d["_timing"]["player_page"].append(round(time.time() - t0, 2))
         if not ok:
             print(f"[{i}/{len(players)}] {pl['name']}: no player page / no teams")
-            done.append(pl["id"])
+            for flag, lst in ((False, done_n), (True, done_m)):
+                if flag in want:
+                    lst.append(pl["id"])
             continue
         rows = [r for r in player_team_rows(page)
-                if r["year"] == YEAR and is_mixed(r["league"], r["flight"]) == MIXED]
+                if r["year"] == YEAR and is_mixed(r["league"], r["flight"]) in want]
         tids, on_pp, failed = [], True, False
         for r in rows:
             tid = team_id(r["district"], r["league"], r["flight"], r["team"])
@@ -720,15 +732,18 @@ def run(page, players: list[dict], fetch_matches: bool = True) -> dict:
                   f"({len(d['teams'][tid]['match_ids'])} matches)")
             if n_new_teams % SAVE_EVERY == 0:
                 save_store(d)
-        if MIXED:  # add to the player's non-Mixed teams, don't replace them
+        part = want != {False, True}  # one kind only: add to the player's other teams, don't replace them
+        if part:
             tids = list(dict.fromkeys(d["player_teams"].get(pl["id"], []) + tids))
         d["player_teams"][pl["id"]] = tids
         if pl.get("history_url"):
             byu = d.setdefault("player_teams_by_url", {})
             byu[pl["history_url"]] = (list(dict.fromkeys(byu.get(pl["history_url"], []) + tids))
-                                      if MIXED else tids)
+                                      if part else tids)
         if not failed:  # leave the player to be retried on resume
-            done.append(pl["id"])
+            for flag, lst in ((False, done_n), (True, done_m)):
+                if flag in want:
+                    lst.append(pl["id"])
         save_store(d)
 
     if fetch_matches:
@@ -825,9 +840,11 @@ def main():
                     "data/ntrp_nv_<year>.json is used when it exists")
     ap.add_argument("--mixed", action="store_true",
                     help="crawl only the players' Mixed teams (own progress list; same as TL_MIXED=1)")
+    ap.add_argument("--no-mixed", action="store_true",
+                    help="leave the Mixed teams out (same as TL_MIXED=0)")
     a = ap.parse_args()
     global MIXED
-    MIXED = MIXED or a.mixed
+    MIXED = "only" if a.mixed else "none" if a.no_mixed else MIXED
     set_year(a.year)
     load_dotenv(ROOT / ".env")
     if a.ntrp_list:
