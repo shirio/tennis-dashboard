@@ -3154,6 +3154,15 @@
     var over = ts.filter(function (t) { return t.offsetWidth > t.parentNode.clientWidth + 1; });
     over.forEach(function (t) { t.classList.add('tight'); });
   }
+  // a match row is two bands: the players and the score, then the team names and the chance. When a team name wraps, --tx
+  // tells the row how much taller its bottom band is, so the last set stays level with the last player (Shirin, 2026-12-30)
+  TM.teamLines = function () {
+    var rows = [].slice.call(document.querySelectorAll('table.pm:not(.pin-copy) tbody tr')).filter(function (tr) { return tr.offsetParent; });
+    rows.forEach(function (tr) { tr.style.removeProperty('--tx'); });
+    rows.map(function (tr) {
+      return Math.max.apply(null, [0].concat([].map.call(tr.querySelectorAll('.cw > .tm'), function (m) { return m.getBoundingClientRect().height; }))) - 17.6;
+    }).forEach(function (x, i) { if (x > 1) rows[i].style.setProperty('--tx', x.toFixed(1) + 'px'); });
+  };
   var rowsT = 0;
   window.addEventListener('resize', function () { if (!rowsT) rowsT = requestAnimationFrame(function () { rowsT = 0; fitRows(); }); });
   var pinIO = [];
