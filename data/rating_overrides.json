@@ -23,7 +23,7 @@
    "2026": "Anh Nguyen (Virginia): a 3.0 marked on a 3.5 team, later 3.5 matches with no marker (checked by Shirin)"
   },
   "m3rXRX/QQohKIHFnwrS2Ew==": {
-   "2026": "Erin Prentice (Virginia): a 2.5 marked on a 3.5 team, later 3.0 matches with no marker (checked by Shirin)"
+   "2026": "Erin Prentice (Virginia): a 2.5 marked on a 3.5 team, two levels above hers, which isn't allowed (confirmed by Shirin)"
   },
   "pesZq6M6xDxJ2QQ2A7p9Ww==": {
    "2026": "Lihang Ren (Virginia): 3.0 all year and at year-end (checked by Shirin)"
@@ -378,7 +378,25 @@
    "2026": {
     "level": 3.0,
     "rating_type": "D",
-    "why": "Meredith Nystrom (Virginia): (DQ)* on the weekday 18+ 2.5 team, no 2.5 matches after it, 3.0 at year-end (checked by Shirin)"
+    "from": {
+     "level": 2.5,
+     "rating_type": ""
+    },
+    "changed": "9/2026",
+    "why": "Meredith Nystrom (Virginia): (DQ)* on the weekday 18+ 2.5 team, no 2.5 matches after it, 3.0 at year-end (confirmed by Shirin); September, the last marked match, is inferred"
+   }
+  },
+  "cdGHqe8Q62Mh+oBGlnKvAQ==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": ""
+    },
+    "changed": "6/29/2026",
+    "rating_date": "6/29/2026",
+    "why": "Nicole Langlie (Utah): 2.5, moved to 3.0 on 6/29/2026; TennisLink has no (DQ) marker for her (confirmed by Shirin)"
    }
   }
  },

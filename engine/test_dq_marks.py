@@ -198,6 +198,9 @@ def test_reviewed_ds():
     assert dq_level("3.5c", kelly, 2026) == "3.5c"
     assert len(BD._dq_not_rating(2026)) == 9 and BD._dq_not_rating(2026) <= BD._dq_marked(2026)
     assert dq_level("2.5", "oE7m47KgdiwmyiLc8pM72Q==", 2026) == "3.0d"   # Meredith: no 2.5 matches after her last (DQ)*
+    nicole = {2026: {"level": 3.0, "rating_type": "C"}, 2027: {"level": 3.0, "rating_type": "C"}}   # no (DQ) marker
+    BD._apply_id_overrides(nicole, "cdGHqe8Q62Mh+oBGlnKvAQ==")
+    assert nicole[2026]["rating_type"] == "D" and BD._dq_steps(nicole)[2026][0] == 2.5
     dan = {2026: {"level": 4.0, "rating_type": "D"}, 2027: {"level": 3.5, "rating_type": "C"}}   # one roster at 4.0
     BD._apply_id_overrides(dan, "BWtdQlPXrqgfbaWf6X9cJw==")
     assert (dan[2026]["level"], dan[2026]["rating_type"]) == (3.0, "C")
