@@ -39,6 +39,9 @@
   },
   "5qQ+EGnJoJm34CKs5YckGg==": {
    "2026": "Nicole Otta (NorCal): 2.5 S, then 3.0 S in 2026 (Shirin), so her (DQ) on the 18+ 2.5 team didn't make a D"
+  },
+  "W0YLhuYUy5pDqD9D2smxyg==": {
+   "2026": "Andrew Erickson (Virginia): 4.5 A on USTA's 2027 list, and his (DQ)* was his only match of 2026 up to then, too few for a ratings disqualification"
   }
  },
  "_by_id": {
@@ -504,6 +507,13 @@
     },
     "changed": "6/14/2026",
     "why": "Nicole Otta (NorCal): 2.5 S, then 3.0 S in 2026 (Shirin), so her (DQ) on the 18+ 2.5 team didn't make a D; the date, the last marked match, is inferred"
+   }
+  },
+  "W0YLhuYUy5pDqD9D2smxyg==": {
+   "2026": {
+    "level": 4.5,
+    "rating_type": null,
+    "why": "Andrew Erickson (Virginia): 4.5 on his fall 2026 Combo roster and a 4.5 A for 2027, but no sign of a ratings disqualification, so no letter"
    }
   }
  },

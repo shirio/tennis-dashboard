@@ -196,7 +196,7 @@ def test_reviewed_ds():
     assert kelly in BD._dq_marked(2026)   # the marker stays on the matches
     assert BD._dq_seasons(kelly, {2026: 3.5, 2027: 3.5}.get) == {}
     assert dq_level("3.5c", kelly, 2026) == "3.5c"
-    assert len(BD._dq_not_rating(2026)) == 13 and BD._dq_not_rating(2026) <= BD._dq_marked(2026)
+    assert len(BD._dq_not_rating(2026)) == 14 and BD._dq_not_rating(2026) <= BD._dq_marked(2026)
     assert dq_level("2.5", "oE7m47KgdiwmyiLc8pM72Q==", 2026) == "3.0d"   # Meredith: no 2.5 matches after her last (DQ)*
     nicole = {2026: {"level": 3.0, "rating_type": "C"}, 2027: {"level": 3.0, "rating_type": "C"}}   # no (DQ) marker
     BD._apply_id_overrides(nicole, "cdGHqe8Q62Mh+oBGlnKvAQ==")
@@ -221,6 +221,8 @@ def test_reviewed_ds():
     assert BD._mid_steps(sanj, "vRgrlCrtwDAZ6bV01uRXrA==")[2026] == [3.0, "S", 0.14]
     otta = {2026: page("5qQ+EGnJoJm34CKs5YckGg==")}   # the same
     assert (otta[2026]["level"], otta[2026]["rating_type"]) == (3.0, "S") and BD._dq_steps(otta)[2026] == [2.5, "S", 0.45]
+    drew = page("W0YLhuYUy5pDqD9D2smxyg==")   # Andrew Erickson: one match up to his (DQ)*, then a 4.5 A
+    assert (drew["level"], drew.get("rating_type")) == (4.5, None)
     dan = {2026: {"level": 4.0, "rating_type": "D"}, 2027: {"level": 3.5, "rating_type": "C"}}   # one roster at 4.0
     BD._apply_id_overrides(dan, "BWtdQlPXrqgfbaWf6X9cJw==")
     assert (dan[2026]["level"], dan[2026]["rating_type"]) == (3.0, "C")
