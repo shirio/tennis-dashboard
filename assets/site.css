@@ -2115,26 +2115,28 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
 }
 
 /* match rows line up from the bottom (Shirin's B1, 2026-12-28): the chance shares a line with the team names, and the
-   last set shares one with the last player line above them. Every cell sits on the row's bottom inset (--rp); the
+   last set shares one with the last player line above them. When a team name wraps, that bottom band is --tx taller for
+   the whole row (site.js teamLines) and its text is centered in it. Every cell sits on the row's bottom inset (--rp); the
    sums below are the team line (17.6px) and, on phones, the 3px under each player */
 table.pm td.c-pt, table.pm td.c-op, table.pm td.c-sc { --rp: 12px; vertical-align: bottom; padding-top: var(--rp); padding-bottom: var(--rp); }
-table.pm td .cw > .tm { box-sizing: border-box; min-height: 17.6px; }  /* a match with no team names keeps the line */
+table.pm td .cw > .tm { box-sizing: border-box; min-height: calc(17.6px + var(--tx, 0px)); align-content: center; }  /* a match with no team names keeps the line */
 table.pm td.c-sc .scl { display: flex; width: fit-content; margin: 0 auto -1px; }
-table.pm td.c-sc .oddl { line-height: 15.6px; padding: 1px 4px 5px; margin: -1px auto -5px; }
+table.pm td.c-sc .oddl { line-height: 15.6px; padding: calc(1px + var(--tx, 0px) / 2) 4px calc(5px + var(--tx, 0px) / 2); margin: -1px auto -5px; }
 table.pm td.c-sc .wfr { margin-top: 0; font-size: 12px; line-height: 15.6px; }
+table.pm td.c-sc > .wfr { padding: calc(var(--tx, 0px) / 2) 0; }
 table.pm td.c-sc .wfr .wf { line-height: 15.6px; vertical-align: baseline; }
-table.pm td.c-sc:not(:has(.wfr, .ovr)) { padding-bottom: calc(var(--rp) + 15.6px); }
-table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 17.6px); }
+table.pm td.c-sc:not(:has(.wfr)) { padding-bottom: calc(var(--rp) + 15.6px + var(--tx, 0px)); }
+table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 17.6px + var(--tx, 0px)); }
 /* "overturned" sits halfway between the score and the odds */
 table.pm .ovr:has(+ .wfr, + .oddl) { position: relative; top: -1.8px; }
 @media (max-width: 760px) {
   table.pm td.c-pt, table.pm td.c-op, table.pm td.c-sc { --rp: 6px; }
   table.pm td.c-sc { padding-top: 11px; }
   table.pm td.c-sc .scl { margin-bottom: 1.7px; }
-  table.pm td.c-sc:not(:has(.wfr, .ovr)) { padding-bottom: calc(var(--rp) + 15.6px); }
+  table.pm td.c-sc:not(:has(.wfr)) { padding-bottom: calc(var(--rp) + 15.6px + var(--tx, 0px)); }
   table.pm .ovr:has(+ .wfr, + .oddl) { top: -2.7px; }
   table.pm .ovr { font-size: 10.5px; }  /* clear of the opponents' team name */
-  table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 20.3px); }
+  table.pm td.c-sc:not(:has(.scl)) { padding-bottom: calc(var(--rp) + 20.3px + var(--tx, 0px)); }
 }
 /* a window too narrow for the full rows (site.js fitRows): Partner and Opponents share the squeeze, and a rating with its
    change drops under the name when they don't fit on one line (Shirin, 2026-12-28) */
