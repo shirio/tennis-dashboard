@@ -3181,32 +3181,36 @@
         if (!font) { font = fontOf(host); fonts.set(host.className + p.parentNode.className, font); }
         cv.font = font;
         var full = cv.measureText(fn.textContent).width, sp = cv.measureText(' ').width;
-        var wd = function (x) { return x ? sp + x.getBoundingClientRect().width : 0; }, rp = wd(p.querySelector('.rp')), dq = wd(p.querySelector('.dqt')), ex = rp + dq;
+        var wd = function (x) { return x ? sp + x.getBoundingClientRect().width : 0; }, dq = wd(p.querySelector('.dqt')), ex = wd(p.querySelector('.rp')) + dq;
         // when even the short name can't share a line with the ratings they drop under it, which leaves the line free
         // for the full name (Shirin, 2026-12-24)
         var under = !p.querySelector('.dqt') && cv.measureText(sn.textContent).width + ex > avail - 4;
         // a short name that alone is still wider than its column (S. LaGrange-Miranda) may break after its hyphen,
         // so it never runs into the score (2026-12-10)
-        todo.push([p, full + (under ? 0 : ex) <= avail - 4, cv.measureText(sn.textContent).width > avail - 1, rp && full + dq <= avail - 4]);
+        todo.push([p, full + (under ? 0 : ex) <= avail - 4, cv.measureText(sn.textContent).width > avail - 1, full + dq > avail - 4]);
       });
       todo.forEach(function (t) {
         t[0].classList.toggle('full', t[1]);
         t[0].classList.toggle('wr', !t[1] && t[2]);
         if (t[2]) { var sn = t[0].querySelector('.sn'); sn.textContent = sn.textContent.replace(/^(\S+) /, '$1\u00A0'); }
       });
-      return todo.filter(function (t) { return !t[1] && t[3]; }).map(function (t) { return t[0]; });
+      return todo.filter(function (t) { return !t[1] && t[0].querySelector('.fn').textContent !== t[0].querySelector('.sn').textContent.replace(/\u00A0/g, ' '); });
     }
-    // a short name whose rating shares its line gets the full name, with the rating dropping under it, when the row is
-    // already tall enough that this side has a line to spare (Shirin, 2026-12-30)
-    function spare(pns) {
-      var room = new Map();
-      pns.map(function (p) {
-        var w = p.closest('.cw'), td = w && w.parentNode; if (!w) return null;
-        if (!room.has(w)) room.set(w, w.getBoundingClientRect().top - td.getBoundingClientRect().top - parseFloat(getComputedStyle(td).paddingTop));
-        return [p, w, parseFloat(getComputedStyle(p).lineHeight)];
-      }).forEach(function (x) {
-        if (!x || room.get(x[1]) < x[2] - 1) return;
-        room.set(x[1], room.get(x[1]) - x[2]); x[0].classList.add('full');
+    // a short name grows to the full name when the row is already tall enough that this side has the lines to spare: the
+    // rating drops under it, and a name wider than its column takes two lines (Shirin, 2026-12-30)
+    function spare(todo) {
+      var room = new Map(), h = function (p) { return p.getBoundingClientRect().height; };
+      todo = todo.map(function (t) {
+        var w = t[0].closest('.cw'), td = w && w.parentNode; if (!w) return null;
+        if (!room.has(w)) room.set(w, w.getBoundingClientRect().top - td.getBoundingClientRect().top - parseFloat(getComputedStyle(td).paddingTop) + 1);
+        return { p: t[0], w: w, two: t[3], wr: t[0].classList.contains('wr'), was: h(t[0]), line: parseFloat(getComputedStyle(t[0]).lineHeight) };
+      }).filter(function (x) { return x && room.get(x.w) >= x.line; });
+      // try them all, measure once, then put back the ones that don't fit
+      todo.forEach(function (x) { x.p.classList.add('full'); x.p.classList.toggle('wr', x.two); });
+      todo.forEach(function (x) { x.more = h(x.p) - x.was; x.over = x.p.scrollWidth > x.p.clientWidth + 1; });
+      todo.forEach(function (x) {
+        if (!x.over && x.more <= room.get(x.w)) { room.set(x.w, room.get(x.w) - x.more); return; }
+        x.p.classList.remove('full'); x.p.classList.toggle('wr', x.wr);
       });
     }
     TM.rowNames = function () {

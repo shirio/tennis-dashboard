@@ -572,6 +572,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
   table.pm .pn > a, table.pm .pn .rp { white-space: nowrap; }
   table.pm .pn.wr > a { white-space: normal; }  /* an over-long short name breaks after its hyphen */
+  table.pm .pn.full.wr .rp { display: block; }  /* a full name on two lines keeps its rating on a line of its own */
   table.pm .pn .rt, table.pm .pn .nt { font-size: 11px; }
   table.pm td.c-pt { width: auto; }
   table.pm td.c-date { font-size: 12px; }
