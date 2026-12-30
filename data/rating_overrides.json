@@ -421,6 +421,32 @@
     "rating_date": "4/27/2026",
     "why": "Eliott McPeak (Idaho): 4.0 C dated 4/27/2026; only his 8.0 mixed lines with a 4.5 partner before then were awarded away, so he was a 3.5"
    }
+  },
+  "DoprJbCcIPfD/FO3ezX+3w==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": ""
+    },
+    "changed": "5/15/2026",
+    "rating_date": "5/15/2026",
+    "why": "Matt Everhart (Colorado): 3.0 C dated 5/15/2026; played Mixed 6.0 with a 3.5 partner on 4/19 and 5/3/2026, awarded away, so he was a 2.5 (found by Shirin)"
+   }
+  },
+  "8GdRXdqfEB6Fl9vIZ4H72g==": {
+   "2026": {
+    "level": 4.5,
+    "rating_type": "D",
+    "from": {
+     "level": 4.0,
+     "rating_type": ""
+    },
+    "changed": "7/12/2026",
+    "rating_date": "7/12/2026",
+    "why": "Chris Lawson (Colorado): 4.5 C dated 7/12/2026; his 9.0 lines with a 5.0 partner on 7/10-11/2026 were awarded away, so he was a 4.0"
+   }
   }
  },
  "Shi L Oskooi": {

@@ -207,6 +207,7 @@ def test_reviewed_ds():
     assert page(eli)["rating_type"] == page(matt)["rating_type"] == "D"
     devon = "wZMhzKP0TIHnPsUfjmAxkQ=="   # re-rated to 3.0 S, then marked on a 2.5 team
     assert (page(devon)["level"], page(devon)["rating_type"]) == (3.0, "S") and BD._as_steps(2026)[devon][0] == 2.5
+    assert BD._overrides_by_id()[matt]["2026"]["from"]["level"] == 2.5
     dan = {2026: {"level": 4.0, "rating_type": "D"}, 2027: {"level": 3.5, "rating_type": "C"}}   # one roster at 4.0
     BD._apply_id_overrides(dan, "BWtdQlPXrqgfbaWf6X9cJw==")
     assert (dan[2026]["level"], dan[2026]["rating_type"]) == (3.0, "C")
