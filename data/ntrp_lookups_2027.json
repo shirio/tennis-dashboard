@@ -12200,6 +12200,153 @@
     "name": "Ivana Marusic"
    },
    "candidates": []
+  },
+  "kristen arrigotti": {
+   "name": "Kristen Arrigotti",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 ADULT 40 & OVER DAYTIME - MARIN|MA WOMEN - 2.5+|MARIN CC 40AW2.5+A-DT"
+   ],
+   "searched_at": "2026-12-29T20:53",
+   "status": "found",
+   "pick": {
+    "name_raw": "Arrigotti, Kristen",
+    "gender": "F",
+    "city": "Novato",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "12/18/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=VS%2fHeHWVYEcKsMGcqketzA%3d%3d&e=1",
+    "name": "Kristen Arrigotti"
+   },
+   "candidates": []
+  },
+  "dawon kim": {
+   "name": "Dawon Kim",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 6.0|GOLDMAN TC 18MX6.0B"
+   ],
+   "searched_at": "2026-12-29T20:53",
+   "status": "found",
+   "pick": {
+    "name_raw": "Kim, Dawon",
+    "gender": "F",
+    "city": "Palo Alto",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/28/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pRBLYoxCF0%2bAbF2bbESmdg%3d%3d&e=1",
+    "name": "Dawon Kim"
+   },
+   "candidates": []
+  },
+  "adam hemberger": {
+   "name": "Adam Hemberger",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA MEN - 3.0|RAFAEL RC 40AM3.0A"
+   ],
+   "searched_at": "2026-12-29T20:53",
+   "status": "found",
+   "pick": {
+    "name_raw": "Hemberger, Adam",
+    "gender": "M",
+    "city": "Kentfield",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/15/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=5DJMRzR9iDHxm%2fNk33jHnA%3d%3d&e=1",
+    "name": "Adam Hemberger"
+   },
+   "candidates": []
+  },
+  "patrick dean": {
+   "name": "Patrick Dean",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - MARIN|MA MIXED - 7.0|MARIN CC 18MX7.0A"
+   ],
+   "searched_at": "2026-12-29T20:53",
+   "status": "found",
+   "pick": {
+    "name_raw": "Dean, Patrick",
+    "gender": "M",
+    "city": "Novato",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=PY9Wps2cUn7VidMYEa2w1A%3d%3d&e=1",
+    "name": "Patrick Dean"
+   },
+   "candidates": []
+  },
+  "aani nerlekar": {
+   "name": "Aani Nerlekar",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 MIXED 18 & OVER - EAST BAY|EB MIXED - 6.0|LANEY TA/ALAMEDA HS 18MX6.0B"
+   ],
+   "searched_at": "2026-12-29T20:53",
+   "status": "found",
+   "pick": {
+    "name_raw": "Nerlekar, Aani",
+    "gender": "M",
+    "city": "Oakland",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/7/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=G6l6NZhX5CH0XuObChJ9Iw%3d%3d&e=1",
+    "name": "Aani Nerlekar"
+   },
+   "candidates": []
+  },
+  "jennifer kercher": {
+   "name": "Jennifer Kercher",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MID PENINSULA|MP WOMEN - 2.5|LADERA OAKS 40AW2.5A"
+   ],
+   "searched_at": "2026-12-29T20:53",
+   "status": "found",
+   "pick": {
+    "name_raw": "Kercher, Jennifer",
+    "gender": "F",
+    "city": "Menlo Park",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "12/1/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=SZDfqS2pbMUhdzOxT%2b7KoA%3d%3d&e=1",
+    "name": "Jennifer Kercher"
+   },
+   "candidates": []
+  },
+  "kailas kahler": {
+   "name": "Kailas Kahler",
+   "roster_ntrp": "5.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - LOWER PENINSULA|LP MIXED - 10.0|PINEWOOD PK 18MX10.0A"
+   ],
+   "searched_at": "2026-12-29T20:53",
+   "status": "found",
+   "pick": {
+    "name_raw": "Kahler, Kailas",
+    "gender": "M",
+    "city": "San Jose",
+    "state": "CA",
+    "level": "5.5",
+    "rating_date": "9/17/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=7qPNHvaP52VC1FndO1eAcw%3d%3d&e=1",
+    "name": "Kailas Kahler"
+   },
+   "candidates": []
   }
  }
 }
