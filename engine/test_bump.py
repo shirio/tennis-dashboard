@@ -340,5 +340,15 @@ class AutoRatingYearTest(unittest.TestCase):
         self.assertEqual(bump.rating_year_window(2026), bump.RATING_YEAR_WINDOWS[2026])
 
 
+class UnratedLeagueTest(unittest.TestCase):
+    def test_section_combo_and_colorado_trio(self):
+        u = bump.unrated_local_league
+        self.assertTrue(u({"league": "2026 COMBO", "section": "USTA/NO. CALIFORNIA"}))
+        self.assertTrue(u({"league": "2026 NOVA Combo", "section": "USTA/MID ATLANTIC"}))
+        self.assertFalse(u({"league": "7.5 / 8.5 / 9.5 Combo Weekend", "section": "USTA/INTERMOUNTAIN"}))
+        self.assertTrue(u({"league": "2026 TRIO - DEN", "district": "COLORADO - CO-DENVER METRO"}))
+        self.assertFalse(u({"league": "2025 UTA Red Rocks Trio", "district": "UTAH - UT-ST. GEORGE"}))
+
+
 if __name__ == "__main__":
     unittest.main()

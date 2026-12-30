@@ -586,6 +586,17 @@ def is_home_crawl_key(k: str) -> bool:
     return k.startswith("tl::") and home_area(k) is not None
 
 
+def unrated_local_league(m: dict) -> bool:
+    """Leagues a section leaves out of year-end ratings, found from who got a computer rating (2026-12-30):
+    Combo in Northern California (its info sheets say so) and Mid-Atlantic, and Colorado's Trio. Intermountain
+    Combo counts. shIQ keeps them all."""
+    lg = (m.get("league") or "").upper()
+    sec = (m.get("section") or "").upper()
+    if "COMBO" in lg and ("NO. CALIFORNIA" in sec or "MID ATLANTIC" in sec):
+        return True
+    return "TRIO" in lg and (m.get("district") or "").upper().startswith("COLORADO")
+
+
 def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_YEAR):
     """(events, starts, letters, playoffs) for the year-end fit: standings
     data plus the TennisLink team crawl, filtered to matches USTA counts."""
@@ -603,7 +614,8 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
         # the whole match the way shIQ does, not just the league name
         events += [e for e in extra
                    if counts_toward_year_end(e.date, matches[e.match_id].get("league", ""), year)
-                   and not C.is_mixed(matches[e.match_id])]
+                   and not C.is_mixed(matches[e.match_id])
+                   and not unrated_local_league(matches[e.match_id])]
         playoffs |= {mid for mid, m in matches.items() if m.get("kind") == "champ"}
         for pid, k in keys.items():
             person = crawl["people"][pid]
@@ -632,7 +644,8 @@ def year_end_inputs(players: list[dict], pbn: dict, year: int = CURRENT_RATING_Y
         key_map = {prev_keys[pid]: k for pid, k in remap.items()}
         pm = prev.get("matches", {})
         for e in extra:
-            if not counts_toward_year_end(e.date, pm[e.match_id].get("league", ""), year) or C.is_mixed(pm[e.match_id]):
+            if (not counts_toward_year_end(e.date, pm[e.match_id].get("league", ""), year) or C.is_mixed(pm[e.match_id])
+                    or unrated_local_league(pm[e.match_id])):
                 continue
             e.winner_keys = [key_map.get(x, x) for x in e.winner_keys]
             e.loser_keys = [key_map.get(x, x) for x in e.loser_keys]
