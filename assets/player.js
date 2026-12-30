@@ -448,8 +448,8 @@ document.addEventListener('click', function (e) {
     while (td.firstChild) w.appendChild(td.firstChild);
     td.appendChild(w);
   });
-  // Each side is a tight stack (names, then team) centered in the row. The shorter side gets padded on top
-  // to the taller side's height so both team lines share a line; a stack is never stretched open.
+  // Each side is a tight stack (names, then team) on the row's bottom edge; site.js teamLines keeps both sides' names level
+  // when only one team name wraps.
   var busy = false;
   // phones: each partner/opponent shows their full name when it fits on its line with the rating and change, else
   // initial + last name; decided per name, from the column widths the short names give (Shirin, 2026-12-04)
@@ -485,14 +485,7 @@ document.addEventListener('click', function (e) {
   function even() {
     busy = false;
     names();
-    document.querySelectorAll('table.pm tbody tr').forEach(function (tr) {
-      if (!tr.offsetParent) return;
-      var cs = tr.querySelectorAll('td.c-pt > .cw, td.c-op > .cw');
-      if (cs.length < 2) return;
-      var h = 0;
-      cs.forEach(function (c) { c.style.minHeight = ''; h = Math.max(h, c.offsetHeight); });
-      cs.forEach(function (c) { c.style.minHeight = h + 'px'; });
-    });
+    if (window.TM && TM.teamLines) TM.teamLines();
   }
   function later() { if (!busy) { busy = true; requestAnimationFrame(even); } }
   if (window.TM) window.TM.evenRows = later;
