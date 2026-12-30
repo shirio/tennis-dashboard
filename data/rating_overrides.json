@@ -30,6 +30,9 @@
   },
   "wZMhzKP0TIHnPsUfjmAxkQ==": {
    "2026": "Devon Helm (Colorado): 3.0 S on USTA's list of 11/28/2026, months after the (DQ) on a 2.5 team, so she was re-rated, not disqualified"
+  },
+  "JnoSUkGgaHdbG853MFOVcg==": {
+   "2026": "Elizabeth Nickerson (NorCal): USTA shows 3.5 S on 12/30/2026 (checked by Shirin), so her (DQ)* on the 18+ 3.0 team didn't make a D"
   }
  },
  "_by_id": {
@@ -459,6 +462,13 @@
     "changed": "5/4/2026",
     "why": "Juan Pablo Gonzalez (NorCal): 4.5 S, then 5.0 D from 5/4/2026 (both confirmed by Shirin), two days after his last 4.5 match; only 5.0 and Combo 9.5 matches after it",
     "rating_date": "5/4/2026"
+   }
+  },
+  "JnoSUkGgaHdbG853MFOVcg==": {
+   "2026": {
+    "level": 3.5,
+    "rating_type": "S",
+    "why": "Elizabeth Nickerson (NorCal): USTA shows 3.5 S on 12/30/2026 (checked by Shirin), so her (DQ)* on the 18+ 3.0 team didn't make a D"
    }
   }
  },

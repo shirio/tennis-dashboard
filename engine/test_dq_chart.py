@@ -34,22 +34,27 @@ def test_mid_year_appeals_and_self_rates_step(monkeypatch):
     from engine import build_directory as BD, crawl_events as C
     y = BD.YEAR_FROM
 
-    def steps(letter, date, rows):
+    def steps(letter, date, rows, tagged=False):
         crawl = {"people": {"p": {"name": "A B", "tl_pid": "x", "matches": [[str(i), "#1 Doubles", "home"] for i in range(len(rows))]}},
                  "teams": {f"t{i}": {"name": f"T{i}", "roster": [{"name": "A B", "ntrp": lv}]} for i, (_, lv) in enumerate(rows)},
                  "matches": {str(i): {"date": f"{d}/{y}", "home": f"T{i}", "teams": [f"t{i}"]} for i, (d, _) in enumerate(rows)}}
         monkeypatch.setattr(C, "load_crawl", lambda year: crawl)
         monkeypatch.setattr(BD, "_load", lambda f, d: [{"rating_type": letter, "level": "3.0", "rating_date": date,
                                                         "history_url": "z?par1=x"}] if "ntrp_nv" in str(f) else d)
+        monkeypatch.setattr(BD, "_dq_marked", lambda year: frozenset({"x"}) if tagged else frozenset())
+        BD._as_rated.cache_clear()
         BD._as_steps.cache_clear()
         return BD._as_steps(y).get("x")
     prior = f"12/31/{y - 1}"
     assert steps("A", prior, [("4/10", "2.5"), ("7/1", "3")]) == [2.5, "", 0.5, 3.0, "A"]   # first match at 3.0
-    assert steps("S", f"6/16/{y}", [("4/10", "2.5")]) == [2.5, "", 0.46, 3.0, "S"]           # the rating's own date
+    assert steps("S", f"6/16/{y}", [("4/10", "2.5")]) == [2.5, "S", 0.46, 3.0, "S"]          # the rating's own date
     assert steps("A", prior, [("4/10", "2.5")]) == [2.5, "", 0.28, 3.0, "A"]                 # appealed after the last match
     assert steps("S", f"2/22/{y}", [("4/10", "3.5")]) is None                                # re-rated before playing
     assert steps("S", prior, [("4/10", "3"), ("5/1", "2.5")]) is None                        # already at 3.0
     assert steps("A", prior, [("4/10", "3")]) is None
+    # Adam Walter: re-rated, then marked (DQ) on a team he had joined at the old level
+    assert steps("S", f"2/22/{y}", [("4/10", "2.5")], tagged=True) == [2.5, "S", 0.14, 3.0, "S"] and BD._dq_rated(y) == set()
+    BD._as_rated.cache_clear()
     BD._as_steps.cache_clear()
     monkeypatch.setattr(BD, "_overrides_by_id", lambda: {})
     monkeypatch.setattr(BD, "_as_steps", lambda year: {"x": [2.5, "", 0.5, 3.0, "A"]})
@@ -73,6 +78,7 @@ def test_every_d_has_a_starting_point(monkeypatch):
         monkeypatch.setattr(C, "load_crawl", lambda year: crawl)
         monkeypatch.setattr(BD, "_dq_marked", lambda year: frozenset({"x"}) if tagged else frozenset())
         monkeypatch.setattr(BD, "_mid_season_rows", lambda year: {"x": {"level": level, "rating_date": dated}} if dated else {})
+        monkeypatch.setattr(BD, "_as_rated", lambda year: {})
         BD._mid_season_c.cache_clear()
         BD._dq_before.cache_clear()
         return BD._d_start(y, {"level": level, "rating_type": "D"}, "x")
@@ -86,3 +92,16 @@ def test_every_d_has_a_starting_point(monkeypatch):
     finally:
         BD._mid_season_c.cache_clear()
         BD._dq_before.cache_clear()
+
+
+def test_a_first_season_d_started_as_a_self_rate(monkeypatch):
+    """Shirin, 2026-12-30: with no rating before it, the level before a D was an S, where we'd have seen an earlier one."""
+    from engine import build_directory as BD
+    y = BD.YEAR_FROM
+    monkeypatch.setattr(BD, "_as_steps", lambda year: {})
+    monkeypatch.setattr(BD, "_overrides_by_id", lambda: {})
+    monkeypatch.setattr(BD, "_dq_before", lambda year: {"x": ([4.0], 4.0, 0.38)})
+    now, before = {"level": 4.5, "rating_type": "D"}, {"level": 4.0}
+    assert BD._mid_steps({y - 1: {}, y: now}, "x", y - 1)[y] == [4.0, "S", 0.38]
+    assert BD._mid_steps({y - 1: before, y: now}, "x", y - 1)[y] == [4.0, "", 0.38]
+    assert BD._mid_steps({y - 1: {}, y: now}, "x", y)[y] == [4.0, "", 0.38]    # our data starts this season

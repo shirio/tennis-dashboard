@@ -2256,7 +2256,7 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
         # and in the season the lists cover, a rise alone is mostly an appeal or a new self-rate: a D needs the tag or
         # the list's mid-season computer rating (Shirin, 2026-12-30: a tag plus a supporting fact, or strong facts)
         if now and now[0] < seq[-1][1] \
-                and (pid in _dq_marked(year) - _dq_not_rating(year) or not person.get("folded")
+                and (pid in _dq_rated(year) or not person.get("folded")
                      and (year != YEAR_FROM or pid in _mid_season_c(year))):
             rec["rating_type"] = "D"
         out[pid] = rec
@@ -2914,7 +2914,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
                                     _area_first_year(area))
         if any(v.get("level") is not None for v in by_year.values()):
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
-            info["dq"] = _mid_steps(by_year, _par1(person.get("history_url")) or person.get("tl_pid"))
+            info["dq"] = _mid_steps(by_year, _par1(person.get("history_url")) or person.get("tl_pid"), _area_first_year(area))
             info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
         pages[pg] = {"p": p, "hist": c_hist[cpid], "pit": TimelinePit(c_tl.get(cpid)), "info": info}
         pid_page[cpid] = pg
@@ -3002,7 +3002,7 @@ def _plan_list_pages(db: list, pages: dict, pid_page: dict, newest: dict, shiq: 
                         by_year[ly] = {"level": lr["level"], "rating_type": lr.get("rating_type")}
                 if any(v.get("level") is not None for v in by_year.values()):
                     info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
-                    info["dq"] = _mid_steps(by_year, k)
+                    info["dq"] = _mid_steps(by_year, k, _area_first_year(area_of.get(code, "")))
                     info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
                 pages[pg] = {"p": p, "hist": [], "pit": TimelinePit(None), "info": info}
                 pid_page[k] = pg
@@ -3031,6 +3031,29 @@ def _dq_not_rating(year: int) -> set:
             if str(year) in v}
 
 
+@functools.lru_cache(maxsize=None)
+def _as_rated(year: int) -> dict[str, dict]:
+    """{TennisLink id: list row} for players whose rating that season, on its list or the next one's, is an appeal or a
+    self-rate. The next list has it when they got no year-end rating, or when it's the only one we have (Virginia)."""
+    out = {}
+    for y in (year + 1, year):
+        for f in sorted(DATA_DIR.glob(f"ntrp_*_{y}.json")):
+            rows = _load(f, [])
+            for r in rows if isinstance(rows, list) else []:  # ntrp_shifted_<year>.json is a summary, not a list
+                d = str(r.get("rating_date") or "")
+                if d == f"12/31/{year}" or y > year and not d.endswith(f"/{year}"):
+                    continue  # next season's rating: NorCal's and the Mid-Atlantic's lists were read after year-end
+                if r.get("rating_type") in ("A", "S") and r.get("level") and (k := _par1(r.get("history_url"))):
+                    out[k] = r
+    return out
+
+
+def _dq_rated(year: int) -> set:
+    """TennisLink ids whose (DQ) that season makes a D. Someone USTA's list still shows as an S or A wasn't moved up by
+    it: they had re-rated and were marked on a team that was now too low (Shirin, 2026-12-30: Adam Walter)."""
+    return _dq_marked(year) - _dq_not_rating(year) - (set(_as_rated(year)) if year == YEAR_FROM else set())
+
+
 def _dq_steps(by_year: dict) -> dict[int, list]:
     """{year: [level, letter, how far into the year]} for a season with a confirmed mid-season disqualification: the
     rating before the D and when it came ("from" and "changed" in data/rating_overrides.json). The ratings chart shows
@@ -3049,21 +3072,16 @@ def _dq_steps(by_year: dict) -> dict[int, list]:
 
 @functools.lru_cache(maxsize=None)
 def _as_steps(year: int) -> dict[str, list]:
-    """{TennisLink id: [level before, "", how far into the year, level after, "A" or "S"]} for players whose list
+    """{TennisLink id: [level before, "S" or "", how far into the year, level after, "A" or "S"]} for players whose list
     rating is an appeal or a self-rate and who played matches that season at another level first (Shirin, 2026-12-30:
     show it on the ratings chart). A roster keeps the level a player joined it with, and for computer ratings it always
-    equals the list's, so another level is one they really held. The change shows at a rating date inside their season,
+    equals the list's, so another level is one they really held. For someone marked (DQ), the rating's date is the change:
+    they were still on a roster they had joined at the old level. For others, the change shows at a rating date inside their season,
     else at their first match on a roster with the new level, else after their last match at the old one."""
     from engine.crawl_events import load_crawl
     crawl = load_crawl(year) or {}
     ms, teams = crawl.get("matches") or {}, crawl.get("teams") or {}
-    rated = {}
-    for f in sorted(DATA_DIR.glob(f"ntrp_*_{year}.json")):
-        for r in _load(f, []):
-            if r.get("rating_date") == f"12/31/{year}":
-                continue  # next season's rating: NorCal's and the Mid-Atlantic's lists were read after year-end
-            if r.get("rating_type") in ("A", "S") and r.get("level") and (k := _par1(r.get("history_url"))):
-                rated[k] = r
+    rated, tagged = _as_rated(year), _dq_marked(year)
     out = {}
     for p in (crawl.get("people") or {}).values():
         k = p.get("tl_pid") or _par1(p.get("history_url"))
@@ -3090,7 +3108,7 @@ def _as_steps(year: int) -> dict[str, list]:
         if first and first <= d0:
             continue  # already at the new level when the older roster played
         rd = _mdy_key(r.get("rating_date"))
-        if rd and rd[0] == year and d0 < rd and (not first or rd <= first):
+        if rd and rd[0] == year and (k in tagged or d0 < rd and (not first or rd <= first)):
             at = rd
         elif first:
             at = first
@@ -3098,18 +3116,24 @@ def _as_steps(year: int) -> dict[str, list]:
             continue  # the new rating came before they played
         else:
             at = last
-        out[k] = [old[0][1], "", round((at[1] - 1 + at[2] / 31) / 12, 2), new, r["rating_type"]]
+        # only a self-rated player can self-rate again mid-season, so an S was an S before it too
+        out[k] = [old[0][1], "S" if r["rating_type"] == "S" else "", round((at[1] - 1 + at[2] / 31) / 12, 2), new, r["rating_type"]]
     return out
 
 
-def _mid_steps(by_year: dict, tl_id: str | None) -> dict[int, list]:
+def _mid_steps(by_year: dict, tl_id: str | None, first_year: int = YEAR_FROM + 1) -> dict[int, list]:
     """The mid-season changes the ratings chart shows: appeals and self-rates (_as_steps), then D's (_dq_steps)."""
     fixed = _overrides_by_id().get(tl_id) or {}
     st = _as_steps(YEAR_FROM).get(tl_id)
     v = by_year.get(YEAR_FROM) or {}
     out = {YEAR_FROM: st} if st and v.get("level") is not None and v.get("rating_type") != "D" \
         and str(YEAR_FROM) not in fixed else {}
-    return {**out, **{y: d for y in by_year if (d := _d_start(y, by_year[y], tl_id))}, **_dq_steps(by_year)}
+    for y in by_year:
+        if d := _d_start(y, by_year[y], tl_id):
+            # no rating in the earlier seasons we cover: they had self-rated (Shirin, 2026-12-30)
+            new = first_year < y and all((by_year[p] or {}).get("level") is None for p in by_year if p < y)
+            out[y] = [d[0], "S" if new else "", d[2]]
+    return {**out, **_dq_steps(by_year)}
 
 
 @functools.lru_cache(maxsize=None)
@@ -3120,7 +3144,7 @@ def _dq_before(year: int) -> dict[str, tuple[list, float, float | None]]:
     from engine.crawl_events import dq_names, load_crawl
     from engine.crawl_history import norm_name
     dated, out = _mid_season_c(year), {}
-    ids = (_dq_marked(year) - _dq_not_rating(year)) | set(dated)
+    ids = (_dq_rated(year)) | set(dated)
     crawl = (load_crawl(year) or {}) if ids else {}
     ms, teams, rows = crawl.get("matches") or {}, crawl.get("teams") or {}, {}
     for p in (crawl.get("people") or {}).values():
@@ -3157,7 +3181,7 @@ def _d_start(year: int, v: dict, tl_id: str | None) -> list | None:
     """[level before, "", how far into the year] for a D with no hand-written "from" (Shirin, 2026-12-30: "Somebody
     should always have their starting point before the D"). The level before is the first lower one a roster of that
     season shows; rosters read after the DQ may only show the new one, and then it's the level of the team they were
-    disqualified from. The letter stays blank: TennisLink doesn't keep it. A presumed D (no tag, no date) has no step."""
+    disqualified from. TennisLink doesn't keep the letter, so it is blank here. A presumed D (no tag, no date) has no step."""
     if v.get("rating_type") != "D" or v.get("level") is None or not CRAWL_FIRST_YEAR <= year <= YEAR_FROM or not tl_id:
         return None
     rosters, flight, at = _dq_before(year).get(tl_id) or ([], 0.0, None)
@@ -3222,7 +3246,7 @@ def _dq_seasons(tl_id: str | None, level) -> dict[int, float]:
     season's level or None."""
     out = {}
     for y in DIR_YEARS:
-        if tl_id and y >= CRAWL_FIRST_YEAR and y <= YEAR_FROM and level(y) is not None and tl_id in _dq_marked(y) - _dq_not_rating(y):
+        if tl_id and y >= CRAWL_FIRST_YEAR and y <= YEAR_FROM and level(y) is not None and tl_id in _dq_rated(y):
             nxt = level(y + 1) if y + 1 in DIR_YEARS else None
             own = float(level(y))
             team, roster = _dq_team_level(y).get(tl_id, (9.0, 0.0))
@@ -4495,7 +4519,7 @@ def build_directory() -> dict:
             appeals.append(_appeal_cell(a))
         if href:  # History card on the player page: the same levels as the year columns
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
-            info["dq"] = _mid_steps(by_year, _par1(r.get("history_url")))
+            info["dq"] = _mid_steps(by_year, _par1(r.get("history_url")), CRAWL_FIRST_YEAR)
             # appeal direction per year: the level chart rings where the computer had them (Shirin, 2026-12-16, option C)
             info["ap"] = {y: ("u" if a[0] == "↑" else "d") for y, a in zip(DIR_YEARS, appeals) if a and a[0] in ("↑", "↓")}
         if href and appeals[DIR_YEARS.index(info.get("cur_year") or YEAR_FROM)]:
