@@ -2187,12 +2187,22 @@ def _par1(url) -> Optional[str]:
 _TL_YEAR: dict[int, dict] = {}
 
 
+@functools.lru_cache(maxsize=None)
+def _mid_season_c(year: int) -> frozenset:
+    """TennisLink ids whose rating on a list of that year is a C dated during the season. Computer ratings are only
+    dated 12/31, so USTA's lists show a disqualification this way."""
+    return frozenset(_par1(r.get("history_url")) for f in DATA_DIR.glob(f"ntrp_*_{year}.json") for r in _load(f, [])
+                     if r.get("rating_type") == "C" and str(r.get("rating_date") or "").endswith(f"/{year}")
+                     and not r["rating_date"].startswith("12/31"))
+
+
 def _tl_year_levels(year: int) -> dict[str, dict]:
     """{TennisLink par1: {"level", "rating_type"?}} for everyone in that
     year's team crawl (every state: 2026-12-09, Shirin wants each region's rosters filled like Nevada's). The level is the one on her latest roster of the year
     (team rosters list each player's NTRP for that season). When an earlier
     roster that year shows a lower level, she was moved up mid-year: a D
-    (disqualification) rating (Shirin, 2026-11-26: Courtney Long 2024 = 3.0 D)."""
+    (disqualification) rating (Shirin, 2026-11-26: Courtney Long 2024 = 3.0 D).
+    The current season also needs a (DQ) tag or USTA's list to back it."""
     if year in _TL_YEAR:
         return _TL_YEAR[year]
     from engine.crawl_events import load_crawl
@@ -2238,8 +2248,11 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
         now = [lv for k, lv in seq if k >= new_ratings]
         # a rise that only shows once a second record is joined is no proof of a D either (Shirin, 2026-12-28); a
         # real one carries TennisLink's (DQ) tag (_dq_seasons)
+        # and in the season the lists cover, a rise alone is mostly an appeal or a new self-rate: a D needs the tag or
+        # the list's mid-season computer rating (Shirin, 2026-12-30: a tag plus a supporting fact, or strong facts)
         if now and now[0] < seq[-1][1] \
-                and (not person.get("folded") or pid in _dq_marked(year)):
+                and (pid in _dq_marked(year) or not person.get("folded")
+                     and (year != YEAR_FROM or pid in _mid_season_c(year))):
             rec["rating_type"] = "D"
         out[pid] = rec
     _TL_YEAR[year] = out
