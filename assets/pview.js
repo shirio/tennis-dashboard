@@ -504,12 +504,15 @@
       // ratings in color: mixed purple, doubles pink or blue, singles ratings (r.sg, r.os) the same with a soft wash (Shirin, 2026-12-23)
       var qk = mixed ? 'q-x' : g === 'M' ? 'q-m' : 'q-w';
       var cls = [post && 'post', wko && 'wko', qk].filter(Boolean).join(' ');
-      var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g);
+      // the level chip opens its league, as chips do elsewhere; phones hide the League column, so it's their only way there
+      // (Shirin, 2026-12-30)
+      var lvh = leagueHref(r.mh) || leagueHref(r.oh);
+      var lvTxt = r.v, lvHtml = lvChip(r.v, mixed ? 'X' : g, lvh);
       if (lg === 'Tri-Level' && r.fn && r.fn.length > 1) {
         // a Tri-Level line shows the whole flight's range ("3.5–4.5", "6.0–8.0"), like the Leagues page
         // (Shirin, 2026-12-03 for mixed; 2026-12-04 for women's and men's too)
         lvTxt = r.fn[0] + '–' + r.fn[r.fn.length - 1];
-        lvHtml = triChip(r.fn[0], r.fn[r.fn.length - 1], r.fn[r.fn.length >> 1], mixed ? 'X' : g);
+        lvHtml = triChip(r.fn[0], r.fn[r.fn.length - 1], r.fn[r.fn.length >> 1], mixed ? 'X' : g, lvh);
       }
       return '<tr data-y="' + year(r.d) + '" data-lv="' + esc(lvTxt) + '" data-lg="' + esc(lg + (r.ls ? ' ' + r.ls : '')) + '" ' +
         'data-ln="' + esc(ls) + '" data-pt="' + esc(r.pt) + '"' + (mixed ? ' data-x="1"' : '') + (q && !wko ? ' data-d="' + fx(q[1] - q[0], 4) + '"' : '') +

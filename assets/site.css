@@ -372,6 +372,8 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 /* level pills light up as one unit (a Tri flight is one pill, one link) */
 a.lv { transition: filter .12s, transform .12s, box-shadow .12s; }
 a.lv:hover, a.lv:focus-visible { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 3px 6px rgba(40,30,20,.22); position: relative; z-index: 1; }  /* H3 lift, no ring (Shirin) */
+table.pm a.lvx { position: relative; }
+table.pm a.lvx::after { content: ""; position: absolute; inset: -5px -4px -8px; }  /* a small chip, a finger-sized tap */
 a.lv:focus-visible { outline: 1px solid rgba(40,30,20,.55); outline-offset: 1px; }  /* keyboard users still see focus */
 .lv.lvt { padding: 1px 6px; font-weight: 500; }
 /* an open league lists each level with its winner, so its header row drops the pills (Shirin) */
