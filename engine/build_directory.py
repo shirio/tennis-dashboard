@@ -2204,6 +2204,10 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
         _TL_YEAR[year] = _roster_year_levels(year)
         return _TL_YEAR[year]
     first: dict[str, tuple] = {}
+    # Some sections (Reno, Michigan, Arizona) start a season's leagues in the fall before, when rosters still show the
+    # year before's rating: a rise from one of those is the year-end change, not a D (Sheri Feast, 3.5 in Reno in
+    # September 2024, then 4.0 for 2025).
+    new_ratings = (year - 1, 12, 1)
     for m in crawl.get("matches", {}).values():
         k = _mdy_key(m.get("date"))
         if k:
@@ -2215,21 +2219,27 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
         pid = _par1(person.get("history_url"))
         if not pid:
             continue
-        seq = []
+        home, away = [], []
         for t in person.get("teams", []):
             if t.startswith("CHAMP") or t not in first:
                 continue
             for x in (crawl.get("teams", {}).get(t) or {}).get("roster", []):
                 if x.get("name") == person.get("name") and x.get("ntrp"):
                     try:
-                        seq.append((first[t], float(x["ntrp"])))
+                        (home if t.split("|", 1)[0] == person.get("area") else away).append((first[t], float(x["ntrp"])))
                     except ValueError:
                         pass
+        # teams in other districts only fill a season with none at home; "away" says their earlier seasons may be ones
+        # we never crawled, so a first season there isn't a self-rate
+        seq = sorted(home or away)
         if not seq:
             continue
-        seq.sort()
-        rec = {"level": seq[-1][1]}
-        if any(lv < seq[-1][1] for _, lv in seq[:-1]) and seq[0][1] < seq[-1][1]:
+        rec = {"level": seq[-1][1]} if home else {"level": seq[-1][1], "away": True}
+        now = [lv for k, lv in seq if k >= new_ratings]
+        # a rise that only shows once a second record is joined is no proof of a D either (Shirin, 2026-12-28); a
+        # real one carries TennisLink's (DQ) tag (_dq_seasons)
+        if now and now[0] < seq[-1][1] \
+                and (not person.get("folded") or pid in _dq_marked(year)):
             rec["rating_type"] = "D"
         out[pid] = rec
     _TL_YEAR[year] = out
@@ -3149,7 +3159,8 @@ def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str, first_year
     played = sorted(y for y, v in by_year.items() if v.get("level") is not None)
     # a first season is only a self-rate when we'd have seen her earlier seasons (Shirin, 2026-12-10: NorCal's
     # Elaine Smith showed 4.5 S in 2026, but NorCal is only crawled for 2026)
-    if played and played[0] - 1 >= first_year and not by_year[played[0]].get("rating_type"):
+    if played and played[0] - 1 >= first_year and not by_year[played[0]].get("rating_type") \
+            and not by_year[played[0]].get("away"):
         by_year[played[0]] = dict(by_year[played[0]], rating_type="S")
     # name-keyed fixes are Nevada players: on a page outside Nevada a same-name player would get them
     # (Shirin, 2026-12-10: identify people by id, not name)
@@ -4310,7 +4321,7 @@ def build_directory() -> dict:
         if played:
             fy = played[0]
             cover = min(th.get("first") or 9999, TR_FIRST_YEAR) if th else CRAWL_FIRST_YEAR
-            if fy - 1 >= cover and not by_year[fy].get("rating_type"):
+            if fy - 1 >= cover and not by_year[fy].get("rating_type") and not by_year[fy].get("away"):
                 by_year[fy] = dict(by_year[fy], rating_type="S")
         # Manual fixes (data/rating_overrides.json) win over lists and rosters
         for ys, fix in (overrides.get(r["name"]) or {}).items():

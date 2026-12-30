@@ -78,3 +78,36 @@ def test_known_nickname_folds_and_two_candidates_do_not():
     assert _map({"x:a": {"name": "Elizabeth Moore", "teams": [T2]}, "R1": {"name": "Liz Moore", "teams": [T2]}}) == {"x:a": "R1"}
     assert _map({"x:a": {"name": "Kim Moore", "teams": [T2]}, "R1": {"name": "Kimberly Moore", "teams": [T2]},
                  "R2": {"name": "Kimber Moore", "teams": [T2]}}) == {}
+
+
+URL = "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=R1%3d&e=1"
+OC = "SO.CALIFORNIA|2026 OC 55 & OVER MIXED DOUBLES|OC WE 7.0|OC NBTC - EDDIE"
+
+
+def _own_page_map(people, by_url):
+    years = _years(people)
+    years[2026]["player_teams_by_url"] = by_url
+    real, A._genders = A._genders, (lambda years: {})
+    try:
+        return A.alias_map(years)
+    finally:
+        A._genders = real
+
+
+def test_own_page_lists_an_out_of_state_team():
+    """John Shook of Las Vegas on three Orange County teams (Shirin, 2026-12-29)."""
+    people = {"x:a": {"name": "John Shook", "teams": [OC]}, "R1=": {"name": "John Shook", "teams": [T2]}}
+    assert _own_page_map(people, {URL: [T2, OC]}) == {"x:a": "R1="}
+    assert _own_page_map(people, {URL: [T2]}) == {}
+
+
+def test_team_on_two_namesakes_pages_stays_unlinked():
+    people = {"x:a": {"name": "John Shook", "teams": [OC]}, "R1=": {"name": "John Shook", "teams": []},
+              "R2=": {"name": "John Shook", "teams": []}}
+    assert _own_page_map(people, {URL: [OC], URL.replace("R1", "R2"): [OC]}) == {}
+
+
+def test_own_page_teams_carry_to_their_playoffs():
+    club, playoff = "UTAH|2026 ADULT|3.5M|UT/LEE/18&OVER3.5M", "CHAMP|18 & Over|9/6/2026|UTAH/LEE/18&OVER3.5M"
+    people = {"x:p": {"name": "Pat Lee", "teams": [playoff]}, "R1=": {"name": "Pat Lee", "teams": [T2]}}
+    assert _own_page_map(people, {URL: [T2, club]}) == {"x:p": "R1="}

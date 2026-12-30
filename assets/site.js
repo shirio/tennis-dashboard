@@ -255,6 +255,20 @@
   var FKEY = 'tmFollow1';
   function follows() { try { return JSON.parse(localStorage.getItem(FKEY)) || []; } catch (e) { return []; } }
   function saveFollows(a) { try { localStorage.setItem(FKEY, JSON.stringify(a)); } catch (e) {} }
+  // a followed player whose second record was joined to their real one keeps the follow, now under the real page
+  // (sitedata/moved.js {old id: [page, id, name]}; Shirin, 2026-12-29: John Shook had two pages). Old ids start "x:".
+  TM.moved = function (o) { cache.moved = o; };
+  function moveFollows() {
+    if (!follows().some(function (f) { return f.pid && (/^x:/.test(f.pid) || /-\d+\.html$/.test(f.page || '')); })) return Promise.resolve();
+    return load('moved').then(function () {
+      var mv = cache.moved || {}, seen = {}, hit = 0;
+      var a = follows().map(function (f) {
+        var to = mv[f.pid]; if (!to || to[0] === f.page) return f;
+        hit++; return Object.assign({}, f, { id: 'p:' + to[0].replace(/^players\/(nv\/)?|\.html$/g, ''), page: to[0], pid: to[1], n: to[2] });
+      }).filter(function (f) { return seen[f.id] ? false : (seen[f.id] = 1); });
+      if (hit) saveFollows(a);
+    });
+  }
   function isFollowed(id) { return follows().some(function (f) { return f.id === id; }); }
   function toggleFollow(item) {
     var a = follows(), i = a.findIndex(function (f) { return f.id === item.id; });
@@ -3471,7 +3485,7 @@
         IX = areaIX(IX);
         document.querySelectorAll('[data-statename]').forEach(function (el) { el.firstChild.textContent = stName(IX.state, IX.name) + ' '; });
         secPill(IX.state);
-        (page === 'home' ? renderHome : renderLeagues)(IX);
+        if (page === 'home') moveFollows().then(function () { renderHome(IX); }); else renderLeagues(IX);
       });
       return;
     }
