@@ -27,9 +27,6 @@
   },
   "pesZq6M6xDxJ2QQ2A7p9Ww==": {
    "2026": "Lihang Ren (Virginia): 3.0 all year and at year-end (checked by Shirin)"
-  },
-  "oE7m47KgdiwmyiLc8pM72Q==": {
-   "2026": "Meredith Nystrom (Virginia): marked on the weekday 18+ 2.5 team only; 2.5 on every other roster, including teams that started after the last marker (checked by Shirin)"
   }
  },
  "_by_id": {
@@ -375,6 +372,13 @@
     "rating_type": "C",
     "rating_date": "12/31/2025",
     "why": "Dan Murray (Utah): 3.0 C on USTA's 2026 list and three of four rosters; a 4.0 on the fourth had made it look like a D"
+   }
+  },
+  "oE7m47KgdiwmyiLc8pM72Q==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "why": "Meredith Nystrom (Virginia): (DQ)* on the weekday 18+ 2.5 team, no 2.5 matches after it, 3.0 at year-end (checked by Shirin)"
    }
   }
  },
