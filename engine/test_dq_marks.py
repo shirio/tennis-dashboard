@@ -158,7 +158,7 @@ def test_unconfirmed_ds_show_no_letter():
     presumed = [(y, k) for y in (2022, 2023, 2024, 2025) for k, v in BD._tl_year_levels(y).items() if v.get("rating_type") == "D"]
     left = [k for y, k in presumed if str(y) not in fixes.get(k, {})]
     assert len(left) == 1  # Rachel Glaze: her fix, an appeal, is keyed by name
-    assert sum(f.get("rating_type") is None for v in fixes.values() for f in v.values()) == 29
+    assert sum(f.get("rating_type") is None and int(y) < 2026 for v in fixes.values() for y, f in v.items()) == 29
 
 
 def test_a_dqd_players_two_records_join_by_name_and_district():
@@ -196,11 +196,17 @@ def test_reviewed_ds():
     assert kelly in BD._dq_marked(2026)   # the marker stays on the matches
     assert BD._dq_seasons(kelly, {2026: 3.5, 2027: 3.5}.get) == {}
     assert dq_level("3.5c", kelly, 2026) == "3.5c"
-    assert len(BD._dq_not_rating(2026)) == 9 and BD._dq_not_rating(2026) <= BD._dq_marked(2026)
+    assert len(BD._dq_not_rating(2026)) == 10 and BD._dq_not_rating(2026) <= BD._dq_marked(2026)
     assert dq_level("2.5", "oE7m47KgdiwmyiLc8pM72Q==", 2026) == "3.0d"   # Meredith: no 2.5 matches after her last (DQ)*
     nicole = {2026: {"level": 3.0, "rating_type": "C"}, 2027: {"level": 3.0, "rating_type": "C"}}   # no (DQ) marker
     BD._apply_id_overrides(nicole, "cdGHqe8Q62Mh+oBGlnKvAQ==")
     assert nicole[2026]["rating_type"] == "D" and BD._dq_steps(nicole)[2026][0] == 2.5
+    man, eli, matt = "bAenzioehgDDoaykYj2G3Q==", "N4OyxyTTrJPIlwrnzUc2DA==", "DoprJbCcIPfD/FO3ezX+3w=="
+    page = lambda k: BD._crawl_page_years(k, None, "", 9999)[2026]
+    assert (page(man)["level"], page(man)["rating_type"]) == (4.5, None)
+    assert page(eli)["rating_type"] == page(matt)["rating_type"] == "D"
+    devon = "wZMhzKP0TIHnPsUfjmAxkQ=="   # re-rated to 3.0 S, then marked on a 2.5 team
+    assert (page(devon)["level"], page(devon)["rating_type"]) == (3.0, "S") and BD._as_steps(2026)[devon][0] == 2.5
     dan = {2026: {"level": 4.0, "rating_type": "D"}, 2027: {"level": 3.5, "rating_type": "C"}}   # one roster at 4.0
     BD._apply_id_overrides(dan, "BWtdQlPXrqgfbaWf6X9cJw==")
     assert (dan[2026]["level"], dan[2026]["rating_type"]) == (3.0, "C")

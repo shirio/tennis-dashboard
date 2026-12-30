@@ -27,6 +27,9 @@
   },
   "pesZq6M6xDxJ2QQ2A7p9Ww==": {
    "2026": "Lihang Ren (Virginia): 3.0 all year and at year-end (checked by Shirin)"
+  },
+  "wZMhzKP0TIHnPsUfjmAxkQ==": {
+   "2026": "Devon Helm (Colorado): 3.0 S on USTA's list of 11/28/2026, months after the (DQ) on a 2.5 team, so she was re-rated, not disqualified"
   }
  },
  "_by_id": {
@@ -397,6 +400,26 @@
     "changed": "6/29/2026",
     "rating_date": "6/29/2026",
     "why": "Nicole Langlie (Utah): 2.5, moved to 3.0 on 6/29/2026; TennisLink has no (DQ) marker for her (confirmed by Shirin)"
+   }
+  },
+  "bAenzioehgDDoaykYj2G3Q==": {
+   "2026": {
+    "level": 4.5,
+    "rating_type": null,
+    "why": "Manuela Dos Santos (Colorado): 5.0 C dated 11/8/2026, but played 4.5 at Nationals on 11/13-14/2026, so not disqualified (Shirin)"
+   }
+  },
+  "N4OyxyTTrJPIlwrnzUc2DA==": {
+   "2026": {
+    "level": 4.0,
+    "rating_type": "D",
+    "from": {
+     "level": 3.5,
+     "rating_type": ""
+    },
+    "changed": "4/27/2026",
+    "rating_date": "4/27/2026",
+    "why": "Eliott McPeak (Idaho): 4.0 C dated 4/27/2026; only his 8.0 mixed lines with a 4.5 partner before then were awarded away, so he was a 3.5"
    }
   }
  },

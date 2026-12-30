@@ -2188,12 +2188,12 @@ _TL_YEAR: dict[int, dict] = {}
 
 
 @functools.lru_cache(maxsize=None)
-def _mid_season_c(year: int) -> frozenset:
-    """TennisLink ids whose rating on a list of that year is a C dated during the season. Computer ratings are only
+def _mid_season_c(year: int) -> dict:
+    """{TennisLink id: level} for players whose rating on a list of that year is a C dated during the season. Computer ratings are only
     dated 12/31, so USTA's lists show a disqualification this way."""
-    return frozenset(_par1(r.get("history_url")) for f in DATA_DIR.glob(f"ntrp_*_{year}.json") for r in _load(f, [])
-                     if r.get("rating_type") == "C" and str(r.get("rating_date") or "").endswith(f"/{year}")
-                     and not r["rating_date"].startswith("12/31"))
+    return {_par1(r.get("history_url")): float(r["level"]) for f in DATA_DIR.glob(f"ntrp_*_{year}.json")
+            for r in _load(f, []) if r.get("rating_type") == "C" and r.get("level")
+            and str(r.get("rating_date") or "").endswith(f"/{year}") and not r["rating_date"].startswith("12/31")}
 
 
 def _tl_year_levels(year: int) -> dict[str, dict]:
@@ -2251,7 +2251,7 @@ def _tl_year_levels(year: int) -> dict[str, dict]:
         # and in the season the lists cover, a rise alone is mostly an appeal or a new self-rate: a D needs the tag or
         # the list's mid-season computer rating (Shirin, 2026-12-30: a tag plus a supporting fact, or strong facts)
         if now and now[0] < seq[-1][1] \
-                and (pid in _dq_marked(year) or not person.get("folded")
+                and (pid in _dq_marked(year) - _dq_not_rating(year) or not person.get("folded")
                      and (year != YEAR_FROM or pid in _mid_season_c(year))):
             rec["rating_type"] = "D"
         out[pid] = rec
@@ -3231,6 +3231,10 @@ def _crawl_page_years(tl_pid: str | None, nl: dict | None, name: str, first_year
                 if y > ry and v.get("level") is not None and not v.get("rating_type") \
                         and float(v["level"]) == float(nl["level"]):
                     by_year[y] = dict(v, rating_type=nl.get("rating_type"))
+    # a computer rating dated mid-season is a D, tag or not, unless a fix in data/rating_overrides.json has evidence to
+    # the contrary (Shirin, 2026-12-30: Manuela Dos Santos played Nationals at the old level after it)
+    if YEAR_FROM in by_year and (l_ := _mid_season_c(YEAR_FROM).get(tl_pid)) is not None:
+        by_year[YEAR_FROM] = {"level": l_, "rating_type": "D"}
     _fill_letters(by_year, tl_pid)
     _fill_manual(by_year, tl_pid)
     _self_rate_after_gap(by_year)
