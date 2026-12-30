@@ -210,7 +210,7 @@ def test_reviewed_ds():
     assert BD._overrides_by_id()[matt]["2026"]["from"]["level"] == 2.5
     juan = {2026: {"level": 4.5}, 2027: {"level": 5.0, "rating_type": "C"}}   # from 5/4, two days after his last 4.5 match
     BD._apply_id_overrides(juan, "vMCKx6bXOAOfargf1byWKw==")
-    assert BD._mid_steps(juan, "vMCKx6bXOAOfargf1byWKw==")[2026] == [4.5, "", 0.34] and juan[2026]["rating_type"] == "D"
+    assert BD._mid_steps(juan, "vMCKx6bXOAOfargf1byWKw==")[2026] == [4.5, "S", 0.34] and juan[2026]["rating_type"] == "D"
     dan = {2026: {"level": 4.0, "rating_type": "D"}, 2027: {"level": 3.5, "rating_type": "C"}}   # one roster at 4.0
     BD._apply_id_overrides(dan, "BWtdQlPXrqgfbaWf6X9cJw==")
     assert (dan[2026]["level"], dan[2026]["rating_type"]) == (3.0, "C")

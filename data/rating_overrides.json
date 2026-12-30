@@ -454,10 +454,10 @@
     "rating_type": "D",
     "from": {
      "level": 4.5,
-     "rating_type": ""
+     "rating_type": "S"
     },
     "changed": "5/4/2026",
-    "why": "Juan Pablo Gonzalez (NorCal): 5.0 D from 5/4/2026 (confirmed by Shirin), two days after his last 4.5 match; only 5.0 and Combo 9.5 matches after it",
+    "why": "Juan Pablo Gonzalez (NorCal): 4.5 S, then 5.0 D from 5/4/2026 (both confirmed by Shirin), two days after his last 4.5 match; only 5.0 and Combo 9.5 matches after it",
     "rating_date": "5/4/2026"
    }
   }
