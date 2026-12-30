@@ -2191,7 +2191,12 @@ _TL_YEAR: dict[int, dict] = {}
 def _mid_season_c(year: int) -> dict:
     """{TennisLink id: level} for players whose rating on a list of that year is a C dated during the season. Computer ratings are only
     dated 12/31, so USTA's lists show a disqualification this way."""
-    return {_par1(r.get("history_url")): float(r["level"]) for f in DATA_DIR.glob(f"ntrp_*_{year}.json")
+    return {k: float(r["level"]) for k, r in _mid_season_rows(year).items()}
+
+
+@functools.lru_cache(maxsize=None)
+def _mid_season_rows(year: int) -> dict:
+    return {_par1(r.get("history_url")): r for f in DATA_DIR.glob(f"ntrp_*_{year}.json")
             for r in _load(f, []) if r.get("rating_type") == "C" and r.get("level")
             and str(r.get("rating_date") or "").endswith(f"/{year}") and not r["rating_date"].startswith("12/31")}
 
@@ -3104,7 +3109,60 @@ def _mid_steps(by_year: dict, tl_id: str | None) -> dict[int, list]:
     v = by_year.get(YEAR_FROM) or {}
     out = {YEAR_FROM: st} if st and v.get("level") is not None and v.get("rating_type") != "D" \
         and str(YEAR_FROM) not in fixed else {}
-    return {**out, **_dq_steps(by_year)}
+    return {**out, **{y: d for y in by_year if (d := _d_start(y, by_year[y], tl_id))}, **_dq_steps(by_year)}
+
+
+@functools.lru_cache(maxsize=None)
+def _dq_before(year: int) -> dict[str, tuple[list, float, float | None]]:
+    """{TennisLink id: (their roster levels that season in match order, the lowest single-level flight they were
+    tagged (DQ) on or else played, how far into the year the rating changed)} for that season's rating D's: a (DQ) tag
+    or a computer rating dated mid-season."""
+    from engine.crawl_events import dq_names, load_crawl
+    from engine.crawl_history import norm_name
+    dated, out = _mid_season_c(year), {}
+    ids = (_dq_marked(year) - _dq_not_rating(year)) | set(dated)
+    crawl = (load_crawl(year) or {}) if ids else {}
+    ms, teams, rows = crawl.get("matches") or {}, crawl.get("teams") or {}, {}
+    for p in (crawl.get("people") or {}).values():
+        k = p.get("tl_pid") or _par1(p.get("history_url"))
+        if k not in ids:
+            continue
+        nm = norm_name(p.get("name"))
+        for mid, line, side in p.get("matches") or []:
+            m = ms.get(mid) or {}
+            d = _mdy_key(m.get("date"))
+            if not d or d[0] != year:
+                continue
+            t = next((teams[t] for t in m.get("teams") or [] if (teams.get(t) or {}).get("name") == m.get(side)), {})
+            try:
+                lv = next((float(x.get("ntrp") or 0) for x in t.get("roster") or [] if norm_name(x.get("name")) == nm), 0)
+            except ValueError:
+                lv = 0
+            fl = m.get("flight") or ""
+            one = re.findall(r"\b[1-7]\.[05](?!\d)", fl)
+            one = float(one[0]) if len(one) == 1 and not re.search(r"mixed|combo|tri-?level", f"{m.get('league')} {fl}", re.I) else 0
+            tag = any(nm in map(norm_name, dq_names(ln)) for ln in m.get("lines") or [] if ln.get("line") == line)
+            rows.setdefault(k, []).append((d, lv, one, tag))
+    when = {k: _mdy_key(r["rating_date"]) for k, r in _mid_season_rows(year).items()}
+    for k, rs in rows.items():
+        rs.sort()
+        tags = [r for r in rs if r[3]]
+        d = when.get(k) or (tags[-1][0] if tags else None)
+        fl = [r[2] for r in tags or rs if r[2]]
+        out[k] = ([r[1] for r in rs if r[1]], min(fl, default=0.0), round((d[1] - 1 + d[2] / 31) / 12, 2) if d else None)
+    return out
+
+
+def _d_start(year: int, v: dict, tl_id: str | None) -> list | None:
+    """[level before, "", how far into the year] for a D with no hand-written "from" (Shirin, 2026-12-30: "Somebody
+    should always have their starting point before the D"). The level before is the first lower one a roster of that
+    season shows; rosters read after the DQ may only show the new one, and then it's the level of the team they were
+    disqualified from. The letter stays blank: TennisLink doesn't keep it. A presumed D (no tag, no date) has no step."""
+    if v.get("rating_type") != "D" or v.get("level") is None or not CRAWL_FIRST_YEAR <= year <= YEAR_FROM or not tl_id:
+        return None
+    rosters, flight, at = _dq_before(year).get(tl_id) or ([], 0.0, None)
+    was = next((x for x in rosters if x < float(v["level"])), 0) or (flight if flight < float(v["level"]) else 0)
+    return [was, "", at if at is not None else .5] if was else None
 
 
 def _fill_manual(by_year: dict, tl_id: str | None) -> None:

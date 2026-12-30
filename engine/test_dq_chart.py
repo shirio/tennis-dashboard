@@ -56,3 +56,33 @@ def test_mid_year_appeals_and_self_rates_step(monkeypatch):
     assert BD._mid_steps({y: {"level": 2.5}}, "x") == {y: [2.5, "", 0.5, 3.0, "A"]}
     assert BD._mid_steps({y: {"level": 3.0, "rating_type": "D"}}, "x") == {}
     assert _yr_row({"ap": {y: "u"}, "dq": {y: [2.5, "", 0.5, 3.0, "A"]}}, (y, 2.5, None)) == [y, 3.0, "A", None, [2.5, "", 0.5]]
+
+
+def test_every_d_has_a_starting_point(monkeypatch):
+    """Shirin, 2026-12-30: Juan Pablo Gonzalez's chart opened at 5.0d; it starts at the level before the D."""
+    from engine import build_directory as BD, crawl_events as C
+    y = BD.YEAR_FROM
+
+    def step(rosters, level=5.0, tagged=True, dated=None):
+        ln = [{"line": "#1 Doubles", "players_home": ["A B", "C D"], "players_away": [], "marks": {"A B": "DQ*"} if tagged and i == 0 else {}}
+              for i in range(len(rosters))]
+        crawl = {"people": {"p": {"name": "A B", "tl_pid": "x", "matches": [[str(i), "#1 Doubles", "home"] for i in range(len(rosters))]}},
+                 "teams": {f"t{i}": {"name": f"T{i}", "roster": [{"name": "A B", "ntrp": lv}]} for i, (_, _, lv) in enumerate(rosters)},
+                 "matches": {str(i): {"date": f"{d}/{y}", "home": f"T{i}", "flight": fl, "teams": [f"t{i}"], "lines": [ln[i]]}
+                             for i, (d, fl, _) in enumerate(rosters)}}
+        monkeypatch.setattr(C, "load_crawl", lambda year: crawl)
+        monkeypatch.setattr(BD, "_dq_marked", lambda year: frozenset({"x"}) if tagged else frozenset())
+        monkeypatch.setattr(BD, "_mid_season_rows", lambda year: {"x": {"level": level, "rating_date": dated}} if dated else {})
+        BD._mid_season_c.cache_clear()
+        BD._dq_before.cache_clear()
+        return BD._d_start(y, {"level": level, "rating_type": "D"}, "x")
+    try:
+        assert step([("2/28", "Men's 4.5", "4.5"), ("9/7", "Combo 9.5", "5.0")]) == [4.5, "", 0.16]
+        assert step([("6/14", "Men's 4.5", "5.0")]) == [4.5, "", 0.45]                       # roster read after the DQ: the team's level
+        assert step([("6/14", "Men's 4.5", "4.0")]) == [4.0, "", 0.45]                       # was playing up
+        assert step([("4/10", "Men's 4.5", "4.5")], tagged=False, dated=f"5/15/{y}") == [4.5, "", 0.37]
+        assert step([("4/10", "Men's 4.5", "4.5")], tagged=False) is None                    # presumed: no step
+        assert BD._d_start(y, {"level": 5.0, "rating_type": "C"}, "x") is None
+    finally:
+        BD._mid_season_c.cache_clear()
+        BD._dq_before.cache_clear()
