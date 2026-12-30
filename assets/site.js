@@ -3206,7 +3206,10 @@
         return { p: t[0], w: w, two: t[3], wr: t[0].classList.contains('wr'), was: h(t[0]), line: parseFloat(getComputedStyle(t[0]).lineHeight) };
       }).filter(function (x) { return x && room.get(x.w) >= x.line; });
       // try them all, measure once, then put back the ones that don't fit
-      todo.forEach(function (x) { x.p.classList.add('full'); x.p.classList.toggle('wr', x.two); });
+      todo.forEach(function (x) {
+        x.p.classList.add('full'); x.p.classList.toggle('wr', x.two);
+        if (x.two) { var fn = x.p.querySelector('.fn'); fn.textContent = fn.textContent.replace(/-/g, '\u2011'); }  // Lara / Norman-Stowers, not Lara Norman- / Stowers
+      });
       todo.forEach(function (x) { x.more = h(x.p) - x.was; x.over = x.p.scrollWidth > x.p.clientWidth + 1; });
       todo.forEach(function (x) {
         if (!x.over && x.more <= room.get(x.w)) { room.set(x.w, room.get(x.w) - x.more); return; }
