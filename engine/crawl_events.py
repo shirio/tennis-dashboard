@@ -97,6 +97,44 @@ def merge_crawls(parts: list[dict]) -> dict:
     return out
 
 
+def fill_blank_teams(crawl: dict) -> int:
+    """Scorecards read without their two team names (eight Nevada Mixed 6.0 matches in spring 2025): each team's own page
+    lists its matches, so the two pages that list this one are its teams, and the rosters say which was home. Left alone
+    unless exactly two teams list it and everyone on a side is on that team's roster, and only that way round. Changes
+    ``crawl`` in place; returns matches filled."""
+    from engine.crawl_history import norm_name
+    teams = crawl.get("teams") or {}
+    blank = {m["tl_id"]: m for m in (crawl.get("matches") or {}).values()
+             if m.get("kind") == "league" and m.get("lines") and not m.get("home") and not m.get("away") and m.get("tl_id")}
+    listed: dict = {i: [] for i in blank}
+    for tid, t in teams.items() if blank else ():
+        for i in t.get("match_ids") or []:
+            if i in listed:
+                listed[i].append(tid)
+    n = 0
+    renamed: dict = {}  # match key -> (home team, away team)
+    for i, m in blank.items():
+        if len(listed[i]) != 2:
+            continue
+        side = [{norm_name(p) for ln in m["lines"] for p in ln.get(k) or []} for k in ("players_home", "players_away")]
+        on = {t: {norm_name(p.get("name") or "") for p in teams[t].get("roster") or []} for t in listed[i]}
+        ways = [(h, a) for h, a in (listed[i], listed[i][::-1]) if side[0] and side[1] and side[0] <= on[h] and side[1] <= on[a]]
+        if len(ways) != 1:
+            continue
+        old = m.get("teams") or []
+        m["teams"] = list(ways[0])
+        m["home"], m["away"] = (teams[t].get("name") or "" for t in ways[0])
+        renamed[f"L{i}"] = (set(old), ways[0])
+        n += 1
+    for p in (crawl.get("people") or {}).values() if renamed else ():
+        got = [renamed[r[0]] + (r[2],) for r in p.get("matches") or [] if r[0] in renamed]
+        if got:
+            blanks = set().union(*(g[0] for g in got))
+            p["teams"] = list(dict.fromkeys([t for t in p.get("teams") or [] if t not in blanks] +
+                                            [g[1][0 if g[2] == "home" else 1] for g in got]))
+    return n
+
+
 def join_same_slots(crawl: dict) -> int:
     """One name on one side of one scorecard line is one person, even when two regions' files, resolved apart, gave
     them different ids: Nationals players are ``x:`` people in the files of their opponents' states and TennisLink
@@ -178,6 +216,7 @@ def _read_crawl(year: int) -> Optional[dict]:
     files = sorted(crawl_dir(year).glob("*.json")) if crawl_dir(year).is_dir() else []
     if files:
         crawl = merge_crawls([json.loads(f.read_text()) for f in files])
+        fill_blank_teams(crawl)
         join_same_slots(crawl)
     else:
         p = crawl_path(year)
