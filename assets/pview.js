@@ -165,7 +165,9 @@
   // Year-end level step graph (G2, Shirin 2026-12-01): the line blends through each year's level color,
   // solid level-colored dots with a white ring, labels in the level color deepened toward ink. A move of k half levels
   // is drawn as k stairs. A dashed green/red step leads to our estimate for next year when Bump calls a move.
-  function histSvg(yrsIn, bump, level, letter, gender) {
+  // tight = the phone's version: years sit close, and only the ratings that say something new get a label: the first and the
+  // last, every level change, every appeal, and the first one after a skipped year (Shirin's Round 91 B, 2026-12-30)
+  function histSvg(yrsIn, bump, level, letter, gender, tight) {
     var g = gender === 'M' ? 'M' : 'W', ink = g === 'M' ? '#0E1A2E' : '#2A0E1E', cur = D.cy;
     var known = [];
     // k[3] = the computer's level for an appealed year: an appeal down moved them 0.5 below it, an appeal up 0.5 above
@@ -190,13 +192,34 @@
     var w = Math.max(140, 44 * years.length);
     var vals = known.map(function (k) { return k[1]; }).concat(known.filter(function (k) { return k[3] != null; }).map(function (k) { return k[3]; }), est != null ? [est] : []);
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = Math.max(hi - lo, 0.5);
-    var top = 20, ph = 18, h = top + ph + 18, xs = {};
+    var top = 20, ph = tight && hi === lo ? 4 : 18, h = top + ph + 18, xs = {};
     // a DQ's year is at least 68px wide, so its two labels never touch; as the last year on the chart it gets its own room
     var gap = (w - 32) / Math.max(1, years.length - 1), wide = {}, xn = 16;
     known.forEach(function (k) { if (k[4] != null) wide[k[0]] = 1; });
     years.forEach(function (yy, i) { xs[yy] = xn; xn += i === years.length - 1 ? (wide[yy] ? 40 : 0) : wide[yy] ? Math.max(68, gap) : gap; });
     if (Object.keys(wide).length) w = Math.max(w, Math.round(xn + 16));
+    if (tight) {
+      var X = 16, at = [];
+      known.forEach(function (k, i) {
+        var p = known[i - 1], q = p && Math.abs(k[1] - p[1]) / span * ph;
+        k.quiet = !!p && i < known.length - 1 && p[1] === k[1] && k[2] !== 'a' && k[3] == null && k[0] - p[0] <= 1;
+        // a labeled drop needs room for its riser, and two labels at nearly one height need room for each other
+        if (p) X += (k[1] < p[1] && !k.quiet ? 34 : !p.quiet && !k.quiet && q < 14 ? 29 : 25) + 25 * Math.max(0, k[0] - p[0] - 1);
+        at.push(X);
+      });
+      if (est != null) X += 34;
+      // a short history has room to spare, so it doesn't bunch up
+      var grow = X > 16 ? Math.max(1, (Math.min(120, 32 + 44 * (Math.max(years.length, known.length + (est != null ? 1 : 0)) - 1)) - 32) / (X - 16)) : 1;
+      w = Math.ceil(16 + (X - 16) * grow + 16);
+      known.forEach(function (k, i) { k.x = 16 + (at[i] - 16) * grow; if (k[4] == null) xs[k[0]] = k.x; });
+      known.forEach(function (k, i) {  // skipped years, evenly between the ratings on either side
+        var p = known[i - 1]; if (!p) return;
+        for (var y = p[0] + 1; y < k[0]; y++) xs[y] = p.x + (k.x - p.x) * (y - p[0]) / (k[0] - p[0]);
+      });
+      if (est != null) xs[years[years.length - 1]] = w - 16;
+    }
     function xk(k) {
+      if (k.x != null) return k.x;
       if (k[4] == null) return xs[k[0]];
       var a = xs[k[0]], b = xs[k[0] + 1];
       return b == null ? a + 40 : Math.min(b - 32, Math.max(a + 32, a + k[4] * (b - a)));
@@ -250,8 +273,8 @@
           '<circle cx="' + fx(x, 1) + '" cy="' + fx(yg, 1) + '" r="3.5" fill="#FFFFFF" stroke="' + col(k[1]) + '" stroke-width="1.3" stroke-dasharray="2 1.6"/>';
         ly = Math.min(yg, yd);
       }
-      out += '<circle cx="' + fx(x, 1) + '" cy="' + fx(yd, 1) + '" r="4" fill="' + col(k[1]) + '" stroke="#FFFFFF" stroke-width="1.5"/>' +
-        '<text x="' + fx(x, 1) + '" y="' + fx(ly - 8, 1) + '" font-size="12" font-weight="500" text-anchor="middle" fill="' + labCol(k[1]) + '">' + fx(k[1], 1) + k[2] + '</text>';
+      out += '<circle cx="' + fx(x, 1) + '" cy="' + fx(yd, 1) + '" r="4" fill="' + col(k[1]) + '" stroke="#FFFFFF" stroke-width="1.5"/>' + (k.quiet ? '' :
+        '<text x="' + fx(x, 1) + '" y="' + fx(ly - 8, 1) + '" font-size="12" font-weight="500" text-anchor="middle" fill="' + labCol(k[1]) + '">' + fx(k[1], 1) + k[2] + '</text>');
     });
     out += years.map(function (yy) { return '<text x="' + fx(xs[yy], 1) + '" y="' + (h - 3) + '" font-size="11" text-anchor="middle" fill="#8E978B">’' + String(yy).slice(2) + '</text>'; }).join('');
     return '<svg class="hist-svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" font-family="Inter, sans-serif" ' +
@@ -309,10 +332,10 @@
     // longest that fits beside the name (Shirin, 2026-12-02)
     var hist = histSvg(D.yrs, D.bp, D.lv, D.lt, g);
     var yrs = (D.yrs || []).filter(function (t) { return t[1] != null && (!D.cy || t[0] <= D.cy); });
-    var mHist = hist;
+    var mHist = histSvg(D.yrs, D.bp, D.lv, D.lt, g, true);
     if (yrs.length) {
       var base = Math.min(yrs.length, D.bv ? 2 : 3), vars = [];
-      for (var k = base; k <= yrs.length; k++) vars.push(histSvg(yrs.slice(-k), D.bp, D.lv, D.lt, g));
+      for (var k = base; k <= yrs.length; k++) vars.push(histSvg(yrs.slice(-k), D.bp, D.lv, D.lt, g, true));
       mHist = vars.map(function (v, i) { return v ? '<span class="mhv"' + (i === 0 ? '' : ' hidden') + '>' + v + '</span>' : ''; }).join('');
     }
     out.dh = hist ? '<div class="dhist">' + hist + '</div>' : '';
