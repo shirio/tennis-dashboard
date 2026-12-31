@@ -3155,13 +3155,35 @@
     over.forEach(function (t) { t.classList.add('tight'); });
   }
   // a match row is two bands: the players and the score, then the team names and the chance. When a team name wraps, --tx
-  // tells the row how much taller its bottom band is, so the last set stays level with the last player (Shirin, 2026-12-30)
+  // tells the row how much taller its bottom band is, so the last set stays level with the last player (Shirin, 2026-12-30).
+  // That lineup gives way when it would cost a line: a side whose names can drop into the empty line above its own team
+  // does, and a score standing above everyone else comes down toward the chance (Shirin, 2026-12-30)
   TM.teamLines = function () {
-    var rows = [].slice.call(document.querySelectorAll('table.pm:not(.pin-copy) tbody tr')).filter(function (tr) { return tr.offsetParent; });
-    rows.forEach(function (tr) { tr.style.removeProperty('--tx'); });
+    var LINE = 15.6, rows = [].slice.call(document.querySelectorAll('table.pm:not(.pin-copy) tbody tr')).filter(function (tr) { return tr.offsetParent; });
+    rows.forEach(function (tr) { [tr].concat([].slice.call(tr.cells)).forEach(function (x) { x.style.removeProperty('--tx'); }); });
     rows.map(function (tr) {
-      return Math.max.apply(null, [0].concat([].map.call(tr.querySelectorAll('.cw > .tm'), function (m) { return m.getBoundingClientRect().height; }))) - 17.6;
-    }).forEach(function (x, i) { if (x > 1) rows[i].style.setProperty('--tx', x.toFixed(1) + 'px'); });
+      var cells = [].slice.call(tr.cells), sc = tr.querySelector('.c-sc');
+      // how tall the row would be for this cell alone
+      function need(td, el) { return td.offsetHeight - (el.getBoundingClientRect().top - td.getBoundingClientRect().top - parseFloat(getComputedStyle(td).paddingTop)); }
+      var sides = cells.map(function (td) {
+        var w = td.querySelector('.cw'), m = w && w.querySelector(':scope > .tm'); if (!m) return null;
+        var t = m.getBoundingClientRect().height;
+        return { td: td, tm: t, names: w.getBoundingClientRect().height - t, need: need(td, w) };
+      }).filter(Boolean);
+      var most = function (k) { return Math.max.apply(null, [0].concat(sides.map(function (s) { return s[k]; }))); };
+      var tx = most('tm') - 17.6; if (!(tx > 1)) return null;
+      var top = sc && [].filter.call(sc.children, function (c) { return c.offsetHeight; })[0], score = top ? need(sc, top) : 0;
+      var level = Math.max.apply(null, sides.map(function (s) { return s.need + most('tm') - s.tm; })), least = Math.max(most('need'), score);
+      var pack = level - least > 10, tall = pack ? least : Math.max(level, least), sx = tx;
+      if (pack) sx = Math.max(0, sides.reduce(function (a, b) { return b.names > a.names ? b : a; }).tm - 17.6);
+      while (sx > 0 && score + sx > tall + 6) sx = Math.max(0, sx - LINE);
+      return { tr: tr, tx: tx, pack: pack, sides: sides, sc: sc, sx: sx };
+    }).forEach(function (r) {
+      if (!r) return;
+      r.tr.style.setProperty('--tx', r.tx.toFixed(1) + 'px');
+      if (r.pack) r.sides.forEach(function (s) { s.td.style.setProperty('--tx', '0px'); });
+      if (r.sc && r.sx !== r.tx) r.sc.style.setProperty('--tx', r.sx.toFixed(1) + 'px');
+    });
   };
   // phones: each partner/opponent shows their full name when it fits on its line with the rating and change, else
   // initial + last name; decided per name, from the column widths the short names give (Shirin, 2026-12-04)
@@ -3197,14 +3219,14 @@
       return todo.filter(function (t) { return !t[1] && t[0].querySelector('.fn').textContent !== t[0].querySelector('.sn').textContent.replace(/\u00A0/g, ' '); });
     }
     // a short name grows to the full name when the row is already tall enough that this side has the lines to spare: the
-    // rating drops under it, and a name wider than its column takes two lines (Shirin, 2026-12-30)
+    // rating drops under it, and in singles a name wider than its column takes two lines (Shirin, 2026-12-30)
     function spare(todo) {
       var room = new Map(), h = function (p) { return p.getBoundingClientRect().height; };
       todo = todo.map(function (t) {
         var w = t[0].closest('.cw'), td = w && w.parentNode; if (!w) return null;
         if (!room.has(w)) room.set(w, w.getBoundingClientRect().top - td.getBoundingClientRect().top - parseFloat(getComputedStyle(td).paddingTop) + 1);
-        return { p: t[0], w: w, two: t[3], wr: t[0].classList.contains('wr'), was: h(t[0]), line: parseFloat(getComputedStyle(t[0]).lineHeight) };
-      }).filter(function (x) { return x && room.get(x.w) >= x.line; });
+        return { p: t[0], w: w, two: t[3], one: td.querySelectorAll('.pn').length < 2, wr: t[0].classList.contains('wr'), was: h(t[0]), line: parseFloat(getComputedStyle(t[0]).lineHeight) };
+      }).filter(function (x) { return x && room.get(x.w) >= x.line && (x.one || !x.two); });
       // try them all, measure once, then put back the ones that don't fit
       todo.forEach(function (x) {
         x.p.classList.add('full'); x.p.classList.toggle('wr', x.two);
