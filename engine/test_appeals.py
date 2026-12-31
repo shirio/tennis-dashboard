@@ -45,6 +45,40 @@ class AppealCallTest(unittest.TestCase):
         self.assertIsNone(appeal_call("3.0", None, {})["dir"])
 
 
+def test_guess_matches_nevadas_known_appeals():
+    """USTA's Nevada list from before the appeals says which way each really went; our estimates must agree."""
+    import json
+    from engine.appeals import ROOT, appeal_guess, load_estimates
+    from engine.build_directory import _par1
+    comp = {_par1(r["history_url"]): r["level"] for r in json.loads((ROOT / "data/ntrp_nv_2027_computer.json").read_text())}
+    n = 0
+    for r in json.loads((ROOT / "data/ntrp_nv_2027.json").read_text()):
+        k = _par1(r["history_url"])
+        if r.get("rating_type") != "A" or not comp.get(k) or float(comp[k]) == float(r["level"]) or k not in load_estimates(2026):
+            continue
+        want = "down" if float(comp[k]) > float(r["level"]) else "up"
+        assert appeal_guess(r["level"], None, 2026, k)["dir"] == want, r["name"]
+        n += 1
+    assert n >= 40
+
+
+def test_guess_outside_nevada(monkeypatch):
+    from engine import appeals as A
+    from engine import build_directory as BD
+    monkeypatch.setattr(A, "load_estimates", lambda y: {2026: {"x": 3.05, "z": 3.60}}.get(y, {}))
+    call = lambda *a: (g := A.appeal_guess(*a)) and (g["dir"], g["close"])
+    assert call(3.5, 3.5, 2026, "x") == ("up", False) and call(3.5, 3.5, 2026, "z") == ("down", False)
+    assert call(3.5, 3.0, 2026, "z") == ("down", True)      # moved up in the season, then rated above that
+    assert call(3.5, 4.0, 2026, "x") == ("down", False)     # played a level higher
+    assert call(3.5, None, 2025, "x") == ("up", True)       # a year older than our estimates
+    assert call(3.5, 3.5, 2026, "nobody") is None and call(2.5, 2.5, 2026, "nobody") == ("down", False)
+    andrew = "W0YLhuYUy5pDqD9D2smxyg=="                     # Shirin: 4.0 S, 4.5 S, then down from 5.0
+    lv, lt = [None] * len(BD.DIR_YEARS), [None] * len(BD.DIR_YEARS)
+    BD._override_cells(lv, lt, andrew)
+    row = BD._appeal_row(lv, lt, {}, andrew)
+    assert (lt[-2], lt[-1], row[-1][0], row[-2]) == ("S", "A", "↓", None)
+
+
 if __name__ == "__main__":
     unittest.main()
 

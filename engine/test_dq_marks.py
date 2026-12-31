@@ -158,7 +158,7 @@ def test_unconfirmed_ds_show_no_letter():
     presumed = [(y, k) for y in (2022, 2023, 2024, 2025) for k, v in BD._tl_year_levels(y).items() if v.get("rating_type") == "D"]
     left = [k for y, k in presumed if str(y) not in fixes.get(k, {})]
     assert len(left) == 1  # Rachel Glaze: her fix, an appeal, is keyed by name
-    assert sum(f.get("rating_type") is None for v in fixes.values() for f in v.values()) == 29
+    assert sum(f.get("rating_type") is None and int(y) < 2026 for v in fixes.values() for y, f in v.items()) == 29
 
 
 def test_a_dqd_players_two_records_join_by_name_and_district():
@@ -196,7 +196,35 @@ def test_reviewed_ds():
     assert kelly in BD._dq_marked(2026)   # the marker stays on the matches
     assert BD._dq_seasons(kelly, {2026: 3.5, 2027: 3.5}.get) == {}
     assert dq_level("3.5c", kelly, 2026) == "3.5c"
-    assert len(BD._dq_not_rating(2026)) == 10 and BD._dq_not_rating(2026) <= BD._dq_marked(2026)
+    assert len(BD._dq_not_rating(2026)) == 14 and BD._dq_not_rating(2026) <= BD._dq_marked(2026)
+    assert dq_level("2.5", "oE7m47KgdiwmyiLc8pM72Q==", 2026) == "3.0d"   # Meredith: no 2.5 matches after her last (DQ)*
+    nicole = {2026: {"level": 3.0, "rating_type": "C"}, 2027: {"level": 3.0, "rating_type": "C"}}   # no (DQ) marker
+    BD._apply_id_overrides(nicole, "cdGHqe8Q62Mh+oBGlnKvAQ==")
+    assert nicole[2026]["rating_type"] == "D" and BD._dq_steps(nicole)[2026][0] == 2.5
+    man, eli, matt = "bAenzioehgDDoaykYj2G3Q==", "N4OyxyTTrJPIlwrnzUc2DA==", "DoprJbCcIPfD/FO3ezX+3w=="
+    page = lambda k: BD._crawl_page_years(k, None, "", 9999)[2026]
+    assert (page(man)["level"], page(man)["rating_type"]) == (4.5, None)
+    assert page(eli)["rating_type"] == page(matt)["rating_type"] == "D"
+    devon = "wZMhzKP0TIHnPsUfjmAxkQ=="   # re-rated to 3.0 S, then marked on a 2.5 team
+    assert (page(devon)["level"], page(devon)["rating_type"]) == (3.0, "S") and BD._as_steps(2026)[devon][0] == 2.5
+    assert BD._overrides_by_id()[matt]["2026"]["from"]["level"] == 2.5
+    juan = {2026: {"level": 4.5}, 2027: {"level": 5.0, "rating_type": "C"}}   # from 5/4, two days after his last 4.5 match
+    BD._apply_id_overrides(juan, "vMCKx6bXOAOfargf1byWKw==")
+    assert BD._mid_steps(juan, "vMCKx6bXOAOfargf1byWKw==")[2026] == [4.5, "S", 0.34] and juan[2026]["rating_type"] == "D"
+    liz = "JnoSUkGgaHdbG853MFOVcg=="   # tagged on a 3.0 team, still a 3.5 S on USTA
+    assert (page(liz)["level"], page(liz)["rating_type"]) == (3.5, "S") and BD._mid_steps({2026: page(liz)}, liz) == {}
+    for k, was, now, at in (("Ri4RR6gR/IiWY9fpcZC0/A==", 4.5, 5.0, 0.49), ("XoJNU4zXil/awCFrQVlDow==", 4.0, 4.5, 0.33)):
+        assert k in BD._dq_marked(2026) and k not in BD._dq_rated(2026)   # Adam Walter, Jeremy Novick: S on USTA's list
+        assert BD._as_steps(2026)[k] == [was, "S", at, now, "S"]
+    sanj = BD._crawl_page_years("vRgrlCrtwDAZ6bV01uRXrA==", None, "", 9999)   # self-rated up, not disqualified
+    assert [(sanj[y]["level"], sanj[y]["rating_type"]) for y in (2025, 2026)] == [(3.0, "S"), (3.5, "S")]
+    assert BD._mid_steps(sanj, "vRgrlCrtwDAZ6bV01uRXrA==")[2026] == [3.0, "S", 0.14]
+    otta = {2026: page("5qQ+EGnJoJm34CKs5YckGg==")}   # the same
+    assert (otta[2026]["level"], otta[2026]["rating_type"]) == (3.0, "S") and BD._dq_steps(otta)[2026] == [2.5, "S", 0.45]
+    drew = {2026: page("W0YLhuYUy5pDqD9D2smxyg==")}   # Andrew Erickson: the same
+    assert (drew[2026]["level"], drew[2026]["rating_type"]) == (4.5, "S") and BD._dq_steps(drew)[2026] == [4.0, "S", 0.62]
+    mou = {2026: page("sf9ryCMyfIx8rhEHHtuqHQ==")}    # one tag: she only played 3.0 teams after it
+    assert mou[2026]["rating_type"] == "D" and BD._dq_steps(mou)[2026] == [2.5, "S", 0.4]
     dan = {2026: {"level": 4.0, "rating_type": "D"}, 2027: {"level": 3.5, "rating_type": "C"}}   # one roster at 4.0
     BD._apply_id_overrides(dan, "BWtdQlPXrqgfbaWf6X9cJw==")
     assert (dan[2026]["level"], dan[2026]["rating_type"]) == (3.0, "C")

@@ -247,8 +247,11 @@ def _past_year_lines(rows: list[dict]) -> tuple[int, int]:
 
 def _yr_row(info: dict, t: tuple) -> list:
     """A season on the ratings chart: [year, level, letter], then the appeal's direction, then a mid-season
-    disqualification's [level before, letter before, how far into the year] (assets/pview.js histSvg)."""
+    change's [level before, letter before, how far into the year] (assets/pview.js histSvg). An appeal or self-rate
+    also names the level and letter after it: rosters may only show the one before."""
     ap, dq = (info.get("ap") or {}).get(t[0]), (info.get("dq") or {}).get(t[0])
+    if dq and len(dq) > 3:
+        t, ap, dq = (t[0], *dq[3:5]), None, dq[:3]
     return list(t) + ([ap, dq] if dq else [ap] if ap else [])
 
 
