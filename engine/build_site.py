@@ -3246,14 +3246,15 @@ def build_site(year_crawls: dict, states: list[str], people_info: dict, line_tl:
         # gender ink and the place on the right (Shirin, 2026-12-03); a follow card whose player has no line in
         # the newest year takes the header shIQ from here
         # ... then mxQ, for a follow card's header like the profile's (Shirin, 2026-12-11): mixed-only players, and
-        # players with 10+ mixed lines in the past year
+        # players with MXQ_HEADER_LINES or more mixed lines in the past year
+        from engine.player_page import MXQ_HEADER_LINES
         year_ago = (_date.today() - _timedelta(days=365)).timetuple()[:3]
 
         def _mx(cpid, sq):
             pts = _mxq.DISP.get(cpid)
             if not pts:
                 return None
-            if sq is None or sum(1 for k, _ in pts if k >= year_ago) >= 10:
+            if sq is None or sum(1 for k, _ in pts if k >= year_ago) >= MXQ_HEADER_LINES:
                 return round(pts[-1][1], 2)
             return None
         plist = sorted({(name_case(v.get("name")), v.get("page"), v.get("usta") or "", v.get("place") or "", v.get("g") or "",
