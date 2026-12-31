@@ -173,11 +173,17 @@ def club_once(name: str) -> str:
     return m.group(2) if m else name
 
 
+# NorCal club names said shorter so match rows stay on one line (Shirin, 2026-12-30)
+_CLUB_SHORT = ((re.compile(r"^BAY CLUB SF TENNIS\b", re.I), "BAY CLUB SF"), (re.compile(r"^SANTA CLARA TENNIS C(LUB)?\b", re.I), "SANTA CLARA TC"))
+
+
 def clean_team(raw: str, state: str = "", once: bool = True) -> str:
     """'DTC #3' -> 'DTC3', 'RED ROCK CC #1' -> 'Red Rock 1', 'SPANISH TRAIL' -> 'Spanish Trail'."""
     s = re.sub(r"\s+", " ", (raw or "").strip())
     if once:
         s = club_once(s)
+        for pat, short in _CLUB_SHORT:
+            s = pat.sub(short, s)
     m = re.match(r"^(.*?)\s*#\s*(\d+)$", s)
     base, num = (m.group(1), m.group(2)) if m else (s, None)
     base = _DROP_SUFFIX.sub("", base) or base
