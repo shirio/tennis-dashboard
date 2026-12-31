@@ -201,7 +201,7 @@ def _score(score: str, won: bool) -> str:
     return "".join(out)
 
 
-MXQ_HEADER_LINES = 10   # mixed lines in the header's year, or the past 12 months, that earn mxQ a place beside shIQ
+MXQ_HEADER_LINES = 5   # mixed lines in the header's year, or the past 12 months, that earn mxQ a place beside shIQ (was 10; Shirin, 2026-12-31)
 
 
 def _mxq_tip(root: str, wtn: str = "") -> str:
