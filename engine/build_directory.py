@@ -4204,9 +4204,9 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
                 if l_ is not None:
                     lv[DIR_YEARS.index(y)], lt[DIR_YEARS.index(y)] = float(l_), t_
         nl = newest.get(k)
+        d = (nl or {}).get("rating_date") or ""
+        ny = int(d[-4:]) + 1 if d[-4:].isdigit() else None
         if nl and cpid not in _LIST_PEOPLE:
-            d = nl.get("rating_date") or ""
-            ny = int(d[-4:]) + 1 if d[-4:].isdigit() else None
             if ny in DIR_YEARS and ny <= YEAR_TO:
                 j = DIR_YEARS.index(ny)
                 if lv[j] is None or (lv[j] == float(nl["level"]) and not lt[j]):
@@ -4221,7 +4221,7 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
         rows.append([(v.get("p") or {}).get("name") or person["name"], g,
                      round(float(sq), 4) if sq is not None else None, _page_href(pg),
                      lv, lt, _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
-                     _bump_est_data(bump), _appeal_row(lv, lt, {ny: d} if nl and ny else {}, k)])
+                     _bump_est_data(bump), _appeal_row(lv, lt, {ny: d} if ny else {}, k)])
         if areas.get(cpid):
             _AREA_ROW[id(rows[-1])] = areas[cpid]
         listed = listed | {k}
