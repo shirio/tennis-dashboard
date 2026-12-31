@@ -221,8 +221,10 @@ def test_reviewed_ds():
     assert BD._mid_steps(sanj, "vRgrlCrtwDAZ6bV01uRXrA==")[2026] == [3.0, "S", 0.14]
     otta = {2026: page("5qQ+EGnJoJm34CKs5YckGg==")}   # the same
     assert (otta[2026]["level"], otta[2026]["rating_type"]) == (3.0, "S") and BD._dq_steps(otta)[2026] == [2.5, "S", 0.45]
-    drew = page("W0YLhuYUy5pDqD9D2smxyg==")   # Andrew Erickson: one match up to his (DQ)*, then a 4.5 A
-    assert (drew["level"], drew.get("rating_type")) == (4.5, None)
+    drew = {2026: page("W0YLhuYUy5pDqD9D2smxyg==")}   # Andrew Erickson: the same
+    assert (drew[2026]["level"], drew[2026]["rating_type"]) == (4.5, "S") and BD._dq_steps(drew)[2026] == [4.0, "S", 0.62]
+    mou = {2026: page("sf9ryCMyfIx8rhEHHtuqHQ==")}    # one tag: she only played 3.0 teams after it
+    assert mou[2026]["rating_type"] == "D" and BD._dq_steps(mou)[2026] == [2.5, "S", 0.4]
     dan = {2026: {"level": 4.0, "rating_type": "D"}, 2027: {"level": 3.5, "rating_type": "C"}}   # one roster at 4.0
     BD._apply_id_overrides(dan, "BWtdQlPXrqgfbaWf6X9cJw==")
     assert (dan[2026]["level"], dan[2026]["rating_type"]) == (3.0, "C")

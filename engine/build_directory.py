@@ -42,7 +42,7 @@ from engine.build_html import (
     _traverse_match_histories,
 )
 from engine import parallel
-from engine.appeals import appeal_call, load_dynamics
+from engine.appeals import appeal_call, appeal_guess, load_dynamics
 from engine.crawl_people import load_crawl_people
 from engine.ntrp_defs import RATING_TYPES, format_ntrp, parse_ntrp
 
@@ -2618,6 +2618,42 @@ def _bump_est_data(b):
     return [round(float(b["estimate"]), 2), _BUMP_CLS[call]]
 
 
+def _appeal_dirs(by_year: dict, tl_id: str | None) -> dict[int, list]:
+    """{year: [arrow, close, why]} for a player's appeals outside Nevada (Shirin, 2026-12-30: every appeal shows its
+    direction). engine.appeals.appeal_guess decides; a manual fix wins."""
+    out = {}
+    for y, v in by_year.items():
+        if v.get("rating_type") != "A" or v.get("level") is None:
+            continue
+        d = str(v.get("rating_date") or "")
+        py = int(d[-4:]) if d[-4:].isdigit() else y - 1
+        if v.get("appeal"):
+            a = {"dir": v["appeal"], "close": False, "why": v.get("why", "")}
+        else:
+            prior = next((by_year[yy]["level"] for yy in sorted(by_year, reverse=True)
+                          if yy <= py and by_year[yy].get("level") is not None), None)
+            a = appeal_guess(v["level"], prior, py, tl_id)
+        if a:
+            out[y] = _appeal_cell(a)
+    return out
+
+
+def _with_appeals(info: dict, by_year: dict, tl_id: str | None) -> None:
+    """A page's appeal arrows, the same fields Nevada's pages get."""
+    aps = _appeal_dirs(by_year, tl_id)
+    info["ap"] = {y: "u" if a[0] == "↑" else "d" for y, a in aps.items()}
+    if info.get("cur_year") in aps:
+        info["appeal"] = aps[info["cur_year"]]
+
+
+def _appeal_row(lv: list, lt: list, dates: dict, tl_id: str | None) -> list:
+    """A directory row's appeal cells, one per DIR_YEARS. ``dates``: {year: rating date} where a list gives one."""
+    fix = _overrides_by_id().get(tl_id) or {}
+    aps = _appeal_dirs({y: fix.get(str(y)) or {"level": lv[i], "rating_type": lt[i], "rating_date": dates.get(y)}
+                        for i, y in enumerate(DIR_YEARS)}, tl_id) if "A" in lt else {}
+    return [aps.get(y) for y in DIR_YEARS]
+
+
 def _nv_bumps(players: list[dict], links: dict, usta: list[dict]) -> tuple[dict, dict]:
     """Bump calls for our NV players, using the USTA 2026 level when players.json has none,
     and {crawl person id: call} for crawled Nevada people outside players.json
@@ -2916,6 +2952,7 @@ def _plan_pages(players: list[dict], db: list[dict], histories: dict, pit):
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
             info["dq"] = _mid_steps(by_year, _par1(person.get("history_url")) or person.get("tl_pid"), _area_first_year(area))
             info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
+            _with_appeals(info, by_year, _par1(person.get("history_url")) or person.get("tl_pid"))
         pages[pg] = {"p": p, "hist": c_hist[cpid], "pit": TimelinePit(c_tl.get(cpid)), "info": info}
         pid_page[cpid] = pg
 
@@ -2999,11 +3036,12 @@ def _plan_list_pages(db: list, pages: dict, pid_page: dict, newest: dict, shiq: 
                 for ly in (YEAR_FROM, YEAR_TO):
                     lr = lists[code][ly].get(k)
                     if lr and lr.get("level"):
-                        by_year[ly] = {"level": lr["level"], "rating_type": lr.get("rating_type")}
+                        by_year[ly] = {"level": lr["level"], "rating_type": lr.get("rating_type"), "rating_date": lr.get("rating_date")}
                 if any(v.get("level") is not None for v in by_year.values()):
                     info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]
                     info["dq"] = _mid_steps(by_year, k, _area_first_year(area_of.get(code, "")))
                     info["cur_year"] = max(y for y, v in by_year.items() if v.get("level") is not None)
+                    _with_appeals(info, by_year, k)
                 pages[pg] = {"p": p, "hist": [], "pit": TimelinePit(None), "info": info}
                 pid_page[k] = pg
                 _LIST_PEOPLE[k] = {"name": r["name"], "tl_pid": k, "history_url": r.get("history_url"),
@@ -4104,7 +4142,7 @@ def _state_dir_rows(code: str, players: list[dict], pid_page: dict, crawl_shiq: 
         rows.append([_nc(r["name"]), r.get("gender"), round(float(sq), 4) if sq is not None else None,
                      _page_href(page) if page else None, lv, lt,
                      _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
-                     _bump_est_data(bump), [None] * len(DIR_YEARS)])
+                     _bump_est_data(bump), _appeal_row(lv, lt, {YEAR_FROM: r.get("rating_date"), YEAR_TO: r27.get("rating_date")}, k)])
         if areas.get(k):
             _AREA_ROW[id(rows[-1])] = areas[k]
     # only this year's list counts as listed: people new on next year's list get their row below
@@ -4183,7 +4221,7 @@ def _unlisted_dir_rows(code: str, listed: set, pages: dict, pid_page: dict, craw
         rows.append([(v.get("p") or {}).get("name") or person["name"], g,
                      round(float(sq), 4) if sq is not None else None, _page_href(pg),
                      lv, lt, _bump_cell_data(bump), _wtn_cell_data({"wtn": w} if w else None),
-                     _bump_est_data(bump), [None] * len(DIR_YEARS)])
+                     _bump_est_data(bump), _appeal_row(lv, lt, {ny: d} if nl and ny else {}, k)])
         if areas.get(cpid):
             _AREA_ROW[id(rows[-1])] = areas[cpid]
         listed = listed | {k}
@@ -4516,6 +4554,8 @@ def build_directory() -> dict:
                 est = (bump or {}).get("estimate") if py == YEAR_FROM else None
                 a = appeal_call(by_year[y].get("level"), prior, rec, py, earlier=earlier,
                                 computer_level=comp, estimate=est)
+                if a and a["dir"] is None:
+                    a = appeal_guess(by_year[y].get("level"), prior, py, _par1(r.get("history_url"))) or a
             appeals.append(_appeal_cell(a))
         if href:  # History card on the player page: the same levels as the year columns
             info["years"] = [(y, by_year[y].get("level"), by_year[y].get("rating_type")) for y in DIR_YEARS]

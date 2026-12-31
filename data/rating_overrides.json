@@ -41,7 +41,7 @@
    "2026": "Nicole Otta (NorCal): 2.5 S, then 3.0 S in 2026 (Shirin), so her (DQ) on the 18+ 2.5 team didn't make a D"
   },
   "W0YLhuYUy5pDqD9D2smxyg==": {
-   "2026": "Andrew Erickson (Virginia): 4.5 A on USTA's 2027 list, and his (DQ)* was his only match of 2026 up to then, too few for a ratings disqualification"
+   "2026": "Andrew Erickson (Virginia): 4.0 S, then 4.5 S in 2026 (Shirin), so his (DQ)* on the 4.0 Tri-Level team didn't make a D"
   }
  },
  "_by_id": {
@@ -512,8 +512,32 @@
   "W0YLhuYUy5pDqD9D2smxyg==": {
    "2026": {
     "level": 4.5,
-    "rating_type": null,
-    "why": "Andrew Erickson (Virginia): 4.5 on his fall 2026 Combo roster and a 4.5 A for 2027, but no sign of a ratings disqualification, so no letter"
+    "rating_type": "S",
+    "from": {
+     "level": 4.0,
+     "rating_type": "S"
+    },
+    "changed": "8/12/2026",
+    "why": "Andrew Erickson (Virginia): 4.0 S, then 4.5 S in 2026 (Shirin); the date, his marked match, is inferred"
+   },
+   "2027": {
+    "level": 4.5,
+    "rating_type": "A",
+    "rating_date": "12/31/2026",
+    "appeal": "down",
+    "why": "Appealed down from 5.0 (Shirin)"
+   }
+  },
+  "sf9ryCMyfIx8rhEHHtuqHQ==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "5/26/2026",
+    "why": "Yingting Mou (NorCal): 2.5 S, then 3.0 D on 5/26/2026 (confirmed by Shirin)"
    }
   }
  },
