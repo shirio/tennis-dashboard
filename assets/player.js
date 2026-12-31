@@ -451,41 +451,9 @@ document.addEventListener('click', function (e) {
   // Each side is a tight stack (names, then team) on the row's bottom edge; site.js teamLines keeps both sides' names level
   // when only one team name wraps.
   var busy = false;
-  // phones: each partner/opponent shows their full name when it fits on its line with the rating and change, else
-  // initial + last name; decided per name, from the column widths the short names give (Shirin, 2026-12-04)
-  var cv = document.createElement('canvas').getContext('2d'), phone = window.matchMedia('(max-width: 760px)');
-  function names() {
-    var pns = [].slice.call(document.querySelectorAll('table.pm .pn'));
-    if (!phone.matches) { pns.forEach(function (p) { p.classList.remove('full'); }); return; }
-    var todo = [], tdw = new Map(), fonts = new Map();
-    pns.forEach(function (p) {
-      var fn = p.querySelector('.fn'), sn = p.querySelector('.sn');
-      if (!fn || !sn || !p.offsetParent) return;
-      var td = p.closest('td'), avail = tdw.get(td);
-      if (avail == null) { var cs = getComputedStyle(td); avail = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); tdw.set(td, avail); }
-      var host = p.classList.contains('full') ? fn : sn, font = fonts.get(host.className + p.parentNode.className);
-      if (!font) { font = fontOf(host); fonts.set(host.className + p.parentNode.className, font); }
-      cv.font = font;
-      var full = cv.measureText(fn.textContent).width, sp = cv.measureText(' ').width, ex = 0;
-      [p.querySelector('.rp'), p.querySelector('.dqt')].forEach(function (x) { if (x) ex += sp + x.getBoundingClientRect().width; });
-      // when even the short name can't share a line with the ratings they drop under it, which leaves the line free
-      // for the full name (Shirin, 2026-12-24)
-      var under = !p.querySelector('.dqt') && cv.measureText(sn.textContent).width + ex > avail - 4;
-      // a short name that alone is still wider than its column (S. LaGrange-Miranda) may break after its hyphen,
-      // so it never runs into the score (2026-12-10)
-      todo.push([p, full + (under ? 0 : ex) <= avail - 4, cv.measureText(sn.textContent).width > avail - 1]);
-    });
-    todo.forEach(function (t) {
-      t[0].classList.toggle('full', t[1]);
-      t[0].classList.toggle('wr', !t[1] && t[2]);
-      if (t[2]) { var sn = t[0].querySelector('.sn'); sn.textContent = sn.textContent.replace(/^(\S+) /, '$1\u00A0'); }
-    });
-  }
-  if (window.TM) window.TM.fitNames = names;
   function even() {
     busy = false;
-    names();
-    if (window.TM && TM.teamLines) TM.teamLines();
+    if (window.TM && TM.rowNames) TM.rowNames();
   }
   function later() { if (!busy) { busy = true; requestAnimationFrame(even); } }
   if (window.TM) window.TM.evenRows = later;

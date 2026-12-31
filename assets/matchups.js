@@ -426,7 +426,7 @@
     window.scrollTo(0, y);
     if (foc) { var q = document.getElementById('mq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} }
     if (TM.fitPins) TM.fitPins();
-    fitScore(); fitNames(); TM.teamLines();
+    fitScore(); fitNames(); TM.rowNames();
   }
   // a win chance as fair betting odds: the favorite's minus is what you'd bet to win 100, the underdog's plus what 100
   // would win, the same number since no sportsbook takes a cut. To the nearest 5, and 100 from 1,000 up.
@@ -474,8 +474,8 @@
       if (need > th.getBoundingClientRect().width) th.style.width = need + 'px';
     });
   }
-  window.addEventListener('resize', function () { clearTimeout(fitScore.t); fitScore.t = setTimeout(function () { fitScore(); fitNames(); TM.teamLines(); }, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitNames(); TM.teamLines(); });
+  window.addEventListener('resize', function () { clearTimeout(fitScore.t); fitScore.t = setTimeout(function () { fitScore(); fitNames(); TM.rowNames(); }, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitNames(); TM.rowNames(); });
   function dkey(d) { var m = /(\d+)\/(\d+)\/(\d+)/.exec(d || ''); return m ? +m[3] * 10000 + +m[1] * 100 + +m[2] : 0; }
 
   main.addEventListener('click', function (e) {

@@ -155,15 +155,35 @@ def _slug(s: str) -> str:
 
 
 def _word_case(w: str, keep_first: bool) -> str:
+    if "/" in w:  # "TC/RENGSTORFF" -> "TC/Rengstorff"
+        return "/".join(_word_case(p, keep_first) for p in w.split("/"))
     letters = re.sub(r"[^A-Z]", "", w)
     if letters and (not _VOWEL.search(letters) or keep_first):
         return w
     return "-".join(p[:1].upper() + p[1:].lower() for p in w.split("-"))
 
 
-def clean_team(raw: str, state: str = "") -> str:
+_CLUB_TWICE = re.compile(r"^([^/]+?) [^\s/]+/(\1\b[^/]*)$", re.I)
+
+
+def club_once(name: str) -> str:
+    """NorCal prints "club/courts": when both halves start with the same name, only the second is shown,
+    'SUNNYVALE TC/SUNNYVALE MTC 18MX6.0B' -> 'SUNNYVALE MTC 18MX6.0B' (Shirin, 2026-12-30)."""
+    m = _CLUB_TWICE.match(name)
+    return m.group(2) if m else name
+
+
+# NorCal club names said shorter so match rows stay on one line (Shirin, 2026-12-30)
+_CLUB_SHORT = ((re.compile(r"^BAY CLUB SF TENNIS\b", re.I), "BAY CLUB SF"), (re.compile(r"^SANTA CLARA TENNIS C(LUB)?\b", re.I), "SANTA CLARA TC"))
+
+
+def clean_team(raw: str, state: str = "", once: bool = True) -> str:
     """'DTC #3' -> 'DTC3', 'RED ROCK CC #1' -> 'Red Rock 1', 'SPANISH TRAIL' -> 'Spanish Trail'."""
     s = re.sub(r"\s+", " ", (raw or "").strip())
+    if once:
+        s = club_once(s)
+        for pat, short in _CLUB_SHORT:
+            s = pat.sub(short, s)
     m = re.match(r"^(.*?)\s*#\s*(\d+)$", s)
     base, num = (m.group(1), m.group(2)) if m else (s, None)
     base = _DROP_SUFFIX.sub("", base) or base
@@ -779,20 +799,22 @@ class SeasonBuilder:
             # TennisLink's 2027 rosters print "4" for 4.0: show it as a level (Shirin, 2026-12-13: Jay Hu "4")
             roster.append([pid or r.get("name"), roster_level(r) or r.get("ntrp")])
         disp, sh = clean_team(raw, self.state), short_team(raw, self.state)
+        full = clean_team(raw, self.state, once=False)  # links keep the whole name, so saved follows still work
         if is_renamed(raw):  # TennisLink renamed the whole season: club name, else state + captain
             origin = self.origins.get(tid)
             if origin:
                 disp, sh = clean_team(origin, self.state), short_team(origin, self.state)
+                full = clean_team(origin, self.state, once=False)
             elif t.get("facility"):
                 # renamed in place, so no club team to borrow from: locally it goes by its home club,
                 # e.g. "Spanish Oaks" for NV/EDGE/TRILEVEL (Shirin, 2026-12-02)
-                disp = sh = club_from_facility(t["facility"])
+                full = disp = sh = club_from_facility(t["facility"])
             else:
                 area, cap = renamed_parts(raw)
                 if area in ("Intermountain",) or area == self.section:
                     area = self.area_of(tid) or area
-                disp = sh = "\u2009·\u2009".join(x for x in (area, cap or "") if x)  # "Idaho · Wendel"
-        e = {"t": _slug(lid + "-" + disp), "lid": lid, "n": disp,
+                full = disp = sh = "\u2009·\u2009".join(x for x in (area, cap or "") if x)  # "Idaho · Wendel"
+        e = {"t": _slug(lid + "-" + full), "lid": lid, "n": disp,
              "sh": sh, "raw": raw, "f": flight, "ro": roster}
         if t.get("captain"):
             e["cap"] = captain_short(t["captain"])
