@@ -572,6 +572,7 @@ table.no-c-lv .c-lv, table.no-c-lg .c-lg, table.no-c-dl .c-dl, table.no-c-sq .c-
   table.pm .pn { white-space: normal; margin-bottom: 3px; line-height: 1.25; }
   table.pm .pn > a, table.pm .pn .rp { white-space: nowrap; }
   table.pm .pn.wr > a { white-space: normal; }  /* an over-long short name breaks after its hyphen */
+  table.pm .pn.full.wr .rp { display: block; }  /* a full name on two lines keeps its rating on a line of its own */
   table.pm .pn .rt, table.pm .pn .nt { font-size: 11px; }
   table.pm td.c-pt { width: auto; }
   table.pm td.c-date { font-size: 12px; }
@@ -2122,6 +2123,7 @@ table.pm .wfr .wf:not(.wr) .wb { right: calc(100% + 11px); }
    sums below are the team line (17.6px) and, on phones, the 3px under each player */
 table.pm td.c-pt, table.pm td.c-op, table.pm td.c-sc { --rp: 12px; vertical-align: bottom; padding-top: var(--rp); padding-bottom: var(--rp); }
 table.pm td .cw > .tm { box-sizing: border-box; min-height: calc(17.6px + var(--tx, 0px)); align-content: center; }  /* a match with no team names keeps the line */
+@media (max-width: 760px) { table.pm td.c-pt .cw > .tm { margin-right: -5px; max-width: calc(100% + 5px); } }  /* a team name may use the empty edge beside the chance when that saves a line (Shirin, 2026-12-30) */
 table.pm td.c-sc .scl { display: flex; width: fit-content; margin: 0 auto -1px; }
 table.pm td.c-sc .oddl { line-height: 15.6px; padding: calc(1px + var(--tx, 0px) / 2) 4px calc(5px + var(--tx, 0px) / 2); margin: -1px auto -5px; }
 table.pm td.c-sc .wfr { margin-top: 0; font-size: 12px; line-height: 15.6px; }
