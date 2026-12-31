@@ -192,19 +192,21 @@
     var w = Math.max(140, 44 * years.length);
     var vals = known.map(function (k) { return k[1]; }).concat(known.filter(function (k) { return k[3] != null; }).map(function (k) { return k[3]; }), est != null ? [est] : []);
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = Math.max(hi - lo, 0.5);
-    var top = 20, ph = tight && hi === lo ? 4 : 18, h = top + ph + 18, xs = {};
+    // an appeal's ring needs 18px between it and its dot, or the two touch (Shirin, 2026-12-31: Andrew Erickson)
+    var apl = known.some(function (k) { return k[3] != null; });
+    var top = 20, ph = tight && hi === lo ? 4 : apl ? 36 * span : 18, h = top + ph + 18, xs = {};
     // a DQ's year is at least 68px wide, so its two labels never touch; as the last year on the chart it gets its own room
     var gap = (w - 32) / Math.max(1, years.length - 1), wide = {}, xn = 16;
     known.forEach(function (k) { if (k[4] != null) wide[k[0]] = 1; });
     years.forEach(function (yy, i) { xs[yy] = xn; xn += i === years.length - 1 ? (wide[yy] ? 40 : 0) : wide[yy] ? Math.max(68, gap) : gap; });
     if (Object.keys(wide).length) w = Math.max(w, Math.round(xn + 16));
     if (tight) {
-      var X = 16, at = [];
+      var X = 16, at = [], lift = function (k) { return Math.max(k[1], k[3] || 0); };  // the level a label sits above
       known.forEach(function (k, i) {
-        var p = known[i - 1], q = p && Math.abs(k[1] - p[1]) / span * ph;
+        var p = known[i - 1], q = p && Math.abs(lift(k) - lift(p)) / span * ph;
         k.quiet = !!p && i < known.length - 1 && p[1] === k[1] && k[2] !== 'a' && k[3] == null && k[0] - p[0] <= 1;
         // a labeled drop needs room for its riser, and two labels at nearly one height need room for each other
-        if (p) X += (k[1] < p[1] && !k.quiet ? 34 : !p.quiet && !k.quiet && q < 14 ? 29 : 25) + 25 * Math.max(0, k[0] - p[0] - 1);
+        if (p) X += (!k.quiet && (k[1] < p[1] || (lift(p) > p[1] && k[1] > p[1])) ? 34 : !p.quiet && !k.quiet && q < 14 ? 29 : 25) + 25 * Math.max(0, k[0] - p[0] - 1);
         at.push(X);
       });
       if (est != null) X += 34;
