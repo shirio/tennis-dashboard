@@ -12,6 +12,7 @@ Which way did an A (appeal) rating go?
 """
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import Path
 
@@ -25,6 +26,13 @@ def load_dynamics(path: Path = DYN_FILE) -> dict[str, dict]:
     if not path.exists():
         return {}
     return {d["name"].lower(): d for d in json.loads(path.read_text()) if not d.get("unmatched")}
+
+
+@functools.lru_cache(maxsize=None)
+def load_estimates(year: int) -> dict[str, float]:
+    """{TennisLink id: our estimate of the computer's rating at the end of ``year``}, from scripts/appeal_estimates.py."""
+    f = ROOT / "data" / f"appeal_estimates_{year}.json"
+    return json.loads(f.read_text()) if f.exists() else {}
 
 
 def appeal_call(level, prior_level, rec: dict | None, prior_year: int = 2025, earlier=None,
@@ -82,3 +90,38 @@ def appeal_call(level, prior_level, rec: dict | None, prior_year: int = 2025, ea
     return {"dir": d, "close": close, "x": round(x, 2),
             "why": f"{'Probably appealed' if close else 'Appealed'} {d}: {src}, {lvl:.1f} band is {band}{hist_note}"
                    + (" (more than a level away, needs review)" if far else " (close, needs review)" if close else "")}
+
+
+MIDPOINT = 0.25  # half a level: an appeal up ends near the band's bottom edge, an appeal down near its top
+
+
+def appeal_guess(level, prior_level, year: int, tl_id: str | None) -> dict | None:
+    """The same call outside Nevada, where we have no list from before the appeals and no TennisRecord numbers.
+    ``year`` = the season the appeal was about, ``prior_level`` = the level played that season. None when we can't tell.
+
+    Our estimate for that year (data/appeal_estimates_<year>.json) against the middle of the appealed level's band gets
+    all 41 of Nevada's 2026 year-end appeals right, against USTA's list from before the appeals. Everyone up sits
+    0.37 or more under the level, everyone down 0.13 or less. An appeal a year older than our estimates uses the
+    season after it, right for 66 of 78 in Nevada, so those are marked uncertain."""
+    if level is None:
+        return None
+    lvl = float(level)
+    if lvl <= 2.5:  # nothing below 2.5, so a 2.5 A can only be an appeal down (Shirin)
+        return {"dir": "down", "close": False, "why": "Appealed down: there is no level below 2.5"}
+    prior = float(prior_level) if prior_level is not None else None
+    est = load_estimates(year).get(tl_id)
+    d = None if est is None else "up" if est - lvl < -MIDPOINT else "down"
+    if prior is not None and prior != lvl:
+        p = "down" if prior > lvl else "up"
+        if d == "down" and p == "up":  # moved up during the season, then had the computer above them
+            return {"dir": "down", "close": True, "why": f"Probably appealed down: our {year} year-end estimate {est:.2f}"}
+        return {"dir": p, "close": False, "why": f"Appealed {p}: {prior:.1f} in {year}, {lvl:.1f} after the appeal"}
+    if d:
+        close = abs(est - lvl + MIDPOINT) < 0.05
+        return {"dir": d, "close": close,
+                "why": f"{'Probably appealed' if close else 'Appealed'} {d}: our {year} year-end estimate {est:.2f}, {lvl:.1f} after the appeal"}
+    later = load_estimates(year + 1).get(tl_id)
+    if later is None:
+        return None
+    d = "up" if later - lvl < -MIDPOINT else "down"
+    return {"dir": d, "close": True, "why": f"Probably appealed {d}: our {year + 1} year-end estimate {later:.2f}, no {year} matches here"}

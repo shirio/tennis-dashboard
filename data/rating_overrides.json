@@ -23,13 +23,25 @@
    "2026": "Anh Nguyen (Virginia): a 3.0 marked on a 3.5 team, later 3.5 matches with no marker (checked by Shirin)"
   },
   "m3rXRX/QQohKIHFnwrS2Ew==": {
-   "2026": "Erin Prentice (Virginia): a 2.5 marked on a 3.5 team, later 3.0 matches with no marker (checked by Shirin)"
+   "2026": "Erin Prentice (Virginia): a 2.5 marked on a 3.5 team, two levels above hers, which isn't allowed (confirmed by Shirin)"
   },
   "pesZq6M6xDxJ2QQ2A7p9Ww==": {
    "2026": "Lihang Ren (Virginia): 3.0 all year and at year-end (checked by Shirin)"
   },
-  "oE7m47KgdiwmyiLc8pM72Q==": {
-   "2026": "Meredith Nystrom (Virginia): marked on the weekday 18+ 2.5 team only; 2.5 on every other roster, including teams that started after the last marker (checked by Shirin)"
+  "wZMhzKP0TIHnPsUfjmAxkQ==": {
+   "2026": "Devon Helm (Colorado): 3.0 S on USTA's list of 11/28/2026, months after the (DQ) on a 2.5 team, so she was re-rated, not disqualified"
+  },
+  "JnoSUkGgaHdbG853MFOVcg==": {
+   "2026": "Elizabeth Nickerson (NorCal): USTA shows 3.5 S on 12/30/2026 (checked by Shirin), so her (DQ)* on the 18+ 3.0 team didn't make a D"
+  },
+  "vRgrlCrtwDAZ6bV01uRXrA==": {
+   "2026": "Sanjukta Mathur (NorCal): 3.0 S in 2025, then 3.0 S and 3.5 S in 2026 (confirmed by Shirin), so her (DQ) on the 40+ 3.0 team didn't make a D"
+  },
+  "5qQ+EGnJoJm34CKs5YckGg==": {
+   "2026": "Nicole Otta (NorCal): 2.5 S, then 3.0 S in 2026 (Shirin), so her (DQ) on the 18+ 2.5 team didn't make a D"
+  },
+  "W0YLhuYUy5pDqD9D2smxyg==": {
+   "2026": "Andrew Erickson (Virginia): 4.0 S, then 4.5 S in 2026 (Shirin), so his (DQ)* on the 4.0 Tri-Level team didn't make a D"
   }
  },
  "_by_id": {
@@ -375,6 +387,157 @@
     "rating_type": "C",
     "rating_date": "12/31/2025",
     "why": "Dan Murray (Utah): 3.0 C on USTA's 2026 list and three of four rosters; a 4.0 on the fourth had made it look like a D"
+   }
+  },
+  "oE7m47KgdiwmyiLc8pM72Q==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "9/2026",
+    "why": "Meredith Nystrom (Virginia): (DQ)* on the weekday 18+ 2.5 team, no 2.5 matches after it, 3.0 at year-end (confirmed by Shirin); September, the last marked match, is inferred; 2.5 S before it, since her only play before 2026 was one Combo Mixed team in fall 2025, which gives no computer rating"
+   }
+  },
+  "cdGHqe8Q62Mh+oBGlnKvAQ==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": ""
+    },
+    "changed": "6/29/2026",
+    "rating_date": "6/29/2026",
+    "why": "Nicole Langlie (Utah): 2.5, moved to 3.0 on 6/29/2026; TennisLink has no (DQ) marker for her (confirmed by Shirin)"
+   }
+  },
+  "bAenzioehgDDoaykYj2G3Q==": {
+   "2026": {
+    "level": 4.5,
+    "rating_type": null,
+    "why": "Manuela Dos Santos (Colorado): 5.0 C dated 11/8/2026, but played 4.5 at Nationals on 11/13-14/2026, so not disqualified (Shirin)"
+   }
+  },
+  "N4OyxyTTrJPIlwrnzUc2DA==": {
+   "2026": {
+    "level": 4.0,
+    "rating_type": "D",
+    "from": {
+     "level": 3.5,
+     "rating_type": ""
+    },
+    "changed": "4/27/2026",
+    "rating_date": "4/27/2026",
+    "why": "Eliott McPeak (Idaho): 4.0 C dated 4/27/2026; only his 8.0 mixed lines with a 4.5 partner before then were awarded away, so he was a 3.5"
+   }
+  },
+  "DoprJbCcIPfD/FO3ezX+3w==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": ""
+    },
+    "changed": "5/15/2026",
+    "rating_date": "5/15/2026",
+    "why": "Matt Everhart (Colorado): 3.0 C dated 5/15/2026; played Mixed 6.0 with a 3.5 partner on 4/19 and 5/3/2026, awarded away, so he was a 2.5 (found by Shirin)"
+   }
+  },
+  "8GdRXdqfEB6Fl9vIZ4H72g==": {
+   "2026": {
+    "level": 4.5,
+    "rating_type": "D",
+    "from": {
+     "level": 4.0,
+     "rating_type": ""
+    },
+    "changed": "7/12/2026",
+    "rating_date": "7/12/2026",
+    "why": "Chris Lawson (Colorado): 4.5 C dated 7/12/2026; his 9.0 lines with a 5.0 partner on 7/10-11/2026 were awarded away, so he was a 4.0"
+   }
+  },
+  "vMCKx6bXOAOfargf1byWKw==": {
+   "2026": {
+    "level": 5.0,
+    "rating_type": "D",
+    "from": {
+     "level": 4.5,
+     "rating_type": "S"
+    },
+    "changed": "5/4/2026",
+    "why": "Juan Pablo Gonzalez (NorCal): 4.5 S, then 5.0 D from 5/4/2026 (both confirmed by Shirin), two days after his last 4.5 match; only 5.0 and Combo 9.5 matches after it",
+    "rating_date": "5/4/2026"
+   }
+  },
+  "JnoSUkGgaHdbG853MFOVcg==": {
+   "2026": {
+    "level": 3.5,
+    "rating_type": "S",
+    "why": "Elizabeth Nickerson (NorCal): USTA shows 3.5 S on 12/30/2026 (checked by Shirin), so her (DQ)* on the 18+ 3.0 team didn't make a D"
+   }
+  },
+  "vRgrlCrtwDAZ6bV01uRXrA==": {
+   "2025": {
+    "level": 3.0,
+    "rating_type": "S",
+    "why": "Sanjukta Mathur (NorCal): 3.0 S in 2025, then 3.0 S and 3.5 S in 2026 (confirmed by Shirin), so her (DQ) on the 40+ 3.0 team didn't make a D"
+   },
+   "2026": {
+    "level": 3.5,
+    "rating_type": "S",
+    "from": {
+     "level": 3.0,
+     "rating_type": "S"
+    },
+    "changed": "2/22/2026",
+    "why": "Sanjukta Mathur (NorCal): 3.0 S in 2025, then 3.0 S and 3.5 S in 2026 (confirmed by Shirin), so her (DQ) on the 40+ 3.0 team didn't make a D; the date, the last marked match, is inferred"
+   }
+  },
+  "5qQ+EGnJoJm34CKs5YckGg==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "S",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "6/14/2026",
+    "why": "Nicole Otta (NorCal): 2.5 S, then 3.0 S in 2026 (Shirin), so her (DQ) on the 18+ 2.5 team didn't make a D; the date, the last marked match, is inferred"
+   }
+  },
+  "W0YLhuYUy5pDqD9D2smxyg==": {
+   "2026": {
+    "level": 4.5,
+    "rating_type": "S",
+    "from": {
+     "level": 4.0,
+     "rating_type": "S"
+    },
+    "changed": "8/12/2026",
+    "why": "Andrew Erickson (Virginia): 4.0 S, then 4.5 S in 2026 (Shirin); the date, his marked match, is inferred"
+   },
+   "2027": {
+    "level": 4.5,
+    "rating_type": "A",
+    "rating_date": "12/31/2026",
+    "appeal": "down",
+    "why": "Appealed down from 5.0 (Shirin)"
+   }
+  },
+  "sf9ryCMyfIx8rhEHHtuqHQ==": {
+   "2026": {
+    "level": 3.0,
+    "rating_type": "D",
+    "from": {
+     "level": 2.5,
+     "rating_type": "S"
+    },
+    "changed": "5/26/2026",
+    "why": "Yingting Mou (NorCal): 2.5 S, then 3.0 D on 5/26/2026 (confirmed by Shirin)"
    }
   }
  },

@@ -149,3 +149,21 @@ def test_first_season_s_needs_covered_area():
     assert all(v.get("rating_type") != "S" for v in by.values())
     assert B._area_first_year("NEVADA") == B.CRAWL_FIRST_YEAR
     assert B._area_first_year("NOWHERE") == B.YEAR_FROM + 1
+
+
+def test_list_only_player_row_reads_own_list_date(monkeypatch):
+    """A list-only page's row dates its appeal from the player's own newest list entry (it crashed the build when it
+    came first, and took the previous player's date otherwise)."""
+    from engine import build_directory as BD
+    from engine import crawl_events
+    person = {"name": "Pat Example", "tl_pid": "pat=="}
+    monkeypatch.setattr(BD, "_LIST_PEOPLE", {"pat": person})
+    monkeypatch.setattr(BD, "_PAST_PEOPLE", {})
+    monkeypatch.setattr(BD, "_newest_lists", lambda: {
+        "pat==": {"level": "3.5", "rating_type": "A", "rating_date": "12/31/2025", "gender": "F"}})
+    monkeypatch.setattr(BD, "_tl_year_levels", lambda y: {})
+    monkeypatch.setattr(crawl_events, "load_crawl", lambda y: {})
+    pages = {"md/pat-example": {"info": {"years": [(2026, 3.5, "A")]}}}
+    rows = BD._unlisted_dir_rows("MD", set(), pages, {"pat": "md/pat-example"}, {}, {}, {})
+    row = next(r for r in rows if r[0] == "Pat Example")
+    assert row[4][BD.DIR_YEARS.index(2026)] == 3.5
