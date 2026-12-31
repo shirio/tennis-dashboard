@@ -167,3 +167,19 @@ def test_list_only_player_row_reads_own_list_date(monkeypatch):
     rows = BD._unlisted_dir_rows("MD", set(), pages, {"pat": "md/pat-example"}, {}, {}, {})
     row = next(r for r in rows if r[0] == "Pat Example")
     assert row[4][BD.DIR_YEARS.index(2026)] == 3.5
+
+
+def test_home_bumped_counts_match_players(monkeypatch):
+    """Home's "Bumped" panel reads the Players rows: a D counts from the D, a self-rate isn't a bump, and an appeal is
+    undone (Shirin, 2026-12-31: Sheel Galliara, 2.5 then 4.0 D, was a triple bump there)."""
+    from engine import build_directory as BD
+    n = len(BD.DIR_YEARS)
+
+    def row(name, a, at, b, bt, ap=None):
+        return [name, "F", None, None, [None] * (n - 2) + [a, b], [None] * (n - 2) + [at, bt], None, None, None, [None] * (n - 1) + [ap]]
+    rows = [row("Dq Held", 4.0, "D", 4.0, "C"), row("Self Rated", 4.5, None, 5.5, "S"), row("One Up", 3.0, "C", 3.5, "C"),
+            row("Two Up", 2.5, "", 3.5, "C"), row("Appealed Down", 3.0, "C", 3.0, "A", ["↓", 1, ""]),
+            row("Appealed Up", 3.0, "C", 3.5, "A", ["↑", 1, ""]), row("One Down", 4.0, "C", 3.5, "C")]
+    y, out = BD._bumped_rows(rows)
+    assert y == BD.DIR_YEARS[-1]
+    assert [(b[3], b[2]) for b in out] == [("Two Up", 2), ("One Up", 1), ("Appealed Down", 1), ("One Down", -1)]

@@ -2641,7 +2641,8 @@
           : '<span class="hsl" style="color:' + x[2] + '">' + x[0] + ' ' + x[1] + '</span>'; }).join('<span class="mut"> · </span>');
     var all = dirUrl('desc');
     // ups only by name: calling out the downs is rude (Shirin, 2026-12-01); counts and "All N" still include them
-    var show = rows.filter(function (b) { return b[2] > 0; }).slice(0, 8);
+    // someone who appealed back to last year's level counts, but isn't a name to lead with
+    var show = rows.filter(function (b) { return b[2] > 0 && parseFloat(b[1]) > parseFloat(b[0]); }).slice(0, 8);
     var g2 = show.map(function (b) {
       var up = b[2] > 0, k = Math.abs(b[2]), col = up ? (k > 1 ? HP_UP2 : '#1E7B3A') : (k > 1 ? HP_DN2 : '#A33A2E');
       // no player page: plain text, no link, no row highlight

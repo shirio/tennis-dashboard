@@ -808,12 +808,12 @@ function comp(r, i) {{
   return ap && ap[0] === '↓' ? v + 0.5 : ap && ap[0] === '↑' ? v - 0.5 : v;
 }}
 // computer change into year i, measured from last year's SHOWN level: a past appeal counts as the
-// real rating from then on (Shirin, 2026-12-02)
-function delta(r, i) {{ var a = r[4][i - 1], b = comp(r, i); return (a != null && b != null) ? Math.round((b - a) * 10) / 10 : 0; }}
+// real rating from then on (Shirin, 2026-12-02). A self-rate isn't the computer's move. _computer_steps() is the same rule.
+function delta(r, i) {{ var a = r[4][i - 1], b = comp(r, i); return (a != null && b != null && r[5][i] !== 'S') ? Math.round((b - a) * 10) / 10 : 0; }}
 // shown change from year i-1 to year i (the Δ sort still groups by this until Shirin's new rules)
 function sdelta(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return (a != null && b != null) ? Math.round((b - a) * 10) / 10 : 0; }}
 // the shown level changed (with no computer change, only an appeal moved it)
-function moved(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return a != null && b != null && Math.round((b - a) * 10) !== 0; }}
+function moved(r, i) {{ var a = r[4][i - 1], b = r[4][i]; return a != null && b != null && r[5][i] !== 'S' && Math.round((b - a) * 10) !== 0; }}
 // a computer hold that still changed the rating (the appeal moved it): a flat bar (Shirin's option A, 2026-12-03)
 function holdMark() {{
   var label = 'Computer hold; the appeal moved the rating';
@@ -3507,27 +3507,10 @@ def _home_panel(pages, page_cpid, info_by_id, info, rows=None) -> dict:
         if "/" not in pg:  # Nevada's pages only: other regions get their own panel (Shirin, 2026-12-21)
             people.append((rec, g, v.get("hist") or [], cpid))
     if rows is not None:
-        # Every NV list player whose level changed, same as the directory's change
-        # column; players without a page have no link (Shirin, 2026-12-01)
-        n_y = max((j for r in rows for j, l in enumerate(r[4]) if l is not None), default=0)
-        ny = DIR_YEARS[n_y]
-        def _comp(r, j):
-            # the computer's level: an appeal down undoes to 0.5 higher, an appeal up to 0.5 lower
-            v, ap = r[4][j], (r[9][j] if len(r) > 9 and r[9] else None)
-            return None if v is None else v + 0.5 if ap and ap[0] == "\u2193" else v - 0.5 if ap and ap[0] == "\u2191" else v
-        for r in rows:
-            a, b = r[4][n_y - 1], r[4][n_y]
-            if a is None or b is None or not round((b - a) * 2):
-                continue
-            # bumped = the computer moved them, the same way the shown level moved (Shirin, 2026-12-02):
-            # a change made only by an appeal is a computer hold
-            ca, cb = r[4][n_y - 1], _comp(r, n_y)  # last year's shown level is the base
-            if round((cb - ca) * 2) != round((b - a) * 2):
-                continue
-            g = "M" if r[1] == "M" else "F"
-            bumped.append([f"{a:.1f}{(r[5][n_y - 1] or '').lower()}", f"{b:.1f}", round((b - a) * 2), _nc(r[0]), r[3] or "", g, ny])
-    bumped = [b for b in bumped if b[6] == ny]
-    bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
+        ny, bumped = _bumped_rows(rows)
+    else:
+        bumped = [b for b in bumped if b[6] == ny]
+        bumped.sort(key=_BUMPED_ORDER)
     season, rising, winning = _home_movers(people)
     return {"y": ny, "bumped": [b[:6] for b in bumped], "season": season,
             "rising": rising[:5], "winning": winning[:5]}
@@ -3539,48 +3522,33 @@ def _par1(url: str) -> str:
     return unquote(q[0]) if q else ""
 
 
-def _state_bumped(code: str, pid_page: dict) -> dict | None:
-    """Home's "Bumped" panel for a state other than Nevada (Shirin, 2026-12-02): every player on the
-    state's newest year-end list whose level differs from the list the year before, same rows as Nevada's.
-    A player links to a page only when one was built for them."""
-    lists = {}
-    for f in DATA_DIR.glob(f"ntrp_{code.lower()}_*.json"):
-        m = re.match(r"ntrp_[a-z]{2}_(\d{4})\.json$", f.name)
-        if m:
-            lists[int(m.group(1))] = f
-    ny = max(lists, default=None)
-    if ny is None or ny - 1 not in lists:
-        return None
-    def rows(f):
-        out = {}
-        for r in _load(f, []):
-            k = _par1(r.get("history_url"))
-            if k and r.get("level"):
-                out[k] = r
-        return out
-    new, old = rows(lists[ny]), rows(lists[ny - 1])
-    page_of = {}
-    for cpid, person in (_CRAWL.get("people") or {}).items():
-        pg = pid_page.get(cpid)
-        if pg:
-            page_of.setdefault(person.get("tl_pid") or _par1(person.get("history_url")) or cpid, pg)
-    bumped = []
-    areas = _areas_cached(code.upper())  # NorCal, VA, MD: each row's areas for the picker
-    for k, r in new.items():
-        o = old.get(k)
-        if not o:
-            continue  # NorCal's 2026 list fills levels from that season's rosters: we can never pull a past year-end
-            # list from TennisLink, so past rosters are how previous levels are known (Shirin, 2026-12-21)
-        a, b = float(o["level"]), float(r["level"])
-        n = round((b - a) * 2)
-        if not n:
-            continue
-        pg = page_of.get(k)
-        bumped.append([f"{a:.1f}{(o.get('rating_type') or '').lower()}", f"{b:.1f}", n, _nc(r.get("name") or ""),
-                       _page_href(pg) if pg else "", "M" if r.get("gender") == "M" else "F"]
-                      + ([areas.get(k, "")] if areas else []))
-    bumped.sort(key=lambda b: (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3]))
-    return {"y": ny, "bumped": bumped, "season": "", "rising": [], "winning": []}
+def _BUMPED_ORDER(b):
+    """Biggest moves up first, then the downs; within a step, the higher new level, then the name."""
+    return (-b[2] if b[2] > 0 else 10 - b[2], -float(b[1]), b[3])
+
+
+def _computer_steps(r: list, j: int) -> int:
+    """Half levels the computer moved a directory row into year j, 0 for none. The same rule as delta() in the Players
+    page: from last year's shown level (a disqualified player's D) to this year's with any appeal undone; a self-rate
+    isn't the computer's move."""
+    a, b, ap = r[4][j - 1], r[4][j], r[9][j] if len(r) > 9 and r[9] else None
+    if a is None or b is None or r[5][j] == "S":
+        return 0
+    return round((b + (0.5 if ap and ap[0] == "\u2193" else -0.5 if ap and ap[0] == "\u2191" else 0) - a) * 2)
+
+
+def _bumped_rows(rows: list[list]) -> tuple[int | None, list]:
+    """(newest year, rows of Home's "Bumped" panel), read off the state's Players directory rows, so the panel's
+    counts are the ones its links open (Shirin, 2026-12-31: NorCal said 12 double up, Players had 7)."""
+    n_y = max((j for r in rows for j, l in enumerate(r[4]) if l is not None), default=0)
+    if not n_y:
+        return None, []
+    out = []
+    for r in rows:
+        if n := _computer_steps(r, n_y):
+            out.append([f"{r[4][n_y - 1]:.1f}{(r[5][n_y - 1] or '').lower()}", f"{r[4][n_y]:.1f}", n, _nc(r[0]), r[3] or "",
+                        "M" if r[1] == "M" else "F", _AREA_ROW.get(id(r)) or ""])
+    return DIR_YEARS[n_y], sorted(out, key=_BUMPED_ORDER)
 
 
 # Players from outside Intermountain (playoff opponents) have no city on file, and their "state" is often a
@@ -3615,7 +3583,7 @@ _RAW_SHIQ: dict = {}
 _RAW_PLAYERS: dict = {}  # player id -> engine-scale record
 
 
-def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None) -> None:
+def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows=None, dir_rows=None) -> None:
     """sitedata/: league, team, match and playoff page data (engine/build_site.py)."""
     from engine.build_site import build_site, _bump_brief, STATE_NAMES, PAGE_YEARS, _dkey as _bs_dkey
     from engine.crawl_events import load_crawl, crawl_dir
@@ -3850,7 +3818,8 @@ def _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_sh
     movers = _region_movers(pages, page_cpid, info) if ALL_STATES else {}
     for c in codes:
         if c not in home:
-            hp = _state_bumped(c, pid_page) or {"y": None, "bumped": []}
+            y_, bumped_ = _bumped_rows((dir_rows or {}).get(c) or [])
+            hp = {"y": y_, "bumped": bumped_ if _areas_cached(c) else [b[:6] for b in bumped_]}
             hp["season"], hp["rising"], hp["winning"] = movers.get(c) or ("", [], [])
             if hp["bumped"] or hp["rising"] or hp["winning"]:
                 home[c] = hp
@@ -4597,7 +4566,10 @@ def build_directory() -> dict:
 
     # sitedata/ first: player pages link to the team, league and match pages it defines
     from engine import player_page, build_site
-    player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows)
+    # Home's "Bumped" panel counts the other states' Players rows, so they come first too
+    dir_rows = {code: _state_dir_rows(code, players, pid_page, crawl_shiq, crawl_bumps, wtn_tl, pages)
+                for code, _ in _dir_states()[1:]}
+    player_page.SITE["people"] = _write_site_data(players, pages, pid_page, info_by_id, crawl_bumps, crawl_shiq, rows, dir_rows)
     player_page.SITE["teams"] = build_site.TEAM_LINKS
     player_page.SITE["matches"] = build_site.MATCH_LINKS
     player_page.SITE["match_states"] = build_site.MATCH_STATES
@@ -4648,9 +4620,8 @@ def build_directory() -> dict:
     site_states = [(c, STATE_NAMES.get(c, c)) for c in _site_state_codes()]
     add_records(rows, pages)
     DIRECTORY_HTML.write_text(_directory_html(rows, placeholder, n_linked, states=site_states), encoding="utf-8")
-    _AREA_ROW.clear()
     for code, nm in _dir_states()[1:]:
-        srows = _state_dir_rows(code, players, pid_page, crawl_shiq, crawl_bumps, wtn_tl, pages)
+        srows = dir_rows[code]
         add_records(srows, pages, code)
         out = Path(f"{code.lower()}_directory.html")
         out.write_text(_directory_html(srows, False, sum(1 for r in srows if r[3]), code=code, state_name=nm,
