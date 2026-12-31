@@ -194,7 +194,9 @@
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = Math.max(hi - lo, 0.5);
     // an appeal's ring needs 18px between it and its dot, or the two touch (Shirin, 2026-12-31: Andrew Erickson)
     var apl = known.some(function (k) { return k[3] != null; });
-    var top = 20, ph = tight && hi === lo ? 4 : apl ? 36 * span : 18, h = top + ph + 18, xs = {};
+    var top = 20, ph = tight && hi === lo ? 4 : apl ? 36 * span : 18, xs = {};
+    // an appeal down writes its rating under its own dot; at the chart's lowest level that takes one more line
+    var under = known.some(function (k) { return k[3] > k[1] && k[1] === lo; }) ? 14 : 0, h = top + ph + 18 + under;
     // a DQ's year is at least 68px wide, so its two labels never touch; as the last year on the chart it gets its own room
     var gap = (w - 32) / Math.max(1, years.length - 1), wide = {}, xn = 16;
     known.forEach(function (k) { if (k[4] != null) wide[k[0]] = 1; });
@@ -206,7 +208,7 @@
         var p = known[i - 1], q = p && Math.abs(lift(k) - lift(p)) / span * ph;
         k.quiet = !!p && i < known.length - 1 && p[1] === k[1] && k[2] !== 'a' && k[3] == null && k[0] - p[0] <= 1;
         // a labeled drop needs room for its riser, and two labels at nearly one height need room for each other
-        if (p) X += (!k.quiet && (k[1] < p[1] || (lift(p) > p[1] && k[1] > p[1])) ? 34 : !p.quiet && !k.quiet && q < 14 ? 29 : 25) + 25 * Math.max(0, k[0] - p[0] - 1);
+        if (p) X += (!k.quiet && (k[1] < p[1] || (lift(p) > p[1] && k[1] > p[1]) || lift(k) > Math.max(k[1], p[1])) ? 34 : !p.quiet && !k.quiet && q < 14 ? 29 : 25) + 25 * Math.max(0, k[0] - p[0] - 1);
         at.push(X);
       });
       if (est != null) X += 34;
@@ -251,7 +253,13 @@
     }
     var last = known[known.length - 1], xFirst = xk(known[0]), xLast = xk(last);
     var d = 'M' + fx(xFirst, 1) + ',' + fx(yv(known[0][1]), 1);
-    for (var j = 1; j < known.length; j++) d += ' ' + step(xk(known[j - 1]), yv(known[j - 1][1]), xk(known[j]), yv(known[j][1]));
+    // an appealed year: the line goes to the level the computer gave, and carries on from the one they appealed to
+    // (Shirin's Round 92 E, 2026-12-31)
+    for (var j = 1; j < known.length; j++) {
+      var kj = known[j], xj = xk(kj);
+      d += ' ' + step(xk(known[j - 1]), yv(known[j - 1][1]), xj, yv(kj[3] != null ? kj[3] : kj[1]));
+      if (kj[3] != null && j < known.length - 1) d += ' M' + fx(xj, 1) + ',' + fx(yv(kj[1]), 1);
+    }
     // unique per svg: the phone and desktop graphs share a page, and a gradient inside a hidden svg won't paint
     var gid = 'hg' + (++HN), xspan = Math.max(1e-6, xLast - xFirst);
     var stops = known.map(function (k) { return '<stop offset="' + fx((xk(k) - xFirst) / xspan, 2) + '" stop-color="' + col(k[1]) + '"/>'; }).join('');
@@ -272,8 +280,8 @@
         var yg = yv(k[3]), sg = yg < yd ? 1 : -1;
         out += '<line x1="' + fx(x, 1) + '" x2="' + fx(x, 1) + '" y1="' + fx(yg + sg * 4, 1) + '" y2="' + fx(yd - sg * 5.5, 1) + '" stroke="' + col(k[1]) +
           '" stroke-width="1.3" stroke-dasharray="2 2"/>' +
-          '<circle cx="' + fx(x, 1) + '" cy="' + fx(yg, 1) + '" r="3.5" fill="#FFFFFF" stroke="' + col(k[1]) + '" stroke-width="1.3" stroke-dasharray="2 1.6"/>';
-        ly = Math.min(yg, yd);
+          '<circle cx="' + fx(x, 1) + '" cy="' + fx(yg, 1) + '" r="3.5" fill="#FFFFFF" stroke="' + col(k[3]) + '" stroke-width="1.3" stroke-dasharray="2 1.6"/>';
+        if (sg > 0) ly = yd + 25.5;  // under the dot: above the ring it would read as the computer's level
       }
       out += '<circle cx="' + fx(x, 1) + '" cy="' + fx(yd, 1) + '" r="4" fill="' + col(k[1]) + '" stroke="#FFFFFF" stroke-width="1.5"/>' + (k.quiet ? '' :
         '<text x="' + fx(x, 1) + '" y="' + fx(ly - 8, 1) + '" font-size="12" font-weight="500" text-anchor="middle" fill="' + labCol(k[1]) + '">' + fx(k[1], 1) + k[2] + '</text>');
