@@ -209,7 +209,7 @@
       });
       if (est != null) X += 34;
       // a short history has room to spare, so it doesn't bunch up
-      var grow = X > 16 ? Math.max(1, (Math.min(120, 32 + 44 * (years.length - 1)) - 32) / (X - 16)) : 1;
+      var grow = X > 16 ? Math.max(1, (Math.min(120, 32 + 44 * (Math.max(years.length, known.length + (est != null ? 1 : 0)) - 1)) - 32) / (X - 16)) : 1;
       w = Math.ceil(16 + (X - 16) * grow + 16);
       known.forEach(function (k, i) { k.x = 16 + (at[i] - 16) * grow; if (k[4] == null) xs[k[0]] = k.x; });
       known.forEach(function (k, i) {  // skipped years, evenly between the ratings on either side
