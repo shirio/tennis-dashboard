@@ -506,6 +506,48 @@
     "name": "Oliver Cripe"
    },
    "candidates": []
+  },
+  "tiden lynn": {
+   "name": "Tiden Lynn",
+   "roster_ntrp": "4",
+   "teams": [
+    "2027 USTA MIXED 18 & OVER - POCATELLO|MIXED 8.0 - MIXED 18 & OVER|RELATED-ISH"
+   ],
+   "searched_at": "2027-01-01T12:41",
+   "status": "found",
+   "pick": {
+    "name_raw": "Lynn, Tiden",
+    "gender": "M",
+    "city": "Pocatello",
+    "state": "ID",
+    "level": "4.0",
+    "rating_date": "12/22/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=tUzkxIQNHga9lQiLwZDroQ%3d%3d&e=1",
+    "name": "Tiden Lynn"
+   },
+   "candidates": []
+  },
+  "christopher espinosa": {
+   "name": "Christopher Espinosa",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 TRI-LEVEL - BOISE/TV|MEN 3.0/3.5/4.0|HUZZAH!"
+   ],
+   "searched_at": "2027-01-01T12:41",
+   "status": "found",
+   "pick": {
+    "name_raw": "Espinosa, Christopher",
+    "gender": "M",
+    "city": "EAGLE",
+    "state": "ID",
+    "level": "3.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=CSyihJDsQYYaQo3mM8lR2Q%3d%3d&e=1",
+    "name": "Christopher Espinosa"
+   },
+   "candidates": []
   }
  },
  "ut": {
