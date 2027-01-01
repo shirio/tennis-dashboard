@@ -855,7 +855,7 @@
    "teams": [
     "2027 ADULT 40 & OVER DAYTIME - MARIN|MA WOMEN - 2.5+|BAY CLUB ROSS VALLEY 40AW2.5+A-DT"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "not_found",
    "pick": null,
    "candidates": []
@@ -1309,7 +1309,7 @@
    "teams": [
     "2027 ADULT 40 & OVER - SAN FRANCISCO|SF MEN - 3.5|GOLDMAN TC 40AM3.5A"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "not_found",
    "pick": null,
    "candidates": []
@@ -2123,7 +2123,7 @@
    "teams": [
     "2027 ADULT 40 & OVER - UPPER PENINSULA|UP WOMEN - 3.0|SAN CARLOS TC/ARGUELLO PK 40AW3.0B"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "ambiguous",
    "pick": null,
    "candidates": [
@@ -2452,7 +2452,7 @@
    "teams": [
     "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 6.0|GOLDMAN TC 18MX6.0B"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "not_found",
    "pick": null,
    "candidates": []
@@ -2463,7 +2463,7 @@
    "teams": [
     "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 6.0|GOLDMAN TC 18MX6.0B"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "not_found",
    "pick": null,
    "candidates": []
@@ -2958,7 +2958,7 @@
    "teams": [
     "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 7.0|SAN FRAN ST U 18MX7.0D"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "ambiguous",
    "pick": null,
    "candidates": [
@@ -3991,7 +3991,7 @@
    "teams": [
     "2027 ADULT 40 & OVER - MARIN|MA MEN - 4.0 - 2|SCOTT VALLEY 40AM4.0A"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "ambiguous",
    "pick": null,
    "candidates": [
@@ -4033,9 +4033,9 @@
      "gender": "M",
      "city": "Santa Fe",
      "state": "NM",
-     "level": "3.0",
-     "rating_date": "12/31/2024",
-     "rating_type": "C",
+     "level": null,
+     "rating_date": "",
+     "rating_type": null,
      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=P5o4tnMjtPGiNlJHqd523Q%3d%3d&e=1",
      "name": "Andrew Smith"
     },
@@ -4902,9 +4902,9 @@
      "gender": "M",
      "city": "Portland",
      "state": "OR",
-     "level": "3.0",
-     "rating_date": "12/31/2024",
-     "rating_type": "C",
+     "level": null,
+     "rating_date": "",
+     "rating_type": null,
      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=UlbmbURN0EdbYBXvA4Z3pA%3d%3d&e=1",
      "name": "Andrew Smith"
     },
@@ -5342,9 +5342,9 @@
      "gender": "M",
      "city": "Evansville",
      "state": "IN",
-     "level": "3.5",
-     "rating_date": "12/31/2023",
-     "rating_type": "C",
+     "level": null,
+     "rating_date": "",
+     "rating_type": null,
      "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Lz%2fN879sQ4fT9fd7kphgpg%3d%3d&e=1",
      "name": "Andrew Smith"
     },
@@ -5716,33 +5716,20 @@
    "teams": [
     "2027 ADULT 40 & OVER - MARIN|MA MEN - 4.5|TIBURON PEN C 40AM4.5A"
    ],
-   "searched_at": "2026-12-25T15:32",
-   "status": "ambiguous",
-   "pick": null,
-   "candidates": [
-    {
-     "name_raw": "Saavedra, Raul",
-     "gender": "M",
-     "city": "Covina",
-     "state": "CA",
-     "level": "4.5",
-     "rating_date": "12/31/2026",
-     "rating_type": "C",
-     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=6XjhuTDcfG2X5cXGxZUaCw%3d%3d&e=1",
-     "name": "Raul Saavedra"
-    },
-    {
-     "name_raw": "Saavedra, Raul",
-     "gender": "M",
-     "city": "Tiburon",
-     "state": "CA",
-     "level": "4.5",
-     "rating_date": "12/31/2023",
-     "rating_type": "C",
-     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=uxTn%2b4YmnxdaYBnqIuyRAA%3d%3d&e=1",
-     "name": "Raul Saavedra"
-    }
-   ]
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Saavedra, Raul",
+    "gender": "M",
+    "city": "Covina",
+    "state": "CA",
+    "level": "4.5",
+    "rating_date": "12/31/2026",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=6XjhuTDcfG2X5cXGxZUaCw%3d%3d&e=1",
+    "name": "Raul Saavedra"
+   },
+   "candidates": []
   },
   "molly yasuda": {
    "name": "Molly Yasuda",
@@ -7184,7 +7171,7 @@
    "teams": [
     "2027 ADULT 40 & OVER - EAST BAY|EB WOMEN - 3.0|CLAREMONT R AND S 40AW3.0A"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "not_found",
    "pick": null,
    "candidates": []
@@ -8840,7 +8827,7 @@
     "2027 ADULT 40 & OVER - MID PENINSULA|MP WOMEN - 3.0|STANFORD-CRA 40AW3.0A",
     "2027 ADULT 40 & OVER - MID PENINSULA|MP WOMEN - 3.5|STANFORD-CRA 40AW3.5A"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "not_found",
    "pick": null,
    "candidates": []
@@ -10901,7 +10888,7 @@
    "teams": [
     "2027 MIXED 18 & OVER - MID PENINSULA|MP MIXED - 6.0|FOOTHILL COLL 18MX6.0A"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "ambiguous",
    "pick": null,
    "candidates": [
@@ -11365,7 +11352,7 @@
    "teams": [
     "2027 MIXED 18 & OVER - MID PENINSULA|MP MIXED - 6.0|RINCONADA PK 18MX6.0A"
    ],
-   "searched_at": "2026-12-25T15:32",
+   "searched_at": "2027-01-01T15:32",
    "status": "ambiguous",
    "pick": null,
    "candidates": [
@@ -12387,6 +12374,535 @@
     "rating_type": "S",
     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=7qPNHvaP52VC1FndO1eAcw%3d%3d&e=1",
     "name": "Kailas Kahler"
+   },
+   "candidates": []
+  },
+  "paul dingman": {
+   "name": "Paul Dingman",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 ADULT 40 & OVER - SAN FRANCISCO|SF MEN - 3.0|GLTF/SAN FRAN ST U 40AM3.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Dingman, Paul",
+    "gender": "M",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/29/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=sHQpOP9vxWU7UXvBRnoqWg%3d%3d&e=1",
+    "name": "Paul Dingman"
+   },
+   "candidates": []
+  },
+  "alec bessinger": {
+   "name": "Alec Bessinger",
+   "roster_ntrp": "5",
+   "teams": [
+    "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 10.0|GOLDMAN TC 18MX10.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Bessinger, Alec",
+    "gender": "M",
+    "city": "Clovis",
+    "state": "CA",
+    "level": "5.0",
+    "rating_date": "12/31/2025",
+    "rating_type": "M",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=UHnlkIVlAbZpL8QZjA6M4g%3d%3d&e=1",
+    "name": "Alec Bessinger"
+   },
+   "candidates": []
+  },
+  "teddy luther": {
+   "name": "Teddy Luther",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 7.0|GLTF/LOWELL HS 18MX7.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Luther, Teddy",
+    "gender": "M",
+    "city": "San Francisco",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "11/28/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=gDh%2bPOfshHlYSx9l%2b45P8Q%3d%3d&e=1",
+    "name": "Teddy Luther"
+   },
+   "candidates": []
+  },
+  "david stewart": {
+   "name": "David Stewart",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - SAN FRANCISCO|SF MIXED - 7.0|OLYMPIC 18MX7.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Stewart, David",
+    "gender": "M",
+    "city": "Walnut Creek",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/30/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=gEsVZvDzkx7dMByyfksAMA%3d%3d&e=1",
+    "name": "David Stewart"
+   },
+   "candidates": []
+  },
+  "jason droege": {
+   "name": "Jason Droege",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA MEN - 3.0|SCOTT VALLEY 40AM3.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Droege, Jason",
+    "gender": "M",
+    "city": "Mill Valley",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/12/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=mfSeh0uPO6QXvuVHznPQCA%3d%3d&e=1",
+    "name": "Jason Droege"
+   },
+   "candidates": []
+  },
+  "eric quandt": {
+   "name": "Eric Quandt",
+   "roster_ntrp": "4.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA MEN - 4.5|FLYTE RC 40AM4.5A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Quandt, Eric",
+    "gender": "M",
+    "city": "Berkeley",
+    "state": "CA",
+    "level": "4.5",
+    "rating_date": "6/10/2025",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=45t8aC4e%2bFVVQhJLpC2fzQ%3d%3d&e=1",
+    "name": "Eric Quandt"
+   },
+   "candidates": []
+  },
+  "john backof": {
+   "name": "John Backof",
+   "roster_ntrp": "4.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA MEN - 4.5|MARIN TC 40AM4.5A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Backof, John",
+    "gender": "M",
+    "city": "NOVATO",
+    "state": "CA",
+    "level": "4.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=dn5CJetBW5fQlKFaY7vQlw%3d%3d&e=1",
+    "name": "John Backof"
+   },
+   "candidates": []
+  },
+  "holly myers": {
+   "name": "Holly Myers",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MARIN|MA WOMEN - 3.5 - 1|RAFAEL RC 40AW3.5A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Myers, Holly",
+    "gender": "F",
+    "city": "Greenbrae",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=83pada7ydnA0ef5R%2fFyaAA%3d%3d&e=1",
+    "name": "Holly Myers"
+   },
+   "candidates": []
+  },
+  "matt oguz": {
+   "name": "Matt Oguz",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - MARIN|MA MIXED - 7.0|BAY CLUB ROSS VALLEY 18MX7.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Oguz, Matt",
+    "gender": "M",
+    "city": "Greenbrae",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "6/3/2025",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=09%2boiOjzS%2bOJ2BTSlE2edw%3d%3d&e=1",
+    "name": "Matt Oguz"
+   },
+   "candidates": []
+  },
+  "ken tan": {
+   "name": "Ken Tan",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - SOUTH BAY|SB MEN - 3.5|CUPERTINO TC/CUPERTINO SC 40AM3.5B"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Tan, Ken",
+    "gender": "M",
+    "city": "Saratoga",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/16/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=St3SMhL8adx0MbruM5%2biww%3d%3d&e=1",
+    "name": "Ken Tan"
+   },
+   "candidates": []
+  },
+  "reka pecsi": {
+   "name": "Reka Pecsi",
+   "roster_ntrp": "4.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - UPPER PENINSULA|UP MIXED - 8.0|BAY CLUB REDWOOD SHORES 18MX8.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Pecsi, Reka",
+    "gender": "F",
+    "city": "Belmont",
+    "state": "CA",
+    "level": "4.5",
+    "rating_date": "3/8/2025",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=FtFsosqZxnt%2bwdMgGC8WYg%3d%3d&e=1",
+    "name": "Reka Pecsi"
+   },
+   "candidates": []
+  },
+  "philip kittower": {
+   "name": "Philip Kittower",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - EAST BAY|EB MEN - 3.5|DAVIE STADIUM 40AM3.5A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Kittower, Philip",
+    "gender": "M",
+    "city": "Oakland",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/26/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=hxxai1GaxD%2fFmFmaxGHYCw%3d%3d&e=1",
+    "name": "Philip Kittower"
+   },
+   "candidates": []
+  },
+  "daniela castillo contreras": {
+   "name": "Daniela Castillo Contreras",
+   "roster_ntrp": "5",
+   "teams": [
+    "2027 MIXED 18 & OVER - EAST BAY|EB MIXED - 10.0|ORINDA CM PK 18MX10.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "ambiguous",
+   "pick": null,
+   "candidates": [
+    {
+     "name_raw": "Contreras, Daniela",
+     "gender": "F",
+     "city": "Chula Vista",
+     "state": "CA",
+     "level": null,
+     "rating_date": "",
+     "rating_type": null,
+     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=7d5nBsixbMAGIOegjniYpQ%3d%3d&e=1",
+     "name": "Daniela Contreras"
+    },
+    {
+     "name_raw": "Contreras, Daniela",
+     "gender": "F",
+     "city": "Hollister",
+     "state": "CA",
+     "level": null,
+     "rating_date": "",
+     "rating_type": null,
+     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=UTdHytrIpGfULwAcMUemnQ%3d%3d&e=1",
+     "name": "Daniela Contreras"
+    },
+    {
+     "name_raw": "Contreras, Daniela",
+     "gender": "F",
+     "city": "Santiago",
+     "state": "Vitacura",
+     "level": null,
+     "rating_date": "",
+     "rating_type": null,
+     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=VsnjfuEpR2GdNizbnbX3Tg%3d%3d&e=1",
+     "name": "Daniela Contreras"
+    },
+    {
+     "name_raw": "Contreras, Daniela",
+     "gender": "F",
+     "city": "",
+     "state": "",
+     "level": null,
+     "rating_date": "",
+     "rating_type": null,
+     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=103Uww4pdRmIr078ofvRAQ%3d%3d&e=1",
+     "name": "Daniela Contreras"
+    },
+    {
+     "name_raw": "Contreras, Daniela",
+     "gender": "F",
+     "city": "Union",
+     "state": "NJ",
+     "level": null,
+     "rating_date": "",
+     "rating_type": null,
+     "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=g3fezFQJpranzVdM8rksjg%3d%3d&e=1",
+     "name": "Daniela Contreras"
+    }
+   ]
+  },
+  "danoh kang": {
+   "name": "Danoh Kang",
+   "roster_ntrp": "3.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - EAST BAY|EB MIXED - 8.0|WASHINGTON PK 18MX8.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Kang, Danoh",
+    "gender": "F",
+    "city": "Oakland",
+    "state": "CA",
+    "level": "3.5",
+    "rating_date": "12/3/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=h8evl0mGsMrdyJk9veSD0g%3d%3d&e=1",
+    "name": "Danoh Kang"
+   },
+   "candidates": []
+  },
+  "greg heppberger": {
+   "name": "Greg Heppberger",
+   "roster_ntrp": "4.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MID PENINSULA|MP MEN - 4.5|LOS ALTOS TC/LOS ALTOS GCC 40AM4.5A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Heppberger, Greg",
+    "gender": "M",
+    "city": "Mountain View",
+    "state": "CA",
+    "level": "4.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=0knye5gVzXn91GXs0mEfsw%3d%3d&e=1",
+    "name": "Greg Heppberger"
+   },
+   "candidates": []
+  },
+  "hyunchung kim": {
+   "name": "Hyunchung Kim",
+   "roster_ntrp": "4.5",
+   "teams": [
+    "2027 ADULT 40 & OVER - MID PENINSULA|MP MEN - 4.5|UNIVERSITY CLUB PA 40AM4.5A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Kim, Hyunchung",
+    "gender": "M",
+    "city": "Palo Alto",
+    "state": "CA",
+    "level": "4.5",
+    "rating_date": "12/30/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=u9YqBAv%2bqbaePnpVqj9fUA%3d%3d&e=1",
+    "name": "Hyunchung Kim"
+   },
+   "candidates": []
+  },
+  "ned patchett": {
+   "name": "Ned Patchett",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - LOWER PENINSULA|LP MIXED - 6.0|BAY CLUB COURTSIDE 18MX6.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Patchett, Ned",
+    "gender": "M",
+    "city": "Los Gatos",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "12/23/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=0BMNjDdYQwBR1314c9j6dg%3d%3d&e=1",
+    "name": "Ned Patchett"
+   },
+   "candidates": []
+  },
+  "rushi kulkarni": {
+   "name": "Rushi Kulkarni",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - LOWER PENINSULA|LP MIXED - 6.0|BAY CLUB COURTSIDE 18MX6.0B"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Kulkarni, Rushi",
+    "gender": "M",
+    "city": "Los Gatos",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "12/30/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=A0PLeByfiPwHlEMe8gASIA%3d%3d&e=1",
+    "name": "Rushi Kulkarni"
+   },
+   "candidates": []
+  },
+  "seraphina vossen": {
+   "name": "Seraphina Vossen",
+   "roster_ntrp": "4.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - LOWER PENINSULA|LP MIXED - 9.0|LOS GATOS SR 18MX9.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Vossen, Seraphina",
+    "gender": "F",
+    "city": "Los Gatos",
+    "state": "CA",
+    "level": "4.5",
+    "rating_date": "12/31/2025",
+    "rating_type": "C",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=suYO82T88qy0E83f5mQupA%3d%3d&e=1",
+    "name": "Seraphina Vossen"
+   },
+   "candidates": []
+  },
+  "keith judkins": {
+   "name": "Keith Judkins",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 MIXED 18 & OVER - DIABLO SOUTH|DS MIXED - 6.0|MONTE VISTA HS 18MX6.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Judkins, Keith",
+    "gender": "M",
+    "city": "Vallejo",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/21/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=5pyx1AuSetkluNDUXaLaLw%3d%3d&e=1",
+    "name": "Keith Judkins"
+   },
+   "candidates": []
+  },
+  "sneha bhamre": {
+   "name": "Sneha Bhamre",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 MIXED 18 & OVER - SOUTH BAY|SB MIXED - 6.0|CUPERTINO TC/CUPERTINO SC 18MX6.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Bhamre, Sneha",
+    "gender": "F",
+    "city": "Sunnyvale",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/31/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=HHe1xyEFa8vbkA6dRlHQlQ%3d%3d&e=1",
+    "name": "Sneha Bhamre"
+   },
+   "candidates": []
+  },
+  "yvonne ho": {
+   "name": "Yvonne Ho",
+   "roster_ntrp": "2.5",
+   "teams": [
+    "2027 MIXED 18 & OVER - MID PENINSULA|MP MIXED - 6.0|FOOTHILL COLL 18MX6.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Ho, Yvonne",
+    "gender": "F",
+    "city": "Sunnyvale",
+    "state": "CA",
+    "level": "2.5",
+    "rating_date": "12/28/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=0ZUfEjmlTRbz%2fPMMkE2cjw%3d%3d&e=1",
+    "name": "Yvonne Ho"
+   },
+   "candidates": []
+  },
+  "ye dai": {
+   "name": "Ye Dai",
+   "roster_ntrp": "3",
+   "teams": [
+    "2027 MIXED 18 & OVER - MID PENINSULA|MP MIXED - 6.0|RINCONADA PK 18MX6.0A"
+   ],
+   "searched_at": "2027-01-01T15:32",
+   "status": "found",
+   "pick": {
+    "name_raw": "Dai, Ye",
+    "gender": "M",
+    "city": "San Jose",
+    "state": "CA",
+    "level": "3.0",
+    "rating_date": "12/29/2026",
+    "rating_type": "S",
+    "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pRBLYoxCF09AsBaS6mcoWQ%3d%3d&e=1",
+    "name": "Ye Dai"
    },
    "candidates": []
   }
