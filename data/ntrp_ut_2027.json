@@ -638,6 +638,17 @@
   "name": "Ike Anderson"
  },
  {
+  "name_raw": "Anderson, Jennifer",
+  "gender": "F",
+  "city": "MIDWAY",
+  "state": "UT",
+  "level": "4.0",
+  "rating_date": "12/9/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=2JQqCNLyLFvIqhWDksTxiw%3d%3d&e=1",
+  "name": "Jennifer Anderson"
+ },
+ {
   "name_raw": "Anderson, John",
   "gender": "M",
   "city": "Salt Lake City",
@@ -950,9 +961,9 @@
   "gender": "F",
   "city": "Draper",
   "state": "UT",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=G%2bIS8XprXaKCvg6REIVOuQ%3d%3d&e=1",
   "name": "Lisa Armstrong"
  },
@@ -2112,6 +2123,17 @@
   "name": "Jackee Belnap"
  },
  {
+  "name_raw": "Bench, Tyler",
+  "gender": "M",
+  "city": "Holladay",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "12/25/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pDhx62BHyFxBkNABHKSkmA%3d%3d&e=1",
+  "name": "Tyler Bench"
+ },
+ {
   "name_raw": "Benedict, Cole",
   "gender": "M",
   "city": "Salt Lake City",
@@ -2484,6 +2506,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=iBf%2fzLkrxnofB%2b%2bYxwcD7Q%3d%3d&e=1",
   "name": "Debbie Black"
+ },
+ {
+  "name_raw": "Black, Jon",
+  "gender": "M",
+  "city": "LEHI",
+  "state": "UT",
+  "level": "3.0",
+  "rating_date": "12/31/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=HynE3ozoZKVvYdPrEa42KA%3d%3d&e=1",
+  "name": "Jon Black"
  },
  {
   "name_raw": "Black, Julia",
@@ -3091,6 +3124,17 @@
   "name": "Riley Booker"
  },
  {
+  "name_raw": "Boone, Russell",
+  "gender": "M",
+  "city": "Sandy",
+  "state": "UT",
+  "level": "3.5",
+  "rating_date": "12/31/2025",
+  "rating_type": "A",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=kEFGlLSa25CQFprC4VzNNg%3d%3d&e=1",
+  "name": "Russell Boone"
+ },
+ {
   "name_raw": "Bordbari, Matthew",
   "gender": "M",
   "city": "Salt Lake City",
@@ -3520,6 +3564,17 @@
   "name": "Tanya Broadbent"
  },
  {
+  "name_raw": "Brockbank, Bart",
+  "gender": "M",
+  "city": "Highland",
+  "state": "UT",
+  "level": "3.0",
+  "rating_date": "12/29/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=ewwgNHXD3PPmNhH%2fly1ROQ%3d%3d&e=1",
+  "name": "Bart Brockbank"
+ },
+ {
   "name_raw": "Brockbank, Maria",
   "gender": "F",
   "city": "Cave Creek",
@@ -3837,6 +3892,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=OnK%2fuyoXbwDXVeRuzjgtFA%3d%3d&e=1",
   "name": "Lindsey Bullen"
+ },
+ {
+  "name_raw": "Bullington, James",
+  "gender": "M",
+  "city": "Highland",
+  "state": "UT",
+  "level": "3.0",
+  "rating_date": "12/29/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=yrRBzQQuZ9yZFo8JQIsTxQ%3d%3d&e=1",
+  "name": "James Bullington"
  },
  {
   "name_raw": "Bullington, Lisa",
@@ -5135,6 +5201,17 @@
   "rating_type": "S",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=RUW3xpQEl31PIkizt14wKg%3d%3d&e=1",
   "name": "Peter Christensen"
+ },
+ {
+  "name_raw": "Christensen, Seth",
+  "gender": "M",
+  "city": "South Jordan",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "8/19/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=qka1U4pHIe8nPy0VIvUIZQ%3d%3d&e=1",
+  "name": "Seth Christensen"
  },
  {
   "name_raw": "Christensen, Stephanie",
@@ -6565,6 +6642,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pemkzc%2ft0kj9AfTB3mDdGw%3d%3d&e=1",
   "name": "Brian Dalton"
+ },
+ {
+  "name_raw": "Dalton, Savannah",
+  "gender": "F",
+  "city": "American Fork",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "12/4/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=4hmxsJgCG22u9bv3FICAYw%3d%3d&e=1",
+  "name": "Savannah Dalton"
  },
  {
   "name_raw": "Damron, Alysha",
@@ -8358,6 +8446,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=aNZ%2f9uTWf17I7Nb2XGmjjA%3d%3d&e=1",
   "name": "Niki Evans"
+ },
+ {
+  "name_raw": "Evenson, Tyler",
+  "gender": "M",
+  "city": "Millcreek",
+  "state": "UT",
+  "level": "3.0",
+  "rating_date": "2/15/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=ew7adPJczLtQJ65RZWDQDw%3d%3d&e=1",
+  "name": "Tyler Evenson"
  },
  {
   "name_raw": "Everson, Kelsie",
@@ -11792,6 +11891,17 @@
   "name": "Ashley Harper"
  },
  {
+  "name_raw": "Harrington, Robert",
+  "gender": "M",
+  "city": "Sandy",
+  "state": "UT",
+  "level": "3.0",
+  "rating_date": "12/31/2025",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=fHJtzWU%2fTU2zMNjOqs%2b8MA%3d%3d&e=1",
+  "name": "Robert Harrington"
+ },
+ {
   "name_raw": "Harris Rowland, Brianna",
   "gender": "F",
   "city": "Holladay",
@@ -12032,6 +12142,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=%2fBCzl%2bAWCxAOOo%2bpDgVh7w%3d%3d&e=1",
   "name": "Jerry Harward"
+ },
+ {
+  "name_raw": "Haskel, Annie",
+  "gender": "F",
+  "city": "Westport",
+  "state": "CT",
+  "level": "3.0",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=c4BGt6ExFHeHIrBWBkHvwQ%3d%3d&e=1",
+  "name": "Annie Haskel"
  },
  {
   "name_raw": "Haskins, Angie",
@@ -13508,6 +13629,17 @@
   "name": "AMy Huish"
  },
  {
+  "name_raw": "Huish, Kayla",
+  "gender": "F",
+  "city": "Spanish Fork",
+  "state": "UT",
+  "level": "4.5",
+  "rating_date": "8/12/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=wjgst8HLdyynkcy55w%2by7w%3d%3d&e=1",
+  "name": "Kayla Huish"
+ },
+ {
   "name_raw": "Hullinger, E Jeff",
   "gender": "M",
   "city": "Salt Lake City",
@@ -14073,9 +14205,9 @@
   "gender": "F",
   "city": "South Jordan",
   "state": "UT",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=uyy0hdKIA%2b6NlqyD%2bm%2fIPg%3d%3d&e=1",
   "name": "Hailey Jensen"
  },
@@ -14221,6 +14353,17 @@
   "rating_type": "S",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=0f3GH2Em3Vp0nHlNBE4ZNw%3d%3d&e=1",
   "name": "Allen Joe"
+ },
+ {
+  "name_raw": "Johannessen, Lisa",
+  "gender": "F",
+  "city": "Salt Lake City",
+  "state": "UT",
+  "level": "3.5",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Bi6YA9gqU8GTjgEm%2bYDpZA%3d%3d&e=1",
+  "name": "Lisa Johannessen"
  },
  {
   "name_raw": "John, Mitchell",
@@ -14421,6 +14564,17 @@
   "name": "Neal Johnson"
  },
  {
+  "name_raw": "Johnson, Rashan",
+  "gender": "M",
+  "city": "Sandy",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "8/24/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=475P8%2bepzCQycTN8IAlurA%3d%3d&e=1",
+  "name": "Rashan Johnson"
+ },
+ {
   "name_raw": "Johnson, Regina",
   "gender": "F",
   "city": "Sandy",
@@ -14498,6 +14652,17 @@
   "name": "Carly Johnston"
  },
  {
+  "name_raw": "Johnston, Katie",
+  "gender": "F",
+  "city": "Mapleton",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "12/29/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pRBLYoxCF0%2foA9HkRtkUSw%3d%3d&e=1",
+  "name": "Katie Johnston"
+ },
+ {
   "name_raw": "Johnston, Shelli",
   "gender": "F",
   "city": "Orem",
@@ -14531,6 +14696,17 @@
   "name": "Wendy Johnstun"
  },
  {
+  "name_raw": "Jolley, Jeena",
+  "gender": "F",
+  "city": "Grand Junction",
+  "state": "CO",
+  "level": "4.0",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=3%2fenSxeW2pkcPo6mLA837A%3d%3d&e=1",
+  "name": "Jeena Jolley"
+ },
+ {
   "name_raw": "Jonassaint, Mitchell",
   "gender": "M",
   "city": "Lehi",
@@ -14551,6 +14727,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=DdziSGheeuHNh7i%2bl6m%2fnA%3d%3d&e=1",
   "name": "Ben Jones"
+ },
+ {
+  "name_raw": "Jones, Cary",
+  "gender": "F",
+  "city": "Lehi",
+  "state": "UT",
+  "level": "3.5",
+  "rating_date": "12/31/2025",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Ambd0F%2bqykl8WLLEXStR6g%3d%3d&e=1",
+  "name": "Cary Jones"
  },
  {
   "name_raw": "Jones, Christina",
@@ -15673,6 +15860,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=DREItnJM0lweh2dqfim4wA%3d%3d&e=1",
   "name": "Austin Kirk"
+ },
+ {
+  "name_raw": "Kirk, Lexi",
+  "gender": "F",
+  "city": "Pleasant Grove",
+  "state": "UT",
+  "level": "3.5",
+  "rating_date": "12/31/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=j3QwB7RwgvPxp3Fa%2buA%2fhA%3d%3d&e=1",
+  "name": "Lexi Kirk"
  },
  {
   "name_raw": "Kirk, Nancy",
@@ -16922,9 +17120,9 @@
   "gender": "M",
   "city": "Salt Lake City",
   "state": "UT",
-  "level": "3.0",
-  "rating_date": "12/31/2023",
-  "rating_type": "C",
+  "level": null,
+  "rating_date": "",
+  "rating_type": null,
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=yc7n2162qfQx3wRrCkatjA%3d%3d&e=1",
   "name": "David Lee"
  },
@@ -17114,6 +17312,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=q6NyWxwglKJuG5CAgi8ZRQ%3d%3d&e=1",
   "name": "Molly Lent"
+ },
+ {
+  "name_raw": "Leon, Carlos",
+  "gender": "M",
+  "city": "Alpine",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "12/24/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=5TnZqMVWQ%2bMVotqr65Qqtg%3d%3d&e=1",
+  "name": "Carlos Leon"
  },
  {
   "name_raw": "Leonard, Megan",
@@ -18973,6 +19182,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=BkIzq96m0zNmhzo0uE3ODA%3d%3d&e=1",
   "name": "Penny McCord"
+ },
+ {
+  "name_raw": "McCord, Rick",
+  "gender": "M",
+  "city": "Alpine",
+  "state": "UT",
+  "level": "3.0",
+  "rating_date": "12/13/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Kd6XabIeUlUFNEI9%2bfbwqQ%3d%3d&e=1",
+  "name": "Rick McCord"
  },
  {
   "name_raw": "McCoy, Alyssa",
@@ -21366,9 +21586,9 @@
   "gender": "F",
   "city": "Draper",
   "state": "UT",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=k0XjswOZl8DZMN9naI5fVg%3d%3d&e=1",
   "name": "Jeri Nichols"
  },
@@ -21811,6 +22031,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Xgs%2bnuvhfvRjpydG%2fFOyQQ%3d%3d&e=1",
   "name": "Derek Ollivier"
+ },
+ {
+  "name_raw": "Ollivier, Pam",
+  "gender": "F",
+  "city": "Lindon",
+  "state": "UT",
+  "level": "3.5",
+  "rating_date": "12/31/2025",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Xgs%2bnuvhfvRd5YQCyFnQ6g%3d%3d&e=1",
+  "name": "Pam Ollivier"
  },
  {
   "name_raw": "Olmstead, Hugh",
@@ -22308,6 +22539,17 @@
   "name": "Christy Owens"
  },
  {
+  "name_raw": "Owens, Jennifer",
+  "gender": "F",
+  "city": "Park City",
+  "state": "UT",
+  "level": "3.5",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=a4aAvWD9gpQrmk1UXmlkRw%3d%3d&e=1",
+  "name": "Jennifer Owens"
+ },
+ {
   "name_raw": "Owens, Tony",
   "gender": "M",
   "city": "PARK CITY",
@@ -22449,6 +22691,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=9oRsJY2nkVKTPAbtReq7%2bg%3d%3d&e=1",
   "name": "Kelti Palmer"
+ },
+ {
+  "name_raw": "Pandit, Rohan",
+  "gender": "M",
+  "city": "Riverton",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "12/28/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=JxF%2f2ugTKWe%2fEOiqXDFOCQ%3d%3d&e=1",
+  "name": "Rohan Pandit"
  },
  {
   "name_raw": "Pappas, Lisa",
@@ -23144,6 +23397,17 @@
   "name": "Tammy Petersen"
  },
  {
+  "name_raw": "Petersen, Taylor",
+  "gender": "F",
+  "city": "Alpine",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "10/8/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=zVWfP%2fLyLm84ctxY4hXSjg%3d%3d&e=1",
+  "name": "Taylor Petersen"
+ },
+ {
   "name_raw": "Peterson, Alyse",
   "gender": "F",
   "city": "Lehi",
@@ -23153,6 +23417,17 @@
   "rating_type": "S",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=P4xnNzQQpx1hUjnYVw2pEg%3d%3d&e=1",
   "name": "Alyse Peterson"
+ },
+ {
+  "name_raw": "Peterson, Andrew",
+  "gender": "M",
+  "city": "Cottonwood Heights",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "12/25/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pDhx62BHyFzAAtwLL%2fTqbA%3d%3d&e=1",
+  "name": "Andrew Peterson"
  },
  {
   "name_raw": "Peterson, Betty",
@@ -25091,6 +25366,17 @@
   "name": "Jordan Riley"
  },
  {
+  "name_raw": "Riley, Kevin",
+  "gender": "M",
+  "city": "Garden city",
+  "state": "UT",
+  "level": "2.5",
+  "rating_date": "12/31/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=6pyzYjDtQ0beZLd86%2fKtOQ%3d%3d&e=1",
+  "name": "Kevin Riley"
+ },
+ {
   "name_raw": "Riley, Tiffany",
   "gender": "F",
   "city": "TOOELE",
@@ -25122,6 +25408,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=0LAjdGJsFdmhjFOnCmrGYg%3d%3d&e=1",
   "name": "Seth Rios"
+ },
+ {
+  "name_raw": "Ripley, Dan",
+  "gender": "M",
+  "city": "Centennial",
+  "state": "CO",
+  "level": "3.0",
+  "rating_date": "9/8/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=14k9anjTofq31WCZbjMe5w%3d%3d&e=1",
+  "name": "Dan Ripley"
  },
  {
   "name_raw": "Ripplinger, Shelly",
@@ -25293,9 +25590,9 @@
   "gender": "F",
   "city": "Salt Lake City",
   "state": "UT",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=eLQ8uEXX0TOcnBnwxS3KNQ%3d%3d&e=1",
   "name": "Amanda Robinson"
  },
@@ -26224,6 +26521,17 @@
   "name": "Dorene Sambado"
  },
  {
+  "name_raw": "Samimi, Kamyar",
+  "gender": "M",
+  "city": "DRAPER",
+  "state": "UT",
+  "level": "3.0",
+  "rating_date": "12/30/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=O2MiIYfTj3g0N138M%2b1xKw%3d%3d&e=1",
+  "name": "Kamyar Samimi"
+ },
+ {
   "name_raw": "Sample, Joe",
   "gender": "M",
   "city": "Salt Lake City",
@@ -26655,8 +26963,8 @@
  {
   "name_raw": "Schorn, Kelley",
   "gender": "F",
-  "city": "West Chester",
-  "state": "PA",
+  "city": "Park City",
+  "state": "UT",
   "level": "3.0",
   "rating_date": "12/31/2026",
   "rating_type": "C",
@@ -26666,7 +26974,7 @@
  {
   "name_raw": "Schott, Chloe",
   "gender": "F",
-  "city": "SALT LAKE CITY",
+  "city": "Salt Lake City",
   "state": "UT",
   "level": "3.5",
   "rating_date": "12/31/2026",
@@ -27557,7 +27865,7 @@
  {
   "name_raw": "Smartt, Heather",
   "gender": "F",
-  "city": "Lehi",
+  "city": "Saratoga Springs",
   "state": "UT",
   "level": "3.0",
   "rating_date": "12/31/2026",
@@ -27995,6 +28303,17 @@
   "name": "Garrett Snyder"
  },
  {
+  "name_raw": "Soares, John",
+  "gender": "M",
+  "city": "Salt Lake City",
+  "state": "UT",
+  "level": "3.5",
+  "rating_date": "12/28/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=2HAkHnpxpeKtN7YsqGyxdw%3d%3d&e=1",
+  "name": "John Soares"
+ },
+ {
   "name_raw": "Sobolewski, Meghan",
   "gender": "F",
   "city": "Heber City",
@@ -28114,6 +28433,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=fWDIGMIKa9LdSLSwEDKgPQ%3d%3d&e=1",
   "name": "Brian Son"
+ },
+ {
+  "name_raw": "Soofer, Lida",
+  "gender": "F",
+  "city": "Belvedere Tiburon",
+  "state": "CA",
+  "level": "3.5",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=wzNeSoqRJLsjzqCaqa0VoQ%3d%3d&e=1",
+  "name": "Lida Soofer"
  },
  {
   "name_raw": "Sorensen, Jamie",
@@ -29264,9 +29594,9 @@
   "gender": "M",
   "city": "Holladay",
   "state": "UT",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=DHjiEOHTmc0yetUmK0B1ug%3d%3d&e=1",
   "name": "Kade Sybrowsky"
  },
@@ -31317,6 +31647,17 @@
   "name": "George Gary Waldron"
  },
  {
+  "name_raw": "Walker, Bryn",
+  "gender": "F",
+  "city": "Orem",
+  "state": "UT",
+  "level": "3.5",
+  "rating_date": "5/10/2025",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Z%2fvt5Mgi7azE%2bye%2f0qMlAA%3d%3d&e=1",
+  "name": "Bryn Walker"
+ },
+ {
   "name_raw": "Walker, Julie",
   "gender": "F",
   "city": "Park City",
@@ -33152,6 +33493,17 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=pZZJOFdGsnEnXQlkkK8DpQ%3d%3d&e=1",
   "name": "Sarah Yates"
+ },
+ {
+  "name_raw": "Yep, Helen",
+  "gender": "F",
+  "city": "Wayne",
+  "state": "PA",
+  "level": "3.5",
+  "rating_date": "12/11/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=2zavVTWAA6goMogVazxQ9Q%3d%3d&e=1",
+  "name": "Helen Yep"
  },
  {
   "name_raw": "Yesudhasan, Ferdin",
