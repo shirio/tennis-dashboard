@@ -130,9 +130,14 @@ def _list_people() -> dict:
     global _LISTS
     if _LISTS is None:
         _LISTS = {}
-        for f in sorted((ROOT / "data").glob("ntrp_*_20[0-9][0-9].json"), key=lambda f: f.stem[-4:]):
-            area = LIST_DISTRICTS.get(f.stem.split("_")[1])
-            for r in json.loads(f.read_text()) if area else []:
+        from engine.ntrp_lists import list_files
+        for f, _, code in list_files(data_dir=str(ROOT / "data")):  # newest year, then a state list, wins
+            state_area = LIST_DISTRICTS.get(code) if len(code) == 2 else None
+            if len(code) == 2 and not state_area:
+                continue
+            for r in json.loads(open(f).read()):
+                # a section list's row names its district (SAN DIEGO, NORTH TEXAS ...)
+                area = state_area or r.get("district") or (r.get("section") or "").replace("USTA/", "") or None
                 if pid := _tl_id(r.get("history_url")):
                     _LISTS[pid] = {"name": r.get("name"), "area": area, "city": r.get("city"), "tl_pid": pid,
                                    "history_url": r["history_url"], "on_list": True, "on_nv_list": area == "NEVADA",
