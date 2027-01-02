@@ -517,7 +517,7 @@
   "name": "Sean Amberg"
  },
  {
-  "name_raw": "Ambrosio, Dani",
+  "name_raw": "Ambrosio, Danielle",
   "gender": "F",
   "city": "Las Vegas",
   "state": "NV",
@@ -525,7 +525,7 @@
   "rating_date": "12/31/2026",
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=CUMZSiY5dePwwZCpEbgz9g%3d%3d&e=1",
-  "name": "Dani Ambrosio"
+  "name": "Danielle Ambrosio"
  },
  {
   "name_raw": "Anderson, Dawn",
@@ -19364,9 +19364,9 @@
   "gender": "M",
   "city": "Las Vegas",
   "state": "NV",
-  "level": "3.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=qVC2G9ziTl5hdn2ox8VRHw%3d%3d&e=1",
   "name": "Alfredo Sabillo"
  },
@@ -25694,5 +25694,16 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Su%2bw6bepmzy6D9eGXuaJDw%3d%3d&e=1",
   "name": "Lynnette Zulquairnain"
+ },
+ {
+  "name_raw": "Riggs-Jankauskas, Rebecca",
+  "gender": "F",
+  "city": "Henderson",
+  "state": "NV",
+  "level": "3.0",
+  "rating_date": "12/23/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=M3VVx4AYm9u3Kt8JWZKPdQ%3d%3d&e=1",
+  "name": "Rebecca Riggs-Jankauskas"
  }
 ]
