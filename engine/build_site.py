@@ -875,6 +875,7 @@ class SeasonBuilder:
         if ref in _mxq.PCT:  # mixed: home side's chance from mxQ (Shirin, 2026-12-10)
             o["p"] = _mxq.PCT[ref]
         # USTA rating on the match date, only where it differs from the season's roster level (P[3])
+        from engine.build_directory import rating_held
         u = {}
         names = [ln.get("players_home") or [], ln.get("players_away") or []]
         for side, refs in enumerate(sides):
@@ -885,7 +886,10 @@ class SeasonBuilder:
             season = _season_level(person, self.year)
             # TennisLink rating or year-end list first; a crawled roster's level (no letter) only when neither has
             # one, then the out-of-section opponent's own team roster
-            on = (usta_on(pid, m.get("date", ""), self.year, season) or roster_level(person)
+            # someone who appealed or self-rated again that season shows the rating they held that day; a D counts all year
+            held = "" if season.endswith("d") else rating_held(person.get("tl_pid") or _url_par1(person.get("history_url")),
+                                                               m.get("date", ""), self.year)
+            on = (held or usta_on(pid, m.get("date", ""), self.year, season) or roster_level(person)
                   or opponent_roster_level(tids[side] or "", n))
             if on != season:
                 u[pid] = on
