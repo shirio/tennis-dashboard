@@ -4360,9 +4360,9 @@
   "gender": "M",
   "city": "Eagle",
   "state": "ID",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=riYQa3IO4%2bshAFjNhKPizg%3d%3d&e=1",
   "name": "Tad Cowley"
  },
@@ -5229,9 +5229,9 @@
   "gender": "F",
   "city": "Sun Valley",
   "state": "ID",
-  "level": "4.5",
+  "level": "4.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=2fjgce31hI9pdGqMGnhVbg%3d%3d&e=1",
   "name": "Shannon Dilorenzo"
  },
@@ -9064,7 +9064,7 @@
   "name": "Patricia Heinz-Unger"
  },
  {
-  "name_raw": "Hemly, Jennifer",
+  "name_raw": "Hemly, Jenny",
   "gender": "F",
   "city": "Boise",
   "state": "ID",
@@ -9072,7 +9072,7 @@
   "rating_date": "12/31/2026",
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=BKC0pqlPXKWQ72QdRIIVCw%3d%3d&e=1",
-  "name": "Jennifer Hemly"
+  "name": "Jenny Hemly"
  },
  {
   "name_raw": "Hemmer, Lindsay",
@@ -9341,8 +9341,8 @@
  {
   "name_raw": "Hilde, Lisa",
   "gender": "F",
-  "city": "Boise",
-  "state": "ID",
+  "city": "Clearwater",
+  "state": "FL",
   "level": "3.5",
   "rating_date": "12/31/2026",
   "rating_type": "C",
@@ -9990,7 +9990,7 @@
  {
   "name_raw": "Hulsman, Lisa",
   "gender": "F",
-  "city": "Eagle",
+  "city": "Emmett",
   "state": "ID",
   "level": "4.0",
   "rating_date": "12/31/2026",
@@ -11378,9 +11378,9 @@
   "gender": "F",
   "city": "Boise",
   "state": "ID",
-  "level": "2.5",
+  "level": "3.0",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=ByUImBzrNwAp1hmlqfyTzQ%3d%3d&e=1",
   "name": "Caitlin Kinahan"
  },
@@ -13062,8 +13062,8 @@
   "city": "Boise",
   "state": "ID",
   "level": "4.5",
-  "rating_date": "12/31/2023",
-  "rating_type": "C",
+  "rating_date": "12/30/2026",
+  "rating_type": "S",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Qckk00yrgOqYoipzYGQ8Sg%3d%3d&e=1",
   "name": "John Lyons"
  },
@@ -14019,8 +14019,8 @@
   "city": "Boise",
   "state": "ID",
   "level": "3.0",
-  "rating_date": "12/31/2026",
-  "rating_type": "M",
+  "rating_date": "1/10/2026",
+  "rating_type": "S",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=LtY2MkUVXZyqip%2b72IrOxA%3d%3d&e=1",
   "name": "Joshua McKenna"
  },
@@ -16020,9 +16020,9 @@
   "gender": "F",
   "city": "Boise",
   "state": "ID",
-  "level": "3.0",
+  "level": "3.5",
   "rating_date": "12/31/2026",
-  "rating_type": "C",
+  "rating_type": "A",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=dGrnWunBx4vBGJV45gxE3g%3d%3d&e=1",
   "name": "Angela Oddonetto"
  },
@@ -16128,8 +16128,8 @@
  {
   "name_raw": "Oram, Shawn",
   "gender": "M",
-  "city": "Pocatello",
-  "state": "ID",
+  "city": "Ogden",
+  "state": "UT",
   "level": "3.5",
   "rating_date": "12/31/2026",
   "rating_type": "C",
@@ -19164,7 +19164,7 @@
  {
   "name_raw": "Seaney, Carlee",
   "gender": "F",
-  "city": "Boise",
+  "city": "Meridian",
   "state": "ID",
   "level": "4.0",
   "rating_date": "12/31/2026",
@@ -24099,5 +24099,126 @@
   "rating_type": "C",
   "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=HkUPTAf3cWY2U9IVcPWGCQ%3d%3d&e=1",
   "name": "Tiffany Zweifel"
+ },
+ {
+  "name_raw": "Black, Joshua",
+  "gender": "M",
+  "city": "Idaho Falls",
+  "state": "ID",
+  "level": "3.5",
+  "rating_date": "7/17/2025",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Q9lgo5IKSYsFuquWX%2b6YWw%3d%3d&e=1",
+  "name": "Joshua Black"
+ },
+ {
+  "name_raw": "Rostrom, Dan",
+  "gender": "M",
+  "city": "SAINT ANTHONY",
+  "state": "ID",
+  "level": null,
+  "rating_date": "",
+  "rating_type": null,
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=I4o0aw0jcaZAqah3QUxHUA%3d%3d&e=1",
+  "name": "Dan Rostrom"
+ },
+ {
+  "name_raw": "Chattin, Nicole",
+  "gender": "F",
+  "city": "Pocatello",
+  "state": "ID",
+  "level": "4.0",
+  "rating_date": "11/27/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=NqzgD7nTytVMD5HoYgHZlw%3d%3d&e=1",
+  "name": "Nicole Chattin"
+ },
+ {
+  "name_raw": "Lynn, Tiden",
+  "gender": "M",
+  "city": "Pocatello",
+  "state": "ID",
+  "level": "4.0",
+  "rating_date": "12/22/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=tUzkxIQNHga9lQiLwZDroQ%3d%3d&e=1",
+  "name": "Tiden Lynn"
+ },
+ {
+  "name_raw": "Cripe, Oliver",
+  "gender": "M",
+  "city": "Boise",
+  "state": "ID",
+  "level": "3.0",
+  "rating_date": "12/30/2025",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=tWVzQ2xmrn8ae4efCxVeMw%3d%3d&e=1",
+  "name": "Oliver Cripe"
+ },
+ {
+  "name_raw": "Dell'Erario, Melissa",
+  "gender": "F",
+  "city": "Meridian",
+  "state": "ID",
+  "level": "4.0",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Qm110Q52nPhrxcTcmI9N%2fA%3d%3d&e=1",
+  "name": "Melissa Dell'Erario"
+ },
+ {
+  "name_raw": "Dorcy, Matt",
+  "gender": "M",
+  "city": "MERIDIAN",
+  "state": "ID",
+  "level": "3.0",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=Bo%2fIT2bK1OiULcli7Z44Tg%3d%3d&e=1",
+  "name": "Matt Dorcy"
+ },
+ {
+  "name_raw": "Espinosa, Christopher",
+  "gender": "M",
+  "city": "EAGLE",
+  "state": "ID",
+  "level": "3.5",
+  "rating_date": "12/31/2025",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=CSyihJDsQYYaQo3mM8lR2Q%3d%3d&e=1",
+  "name": "Christopher Espinosa"
+ },
+ {
+  "name_raw": "Landon, Gavin",
+  "gender": "M",
+  "city": "MERIDIAN",
+  "state": "ID",
+  "level": "4.0",
+  "rating_date": "12/31/2026",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=KLHD8bHIFtXZLUH5TnTLRg%3d%3d&e=1",
+  "name": "Gavin Landon"
+ },
+ {
+  "name_raw": "Lindeman, Tim",
+  "gender": "M",
+  "city": "Meridian",
+  "state": "ID",
+  "level": "3.5",
+  "rating_date": "6/11/2026",
+  "rating_type": "S",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=OXdSuLp%2fT8LVeXSeY6VT3A%3d%3d&e=1",
+  "name": "Tim Lindeman"
+ },
+ {
+  "name_raw": "Walther, Katie",
+  "gender": "F",
+  "city": "Boise",
+  "state": "ID",
+  "level": "3.0",
+  "rating_date": "12/31/2024",
+  "rating_type": "C",
+  "history_url": "https://tennislink.usta.com/leagues/Main/StatsAndStandings.aspx?t=T-0&par1=QwgOaqs4hWsg%2bw%2fadQp55A%3d%3d&e=1",
+  "name": "Katie Walther"
  }
 ]
