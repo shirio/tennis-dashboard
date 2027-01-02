@@ -3108,6 +3108,78 @@ def _dq_steps(by_year: dict) -> dict[int, list]:
     return out
 
 
+def _flight_limit(m: dict) -> tuple[str, float] | None:
+    """("pair", 6.0) when a flight caps two partners' ratings together (mixed, Combo, 55+), ("player", 3.0) when it caps
+    each one's; None when it names no single level or lets higher players in ("2.5+", "5.0 & above", Flex, Tri-Level)."""
+    fl, lg = str(m.get("flight") or ""), str(m.get("league") or "")
+    if re.search(r"\d\.[05]\s*(?:wo)?(?:men)?'?s?\s*\+|\d\.[05]\s*(?:& above|plus)|flex|tri-?level|does not affect", f"{lg} {fl}", re.I):
+        return None
+    for txt in (fl, lg):
+        lv = {float(x) for x in re.findall(r"(?<![\d.])(10\.0|[1-9]\.[05])(?!\d)", txt)}
+        if len(lv) == 1:
+            x = lv.pop()
+            both = x >= 5.5 or x == 5.0 and re.search(r"mix|combo|mx|\b[cm][mw]\d|\bx\b", f"{fl} {lg}", re.I)
+            return ("pair" if both else "player"), x
+        if lv:
+            return None
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def _proven_lower(year: int) -> dict[str, tuple[float, tuple]]:
+    """{TennisLink id: (level, date of the last match that needs it)} for players on that season's lists as an A or S who
+    played matches their listed rating would have made illegal: on a team below it, or with a partner who put the pair
+    over the flight's limit. TennisLink marks those, so an unmarked one means the player still held the lower rating
+    (Shirin, 2027-01-01: Freddie Provenzano, a 3.0 S, played 6.0 mixed with a 3.5 C all spring, so he was a 2.5 then).
+    The partner must hold a computer rating from before the season, which can't have moved. TennisLink does miss a
+    match now and then, so one match alone counts only when a roster shows the lower level too."""
+    from engine.crawl_events import load_crawl
+    from engine.crawl_history import norm_name
+    crawl = load_crawl(year) or {}
+    ms, teams, people = crawl.get("matches") or {}, crawl.get("teams") or {}, crawl.get("people") or {}
+    rated = _as_rated(year)
+    moved = set(rated) | _dq_marked(year) | set(_mid_season_rows(year)) | {
+        k for k, v in _overrides_by_id().items() if str(year) in v}
+    pid = {c: p.get("tl_pid") or _par1(p.get("history_url")) or c for c, p in people.items() if not p.get("folded")}
+    need = {mid for c, k in pid.items() if k in rated for mid, _, _ in people[c].get("matches") or []}
+    on: dict = {}
+    for c, k in pid.items():
+        for mid, line, side in people[c].get("matches") or []:
+            if mid in need:
+                on.setdefault((mid, line, side), {})[k] = norm_name(people[c].get("name"))
+    rosters: dict = {}
+
+    def roster_level(m, side, name):
+        t = next((t for t in m.get("teams") or [] if (teams.get(t) or {}).get("name") == m.get(side)), None)
+        if t and t not in rosters:
+            rosters[t] = {norm_name(r.get("name")): r.get("ntrp") for r in teams[t].get("roster") or []}
+        try:
+            return float((rosters.get(t) or {}).get(name) or 0)
+        except ValueError:
+            return 0.0
+
+    hits: dict = {}
+    for (mid, line, side), ps in on.items():
+        m = ms.get(mid) or {}
+        d, lim = _mdy_key(m.get("date")), _flight_limit(m)
+        if not d or d[0] != year or not lim or any(ln.get("marks") for ln in m.get("lines") or [] if ln.get("line") == line):
+            continue
+        for k, nm in ps.items():
+            if k not in rated:
+                continue
+            top = lim[1]
+            if lim[0] == "pair":
+                mate = [(q, n) for q, n in ps.items() if q != k]
+                lv = roster_level(m, side, mate[0][1]) if len(mate) == 1 and mate[0][0] not in moved else 0
+                if not lv:
+                    continue
+                top -= lv
+            if 2.0 <= top < float(rated[k]["level"]):
+                hits.setdefault(k, []).append((d, top, 0 < roster_level(m, side, nm) <= top))
+    return {k: (min(h[1] for h in hs), max(h[0] for h in hs)) for k, hs in hits.items()
+            if len({h[0] for h in hs}) > 1 or hs[0][2]}
+
+
 @functools.lru_cache(maxsize=None)
 def _as_steps(year: int) -> dict[str, list]:
     """{TennisLink id: [level before, "S" or "", how far into the year, level after, "A" or "S"]} for players whose list
@@ -3115,11 +3187,13 @@ def _as_steps(year: int) -> dict[str, list]:
     show it on the ratings chart). A roster keeps the level a player joined it with, and for computer ratings it always
     equals the list's, so another level is one they really held. For someone marked (DQ), the rating's date is the change:
     they were still on a roster they had joined at the old level. For others, the change shows at a rating date inside their season,
-    else at their first match on a roster with the new level, else after their last match at the old one."""
+    else at their first match on a roster with the new level, else after their last match at the old one. Rosters read
+    later can show only the new level, and the list's date can be the first self-rate's, so matches that only the lower
+    rating allows count too, and the change never comes before the last of them (_proven_lower)."""
     from engine.crawl_events import load_crawl
     crawl = load_crawl(year) or {}
     ms, teams = crawl.get("matches") or {}, crawl.get("teams") or {}
-    rated, tagged = _as_rated(year), _dq_marked(year)
+    rated, tagged, proven = _as_rated(year), _dq_marked(year), _proven_lower(year)
     out = {}
     for p in (crawl.get("people") or {}).values():
         k = p.get("tl_pid") or _par1(p.get("history_url"))
@@ -3139,21 +3213,28 @@ def _as_steps(year: int) -> dict[str, list]:
                 continue
             if lv:
                 (now if lv == new else old).append((d, lv))
+        low, until = proven.get(k) or (None, None)
+        if not old and low:  # no roster shows the old level
+            rd = _mdy_key(r.get("rating_date"))
+            at = rd if rd and rd[0] == year and rd > until else until
+            out[k] = [low, "S" if r["rating_type"] == "S" else "", round((at[1] - 1 + at[2] / 31) / 12, 2), new, r["rating_type"]]
         if not old:
             continue
         old.sort()
         d0, last, first = old[0][0], old[-1][0], min(now)[0] if now else None
-        if first and first <= d0:
+        if first and first <= d0 and not low:
             continue  # already at the new level when the older roster played
         rd = _mdy_key(r.get("rating_date"))
         if rd and rd[0] == year and (k in tagged or d0 < rd and (not first or rd <= first)):
             at = rd
         elif first:
             at = first
-        elif rd and rd[0] == year:
+        elif rd and rd[0] == year and not low:
             continue  # the new rating came before they played
         else:
             at = last
+        if until and k not in tagged:
+            at = max(at, until)
         # only a self-rated player can self-rate again mid-season, so an S was an S before it too
         out[k] = [old[0][1], "S" if r["rating_type"] == "S" else "", round((at[1] - 1 + at[2] / 31) / 12, 2), new, r["rating_type"]]
     return out
