@@ -105,3 +105,54 @@ def test_a_first_season_d_started_as_a_self_rate(monkeypatch):
     assert BD._mid_steps({y - 1: {}, y: now}, "x", y - 1)[y] == [4.0, "S", 0.38]
     assert BD._mid_steps({y - 1: before, y: now}, "x", y - 1)[y] == [4.0, "", 0.38]
     assert BD._mid_steps({y - 1: {}, y: now}, "x", y)[y] == [4.0, "", 0.38]    # our data starts this season
+
+
+def test_unmarked_matches_prove_a_lower_self_rate(monkeypatch):
+    """Freddie Provenzano, 3.0 S on USTA's list and every roster, played 6.0 mixed with a 3.5 C, unmarked: a 2.5 then
+    (Shirin, 2027-01-01: "someone HAS to have been a certain level or else those matches would've been dqed")."""
+    from engine import build_directory as BD
+    from engine import crawl_events
+    url = "x?par1={}&e=1"
+    lvl = {"Free": "3.0", "Mate": "3.5", "Once": "3.0", "Mark": "3.0", "Open": "3.0"}
+    team = {"name": "T", "roster": [{"name": n, "ntrp": v} for n, v in lvl.items()]}
+    ms, mine = {}, {n: [] for n in lvl}
+
+    def play(mid, date, flight, names, marks=None):
+        ms[mid] = {"date": date, "league": "", "flight": flight, "home": "T", "away": "U", "teams": ["t"],
+                   "lines": [{"line": "1", "marks": marks}]}
+        for n in names:
+            mine[n].append([mid, "1", "home"])
+
+    play("a", "4/5/2026", "MIXED 6.0 - 18 & OVER", ["Free", "Mate"])
+    play("b", "8/19/2026", "MIXED 6.0 - 18 & OVER", ["Free", "Mate"])
+    play("c", "9/1/2026", "MEN 3.0", ["Free", "Once"])
+    play("d", "4/5/2026", "MIXED 6.0 - 40 & OVER", ["Once", "Mate"])   # one miss, and the roster says 3.0
+    play("e", "4/5/2026", "MIXED 6.0 - 55 & OVER", ["Mark", "Mate"], {"Mark": "*"})
+    play("f", "4/6/2026", "MIXED 6.0 - 55 & OVER", ["Mark", "Mate"], {"Mark": "*"})
+    play("g", "4/5/2026", "Women 2.5+", ["Open"])
+    play("h", "4/6/2026", "Women 2.5+", ["Open"])
+    crawl = {"matches": ms, "teams": {"t": team},
+             "people": {n: {"name": n, "tl_pid": n, "matches": mine[n]} for n in lvl}}
+    rated = {n: {"name": n, "level": "3.0", "rating_type": "S", "rating_date": "2/9/2026", "history_url": url.format(n)}
+             for n in lvl if n != "Mate"}
+    monkeypatch.setattr(crawl_events, "load_crawl", lambda y: crawl)
+    monkeypatch.setattr(BD, "_as_rated", lambda y: rated)
+    monkeypatch.setattr(BD, "_dq_marked", lambda y: frozenset())
+    monkeypatch.setattr(BD, "_mid_season_rows", lambda y: {})
+    BD._proven_lower.cache_clear()
+    BD._as_steps.cache_clear()
+    try:
+        assert BD._proven_lower(2026) == {"Free": (2.5, (2026, 8, 19))}
+        assert BD._as_steps(2026) == {"Free": [2.5, "S", 0.63, 3.0, "S"]}
+    finally:
+        BD._proven_lower.cache_clear()
+        BD._as_steps.cache_clear()
+
+
+def test_flight_limits():
+    from engine.build_directory import _flight_limit as lim
+    assert lim({"flight": "MIXED 5.5 - ITA - SOCO"}) == ("pair", 5.5)
+    assert lim({"flight": "MEN 3.0 - TWILIGHT - SOCO"}) == ("player", 3.0)
+    assert lim({"league": "2026 COMBO", "flight": "Women 6.5"}) == ("pair", 6.5)
+    for open_ in ("Women 2.5+", "Women's 2.5+", "4.5 MEN+", "WOMEN 5.0 & ABOVE - 18 & OVER", "7.0/7.5 Mixed Doubles"):
+        assert lim({"flight": open_}) is None, open_
