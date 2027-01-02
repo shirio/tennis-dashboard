@@ -512,14 +512,13 @@ CURRENT_RATING_YEAR = newest_list_year()
 
 def list_levels(year: int) -> dict[str, tuple]:
     """{"tl::<TennisLink par1>": (level, letter)} from every state's year-end list for ``year``
-    (data/ntrp_<st>_<year>.json): the level a player starts that rating year at."""
+    (data/ntrp_<st>_<year>.json) and, since 2027-01-02, every section's (ntrp_<section>_<year>.json): the
+    level a player starts that rating year at."""
     import glob, json, os, re
     from urllib.parse import unquote
     out: dict[str, tuple] = {}
-    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                           "data", f"ntrp_*_{year}.json"))):
-        if not re.search(r"ntrp_[a-z]{2}_\d{4}\.json$", f):
-            continue
+    from engine.ntrp_lists import list_files
+    for f, _, _ in reversed(list_files(year)):  # first row with a level wins: a section list's newer pull
         try:
             rows = json.load(open(f))
         except (OSError, ValueError):

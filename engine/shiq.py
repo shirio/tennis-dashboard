@@ -247,11 +247,11 @@ def appeal_downs(key_par1: dict) -> dict[str, tuple[float, int]]:
     import glob
     from urllib.parse import unquote
     by_par1: dict[str, tuple[float, int]] = {}
-    for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "data", "ntrp_*_20*.json"))):
-        # state year-end lists only (ntrp_<st>_<year>.json): skips the NV computer-calls list and the
-        # ntrp_lookups_<year>.json dict of looked-up roster levels (2026-12-26: it crashed apply_v9)
-        if not re.search(r"ntrp_[a-z]{2}_\d{4}\.json$", f):
-            continue
+    from engine.ntrp_lists import list_files
+    # state and section year-end lists (engine/ntrp_lists.py; not the lookups dict, which crashed apply_v9
+    # 2026-12-26, nor the NV computer-calls list). The last appeal wins, so a section list's newer pull
+    # beats the December state list. A later C doesn't undo an appeal down (Jeff Morrell: 3.5 A, then 3.5 C).
+    for f, _, _ in list_files():
         try:
             rows = json.load(open(f))
         except (OSError, ValueError):
