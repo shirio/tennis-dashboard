@@ -43,18 +43,21 @@ def test_mid_year_appeals_and_self_rates_step(monkeypatch):
                                                         "history_url": "z?par1=x"}] if "ntrp_nv" in str(f) else d)
         monkeypatch.setattr(BD, "_dq_marked", lambda year: frozenset({"x"}) if tagged else frozenset())
         BD._as_rated.cache_clear()
+        BD._as_changes.cache_clear()
         BD._as_steps.cache_clear()
         return BD._as_steps(y).get("x")
     prior = f"12/31/{y - 1}"
     assert steps("A", prior, [("4/10", "2.5"), ("7/1", "3")]) == [2.5, "", 0.5, 3.0, "A"]   # first match at 3.0
     assert steps("S", f"6/16/{y}", [("4/10", "2.5")]) == [2.5, "S", 0.46, 3.0, "S"]          # the rating's own date
     assert steps("A", prior, [("4/10", "2.5")]) == [2.5, "", 0.28, 3.0, "A"]                 # appealed after the last match
-    assert steps("S", f"2/22/{y}", [("4/10", "3.5")]) is None                                # re-rated before playing
+    assert steps("S", f"2/22/{y}", [("4/10", "2.5")]) is None                                # re-rated before playing
+    assert steps("S", f"2/22/{y}", [("4/10", "3.5")]) == [3.5, "S", 0.28, 3.0, "S"]          # lowered after joining
     assert steps("S", prior, [("4/10", "3"), ("5/1", "2.5")]) is None                        # already at 3.0
     assert steps("A", prior, [("4/10", "3")]) is None
     # Adam Walter: re-rated, then marked (DQ) on a team he had joined at the old level
     assert steps("S", f"2/22/{y}", [("4/10", "2.5")], tagged=True) == [2.5, "S", 0.14, 3.0, "S"] and BD._dq_rated(y) == set()
     BD._as_rated.cache_clear()
+    BD._as_changes.cache_clear()
     BD._as_steps.cache_clear()
     monkeypatch.setattr(BD, "_overrides_by_id", lambda: {})
     monkeypatch.setattr(BD, "_as_steps", lambda year: {"x": [2.5, "", 0.5, 3.0, "A"]})
@@ -139,13 +142,17 @@ def test_unmarked_matches_prove_a_lower_self_rate(monkeypatch):
     monkeypatch.setattr(BD, "_as_rated", lambda y: rated)
     monkeypatch.setattr(BD, "_dq_marked", lambda y: frozenset())
     monkeypatch.setattr(BD, "_mid_season_rows", lambda y: {})
+    BD._limit_proofs.cache_clear()
     BD._proven_lower.cache_clear()
+    BD._as_changes.cache_clear()
     BD._as_steps.cache_clear()
     try:
         assert BD._proven_lower(2026) == {"Free": (2.5, (2026, 8, 19))}
         assert BD._as_steps(2026) == {"Free": [2.5, "S", 0.63, 3.0, "S"]}
     finally:
+        BD._limit_proofs.cache_clear()
         BD._proven_lower.cache_clear()
+        BD._as_changes.cache_clear()
         BD._as_steps.cache_clear()
 
 
@@ -156,3 +163,24 @@ def test_flight_limits():
     assert lim({"league": "2026 COMBO", "flight": "Women 6.5"}) == ("pair", 6.5)
     for open_ in ("Women 2.5+", "Women's 2.5+", "4.5 MEN+", "WOMEN 5.0 & ABOVE - 18 & OVER", "7.0/7.5 Mixed Doubles"):
         assert lim({"flight": open_}) is None, open_
+
+
+def test_match_rows_show_the_rating_held_that_day(monkeypatch):
+    """Shirin, 2027-01-01: Leigh Capshaw was a 2.5 in the matches we showed as 3.0."""
+    from engine import build_directory as BD
+    y = BD.YEAR_FROM
+    monkeypatch.setattr(BD, "_as_changes", lambda year: {
+        "leigh": (2.5, "S", (y, 8, 30), True, 3.0, "S"), "joe": (3.5, "S", (y, 7, 7), False, 3.0, "S"),
+        "fixed": (2.5, "S", (y, 3, 1), True, 3.0, "S")})
+    monkeypatch.setattr(BD, "_overrides_by_id", lambda: {
+        "fixed": {str(y): {"level": 4.5, "rating_type": "S", "from": {"level": 4.0, "rating_type": "S"}, "changed": f"8/12/{y}"}},
+        "joe2": {str(y): {"level": 4.0, "rating_type": "D", "from": {"level": 3.5, "rating_type": "S"}, "changed": f"8/12/{y}"}}})
+    BD._held_changes.cache_clear()
+    try:
+        held = [BD.rating_held("leigh", f"{d}/{y}", y) for d in ("8/16", "8/30", "9/1")]
+        assert held == ["2.5s", "2.5s", "3.0s"]
+        assert [BD.rating_held("joe", f"{d}/{y}", y) for d in ("7/6", "7/7", "8/4")] == ["3.5s", "3.0s", "3.0s"]
+        assert [BD.rating_held("fixed", f"{d}/{y}", y) for d in ("8/12", "8/13")] == ["4.0s", "4.5s"]
+        assert BD.rating_held("joe2", f"5/1/{y}", y) == BD.rating_held(None, f"5/1/{y}", y) == ""   # a D counts all year
+    finally:
+        BD._held_changes.cache_clear()
